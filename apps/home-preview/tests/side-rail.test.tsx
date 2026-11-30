@@ -120,4 +120,29 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
         .getAttribute("aria-expanded"),
     ).toBe("false");
   });
+
+  it("PDF가 열려 showTranslate가 참일 때만 문맥형 논문 번역·요약 탭을 나타낸다", () => {
+    const opened: string[] = [];
+    const { rerender } = render(
+      <MemoryRouter initialEntries={["/r/a/docs/m/m1"]}>
+        <SideRail
+          researchId="a"
+          showTranslate
+          openTab="translate"
+          onTab={(tab) => opened.push(tab)}
+        />
+      </MemoryRouter>,
+    );
+    const translateBtn = screen.getByRole("button", { name: "논문 번역·요약" });
+    expect(translateBtn.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(translateBtn);
+    expect(opened).toEqual(["translate"]);
+
+    rerender(
+      <MemoryRouter initialEntries={["/r/a"]}>
+        <SideRail researchId="a" onTab={(tab) => opened.push(tab)} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole("button", { name: "논문 번역·요약" })).toBeNull();
+  });
 });

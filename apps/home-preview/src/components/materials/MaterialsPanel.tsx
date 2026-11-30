@@ -248,6 +248,14 @@ function Peek({
             <Link to={href}>{t("열기")}</Link>
           </Button>
         )}
+        {row.kind === "material" && latest && (
+          <Button variant="outline" size="sm" asChild>
+            <Link to={`${href}?panel=translate`}>
+              <Icon name="book" size={15} />
+              {t("번역·요약")}
+            </Link>
+          </Button>
+        )}
         {(row.kind === "writing" || latest) && (
           <Button
             variant="outline"

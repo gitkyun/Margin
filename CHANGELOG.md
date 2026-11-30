@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- (녹음·PDF·번역) 미팅 녹음 파형을 Kokonut `AIVoice` 기준(3px 막대·2px 간격·시간순 스크롤·비선형 마이크 RMS 감도)으로 맞추고, Safari 기본 `<audio controls>` 오류 막대 대신 Montage 토큰 기반 커스텀 오디오 재생기(`RecordingAudioPlayer` — 재생·탐색·배속·코덱 미지원 내려받기 폴백·키보드 포커스)와 2줄 녹음 카드 레이아웃으로 개편함. 실시간 전사문과 저장된 전사문에 발화 변형 없이 한국어 문장부호·띄어쓰기만 고치는 [문장부호 정리] (`punctuate_transcript`)를 더함.
+- (PDF·문맥형 사이드바) `PdfViewer`를 연속 스크롤 기본 보기(`한 쪽씩` 전환 지원), `pdfjs-dist` v6 정밀 텍스트 선택 레이어(`TextLayer`), 직접 쪽 번호 이동, 폭 맞춤 배율, 본문 드래그 플로팅 바(`번역·해설` · `도우미 질문` · `복사`)로 개편함. PDF 자료를 열면 전역 오른쪽 사이드바(`SideRail` · `#margin-panel`)에 문맥형 [번역] 탭 (`PaperTranslateSidePanel`, `translate_paper`)이 자동으로 나타나 이중 사이드바 없이 현재 쪽 동기화 번역·선택 문단 번역·전체 논문 번역·요약(스캔 PDF는 Vertex 멀티모달 자동 전환)과 `글로 저장`·`도우미 질문`을 제공하며, 연구 도우미 `/논문 번역·요약` 명령과 자료 미리보기 패널에서도 연결됨.
 - (AI·Vertex) 기본 추천 모델을 `Gemini 4 Neon`(`gemini-4-neon`)으로 바꾸고, 모델별 지원 답변 깊이(`Gemini 4 Neon`·`Hydrogen`: `low`~`xhigh`, `Carbon`·`Argon`: `low`~`high`, `Gemini 3.8 Flash`: `minimal`~`high`)가 UI 선택기와 서버(`thinkingLevel` 대문자 REST 열거형·출력 상한·제한 시간)까지 일관되게 적용되도록 고침.
 - (AI·Vertex) Vertex AI 경로(`aiplatform.googleapis.com`)만으로 동작하는 연구 기능 4가지를 더함: ① `gemini-embedding-2` 기반 과거 기록·잘린 본문·전사문 의미 검색(입력 한도 120,000자로 확대), ② 녹음 패널의 [AI 정밀 전사]·[AI 다시 전사] (`transcribe_recording`), ③ 연구 도우미의 스캔 PDF 및 이미지(PNG·JPG·WEBP) 멀티모달 추출 첨부(`extract_document`), ④ 슬래시(`/피드백 반영 점검`) 명령으로 미해결 피드백의 원고 반영 여부 점검(`check_feedback`).
 - 목록 행 동작을 한곳에 모음: 글·자료·할 일·미팅·폴더에서 ⋯ 메뉴와 같은 동작이 우클릭(휴대폰은 길게 누르기)으로도 열림. 휴대폰에서는 글·자료 행을 왼쪽으로 밀면 보관, 할 일 행을 왼쪽으로 밀면 내일로 미루기(오른쪽 밀기 완료는 그대로). 보관·미루기·우선순위 바꾸기는 알림의 [되돌리기]로 되돌릴 수 있음. 할 일 메뉴에 미루기(내일·다음 주)·우선순위·보관을, 글·자료 메뉴에 내려받기·링크 복사를 더함.

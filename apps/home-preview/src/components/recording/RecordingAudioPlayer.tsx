@@ -1,0 +1,276 @@
+import { useEffect, useRef, useState } from "react";
+import { t } from "@/lib/i18n";
+import { Icon } from "../icons";
+import "./recording.css";
+
+const SPEEDS = [1, 1.25, 1.5, 2] as const;
+
+const formatClock = (seconds: number) => {
+  if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
+  const whole = Math.floor(seconds);
+  const mins = Math.floor(whole / 60);
+  const secs = whole % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+};
+
+interface RecordingAudioPlayerProps {
+  /** SavedTranscript의 구간 이동과 연결되는 audio 요소 ID */
+  audioId?: string;
+  /** 이미 준비된 오디오 URL (방금 녹음한 미리듣기 등) */
+  src?: string;
+  /** 처음 재생을 누를 때 비공개 녹음 URL을 받아오는 함수 */
+  onLoadSrc?: () => Promise<string>;
+  /** 메타데이터가 아직 없을 때 표시할 전체 길이(초) */
+  initialDuration?: number;
+  label: string;
+  /** 재생 불가 시 내려받을 파일명 */
+  fileName?: string;
+}
+
+/**
+ * Montage 디자인 토큰과 WCAG 2.2 AA(포커스 표시·이름 일치)를 준수하는 커스텀 오디오 재생기.
+ * Safari/Chrome 모두에서 일관된 레이아웃을 유지하며, 코덱 미지원 시 파일 내려받기 대안을 제공해요.
+ */
+export function RecordingAudioPlayer({
+  audioId,
+  src,
+  onLoadSrc,
+  initialDuration = 0,
+  label,
+  fileName,
+}: RecordingAudioPlayerProps) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const pendingSeekRef = useRef<number | null>(null);
+  const [resolvedSrc, setResolvedSrc] = useState(src ?? "");
+  const [loading, setLoading] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(initialDuration);
+  const [speedIndex, setSpeedIndex] = useState(0);
+  const [errorText, setErrorText] = useState("");
+
+  useEffect(() => {
+    if (src !== undefined) {
+      setResolvedSrc(src);
+      setErrorText("");
+      setCurrentTime(0);
+      setPlaying(false);
+      pendingSeekRef.current = null;
+    }
+  }, [src]);
+
+  useEffect(() => {
+    if (initialDuration > 0 && duration === 0) {
+      setDuration(initialDuration);
+    }
+  }, [initialDuration, duration]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const onPlay = () => {
+      setPlaying(true);
+      setErrorText("");
+    };
+    const onPause = () => setPlaying(false);
+    const onEnded = () => {
+      setPlaying(false);
+      setCurrentTime(0);
+    };
+    const onTimeUpdate = () => setCurrentTime(audio.currentTime || 0);
+    const onLoadedMetadata = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setDuration(audio.duration);
+      }
+      if (pendingSeekRef.current !== null) {
+        audio.currentTime = pendingSeekRef.current;
+        pendingSeekRef.current = null;
+      }
+    };
+    const onError = () => {
+      if (!audio.src) return;
+      setPlaying(false);
+      setErrorText(t("이 브라우저에서 재생할 수 없는 음성 형식이에요."));
+    };
+    audio.addEventListener("play", onPlay);
+    audio.addEventListener("pause", onPause);
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener("loadedmetadata", onLoadedMetadata);
+    audio.addEventListener("durationchange", onLoadedMetadata);
+    audio.addEventListener("error", onError);
+    return () => {
+      audio.removeEventListener("play", onPlay);
+      audio.removeEventListener("pause", onPause);
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener("loadedmetadata", onLoadedMetadata);
+      audio.removeEventListener("durationchange", onLoadedMetadata);
+      audio.removeEventListener("error", onError);
+    };
+  }, []);
+
+  async function togglePlay() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playing) {
+      audio.pause();
+      return;
+    }
+    setErrorText("");
+    try {
+      let nextSrc = resolvedSrc || audio.getAttribute("src") || "";
+      if (!nextSrc && onLoadSrc) {
+        setLoading(true);
+        nextSrc = await onLoadSrc();
+        setResolvedSrc(nextSrc);
+        audio.src = nextSrc;
+      }
+      if (!nextSrc) return;
+      if (pendingSeekRef.current !== null && audio.readyState >= 1) {
+        audio.currentTime = pendingSeekRef.current;
+        pendingSeekRef.current = null;
+      }
+      audio.playbackRate = SPEEDS[speedIndex];
+      await audio.play();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (
+        err instanceof DOMException &&
+        (err.name === "NotSupportedError" || err.name === "AbortError")
+      ) {
+        setErrorText(t("이 브라우저에서 재생할 수 없는 음성 형식이에요."));
+      } else {
+        setErrorText(msg || t("음성을 재생하지 못했어요."));
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleSeek(nextSeconds: number) {
+    const audio = audioRef.current;
+    if (!audio) return;
+    setCurrentTime(nextSeconds);
+    if (audio.src && audio.readyState >= 1) {
+      audio.currentTime = nextSeconds;
+      pendingSeekRef.current = null;
+    } else {
+      pendingSeekRef.current = nextSeconds;
+    }
+  }
+
+  function cycleSpeed() {
+    const next = (speedIndex + 1) % SPEEDS.length;
+    setSpeedIndex(next);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = SPEEDS[next];
+    }
+  }
+
+  async function downloadFallback() {
+    try {
+      let href = resolvedSrc;
+      if (!href && onLoadSrc) {
+        setLoading(true);
+        href = await onLoadSrc();
+        setResolvedSrc(href);
+      }
+      if (!href) return;
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = fileName || `${label}.webm`;
+      a.click();
+    } catch {
+      /* ignore */
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const maxDuration = duration > 0 ? duration : Math.max(currentTime, 1);
+  const progress = Math.min(100, (currentTime / maxDuration) * 100);
+  const speed = SPEEDS[speedIndex];
+
+  return (
+    <div className="recording-player-wrap">
+      <audio
+        ref={audioRef}
+        id={audioId}
+        src={resolvedSrc || undefined}
+        preload="metadata"
+        aria-label={label}
+        className="sr-only"
+      />
+      <div className="recording-player" role="group" aria-label={label}>
+        <button
+          type="button"
+          className="recording-player-toggle"
+          disabled={loading}
+          aria-label={
+            loading
+              ? t("음성 불러오는 중")
+              : playing
+                ? t("일시정지")
+                : t("재생")
+          }
+          onClick={() => void togglePlay()}
+        >
+          <Icon name={playing ? "pause" : "play"} size={14} />
+        </button>
+
+        <div className="recording-player-seek">
+          <div className="recording-player-track" aria-hidden="true">
+            <span
+              className="recording-player-fill"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <span
+            className="recording-player-thumb"
+            aria-hidden="true"
+            style={{ left: `${progress}%` }}
+          />
+          <input
+            type="range"
+            className="recording-player-range"
+            min={0}
+            max={maxDuration}
+            step={0.1}
+            value={Math.min(currentTime, maxDuration)}
+            disabled={!resolvedSrc && !onLoadSrc}
+            aria-label={t("재생 위치")}
+            onChange={(e) => handleSeek(Number(e.target.value))}
+          />
+        </div>
+
+        <span className="recording-player-time">
+          {formatClock(currentTime)} / {formatClock(duration)}
+        </span>
+
+        <button
+          type="button"
+          className="recording-player-speed"
+          aria-label={t("재생 속도 {speed}x", { speed })}
+          onClick={cycleSpeed}
+        >
+          {speed}x
+        </button>
+      </div>
+      {errorText && (
+        <div className="recording-player-error-row" role="alert">
+          <p className="recording-player-error">{errorText}</p>
+          {(resolvedSrc || onLoadSrc) && (
+            <button
+              type="button"
+              className="recording-player-download"
+              onClick={() => void downloadFallback()}
+            >
+              {t("음성 내려받기")}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

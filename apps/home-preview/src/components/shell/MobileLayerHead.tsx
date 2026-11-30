@@ -20,12 +20,14 @@ export type AssistantView = "chat" | "suggestions" | "runs";
 export function MobileLayerHead({
   segment,
   onSegment,
+  showTranslate = false,
   assistantView,
   pending,
   onAssistantView,
 }: {
   segment: LayerSegment;
   onSegment(segment: LayerSegment): void;
+  showTranslate?: boolean;
   assistantView: AssistantView;
   /** 확인할 AI 제안 수. 있으면 [⋯]에 점을 붙입니다. */
   pending: number;
@@ -42,6 +44,9 @@ export function MobileLayerHead({
           size="small"
           fill
           options={[
+            ...(showTranslate
+              ? [{ value: "translate", label: t("번역") }]
+              : []),
             { value: "assistant", label: t("연구 도우미") },
             { value: "log", label: t("결정·질문") },
             { value: "materials", label: t("자료") },

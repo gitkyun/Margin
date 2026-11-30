@@ -274,18 +274,22 @@ export default function AI_Voice({
     const context = new AudioContext();
     const input = context.createMediaStreamSource(stream);
     const analyser = context.createAnalyser();
-    analyser.fftSize = 256;
+    analyser.fftSize = 512;
+    analyser.smoothingTimeConstant = 0.35;
     input.connect(analyser);
     void context.resume().catch(() => {});
     const samples = new Uint8Array(analyser.fftSize);
     let frame = 0;
     const read = () => {
       analyser.getByteTimeDomainData(samples);
-      const rms = Math.sqrt(
-        samples.reduce((sum, n) => sum + ((n - 128) / 128) ** 2, 0) /
-          samples.length,
-      );
-      levelRef.current = Math.min(1, rms * 4);
+      let sum = 0;
+      for (let i = 0; i < samples.length; i++) {
+        const v = (samples[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / samples.length);
+      const gated = Math.max(0, rms - 0.006);
+      levelRef.current = Math.min(1, Math.pow(gated * 7.5, 0.72));
       frame = requestAnimationFrame(read);
     };
     frame = requestAnimationFrame(read);

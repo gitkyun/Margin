@@ -112,4 +112,6 @@ export const modeLabels: Record<string, string> = {
   check_feedback: t("피드백 반영 점검"),
   transcribe_recording: t("AI 정밀 전사"),
   extract_document: t("문서·이미지 읽기"),
+  punctuate_transcript: t("문장부호 정리"),
+  translate_paper: t("논문 번역·요약"),
 };

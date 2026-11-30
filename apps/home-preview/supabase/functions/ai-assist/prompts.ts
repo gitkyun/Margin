@@ -15,7 +15,9 @@ export type PromptMode =
   | "suggest_edits"
   | "check_feedback"
   | "transcribe_recording"
-  | "extract_document";
+  | "extract_document"
+  | "punctuate_transcript"
+  | "translate_paper";
 export type Locale = "ko" | "ja";
 export type Depth = "minimal" | "low" | "medium" | "high" | "xhigh";
 
@@ -236,9 +238,13 @@ const MODE_RULES: Record<PromptMode, string> = {
   check_feedback:
     "작업: sourceText에 들어 있는 [검토할 원고]와 각 [피드백 n]을 대조해 피드백 반영 여부를 점검한다. 피드백마다 후보 1개를 만들고 title은 반드시 '[반영됨] ', '[부분 반영] ', '[추가 검토 필요] ' 중 하나로 시작해 피드백 제목을 붙인다. method에는 원고의 어느 부분이 피드백을 어떻게 반영했는지 또는 무엇이 빠져 있는지를 두세 문장으로 적고, 이 결과는 AI의 검토 후보일 뿐 교수의 최종 확인을 대신하지 않는다는 점을 지킨다. expectedResult에는 판정 요약 한 줄을, assumptions에는 원고만으로 확인되지 않는 가정을, requiredMaterials에는 추가로 필요한 근거 자료를 적는다. suggestedTasks에는 부분 반영이거나 추가 검토가 필요한 항목만 바로 고칠 할 일을 1~3개 적고, 반영됐으면 빈 배열로 둔다. sourceQuote에는 [검토할 원고] 안에서 반영 근거로 확인한 연속된 정확한 문장을 한 글자도 바꾸지 않고 넣고, 반영된 곳을 찾지 못했으면 빈 문자열을 넣는다.",
   transcribe_recording:
-    "작업: 첨부된 미팅 녹음 오디오를 들리는 그대로 정확하게 전사한다. 한국어 발화를 기본으로 전사하되 영어·일본어·학술 용어는 원음과 표기를 그대로 살린다. 화자가 구분되면 '화자 1', '화자 2'처럼 번호를 매기고(발화 맥락상 교수님/학생이 명확히 드러나지 않으면 역할을 단정하지 않는다), 각 발화 시작 시각을 'MM:SS' 형식의 timestamp로 적는다. 들리지 않거나 뭉개진 말은 추측해 지어내지 않고 '[불명확]'으로 남긴다. research 배경은 전문 용어 철자를 맞추는 데만 참고하고 발화하지 않은 문장을 추가하지 않는다.",
+    "작업: 첨부된 미팅 녹음 오디오를 들리는 그대로 정확하게 전사한다. 한국어 발화를 기본으로 전사하되 영어·일본어·학술 용어는 원음과 표기를 그대로 살린다. 모든 문장에 자연스러운 한국어 문장부호(마침표, 쉼표, 물음표)와 띄어쓰기를 반드시 넣고, 화자가 바뀌거나 문장이 끝날 때 읽기 쉽게 줄을 나눈다. 화자가 구분되면 '화자 1', '화자 2'처럼 번호를 매기고(발화 맥락상 교수님/학생이 명확히 드러나지 않으면 역할을 단정하지 않는다), 각 발화 시작 시각을 'MM:SS' 형식의 timestamp로 적는다. 들리지 않거나 뭉개진 말은 추측해 지어내지 않고 '[불명확]'으로 남긴다. research 배경은 전문 용어 철자를 맞추는 데만 참고하고 발화하지 않은 문장을 추가하지 않는다.",
   extract_document:
     "작업: 첨부된 PDF 또는 이미지 파일의 모든 쪽을 읽어 원문 텍스트, 표, 그래프·도식의 핵심 내용을 빠짐없이 구조화해 추출한다. PDF는 각 쪽 앞에 '[1쪽]', '[2쪽]'처럼 쪽 번호 표식을 붙이고, 표는 Markdown 표로 옮기며, 그래프·도식·이미지는 '[표/도식 설명] ...' 형식으로 보이는 수치와 구조만 객관적으로 적는다. 읽히지 않거나 흐릿한 부분은 추측해 채우지 말고 '[확인 불가]'로 표시한다. 요약이나 새 연구 제안을 덧붙이지 말고 추출한 본문과 시각 자료 설명만 answer에 담는다.",
+  punctuate_transcript:
+    "작업: sourceText에 들어 있는 실시간 음성 인식 전사문에 자연스러운 한국어 문장부호(마침표, 쉼표, 물음표)와 띄어쓰기·문단 나누기만 적용해 읽기 쉽게 정리한다. 원래 발화에 없던 단어를 추가하거나 내용을 요약·삭제·재작성하지 말고, 말한 표현과 순서를 그대로 유지한 채 문장부호와 띄어쓰기만 고쳐 answer에 담는다.",
+  translate_paper:
+    "작업: 제공된 논문·연구 자료(원문 텍스트 또는 첨부 PDF)를 학술 한국어로 정확하게 요약하고 번역해 answer에 Markdown으로 정리한다. 다음 세 소제목으로 구성한다: '### 핵심 요약'(연구 목적·방법·핵심 결과·한계·내 연구 적용점을 항목별로 정리), '### 한국어 번역'(원문의 문단 구조·쪽 표기·표·수식을 유지하며 자연스러운 학술 한국어로 번역하고, 핵심 영문 전문용어는 첫 등장 시 괄호로 병기), '### 주요 용어'(핵심 개념 5~10개를 원어·한국어·한 줄 설명으로 정리). 원문이 이미 한국어라면 핵심 요약과 구조화·용어 정리에 집중한다. 원문에 없는 수치·인용·결론을 지어내지 않고, 읽히지 않는 부분은 '[확인 불가]'로 표시한다.",
 };
 
 const FREE_CHAT =
@@ -276,7 +282,13 @@ export function buildSystemPrompt({
     mode !== "transcribe_recording" &&
     mode !== "extract_document";
   const isMediaExtraction =
-    mode === "transcribe_recording" || mode === "extract_document";
+    mode === "transcribe_recording" ||
+    mode === "extract_document" ||
+    mode === "punctuate_transcript";
+  const isLongAnswer =
+    mode === "propose_roadmap" ||
+    isMediaExtraction ||
+    mode === "translate_paper";
   return [
     ROLE,
     LANGUAGE[locale],
@@ -285,7 +297,7 @@ export function buildSystemPrompt({
     ...(isMediaExtraction ? [] : [DISTINGUISH]),
     NO_INVENTION,
     ...(isMediaExtraction ? [] : [NOT_THE_PROFESSOR]),
-    ...(usesSource ? [THIN_SOURCE] : []),
+    ...(usesSource && mode !== "punctuate_transcript" ? [THIN_SOURCE] : []),
     backgroundRule(background),
     INJECTION,
     MODE_RULES[mode],
@@ -298,7 +310,7 @@ export function buildSystemPrompt({
     ...(mode === "ask_research" && freeChat ? [FREE_CHAT] : []),
     mode === "ask_research"
       ? CHAT_LENGTH[depth]
-      : mode === "propose_roadmap" || isMediaExtraction
+      : isLongAnswer
         ? ""
         : CANDIDATE_LENGTH[depth],
     OUTPUT,

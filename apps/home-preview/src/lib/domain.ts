@@ -570,7 +570,9 @@ export interface AIInput {
     | "suggest_edits"
     | "check_feedback"
     | "transcribe_recording"
-    | "extract_document";
+    | "extract_document"
+    | "punctuate_transcript"
+    | "translate_paper";
   model?: string;
   thinking?: "minimal" | "low" | "medium" | "high" | "xhigh";
   /** 화면 언어. 요청을 보낼 때 채워지고, 서버가 이 언어로 답하게 합니다. */
@@ -587,6 +589,7 @@ export interface AIInput {
   feedbackId?: ID;
   recordingId?: ID;
   attachmentId?: ID;
+  versionId?: ID;
   sourceText: string;
   sourceRevision?: number;
   /** suggest_edits: 고칠 글과 (선택) 그 글 평문의 범위(IA v2 08 §5.3) */

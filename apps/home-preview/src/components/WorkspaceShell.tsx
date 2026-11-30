@@ -23,6 +23,11 @@ import { TasksPanel } from "./tasks/TasksPanel";
 import { LogPanel } from "./log/LogPanel";
 import { AssistantSidePanel } from "./assistant/AssistantSidePanel";
 import { MaterialsPanel } from "./materials/MaterialsPanel";
+import { PaperTranslateSidePanel } from "./translate/PaperTranslateSidePanel";
+import {
+  ActivePdfProvider,
+  useActivePdfController,
+} from "@/lib/active-pdf";
 import { ResultCreateHost } from "./item-detail/ResultCreateHost";
 import { ReviewCreateHost } from "./reviews/ReviewCreateHost";
 import { FeedbackCreateHost } from "./feedback/FeedbackCreateHost";
@@ -272,6 +277,28 @@ export function WorkspaceShell({
   // 겹쳐 뜬 창이 화면 이동으로 닫힌 뒤에 열도록 위 효과 다음에 둡니다. 연 뒤 주소에서 값을 지웁니다.
   const [assistantRequest, setAssistantRequest] =
     useState<AssistantOpen | null>(null);
+  const pdfContext = useActivePdfController({
+    isTranslateOpen: railTab === "translate",
+    onOpenTranslate: () => setRailTab("translate", true),
+    onToggleTranslate: () =>
+      setRailTab(railTab === "translate" ? null : "translate", true),
+    onAskWithContext: (context) => {
+      setRailTab("assistant", true);
+      setAssistantRequest({ context, at: Date.now() });
+    },
+  });
+  const hasActivePdf = !!pdfContext.activePdf;
+  // PDF 자료를 열면 문맥형 '번역' 탭을 자동 표시하고, PDF에서 벗어나면 이전 상시 탭으로 돌려놓습니다.
+  useEffect(() => {
+    if (hasActivePdf) {
+      if (!overlayPanel && railTab && railTab !== "assistant") {
+        setRailTab("translate");
+      }
+    } else if (railTab === "translate") {
+      setRailTab(overlayPanel ? null : lastPanelTab());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasActivePdf]);
   // 휴대폰 층(02 §6, D16): 아래 탭 '연구 도우미'로 열 때 주소를 하나 쌓아(`state.layer = 'panel'`) 뒤로 가기로 닫습니다.
   // 쌓은 주소에서 벗어나면(뒤로 가기·다른 칸) 층을 닫습니다. 마지막에 본 세그먼트를 기억합니다.
   const [assistantView, setAssistantView] = useState<AssistantView>("chat");
@@ -342,7 +369,7 @@ export function WorkspaceShell({
       if (!(target instanceof Element)) return;
       if (
         target.closest(
-          ".margin-panel, .ia-rail, .ia-tab-assistant, .margin-panel-resizer, [data-radix-popper-content-wrapper], [role='dialog'], [role='menu']",
+          ".margin-panel, .ia-rail, .ia-tab-assistant, .margin-panel-resizer, [data-radix-popper-content-wrapper], [role='dialog'], [role='menu'], [role='listbox']",
         )
       )
         return;
@@ -401,7 +428,9 @@ export function WorkspaceShell({
   const logOpen = inResearch && railTab === "log";
   const assistantOpen = inResearch && railTab === "assistant";
   const materialsOpen = inResearch && railTab === "materials";
-  const railOpen = tasksOpen || logOpen || assistantOpen || materialsOpen;
+  const translateOpen = inResearch && railTab === "translate";
+  const railOpen =
+    tasksOpen || logOpen || assistantOpen || materialsOpen || translateOpen;
   // 휴대폰에서 세그먼트(연구 도우미·결정·질문·자료) 중 하나가 열려 있으면 층입니다.
   const layerSegment =
     phone && inResearch && isLayerSegment(railTab) ? railTab : null;
@@ -413,6 +442,7 @@ export function WorkspaceShell({
       : railSelection.closing
     : null;
   return (
+    <ActivePdfProvider value={pdfContext}>
     <div
       style={
         panelWidth
@@ -487,6 +517,7 @@ export function WorkspaceShell({
               {layerSegment && !detailOpen && (
                 <MobileLayerHead
                   segment={layerSegment}
+                  showTranslate={hasActivePdf}
                   onSegment={(segment) => setRailTab(segment)}
                   assistantView={assistantView}
                   pending={
@@ -502,6 +533,17 @@ export function WorkspaceShell({
                 />
               )}
               {/* 각 탭이 자기 스크롤과 입력 상태를 유지합니다(02 §4.2). */}
+              {researchId && hasVisited("translate") && (
+                <div
+                  key={researchId + "-translate"}
+                  className="ia-panel-tab"
+                  hidden={detailOpen || visibleRailTab !== "translate"}
+                >
+                  <PaperTranslateSidePanel
+                    onClose={() => setRailTab(null, true)}
+                  />
+                </div>
+              )}
               {researchId && hasVisited("assistant") && (
                 <div
                   key={researchId + "-assistant"}
@@ -567,6 +609,7 @@ export function WorkspaceShell({
           <SideRail
             researchId={researchId}
             openTab={railTab}
+            showTranslate={hasActivePdf}
             panelWidth={panelWidth}
             onResetPanelWidth={() => setPanelWidth(null)}
             panelOpen={railOpen}
@@ -730,6 +773,7 @@ export function WorkspaceShell({
       <ShortcutHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <SettingsDialog researchId={research ? researchId : undefined} />
     </div>
+    </ActivePdfProvider>
   );
 }
 

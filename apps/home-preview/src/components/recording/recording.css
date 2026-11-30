@@ -3,27 +3,216 @@
  * 색·간격·모서리·움직임은 모두 Montage 토큰을 그대로 써요. 유리·흐림 효과는 쓰지 않아요.
  */
 @layer margin {
-  /* 실시간 파형: 막대 높이는 JS가 scaleY로만 바꿔요. */
+  /* Kokonut AIVoice 기준 실시간 파형: 3px 중립 막대 + 2px 간격 = 5px 피치 */
   .live-waveform {
     flex: 1 1 auto;
     min-width: 0;
-    height: 64px;
+    height: 36px;
+    overflow: hidden;
     display: flex;
     align-items: center;
-    gap: var(--spacing-2);
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 18%,
+      black 92%,
+      transparent
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 18%,
+      black 92%,
+      transparent
+    );
   }
-  .live-waveform > span {
-    flex: 1 1 0;
-    min-width: 2px;
+  .live-waveform-track {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 100%;
+    will-change: transform;
+  }
+  .live-waveform-track > span {
+    flex: none;
+    width: 3px;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--text) 60%, transparent);
+    transform: scaleY(0.12);
+    transform-origin: center;
+    will-change: transform;
+  }
+  .live-waveform[data-compact] {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .live-waveform[data-compact] .live-waveform-track {
+    gap: 1.5px;
+  }
+  .live-waveform[data-compact] .live-waveform-track > span {
+    width: 2px;
+  }
+  .recording-wave[data-paused] .live-waveform-track > span {
+    background: color-mix(in srgb, var(--text) 15%, transparent);
+  }
+
+  /* Margin 디자인에 맞춘 커스텀 오디오 재생기 */
+  .recording-player-wrap {
+    display: grid;
+    gap: var(--spacing-6);
+    width: 100%;
+  }
+  .recording-player {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    width: 100%;
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: var(--surface-muted);
+  }
+  .recording-player-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--text);
+    color: var(--surface);
+    cursor: pointer;
+    transition:
+      opacity var(--motion-duration-micro) ease-out,
+      transform var(--motion-duration-micro) ease-out;
+  }
+  .recording-player-toggle:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+  .recording-player-toggle:disabled {
+    opacity: 0.45;
+    cursor: wait;
+  }
+  .recording-player-toggle:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .recording-player-seek {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 80px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius-6);
+  }
+  .recording-player-seek:has(.recording-player-range:focus-visible) {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .recording-player-track {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--line-strong);
+    overflow: hidden;
+  }
+  .recording-player-fill {
+    display: block;
     height: 100%;
     border-radius: var(--radius-full);
     background: var(--brand);
-    transform: scaleY(0.08);
-    transform-origin: center;
-    transition: transform var(--motion-duration-micro) linear;
+    transition: width 80ms linear;
   }
-  .recording-wave[data-paused] .live-waveform > span {
-    background: var(--text-tertiary);
+  .recording-player-thumb {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--brand);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform var(--motion-duration-micro) ease-out;
+    pointer-events: none;
+  }
+  .recording-player-seek:hover .recording-player-thumb,
+  .recording-player-seek:has(.recording-player-range:focus-visible)
+    .recording-player-thumb {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .recording-player-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .recording-player-time {
+    flex: none;
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .recording-player-speed {
+    flex: none;
+    min-width: 36px;
+    height: 24px;
+    padding: 0 var(--spacing-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-6);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-duration-micro) ease-out,
+      color var(--motion-duration-micro) ease-out;
+  }
+  .recording-player-speed:hover {
+    background: var(--surface-raised);
+    color: var(--text);
+  }
+  .recording-player-speed:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .recording-player-error-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+  .recording-player-error {
+    margin: 0;
+    font-size: var(--typography-caption1-fontSize);
+    color: var(--danger);
+  }
+  .recording-player-download {
+    min-height: 24px;
+    padding: 0 var(--spacing-6);
+    border: 0;
+    border-radius: var(--radius-4);
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .recording-player-download:hover {
+    color: var(--text);
   }
 
   /* 무음·마이크 끊김 경고. 나타날 때 한 번 흔들려요(동작 줄이기면 전역 규칙이 멈춰요). */

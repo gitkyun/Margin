@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/icons";
 import { EmptyState } from "@/components/common";
 import { SectionBoundary } from "@/components/SectionBoundary";
 import { PdfViewer, type PdfViewerHandle } from "@/components/PdfViewer";
@@ -19,6 +20,7 @@ import {
   MATERIAL_TYPE_LABELS,
   useMaterialUpload,
 } from "@/pages/docs/MaterialUpload";
+import { useActivePdf } from "@/lib/active-pdf";
 import { useWorkspace } from "@/lib/workspace";
 import { safeUrl, type Material } from "@/lib/domain";
 import {
@@ -34,6 +36,13 @@ const materialTypes = MATERIAL_TYPE_LABELS;
 export function MaterialsPage() {
   const { researchId = "", materialId } = useParams();
   const { data, save, remove } = useWorkspace();
+  const {
+    setActivePdf,
+    isTranslateOpen,
+    openTranslate,
+    toggleTranslate,
+    askWithContext,
+  } = useActivePdf();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const uploader = useMaterialUpload(researchId);
@@ -56,14 +65,19 @@ export function MaterialsPage() {
   // 자료 보기(W3, 05 §4): 주소에 ?ver=(예전 ?version=)와 ?page=가 남습니다.
   const viewer = useRef<PdfViewerHandle>(null);
   const [moving, setMoving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(
+    Math.max(1, Number(params.get("page")) || 1),
+  );
   function pickVersion(id: string) {
     const next = new URLSearchParams(params);
     next.delete("version");
     next.delete("page");
     next.set("ver", id);
     setParams(next);
+    setCurrentPage(1);
   }
   function rememberPage(page: number) {
+    setCurrentPage(page);
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -78,6 +92,27 @@ export function MaterialsPage() {
   useEffect(() => {
     if (initialPage > 1) viewer.current?.goToPage(initialPage);
   }, [selected?.id]);
+
+  // 열린 PDF를 전역 사이드바의 문맥형 '번역' 탭과 동기화합니다.
+  useEffect(() => {
+    if (!current || !selected) {
+      setActivePdf(null);
+      return;
+    }
+    setActivePdf({
+      researchId,
+      material: current,
+      version: selected,
+      currentPage,
+      getPageText: (p) => viewer.current?.getPageText(p) ?? Promise.resolve(""),
+      getAllText: (max) =>
+        viewer.current?.getAllText(max) ?? Promise.resolve(""),
+      goToPage: (p) => viewer.current?.goToPage(p),
+    });
+  }, [researchId, current, selected, currentPage, setActivePdf]);
+
+  useEffect(() => () => setActivePdf(null), [setActivePdf]);
+
   async function archiveCurrent(material: Material) {
     if (material.archivedAt) {
       try {
@@ -149,7 +184,7 @@ export function MaterialsPage() {
             onArchive={() => void archiveCurrent(current)}
             info={info}
           />
-          <div className="material-view-body">
+          <div className="material-view-body" data-pdf={!!selected || undefined}>
             <div className="material-view-main">
               {current.externalUrl && safeUrl(current.externalUrl) && (
                 <LinkCard
@@ -174,7 +209,35 @@ export function MaterialsPage() {
                     key={selected.id}
                     ref={viewer}
                     version={selected}
+                    hideDownload
                     onPageChange={rememberPage}
+                    onTranslateSelection={(pick) => openTranslate(pick)}
+                    onAskSelection={(pick) =>
+                      askWithContext({
+                        kind: "versions",
+                        id: selected.id,
+                        title: `${current.title} v${selected.number}`,
+                        page: pick.page,
+                        text: pick.text,
+                      })
+                    }
+                    toolbarEnd={
+                      <>
+                        <span
+                          className="pdf-toolbar-divider"
+                          aria-hidden="true"
+                        />
+                        <Button
+                          variant={isTranslateOpen ? "secondary" : "outline"}
+                          size="xs"
+                          aria-pressed={isTranslateOpen}
+                          onClick={toggleTranslate}
+                        >
+                          <Icon name="book" size={14} />
+                          {t("번역·요약")}
+                        </Button>
+                      </>
+                    }
                   />
                 </SectionBoundary>
               ) : (
@@ -200,9 +263,11 @@ export function MaterialsPage() {
                 </section>
               )}
             </div>
-            <aside className="material-view-side" aria-label={t("자료 정보")}>
-              {info}
-            </aside>
+            {!selected && (
+              <aside className="material-view-side" aria-label={t("자료 정보")}>
+                {info}
+              </aside>
+            )}
           </div>
           <MoveFolderDialog
             open={moving}

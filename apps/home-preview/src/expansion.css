@@ -747,58 +747,84 @@
   .recording-wave {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 16px;
     background: var(--surface-muted);
     border: 1px solid var(--line);
-    border-radius: var(--radius-16);
-    padding: 18px;
+    border-radius: var(--radius-14);
+    padding: 14px 18px;
   }
   .recording-wave canvas {
     width: 100%;
-    height: 64px;
+    height: 40px;
     min-width: 0;
   }
   .recording-wave strong {
-    font-size: var(--typography-title3-fontSize);
+    font-size: var(--typography-headline1-fontSize);
     font-variant-numeric: tabular-nums;
-    letter-spacing: var(--typography-title3-letterSpacing);
-  }
-  .recording-review audio,
-  .saved-recording audio {
-    width: 100%;
-    margin: 12px 0;
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    color: var(--text);
+    white-space: nowrap;
   }
   .saved-recording {
-    margin-top: 12px;
-    padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-  }
-  .saved-recording > div {
     display: grid;
-    gap: 6px;
+    gap: 12px;
+    padding: 16px;
+    background: var(--surface);
+  }
+  .saved-recording-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     min-width: 0;
+  }
+  .saved-recording-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .saved-recording-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+  .saved-recording-title {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .saved-recording-title strong {
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .saved-recording-title small {
+    font-size: var(--typography-caption1-fontSize);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .saved-recording-actions {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .recording-entry {
     margin-top: 16px;
     border: 1px solid var(--line);
     border-radius: var(--radius-14);
     overflow: clip;
-  }
-  .recording-entry .saved-recording {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    border: 0;
-    border-radius: 0;
-    margin: 0;
-  }
-  .recording-entry .saved-recording > div {
-    flex: 1 1 180px;
-  }
-  .recording-entry .saved-recording small {
-    color: var(--text-secondary);
+    background: var(--surface);
   }
   .recording-review {
     display: grid;
@@ -849,6 +875,12 @@
     font-size: var(--typography-label1-fontSize);
     font-weight: 600;
     letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  .transcript-field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
   }
   .transcript-field textarea {
     width: 100%;

@@ -86,6 +86,7 @@ export function SavedTranscript({
   const [draft, setDraft] = useState<string | null>(null),
     [saving, setSaving] = useState(false),
     [transcribing, setTranscribing] = useState(false),
+    [punctuating, setPunctuating] = useState(false),
     [error, setError] = useState(""),
     [append, setAppend] = useState(false),
     [transcriptOpen, setTranscriptOpen] = useState(false);
@@ -210,6 +211,49 @@ export function SavedTranscript({
       toast.error((e as Error).message);
     } finally {
       setMarking(false);
+    }
+  }
+  async function punctuateWithAI(existing: LiveTranscript) {
+    if (!existing.edited_text.trim() || punctuating) return;
+    setPunctuating(true);
+    setError("");
+    try {
+      const result = await executeAI({
+        mode: "punctuate_transcript",
+        researchId: recording.researchId,
+        recordingId: recording.id,
+        clientRunId: crypto.randomUUID(),
+        sourceText: existing.edited_text,
+      });
+      const text = result.answer?.trim();
+      if (!text) {
+        throw new Error(t("문장부호를 정리할 내용을 찾지 못했어요."));
+      }
+      const saved = await saveLiveTranscript(
+        {
+          recording_id: recording.id,
+          raw_segments: existing.raw_segments,
+          edited_text: text,
+          consent_at: existing.consent_at,
+          warnings: existing.warnings,
+          revision: existing.revision,
+        },
+        recording.researchId,
+        user.id,
+        mode,
+      );
+      cache.setQueryData(
+        ["live-transcript", mode, user.id, recording.id],
+        saved,
+      );
+      setTranscriptOpen(true);
+      toast.success(t("문장부호와 띄어쓰기를 정리했어요."));
+    } catch (e) {
+      setError((e as Error).message);
+      if ((e as Error & { code?: string }).code === "PT409")
+        void query.refetch();
+    } finally {
+      setPunctuating(false);
     }
   }
   async function transcribeWithAI(existing: LiveTranscript | null) {
@@ -649,14 +693,26 @@ export function SavedTranscript({
                 {t("전사문 수정")}
               </Button>
               {mode === "connected" && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={transcribing}
-                  onClick={() => void transcribeWithAI(current)}
-                >
-                  {transcribing ? t("AI 전사 중") : t("AI 다시 전사")}
-                </Button>
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={
+                      transcribing || punctuating || !current.edited_text.trim()
+                    }
+                    onClick={() => void punctuateWithAI(current)}
+                  >
+                    {punctuating ? t("정리 중") : t("문장부호 정리")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={transcribing || punctuating}
+                    onClick={() => void transcribeWithAI(current)}
+                  >
+                    {transcribing ? t("전사 중") : t("다시 전사")}
+                  </Button>
+                </>
               )}
             </>
           ) : (
