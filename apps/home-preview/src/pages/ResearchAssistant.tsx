@@ -298,7 +298,20 @@ export function ResearchAssistant({
     messages = conversation?.messages ?? [];
   const linkedContexts = conversation?.contexts ?? [];
   const effectiveContexts = contexts.length ? contexts : linkedContexts;
-  const activeRun = runs.find((r) => r.status === "running");
+  const pendingResume = loadPendingRun(researchId);
+  const activeRun = runs.find(
+    (r) =>
+      r.status === "running" &&
+      ![
+        "inline_edit",
+        "continue_writing",
+        "suggest_edits",
+        "transcribe_recording",
+        "extract_document",
+        "punctuate_transcript",
+      ].includes(r.mode) &&
+      (r.mode !== "translate_paper" || pendingResume?.runId === r.id),
+  );
   const working = running || !!activeRun;
   // 근거가 바뀌어 서버가 받지 않은 요청(06 §2.2, 09 A7). 안내 문구가 그대로일 때만 [다시 보내기]를 둡니다.
   const [staleSource, setStaleSource] = useState<{

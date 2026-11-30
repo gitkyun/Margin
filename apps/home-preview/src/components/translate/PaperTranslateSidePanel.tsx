@@ -45,7 +45,7 @@ export function PaperTranslateSidePanel({
 }: {
   onClose(): void;
 }) {
-  const { mode } = useWorkspace();
+  const { mode, refresh } = useWorkspace();
   const { activePdf, selectionRequest, askWithContext } = useActivePdf();
   const [scope, setScope] = useState<Scope>("page");
   const [results, setResults] = useState<Record<string, string>>({});
@@ -154,6 +154,7 @@ export function PaperTranslateSidePanel({
         throw new Error(t("번역·요약 결과를 만들지 못했어요."));
       }
       setResults((prev) => ({ ...prev, [key]: answer }));
+      void refresh().catch(() => undefined);
     } catch (e) {
       if (controller.signal.aborted) return;
       setError((e as Error).message);
