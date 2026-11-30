@@ -9,9 +9,9 @@ import { runCreditUsage, type AICredits } from "../src/lib/ai-usage";
 const models: AIModelCapability[] = [
   { id: "legacy", label: "Legacy", thinking: ["low"] },
   {
-    id: "flash-3.8",
-    label: "Flash 3.8",
-    thinking: ["high", "medium", "low"],
+    id: "gemini-4-neon",
+    label: "Gemini 4 Neon",
+    thinking: ["low", "medium", "high", "xhigh"],
     recommended: true,
   },
   { id: "unverified", label: "Unverified", thinking: ["high"], disabled: true },
@@ -21,7 +21,7 @@ describe("account AI selection", () => {
   it("uses the recommended model rather than an arbitrary first model for obsolete preferences", () => {
     expect(
       resolveAISelection(models, { model: "removed", thinking: "medium" }),
-    ).toEqual({ model: "flash-3.8", thinking: "medium" });
+    ).toEqual({ model: "gemini-4-neon", thinking: "medium" });
   });
   it("preserves an available saved model and checks its supported effort", () => {
     expect(
@@ -30,10 +30,10 @@ describe("account AI selection", () => {
   });
   it("never selects a failed or unverified model even if it was saved or recommended", () => {
     expect(resolveAISelection(models, { model: "unverified" }).model).toBe(
-      "flash-3.8",
+      "gemini-4-neon",
     );
     expect(resolveAISelection(models, { model: "failed" }).model).toBe(
-      "flash-3.8",
+      "gemini-4-neon",
     );
     expect(resolveAISelection([{ ...models[2], recommended: true }])).toEqual({
       model: undefined,
@@ -45,13 +45,16 @@ describe("account AI selection", () => {
     expect(resolveAISelection(models, { thinking: "high" }).thinking).toBe(
       "high",
     );
+    expect(resolveAISelection(models, { thinking: "xhigh" }).thinking).toBe(
+      "xhigh",
+    );
   });
-  it("falls back to server-provided Flash 3.8 if there is no recommendation", () => {
+  it("falls back to server-provided Gemini 4 Neon if there is no recommendation", () => {
     expect(
       resolveAISelection(
         models.map((model) => ({ ...model, recommended: false })),
       ).model,
-    ).toBe("flash-3.8");
+    ).toBe("gemini-4-neon");
   });
   it("does not invent a model or effort while the capability request has no result", () => {
     expect(resolveAISelection()).toEqual({

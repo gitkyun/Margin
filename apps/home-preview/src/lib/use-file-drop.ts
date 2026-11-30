@@ -18,6 +18,9 @@ export const ASSISTANT_ACCEPT: Accept = {
   "application/pdf": [".pdf"],
   "text/plain": [".txt"],
   "text/markdown": [".md"],
+  "image/png": [".png"],
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/webp": [".webp"],
 };
 
 export interface UseFileDropOptions {

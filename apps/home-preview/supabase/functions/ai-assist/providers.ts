@@ -18,11 +18,16 @@ export interface ProviderResult {
   /** 제공사가 생성을 멈춘 이유(STOP, MAX_TOKENS 등). 응답이 없으면 비어 있습니다. */
   finishReason?: string;
 }
+export interface InlineMediaPart {
+  mimeType: string;
+  data: string;
+}
 interface RequestOptions {
   webSearch?: boolean;
   model: ModelDefinition;
   system: string;
   prompt: string;
+  inlineParts?: InlineMediaPart[];
   schema: unknown;
   thinking?: string;
   maxOutput: number;
@@ -39,6 +44,7 @@ export async function generate(
     model,
     system,
     prompt,
+    inlineParts,
     schema,
     thinking,
     maxOutput,
@@ -52,12 +58,22 @@ export async function generate(
     "x-goog-api-key": apiKey,
   };
   const url = generationUrl(provider, model.id, projectId);
+  const parts: Array<
+    { text: string } | { inlineData: { mimeType: string; data: string } }
+  > = [
+    ...(inlineParts ?? []).map((part) => ({
+      inlineData: { mimeType: part.mimeType, data: part.data },
+    })),
+    { text: prompt },
+  ];
   const body = {
     systemInstruction: { parts: [{ text: system }] },
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    contents: [{ role: "user", parts }],
     ...(webSearch ? { tools: [{ googleSearch: {} }] } : {}),
     generationConfig: {
-      ...(thinking ? { thinkingConfig: { thinkingLevel: thinking } } : {}),
+      ...(thinking
+        ? { thinkingConfig: { thinkingLevel: thinking.toUpperCase() } }
+        : {}),
       ...(!webSearch
         ? { responseMimeType: "application/json", responseSchema: schema }
         : {}),
@@ -157,11 +173,13 @@ export function reserveCredits(
   schema: unknown,
   maxOutput: number,
   webSearch = false,
+  extraInputTokens = 0,
 ): number {
   // UTF-8 bytes conservatively bound text tokens; include schema and request framing.
   const input =
     new TextEncoder().encode(system + prompt + JSON.stringify(schema)).length +
-    2048;
+    2048 +
+    Math.max(0, extraInputTokens);
   return (
     Math.ceil(input * model.inputPrice! + maxOutput * model.outputPrice!) /
       1000 +

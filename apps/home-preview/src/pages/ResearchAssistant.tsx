@@ -59,7 +59,7 @@ import {
   savePendingRun,
   type StoredRunResult,
 } from "@/lib/ai-resume";
-import { rpc } from "@/lib/repository";
+import { executeAI, rpc } from "@/lib/repository";
 import { localizeServerMessage } from "@/lib/server-messages";
 import { SaveDraftDialog, type DraftSource } from "./assistant/SaveDraftDialog";
 import { toast } from "sonner";
@@ -97,6 +97,7 @@ import {
   MAX_SOURCES,
   type AssistantPanelTab,
 } from "./assistant/AssistantPanel";
+const EXTRACT_PENDING_MARKER = "[AI 문서 분석 중]"; // i18n-ignore
 import { pendingSuggestions, runTarget } from "@/lib/assistant-runs";
 import { Tabs } from "@/components/ui/tabs";
 import { AnswerActions, questionBefore } from "./assistant/AnswerActions";
@@ -270,6 +271,7 @@ export function ResearchAssistant({
     runId = useRef(""),
     sequence = useRef(0),
     fileInput = useRef<HTMLInputElement>(null),
+    photoInput = useRef<HTMLInputElement>(null),
     scrollRef = useRef<HTMLDivElement>(null),
     stickToBottom = useRef(true),
     end = useRef<HTMLDivElement>(null),
@@ -605,30 +607,62 @@ export function ResearchAssistant({
     setUploadProgress(null);
     try {
       let p = pendingFile.current;
+      let needsAIMultimodal = false;
       if (file) {
-        const ext = file.name.split(".").at(-1)?.toLowerCase();
-        if (!["pdf", "txt", "md"].includes(ext ?? ""))
-          throw new Error(t("PDF, TXT, MD 파일만 첨부할 수 있어요."));
-        let text = "",
-          type =
-            ext === "pdf"
-              ? "application/pdf"
-              : ext === "md"
-                ? "text/markdown"
-                : "text/plain";
+        const ext = file.name.split(".").at(-1)?.toLowerCase() ?? "";
+        const isImage = ["png", "jpg", "jpeg", "webp"].includes(ext);
+        if (!["pdf", "txt", "md", "png", "jpg", "jpeg", "webp"].includes(ext))
+          throw new Error(
+            t("PDF, TXT, MD 또는 이미지(PNG·JPG·WEBP) 파일만 첨부할 수 있어요."),
+          );
+        let text = "";
+        const type =
+          ext === "pdf"
+            ? "application/pdf"
+            : ext === "md"
+              ? "text/markdown"
+              : ext === "png"
+                ? "image/png"
+                : ext === "jpg" || ext === "jpeg"
+                  ? "image/jpeg"
+                  : ext === "webp"
+                    ? "image/webp"
+                    : "text/plain";
         const cleanFile = new File([file], file.name, { type });
-        if (ext === "pdf") {
+        if (isImage) {
+          if (mode !== "connected")
+            throw new Error(
+              t("이미지는 서버에 연결된 상태에서만 AI로 읽을 수 있어요."),
+            );
+          needsAIMultimodal = true;
+          text = EXTRACT_PENDING_MARKER;
+        } else if (ext === "pdf") {
           if ((await file.slice(0, 5).text()) !== "%PDF-")
             throw new Error(
               t("PDF 파일을 읽지 못했어요. 올바른 PDF 파일인지 확인해 주세요."),
             );
-          text = (await readPDFText(file)).text;
-        } else text = await file.text();
-        if (text.length > 48000)
+          try {
+            const extracted = await readPDFText(file);
+            text = extracted.text;
+            if (extracted.unreadablePages.length > 0 && mode === "connected") {
+              needsAIMultimodal = true;
+            }
+          } catch (pdfError) {
+            if (mode === "connected") {
+              needsAIMultimodal = true;
+              text = EXTRACT_PENDING_MARKER;
+            } else {
+              throw pdfError;
+            }
+          }
+        } else {
+          text = await file.text();
+        }
+        if (text.length > 120000)
           throw new Error(
-            t("글자 수가 너무 많아요. 4만 8천 자 이하로 나눠서 첨부해 주세요."),
+            t("글자 수가 너무 많아요. 12만 자 이하로 나눠서 첨부해 주세요."),
           );
-        if (!text.trim())
+        if (!needsAIMultimodal && !text.trim())
           throw new Error(
             t(
               "읽을 수 있는 글자가 없어요. 스캔한 파일은 글자를 추출한 뒤 첨부해 주세요.",
@@ -662,7 +696,29 @@ export function ResearchAssistant({
         );
         p.uploaded = true;
       }
-      const saved = await save("attachments", p.record);
+      let saved = await save("attachments", p.record);
+      if (needsAIMultimodal || saved.text === EXTRACT_PENDING_MARKER) {
+        const extracted = await executeAI({
+          mode: "extract_document",
+          researchId,
+          attachmentId: saved.id,
+          clientRunId: crypto.randomUUID(),
+          sourceText: "",
+        });
+        const aiText = extracted.answer?.trim();
+        if (!aiText) {
+          throw new Error(
+            t("문서나 이미지에서 읽을 수 있는 내용을 찾지 못했어요."),
+          );
+        }
+        saved = await save("attachments", {
+          ...saved,
+          text: aiText,
+          ...(saved.mimeType === "application/pdf"
+            ? { textExtractionVersion: 2 as const }
+            : {}),
+        });
+      }
       await addContext({
         kind: "attachments",
         id: saved.id,
@@ -1874,13 +1930,18 @@ export function ResearchAssistant({
                   disabled={unavailable || uploading || working}
                   voiceActive={voiceOpen}
                   onAttachFile={() => openComposerFileDialog()}
-                  onAttachPhoto={() =>
-                    toast.info(
-                      t(
-                        "사진 첨부는 준비 중이에요. 지금은 PDF·TXT·MD 파일을 첨부할 수 있어요.",
-                      ),
-                    )
-                  }
+                  onAttachPhoto={() => {
+                    if (mode !== "connected") {
+                      toast.info(
+                        t("이미지는 서버에 연결된 상태에서만 AI로 읽을 수 있어요."),
+                      );
+                      return;
+                    }
+                    if (photoInput.current) {
+                      photoInput.current.value = "";
+                      photoInput.current.click();
+                    }
+                  }}
                   onToggleVoice={() => {
                     if (!dictation.supported) {
                       toast.info(
@@ -2195,6 +2256,17 @@ export function ResearchAssistant({
           else if (dropzoneRef && typeof dropzoneRef === "object")
             dropzoneRef.current = node;
           fileInput.current = node;
+        }}
+      />
+      <input
+        ref={photoInput}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        hidden
+        disabled={uploading || unavailable || working}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file && !working) void attach(file);
         }}
       />
       <SaveDraftDialog

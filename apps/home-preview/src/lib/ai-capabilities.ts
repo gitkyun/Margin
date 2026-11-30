@@ -44,6 +44,11 @@ export function resolveAISelection(
     available.find((model) => model.id === prefs.model) ??
     available.find((model) => model.recommended) ??
     available.find((model) =>
+      /(?:neon|gemini\s*4\s*neon)/i.test(
+        `${model.id.replace(/-/g, " ")} ${model.label}`,
+      ),
+    ) ??
+    available.find((model) =>
       /(?:flash\s*3[. -]?8|3[. -]?8\s*flash)/i.test(
         `${model.id.replace(/-/g, " ")} ${model.label}`,
       ),

@@ -11,55 +11,79 @@ import {
 } from "./tuning";
 
 describe("생각 단계별 출력 상한", () => {
-  it("high는 생각 토큰(실측 최대 7,860)과 답을 함께 담도록 예전 8192보다 넉넉하다", () => {
-    expect(maxOutputFor("ask_research", "high")).toBe(24576);
-    expect(maxOutputFor("ask_research", "medium")).toBe(16384);
+  it("minimal·low·medium·high·xhigh 각각에 맞는 출력 상한을 쓴다", () => {
+    expect(maxOutputFor("ask_research", "minimal")).toBe(6144);
     expect(maxOutputFor("ask_research", "low")).toBe(8192);
+    expect(maxOutputFor("ask_research", "medium")).toBe(16384);
+    expect(maxOutputFor("ask_research", "high")).toBe(32768);
+    expect(maxOutputFor("ask_research", "xhigh")).toBe(49152);
   });
-  it("이어쓰기·부분 수정은 짧은 상한을 쓰되 예전 2048보다 크다", () => {
+  it("이어쓰기·부분 수정은 최대 low 상한을 쓰고 minimal은 그대로 지킨다", () => {
+    expect(maxOutputFor("continue_writing", "minimal")).toBe(2048);
     expect(maxOutputFor("continue_writing", "low")).toBe(4096);
-    // inline_edit는 최대 thinking이 low로 제한되므로 상한은 low의 short인 4096
     expect(maxOutputFor("inline_edit", "high")).toBe(4096);
+    expect(maxOutputFor("inline_edit", "xhigh")).toBe(4096);
   });
-  it("생각 단계를 보내지 않으면 모델 기본값(가장 깊음)으로 보고 high 기준을 쓴다", () => {
+  it("생각 단계를 보내지 않으면 모델 기본값(high)으로 보고 minimal과 xhigh를 구분한다", () => {
     expect(thinkingLevel(undefined)).toBe("high");
-    expect(thinkingLevel("minimal")).toBe("low");
-    expect(maxOutputFor("ask_research", undefined)).toBe(24576);
+    expect(thinkingLevel("minimal")).toBe("minimal");
+    expect(thinkingLevel("xhigh")).toBe("xhigh");
+    expect(maxOutputFor("ask_research", undefined)).toBe(32768);
   });
 });
 
-describe("작업별 Thinking 보정 (effectiveThinking)", () => {
-  it("원고 검토와 로드맵 제안은 최소 medium으로 보장해 품질을 지킨다", () => {
+describe("작업별·모델별 Thinking 보정 (effectiveThinking)", () => {
+  it("원고 검토·로드맵·피드백 점검은 최소 medium으로 보장해 품질을 지킨다", () => {
+    expect(effectiveThinking("review_writing", "minimal")).toBe("medium");
     expect(effectiveThinking("review_writing", "low")).toBe("medium");
     expect(effectiveThinking("review_writing", "medium")).toBe("medium");
-    expect(effectiveThinking("review_writing", "high")).toBe("high");
+    expect(effectiveThinking("review_writing", "xhigh")).toBe("xhigh");
     expect(effectiveThinking("propose_roadmap", "low")).toBe("medium");
+    expect(effectiveThinking("check_feedback", "low")).toBe("medium");
   });
   it("이어쓰기와 인라인 수정은 최대 low로 제한해 속도를 지킨다", () => {
+    expect(effectiveThinking("continue_writing", "xhigh")).toBe("low");
     expect(effectiveThinking("continue_writing", "high")).toBe("low");
     expect(effectiveThinking("continue_writing", "medium")).toBe("low");
     expect(effectiveThinking("continue_writing", "low")).toBe("low");
+    expect(effectiveThinking("continue_writing", "minimal")).toBe("minimal");
     expect(effectiveThinking("inline_edit", "high")).toBe("low");
   });
-  it("일반 대화와 미팅 정리는 사용자가 고른 값을 그대로 따른다", () => {
-    expect(effectiveThinking("ask_research", "low")).toBe("low");
-    expect(effectiveThinking("ask_research", "medium")).toBe("medium");
-    expect(effectiveThinking("ask_research", "high")).toBe("high");
-    expect(effectiveThinking("organize_meeting", "low")).toBe("low");
+  it("모델이 지원하지 않는 effort는 가장 가까운 지원 단계로 맞춘다", () => {
+    expect(
+      effectiveThinking("ask_research", "xhigh", ["low", "medium", "high"]),
+    ).toBe("high");
+    expect(
+      effectiveThinking("ask_research", "minimal", [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+      ]),
+    ).toBe("low");
+  });
+  it("미디어 추출 작업은 기본 low, 최대 medium으로 제한하고 출력 상한을 넉넉히 둔다", () => {
+    expect(effectiveThinking("transcribe_recording", undefined)).toBe("low");
+    expect(effectiveThinking("transcribe_recording", "xhigh")).toBe("medium");
+    expect(maxOutputFor("transcribe_recording", "low")).toBe(32768);
+    expect(maxOutputFor("extract_document", "low")).toBe(32768);
   });
 });
 
 describe("제한 시간과 한 번 재시도", () => {
-  it("생각이 얕을수록 빨리 끊되, low는 큰 입력 대비 45초로 둔다", () => {
+  it("생각 수준에 맞는 제한 시간을 둔다", () => {
+    expect(attemptTimeoutFor("minimal")).toBe(30_000);
     expect(attemptTimeoutFor("low")).toBe(45_000);
     expect(attemptTimeoutFor("medium")).toBe(60_000);
     expect(attemptTimeoutFor("high")).toBe(90_000);
+    expect(attemptTimeoutFor("xhigh")).toBe(125_000);
   });
   it("작업 mode를 전달하면 보정된 effectiveThinking 기준 제한 시간을 쓴다", () => {
-    // review_writing은 low 요청이어도 medium으로 보정되어 60초
     expect(attemptTimeoutFor("low", "review_writing")).toBe(60_000);
-    // continue_writing은 high 요청이어도 low로 보정되어 45초
     expect(attemptTimeoutFor("high", "continue_writing")).toBe(45_000);
+    expect(
+      attemptTimeoutFor("xhigh", "ask_research", ["low", "medium", "high"]),
+    ).toBe(90_000);
   });
   const base = {
     attempt: 1,

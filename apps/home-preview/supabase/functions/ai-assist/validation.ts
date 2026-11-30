@@ -8,7 +8,10 @@ export type Mode =
   | "propose_roadmap"
   | "continue_writing"
   | "inline_edit"
-  | "suggest_edits";
+  | "suggest_edits"
+  | "check_feedback"
+  | "transcribe_recording"
+  | "extract_document";
 export interface AIInput {
   webSearch?: boolean;
   calendar?: boolean;
@@ -27,6 +30,8 @@ export interface AIInput {
   researchId: string;
   meetingId?: string;
   feedbackId?: string;
+  recordingId?: string;
+  attachmentId?: string;
   sourceText: string;
   sourceRevision?: number;
   /** suggest_edits: 고칠 글과 (선택) 그 글 평문의 범위(UTF-16 위치) */
@@ -150,6 +155,37 @@ export function validateInput(value: unknown): AIInput {
     return validateSuggestEdits(input);
   }
   if (
+    input.mode === "transcribe_recording" ||
+    input.mode === "extract_document"
+  ) {
+    if (input.webSearch || input.calendar)
+      throw new AIError(
+        "INVALID_INPUT",
+        "웹 검색과 일정 확인은 질문하기에서 따로 실행해 주세요.",
+      );
+    const targetKey =
+      input.mode === "transcribe_recording" ? "recordingId" : "attachmentId";
+    if (
+      !uuid.test(String(input.researchId)) ||
+      !uuid.test(String(input.clientRunId)) ||
+      !uuid.test(String(input[targetKey])) ||
+      (input.model !== undefined && typeof input.model !== "string") ||
+      (input.thinking !== undefined && typeof input.thinking !== "string")
+    )
+      throw new AIError("INVALID_INPUT", "요청과 파일 정보를 확인해 주세요.");
+    return {
+      mode: input.mode,
+      researchId: String(input.researchId),
+      clientRunId: String(input.clientRunId),
+      ...(input.mode === "transcribe_recording"
+        ? { recordingId: String(input.recordingId) }
+        : { attachmentId: String(input.attachmentId) }),
+      model: input.model as string | undefined,
+      thinking: input.thinking as string | undefined,
+      sourceText: "",
+    };
+  }
+  if (
     (input.webSearch !== undefined && typeof input.webSearch !== "boolean") ||
     (input.calendar !== undefined && typeof input.calendar !== "boolean")
   )
@@ -187,15 +223,21 @@ export function validateInput(value: unknown): AIInput {
         "read_material",
         "continue_writing",
         "inline_edit",
+        "check_feedback",
       ].includes(String(input.mode))
     )
       throw new AIError("INVALID_INPUT", "실행 범위를 확인해 주세요.");
+    const maxContextText =
+      input.mode === "inline_edit" || input.mode === "continue_writing"
+        ? 50000
+        : 120000;
     const selected = contexts.map((v) => {
       const c = object(v);
       if (
         !uuid.test(String(c.id)) ||
         ![
           "meetings",
+          "recordings",
           "feedback",
           "documents",
           "versions",
@@ -206,7 +248,7 @@ export function validateInput(value: unknown): AIInput {
         ].includes(String(c.kind)) ||
         typeof c.title !== "string" ||
         (c.text !== undefined &&
-          (typeof c.text !== "string" || c.text.length > 50000)) ||
+          (typeof c.text !== "string" || c.text.length > maxContextText)) ||
         (c.page !== undefined &&
           (!Number.isInteger(c.page) ||
             Number(c.page) < 1 ||
@@ -219,7 +261,7 @@ export function validateInput(value: unknown): AIInput {
       typeof input.question !== "string" ||
       input.question.length > 2000 ||
       typeof input.sourceText !== "string" ||
-      input.sourceText.length > 50000 ||
+      input.sourceText.length > maxContextText ||
       !uuid.test(String(input.clientRunId))
     )
       throw new AIError("INVALID_INPUT", "질문과 실행 정보를 확인해 주세요.");
@@ -286,6 +328,7 @@ export function validateInput(value: unknown): AIInput {
       "review_writing",
       "plan_research",
       "read_material",
+      "check_feedback",
     ].includes(String(input.mode)) &&
     !input.meetingId &&
     !input.feedbackId &&
@@ -480,9 +523,52 @@ export function verifySource(
     );
 }
 
-export function normalizeAnswer(value: unknown): string {
+export function normalizeAnswer(value: unknown, max = 12000): string {
   const output = object(value);
-  return text(output.answer, 12000, true).trim();
+  return text(output.answer, max, true).trim();
+}
+
+export function normalizeTranscript(value: unknown): {
+  answer: string;
+  segments: { text: string; final: boolean }[];
+} {
+  const output = object(value);
+  if (!Array.isArray(output.segments) || !output.segments.length) {
+    throw new AIError(
+      "NOTHING_FOUND",
+      "녹음에서 전사할 발화를 찾지 못했어요. 녹음 상태나 소리를 확인해 주세요.",
+      422,
+    );
+  }
+  const lines: string[] = [];
+  const segments: { text: string; final: boolean }[] = [];
+  let totalChars = 0;
+  for (const raw of output.segments) {
+    if (segments.length >= 3900) break;
+    const item = object(raw);
+    const spoken = typeof item.text === "string" ? item.text.trim() : "";
+    if (!spoken) continue;
+    const timestamp =
+      typeof item.timestamp === "string" ? item.timestamp.trim().slice(0, 16) : "";
+    const speaker =
+      typeof item.speaker === "string" ? item.speaker.trim().slice(0, 40) : "";
+    const prefix = [timestamp ? `[${timestamp}]` : "", speaker]
+      .filter(Boolean)
+      .join(" ");
+    const line = prefix ? `${prefix}: ${spoken}` : spoken;
+    if (totalChars + line.length + 1 > 95000) break;
+    totalChars += line.length + 1;
+    lines.push(line);
+    segments.push({ text: line, final: true });
+  }
+  if (!segments.length) {
+    throw new AIError(
+      "NOTHING_FOUND",
+      "녹음에서 전사할 발화를 찾지 못했어요. 녹음 상태나 소리를 확인해 주세요.",
+      422,
+    );
+  }
+  return { answer: lines.join("\n"), segments };
 }
 
 /** 미팅 정리의 근거 원문 하나(메모 또는 요청한 사람의 전사문) */

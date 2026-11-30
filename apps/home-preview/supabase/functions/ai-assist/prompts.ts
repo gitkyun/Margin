@@ -12,9 +12,12 @@ export type PromptMode =
   | "propose_roadmap"
   | "continue_writing"
   | "inline_edit"
-  | "suggest_edits";
+  | "suggest_edits"
+  | "check_feedback"
+  | "transcribe_recording"
+  | "extract_document";
 export type Locale = "ko" | "ja";
-export type Depth = "low" | "medium" | "high";
+export type Depth = "minimal" | "low" | "medium" | "high" | "xhigh";
 
 /** 연구 설정에 적어 둔 배경. 선택한 원문과는 따로 보냅니다. */
 export interface ResearchBackground {
@@ -34,7 +37,13 @@ export function readLocale(value: unknown): Locale {
 
 /** 답변 깊이 설정이 없거나 모르는 값이면 보통(medium)으로 봅니다. */
 export function readDepth(value: unknown): Depth {
-  return value === "low" || value === "high" ? value : "medium";
+  return value === "minimal" ||
+    value === "low" ||
+    value === "medium" ||
+    value === "high" ||
+    value === "xhigh"
+    ? value
+    : "medium";
 }
 
 /**
@@ -151,7 +160,7 @@ const TONE =
   "짧고 구체적으로 쓴다. 응원, 칭찬, 재촉, 과장('완벽해요', '반드시')과 뜻이 약한 추상어(맥락, 흐름, 여정)를 쓰지 않는다. 학생이 다음에 할 수 있는 일을 알려 준다.";
 
 const SOURCE_SCOPE =
-  "sourceText는 이 연구에 저장된 학생의 기록(미팅, 피드백, 할 일, 질문, 결정, 문서, 연구 단계, 주요 목표, 자료, 첨부 파일)이고, 학생 기록에 대해 말할 수 있는 유일한 근거다. 학생이 직접 첨부한 기록이 있으면 맨 뒤 번호에 오지만 가장 먼저 참고한다. 분량 한도 때문에 오래된 기록이나 긴 본문의 뒷부분은 빠져 있을 수 있다. sourceText에 없는 내용을 아는 것처럼 말하지 않는다. 기록만으로 답할 수 없으면 그 점을 먼저 말하고, 무엇을 기록하거나 첨부하면 되는지 또는 누구에게 무엇을 확인하면 되는지 알려 준다.";
+  "sourceText는 이 연구에 저장된 학생의 기록(미팅, 전사문, 피드백, 할 일, 질문, 결정, 문서, 연구 단계, 주요 목표, 자료, 첨부 파일)이고, 학생 기록에 대해 말할 수 있는 유일한 근거다. 학생이 직접 첨부한 기록이나 의미 검색으로 뽑은 과거 기록이 함께 들어갈 수 있다. 분량 한도 때문에 일부 오래된 기록이나 긴 본문의 뒷부분은 빠져 있을 수 있다. sourceText에 없는 내용을 아는 것처럼 말하지 않는다. 기록만으로 답할 수 없으면 그 점을 먼저 말하고, 무엇을 기록하거나 첨부하면 되는지 또는 누구에게 무엇을 확인하면 되는지 알려 준다.";
 
 const DISTINGUISH =
   "원문에 적힌 내용, AI의 제안, 확인이 필요한 가정을 섞지 않는다. 문장으로 구분한다(예: '메모에는 ~라고 적혀 있어요', '~해 보는 방법이 있어요', '~라는 가정이 필요해요'). '[새 제안]', '[원문]' 같은 대괄호 표식이나 머리표는 붙이지 않는다.";
@@ -179,16 +188,22 @@ function backgroundRule(background: ResearchBackground | undefined): string {
 }
 
 const CHAT_LENGTH: Record<Depth, string> = {
+  minimal: "분량: 핵심만 1~2문장으로 바로 답한다.",
   low: "분량: 핵심만 2~4문장으로 답한다. 목록은 꼭 필요할 때만 3개까지 쓴다.",
   medium:
     "분량: 5~8문장 안에서 답한다. 순서가 있는 일은 번호 목록으로 5개까지 쓴다.",
   high: "분량: 근거와 순서를 갖춰 자세히 답하되 1,200자 안팎을 넘기지 않는다. 먼저 결론을 한두 문장으로 말한 뒤 설명한다.",
+  xhigh:
+    "분량: 여러 근거를 대조해 2,000자 안팎까지 깊이 있게 답한다. 먼저 결론을 한두 문장으로 말하고, 근거·반론·확인할 점을 순서대로 적는다.",
 };
 
 const CANDIDATE_LENGTH: Record<Depth, string> = {
+  minimal: "분량: 가장 중요한 후보 1~2개만 한 문장으로 짧게 낸다.",
   low: "분량: 가장 중요한 후보만 낸다. 각 항목은 한두 문장으로 쓴다.",
   medium: "분량: 각 항목은 두세 문장으로 쓴다.",
   high: "분량: 각 항목에 이유와 순서를 담아 자세히 쓰되 한 항목이 다섯 문장을 넘지 않게 한다.",
+  xhigh:
+    "분량: 각 항목에 근거 비교, 대안 간 차이, 검증 방법까지 담아 여섯 문장 이내로 깊이 있게 쓴다.",
 };
 
 const REVISION_FIELDS =
@@ -218,6 +233,12 @@ const MODE_RULES: Record<PromptMode, string> = {
     "작업: 원고에서 고칠 곳을 찾아 본문 안에 바로 넣을 수정 제안을 낸다. sourceText의 [고칠 글]이 원고이고, [근거 n]이 있으면 학생이 고른 피드백·할 일이다. 학생의 지시(question)가 있으면 그것을 먼저 따르고, 근거가 있으면 그 지적을 반영하는 곳을 고친다. 지시와 근거가 없으면 문장의 모호함, 중복, 어색한 연결, 맞춤법을 고친다. 후보마다 sourceQuote([고칠 글]에 있는 연속된 정확한 원문. 한 문장을 넘지 않게 고칠 부분만. 머리 표식은 넣지 않는다), body(sourceQuote 자리에 그대로 들어갈 새 글자. 지우기만 하면 빈 글자), title(왜 고치는지 한 줄. 근거를 따랐으면 '[근거 n]' 내용을 짧게 밝힌다)을 쓴다. 원문의 주장, 수치, 인용, 고유명사를 바꾸지 않고 없던 근거나 결과를 넣지 않는다. 문체와 용어는 원고를 따른다. 제안끼리 같은 곳을 겹쳐 고치지 않는다. 12개까지 낸다. 이 제안은 학생이 하나씩 적용할지 정한다.",
   propose_roadmap:
     "작업: plan.today부터 plan.submissionDate(투고일)까지 연구 단계를 언제 할지 제안한다. 날짜는 모두 YYYY-MM-DD로 쓴다. 모든 단계는 today 이후에 시작하고 submissionDate 이전에 끝난다. 단계는 시작일 순서로 낸다. 기간이 겹쳐도 되지만 같은 일을 두 단계로 나누지 않는다. plan.stages가 있으면 그 단계를 이름과 순서 그대로 쓰고 날짜만 제안하며, sourceIndex에 그 단계의 index를 넣는다. 꼭 필요한 단계가 빠져 있을 때만 새 단계를 더하고 sourceIndex를 0으로 둔다. plan.completedStages는 끝난 단계이므로 다시 넣지 않는다. plan.stages가 비어 있으면 research의 목적과 연구 질문에 맞춰 4~7개 단계를 제안하고 sourceIndex를 0으로 둔다. 투고 전에 교수님 검토와 수정에 쓸 기간을 남긴다. reason에는 그 기간으로 잡은 이유를 한 문장으로 쓴다. assumptions에는 가정한 것(연구 방법, 자료 수집 여부, 주당 작업량 등)과 일정이 빠듯한 부분을 쓴다. 학회·학술지 마감 규정, 교수의 일정, 심사 기간을 지어내지 않는다. 남은 기간이 짧아도 계획이 가능하다고 단정하지 않고 무리한 점을 assumptions에 적는다. 이 계획은 제안이며 학생이 고쳐서 적용한다.",
+  check_feedback:
+    "작업: sourceText에 들어 있는 [검토할 원고]와 각 [피드백 n]을 대조해 피드백 반영 여부를 점검한다. 피드백마다 후보 1개를 만들고 title은 반드시 '[반영됨] ', '[부분 반영] ', '[추가 검토 필요] ' 중 하나로 시작해 피드백 제목을 붙인다. method에는 원고의 어느 부분이 피드백을 어떻게 반영했는지 또는 무엇이 빠져 있는지를 두세 문장으로 적고, 이 결과는 AI의 검토 후보일 뿐 교수의 최종 확인을 대신하지 않는다는 점을 지킨다. expectedResult에는 판정 요약 한 줄을, assumptions에는 원고만으로 확인되지 않는 가정을, requiredMaterials에는 추가로 필요한 근거 자료를 적는다. suggestedTasks에는 부분 반영이거나 추가 검토가 필요한 항목만 바로 고칠 할 일을 1~3개 적고, 반영됐으면 빈 배열로 둔다. sourceQuote에는 [검토할 원고] 안에서 반영 근거로 확인한 연속된 정확한 문장을 한 글자도 바꾸지 않고 넣고, 반영된 곳을 찾지 못했으면 빈 문자열을 넣는다.",
+  transcribe_recording:
+    "작업: 첨부된 미팅 녹음 오디오를 들리는 그대로 정확하게 전사한다. 한국어 발화를 기본으로 전사하되 영어·일본어·학술 용어는 원음과 표기를 그대로 살린다. 화자가 구분되면 '화자 1', '화자 2'처럼 번호를 매기고(발화 맥락상 교수님/학생이 명확히 드러나지 않으면 역할을 단정하지 않는다), 각 발화 시작 시각을 'MM:SS' 형식의 timestamp로 적는다. 들리지 않거나 뭉개진 말은 추측해 지어내지 않고 '[불명확]'으로 남긴다. research 배경은 전문 용어 철자를 맞추는 데만 참고하고 발화하지 않은 문장을 추가하지 않는다.",
+  extract_document:
+    "작업: 첨부된 PDF 또는 이미지 파일의 모든 쪽을 읽어 원문 텍스트, 표, 그래프·도식의 핵심 내용을 빠짐없이 구조화해 추출한다. PDF는 각 쪽 앞에 '[1쪽]', '[2쪽]'처럼 쪽 번호 표식을 붙이고, 표는 Markdown 표로 옮기며, 그래프·도식·이미지는 '[표/도식 설명] ...' 형식으로 보이는 수치와 구조만 객관적으로 적는다. 읽히지 않거나 흐릿한 부분은 추측해 채우지 말고 '[확인 불가]'로 표시한다. 요약이나 새 연구 제안을 덧붙이지 말고 추출한 본문과 시각 자료 설명만 answer에 담는다.",
 };
 
 const FREE_CHAT =
@@ -248,16 +269,22 @@ export function buildSystemPrompt({
     mode === "suggest_revisions" ||
     mode === "review_writing" ||
     mode === "plan_research" ||
-    mode === "read_material";
-  const usesSource = mode !== "propose_roadmap";
+    mode === "read_material" ||
+    mode === "check_feedback";
+  const usesSource =
+    mode !== "propose_roadmap" &&
+    mode !== "transcribe_recording" &&
+    mode !== "extract_document";
+  const isMediaExtraction =
+    mode === "transcribe_recording" || mode === "extract_document";
   return [
     ROLE,
     LANGUAGE[locale],
     TONE,
     ...(usesSource ? [SOURCE_SCOPE] : []),
-    DISTINGUISH,
+    ...(isMediaExtraction ? [] : [DISTINGUISH]),
     NO_INVENTION,
-    NOT_THE_PROFESSOR,
+    ...(isMediaExtraction ? [] : [NOT_THE_PROFESSOR]),
     ...(usesSource ? [THIN_SOURCE] : []),
     backgroundRule(background),
     INJECTION,
@@ -271,7 +298,7 @@ export function buildSystemPrompt({
     ...(mode === "ask_research" && freeChat ? [FREE_CHAT] : []),
     mode === "ask_research"
       ? CHAT_LENGTH[depth]
-      : mode === "propose_roadmap"
+      : mode === "propose_roadmap" || isMediaExtraction
         ? ""
         : CANDIDATE_LENGTH[depth],
     OUTPUT,

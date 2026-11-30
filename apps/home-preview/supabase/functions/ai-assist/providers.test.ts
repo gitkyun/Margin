@@ -1,8 +1,16 @@
 import { expect, it } from "vitest";
 import { availableModels } from "./models";
 import { usageCredits, reserveCredits } from "./providers";
+const flashAfterJan = () =>
+  availableModels("", new Date("2027-01-01")).find(
+    (m) => m.id === "gemini-3.8-flash",
+  )!;
+const neonModel = () =>
+  availableModels("", new Date("2026-12-01")).find(
+    (m) => m.id === "gemini-4-neon",
+  )!;
 it("accounts for cache and reasoning exactly once", () => {
-  const model = availableModels("", new Date("2027-01-01"))[0];
+  const model = flashAfterJan();
   expect(
     usageCredits(model, {
       input: 1000,
@@ -13,6 +21,16 @@ it("accounts for cache and reasoning exactly once", () => {
       known: true,
     }),
   ).toBe(2.325);
+  expect(
+    usageCredits(neonModel(), {
+      input: 1000,
+      cached: 500,
+      output: 200,
+      reasoning: 50,
+      cacheWrite: 0,
+      known: true,
+    }),
+  ).toBe(4.575);
   expect(() =>
     usageCredits(model, {
       input: 0,
@@ -24,10 +42,20 @@ it("accounts for cache and reasoning exactly once", () => {
     }),
   ).toThrow("USAGE_UNCONFIRMED");
 });
-it("reserves enough for the full permitted output and UTF8 input", () => {
-  const model = availableModels("", new Date("2027-01-01"))[0];
+it("reserves enough for the full permitted output, UTF8 input, and inline media", () => {
+  const model = flashAfterJan();
   const reserve = reserveCredits(model, "한글 지침", "질문", {}, 8192);
   expect(reserve).toBeGreaterThan((8192 * 7.5) / 1000);
+  const withMedia = reserveCredits(
+    model,
+    "한글 지침",
+    "질문",
+    {},
+    8192,
+    false,
+    4000,
+  );
+  expect(withMedia).toBeGreaterThan(reserve);
 });
 const generateWith = async (usageMetadata: Record<string, number>) => {
   const { generate } = await import("./providers");
@@ -81,7 +109,7 @@ it("falls back to adding thinking tokens when the total is missing", async () =>
   expect(usage.output).toBe(25);
 });
 it("adds real query fees and reserves search headroom", () => {
-  const model = availableModels("", new Date("2027-01-01"))[0];
+  const model = flashAfterJan();
   const usage = {
     input: 1000,
     cached: 0,
@@ -136,13 +164,22 @@ it("enables actual search without a JSON schema, preserving ordinary JSON mode",
       projectId: "test",
       provider: "vertex",
     };
-    const result = await generate({ ...opts, webSearch: true });
-    await generate(opts);
+    const result = await generate({ ...opts, webSearch: true, thinking: "xhigh" });
+    await generate({
+      ...opts,
+      inlineParts: [{ mimeType: "audio/webm", data: "AAAA" }],
+    });
     expect(bodies[0].tools).toEqual([{ googleSearch: {} }]);
+    expect(bodies[0].generationConfig.thinkingConfig).toEqual({
+      thinkingLevel: "XHIGH",
+    });
     expect(bodies[0].generationConfig.responseSchema).toBeUndefined();
     expect(result.grounding?.sources).toHaveLength(1);
     expect(result.usage.searchQueries).toBe(1);
     expect(bodies[1].tools).toBeUndefined();
+    expect(bodies[1].contents[0].parts[0]).toEqual({
+      inlineData: { mimeType: "audio/webm", data: "AAAA" },
+    });
     expect(bodies[1].generationConfig.responseMimeType).toBe(
       "application/json",
     );

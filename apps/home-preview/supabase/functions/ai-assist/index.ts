@@ -1,9 +1,12 @@
 import { calendarContexts } from "./calendar.ts";
 import {
+  checkFeedbackSourceText,
+  overflowChunks,
   WORKSPACE_BUDGET,
   WORKSPACE_KINDS,
   workspaceContexts,
   workspaceSourceText,
+  type WorkspaceRecord,
   type WorkspaceTask,
 } from "./workspace.ts";
 import type { WebGrounding } from "./grounding.ts";
@@ -13,9 +16,15 @@ import {
   generate,
   reserveCredits,
   usageCredits,
+  type InlineMediaPart,
   type ProviderResult,
   type TokenUsage,
 } from "./providers.ts";
+import { downloadAuthorizedMedia, estimateMediaTokens } from "./media.ts";
+import {
+  EMBEDDING_PRICE_PER_M,
+  retrieveRelevantPassages,
+} from "./retrieval.ts";
 import {
   attemptTimeoutFor,
   effectiveThinking,
@@ -47,6 +56,7 @@ import {
   normalizeCandidates,
   normalizeOrganize,
   normalizeSuggestEdits,
+  normalizeTranscript,
   type OrganizeSource,
   normalizeAnswer,
   validateInput,
@@ -57,7 +67,7 @@ const url = Deno.env.get("SUPABASE_URL") ?? "";
 const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const apiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
-const defaultModel = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.8-flash";
+const defaultModel = Deno.env.get("GEMINI_MODEL") ?? "gemini-4-neon";
 const models = availableModels(defaultModel);
 // 연결 경로를 명시한 설정을 우선합니다. 접두사 판별은 기존 설정과의 호환용입니다.
 const provider =
@@ -144,6 +154,25 @@ const suggestEditsSchema = {
     },
   },
   required: ["candidates"],
+};
+
+const transcribeSchema = {
+  type: "OBJECT",
+  properties: {
+    segments: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          timestamp: { type: "STRING" },
+          speaker: { type: "STRING" },
+          text: { type: "STRING" },
+        },
+        required: ["timestamp", "speaker", "text"],
+      },
+    },
+  },
+  required: ["segments"],
 };
 
 async function rest(path: string, init: RequestInit = {}): Promise<unknown> {
@@ -414,7 +443,7 @@ async function handle(request: Request): Promise<Response> {
       : validateInput(parsed);
     const locale = readLocale(body0.locale);
     const resumable = body0.resumable === true;
-    const model = input.model ?? "gemini-3.8-flash";
+    const model = input.model ?? defaultModel;
     const selectedModel = models.find((item) => item.id === model);
     if (!selectedModel)
       throw new AIError("MODEL_UNAVAILABLE", "허용된 모델을 선택해 주세요.");
@@ -429,7 +458,11 @@ async function handle(request: Request): Promise<Response> {
         "INVALID_INPUT",
         "이 모델에서 지원하는 생각 수준을 선택해 주세요.",
       );
-    const effectiveLevel = effectiveThinking(input.mode, input.thinking);
+    const effectiveLevel = effectiveThinking(
+      input.mode,
+      input.thinking,
+      selectedModel.thinking,
+    );
     runInfo = {
       mode: input.mode,
       model,
@@ -477,8 +510,15 @@ async function handle(request: Request): Promise<Response> {
     // suggest_edits: 고칠 글의 평문과 범위(제안 위치를 확인하는 기준)
     let editText = "";
     let editRange: { start: number; end: number } | undefined;
+    let inlineParts: InlineMediaPart[] | undefined;
+    let extraInputTokens = 0;
+    let embeddingTokens = 0;
     // 요청한 사람의 토큰으로 읽어 기존 RLS 정책이 비공개 기록을 그대로 걸러냅니다.
-    const loadWorkspace = async (task: WorkspaceTask, used = 0) => {
+    const loadWorkspace = async (
+      task: WorkspaceTask,
+      used = 0,
+      semanticQuery = "",
+    ) => {
       const query = new URLSearchParams({
         research_id: `eq.${input.researchId}`,
         kind: `in.(${WORKSPACE_KINDS.join(",")})`,
@@ -489,17 +529,77 @@ async function handle(request: Request): Promise<Response> {
       const response = await fetch(`${url}/rest/v1/rms_records?${query}`, {
         headers: { apikey: publishableKey, Authorization: token },
       });
-      const rows = response.ok ? await response.json() : null;
+      const rows = (response.ok ? await response.json() : null) as
+        | WorkspaceRecord[]
+        | null;
       if (!Array.isArray(rows))
         throw new AIError(
           "SOURCE_UNAVAILABLE",
           "연구 기록을 불러오지 못했어요. 다시 시도해 주세요.",
           502,
         );
+      // 녹음 기록이 있을 때만 요청한 사람의 전사문을 추가로 읽습니다.
+      const transcripts = new Map<string, string>();
+      const liveRecordings = rows.filter(
+        (r) => r.kind === "recordings" && !r.data?.archivedAt && !r.data?.deletedAt,
+      );
+      if (liveRecordings.length && task === "ask_research") {
+        const tQuery = new URLSearchParams({
+          recording_id: `in.(${liveRecordings.map((r) => r.id).join(",")})`,
+          user_id: `eq.${user.id}`,
+          select: "recording_id,edited_text",
+        });
+        const tResp = await fetch(
+          `${url}/rest/v1/rms_live_transcripts?${tQuery}`,
+          { headers: { apikey: publishableKey, Authorization: token } },
+        );
+        if (tResp.ok) {
+          const tRows = await tResp.json().catch(() => []);
+          if (Array.isArray(tRows)) {
+            for (const row of tRows) {
+              if (
+                typeof row?.recording_id === "string" &&
+                typeof row?.edited_text === "string" &&
+                row.edited_text.trim()
+              ) {
+                transcripts.set(row.recording_id, row.edited_text);
+              }
+            }
+          }
+        }
+      }
+      const exclude = new Set(contexts.map((c) => c.id));
+      const totalBudget = Math.max(0, WORKSPACE_BUDGET - used);
+      const semanticReserve =
+        task === "ask_research" && semanticQuery.trim() && apiKey
+          ? Math.min(24000, Math.floor(totalBudget * 0.2))
+          : 0;
       const found = workspaceContexts(rows, task, {
-        exclude: new Set(contexts.map((c) => c.id)),
-        budget: Math.max(0, WORKSPACE_BUDGET - used),
+        exclude,
+        budget: Math.max(0, totalBudget - semanticReserve),
+        transcripts,
       });
+      if (semanticReserve > 0) {
+        const chunks = overflowChunks(rows, found, { exclude, transcripts });
+        if (chunks.length) {
+          const usedChars = found.reduce(
+            (sum, c) => sum + c.title.length + c.text.length + 16,
+            0,
+          );
+          const remaining = Math.max(0, totalBudget - usedChars);
+          const recalled = await retrieveRelevantPassages({
+            query: semanticQuery,
+            chunks,
+            maxChars: remaining,
+            provider,
+            projectId,
+            apiKey,
+            signal: request.signal,
+          });
+          embeddingTokens += recalled.tokens;
+          found.push(...recalled.passages);
+        }
+      }
       for (const c of found) workspaceIds.add(c.id);
       return found;
     };
@@ -513,6 +613,7 @@ async function handle(request: Request): Promise<Response> {
         "review_writing",
         "plan_research",
         "read_material",
+        "check_feedback",
       ].includes(input.mode);
     let freeChat =
       !contexts.length &&
@@ -659,6 +760,61 @@ async function handle(request: Request): Promise<Response> {
           "저장된 일정과 마감 기록이 없습니다. 날짜를 추측하지 말고 일정 등록을 안내하세요.";
     } else if (isRoadmap) {
       contexts = [];
+    } else if (
+      input.mode === "transcribe_recording" ||
+      input.mode === "extract_document"
+    ) {
+      if (!apiKey)
+        throw new AIError(
+          "NOT_CONFIGURED",
+          "연구 도우미에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요. 직접 작성한 내용은 유지됩니다.",
+          503,
+        );
+      const targetKind =
+        input.mode === "transcribe_recording" ? "recordings" : "attachments";
+      const targetId =
+        input.mode === "transcribe_recording"
+          ? input.recordingId!
+          : input.attachmentId!;
+      const [allowed, rows] = (await Promise.all([
+        rpc("rms_record_access", { p_id: targetId, p_user: user.id }),
+        rest(
+          `rms_records?${new URLSearchParams({ id: `eq.${targetId}`, research_id: `eq.${input.researchId}`, kind: `eq.${targetKind}`, select: "data" })}`,
+        ),
+      ])) as [unknown, { data: Record<string, unknown> }[]];
+      if (!allowed || rows.length !== 1)
+        throw new AIError("FORBIDDEN", "선택한 파일을 읽을 수 없습니다.", 403);
+      const stored = rows[0].data;
+      if (stored.archivedAt || stored.deletedAt)
+        throw new AIError("SOURCE_MISSING", "보관하거나 삭제한 파일이에요.", 409);
+      const storagePath =
+        typeof stored.storagePath === "string" ? stored.storagePath : "";
+      if (!storagePath)
+        throw new AIError("SOURCE_MISSING", "저장된 파일 경로가 없어요.", 409);
+      const mimeType =
+        typeof stored.mimeType === "string" && stored.mimeType
+          ? stored.mimeType
+          : input.mode === "transcribe_recording"
+            ? "audio/webm"
+            : "application/pdf";
+      const media = await downloadAuthorizedMedia({
+        bucket: "research-private",
+        path: storagePath,
+        token,
+        supabaseUrl: url,
+        publishableKey,
+        signal: request.signal,
+      });
+      const resolvedMime =
+        mimeType === "application/octet-stream" && media.contentType
+          ? media.contentType
+          : mimeType;
+      inlineParts = [{ mimeType: resolvedMime, data: media.data }];
+      extraInputTokens = estimateMediaTokens(resolvedMime, media.byteLength);
+      const title = String(stored.title ?? stored.fileName ?? targetId);
+      contexts = [{ id: targetId, kind: targetKind, title }];
+      workspaceIds.add(targetId);
+      input.sourceText = title;
     } else if (contexts.length) {
       // 자료마다 접근 확인과 원문 읽기를 함께 보내고, 자료끼리도 동시에 읽습니다(순서는 유지).
       const verified: Array<
@@ -689,9 +845,11 @@ async function handle(request: Request): Promise<Response> {
                   ? stored.text
                   : c.kind === "tasks"
                     ? stored.title + "\n" + (stored.description ?? "")
-                    : c.kind === "versions"
+                    : c.kind === "recordings"
                       ? (c.text ?? "")
-                      : JSON.stringify(stored),
+                      : c.kind === "versions"
+                        ? (c.text ?? "")
+                        : JSON.stringify(stored),
           );
           if (
             (c.kind === "meetings" && c.revision !== stored.memoRevision) ||
@@ -702,7 +860,11 @@ async function handle(request: Request): Promise<Response> {
               "자료가 변경되었습니다. 최신 내용을 다시 선택해 주세요.",
               409,
             );
-          if (c.text && !original.includes(c.text))
+          if (
+            c.kind !== "recordings" &&
+            c.text &&
+            !original.includes(c.text)
+          )
             throw new AIError(
               "SOURCE_CHANGED",
               "선택한 문단이 바뀌었습니다. 다시 선택해 주세요.",
@@ -717,13 +879,16 @@ async function handle(request: Request): Promise<Response> {
         }),
       );
       contexts = verified;
-      input.sourceText = verified
-        .map(
-          (c) =>
-            `[근거 ${verified.indexOf(c) + 1}] ${c.title}${c.page ? " · " + c.page + "쪽" : ""}\n${c.text}`,
-        )
-        .join("\n\n");
-      if (input.sourceText.length > 50000)
+      input.sourceText =
+        input.mode === "check_feedback"
+          ? checkFeedbackSourceText(verified)
+          : verified
+              .map(
+                (c) =>
+                  `[근거 ${verified.indexOf(c) + 1}] ${c.title}${c.page ? " · " + c.page + "쪽" : ""}\n${c.text}`,
+              )
+              .join("\n\n");
+      if (input.sourceText.length > WORKSPACE_BUDGET + 10000)
         throw new AIError("INPUT_TOO_LARGE", "선택한 범위를 줄여 주세요.", 413);
       if (input.mode === "ask_research") {
         // 첨부한 기록의 글자 수를 먼저 빼고, 남는 한도만큼 이 연구의 나머지 기록을 읽습니다.
@@ -731,6 +896,7 @@ async function handle(request: Request): Promise<Response> {
         const rest = await loadWorkspace(
           "ask_research",
           input.sourceText.length,
+          input.question ?? "",
         );
         contexts = [...rest, ...verified];
         input.sourceText = workspaceSourceText(
@@ -754,7 +920,7 @@ async function handle(request: Request): Promise<Response> {
         throw new AIError("INVALID_INPUT", "수정할 피드백을 선택해 주세요.");
     } else if (freeChat) {
       // 첨부가 없어도 이 연구의 기록 전체를 읽습니다. 기록이 하나도 없을 때만 질문과 대화만 보냅니다.
-      contexts = await loadWorkspace("ask_research");
+      contexts = await loadWorkspace("ask_research", 0, input.question ?? "");
       input.sourceText = workspaceSourceText(
         contexts as { id: string; kind: string; title: string; text: string }[],
       );
@@ -772,13 +938,23 @@ async function handle(request: Request): Promise<Response> {
               : input.mode === "review_writing"
                 ? "검토할 문서가 아직 없어요. 문서를 작성한 뒤 다시 요청해 주세요."
                 : input.mode === "read_material"
-                  ? "요약할 파일이 없어요. PDF·TXT·MD 파일을 첨부해 주세요."
-                  : "정리할 할 일·일정 기록이 아직 없어요.",
+                  ? "요약할 파일이 없어요. PDF·TXT·MD·사진 파일을 첨부해 주세요."
+                  : input.mode === "check_feedback"
+                    ? "대조할 원고와 피드백이 아직 없어요. 문서와 피드백을 먼저 저장해 주세요."
+                    : "정리할 할 일·일정 기록이 아직 없어요.",
           409,
         );
-      input.sourceText = workspaceSourceText(
-        contexts as { id: string; kind: string; title: string; text: string }[],
-      );
+      input.sourceText =
+        input.mode === "check_feedback"
+          ? checkFeedbackSourceText(contexts)
+          : workspaceSourceText(
+              contexts as {
+                id: string;
+                kind: string;
+                title: string;
+                text: string;
+              }[],
+            );
       // 대상이 하나인 요청은 저장된 원문 그대로라 발췌 확인(sourceQuote)과 버전 대조가 맞습니다.
       if (contexts.length === 1) input.sourceRevision = contexts[0].revision;
     } else {
@@ -934,15 +1110,26 @@ async function handle(request: Request): Promise<Response> {
         });
     const schema = plan
       ? roadmapSchema
-      : ["ask_research", "continue_writing", "inline_edit"].includes(input.mode)
-        ? chatSchema
-        : input.mode === "organize_meeting"
-          ? organizeSchema
-          : input.mode === "suggest_edits"
-            ? suggestEditsSchema
-            : revisionSchema;
+      : input.mode === "transcribe_recording"
+        ? transcribeSchema
+        : [
+              "ask_research",
+              "continue_writing",
+              "inline_edit",
+              "extract_document",
+            ].includes(input.mode)
+          ? chatSchema
+          : input.mode === "organize_meeting"
+            ? organizeSchema
+            : input.mode === "suggest_edits"
+              ? suggestEditsSchema
+              : revisionSchema;
     // 생각 토큰도 출력 상한 안에서 쓰므로 생각 단계에 맞춰 상한을 둡니다(tuning.ts).
-    const maxOutput = maxOutputFor(input.mode, input.thinking);
+    const maxOutput = maxOutputFor(
+      input.mode,
+      input.thinking,
+      selectedModel.thinking,
+    );
     const prompt = input.webSearch
       ? JSON.stringify({ question: input.question })
       : buildUserPayload({
@@ -971,6 +1158,7 @@ async function handle(request: Request): Promise<Response> {
         schema,
         maxOutput,
         input.webSearch,
+        extraInputTokens + embeddingTokens,
       ),
     })) as {
       run_id: string;
@@ -988,7 +1176,11 @@ async function handle(request: Request): Promise<Response> {
     runInfo = { ...runInfo, maxOutput, inputChars: prompt.length };
     // 생각 단계별 제한 시간으로 한 번 기다리고, 시간 초과면 남은 시간 안에서 한 번만 다시 보냅니다. 같은 실행 번호와 예약을 그대로 쓰므로 크레딧은 한 번만 예약되고, 정산은 받은 응답의
     // 실제 사용량으로만 합니다. 작업 특성에 따라 보정된 생각 단계(effectiveLevel)를 바탕으로 제한 시간을 정합니다.
-    const attemptTimeout = attemptTimeoutFor(input.thinking, input.mode);
+    const attemptTimeout = attemptTimeoutFor(
+      input.thinking,
+      input.mode,
+      selectedModel.thinking,
+    );
     const modelStarted = performance.now();
     let result: ProviderResult | undefined;
     for (let attempt = 1; ; attempt++) {
@@ -1025,6 +1217,7 @@ async function handle(request: Request): Promise<Response> {
           model: selectedModel,
           system: systemPrompt,
           prompt,
+          inlineParts,
           schema,
           thinking: effectiveLevel,
           maxOutput,
@@ -1099,14 +1292,17 @@ async function handle(request: Request): Promise<Response> {
     const ledgerUsage = measuredUsage?.known
       ? {
           ...measuredUsage,
+          ...(embeddingTokens > 0 ? { embeddingTokens } : {}),
           ...(finishReason ? { finishReason } : {}),
           attempts,
           // 정산 내역에 멈춘 이유·시도 횟수·구간 시간도 남겨 느린 실행을 나중에 찾을 수 있게 합니다.
           timing: { ...clock.marks },
         }
       : undefined;
+    const embeddingCredits =
+      Math.ceil(embeddingTokens * EMBEDDING_PRICE_PER_M) / 1000;
     const usageAmount = ledgerUsage
-      ? usageCredits(selectedModel, measuredUsage!)
+      ? usageCredits(selectedModel, measuredUsage!) + embeddingCredits
       : 0;
     settleOnly = ledgerUsage
       ? async () => {
@@ -1155,6 +1351,19 @@ async function handle(request: Request): Promise<Response> {
         502,
       );
     }
+    const transcriptResult =
+      input.mode === "transcribe_recording"
+        ? normalizeTranscript(candidateData)
+        : null;
+    const answerText = transcriptResult
+      ? transcriptResult.answer
+      : input.mode === "extract_document"
+        ? normalizeAnswer(candidateData, 90000)
+        : ["ask_research", "continue_writing", "inline_edit"].includes(
+              input.mode,
+            )
+          ? normalizeAnswer(candidateData)
+          : undefined;
     const roadmap = plan ? normalizeRoadmap(candidateData, plan) : undefined;
     const organized =
       input.mode === "organize_meeting" && !plan
@@ -1173,9 +1382,7 @@ async function handle(request: Request): Promise<Response> {
       ? edits.candidates
       : organized
         ? organized.candidates
-        : ["ask_research", "continue_writing", "inline_edit"].includes(
-              input.mode,
-            ) || plan
+        : answerText !== undefined || plan
           ? []
           : normalizeCandidates(
               candidateData,
@@ -1188,10 +1395,9 @@ async function handle(request: Request): Promise<Response> {
       candidates,
       ...(droppedQuotes ? { droppedQuotes } : {}),
       ...(input.webSearch ? { webGrounding } : {}),
-      ...(["ask_research", "continue_writing", "inline_edit"].includes(
-        input.mode,
-      )
-        ? { answer: normalizeAnswer(candidateData) }
+      ...(answerText !== undefined ? { answer: answerText } : {}),
+      ...(transcriptResult
+        ? { transcriptSegments: transcriptResult.segments }
         : {}),
       ...(roadmap ? { roadmap } : {}),
     };
@@ -1256,10 +1462,9 @@ async function handle(request: Request): Promise<Response> {
       ...(droppedQuotes ? { droppedQuotes } : {}),
       creditsUsed: chargedCredits > 0 ? chargedCredits : undefined,
       creditStatus: settled ? "settled" : "pending",
-      ...(["ask_research", "continue_writing", "inline_edit"].includes(
-        input.mode,
-      )
-        ? { answer: normalizeAnswer(candidateData) }
+      ...(answerText !== undefined ? { answer: answerText } : {}),
+      ...(transcriptResult
+        ? { transcriptSegments: transcriptResult.segments }
         : {}),
       ...(roadmap ? { roadmap } : {}),
       model,

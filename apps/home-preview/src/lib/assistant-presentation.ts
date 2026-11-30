@@ -4,16 +4,16 @@ import { t } from "@/lib/i18n";
 
 // Values sent to the server are unchanged. Only allowed capability values enter the UI.
 export const reviewDepthLabels: Record<string, string> = {
+  minimal: t("최소"),
   low: t("간단히"),
-  minimal: t("간단히"),
   medium: t("보통"),
   high: t("자세히"),
   max: t("최대한 자세히"),
   xhigh: t("최대한 자세히"),
 };
 export const reviewDepthHints: Record<string, string> = {
+  minimal: t("생각 과정을 거의 생략하고 바로 답해요."),
   low: t("빠르게 답해요."),
-  minimal: t("빠르게 답해요."),
   medium: t("조금 더 생각한 뒤 답해요."),
   high: t("더 오래 생각한 뒤 답해요. 시간이 더 걸릴 수 있어요."),
   max: t("더 깊이 검토해요. 시간과 크레딧이 더 들 수 있어요."),
@@ -48,9 +48,13 @@ export function workingMascot(mode: AIInput["mode"] | string): MascotState {
     case "review_writing":
       return "writing";
     case "plan_research":
+    case "check_feedback":
       return "analyzing";
     case "read_material":
+    case "extract_document":
       return "searching";
+    case "transcribe_recording":
+      return "processing";
     default:
       return "chatting";
   }
@@ -65,4 +69,7 @@ export const workMessages: Record<AIInput["mode"], string> = {
   plan_research: t("남은 할 일과 다음 미팅 준비를 살펴보고 있어요."),
   read_material: t("선택한 자료 구간을 읽고 있어요."),
   ask_research: t("선택한 기록을 바탕으로 답변을 준비하고 있어요."),
+  check_feedback: t("미해결 피드백이 원고에 반영됐는지 대조하고 있어요."),
+  transcribe_recording: t("녹음 파일에서 화자와 시간표를 구분해 전사하고 있어요."),
+  extract_document: t("문서와 그림의 내용을 읽고 있어요."),
 };
