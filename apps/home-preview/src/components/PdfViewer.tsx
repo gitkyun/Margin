@@ -598,56 +598,61 @@ export function PdfViewer({
           {version.fileName}
         </span>
         <div className="pdf-controls">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("이전 페이지")}
-            ref={prevButton}
-            disabled={!doc || page <= 1}
-            onClick={() => {
-              if (page - 1 <= 1) refocus.current = "next";
-              jumpToPage(page - 1);
-            }}
-          >
-            <Icon name="chevron-left" size={16} />
-          </Button>
-          <form
-            className="pdf-page-jump"
-            onSubmit={(e) => {
-              e.preventDefault();
-              commitPageInput();
-            }}
-          >
-            <input
-              type="text"
-              inputMode="numeric"
-              className="pdf-page-input"
-              aria-label={t("이동할 페이지")}
-              value={pageInput}
-              disabled={!doc}
-              onChange={(e) => setPageInput(e.target.value.replace(/[^0-9]/g, ""))}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && isImeComposing(e)) e.preventDefault();
+          <span className="pdf-control-group">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("이전 페이지")}
+              ref={prevButton}
+              disabled={!doc || page <= 1}
+              onClick={() => {
+                if (page - 1 <= 1) refocus.current = "next";
+                jumpToPage(page - 1);
               }}
-              onBlur={commitPageInput}
-            />
-            <span className="pdf-page-number" role="status" aria-atomic="true">
-              / {doc?.numPages ?? "—"}
-            </span>
-          </form>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("다음 페이지")}
-            ref={nextButton}
-            disabled={!doc || page >= doc.numPages}
-            onClick={() => {
-              if (doc && page + 1 >= doc.numPages) refocus.current = "prev";
-              jumpToPage(page + 1);
-            }}
-          >
-            <Icon name="chevron-right" size={16} />
-          </Button>
+            >
+              <Icon name="chevron-left" size={16} />
+            </Button>
+            <form
+              className="pdf-page-jump"
+              onSubmit={(e) => {
+                e.preventDefault();
+                commitPageInput();
+              }}
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                className="pdf-page-input"
+                aria-label={t("이동할 페이지")}
+                value={pageInput}
+                disabled={!doc}
+                onChange={(e) =>
+                  setPageInput(e.target.value.replace(/[^0-9]/g, ""))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && isImeComposing(e))
+                    e.preventDefault();
+                }}
+                onBlur={commitPageInput}
+              />
+              <span className="pdf-page-number" role="status" aria-atomic="true">
+                / {doc?.numPages ?? "—"}
+              </span>
+            </form>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("다음 페이지")}
+              ref={nextButton}
+              disabled={!doc || page >= doc.numPages}
+              onClick={() => {
+                if (doc && page + 1 >= doc.numPages) refocus.current = "prev";
+                jumpToPage(page + 1);
+              }}
+            >
+              <Icon name="chevron-right" size={16} />
+            </Button>
+          </span>
 
           <span className="pdf-toolbar-divider" aria-hidden="true" />
 
@@ -664,39 +669,41 @@ export function PdfViewer({
 
           <span className="pdf-toolbar-divider" aria-hidden="true" />
 
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("축소")}
-            disabled={zoom <= 0.6}
-            onClick={() =>
-              setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))
-            }
-          >
-            <Icon name="minus" size={16} />
-          </Button>
-          <button
-            type="button"
-            className="pdf-zoom-reset"
-            title={t("폭에 맞추기")}
-            aria-label={t("배율 {percent}%, 누르면 폭에 맞춰요", {
-              percent: Math.round(zoom * 100),
-            })}
-            onClick={() => setZoom(1)}
-          >
-            {Math.round(zoom * 100)}%
-          </button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("확대")}
-            disabled={zoom >= 2}
-            onClick={() =>
-              setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))
-            }
-          >
-            <Icon name="plus" size={16} />
-          </Button>
+          <span className="pdf-control-group">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("축소")}
+              disabled={zoom <= 0.6}
+              onClick={() =>
+                setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))
+              }
+            >
+              <Icon name="minus" size={16} />
+            </Button>
+            <button
+              type="button"
+              className="pdf-zoom-reset"
+              title={t("폭에 맞추기")}
+              aria-label={t("배율 {percent}%, 누르면 폭에 맞춰요", {
+                percent: Math.round(zoom * 100),
+              })}
+              onClick={() => setZoom(1)}
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("확대")}
+              disabled={zoom >= 2}
+              onClick={() =>
+                setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))
+              }
+            >
+              <Icon name="plus" size={16} />
+            </Button>
+          </span>
 
           {toolbarEnd}
 
