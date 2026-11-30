@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import {
+  checkFeedbackSourceText,
+  overflowChunks,
   recordBody,
   workspaceContexts,
   workspaceSourceText,
@@ -81,7 +83,7 @@ it("질문에는 이 연구의 기록을 전부 넣고 개인 대화·미채택 
   expect(text).not.toContain("보관한 일");
 });
 
-it("이미 첨부한 기록은 다시 넣지 않고 한도를 넘기지 않는다", () => {
+it("이미 첨부한 기록은 다시 넣지 않고 한도를 넘기지 않으며 빠진 부분은 검색 조각으로 나눈다", () => {
   const long = Array.from({ length: 40 }, (_, i) => ({
     id: `doc-${i}`,
     kind: "documents",
@@ -89,10 +91,29 @@ it("이미 첨부한 기록은 다시 넣지 않고 한도를 넘기지 않는�
   }));
   const result = workspaceContexts(long, "ask_research", {
     exclude: new Set(["doc-0"]),
+    budget: 24000,
   });
   expect(result[0].id).toBe("doc-1");
-  expect(result[0].text).toContain("길어서 여기까지만 읽었어요");
-  expect(workspaceSourceText(result).length).toBeLessThanOrEqual(48000);
+  expect(workspaceSourceText(result).length).toBeLessThanOrEqual(24000);
+  const chunks = overflowChunks(long, result, { exclude: new Set(["doc-0"]) });
+  expect(chunks.length).toBeGreaterThan(0);
+  expect(chunks.some((c) => c.id.startsWith("doc-0:"))).toBe(false);
+});
+
+it("전사문은 텍스트가 있는 녹음만 포함하고 피드백 반영 점검은 원고와 열린 피드백을 모은다", () => {
+  const withRecording = [
+    ...rows,
+    { id: "rec-1", kind: "recordings", data: { title: "지도 녹음" } },
+    { id: "rec-empty", kind: "recordings", data: { title: "빈 녹음" } },
+  ];
+  const transcripts = new Map([["rec-1", "[00:12] 화자 1: 선행연구 보완"]]);
+  const chat = workspaceContexts(withRecording, "ask_research", { transcripts });
+  expect(chat.some((c) => c.id === "rec-1" && c.text.includes("선행연구 보완"))).toBe(true);
+  expect(chat.some((c) => c.id === "rec-empty")).toBe(false);
+  const check = workspaceContexts(rows, "check_feedback");
+  expect(check.map((c) => c.id)).toEqual(["d1", "f-open"]);
+  expect(checkFeedbackSourceText(check)).toContain("[검토할 원고] 문서 · 계획서");
+  expect(checkFeedbackSourceText(check)).toContain("[피드백 1] 피드백 · 열린 피드백");
 });
 
 it("대상이 하나여야 하는 요청은 가장 최근 것 하나만 고른다", () => {

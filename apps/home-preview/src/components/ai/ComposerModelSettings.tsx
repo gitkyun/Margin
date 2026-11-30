@@ -69,11 +69,18 @@ export function ComposerModelSettings({
           className="ai-depth-trigger"
           value={selection.thinking}
           disabled={disabled || loading || failed}
-          leading={<DepthBars level={selection.thinking} />}
+          leading={
+            <DepthBars
+              level={selection.thinking}
+              options={selected.thinking}
+            />
+          }
           options={reviewDepthOptions(selected.thinking).map((option) => ({
             ...option,
             description: reviewDepthHints[option.value],
-            leading: <DepthBars level={option.value} />,
+            leading: (
+              <DepthBars level={option.value} options={selected.thinking} />
+            ),
           }))}
           onChange={(value) => {
             if (!disabled) onChange({ model: selected.id, thinking: value });

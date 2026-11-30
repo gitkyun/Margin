@@ -4,6 +4,7 @@ import { formatDateTime, type AudioSource } from "@/lib/domain";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useWorkspace } from "@/lib/workspace";
+import { executeAI } from "@/lib/repository";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import {
   getLiveTranscript,
@@ -84,6 +85,7 @@ export function SavedTranscript({
   });
   const [draft, setDraft] = useState<string | null>(null),
     [saving, setSaving] = useState(false),
+    [transcribing, setTranscribing] = useState(false),
     [error, setError] = useState(""),
     [append, setAppend] = useState(false),
     [transcriptOpen, setTranscriptOpen] = useState(false);
@@ -210,6 +212,67 @@ export function SavedTranscript({
       setMarking(false);
     }
   }
+  async function transcribeWithAI(existing: LiveTranscript | null) {
+    if (existing?.edited_text.trim()) {
+      const ok = window.confirm(
+        t(
+          "지금 저장된 전사문을 AI 정밀 전사 결과로 덮어쓸까요? 수정한 내용이 바뀔 수 있어요.",
+        ),
+      );
+      if (!ok) return;
+    }
+    setTranscribing(true);
+    setError("");
+    try {
+      const result = await executeAI({
+        mode: "transcribe_recording",
+        researchId: recording.researchId,
+        recordingId: recording.id,
+        clientRunId: crypto.randomUUID(),
+        sourceText: "",
+      });
+      const text = result.answer?.trim();
+      if (!text) {
+        throw new Error(t("녹음에서 전사할 내용을 찾지 못했어요."));
+      }
+      const saved = await saveLiveTranscript(
+        existing
+          ? {
+              recording_id: recording.id,
+              raw_segments: existing.raw_segments,
+              edited_text: text,
+              consent_at: existing.consent_at,
+              warnings: existing.warnings,
+              revision: existing.revision,
+            }
+          : {
+              recording_id: recording.id,
+              raw_segments: result.transcriptSegments ?? [
+                { text, final: true },
+              ],
+              edited_text: text,
+              consent_at: recording.consentAt || new Date().toISOString(),
+              warnings: [],
+              revision: 0,
+            },
+        recording.researchId,
+        user.id,
+        mode,
+      );
+      cache.setQueryData(
+        ["live-transcript", mode, user.id, recording.id],
+        saved,
+      );
+      setDraft(null);
+      base.current = null;
+      setTranscriptOpen(true);
+      toast.success(t("AI 정밀 전사를 마쳤어요."));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setTranscribing(false);
+    }
+  }
   if (query.isPending)
     return (
       <p className="student-footnote" role="status">
@@ -229,7 +292,31 @@ export function SavedTranscript({
         </Button>
       </div>
     );
-  if (!current) return null;
+  if (!current) {
+    if (mode !== "connected") return null;
+    return (
+      <div className="saved-transcript">
+        <div className="button-row">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={transcribing}
+            onClick={() => void transcribeWithAI(null)}
+          >
+            {transcribing ? t("AI 전사 중") : t("AI 정밀 전사")}
+          </Button>
+          <span className="student-footnote">
+            {t("녹음 파일에서 화자와 시간표를 구분해 전사문을 만들어요.")}
+          </span>
+        </div>
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
   const value = draft ?? current.edited_text;
   const conflict = Boolean(
     draft !== null &&
@@ -549,16 +636,29 @@ export function SavedTranscript({
         </Disclosure>
         <div className="button-row">
           {draft === null ? (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                base.current = current;
-                setDraft(current.edited_text);
-              }}
-            >
-              {t("전사문 수정")}
-            </Button>
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={transcribing}
+                onClick={() => {
+                  base.current = current;
+                  setDraft(current.edited_text);
+                }}
+              >
+                {t("전사문 수정")}
+              </Button>
+              {mode === "connected" && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={transcribing}
+                  onClick={() => void transcribeWithAI(current)}
+                >
+                  {transcribing ? t("AI 전사 중") : t("AI 다시 전사")}
+                </Button>
+              )}
+            </>
           ) : (
             <>
               <Button

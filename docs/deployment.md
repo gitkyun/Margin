@@ -30,9 +30,9 @@ Resend에서 발신 도메인을 추가하고 안내된 DNS 레코드(SPF·DKIM,
 
 Gemini 키와 `ALLOWED_ORIGINS`는 Supabase 서버 Secrets에서 관리합니다. GitHub 빌드나 브라우저에 Gemini 키를 주입하지 않습니다. 일반 배포는 Auth 정책·계정·서버 Secrets를 덮어쓰지 않습니다.
 
-연구 도우미의 모델 목록은 `ai-assist/models.ts`에서 관리합니다. Gemini 4 Carbon·Hydrogen·Argon과 Gemini 3.8 Flash를 허용하며, `GEMINI_MODEL`에 설정한 기존 기본 모델을 목록 맨 앞에 둡니다(미설정 시 `gemini-3.8-flash`). API 키가 없으면 모델 목록은 비어 있습니다. 모델 선택과 답변 깊이는 서버에서도 검증합니다. 목록 변경은 `ai-assist` 함수만 배포하면 기존 화면에 반영됩니다.
+연구 도우미의 모델 목록은 `ai-assist/models.ts`에서 관리합니다. Gemini 4 Neon(기본 추천)·Hydrogen·Carbon·Argon과 Gemini 3.8 Flash를 허용하며, `GEMINI_MODEL`에 설정한 기존 기본 모델을 목록 맨 앞에 둡니다(미설정 시 `gemini-4-neon`). 모델마다 지원하는 생각 수준(`minimal`~`xhigh`)이 달라 서버(`models.ts`·`tuning.ts`)와 화면이 허용 값을 함께 검증하고, Vertex AI REST 요청에는 대문자 열거형(`MINIMAL`~`XHIGH`)으로 전달합니다. API 키가 없으면 모델 목록은 비어 있습니다. 목록 변경은 `ai-assist` 함수만 배포하면 기존 화면에 반영됩니다.
 
-Google Cloud 일반 프로젝트는 서버 Secrets에 `GEMINI_PROVIDER=vertex`와 `GEMINI_PROJECT_ID`를 설정합니다. 서비스 계정에 연결된 기존 API 키로 `projects/{project}/locations/global` 경로를 호출합니다. 프로젝트 설정이 없으면 기존 Express 경로를 유지합니다. Express 가입 지역은 전역 호스트를 호출해도 그대로 쓰이므로 카본이 지원되지 않는 지역에서는 404가 발생할 수 있습니다.
+Google Cloud 일반 프로젝트는 서버 Secrets에 `GEMINI_PROVIDER=vertex`와 `GEMINI_PROJECT_ID`를 설정합니다. 서비스 계정에 연결된 기존 API 키로 `projects/{project}/locations/global` 경로를 호출합니다(생성 `:generateContent` 및 `gemini-embedding-2:embedContent`). 프로젝트 설정이 없으면 기존 Express 경로를 유지합니다. Express 가입 지역은 전역 호스트를 호출해도 그대로 쓰이므로 카본·네온이 지원되지 않는 지역에서는 404가 발생할 수 있습니다.
 
 ### AI 크레딧 운영
 

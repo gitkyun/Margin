@@ -19,6 +19,7 @@ const modes: PromptMode[] = [
   "ask_research",
   "propose_roadmap",
   "suggest_edits",
+  "check_feedback",
 ];
 
 describe("research assistant guidelines (docs/ai/assistant-guidelines.md)", () => {
@@ -57,14 +58,20 @@ describe("research assistant guidelines (docs/ai/assistant-guidelines.md)", () =
   });
 
   it("changes the answer length with the depth setting", () => {
+    const minimal = buildSystemPrompt({ mode: "ask_research", depth: "minimal" });
     const low = buildSystemPrompt({ mode: "ask_research", depth: "low" });
     const high = buildSystemPrompt({ mode: "ask_research", depth: "high" });
+    const xhigh = buildSystemPrompt({ mode: "ask_research", depth: "xhigh" });
+    expect(minimal).toContain("1~2문장");
     expect(low).toContain("2~4문장");
     expect(high).toContain("1,200자");
+    expect(xhigh).toContain("2,000자");
     expect(low).not.toContain("1,200자");
     expect(readDepth(undefined)).toBe("medium");
-    expect(readDepth("minimal")).toBe("medium");
+    expect(readDepth("minimal")).toBe("minimal");
+    expect(readDepth("xhigh")).toBe("xhigh");
     expect(readDepth("low")).toBe("low");
+    expect(readDepth("unknown")).toBe("medium");
   });
 
   it("answers in the UI language and defaults to Korean", () => {

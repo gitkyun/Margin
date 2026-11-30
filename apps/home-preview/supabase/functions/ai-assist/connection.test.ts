@@ -3,10 +3,11 @@ let handle: (request: Request) => Promise<Response>;
 const sent: { url: string; body: any; headers: Headers }[] = [];
 const rpcCalls: { name: string; body: any }[] = [];
 const ids = [
-  "gemini-3.8-flash",
+  "gemini-4-neon",
   "gemini-4-hydrogen",
   "gemini-4-carbon",
   "gemini-4-argon",
+  "gemini-3.8-flash",
 ];
 const env: Record<string, string> = {
   SUPABASE_URL: "https://backend.example.test",
@@ -45,7 +46,7 @@ const inner = async (name: string, body: any) => {
   const response = defaultReply(name);
   return { ok: response.ok, body: await response.json() };
 };
-const post = (model = "gemini-3.8-flash") =>
+const post = (model = "gemini-4-neon", thinking = "low") =>
   handle(
     new Request("https://function.example.test", {
       method: "POST",
@@ -56,7 +57,7 @@ const post = (model = "gemini-3.8-flash") =>
         clientRunId: crypto.randomUUID(),
         question: "Reply OK",
         model,
-        thinking: "low",
+        thinking,
       }),
     }),
   );
@@ -159,7 +160,7 @@ it("requires authentication before exposing models", async () => {
     (await handle(new Request("https://function.example.test"))).status,
   ).toBe(401);
 });
-it("routes four Google models with the server key and settles actual usage", async () => {
+it("routes five Google models with the server key and settles actual usage", async () => {
   for (const model of ids) {
     rpcCalls.length = 0;
     const r = await post(model);
@@ -181,10 +182,22 @@ it("routes four Google models with the server key and settles actual usage", asy
     expect(settle.body.p_refund).toBe(false);
   }
 });
+it("accepts each model's valid effort level and sends uppercase Vertex enum", async () => {
+  expect((await post("gemini-3.8-flash", "minimal")).status).toBe(200);
+  expect(sent.at(-1)!.body.generationConfig.thinkingConfig).toEqual({
+    thinkingLevel: "MINIMAL",
+  });
+  expect((await post("gemini-4-neon", "xhigh")).status).toBe(200);
+  expect(sent.at(-1)!.body.generationConfig.thinkingConfig).toEqual({
+    thinkingLevel: "XHIGH",
+  });
+});
 it("rejects untrusted model and invalid effort before Google or credit reservation", async () => {
   for (const [model, thinking] of [
     ["unknown", "low"],
-    ["gemini-3.8-flash", "minimal"],
+    ["gemini-4-neon", "minimal"],
+    ["gemini-4-carbon", "xhigh"],
+    ["gemini-3.8-flash", "xhigh"],
   ])
     expect(
       (
@@ -305,4 +318,133 @@ it("opens and closes a run with one DB round trip each (speed work 5-2·5-4)", a
         (u: string) => u.endsWith(`/rpc/${old}`) || u.includes(`/${old}?`),
       ),
     ).toBe(false);
+});
+it("supports check_feedback against manuscript and open feedback", async () => {
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = vi.fn(async (url: string, init: RequestInit = {}) => {
+    if (url.includes("/rms_records?")) {
+      return Response.json([
+        {
+          id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          kind: "documents",
+          data: { title: "본문", text: "비교 기준을 세 가지로 정리했다.", revision: 1 },
+        },
+        {
+          id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          kind: "feedback",
+          data: { title: "비교 기준 축소", body: "세 가지로 줄여 주세요", status: "unprocessed" },
+        },
+      ]);
+    }
+    if (url.startsWith("https://aiplatform.googleapis.com/")) {
+      sent.push({
+        url,
+        body: JSON.parse(String(init.body)),
+        headers: new Headers(init.headers),
+      });
+      return googleOk(
+        JSON.stringify({
+          candidates: [
+            {
+              title: "[반영됨] 비교 기준 축소",
+              method: "본문에서 비교 기준을 세 가지로 줄인 내용이 확인됩니다.",
+              expectedResult: "반영됨",
+              assumptions: "",
+              requiredMaterials: "",
+              suggestedTasks: [],
+              sourceQuote: "비교 기준을 세 가지로 정리했다.",
+            },
+          ],
+        }),
+      );
+    }
+    return prevFetch(url, init);
+  }) as typeof fetch;
+  try {
+    const r = await handle(
+      new Request("https://function.example.test", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          mode: "check_feedback",
+          researchId,
+          clientRunId: crypto.randomUUID(),
+          model: "gemini-4-neon",
+          thinking: "low",
+        }),
+      }),
+    );
+    expect(r.status).toBe(200);
+    const body = await r.json();
+    expect(body.candidates[0].title).toContain("[반영됨]");
+    // check_feedback enforces minimum medium thinking
+    expect(sent.at(-1)!.body.generationConfig.thinkingConfig).toEqual({
+      thinkingLevel: "MEDIUM",
+    });
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});
+it("transcribes audio from R2 using Vertex inlineData", async () => {
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = vi.fn(async (url: string, init: RequestInit = {}) => {
+    if (url.includes("/rms_records?")) {
+      return Response.json([
+        {
+          data: {
+            title: "7차 미팅 녹음",
+            storagePath: "u/r/rec.webm",
+            mimeType: "audio/webm",
+          },
+        },
+      ]);
+    }
+    if (url.startsWith("https://margin-files.rlgus801-dad.workers.dev/file")) {
+      return new Response(new Uint8Array([1, 2, 3, 4]), {
+        status: 200,
+        headers: { "content-type": "audio/webm" },
+      });
+    }
+    if (url.startsWith("https://aiplatform.googleapis.com/")) {
+      sent.push({
+        url,
+        body: JSON.parse(String(init.body)),
+        headers: new Headers(init.headers),
+      });
+      return googleOk(
+        JSON.stringify({
+          segments: [
+            { timestamp: "00:05", speaker: "화자 1", text: "선행연구 보완합시다." },
+          ],
+        }),
+      );
+    }
+    return prevFetch(url, init);
+  }) as typeof fetch;
+  try {
+    const r = await handle(
+      new Request("https://function.example.test", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          mode: "transcribe_recording",
+          researchId,
+          recordingId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          clientRunId: crypto.randomUUID(),
+          model: "gemini-4-neon",
+        }),
+      }),
+    );
+    expect(r.status).toBe(200);
+    const body = await r.json();
+    expect(body.answer).toBe("[00:05] 화자 1: 선행연구 보완합시다.");
+    expect(body.transcriptSegments).toEqual([
+      { text: "[00:05] 화자 1: 선행연구 보완합시다.", final: true },
+    ]);
+    expect(sent.at(-1)!.body.contents[0].parts[0].inlineData).toMatchObject({
+      mimeType: "audio/webm",
+    });
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
 });

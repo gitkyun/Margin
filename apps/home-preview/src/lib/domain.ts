@@ -546,6 +546,7 @@ export interface AIResult {
   creditsUsed?: number;
   creditStatus?: "settled" | "pending";
   answer?: string;
+  transcriptSegments?: { text: string; final: boolean }[];
   runId?: ID;
   candidates: AICandidate[];
   /** 원문에서 발췌를 찾지 못해 뺀 제안 수(미팅 정리) */
@@ -566,9 +567,12 @@ export interface AIInput {
     | "read_material"
     | "continue_writing"
     | "inline_edit"
-    | "suggest_edits";
+    | "suggest_edits"
+    | "check_feedback"
+    | "transcribe_recording"
+    | "extract_document";
   model?: string;
-  thinking?: "minimal" | "low" | "medium" | "high";
+  thinking?: "minimal" | "low" | "medium" | "high" | "xhigh";
   /** 화면 언어. 요청을 보낼 때 채워지고, 서버가 이 언어로 답하게 합니다. */
   locale?: "ko" | "ja";
   contexts?: AIContext[];
@@ -581,6 +585,8 @@ export interface AIInput {
   researchId: ID;
   meetingId?: ID;
   feedbackId?: ID;
+  recordingId?: ID;
+  attachmentId?: ID;
   sourceText: string;
   sourceRevision?: number;
   /** suggest_edits: 고칠 글과 (선택) 그 글 평문의 범위(IA v2 08 §5.3) */

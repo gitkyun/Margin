@@ -11,7 +11,12 @@ import { t } from "@/lib/i18n";
 export interface ComposerCommand {
   id: Exclude<
     AIInput["mode"],
-    "ask_research" | "propose_roadmap" | "continue_writing" | "inline_edit"
+    | "ask_research"
+    | "propose_roadmap"
+    | "continue_writing"
+    | "inline_edit"
+    | "transcribe_recording"
+    | "extract_document"
   >;
   label: string;
   description: string;
@@ -36,6 +41,12 @@ export const COMPOSER_COMMANDS: ComposerCommand[] = [
     label: String(modeLabels.review_writing),
     description: t("가장 최근 문서의 흐름·근거·문장을 점검해요"),
     icon: "edit",
+  },
+  {
+    id: "check_feedback",
+    label: String(modeLabels.check_feedback),
+    description: t("미해결 피드백이 최근 원고에 반영됐는지 확인해요"),
+    icon: "check",
   },
   {
     id: "plan_research",

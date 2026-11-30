@@ -109,4 +109,7 @@ export const modeLabels: Record<string, string> = {
   read_material: t("자료 읽기"),
   ask_research: t("연구 대화"),
   propose_roadmap: t("투고일 계획 제안"),
+  check_feedback: t("피드백 반영 점검"),
+  transcribe_recording: t("AI 정밀 전사"),
+  extract_document: t("문서·이미지 읽기"),
 };
