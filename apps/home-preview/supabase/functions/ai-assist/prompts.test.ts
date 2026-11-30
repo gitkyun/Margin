@@ -20,6 +20,7 @@ const modes: PromptMode[] = [
   "propose_roadmap",
   "suggest_edits",
   "check_feedback",
+  "translate_paper",
 ];
 
 describe("research assistant guidelines (docs/ai/assistant-guidelines.md)", () => {
@@ -233,5 +234,13 @@ describe("입력 캐시가 맞도록 바뀌는 것을 뒤에 둔다(응답 속�
       "history",
       "question",
     ]);
+  });
+
+  it("punctuate_transcript와 transcribe_recording에 한국어 문장부호 지침을 포함한다", () => {
+    const punctuate = buildSystemPrompt({ mode: "punctuate_transcript" });
+    expect(punctuate).toContain("문장부호(마침표, 쉼표, 물음표)");
+    expect(punctuate).toContain("요약·삭제·재작성하지 말고");
+    const transcribe = buildSystemPrompt({ mode: "transcribe_recording" });
+    expect(transcribe).toContain("문장부호(마침표, 쉼표, 물음표)");
   });
 });

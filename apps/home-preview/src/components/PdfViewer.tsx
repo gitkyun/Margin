@@ -1,25 +1,34 @@
 import { t } from "@/lib/i18n";
 import {
+  useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
 } from "react";
+import { toast } from "sonner";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import type { MaterialVersion } from "@/lib/domain";
+import { isImeComposing } from "@/lib/ime";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Icon } from "./icons";
 import { ErrorNotice } from "./common";
-/** 바깥에서 페이지를 옮길 때 쓰는 손잡이(예: 검토 댓글의 ‘p.4’ 누르기). */
+
+/** 바깥에서 페이지를 옮기거나 텍스트를 꺼낼 때 쓰는 손잡이. */
 export interface PdfViewerHandle {
   /** 1부터 세는 페이지로 이동해요. 범위를 넘으면 처음·끝 페이지로 맞춰요. */
   goToPage(page: number): void;
   /** 불러온 파일을 내려받아요. 아직 불러오지 못했으면 아무것도 하지 않아요. */
   download(): void;
+  /** 지정한 쪽(생략하면 현재 쪽)의 텍스트를 꺼내요. 스캔 PDF면 빈 문자열을 돌려줘요. */
+  getPageText(page?: number): Promise<string>;
+  /** 전체 쪽의 텍스트를 쪽 표식과 함께 꺼내요. 스캔 PDF면 빈 문자열을 돌려줘요. */
+  getAllText(maxChars?: number): Promise<string>;
 }
 
 export interface PdfPin {
@@ -32,55 +41,358 @@ export interface PdfPin {
   label: string;
 }
 
+type PdfModule = typeof import("pdfjs-dist");
+
+interface PdfPageCanvasProps {
+  doc: PDFDocumentProxy;
+  pdfMod: PdfModule;
+  pageNumber: number;
+  width: number;
+  zoom: number;
+  fileName: string;
+  pins: PdfPin[];
+  pinMode: boolean;
+  lazy: boolean;
+  onDropPin?: (pin: { page: number; x: number; y: number }) => void;
+  onSelectPin?: (id: string) => void;
+  onTextExtracted?: (page: number, text: string) => void;
+  onVisible?: (page: number, ratio: number) => void;
+  registerPageEl?: (page: number, el: HTMLDivElement | null) => void;
+}
+
+function PdfPageCanvas({
+  doc,
+  pdfMod,
+  pageNumber,
+  width,
+  zoom,
+  fileName,
+  pins,
+  pinMode,
+  lazy,
+  onDropPin,
+  onSelectPin,
+  onTextExtracted,
+  onVisible,
+  registerPageEl,
+}: PdfPageCanvasProps) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const textLayerRef = useRef<HTMLDivElement>(null);
+  const [shouldRender, setShouldRender] = useState(!lazy || pageNumber <= 2);
+  const [rendering, setRendering] = useState(true);
+  const [pageHeight, setPageHeight] = useState<number>(Math.round(width * 1.38));
+
+  const visibleRef = useRef(onVisible);
+  visibleRef.current = onVisible;
+  const textRef = useRef(onTextExtracted);
+  textRef.current = onTextExtracted;
+
+  useEffect(() => {
+    registerPageEl?.(pageNumber, wrapRef.current);
+    return () => registerPageEl?.(pageNumber, null);
+  }, [pageNumber, registerPageEl]);
+
+  useEffect(() => {
+    if (!lazy) {
+      setShouldRender(true);
+      return;
+    }
+    const el = wrapRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setShouldRender(true);
+      return;
+    }
+    const renderObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setShouldRender(true);
+      },
+      { rootMargin: "700px 0px" },
+    );
+    renderObserver.observe(el);
+
+    const activeObserver = new IntersectionObserver(
+      ([entry]) => {
+        visibleRef.current?.(
+          pageNumber,
+          entry.isIntersecting ? entry.intersectionRatio : 0,
+        );
+      },
+      { threshold: [0, 0.2, 0.4, 0.6, 0.8] },
+    );
+    activeObserver.observe(el);
+
+    return () => {
+      renderObserver.disconnect();
+      activeObserver.disconnect();
+    };
+  }, [lazy, pageNumber]);
+
+  useEffect(() => {
+    if (!shouldRender || !canvasRef.current) return;
+    let active = true;
+    let renderTask: RenderTask | undefined;
+    let textLayerTask: { cancel(): void } | undefined;
+    setRendering(true);
+
+    (async () => {
+      const pdfPage = await doc.getPage(pageNumber);
+      if (!active || !canvasRef.current) return;
+      const initial = pdfPage.getViewport({ scale: 1 });
+      const scale = Math.max(0.25, (width / initial.width) * zoom);
+      const viewport = pdfPage.getViewport({ scale });
+      setPageHeight(Math.round(viewport.height));
+
+      const target = canvasRef.current;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      target.width = Math.round(viewport.width * dpr);
+      target.height = Math.round(viewport.height * dpr);
+      target.style.width = `${viewport.width}px`;
+      target.style.height = `${viewport.height}px`;
+      const ctx = target.getContext("2d");
+      if (!ctx) return;
+
+      renderTask = pdfPage.render({
+        canvas: target,
+        canvasContext: ctx,
+        viewport,
+        transform: [dpr, 0, 0, dpr, 0, 0],
+      });
+      await renderTask.promise;
+      if (!active) return;
+      setRendering(false);
+
+      const content = await pdfPage.getTextContent();
+      if (!active) return;
+      const plain = content.items
+        .map((item) => ("str" in item ? item.str : ""))
+        .join(" ")
+        .trim();
+      textRef.current?.(pageNumber, plain);
+
+      const layerEl = textLayerRef.current;
+      if (layerEl && typeof pdfMod.TextLayer === "function") {
+        layerEl.replaceChildren();
+        layerEl.style.width = `${viewport.width}px`;
+        layerEl.style.height = `${viewport.height}px`;
+        layerEl.style.setProperty("--scale-factor", String(viewport.scale));
+        layerEl.style.setProperty("--user-unit", String(viewport.userUnit || 1));
+        const layer = new pdfMod.TextLayer({
+          textContentSource: content,
+          container: layerEl,
+          viewport,
+        });
+        textLayerTask = layer;
+        await layer.render().catch(() => undefined);
+      }
+    })().catch((e) => {
+      if (active && e?.name !== "RenderingCancelledException") {
+        setRendering(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      renderTask?.cancel();
+      textLayerTask?.cancel();
+    };
+  }, [doc, pdfMod, pageNumber, width, zoom, shouldRender]);
+
+  const pagePins = pins.filter((pin) => pin.page === pageNumber);
+
+  return (
+    <div
+      ref={wrapRef}
+      className={`pdf-canvas-stage${pinMode ? " is-pinning" : ""}`}
+      data-page={pageNumber}
+      style={
+        !shouldRender
+          ? { minHeight: `${pageHeight}px`, width: `${Math.round(width * zoom)}px` }
+          : undefined
+      }
+      onClick={(e) => {
+        if (!pinMode || !onDropPin || !canvasRef.current) return;
+        const rect = canvasRef.current.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const x = Math.round(
+          Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)),
+        );
+        const y = Math.round(
+          Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100)),
+        );
+        onDropPin({ page: pageNumber, x, y });
+      }}
+    >
+      <canvas
+        ref={canvasRef}
+        aria-label={t("{fileName}, {page}페이지", {
+          fileName,
+          page: pageNumber,
+        })}
+        className={rendering ? "pdf-loading" : ""}
+      />
+      <div
+        ref={textLayerRef}
+        className={`pdf-text-layer${pinMode ? " is-disabled" : ""}`}
+      />
+      {pagePins.map((pin) => (
+        <button
+          key={pin.id}
+          type="button"
+          className="pdf-pin-marker"
+          style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+          title={pin.label}
+          aria-label={t("위치 핀 {number}: {label}", {
+            number: pin.number,
+            label: pin.label,
+          })}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectPin?.(pin.id);
+          }}
+        >
+          {pin.number}
+        </button>
+      ))}
+      {rendering && (
+        <div className="pdf-loading-label" role="status">
+          <span className="spinner" />
+          {t("PDF 불러오는 중")}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function PdfViewer({
   version,
   ref,
   pins = [],
   pinMode = false,
+  hideDownload = false,
   onDropPin,
   onSelectPin,
   onPageChange,
+  onTranslateSelection,
+  onAskSelection,
+  toolbarEnd,
 }: {
   version: MaterialVersion;
   ref?: Ref<PdfViewerHandle>;
   pins?: PdfPin[];
   pinMode?: boolean;
+  /** 상위 머리(MaterialHeader)에 이미 내려받기가 있을 때 중복 버튼을 숨깁니다. */
+  hideDownload?: boolean;
   onDropPin?: (pin: { page: number; x: number; y: number }) => void;
   onSelectPin?: (id: string) => void;
   /** 보는 페이지가 바뀔 때(자료 보기 주소의 `?page=`) */
   onPageChange?: (page: number) => void;
+  /** PDF 본문에서 드래그한 문단을 번역 사이드바로 보낼 때 */
+  onTranslateSelection?: (pick: { page: number; text: string }) => void;
+  /** PDF 본문에서 드래그한 문단을 연구 도우미 근거로 보낼 때 */
+  onAskSelection?: (pick: { page: number; text: string }) => void;
+  /** 도구 막대 오른쪽 끝에 붙일 버튼(예: 번역·요약 토글) */
+  toolbarEnd?: ReactNode;
 }) {
   const { openFile } = useWorkspace();
-  const [doc, setDoc] = useState<PDFDocumentProxy | null>(null),
-    [blob, setBlob] = useState<Blob | null>(null),
-    [page, setPage] = useState(1),
-    [zoom, setZoom] = useState(1),
-    [error, setError] = useState(""),
-    [loading, setLoading] = useState(true),
-    [width, setWidth] = useState(600),
-    [retry, setRetry] = useState(0),
-    [text, setText] = useState("");
-  const host = useRef<HTMLDivElement>(null),
-    canvas = useRef<HTMLCanvasElement>(null),
-    prevButton = useRef<HTMLButtonElement>(null),
-    nextButton = useRef<HTMLButtonElement>(null),
-    // A paging button disables itself at the first/last page; after that
-    // render, move keyboard focus to the other one (WCAG 2.4.3).
-    refocus = useRef<"prev" | "next" | null>(null),
-    // 파일을 다 불러오기 전에 받은 페이지 이동. 불러온 뒤 한 번 적용해요.
-    pendingPage = useRef<number | null>(null);
+  const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
+  const [pdfMod, setPdfMod] = useState<PdfModule | null>(null);
+  const [blob, setBlob] = useState<Blob | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageInput, setPageInput] = useState("1");
+  const [viewMode, setViewMode] = useState<"scroll" | "single">("scroll");
+  const [zoom, setZoom] = useState(1);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [width, setWidth] = useState(640);
+  const [retry, setRetry] = useState(0);
+  const [pageTexts, setPageTexts] = useState<Record<number, string>>({});
+  const [selectionPick, setSelectionPick] = useState<{
+    page: number;
+    text: string;
+    top: number;
+    left: number;
+  } | null>(null);
+
+  const host = useRef<HTMLDivElement>(null);
+  const pageEls = useRef(new Map<number, HTMLDivElement>());
+  const visibleRatios = useRef(new Map<number, number>());
+  const prevButton = useRef<HTMLButtonElement>(null);
+  const nextButton = useRef<HTMLButtonElement>(null);
+  const refocus = useRef<"prev" | "next" | null>(null);
+  const pendingPage = useRef<number | null>(null);
+  const pageRef = useRef(page);
+  pageRef.current = page;
+
+  const jumpToPage = useCallback(
+    (target: number) => {
+      if (!Number.isFinite(target)) return;
+      if (!doc) {
+        pendingPage.current = target;
+        return;
+      }
+      const clamped = Math.min(doc.numPages, Math.max(1, Math.round(target)));
+      setPage(clamped);
+      setPageInput(String(clamped));
+      if (viewMode === "scroll") {
+        const el = pageEls.current.get(clamped);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
+      host.current?.scrollIntoView({ block: "nearest" });
+    },
+    [doc, viewMode],
+  );
+
+  const extractPageText = useCallback(
+    async (targetPage?: number): Promise<string> => {
+      if (!doc) return "";
+      const p = Math.min(
+        doc.numPages,
+        Math.max(1, targetPage ?? pageRef.current),
+      );
+      const pdfPage = await doc.getPage(p);
+      const content = await pdfPage.getTextContent();
+      return content.items
+        .map((item) => ("str" in item ? item.str : ""))
+        .join(" ")
+        .trim();
+    },
+    [doc],
+  );
+
+  const extractAllText = useCallback(
+    async (maxChars = 110000): Promise<string> => {
+      if (!doc) return "";
+      const chunks: string[] = [];
+      let total = 0;
+      for (let i = 1; i <= doc.numPages; i++) {
+        const pdfPage = await doc.getPage(i);
+        const content = await pdfPage.getTextContent();
+        const plain = content.items
+          .map((item) => ("str" in item ? item.str : ""))
+          .join(" ")
+          .trim();
+        if (!plain) continue;
+        const block = `[${i}쪽]\n${plain}`; // i18n-ignore: page marker for AI
+        if (total + block.length > maxChars) {
+          chunks.push(block.slice(0, Math.max(0, maxChars - total)));
+          break;
+        }
+        chunks.push(block);
+        total += block.length + 2;
+      }
+      return chunks.join("\n\n").trim();
+    },
+    [doc],
+  );
+
   useImperativeHandle(
     ref,
     () => ({
-      goToPage(target: number) {
-        if (!Number.isFinite(target)) return;
-        if (!doc) {
-          pendingPage.current = target;
-          return;
-        }
-        setPage(Math.min(doc.numPages, Math.max(1, Math.round(target))));
-        host.current?.scrollIntoView({ block: "nearest" });
-      },
+      goToPage: jumpToPage,
       download() {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
@@ -90,33 +402,45 @@ export function PdfViewer({
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       },
+      getPageText: extractPageText,
+      getAllText: extractAllText,
     }),
-    [doc, blob, version.fileName],
+    [jumpToPage, blob, version.fileName, extractPageText, extractAllText],
   );
+
   const pageListener = useRef(onPageChange);
   pageListener.current = onPageChange;
   useEffect(() => {
+    setPageInput(String(page));
     if (doc) pageListener.current?.(page);
   }, [doc, page]);
+
   useEffect(() => {
     if (!doc || pendingPage.current === null) return;
     const target = pendingPage.current;
     pendingPage.current = null;
-    setPage(Math.min(doc.numPages, Math.max(1, Math.round(target))));
-  }, [doc]);
+    jumpToPage(target);
+  }, [doc, jumpToPage]);
+
   useEffect(() => {
     const target = refocus.current;
     refocus.current = null;
     if (target) (target === "prev" ? prevButton : nextButton).current?.focus();
   });
+
   useEffect(() => {
     let active = true;
     let loaded: PDFDocumentProxy | null = null;
     setLoading(true);
     setError("");
     setPage(1);
+    setPageInput("1");
     setDoc(null);
     setBlob(null);
+    setPageTexts({});
+    setSelectionPick(null);
+    visibleRatios.current.clear();
+
     (async () => {
       const pdf = await import("pdfjs-dist");
       const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
@@ -131,78 +455,116 @@ export function PdfViewer({
         standardFontDataUrl: "/pdfjs/standard_fonts/",
         wasmUrl: "/pdfjs/wasm/",
       }).promise;
-      if (active) setDoc(loaded);
-      else loaded.loadingTask.destroy();
+      if (active) {
+        setPdfMod(pdf);
+        setDoc(loaded);
+        setLoading(false);
+      } else {
+        loaded.loadingTask.destroy();
+      }
     })().catch((e) => {
       if (active) {
         setError(friendlyError(e));
         setLoading(false);
       }
     });
+
     return () => {
       active = false;
       loaded?.loadingTask.destroy();
     };
   }, [version.id, version.storagePath, retry]);
+
   useEffect(() => {
     if (!host.current) return;
-    const observer = new ResizeObserver((entries) =>
-      setWidth(Math.max(180, entries[0].contentRect.width - 48)),
-    );
+    const observer = new ResizeObserver((entries) => {
+      const next = Math.min(
+        980,
+        Math.max(240, Math.floor(entries[0].contentRect.width - 40)),
+      );
+      setWidth(next);
+    });
     observer.observe(host.current);
     return () => observer.disconnect();
   }, []);
+
+  // PDF 텍스트 레이어 드래그 선택 감지(번역·해설 / 도우미 질문 플로팅 바)
   useEffect(() => {
-    if (!doc || !canvas.current) return;
-    let active = true,
-      render: RenderTask | undefined;
-    setLoading(true);
-    (async () => {
-      const pdfPage = await doc.getPage(page);
-      if (!active || !canvas.current) return;
-      const initial = pdfPage.getViewport({ scale: 1 });
-      const viewport = pdfPage.getViewport({
-        scale: (width / initial.width) * zoom,
-      });
-      const target = canvas.current;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      target.width = Math.round(viewport.width * dpr);
-      target.height = Math.round(viewport.height * dpr);
-      target.style.width = `${viewport.width}px`;
-      target.style.height = `${viewport.height}px`;
-      const ctx = target.getContext("2d");
-      if (!ctx) throw new Error(t("PDF를 표시할 수 없어요."));
-      render = pdfPage.render({
-        canvas: target,
-        canvasContext: ctx,
-        viewport,
-        transform: [dpr, 0, 0, dpr, 0, 0],
-      });
-      await render.promise;
-      if (active) {
-        setLoading(false);
-        const content = await pdfPage.getTextContent();
-        setText(
-          content.items
-            .map((item) => ("str" in item ? item.str : ""))
-            .join(" "),
-        );
+    if (!onTranslateSelection && !onAskSelection) return;
+    const updateSelection = () => {
+      const sel = window.getSelection();
+      const hostEl = host.current;
+      if (!sel || sel.isCollapsed || !hostEl) {
+        setSelectionPick(null);
+        return;
       }
-    })().catch((e) => {
-      if (active && e?.name !== "RenderingCancelledException") {
-        setError(
-          t(
-            "이 페이지를 표시하지 못했어요. 파일은 그대로 저장되어 있으니 내려받아 확인해 주세요.",
-          ),
-        );
-        setLoading(false);
+      const anchor = sel.anchorNode;
+      if (!anchor || !hostEl.contains(anchor)) {
+        setSelectionPick(null);
+        return;
+      }
+      const text = sel.toString().replace(/\s+/g, " ").trim();
+      if (text.length < 6) {
+        setSelectionPick(null);
+        return;
+      }
+      const range = sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
+      if (!range) return;
+      const rect = range.getBoundingClientRect();
+      const hostRect = hostEl.getBoundingClientRect();
+      const stageEl = (
+        anchor instanceof Element ? anchor : anchor.parentElement
+      )?.closest<HTMLElement>(".pdf-canvas-stage");
+      const pickedPage = Number(stageEl?.dataset.page) || pageRef.current;
+      const top = Math.max(
+        8,
+        rect.bottom - hostRect.top + hostEl.scrollTop + 8,
+      );
+      const left = Math.min(
+        Math.max(16, rect.left - hostRect.left + hostEl.scrollLeft),
+        Math.max(16, hostEl.scrollWidth - 240),
+      );
+      setSelectionPick({ page: pickedPage, text, top, left });
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectionPick(null);
+    };
+    document.addEventListener("selectionchange", updateSelection);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("selectionchange", updateSelection);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onTranslateSelection, onAskSelection]);
+
+  const registerPageEl = useCallback(
+    (p: number, el: HTMLDivElement | null) => {
+      if (el) pageEls.current.set(p, el);
+      else pageEls.current.delete(p);
+    },
+    [],
+  );
+
+  const handleVisible = useCallback((p: number, ratio: number) => {
+    visibleRatios.current.set(p, ratio);
+    let bestPage = pageRef.current;
+    let bestRatio = 0;
+    visibleRatios.current.forEach((r, num) => {
+      if (r > bestRatio) {
+        bestRatio = r;
+        bestPage = num;
       }
     });
-    return () => {
-      active = false;
-      render?.cancel();
-    };
-  }, [doc, page, width, zoom]);
+    if (bestRatio > 0 && bestPage !== pageRef.current) {
+      setPage(bestPage);
+    }
+  }, []);
+
+  const handleTextExtracted = useCallback((p: number, value: string) => {
+    setPageTexts((prev) => (prev[p] === value ? prev : { ...prev, [p]: value }));
+  }, []);
+
   const download = () => {
     if (!blob) return;
     const url = URL.createObjectURL(blob);
@@ -212,6 +574,22 @@ export function PdfViewer({
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+
+  const commitPageInput = () => {
+    const parsed = Number(pageInput);
+    if (doc && Number.isFinite(parsed) && parsed >= 1) {
+      jumpToPage(parsed);
+    } else {
+      setPageInput(String(page));
+    }
+  };
+
+  const pagesToRender = doc
+    ? viewMode === "scroll"
+      ? Array.from({ length: doc.numPages }, (_, i) => i + 1)
+      : [page]
+    : [];
+
   return (
     <div className="pdf-viewer">
       <div className="pdf-toolbar">
@@ -227,16 +605,36 @@ export function PdfViewer({
             ref={prevButton}
             disabled={!doc || page <= 1}
             onClick={() => {
-              // The button disables itself on page 1; keep keyboard focus.
               if (page - 1 <= 1) refocus.current = "next";
-              setPage((p) => p - 1);
+              jumpToPage(page - 1);
             }}
           >
             <Icon name="chevron-left" size={16} />
           </Button>
-          <span className="pdf-page-number" role="status" aria-atomic="true">
-            {page} / {doc?.numPages ?? "—"}
-          </span>
+          <form
+            className="pdf-page-jump"
+            onSubmit={(e) => {
+              e.preventDefault();
+              commitPageInput();
+            }}
+          >
+            <input
+              type="text"
+              inputMode="numeric"
+              className="pdf-page-input"
+              aria-label={t("이동할 페이지")}
+              value={pageInput}
+              disabled={!doc}
+              onChange={(e) => setPageInput(e.target.value.replace(/[^0-9]/g, ""))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && isImeComposing(e)) e.preventDefault();
+              }}
+              onBlur={commitPageInput}
+            />
+            <span className="pdf-page-number" role="status" aria-atomic="true">
+              / {doc?.numPages ?? "—"}
+            </span>
+          </form>
           <Button
             variant="ghost"
             size="icon-sm"
@@ -245,109 +643,176 @@ export function PdfViewer({
             disabled={!doc || page >= doc.numPages}
             onClick={() => {
               if (doc && page + 1 >= doc.numPages) refocus.current = "prev";
-              setPage((p) => p + 1);
+              jumpToPage(page + 1);
             }}
           >
             <Icon name="chevron-right" size={16} />
           </Button>
+
+          <span className="pdf-toolbar-divider" aria-hidden="true" />
+
+          <Button
+            variant="ghost"
+            size="xs"
+            disabled={!doc}
+            onClick={() =>
+              setViewMode((m) => (m === "scroll" ? "single" : "scroll"))
+            }
+          >
+            {viewMode === "scroll" ? t("연속 보기") : t("한 쪽씩")}
+          </Button>
+
+          <span className="pdf-toolbar-divider" aria-hidden="true" />
+
           <Button
             variant="ghost"
             size="icon-sm"
             aria-label={t("축소")}
             disabled={zoom <= 0.6}
-            onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))}
+            onClick={() =>
+              setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))
+            }
           >
             <Icon name="minus" size={16} />
           </Button>
-          <span className="pdf-zoom" role="status" aria-atomic="true">
+          <button
+            type="button"
+            className="pdf-zoom-reset"
+            title={t("폭에 맞추기")}
+            aria-label={t("배율 {percent}%, 누르면 폭에 맞춰요", {
+              percent: Math.round(zoom * 100),
+            })}
+            onClick={() => setZoom(1)}
+          >
             {Math.round(zoom * 100)}%
-          </span>
+          </button>
           <Button
             variant="ghost"
             size="icon-sm"
             aria-label={t("확대")}
             disabled={zoom >= 2}
-            onClick={() => setZoom((z) => Math.min(2, z + 0.2))}
+            onClick={() =>
+              setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))
+            }
           >
             <Icon name="plus" size={16} />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("PDF 내려받기")}
-            disabled={!blob}
-            onClick={download}
-          >
-            <Icon name="download" size={17} />
-          </Button>
+
+          {toolbarEnd}
+
+          {!hideDownload && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("PDF 내려받기")}
+              disabled={!blob}
+              onClick={download}
+            >
+              <Icon name="download" size={17} />
+            </Button>
+          )}
         </div>
       </div>
+
       <div className="pdf-canvas-host" ref={host}>
         {error ? (
           <ErrorNotice message={error} retry={() => setRetry((n) => n + 1)} />
+        ) : loading || !doc || !pdfMod ? (
+          <div className="pdf-loading-state" role="status">
+            <span className="spinner" />
+            {t("PDF 불러오는 중")}
+          </div>
         ) : (
+          <div className="pdf-scroll-stack">
+            {pagesToRender.map((pageNum) => (
+              <PdfPageCanvas
+                key={pageNum}
+                doc={doc}
+                pdfMod={pdfMod}
+                pageNumber={pageNum}
+                width={width}
+                zoom={zoom}
+                fileName={version.fileName}
+                pins={pins}
+                pinMode={pinMode}
+                lazy={viewMode === "scroll"}
+                onDropPin={onDropPin}
+                onSelectPin={onSelectPin}
+                onTextExtracted={handleTextExtracted}
+                onVisible={viewMode === "scroll" ? handleVisible : undefined}
+                registerPageEl={registerPageEl}
+              />
+            ))}
+          </div>
+        )}
+
+        {selectionPick && (
           <div
-            className={`pdf-canvas-stage${pinMode ? " is-pinning" : ""}`}
-            onClick={(e) => {
-              if (!pinMode || !onDropPin || !canvas.current) return;
-              const rect = canvas.current.getBoundingClientRect();
-              if (rect.width <= 0 || rect.height <= 0) return;
-              const x = Math.round(
-                Math.max(
-                  0,
-                  Math.min(100, ((e.clientX - rect.left) / rect.width) * 100),
-                ),
-              );
-              const y = Math.round(
-                Math.max(
-                  0,
-                  Math.min(100, ((e.clientY - rect.top) / rect.height) * 100),
-                ),
-              );
-              onDropPin({ page, x, y });
-            }}
+            className="pdf-selection-bar"
+            role="toolbar"
+            aria-label={t("선택한 문단 도구")}
+            style={{ top: `${selectionPick.top}px`, left: `${selectionPick.left}px` }}
+            onMouseDown={(e) => e.preventDefault()}
           >
-            <canvas
-              ref={canvas}
-              aria-label={t("{fileName}, {page}페이지", {
-                fileName: version.fileName,
-                page,
-              })}
-              className={loading ? "pdf-loading" : ""}
-            />
-            {pins
-              .filter((pin) => pin.page === page)
-              .map((pin) => (
-                <button
-                  key={pin.id}
-                  type="button"
-                  className="pdf-pin-marker"
-                  style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                  title={pin.label}
-                  aria-label={t("위치 핀 {number}: {label}", {
-                    number: pin.number,
-                    label: pin.label,
-                  })}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelectPin?.(pin.id);
-                  }}
-                >
-                  {pin.number}
-                </button>
-              ))}
-            {loading && (
-              <div className="pdf-loading-label" role="status">
-                <span className="spinner" />
-                {t("PDF 불러오는 중")}
-              </div>
+            {onTranslateSelection && (
+              <Button
+                size="xs"
+                variant="ghost"
+                onClick={() => {
+                  onTranslateSelection({
+                    page: selectionPick.page,
+                    text: selectionPick.text,
+                  });
+                  window.getSelection()?.removeAllRanges();
+                  setSelectionPick(null);
+                }}
+              >
+                <Icon name="book" size={14} />
+                {t("번역·해설")}
+              </Button>
             )}
+            {onAskSelection && (
+              <Button
+                size="xs"
+                variant="ghost"
+                onClick={() => {
+                  onAskSelection({
+                    page: selectionPick.page,
+                    text: selectionPick.text,
+                  });
+                  window.getSelection()?.removeAllRanges();
+                  setSelectionPick(null);
+                }}
+              >
+                <Icon name="sparkles" size={14} />
+                {t("도우미 질문")}
+              </Button>
+            )}
+            <Button
+              size="xs"
+              variant="ghost"
+              onClick={() => {
+                void navigator.clipboard
+                  .writeText(selectionPick.text)
+                  .then(() => toast.success(t("선택한 문장을 복사했어요.")))
+                  .catch(() => undefined);
+                window.getSelection()?.removeAllRanges();
+                setSelectionPick(null);
+              }}
+            >
+              <Icon name="copy" size={14} />
+              {t("복사")}
+            </Button>
           </div>
         )}
       </div>
+
       {doc && (
         <Disclosure className="pdf-text" summary={t("이 페이지 텍스트 보기")}>
-          <p>{text || t("이 페이지에는 읽을 수 있는 텍스트가 없어요.")}</p>
+          <p>
+            {pageTexts[page] ||
+              t("이 페이지에는 읽을 수 있는 텍스트가 없어요.")}
+          </p>
         </Disclosure>
       )}
     </div>

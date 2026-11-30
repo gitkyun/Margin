@@ -11,7 +11,9 @@ export type Mode =
   | "suggest_edits"
   | "check_feedback"
   | "transcribe_recording"
-  | "extract_document";
+  | "extract_document"
+  | "punctuate_transcript"
+  | "translate_paper";
 export interface AIInput {
   webSearch?: boolean;
   calendar?: boolean;
@@ -32,6 +34,7 @@ export interface AIInput {
   feedbackId?: string;
   recordingId?: string;
   attachmentId?: string;
+  versionId?: string;
   sourceText: string;
   sourceRevision?: number;
   /** suggest_edits: 고칠 글과 (선택) 그 글 평문의 범위(UTF-16 위치) */
@@ -154,6 +157,63 @@ export function validateInput(value: unknown): AIInput {
       );
     return validateSuggestEdits(input);
   }
+  if (input.mode === "punctuate_transcript") {
+    if (input.webSearch || input.calendar)
+      throw new AIError(
+        "INVALID_INPUT",
+        "웹 검색과 일정 확인은 질문하기에서 따로 실행해 주세요.",
+      );
+    if (
+      !uuid.test(String(input.researchId)) ||
+      !uuid.test(String(input.clientRunId)) ||
+      typeof input.sourceText !== "string" ||
+      !input.sourceText.trim() ||
+      input.sourceText.length > 100000 ||
+      (input.recordingId !== undefined && !uuid.test(String(input.recordingId))) ||
+      (input.model !== undefined && typeof input.model !== "string") ||
+      (input.thinking !== undefined && typeof input.thinking !== "string")
+    )
+      throw new AIError("INVALID_INPUT", "정리할 전사문을 확인해 주세요.");
+    return {
+      mode: "punctuate_transcript",
+      researchId: String(input.researchId),
+      clientRunId: String(input.clientRunId),
+      ...(input.recordingId ? { recordingId: String(input.recordingId) } : {}),
+      model: input.model as string | undefined,
+      thinking: input.thinking as string | undefined,
+      sourceText: input.sourceText,
+    };
+  }
+  if (input.mode === "translate_paper" && input.versionId !== undefined) {
+    if (input.webSearch || input.calendar)
+      throw new AIError(
+        "INVALID_INPUT",
+        "웹 검색과 일정 확인은 질문하기에서 따로 실행해 주세요.",
+      );
+    if (
+      !uuid.test(String(input.researchId)) ||
+      !uuid.test(String(input.clientRunId)) ||
+      !uuid.test(String(input.versionId)) ||
+      (input.sourceText !== undefined &&
+        (typeof input.sourceText !== "string" ||
+          input.sourceText.length > 120000)) ||
+      (input.question !== undefined &&
+        (typeof input.question !== "string" || input.question.length > 2000)) ||
+      (input.model !== undefined && typeof input.model !== "string") ||
+      (input.thinking !== undefined && typeof input.thinking !== "string")
+    )
+      throw new AIError("INVALID_INPUT", "번역할 논문 정보를 확인해 주세요.");
+    return {
+      mode: "translate_paper",
+      researchId: String(input.researchId),
+      clientRunId: String(input.clientRunId),
+      versionId: String(input.versionId),
+      sourceText: typeof input.sourceText === "string" ? input.sourceText : "",
+      ...(input.question ? { question: input.question } : {}),
+      model: input.model as string | undefined,
+      thinking: input.thinking as string | undefined,
+    };
+  }
   if (
     input.mode === "transcribe_recording" ||
     input.mode === "extract_document"
@@ -224,6 +284,7 @@ export function validateInput(value: unknown): AIInput {
         "continue_writing",
         "inline_edit",
         "check_feedback",
+        "translate_paper",
       ].includes(String(input.mode))
     )
       throw new AIError("INVALID_INPUT", "실행 범위를 확인해 주세요.");
@@ -329,6 +390,7 @@ export function validateInput(value: unknown): AIInput {
       "plan_research",
       "read_material",
       "check_feedback",
+      "translate_paper",
     ].includes(String(input.mode)) &&
     !input.meetingId &&
     !input.feedbackId &&

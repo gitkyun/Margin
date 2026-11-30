@@ -17,6 +17,7 @@ export interface ComposerCommand {
     | "inline_edit"
     | "transcribe_recording"
     | "extract_document"
+    | "punctuate_transcript"
   >;
   label: string;
   description: string;
@@ -58,6 +59,12 @@ export const COMPOSER_COMMANDS: ComposerCommand[] = [
     id: "read_material",
     label: t("논문·자료 요약"),
     description: t("첨부한 파일이나 가장 최근 첨부 파일을 요약해요"),
+    icon: "file",
+  },
+  {
+    id: "translate_paper",
+    label: t("논문 번역·요약"),
+    description: t("첨부한 논문이나 최근 자료를 한국어로 번역하고 요약해요"),
     icon: "file",
   },
 ];

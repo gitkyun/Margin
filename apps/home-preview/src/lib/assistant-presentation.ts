@@ -52,8 +52,10 @@ export function workingMascot(mode: AIInput["mode"] | string): MascotState {
       return "analyzing";
     case "read_material":
     case "extract_document":
+    case "translate_paper":
       return "searching";
     case "transcribe_recording":
+    case "punctuate_transcript":
       return "processing";
     default:
       return "chatting";
@@ -72,4 +74,6 @@ export const workMessages: Record<AIInput["mode"], string> = {
   check_feedback: t("미해결 피드백이 원고에 반영됐는지 대조하고 있어요."),
   transcribe_recording: t("녹음 파일에서 화자와 시간표를 구분해 전사하고 있어요."),
   extract_document: t("문서와 그림의 내용을 읽고 있어요."),
+  punctuate_transcript: t("전사문에 자연스러운 문장부호와 띄어쓰기를 넣고 있어요."),
+  translate_paper: t("논문을 학술 한국어로 번역하고 핵심을 요약하고 있어요."),
 };

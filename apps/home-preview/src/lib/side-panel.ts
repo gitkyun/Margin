@@ -1,16 +1,22 @@
 import type { AIContext } from "@/lib/domain";
 
 /** 사이드 창 열림·마지막 탭 기억(IA v2 02 §4.5). 이 브라우저에만 둡니다. */
-export type SidePanelTab = "assistant" | "tasks" | "log" | "materials";
+export type PermanentSidePanelTab =
+  | "assistant"
+  | "tasks"
+  | "log"
+  | "materials";
+export type SidePanelTab = PermanentSidePanelTab | "translate";
 
 const OPEN_KEY = "margin-panel-open";
 const TAB_KEY = "margin-panel-tab";
-const TABS: readonly SidePanelTab[] = [
+const TABS: readonly PermanentSidePanelTab[] = [
   "assistant",
   "tasks",
   "log",
   "materials",
 ];
+const ALL_TABS: readonly SidePanelTab[] = [...TABS, "translate"];
 
 /** 창이 본문을 미는 폭. 그보다 좁으면 열림을 읽지도 쓰지도 않습니다(D15). */
 export const PUSH_MIN_WIDTH = 1200;
@@ -49,14 +55,14 @@ export function initialPanelTab(width: number): SidePanelTab | null {
     : "tasks";
 }
 
-/** 1200px 이상에서만 열림과 마지막 탭을 남깁니다. */
+/** 1200px 이상에서만 열림과 마지막 상시 탭을 남깁니다(문맥형 translate 탭은 덮어쓰지 않음). */
 export function rememberPanel(width: number, tab: SidePanelTab | null): void {
-  if (tab) write(TAB_KEY, tab);
+  if (tab && tab !== "translate") write(TAB_KEY, tab);
   if (width < PUSH_MIN_WIDTH) return;
   write(OPEN_KEY, tab ? "1" : "0");
 }
 
-/** 주소로 여는 사이드 창(01 §3.3, 02 §4.5): `?panel=assistant|tasks|log|materials`, 연구 도우미는 `&panelView=suggestions|runs` */
+/** 주소로 여는 사이드 창(01 §3.3, 02 §4.5): `?panel=assistant|tasks|log|materials|translate`, 연구 도우미는 `&panelView=suggestions|runs` */
 export interface PanelRequest {
   tab: SidePanelTab;
   view?: "suggestions" | "runs";
@@ -65,7 +71,7 @@ export interface PanelRequest {
 export function panelRequest(search: string): PanelRequest | null {
   const params = new URLSearchParams(search);
   const tab = params.get("panel");
-  if (!(TABS as readonly string[]).includes(tab ?? "")) return null;
+  if (!(ALL_TABS as readonly string[]).includes(tab ?? "")) return null;
   const view = params.get("panelView");
   return {
     tab: tab as SidePanelTab,
@@ -107,19 +113,24 @@ export interface AssistantOpen {
 
 /** 휴대폰 층(02 §6, D16)의 세그먼트. 할 일은 아래 탭에 따로 있어 빠집니다. */
 export const LAYER_SEGMENTS = ["assistant", "log", "materials"] as const;
-export type LayerSegment = (typeof LAYER_SEGMENTS)[number];
+export type LayerSegment = (typeof LAYER_SEGMENTS)[number] | "translate";
 const LAYER_KEY = "margin-phone-layer";
 
 export function isLayerSegment(tab: string | null): tab is LayerSegment {
-  return (LAYER_SEGMENTS as readonly string[]).includes(tab ?? "");
+  return (
+    tab === "translate" ||
+    (LAYER_SEGMENTS as readonly string[]).includes(tab ?? "")
+  );
 }
 
-/** 아래 탭 '연구 도우미'로 층을 열 때 보일 세그먼트: 마지막에 본 것, 없으면 연구 도우미 */
+/** 아래 탭 '연구 도우미'로 층을 열 때 보일 세그먼트: 마지막에 본 상시 세그먼트, 없으면 연구 도우미 */
 export function lastLayerSegment(): LayerSegment {
   const segment = read(LAYER_KEY);
-  return isLayerSegment(segment) ? segment : "assistant";
+  return (LAYER_SEGMENTS as readonly string[]).includes(segment ?? "")
+    ? (segment as LayerSegment)
+    : "assistant";
 }
 
 export function rememberLayerSegment(segment: LayerSegment): void {
-  write(LAYER_KEY, segment);
+  if (segment !== "translate") write(LAYER_KEY, segment);
 }

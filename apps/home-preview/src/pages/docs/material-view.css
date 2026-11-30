@@ -57,13 +57,19 @@
   .material-info-trigger {
     display: none;
   }
-  /* PDF(남는 폭) + 정보 300 */
+  /* PDF가 열린 상태에서는 전역 사이드바(#margin-panel)가 옆 창을 맡아 이중 사이드바를 없애고, 머리의 [정보] 팝오버를 항상 둡니다. */
+  .material-view:has(.material-view-body[data-pdf]) .material-info-trigger {
+    display: inline-flex;
+  }
   .material-view-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
     align-items: start;
     gap: var(--spacing-24);
     padding-top: var(--spacing-16);
+  }
+  .material-view-body[data-pdf] {
+    grid-template-columns: minmax(0, 1fr);
   }
   .material-view-main {
     display: flex;

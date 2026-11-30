@@ -50,6 +50,16 @@ describe("주소로 여는 사이드 창(01 §3.3)", () => {
       tab: "assistant",
     });
     expect(panelRequest("?panel=materials")).toEqual({ tab: "materials" });
+    expect(panelRequest("?panel=translate")).toEqual({ tab: "translate" });
+  });
+
+  it("문맥형 translate 탭은 상시 탭 기억을 덮어쓰지 않는다", () => {
+    rememberPanel(1440, "log");
+    rememberPanel(1440, "translate");
+    expect(initialPanelTab(1440)).toBe("log");
+    rememberLayerSegment("materials");
+    rememberLayerSegment("translate");
+    expect(lastLayerSegment()).toBe("materials");
   });
 
   it("모르는 값이나 panel이 없으면 열지 않음", () => {

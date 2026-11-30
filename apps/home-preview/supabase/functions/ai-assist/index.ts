@@ -614,6 +614,7 @@ async function handle(request: Request): Promise<Response> {
         "plan_research",
         "read_material",
         "check_feedback",
+        "translate_paper",
       ].includes(input.mode);
     let freeChat =
       !contexts.length &&
@@ -760,6 +761,50 @@ async function handle(request: Request): Promise<Response> {
           "저장된 일정과 마감 기록이 없습니다. 날짜를 추측하지 말고 일정 등록을 안내하세요.";
     } else if (isRoadmap) {
       contexts = [];
+    } else if (input.mode === "punctuate_transcript") {
+      contexts = [];
+    } else if (input.mode === "translate_paper" && input.versionId) {
+      if (!apiKey)
+        throw new AIError(
+          "NOT_CONFIGURED",
+          "연구 도우미에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요. 직접 작성한 내용은 유지됩니다.",
+          503,
+        );
+      const [allowed, rows] = (await Promise.all([
+        rpc("rms_record_access", { p_id: input.versionId, p_user: user.id }),
+        rest(
+          `rms_records?${new URLSearchParams({ id: `eq.${input.versionId}`, research_id: `eq.${input.researchId}`, kind: "eq.versions", select: "data" })}`,
+        ),
+      ])) as [unknown, { data: Record<string, unknown> }[]];
+      if (!allowed || rows.length !== 1)
+        throw new AIError("FORBIDDEN", "선택한 논문을 읽을 수 없습니다.", 403);
+      const stored = rows[0].data;
+      if (stored.archivedAt || stored.deletedAt)
+        throw new AIError("SOURCE_MISSING", "보관하거나 삭제한 파일이에요.", 409);
+      const title = String(stored.fileName ?? stored.title ?? input.versionId);
+      if (!input.sourceText.trim()) {
+        const storagePath =
+          typeof stored.storagePath === "string" ? stored.storagePath : "";
+        if (!storagePath)
+          throw new AIError("SOURCE_MISSING", "저장된 파일 경로가 없어요.", 409);
+        const media = await downloadAuthorizedMedia({
+          bucket: "research-files",
+          path: storagePath,
+          token,
+          supabaseUrl: url,
+          publishableKey,
+          signal: request.signal,
+        });
+        const resolvedMime =
+          media.contentType && media.contentType !== "application/octet-stream"
+            ? media.contentType
+            : "application/pdf";
+        inlineParts = [{ mimeType: resolvedMime, data: media.data }];
+        extraInputTokens = estimateMediaTokens(resolvedMime, media.byteLength);
+        input.sourceText = `[첨부 논문 PDF] ${title}`;
+      }
+      contexts = [{ id: input.versionId, kind: "versions", title }];
+      workspaceIds.add(input.versionId);
     } else if (
       input.mode === "transcribe_recording" ||
       input.mode === "extract_document"
@@ -927,7 +972,11 @@ async function handle(request: Request): Promise<Response> {
       freeChat = !contexts.length;
     } else if (autoTask) {
       // 대상을 고르지 않은 요청: 서버가 이 연구에서 알맞은 기록을 찾아 읽습니다.
-      contexts = await loadWorkspace(input.mode as WorkspaceTask);
+      const workspaceTask: WorkspaceTask =
+        input.mode === "translate_paper"
+          ? "read_material"
+          : (input.mode as WorkspaceTask);
+      contexts = await loadWorkspace(workspaceTask);
       if (!contexts.length)
         throw new AIError(
           "SOURCE_MISSING",
@@ -937,8 +986,9 @@ async function handle(request: Request): Promise<Response> {
               ? "피드백이 아직 없어요. 피드백을 기록한 뒤 다시 요청해 주세요."
               : input.mode === "review_writing"
                 ? "검토할 문서가 아직 없어요. 문서를 작성한 뒤 다시 요청해 주세요."
-                : input.mode === "read_material"
-                  ? "요약할 파일이 없어요. PDF·TXT·MD·사진 파일을 첨부해 주세요."
+                : input.mode === "read_material" ||
+                    input.mode === "translate_paper"
+                  ? "요약하거나 번역할 파일이 없어요. PDF·TXT·MD·사진 파일을 첨부해 주세요."
                   : input.mode === "check_feedback"
                     ? "대조할 원고와 피드백이 아직 없어요. 문서와 피드백을 먼저 저장해 주세요."
                     : "정리할 할 일·일정 기록이 아직 없어요.",
@@ -1117,6 +1167,8 @@ async function handle(request: Request): Promise<Response> {
               "continue_writing",
               "inline_edit",
               "extract_document",
+              "punctuate_transcript",
+              "translate_paper",
             ].includes(input.mode)
           ? chatSchema
           : input.mode === "organize_meeting"
@@ -1357,13 +1409,15 @@ async function handle(request: Request): Promise<Response> {
         : null;
     const answerText = transcriptResult
       ? transcriptResult.answer
-      : input.mode === "extract_document"
-        ? normalizeAnswer(candidateData, 90000)
-        : ["ask_research", "continue_writing", "inline_edit"].includes(
-              input.mode,
-            )
-          ? normalizeAnswer(candidateData)
-          : undefined;
+      : input.mode === "punctuate_transcript"
+        ? normalizeAnswer(candidateData, 100000)
+        : input.mode === "extract_document" || input.mode === "translate_paper"
+          ? normalizeAnswer(candidateData, 90000)
+          : ["ask_research", "continue_writing", "inline_edit"].includes(
+                input.mode,
+              )
+            ? normalizeAnswer(candidateData)
+            : undefined;
     const roadmap = plan ? normalizeRoadmap(candidateData, plan) : undefined;
     const organized =
       input.mode === "organize_meeting" && !plan

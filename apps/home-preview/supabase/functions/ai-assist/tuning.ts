@@ -7,8 +7,13 @@ export type ThinkingLevel = "minimal" | "low" | "medium" | "high" | "xhigh";
 
 /** 이어쓰기·부분 수정처럼 짧은 글을 돌려주는 요청 */
 const SHORT_MODES = new Set(["continue_writing", "inline_edit"]);
-/** 오디오·스캔 문서 등 원문을 충실히 추출하는 요청 */
-const MEDIA_MODES = new Set(["transcribe_recording", "extract_document"]);
+/** 오디오·스캔 문서·전사 문장부호·논문 번역 등 원문을 충실히 처리하는 요청 */
+const MEDIA_MODES = new Set([
+  "transcribe_recording",
+  "extract_document",
+  "punctuate_transcript",
+  "translate_paper",
+]);
 
 const OUTPUT_LIMIT: Record<ThinkingLevel, { short: number; long: number }> = {
   minimal: { short: 2048, long: 6144 },
@@ -46,6 +51,7 @@ const TASK_MAXIMUM_THINKING: Partial<Record<string, ThinkingLevel>> = {
   inline_edit: "low",
   transcribe_recording: "medium",
   extract_document: "medium",
+  punctuate_transcript: "low",
 };
 
 const LEVEL_ORDER: ThinkingLevel[] = [

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useWorkspace } from "@/lib/workspace";
 import { privateBlob } from "@/lib/experience";
+import { executeAI } from "@/lib/repository";
 import type { Recording } from "@/lib/domain";
 import { recognitionConstructor } from "@/lib/live-speech";
 import { downloadTranscript } from "@/lib/live-transcript";
@@ -19,6 +20,7 @@ import {
   useRecorder,
 } from "./recording/RecordingProvider";
 import { LiveWaveform } from "./recording/LiveWaveform";
+import { RecordingAudioPlayer } from "./recording/RecordingAudioPlayer";
 import { RecordingAlert } from "./recording/RecordingAlert";
 import {
   Dialog,
@@ -69,7 +71,7 @@ function RecordingPanelView({
   const recorder = useRecorder();
   const [consent, setConsent] = useState(false),
     [agree, setAgree] = useState(false),
-    [playId, setPlayId] = useState(""),
+    [punctuating, setPunctuating] = useState(false),
     [liveText, setLiveText] = useState(true);
   const playbackUrls = useRef(new Map<string, string>()),
     panel = useRef<HTMLElement>(null);
@@ -123,20 +125,34 @@ function RecordingPanelView({
     recorder.start({ researchId, meetingId }, { liveText });
   }
 
-  async function play(r: Recording) {
+  async function punctuateDraft() {
+    if (!transcript.trim() || punctuating) return;
+    setPunctuating(true);
     try {
-      const b = await privateBlob(r, mode),
-        url = URL.createObjectURL(b);
-      const oldUrl = playbackUrls.current.get(r.id);
-      if (oldUrl) URL.revokeObjectURL(oldUrl);
-      playbackUrls.current.set(r.id, url);
-      setPlayId(r.id);
-      const el = document.getElementById(`audio-${r.id}`) as HTMLAudioElement;
-      el.src = url;
-      await el.play();
+      const result = await executeAI({
+        mode: "punctuate_transcript",
+        researchId,
+        clientRunId: crypto.randomUUID(),
+        sourceText: transcript,
+      });
+      const text = result.answer?.trim();
+      if (!text) throw new Error(t("문장부호를 정리할 내용을 찾지 못했어요."));
+      recorder.setTranscript(text);
+      toast.success(t("문장부호와 띄어쓰기를 정리했어요."));
     } catch (e) {
       toast.error((e as Error).message);
+    } finally {
+      setPunctuating(false);
     }
+  }
+
+  async function loadAudioUrl(r: Recording): Promise<string> {
+    const cached = playbackUrls.current.get(r.id);
+    if (cached) return cached;
+    const b = await privateBlob(r, mode);
+    const url = URL.createObjectURL(b);
+    playbackUrls.current.set(r.id, url);
+    return url;
   }
   const liveCapture =
     state === "recording" || state === "paused" || state === "finishing";
@@ -338,14 +354,34 @@ function RecordingPanelView({
             </>
           ) : (
             <div className="recording-review">
-              <audio
-                controls
+              <RecordingAudioPlayer
                 src={recorder.audioUrl}
-                aria-label={t("방금 녹음한 내용")}
+                initialDuration={seconds}
+                label={t("방금 녹음한 내용")}
               />
-              <label className="transcript-field">
-                {t("한국어 전사문")}
+              <div className="transcript-field">
+                <div className="transcript-field-head">
+                  <label htmlFor={`${speechNoticeId}-draft`}>
+                    {t("한국어 전사문")}
+                  </label>
+                  {mode === "connected" && (
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      disabled={
+                        state === "uploading" ||
+                        punctuating ||
+                        !transcript.trim()
+                      }
+                      onClick={() => void punctuateDraft()}
+                    >
+                      <Icon name="sparkles" size={13} />
+                      {punctuating ? t("정리 중") : t("문장부호 정리")}
+                    </Button>
+                  )}
+                </div>
                 <textarea
+                  id={`${speechNoticeId}-draft`}
                   rows={8}
                   maxLength={100000}
                   value={transcript}
@@ -355,7 +391,7 @@ function RecordingPanelView({
                     "인식한 문장이 없어요. 녹음을 들으며 직접 쓸 수 있어요.",
                   )}
                 />
-              </label>
+              </div>
               <p className="student-footnote">
                 {t(
                   "잘못 인식한 말은 고쳐 주세요. 처음 인식한 내용도 따로 저장돼요.",
@@ -397,7 +433,7 @@ function RecordingPanelView({
               <div className="button-row">
                 <Button
                   variant="ghost"
-                  disabled={state === "uploading"}
+                  disabled={state === "uploading" || punctuating}
                   onClick={recorder.discard}
                 >
                   {recorder.linked
@@ -435,45 +471,51 @@ function RecordingPanelView({
         .map((r) => (
           <div key={r.id} className="recording-entry">
             <div className="saved-recording">
-              <Icon name="mic" size={18} />
-              <div>
-                <strong>{r.title}</strong>
-                <small>
-                  {durationText(r.duration)} ·{" "}
-                  {r.visibility === "shared"
-                    ? t("음성 공유 중")
-                    : t("음성 나만 보기")}
-                </small>
-                <audio
-                  id={`audio-${r.id}`}
-                  controls={playId === r.id}
-                  aria-label={r.title}
-                />
+              <div className="saved-recording-head">
+                <div className="saved-recording-meta">
+                  <span className="saved-recording-icon" aria-hidden="true">
+                    <Icon name="mic" size={16} />
+                  </span>
+                  <div className="saved-recording-title">
+                    <strong>{r.title}</strong>
+                    <small>
+                      {durationText(r.duration)} ·{" "}
+                      {r.visibility === "shared"
+                        ? t("음성 공유 중")
+                        : t("음성 나만 보기")}
+                    </small>
+                  </div>
+                </div>
+                {r.createdBy === user.id && (
+                  <div className="saved-recording-actions">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        try {
+                          await save("recordings", {
+                            ...r,
+                            visibility:
+                              r.visibility === "shared" ? "private" : "shared",
+                          });
+                        } catch (e) {
+                          toast.error((e as Error).message);
+                        }
+                      }}
+                    >
+                      {r.visibility === "shared"
+                        ? t("음성 공유 중지")
+                        : t("음성 공유")}
+                    </Button>
+                  </div>
+                )}
               </div>
-              <Button variant="outline" size="sm" onClick={() => void play(r)}>
-                {t("재생")}
-              </Button>
-              {r.createdBy === user.id && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={async () => {
-                    try {
-                      await save("recordings", {
-                        ...r,
-                        visibility:
-                          r.visibility === "shared" ? "private" : "shared",
-                      });
-                    } catch (e) {
-                      toast.error((e as Error).message);
-                    }
-                  }}
-                >
-                  {r.visibility === "shared"
-                    ? t("음성 공유 중지")
-                    : t("음성 공유")}
-                </Button>
-              )}
+              <RecordingAudioPlayer
+                audioId={`audio-${r.id}`}
+                initialDuration={r.duration}
+                label={r.title}
+                onLoadSrc={() => loadAudioUrl(r)}
+              />
             </div>
             {r.createdBy === user.id && (
               <SavedTranscript

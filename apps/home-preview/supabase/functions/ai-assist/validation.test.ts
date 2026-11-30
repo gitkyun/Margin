@@ -176,3 +176,55 @@ describe("web search boundaries", () => {
     ).toThrow();
   });
 });
+
+describe("punctuate_transcript and translate_paper validation", () => {
+  const clientRunId = "55555555-5555-4555-8555-555555555555";
+  const versionId = "66666666-6666-4666-8666-666666666666";
+
+  it("accepts non-empty transcript for punctuate_transcript and rejects empty or webSearch", () => {
+    const valid = validateInput({
+      mode: "punctuate_transcript",
+      researchId,
+      clientRunId,
+      sourceText: "교수님이 연구 질문을 조금 더 구체화하자고 하셨어요",
+    });
+    expect(valid.mode).toBe("punctuate_transcript");
+    expect(() =>
+      validateInput({
+        mode: "punctuate_transcript",
+        researchId,
+        clientRunId,
+        sourceText: "   ",
+      }),
+    ).toThrow();
+    expect(() =>
+      validateInput({
+        mode: "punctuate_transcript",
+        researchId,
+        clientRunId,
+        sourceText: "전사문",
+        webSearch: true,
+      }),
+    ).toThrow();
+  });
+
+  it("accepts translate_paper with versionId (both extracted text and empty scanned fallback)", () => {
+    const textMode = validateInput({
+      mode: "translate_paper",
+      researchId,
+      clientRunId,
+      versionId,
+      sourceText: "[1쪽]\nAbstract: We study...",
+      question: "1쪽 번역·요약",
+    });
+    expect(textMode.versionId).toBe(versionId);
+    const scannedMode = validateInput({
+      mode: "translate_paper",
+      researchId,
+      clientRunId,
+      versionId,
+      sourceText: "",
+    });
+    expect(scannedMode.sourceText).toBe("");
+  });
+});

@@ -1,15 +1,17 @@
 import { useEffect, useRef } from "react";
 import "./recording.css";
 
-/** 기본 막대 수. 좁은 화면에서도 막대 사이가 보이도록 너무 많지 않게 둬요. */
-const DEFAULT_BARS = 40;
-/** 막대 최소 높이 비율. 조용해도 막대 자리가 보여요. */
-const FLOOR = 0.15;
+/** Kokonut AIVoice 기준 기본 막대 수(48개 + 오른쪽 대기 1개). */
+const DEFAULT_BARS = 48;
+/** 조용할 때 유지하는 최소 막대 높이 비율(Kokonut REST_LEVEL = 0.12). */
+const REST_LEVEL = 0.12;
+/** 새 음량 샘플이 오른쪽에서 들어오는 간격(Kokonut SAMPLE_MS = 70ms). */
+const SAMPLE_MS = 70;
 
 interface LiveWaveformProps {
   /** 매 프레임 분석기를 가져와요(녹음이 끝나면 null). */
   analyser: () => AnalyserNode | null;
-  /** 일시정지 중이면 막대를 바닥에 둬요. */
+  /** 일시정지 중이면 막대를 낮추고 스크롤을 멈춰요. */
   active: boolean;
   label: string;
   /** 막대 수(미니 녹음 창처럼 좁은 곳은 적게) */
@@ -18,8 +20,8 @@ interface LiveWaveformProps {
 }
 
 /**
- * 마이크 음량에 반응하는 막대 파형. React 렌더 없이 막대 높이만 바꿔요.
- * 동작 줄이기를 켜면 4프레임에 한 번만 갱신해요(정보는 유지하고 깜빡임만 줄여요).
+ * Kokonut AIVoice 원본 비율(3px 막대 + 2px 간격 = 5px 피치, 60%/15% 중립 잉크)을 따른 실시간 파형.
+ * 동작 줄이기를 켜면 가로 스크롤 없이 4프레임마다 음량 정보만 갱신해요.
  */
 export function LiveWaveform({
   analyser,
@@ -28,53 +30,116 @@ export function LiveWaveform({
   bars: count = DEFAULT_BARS,
   className = "",
 }: LiveWaveformProps) {
+  const rowRef = useRef<HTMLDivElement>(null);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
   const activeRef = useRef(active);
   activeRef.current = active;
-  // 부모가 렌더할 때마다 새 함수가 와도 그리기 고리를 다시 만들지 않아요.
   const source = useRef(analyser);
   source.current = analyser;
+
+  const totalBars = count + 1;
+  const pitch = count <= 20 ? 3.5 : 5;
+
   useEffect(() => {
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let frame = 0,
-      tick = 0;
-    let samples = new Uint8Array(128);
-    const draw = () => {
-      frame = requestAnimationFrame(draw);
-      if (reduce && tick++ % 4) return;
-      const node = source.current();
-      if (node && samples.length !== node.frequencyBinCount)
-        samples = new Uint8Array(node.frequencyBinCount);
-      if (node && activeRef.current) node.getByteTimeDomainData(samples);
-      const per = Math.max(1, Math.floor(samples.length / count));
-      bars.current.forEach((bar, b) => {
+    let frame = 0;
+    let tick = 0;
+    let samples = new Uint8Array(256);
+    const history = Array.from({ length: totalBars }, () => REST_LEVEL);
+    let phase = 0;
+    let smoothLevel = REST_LEVEL;
+    let last = performance.now();
+
+    const applyScales = () => {
+      bars.current.forEach((bar, i) => {
         if (!bar) return;
-        let peak = 0;
-        if (node && activeRef.current)
-          for (let j = 0; j < per; j++)
-            peak = Math.max(
-              peak,
-              Math.abs((samples[b * per + j] ?? 128) - 128),
-            );
-        const scale = Math.max(FLOOR, Math.min(1, (peak / 128) * 1.6));
+        const scale = history[i] ?? REST_LEVEL;
         bar.style.transform = `scaleY(${scale.toFixed(3)})`;
       });
     };
-    draw();
+
+    const draw = (now: number) => {
+      frame = requestAnimationFrame(draw);
+      if (reduce && tick++ % 4) return;
+      const dt = Math.min(now - last, 100);
+      last = now;
+
+      const node = source.current();
+      let target = REST_LEVEL;
+      if (node && activeRef.current) {
+        if (samples.length !== node.fftSize) {
+          samples = new Uint8Array(node.fftSize);
+        }
+        node.getByteTimeDomainData(samples);
+        let sum = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const v = (samples[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / samples.length);
+        const gated = Math.max(0, rms - 0.006);
+        const boosted = Math.min(1, Math.pow(gated * 7.5, 0.72));
+        target = Math.max(REST_LEVEL, boosted);
+      }
+
+      const coeff = target > smoothLevel ? 0.55 : 0.25;
+      smoothLevel += (target - smoothLevel) * coeff;
+
+      if (activeRef.current) {
+        if (reduce) {
+          // 동작 줄이기: 가로 이동 없이 제자리에서 음량 분포만 보여 줍니다.
+          for (let i = 0; i < history.length; i++) {
+            const wave =
+              0.55 + 0.45 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21));
+            history[i] = Math.max(REST_LEVEL, smoothLevel * wave);
+          }
+          if (rowRef.current) rowRef.current.style.transform = "translateX(0px)";
+        } else {
+          phase += dt / SAMPLE_MS;
+          while (phase >= 1) {
+            phase -= 1;
+            history.shift();
+            history.push(smoothLevel);
+          }
+          if (rowRef.current) {
+            rowRef.current.style.transform = `translateX(${(-phase * pitch).toFixed(2)}px)`;
+          }
+        }
+      } else {
+        for (let i = 0; i < history.length; i++) {
+          history[i] += (REST_LEVEL - history[i]) * 0.2;
+        }
+        if (rowRef.current) {
+          rowRef.current.style.transform = "translateX(0px)";
+        }
+      }
+
+      applyScales();
+    };
+
+    frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [count]);
+  }, [totalBars, pitch]);
+
   return (
-    <div className={`live-waveform ${className}`} role="img" aria-label={label}>
-      {Array.from({ length: count }, (_, i) => (
-        <span
-          key={i}
-          ref={(el) => {
-            bars.current[i] = el;
-          }}
-        />
-      ))}
+    <div
+      className={`live-waveform ${className}`}
+      data-compact={count <= 20 || undefined}
+      role="img"
+      aria-label={label}
+    >
+      <div className="live-waveform-track" ref={rowRef}>
+        {Array.from({ length: totalBars }, (_, i) => (
+          <span
+            key={i}
+            ref={(el) => {
+              bars.current[i] = el;
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
