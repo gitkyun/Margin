@@ -93,9 +93,10 @@ test("할 일 추가는 예전 화면 없이 할 일 목록의 빠른 추가로,
   await page.goto(`${base}/tasks/${taskId}?full=1`);
   await expect(page).toHaveURL(new RegExp(`/tasks\\?detail=task%3A${taskId}$`));
   const detail = page.getByRole("complementary", { name: "항목 상세" });
-  const priority = detail.getByRole("combobox", { name: "우선순위" });
-  await priority.selectOption({ label: "높음" });
-  await expect(priority).toHaveValue("high");
+  const priority = detail.getByRole("combobox", { name: /^우선순위/ });
+  await priority.click();
+  await page.getByRole("option", { name: "높음" }).click();
+  await expect(priority).toHaveAttribute("aria-label", "우선순위, 높음");
   await expect(
     detail.getByRole("button", { name: "수정 결과 추가" }),
   ).toBeVisible();
