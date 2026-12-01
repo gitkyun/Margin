@@ -220,6 +220,7 @@ export function SavedTranscript({
     try {
       const result = await executeAI({
         mode: "punctuate_transcript",
+        model: "gemini-4-neon",
         researchId: recording.researchId,
         recordingId: recording.id,
         clientRunId: crypto.randomUUID(),
@@ -227,7 +228,7 @@ export function SavedTranscript({
       });
       const text = result.answer?.trim();
       if (!text) {
-        throw new Error(t("문장부호를 정리할 내용을 찾지 못했어요."));
+        throw new Error(t("보정할 전사문 내용을 찾지 못했어요."));
       }
       const saved = await saveLiveTranscript(
         {
@@ -247,7 +248,7 @@ export function SavedTranscript({
         saved,
       );
       setTranscriptOpen(true);
-      toast.success(t("문장부호와 띄어쓰기를 정리했어요."));
+      toast.success(t("AI가 음성과 전사문을 대조해 보정했어요."));
     } catch (e) {
       setError((e as Error).message);
       if ((e as Error & { code?: string }).code === "PT409")
@@ -700,9 +701,12 @@ export function SavedTranscript({
                     disabled={
                       transcribing || punctuating || !current.edited_text.trim()
                     }
+                    title={t(
+                      "녹음 파일과 전사문을 함께 보내 용어·화자·문장부호를 다시 구성해요.",
+                    )}
                     onClick={() => void punctuateWithAI(current)}
                   >
-                    {punctuating ? t("정리 중") : t("문장부호 정리")}
+                    {punctuating ? t("AI 보정 중") : t("AI 보정")}
                   </Button>
                   <Button
                     size="sm"

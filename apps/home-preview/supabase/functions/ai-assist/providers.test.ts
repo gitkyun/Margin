@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { availableModels } from "./models";
 import { usageCredits, reserveCredits } from "./providers";
 const flashAfterJan = () =>
-  availableModels("", new Date("2027-01-01")).find(
-    (m) => m.id === "gemini-3.8-flash",
+  availableModels("", new Date("2026-12-01")).find(
+    (m) => m.id === "gemini-4-hydrogen",
   )!;
 const neonModel = () =>
   availableModels("", new Date("2026-12-01")).find(
@@ -20,7 +20,7 @@ it("accounts for cache and reasoning exactly once", () => {
       cacheWrite: 0,
       known: true,
     }),
-  ).toBe(2.325);
+  ).toBe(2.288);
   expect(
     usageCredits(neonModel(), {
       input: 1000,
@@ -224,6 +224,83 @@ it("reads why the provider stopped so a cut-off answer is told apart from a form
       provider: "vertex",
     });
     expect(result.finishReason).toBe("MAX_TOKENS");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+it("parses Gemini 3.5 Transcribe audioTranscription parts with speaker diarization and timestamps", async () => {
+  const { transcribeAudio } = await import("./providers");
+  const { TRANSCRIBE_MODEL } = await import("./models");
+  const original = globalThis.fetch;
+  const bodies: any[] = [];
+  globalThis.fetch = (async (_url: any, init: any) => {
+    bodies.push(JSON.parse(init.body));
+    return Response.json({
+      candidates: [
+        {
+          content: {
+            parts: [
+              {
+                audioTranscription: {
+                  text: "오늘 실험 결과를 먼저 보죠.",
+                  speakerLabel: "spk_0",
+                  words: [{ word: "오늘", startOffset: "5.4s" }],
+                },
+              },
+              {
+                audioTranscription: {
+                  text: "네, 19분 녹음 기준입니다.",
+                  speakerLabel: "spk_1",
+                  words: [{ word: "네,", startOffset: "65.1s" }],
+                },
+              },
+            ],
+          },
+          finishReason: "STOP",
+        },
+      ],
+      usageMetadata: {
+        promptTokenCount: 2000,
+        candidatesTokenCount: 300,
+        totalTokenCount: 2300,
+      },
+    });
+  }) as typeof fetch;
+  try {
+    const result = await transcribeAudio({
+      model: TRANSCRIBE_MODEL,
+      inlineParts: [{ mimeType: "audio/mp4", data: "AAAA" }],
+      useConfig: true,
+      signal: new AbortController().signal,
+      apiKey: "test-key",
+      projectId: "test-project",
+      provider: "vertex",
+    });
+    expect(bodies[0].generationConfig.audioTranscriptionConfig).toMatchObject({
+      mode: "VERBATIM",
+      diarization: true,
+      wordTimestamp: true,
+    });
+    expect(JSON.parse(result.text)).toEqual({
+      segments: [
+        {
+          timestamp: "00:05",
+          speaker: "화자 1",
+          text: "오늘 실험 결과를 먼저 보죠.",
+        },
+        {
+          timestamp: "01:05",
+          speaker: "화자 2",
+          text: "네, 19분 녹음 기준입니다.",
+        },
+      ],
+    });
+    expect(result.usage).toMatchObject({
+      input: 2000,
+      output: 300,
+      known: true,
+    });
   } finally {
     globalThis.fetch = original;
   }

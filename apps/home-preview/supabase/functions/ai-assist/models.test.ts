@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { availableModels, embeddingUrl, generationUrl } from "./models";
 
-it("offers five Google models, defaults to Gemini 4 Neon, and maps per-model thinking efforts", () => {
+it("offers three Gemini 4 models, defaults to Gemini 4 Neon, and maps per-model thinking efforts", () => {
   const models = availableModels();
-  expect(models).toHaveLength(5);
+  expect(models).toHaveLength(3);
   expect(models.every((m) => m.provider === "google")).toBe(true);
   expect(models[0].id).toBe("gemini-4-neon");
   expect(models.filter((m) => m.recommended).map((m) => m.id)).toEqual([
@@ -23,13 +23,8 @@ it("offers five Google models, defaults to Gemini 4 Neon, and maps per-model thi
     "xhigh",
   ]);
   expect(byId["gemini-4-carbon"].thinking).toEqual(["low", "medium", "high"]);
-  expect(byId["gemini-4-argon"].thinking).toEqual(["low", "medium", "high"]);
-  expect(byId["gemini-3.8-flash"].thinking).toEqual([
-    "minimal",
-    "low",
-    "medium",
-    "high",
-  ]);
+  expect(byId["gemini-4-argon"]).toBeUndefined();
+  expect(byId["gemini-3.8-flash"]).toBeUndefined();
 });
 
 it("moves GEMINI_MODEL override to index 0 when configured", () => {
@@ -47,19 +42,9 @@ it("switches published introductory prices on their expiry dates", () => {
   const afterDec = Object.fromEntries(
     availableModels("", new Date("2026-12-01T00:00:00Z")).map((m) => [m.id, m]),
   );
-  const beforeJan = Object.fromEntries(
-    availableModels("", new Date("2026-12-31T23:59:59Z")).map((m) => [
-      m.id,
-      m,
-    ]),
-  );
-  const afterJan = Object.fromEntries(
-    availableModels("", new Date("2027-01-01T00:00:00Z")).map((m) => [m.id, m]),
-  );
   expect(beforeDec["gemini-4-carbon"].inputPrice).toBe(2);
   expect(afterDec["gemini-4-carbon"].inputPrice).toBe(4);
-  expect(beforeJan["gemini-3.8-flash"].inputPrice).toBe(0.75);
-  expect(afterJan["gemini-3.8-flash"].inputPrice).toBe(1.5);
+  expect(afterDec["gemini-4-hydrogen"].inputPrice).toBe(1.5);
   expect(afterDec["gemini-4-neon"].inputPrice).toBe(3);
   expect(afterDec["gemini-4-neon"].outputPrice).toBe(15);
 });

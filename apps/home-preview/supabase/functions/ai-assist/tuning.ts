@@ -135,6 +135,8 @@ export function attemptTimeoutFor(
   mode?: string,
   allowed?: readonly string[],
 ): number {
+  if (mode === "transcribe_recording" || mode === "punctuate_transcript")
+    return ATTEMPT_TIMEOUT_MS.xhigh;
   const level = mode
     ? effectiveThinking(mode, thinking, allowed)
     : clampToAllowed(thinkingLevel(thinking), allowed);

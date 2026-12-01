@@ -11,10 +11,11 @@ import {
 } from "./workspace.ts";
 import type { WebGrounding } from "./grounding.ts";
 import { allowedOrigins } from "./origins.ts";
-import { availableModels } from "./models.ts";
+import { availableModels, TRANSCRIBE_MODEL } from "./models.ts";
 import {
   generate,
   reserveCredits,
+  transcribeAudio,
   usageCredits,
   type InlineMediaPart,
   type ProviderResult,
@@ -763,6 +764,64 @@ async function handle(request: Request): Promise<Response> {
       contexts = [];
     } else if (input.mode === "punctuate_transcript") {
       contexts = [];
+      if (input.recordingId) {
+        const [allowed, rows] = (await Promise.all([
+          rpc("rms_record_access", {
+            p_id: input.recordingId,
+            p_user: user.id,
+          }),
+          rest(
+            `rms_records?${new URLSearchParams({ id: `eq.${input.recordingId}`, research_id: `eq.${input.researchId}`, kind: "eq.recordings", select: "data" })}`,
+          ),
+        ])) as [unknown, { data: Record<string, unknown> }[]];
+        if (!allowed || rows.length !== 1)
+          throw new AIError("FORBIDDEN", "선택한 녹음을 읽을 수 없습니다.", 403);
+        const stored = rows[0].data;
+        if (stored.archivedAt || stored.deletedAt)
+          throw new AIError(
+            "SOURCE_MISSING",
+            "보관하거나 삭제한 녹음이에요.",
+            409,
+          );
+        const storagePath =
+          typeof stored.storagePath === "string" ? stored.storagePath : "";
+        const title = String(stored.title ?? stored.fileName ?? input.recordingId);
+        if (storagePath) {
+          try {
+            const media = await downloadAuthorizedMedia({
+              bucket: "research-private",
+              path: storagePath,
+              token,
+              supabaseUrl: url,
+              publishableKey,
+              signal: request.signal,
+            });
+            const mimeType =
+              typeof stored.mimeType === "string" && stored.mimeType
+                ? stored.mimeType
+                : "audio/webm";
+            const resolvedMime =
+              mimeType === "application/octet-stream" && media.contentType
+                ? media.contentType
+                : mimeType;
+            inlineParts = [{ mimeType: resolvedMime, data: media.data }];
+            extraInputTokens = estimateMediaTokens(
+              resolvedMime,
+              media.byteLength,
+            );
+          } catch (mediaError) {
+            if (
+              !(mediaError instanceof AIError) ||
+              (mediaError.code !== "INPUT_TOO_LARGE" &&
+                mediaError.code !== "SOURCE_MISSING")
+            ) {
+              throw mediaError;
+            }
+          }
+        }
+        contexts = [{ id: input.recordingId, kind: "recordings", title }];
+        workspaceIds.add(input.recordingId);
+      }
     } else if (input.mode === "translate_paper" && input.versionId) {
       if (!apiKey)
         throw new AIError(
@@ -1235,6 +1294,7 @@ async function handle(request: Request): Promise<Response> {
     );
     const modelStarted = performance.now();
     let result: ProviderResult | undefined;
+    let activeModel = selectedModel;
     for (let attempt = 1; ; attempt++) {
       attempts = attempt;
       const controller = new AbortController(),
@@ -1264,20 +1324,76 @@ async function handle(request: Request): Promise<Response> {
       let outcome: "timeout" | "network" | number;
       let failure: unknown;
       try {
-        result = await generate({
-          webSearch: input.webSearch,
-          model: selectedModel,
-          system: systemPrompt,
-          prompt,
-          inlineParts,
-          schema,
-          thinking: effectiveLevel,
-          maxOutput,
-          signal: controller.signal,
-          apiKey,
-          projectId,
-          provider,
-        });
+        if (input.mode === "transcribe_recording" && inlineParts?.length) {
+          let dedicated = await transcribeAudio({
+            model: TRANSCRIBE_MODEL,
+            inlineParts,
+            useConfig: true,
+            signal: controller.signal,
+            apiKey,
+            projectId,
+            provider,
+          });
+          if (!dedicated.response.ok && dedicated.response.status === 400) {
+            console.warn(
+              "rms_ai_transcribe_retry_minimal",
+              JSON.stringify({ runId, status: dedicated.response.status }),
+            );
+            dedicated = await transcribeAudio({
+              model: TRANSCRIBE_MODEL,
+              inlineParts,
+              useConfig: false,
+              signal: controller.signal,
+              apiKey,
+              projectId,
+              provider,
+            });
+          }
+          if (dedicated.response.ok && dedicated.text) {
+            activeModel = TRANSCRIBE_MODEL;
+            result = dedicated;
+          } else {
+            console.warn(
+              "rms_ai_transcribe_fallback",
+              JSON.stringify({
+                runId,
+                status: dedicated.response.status,
+                fallbackModel: selectedModel.id,
+              }),
+            );
+            activeModel = selectedModel;
+            result = await generate({
+              webSearch: input.webSearch,
+              model: selectedModel,
+              system: systemPrompt,
+              prompt,
+              inlineParts,
+              schema,
+              thinking: effectiveLevel,
+              maxOutput,
+              signal: controller.signal,
+              apiKey,
+              projectId,
+              provider,
+            });
+          }
+        } else {
+          activeModel = selectedModel;
+          result = await generate({
+            webSearch: input.webSearch,
+            model: selectedModel,
+            system: systemPrompt,
+            prompt,
+            inlineParts,
+            schema,
+            thinking: effectiveLevel,
+            maxOutput,
+            signal: controller.signal,
+            apiKey,
+            projectId,
+            provider,
+          });
+        }
         outcome = result.response.status;
       } catch (error) {
         if (userCancelled)
@@ -1312,6 +1428,7 @@ async function handle(request: Request): Promise<Response> {
       console.warn("rms_ai_retry", JSON.stringify({ runId, attempt, outcome }));
     }
     clock.mark("model");
+    runInfo = { ...runInfo, actualModel: activeModel.id };
     const upstream = result!.response;
     const candidateText = result!.text;
     const webGrounding: WebGrounding | undefined = result!.grounding;
@@ -1319,7 +1436,7 @@ async function handle(request: Request): Promise<Response> {
     finishReason = result!.finishReason;
     providerRejected = !upstream.ok;
     if (!upstream.ok)
-      console.error("rms_ai_provider_error", upstream.status, model);
+      console.error("rms_ai_provider_error", upstream.status, activeModel.id);
     if (upstream.status === 429)
       throw new AIError(
         "RATE_LIMITED",
@@ -1354,7 +1471,7 @@ async function handle(request: Request): Promise<Response> {
     const embeddingCredits =
       Math.ceil(embeddingTokens * EMBEDDING_PRICE_PER_M) / 1000;
     const usageAmount = ledgerUsage
-      ? usageCredits(selectedModel, measuredUsage!) + embeddingCredits
+      ? usageCredits(activeModel, measuredUsage!) + embeddingCredits
       : 0;
     settleOnly = ledgerUsage
       ? async () => {
@@ -1521,7 +1638,7 @@ async function handle(request: Request): Promise<Response> {
         ? { transcriptSegments: transcriptResult.segments }
         : {}),
       ...(roadmap ? { roadmap } : {}),
-      model,
+      model: activeModel.id,
       sourceRevision: input.sourceRevision,
       createdAt: new Date().toISOString(),
     });

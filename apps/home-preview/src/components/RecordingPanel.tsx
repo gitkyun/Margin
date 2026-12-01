@@ -3,9 +3,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useWorkspace } from "@/lib/workspace";
-import { privateBlob } from "@/lib/experience";
+import { privateBlob, uploadPrivate } from "@/lib/experience";
 import { executeAI } from "@/lib/repository";
-import type { Recording } from "@/lib/domain";
+import { recordBase, type Recording } from "@/lib/domain";
 import { recognitionConstructor } from "@/lib/live-speech";
 import { downloadTranscript } from "@/lib/live-transcript";
 import { isUncertain } from "@/lib/recording-timeline";
@@ -37,6 +37,55 @@ export type { TranscriptPick } from "./SavedTranscript";
 
 const durationText = (n: number) =>
   `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(Math.floor(n % 60)).padStart(2, "0")}`;
+
+function normalizeAudioUpload(
+  file: File,
+): { ext: "mp4" | "webm" | "ogg"; mimeType: string } | null {
+  const lower = file.name.toLowerCase();
+  const baseMime = file.type.split(";")[0].trim().toLowerCase();
+  if (
+    lower.endsWith(".m4a") ||
+    lower.endsWith(".mp4") ||
+    baseMime === "audio/mp4" ||
+    baseMime === "audio/x-m4a" ||
+    baseMime === "audio/m4a"
+  ) {
+    return { ext: "mp4", mimeType: "audio/mp4" };
+  }
+  if (lower.endsWith(".webm") || baseMime === "audio/webm") {
+    return { ext: "webm", mimeType: "audio/webm" };
+  }
+  if (
+    lower.endsWith(".ogg") ||
+    lower.endsWith(".oga") ||
+    baseMime === "audio/ogg"
+  ) {
+    return { ext: "ogg", mimeType: "audio/ogg" };
+  }
+  return null;
+}
+
+function probeAudioDuration(file: Blob): Promise<number> {
+  if (typeof Audio === "undefined" || typeof URL.createObjectURL !== "function")
+    return Promise.resolve(0);
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const audio = new Audio();
+    let done = false;
+    const finish = (secs: number) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      URL.revokeObjectURL(objectUrl);
+      resolve(Number.isFinite(secs) && secs > 0 ? Math.round(secs) : 0);
+    };
+    const timer = setTimeout(() => finish(0), 3000);
+    audio.preload = "metadata";
+    audio.onloadedmetadata = () => finish(audio.duration);
+    audio.onerror = () => finish(0);
+    audio.src = objectUrl;
+  });
+}
 
 interface RecordingPanelProps {
   researchId: string;
@@ -72,8 +121,10 @@ function RecordingPanelView({
   const [consent, setConsent] = useState(false),
     [agree, setAgree] = useState(false),
     [punctuating, setPunctuating] = useState(false),
+    [uploadingAudio, setUploadingAudio] = useState(false),
     [liveText, setLiveText] = useState(true);
   const playbackUrls = useRef(new Map<string, string>()),
+    audioFileInput = useRef<HTMLInputElement>(null),
     panel = useRef<HTMLElement>(null);
   const mine = recorder.session?.meetingId === meetingId;
   const elsewhere = !!recorder.session && !mine && recorder.state !== "idle";
@@ -131,18 +182,64 @@ function RecordingPanelView({
     try {
       const result = await executeAI({
         mode: "punctuate_transcript",
+        model: "gemini-4-neon",
         researchId,
         clientRunId: crypto.randomUUID(),
         sourceText: transcript,
       });
       const text = result.answer?.trim();
-      if (!text) throw new Error(t("문장부호를 정리할 내용을 찾지 못했어요."));
+      if (!text) throw new Error(t("보정할 전사문 내용을 찾지 못했어요."));
       recorder.setTranscript(text);
-      toast.success(t("문장부호와 띄어쓰기를 정리했어요."));
+      toast.success(t("AI가 전사문을 보정했어요."));
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
       setPunctuating(false);
+    }
+  }
+
+  async function handleAudioUpload(file: File | undefined) {
+    if (!file || uploadingAudio) return;
+    const normalized = normalizeAudioUpload(file);
+    if (!normalized) {
+      toast.error(t("M4A·MP4·WEBM·OGG 음성 파일만 올릴 수 있어요."));
+      return;
+    }
+    setUploadingAudio(true);
+    try {
+      const duration = await probeAudioDuration(file);
+      const base = recordBase(researchId);
+      const storagePath = `${user.id}/${researchId}/${base.id}.${normalized.ext}`;
+      const uploadFile = new File([file], file.name, {
+        type: normalized.mimeType,
+      });
+      await uploadPrivate(uploadFile, storagePath, mode);
+      const title =
+        file.name.replace(/\.[^.]+$/, "").trim() || t("업로드한 녹음");
+      const nextRecording: Recording = {
+        ...base,
+        meetingId,
+        title,
+        storagePath,
+        fileName: file.name,
+        mimeType: normalized.mimeType,
+        size: file.size,
+        duration,
+        consentAt: new Date().toISOString(),
+        visibility: "private",
+      };
+      await save("recordings", nextRecording);
+      toast.success(
+        file.size > 25 * 1024 * 1024
+          ? t(
+              "음성 파일을 올렸어요. AI 정밀 전사는 25MB 이하 파일에서 쓸 수 있어요.",
+            )
+          : t("음성 파일을 올렸어요. ‘AI 정밀 전사’로 전사문을 만들 수 있어요."),
+      );
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setUploadingAudio(false);
     }
   }
 
@@ -209,18 +306,40 @@ function RecordingPanelView({
           <div className="recording-start">
             <p>
               {t(
-                "녹음하면서 말한 내용을 한국어로 받아 적을 수 있어요. 저장하기 전에 녹음을 들어 보고 전사문을 고칠 수 있어요.",
+                "녹음하면서 말한 내용을 한국어로 받아 적거나, 녹음한 음성 파일을 올려 AI로 정밀 전사할 수 있어요.",
               )}
             </p>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setAgree(false);
-                setConsent(true);
-              }}
-            >
-              <Icon name="mic" size={17} /> {t("녹음 시작")}
-            </Button>
+            <div className="recording-start-actions">
+              <input
+                ref={audioFileInput}
+                type="file"
+                accept=".m4a,.mp4,.webm,.ogg,audio/mp4,audio/x-m4a,audio/webm,audio/ogg"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  void handleAudioUpload(file);
+                }}
+              />
+              <Button
+                variant="ghost"
+                disabled={uploadingAudio}
+                onClick={() => audioFileInput.current?.click()}
+              >
+                <Icon name="upload" size={16} />{" "}
+                {uploadingAudio ? t("올리는 중") : t("음성 파일 올리기")}
+              </Button>
+              <Button
+                variant="outline"
+                disabled={uploadingAudio}
+                onClick={() => {
+                  setAgree(false);
+                  setConsent(true);
+                }}
+              >
+                <Icon name="mic" size={17} /> {t("녹음 시작")}
+              </Button>
+            </div>
           </div>
         )
       ) : (
@@ -376,7 +495,7 @@ function RecordingPanelView({
                       onClick={() => void punctuateDraft()}
                     >
                       <Icon name="sparkles" size={13} />
-                      {punctuating ? t("정리 중") : t("문장부호 정리")}
+                      {punctuating ? t("AI 보정 중") : t("AI 보정")}
                     </Button>
                   )}
                 </div>

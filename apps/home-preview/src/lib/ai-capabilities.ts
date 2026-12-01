@@ -48,11 +48,6 @@ export function resolveAISelection(
         `${model.id.replace(/-/g, " ")} ${model.label}`,
       ),
     ) ??
-    available.find((model) =>
-      /(?:flash\s*3[. -]?8|3[. -]?8\s*flash)/i.test(
-        `${model.id.replace(/-/g, " ")} ${model.label}`,
-      ),
-    ) ??
     available[0];
   const preferred = String(prefs.thinking ?? DEFAULT_THINKING);
   const thinking = selected?.thinking.includes(preferred)

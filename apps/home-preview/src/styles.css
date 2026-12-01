@@ -958,6 +958,11 @@
     margin: 0 var(--spacing-4);
     background: var(--line);
   }
+  @media (max-width: 639px) {
+    .pdf-toolbar-divider {
+      display: none;
+    }
+  }
   .pdf-zoom-reset {
     min-width: 48px;
     height: 28px;
