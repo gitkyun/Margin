@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n";
 import { Icon } from "@/components/icons";
+import { Hint } from "@/components/ui/hint";
 
 interface StepMeterProps {
   /** 단계마다 마우스를 올리면 보여 줄 이름(질문·소개 제목). 개수가 곧 단계 수입니다. */
@@ -44,20 +45,20 @@ export function StepMeter({
         const timed = state === "current" && !!timedMs;
         return (
           <li key={label} data-state={state}>
-            <button
-              type="button"
-              className="ob-meter-step"
-              data-state={state}
-              aria-current={state === "current" ? "step" : undefined}
-              // 이름은 번호와 상태만 읽어 줘요(단계 내용은 바로 아래 제목이 읽힘). 마우스에는 제목을 띄워요.
-              aria-label={t("{number}단계 · {state}", {
-                number: index + 1,
-                state: STATE_LABEL[state],
-              })}
-              title={label}
-              disabled={disabled}
-              onClick={() => onPick(index)}
-            >
+            <Hint label={label} display="block">
+              <button
+                type="button"
+                className="ob-meter-step"
+                data-state={state}
+                aria-current={state === "current" ? "step" : undefined}
+                // 이름은 번호와 상태만 읽어 줘요(단계 내용은 바로 아래 제목이 읽힘). 마우스에는 제목을 띄워요.
+                aria-label={t("{number}단계 · {state}", {
+                  number: index + 1,
+                  state: STATE_LABEL[state],
+                })}
+                disabled={disabled}
+                onClick={() => onPick(index)}
+              >
               <span
                 // 남은 시간 막대는 자동 넘김이 켜질 때마다 처음부터 다시 찹니다.
                 // 상태만 바뀔 때는 같은 점을 두어 길이 전환이 이어지게 해요.
@@ -75,7 +76,8 @@ export function StepMeter({
                   index + 1
                 ) : null}
               </span>
-            </button>
+              </button>
+            </Hint>
           </li>
         );
       })}

@@ -705,12 +705,6 @@
     border-color: var(--selected-line);
     background: var(--selected-fill);
   }
-  .review-response-option input {
-    accent-color: var(--brand);
-    margin: 0 var(--spacing-2) 0 0;
-    width: 14px;
-    height: 14px;
-  }
   .review-response-option svg {
     color: var(--text-secondary);
   }

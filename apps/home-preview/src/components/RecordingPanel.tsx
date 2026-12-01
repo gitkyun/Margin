@@ -31,7 +31,7 @@ import {
   DialogBody,
   DialogFooter,
 } from "./ui/dialog";
-import { Checkbox } from "@montage-ui/core";
+import { Checkbox, ProgressIndicator } from "@montage-ui/core";
 
 export type { TranscriptPick } from "./SavedTranscript";
 
@@ -547,7 +547,11 @@ function RecordingPanelView({
                 )}
               </p>
               {recorder.progress !== null && state === "uploading" && (
-                <progress max={100} value={recorder.progress} />
+                <ProgressIndicator
+                  percent={Math.min(100, Math.max(0, recorder.progress))}
+                  aria-label={t("파일 업로드 진행률")}
+                  sx={{ height: "4px", borderRadius: "999px" }}
+                />
               )}
               <div className="button-row">
                 <Button

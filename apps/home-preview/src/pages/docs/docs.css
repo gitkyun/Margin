@@ -99,9 +99,9 @@
   .docs-preview-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--spacing-8);
   }
-  .docs-filters select,
   .batch-actions-select {
     appearance: none;
     min-width: 120px;
@@ -112,8 +112,7 @@
     background-size: 16px 16px;
     background-repeat: no-repeat;
   }
-  .docs-search,
-  .docs-filters select {
+  .docs-search {
     min-height: var(--field-height-toolbar);
     padding: 0 var(--spacing-12);
     border: 1px solid var(--line);

@@ -5,8 +5,9 @@ import {
   rowMenuLabel,
   type RowAction,
 } from "@/components/row-actions/RowActions";
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Checkbox } from "@montage-ui/core";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
 import {
@@ -31,7 +32,7 @@ import {
   type RecordRow,
 } from "@/lib/record-view";
 import { useNavigate } from "react-router-dom";
-import { Segments } from "@/components/experience";
+import { Choice, Segments } from "@/components/experience";
 import { parseReviewShare, reviewMatchesShare } from "@/lib/results-section";
 import { ResultsSection } from "./ResultsSection";
 import "./record-list.css";
@@ -87,6 +88,7 @@ export function RecordList({
 } = {}) {
   const fileInput = useRef<HTMLInputElement>(null);
   const { researchId = "", meetingId } = useParams();
+  const cancelledId = useId();
   const { data, user, save, remove } = useWorkspace();
   const recorder = useOptionalRecorder();
   const navigate = useNavigate();
@@ -252,23 +254,19 @@ export function RecordList({
           onChange={(event) => set("q", event.target.value || null)}
         />
         <div className="record-list-filter">
-          <select
+          <Choice
+            size="medium"
+            label={t("기록 보기")}
             value={filter}
-            aria-label={t("기록 보기")}
-            onChange={(event) =>
-              set(
-                "type",
-                event.target.value === "all" ? null : event.target.value,
-              )
-            }
-          >
-            {FILTERS.map((value) => (
-              <option key={value} value={value}>
-                {filterLabel(value)}
-                {value === "review" && unread.size > 0 ? " •" : ""}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => set("type", value === "all" ? null : value)}
+            options={FILTERS.map((value) => ({
+              value,
+              label:
+                value === "review" && unread.size > 0
+                  ? `${filterLabel(value)} •`
+                  : filterLabel(value),
+            }))}
+          />
           {filter !== "all" && (
             <Button
               variant="ghost"
@@ -427,12 +425,13 @@ export function RecordList({
           {t("보관한 기록 {count}개", { count: archived.length })}
         </button>
       )}
-      <label className="record-list-cancelled">
-        <input
-          type="checkbox"
+      <label className="record-list-cancelled" htmlFor={cancelledId}>
+        <Checkbox
+          id={cancelledId}
+          size="small"
           checked={showCancelled}
-          onChange={(event) =>
-            set("cancelled", event.target.checked ? "1" : null)
+          onCheckedChange={(checked) =>
+            set("cancelled", checked ? "1" : null)
           }
         />
         {t("취소한 미팅 보기")}

@@ -27,6 +27,7 @@ import { ThemeSwitch } from "./AuthPages";
 import { HourStyleSwitch } from "@/components/HourStyleSwitch";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { Button } from "@/components/ui/button";
+import { ProgressIndicator } from "@montage-ui/core";
 import { Disclosure } from "@/components/ui/disclosure";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { AdvisorSettings } from "./settings/AdvisorSettings";
@@ -120,11 +121,15 @@ export function UsageDetails() {
         </div>
       </div>
       {credits && (
-        <progress
+        <ProgressIndicator
           className="usage-progress"
-          max={credits.allowance}
-          value={Math.min(credits.allowance, Math.max(0, credits.used))}
+          percent={
+            credits.allowance > 0
+              ? Math.min(100, Math.max(0, (credits.used / credits.allowance) * 100))
+              : 0
+          }
           aria-label={t("이번 달 크레딧 사용량")}
+          sx={{ height: "4px", borderRadius: "999px", marginTop: "10px" }}
         />
       )}
       <p className="settings-note">

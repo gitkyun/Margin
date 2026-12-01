@@ -1,8 +1,12 @@
 import { t } from "@/lib/i18n";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { Checkbox } from "@montage-ui/core";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { CompactCombobox, CompactSelect } from "@/components/ui/compact-select";
+import { DateField } from "@/components/ui/date-field";
+import { DrawnCheck } from "@/components/DrawnCheck";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -499,11 +503,12 @@ function TaskCheckRow({ task }: { task: Task }) {
   const done = task.status === "done";
   return (
     <div className="item-detail-task">
-      <input
-        type="checkbox"
+      <Checkbox
+        size="small"
         checked={done}
+        icon={<DrawnCheck />}
         aria-label={t("{title} 완료", { title: task.title })}
-        onChange={() =>
+        onCheckedChange={() =>
           void instant("task", { ...task, status: done ? "todo" : "done" })
         }
       />
@@ -612,11 +617,11 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
   return (
     <>
       <div className="item-detail-headline">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={done}
+          icon={<DrawnCheck />}
           aria-label={t("완료")}
-          onChange={() =>
+          onCheckedChange={() =>
             void instant("task", { ...task, status: done ? "todo" : "done" })
           }
         />
@@ -629,52 +634,55 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
       <div className="item-detail-fields">
         <label>
           <span>{t("상태")}</span>
-          <select
+          <CompactSelect
+            label={t("상태")}
             value={task.status}
-            onChange={(event) =>
+            onChange={(value) =>
               void instant("task", {
                 ...task,
-                status: event.target.value as Task["status"],
+                status: value as Task["status"],
               })
             }
-          >
-            {(Object.keys(taskLabels) as Task["status"][]).map((key) => (
-              <option key={key} value={key}>
-                {taskLabels[key]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>{t("기한")}</span>
-          <input
-            type="date"
-            value={task.dueDate ?? ""}
-            onChange={(event) =>
-              void instant("task", {
-                ...task,
-                dueDate: event.target.value || null,
-              })
-            }
+            options={(Object.keys(taskLabels) as Task["status"][]).map(
+              (key) => ({
+                value: key,
+                label: taskLabels[key],
+              }),
+            )}
           />
         </label>
         <label>
           <span>{t("우선순위")}</span>
-          <select
+          <CompactSelect
+            label={t("우선순위")}
             value={task.priority}
-            onChange={(event) =>
+            onChange={(value) =>
               void instant("task", {
                 ...task,
-                priority: event.target.value as Task["priority"],
+                priority: value as Task["priority"],
               })
             }
-          >
-            {(Object.keys(priorityLabels) as Task["priority"][]).map((key) => (
-              <option key={key} value={key}>
-                {priorityLabels[key]}
-              </option>
-            ))}
-          </select>
+            options={(Object.keys(priorityLabels) as Task["priority"][]).map(
+              (key) => ({
+                value: key,
+                label: priorityLabels[key],
+              }),
+            )}
+          />
+        </label>
+        <label className="item-detail-date">
+          <span>{t("기한")}</span>
+          <DateField
+            size="medium"
+            aria-label={t("기한")}
+            value={task.dueDate ?? ""}
+            onChange={(value) =>
+              void instant("task", {
+                ...task,
+                dueDate: value || null,
+              })
+            }
+          />
         </label>
       </div>
       <Quote
@@ -720,24 +728,22 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
           <div className="item-detail-fields">
             <label>
               <span>{t("피드백 잇기")}</span>
-              <select
+              <CompactCombobox
+                label={t("피드백 잇기")}
+                placeholder={t("고르기")}
                 value=""
-                onChange={(event) => {
-                  const id = event.target.value;
+                onChange={(id) => {
                   if (id)
                     void instant("task", {
                       ...task,
                       feedbackIds: [...task.feedbackIds, id],
                     });
                 }}
-              >
-                <option value="">{t("고르기")}</option>
-                {otherFeedback.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.title}
-                  </option>
-                ))}
-              </select>
+                options={otherFeedback.map((item) => ({
+                  value: item.id,
+                  label: item.title,
+                }))}
+              />
             </label>
           </div>
         )}
@@ -832,51 +838,57 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
       <div className="item-detail-fields">
         <label>
           <span>{t("글")}</span>
-          <select
+          <CompactCombobox
+            label={t("글")}
+            placeholder={t("고르지 않음")}
             value={task.documentId ?? ""}
-            onChange={(event) =>
+            onChange={(value) =>
               void instant("task", {
                 ...task,
-                documentId: event.target.value || undefined,
+                documentId: value || undefined,
                 sectionAnchor: undefined,
               })
             }
-          >
-            <option value="">{t("고르지 않음")}</option>
-            {task.documentId && !doc && (
-              <option value={task.documentId}>{t("찾을 수 없는 글")}</option>
-            )}
-            {docs.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.title}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: t("고르지 않음") },
+              ...(task.documentId && !doc
+                ? [{ value: task.documentId, label: t("찾을 수 없는 글") }]
+                : []),
+              ...docs.map((d) => ({ value: d.id, label: d.title })),
+            ]}
+          />
         </label>
         {doc && (
           <label>
             <span>{t("위치")}</span>
-            <select
+            <CompactCombobox
+              label={t("위치")}
+              placeholder={t("글 맨 위")}
               value={anchor}
-              onChange={(event) =>
+              onChange={(value) =>
                 void instant("task", {
                   ...task,
-                  sectionAnchor: event.target.value || undefined,
+                  sectionAnchor: value || undefined,
                 })
               }
-            >
-              <option value="">{t("글 맨 위")}</option>
-              {anchor && !headings.includes(anchor) && (
-                <option value={anchor}>
-                  {t("찾을 수 없는 제목 · {title}", { title: anchor })}
-                </option>
-              )}
-              {headings.map((heading) => (
-                <option key={heading} value={heading}>
-                  {heading}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: t("글 맨 위") },
+                ...(anchor && !headings.includes(anchor)
+                  ? [
+                      {
+                        value: anchor,
+                        label: t("찾을 수 없는 제목 · {title}", {
+                          title: anchor,
+                        }),
+                      },
+                    ]
+                  : []),
+                ...headings.map((heading) => ({
+                  value: heading,
+                  label: heading,
+                })),
+              ]}
+            />
           </label>
         )}
       </div>
@@ -1020,23 +1032,22 @@ function FeedbackBody({
       <div className="item-detail-fields">
         <label>
           <span>{t("상태")}</span>
-          <select
+          <CompactSelect
+            label={t("상태")}
             value={feedback.status}
-            onChange={(event) =>
+            onChange={(value) =>
               void instant("feedback", {
                 ...feedback,
-                status: event.target.value as Feedback["status"],
+                status: value as Feedback["status"],
               })
             }
-          >
-            {(Object.keys(feedbackLabels) as Feedback["status"][]).map(
-              (key) => (
-                <option key={key} value={key}>
-                  {feedbackLabels[key]}
-                </option>
-              ),
+            options={(Object.keys(feedbackLabels) as Feedback["status"][]).map(
+              (key) => ({
+                value: key,
+                label: feedbackLabels[key],
+              }),
             )}
-          </select>
+          />
         </label>
       </div>
       <ol className="item-detail-progress" aria-label={t("진행")}>
@@ -1188,6 +1199,7 @@ function QuestionBody({
 }) {
   const { data } = useWorkspace();
   const instant = useInstantSave();
+  const resolvedId = useId();
   const meetings = data.meetings.filter(
     (meeting) =>
       meeting.questionIds.includes(question.id) && !meeting.archivedAt,
@@ -1196,11 +1208,12 @@ function QuestionBody({
   return (
     <>
       <p className="item-detail-lead">{question.text}</p>
-      <label className="item-detail-toggle">
-        <input
-          type="checkbox"
+      <label className="item-detail-toggle" htmlFor={resolvedId}>
+        <Checkbox
+          id={resolvedId}
+          size="small"
           checked={resolved}
-          onChange={() =>
+          onCheckedChange={() =>
             void instant("question", {
               ...question,
               status: resolved ? "open" : "resolved",

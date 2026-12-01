@@ -76,19 +76,8 @@
     min-width: 0;
     max-width: 100%;
   }
-  .item-detail-fields select {
-    max-width: 100%;
-  }
-  .item-detail-fields select,
-  .item-detail-fields input {
-    min-height: 32px;
-    padding: 0 var(--spacing-8);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-8);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--typography-label2-fontSize);
+  .item-detail-fields .item-detail-date {
+    flex: 1 0 100%;
   }
   .item-detail-section {
     display: flex;

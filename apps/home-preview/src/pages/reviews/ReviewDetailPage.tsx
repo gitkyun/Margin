@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { BackLink, useBackState } from "@/pages/student/shared";
 import { useBusyKey } from "@/lib/use-busy-key";
 import { numberPins, parsePin } from "./pdf-pin";
-import { Checkbox } from "@montage-ui/core";
+import { Checkbox, RadioGroup, RadioGroupItem } from "@montage-ui/core";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -1426,43 +1426,46 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             ? t("내 응답 변경")
                             : t("이 항목에 대한 응답")}
                         </legend>
-                        <label
-                          className={`review-response-option ${draft.result === "confirmed" ? "selected" : ""}`}
+                        <RadioGroup
+                          name={`response-${round.id}`}
+                          value={draft.result}
+                          onValueChange={(value) =>
+                            setResponseDrafts((current) => ({
+                              ...current,
+                              [round.id]: {
+                                ...draft,
+                                result: value as
+                                  | "confirmed"
+                                  | "changes_requested",
+                              },
+                            }))
+                          }
                         >
-                          <input
-                            type="radio"
-                            name={`response-${round.id}`}
-                            checked={draft.result === "confirmed"}
-                            onChange={() =>
-                              setResponseDrafts((current) => ({
-                                ...current,
-                                [round.id]: { ...draft, result: "confirmed" },
-                              }))
-                            }
-                          />
-                          <Icon name="check" size={17} />
-                          {t("수정 내용 확인")}
-                        </label>
-                        <label
-                          className={`review-response-option ${draft.result === "changes_requested" ? "selected" : ""}`}
-                        >
-                          <input
-                            type="radio"
-                            name={`response-${round.id}`}
-                            checked={draft.result === "changes_requested"}
-                            onChange={() =>
-                              setResponseDrafts((current) => ({
-                                ...current,
-                                [round.id]: {
-                                  ...draft,
-                                  result: "changes_requested",
-                                },
-                              }))
-                            }
-                          />
-                          <Icon name="edit" size={17} />
-                          {t("추가 수정 필요")}
-                        </label>
+                          <label
+                            htmlFor={`response-${round.id}-confirmed`}
+                            className={`review-response-option ${draft.result === "confirmed" ? "selected" : ""}`}
+                          >
+                            <RadioGroupItem
+                              id={`response-${round.id}-confirmed`}
+                              size="small"
+                              value="confirmed"
+                            />
+                            <Icon name="check" size={17} />
+                            {t("수정 내용 확인")}
+                          </label>
+                          <label
+                            htmlFor={`response-${round.id}-changes`}
+                            className={`review-response-option ${draft.result === "changes_requested" ? "selected" : ""}`}
+                          >
+                            <RadioGroupItem
+                              id={`response-${round.id}-changes`}
+                              size="small"
+                              value="changes_requested"
+                            />
+                            <Icon name="edit" size={17} />
+                            {t("추가 수정 필요")}
+                          </label>
+                        </RadioGroup>
                       </fieldset>
                       <Field
                         label={

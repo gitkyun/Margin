@@ -3,6 +3,7 @@ import { SelectField } from "@/components/experience";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ProgressIndicator } from "@montage-ui/core";
 import { Icon } from "@/components/icons";
 import { useDisabledReason } from "@/components/common";
 import { useWorkspace } from "@/lib/workspace";
@@ -192,10 +193,10 @@ export function QuickPdfUpload({
             </span>
             <strong>{Math.round(progress)}%</strong>
           </div>
-          <progress
-            max={100}
-            value={progress}
+          <ProgressIndicator
+            percent={Math.min(100, Math.max(0, progress))}
             aria-label={t("파일 업로드 진행률")}
+            sx={{ height: "4px", borderRadius: "999px" }}
           />
         </div>
       )}

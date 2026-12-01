@@ -1,6 +1,8 @@
 import { t } from "@/lib/i18n";
 import { Link } from "react-router-dom";
+import { Checkbox } from "@montage-ui/core";
 import { toast } from "sonner";
+import { DrawnCheck } from "@/components/DrawnCheck";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/experience";
@@ -125,11 +127,12 @@ export function EditorInfo({
           const done = task.status === "done";
           return (
             <div key={task.id} className="editor-info-task">
-              <input
-                type="checkbox"
+              <Checkbox
+                size="small"
                 checked={done}
+                icon={<DrawnCheck />}
                 aria-label={t("{title} 완료", { title: task.title })}
-                onChange={() => onToggle(task)}
+                onCheckedChange={() => onToggle(task)}
               />
               <button type="button" onClick={() => onOpenTask(task.id)}>
                 <span className={done ? "is-done" : undefined}>

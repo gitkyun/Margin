@@ -43,6 +43,7 @@ import {
   type SyncedTranscriptSegment,
 } from "./recording/SyncedTranscript";
 import { Button } from "./ui/button";
+import { useConfirm } from "./ConfirmDialog";
 import { DisabledReason, StatusBadge } from "./common";
 import { Disclosure } from "./ui/disclosure";
 import {
@@ -98,6 +99,7 @@ export function SavedTranscript({
   const base = useRef<LiveTranscript | null>(null),
     saveReasonId = useId(),
     appendReasonId = useId();
+  const [confirmDialog, confirm] = useConfirm();
   const current = query.data,
     dirty = draft !== null && draft !== base.current?.edited_text;
   // 재생 위치와 전사문 연결: 녹음에 문장별 시간이 있을 때만 쓰고, 없으면 시간을 만들지 않아요.
@@ -259,11 +261,13 @@ export function SavedTranscript({
   }
   async function transcribeWithAI(existing: LiveTranscript | null) {
     if (existing?.edited_text.trim()) {
-      const ok = window.confirm(
-        t(
+      const ok = await confirm({
+        title: t("AI 정밀 전사로 덮어쓸까요?"),
+        description: t(
           "지금 저장된 전사문을 AI 정밀 전사 결과로 덮어쓸까요? 수정한 내용이 바뀔 수 있어요.",
         ),
-      );
+        confirmLabel: t("AI 정밀 전사"),
+      });
       if (!ok) return;
     }
     setTranscribing(true);
@@ -812,6 +816,7 @@ export function SavedTranscript({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </Disclosure>
   );
 }

@@ -3,6 +3,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { CompactCombobox } from "@/components/ui/compact-select";
 import { Icon } from "@/components/icons";
 import { Segments } from "@/components/experience";
 import {
@@ -107,23 +108,27 @@ function MeetingSelect({
         meeting.status !== "cancelled",
     )
     .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  const fieldLabel = optional ? t("나온 기록(선택)") : t("나온 기록");
   return (
     <label className="log-field">
-      <span>{optional ? t("나온 기록(선택)") : t("나온 기록")}</span>
-      <select
+      <span>{fieldLabel}</span>
+      <CompactCombobox
+        fullWidth
+        label={fieldLabel}
+        placeholder={optional ? t("고르지 않음") : t("기록 고르기")}
         value={value}
-        required={!optional}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">
-          {optional ? t("고르지 않음") : t("기록 고르기")}
-        </option>
-        {meetings.map((meeting) => (
-          <option key={meeting.id} value={meeting.id}>
-            {meeting.title} · {formatDate(meeting.date)}
-          </option>
-        ))}
-      </select>
+        onChange={onChange}
+        options={[
+          {
+            value: "",
+            label: optional ? t("고르지 않음") : t("기록 고르기"),
+          },
+          ...meetings.map((meeting) => ({
+            value: meeting.id,
+            label: `${meeting.title} · ${formatDate(meeting.date)}`,
+          })),
+        ]}
+      />
     </label>
   );
 }
@@ -180,7 +185,11 @@ function Decisions({ researchId }: { researchId: string }) {
   const [busy, setBusy] = useState(false);
 
   async function submit() {
-    if (!text.trim() || !meetingId) return;
+    if (!text.trim()) return;
+    if (!meetingId) {
+      toast.error(t("나온 기록을 골라 주세요."));
+      return;
+    }
     setBusy(true);
     try {
       await save("decisions", {
@@ -239,19 +248,22 @@ function Decisions({ researchId }: { researchId: string }) {
           {entries.length > 0 && (
             <label className="log-field">
               <span>{t("바꾸는 이전 결정(선택)")}</span>
-              <select
+              <CompactCombobox
+                fullWidth
+                label={t("바꾸는 이전 결정(선택)")}
+                placeholder={t("고르지 않음")}
                 value={replacesId}
-                onChange={(event) => setReplacesId(event.target.value)}
-              >
-                <option value="">{t("고르지 않음")}</option>
-                {entries
-                  .filter((entry) => !entry.replacedBy)
-                  .map(({ decision }) => (
-                    <option key={decision.id} value={decision.id}>
-                      {decision.text.slice(0, 60)}
-                    </option>
-                  ))}
-              </select>
+                onChange={setReplacesId}
+                options={[
+                  { value: "", label: t("고르지 않음") },
+                  ...entries
+                    .filter((entry) => !entry.replacedBy)
+                    .map(({ decision }) => ({
+                      value: decision.id,
+                      label: decision.text.slice(0, 60),
+                    })),
+                ]}
+              />
             </label>
           )}
         </AddForm>

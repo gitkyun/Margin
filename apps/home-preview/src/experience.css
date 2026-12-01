@@ -131,6 +131,8 @@
     border: 0;
     padding: 0;
     margin: 0;
+  }
+  .role-choice-group {
     display: flex;
     gap: 10px;
   }
@@ -149,9 +151,10 @@
     cursor: pointer;
     letter-spacing: var(--typography-label2-letterSpacing);
   }
-  .role-choice input {
-    margin-right: 8px;
-    accent-color: var(--primary);
+  .role-choice-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
   }
   .role-choice small {
     display: block;
