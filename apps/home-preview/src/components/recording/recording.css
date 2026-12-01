@@ -215,6 +215,16 @@
   .recording-player-download:hover {
     color: var(--text);
   }
+  .saved-transcript-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8) var(--spacing-12);
+  }
+  .saved-transcript-empty .student-footnote {
+    margin: 0;
+  }
 
   /* 무음·마이크 끊김 경고. 나타날 때 한 번 흔들려요(동작 줄이기면 전역 규칙이 멈춰요). */
   .recording-alert {

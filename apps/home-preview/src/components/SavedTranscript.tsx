@@ -271,6 +271,7 @@ export function SavedTranscript({
     try {
       const result = await executeAI({
         mode: "transcribe_recording",
+        model: "gemini-4-neon",
         researchId: recording.researchId,
         recordingId: recording.id,
         clientRunId: crypto.randomUUID(),
@@ -341,7 +342,10 @@ export function SavedTranscript({
     if (mode !== "connected") return null;
     return (
       <div className="saved-transcript">
-        <div className="button-row">
+        <div className="saved-transcript-empty">
+          <span className="student-footnote">
+            {t("녹음 파일에서 화자와 시간표를 구분해 전사문을 만들어요.")}
+          </span>
           <Button
             size="sm"
             variant="outline"
@@ -350,9 +354,6 @@ export function SavedTranscript({
           >
             {transcribing ? t("AI 전사 중") : t("AI 정밀 전사")}
           </Button>
-          <span className="student-footnote">
-            {t("녹음 파일에서 화자와 시간표를 구분해 전사문을 만들어요.")}
-          </span>
         </div>
         {error && (
           <p className="field-error" role="alert">

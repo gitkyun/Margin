@@ -633,6 +633,7 @@ function RecordingPanelView({
                 audioId={`audio-${r.id}`}
                 initialDuration={r.duration}
                 label={r.title}
+                fileName={r.fileName}
                 onLoadSrc={() => loadAudioUrl(r)}
               />
             </div>
