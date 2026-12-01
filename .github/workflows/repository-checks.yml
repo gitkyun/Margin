@@ -42,7 +42,7 @@ jobs:
           VITE_LINE_LOGIN: ${{ vars.VITE_LINE_LOGIN }}
       - run: node scripts/prepare-sites-build.mjs && npm run test:sites
         working-directory: apps/home-preview
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name != 'pull_request'
         with:
           name: margin-web-${{ github.sha }}
@@ -70,7 +70,7 @@ jobs:
       # 실제 서버와 계정을 쓰지 않습니다(미리보기 모드 + 가로챈 서버 응답).
       - run: npm run test:e2e
         working-directory: apps/home-preview
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: playwright-report-${{ github.sha }}
