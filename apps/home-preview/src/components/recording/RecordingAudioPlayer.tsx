@@ -88,7 +88,8 @@ export function RecordingAudioPlayer({
       }
     };
     const onError = () => {
-      if (!audio.src) return;
+      if (!audio.getAttribute("src")) return;
+      if (audio.error?.code === MediaError.MEDIA_ERR_ABORTED) return;
       setPlaying(false);
       setErrorText(t("이 브라우저에서 재생할 수 없는 음성 형식이에요."));
     };
@@ -124,7 +125,9 @@ export function RecordingAudioPlayer({
         setLoading(true);
         nextSrc = await onLoadSrc();
         setResolvedSrc(nextSrc);
-        audio.src = nextSrc;
+        if (audio.getAttribute("src") !== nextSrc) {
+          audio.src = nextSrc;
+        }
       }
       if (!nextSrc) return;
       if (pendingSeekRef.current !== null && audio.readyState >= 1) {
@@ -134,13 +137,16 @@ export function RecordingAudioPlayer({
       audio.playbackRate = SPEEDS[speedIndex];
       await audio.play();
     } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setPlaying(false);
+        return;
+      }
       const msg = err instanceof Error ? err.message : "";
-      if (
-        err instanceof DOMException &&
-        (err.name === "NotSupportedError" || err.name === "AbortError")
-      ) {
+      if (err instanceof DOMException && err.name === "NotSupportedError") {
+        setPlaying(false);
         setErrorText(t("이 브라우저에서 재생할 수 없는 음성 형식이에요."));
       } else {
+        setPlaying(false);
         setErrorText(msg || t("음성을 재생하지 못했어요."));
       }
     } finally {

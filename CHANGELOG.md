@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- (AI·전사 핫픽스) 서버 환경변수 `GEMINI_MODEL`에 종료된 모델 ID가 남아 있을 때 기본 허용 모델(`gemini-4-neon`)로 안전하게 폴백하도록 고치고, `RecordingAudioPlayer`가 재생 중 `AbortError`를 코덱 미지원 오류로 오인하던 문제와 빈 전사문 안내 행의 좌우 정렬을 보정함.
 - (AI·모델·전사) `Gemini 4 Argon`과 `Gemini 3.8 Flash`를 모델 목록에서 제거하고 `Gemini 4 Neon`(추천·기본) · `Gemini 4 Hydrogen` · `Gemini 4 Carbon` 3종 체제로 정리함. 녹음 정밀 전사(`transcribe_recording`)에 Vertex AI 전용 전사 모델 `Gemini 3.5 Transcribe` (`gemini-3.5-transcribe`, 화자 분리·타임스탬프·125초 제한 시간·미지원 시 선택 모델 자동 폴백)를 연결하고, 기존 [문장부호 정리] 를 음성 파일과 전사본을 함께 `Gemini 4 Neon`에 보내 용어·화자·문장부호·단락을 재구성하는 [AI 보정] (`punctuate_transcript`, 125초 제한 시간)으로 확장함. 미팅 녹음 패널에 기존 녹음 파일(`.m4a`·`.mp4`·`.webm`·`.ogg`)을 바로 올릴 수 있는 [음성 파일 올리기]와 다운로드 오디오 MIME 보정을 추가하고, 열린 문서 탭 긴 제목 아이콘 축소와 모바일 PDF 툴바 구분선도 함께 보정함.
 
 - (녹음·PDF·번역) 미팅 녹음 파형을 Kokonut `AIVoice` 기준(3px 막대·2px 간격·시간순 스크롤·비선형 마이크 RMS 감도)으로 맞추고, Safari 기본 `<audio controls>` 오류 막대 대신 Montage 토큰 기반 커스텀 오디오 재생기(`RecordingAudioPlayer` — 재생·탐색·배속·코덱 미지원 내려받기 폴백·키보드 포커스)와 2줄 녹음 카드 레이아웃으로 개편함. 프로덕션 CSP(`_headers`)에 `media-src 'self' blob:`을 추가해 배포 환경에서 녹음 오디오 재생이 차단되던 문제를 고침. 실시간 전사문과 저장된 전사문에 발화 변형 없이 한국어 문장부호·띄어쓰기만 고치는 [문장부호 정리] (`punctuate_transcript`)를 더함.

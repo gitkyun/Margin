@@ -68,8 +68,10 @@ const url = Deno.env.get("SUPABASE_URL") ?? "";
 const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const apiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
-const defaultModel = Deno.env.get("GEMINI_MODEL") ?? "gemini-4-neon";
-const models = availableModels(defaultModel);
+const configuredModel = Deno.env.get("GEMINI_MODEL") ?? "gemini-4-neon";
+const models = availableModels(configuredModel);
+const defaultModel =
+  models.find((item) => item.id === configuredModel)?.id ?? models[0].id;
 // 연결 경로를 명시한 설정을 우선합니다. 접두사 판별은 기존 설정과의 호환용입니다.
 const provider =
   Deno.env.get("GEMINI_PROVIDER") ??
