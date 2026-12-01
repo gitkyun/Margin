@@ -90,8 +90,7 @@
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
   }
-  .log-field textarea,
-  .log-field select {
+  .log-field textarea {
     padding: var(--spacing-6) var(--spacing-8);
     border: 1px solid var(--line);
     border-radius: var(--radius-8);

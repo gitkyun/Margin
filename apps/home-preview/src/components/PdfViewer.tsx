@@ -16,6 +16,7 @@ import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
+import { Hint } from "@/components/ui/hint";
 import { Icon } from "./icons";
 import { ErrorNotice } from "./common";
 
@@ -681,17 +682,18 @@ export function PdfViewer({
             >
               <Icon name="minus" size={16} />
             </Button>
-            <button
-              type="button"
-              className="pdf-zoom-reset"
-              title={t("폭에 맞추기")}
-              aria-label={t("배율 {percent}%, 누르면 폭에 맞춰요", {
-                percent: Math.round(zoom * 100),
-              })}
-              onClick={() => setZoom(1)}
-            >
-              {Math.round(zoom * 100)}%
-            </button>
+            <Hint label={t("폭에 맞추기")}>
+              <button
+                type="button"
+                className="pdf-zoom-reset"
+                aria-label={t("배율 {percent}%, 누르면 폭에 맞춰요", {
+                  percent: Math.round(zoom * 100),
+                })}
+                onClick={() => setZoom(1)}
+              >
+                {Math.round(zoom * 100)}%
+              </button>
+            </Hint>
             <Button
               variant="ghost"
               size="icon-sm"

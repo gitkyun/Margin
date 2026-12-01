@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { Checkbox } from "@montage-ui/core";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -39,6 +40,7 @@ export function SuggestRequestDialog({
   busy: boolean;
   onSubmit: (request: SuggestRequest) => void;
 }) {
+  const baseId = useId();
   const [scope, setScope] = useState<SuggestRequest["scope"]>("all");
   const [question, setQuestion] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
@@ -96,25 +98,29 @@ export function SuggestRequestDialog({
             {feedback.length > 0 && (
               <fieldset className="suggest-request-feedback">
                 <legend>{t("반영할 피드백 (선택)")}</legend>
-                {feedback.map(({ feedback: item, number }) => (
-                  <label key={item.id}>
-                    <input
-                      type="checkbox"
-                      checked={picked.includes(item.id)}
-                      onChange={(e) =>
-                        setPicked((prev) =>
-                          e.target.checked
-                            ? [...prev, item.id]
-                            : prev.filter((id) => id !== item.id),
-                        )
-                      }
-                    />
-                    <span className="editor-gutter-num" aria-hidden>
-                      {number}
-                    </span>
-                    <span>{item.title}</span>
-                  </label>
-                ))}
+                {feedback.map(({ feedback: item, number }) => {
+                  const checkboxId = `${baseId}-${item.id}`;
+                  return (
+                    <label key={item.id} htmlFor={checkboxId}>
+                      <Checkbox
+                        id={checkboxId}
+                        size="small"
+                        checked={picked.includes(item.id)}
+                        onCheckedChange={(checked) =>
+                          setPicked((prev) =>
+                            checked
+                              ? [...prev, item.id]
+                              : prev.filter((id) => id !== item.id),
+                          )
+                        }
+                      />
+                      <span className="editor-gutter-num" aria-hidden>
+                        {number}
+                      </span>
+                      <span>{item.title}</span>
+                    </label>
+                  );
+                })}
               </fieldset>
             )}
           </DialogBody>

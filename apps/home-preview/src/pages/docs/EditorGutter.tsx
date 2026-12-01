@@ -1,6 +1,9 @@
 import { t } from "@/lib/i18n";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Popover } from "radix-ui";
+import { Checkbox } from "@montage-ui/core";
+import { DrawnCheck } from "@/components/DrawnCheck";
+import { Hint } from "@/components/ui/hint";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { feedbackLabels, type Feedback, type Task } from "@/lib/domain";
@@ -85,22 +88,25 @@ export function EditorGutter({
             return (
               <div key={task.id} className="editor-gutter-task">
                 <span className="editor-gutter-row">
-                  <input
-                    type="checkbox"
-                    checked={done}
-                    title={task.title}
-                    aria-label={t("{title} 완료", { title: task.title })}
-                    onChange={() => onToggle(task)}
-                  />
-                  <button
-                    type="button"
-                    className="editor-gutter-open"
-                    title={task.title}
-                    aria-label={t("{title} 열기", { title: task.title })}
-                    onClick={() => onOpenTask(task.id)}
-                  >
-                    <Icon name="chevron-right" size={14} />
-                  </button>
+                  <Hint label={task.title}>
+                    <Checkbox
+                      size="small"
+                      checked={done}
+                      icon={<DrawnCheck />}
+                      aria-label={t("{title} 완료", { title: task.title })}
+                      onCheckedChange={() => onToggle(task)}
+                    />
+                  </Hint>
+                  <Hint label={task.title}>
+                    <button
+                      type="button"
+                      className="editor-gutter-open"
+                      aria-label={t("{title} 열기", { title: task.title })}
+                      onClick={() => onOpenTask(task.id)}
+                    >
+                      <Icon name="chevron-right" size={14} />
+                    </button>
+                  </Hint>
                 </span>
                 {task.feedbackIds.map((id) => {
                   const number = numbers.get(id);

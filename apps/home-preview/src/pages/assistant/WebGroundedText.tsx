@@ -1,6 +1,8 @@
 import type { ComponentProps } from "react";
 import Markdown from "react-markdown";
 import AICitations from "@/components/kokonut/ai-citations";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Icon } from "@/components/icons";
 import { t } from "@/lib/i18n";
 
 export interface WebGroundingData {
@@ -152,14 +154,22 @@ export function WebGroundedText({
         )}
       />
       {!!grounding.queries.length && (
-        <details className="assistant-web-queries">
-          <summary>{t("Google 검색어")}</summary>
+        <Disclosure
+          className="assistant-web-queries"
+          summaryClassName="assistant-web-queries-trigger"
+          summary={
+            <>
+              <Icon name="chevron-right" size={14} />
+              <span>{t("Google 검색어")}</span>
+            </>
+          }
+        >
           <ul>
             {grounding.queries.map((query, index) => (
               <li key={index}>{query}</li>
             ))}
           </ul>
-        </details>
+        </Disclosure>
       )}
       {grounding.searchEntryPointHtml && (
         <iframe

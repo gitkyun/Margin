@@ -14,8 +14,7 @@
   .record-list-add {
     align-self: flex-start;
   }
-  .record-list-search,
-  .record-list-filter select {
+  .record-list-search {
     width: 100%;
     min-height: var(--field-height-toolbar);
     padding: 0 var(--spacing-12);
@@ -30,6 +29,10 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-4);
+  }
+  .record-list-filter > .rms-choice {
+    flex: 1;
+    min-width: 0;
   }
   .record-list-groups {
     display: flex;

@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/experience";
 import { Icon } from "@/components/icons";
 import {
   DropdownMenu,
@@ -431,29 +432,34 @@ export function DocsPage() {
               onChange={(event) => set({ q: event.target.value || null })}
             />
             {kind === "material" && (
-              <select
-                value={type}
-                aria-label={t("자료 종류")}
-                onChange={(event) => set({ type: event.target.value || null })}
-              >
-                <option value="">{t("모든 종류")}</option>
-                {MATERIAL_TYPES.map((value) => (
-                  <option key={value} value={value}>
-                    {materialTypeLabel(value)}
-                  </option>
-                ))}
-              </select>
+              <Choice
+                compact
+                size="medium"
+                label={t("자료 종류")}
+                value={type || "all"}
+                onChange={(value) =>
+                  set({ type: value === "all" ? null : value })
+                }
+                options={[
+                  { value: "all", label: t("모든 종류") },
+                  ...MATERIAL_TYPES.map((value) => ({
+                    value,
+                    label: materialTypeLabel(value),
+                  })),
+                ]}
+              />
             )}
-            <select
+            <Choice
+              compact
+              size="medium"
+              label={t("순서")}
               value={sort}
-              aria-label={t("순서")}
-              onChange={(event) =>
-                set({ sort: event.target.value === "name" ? "name" : null })
-              }
-            >
-              <option value="recent">{t("최근 고친 순")}</option>
-              <option value="name">{t("이름순")}</option>
-            </select>
+              onChange={(value) => set({ sort: value === "name" ? "name" : null })}
+              options={[
+                { value: "recent", label: t("최근 고친 순") },
+                { value: "name", label: t("이름순") },
+              ]}
+            />
           </div>
           {uploader.node}
           {rows.length > 0 && (

@@ -1976,8 +1976,22 @@
     color: var(--text-tertiary);
     font-size: var(--typography-caption1-fontSize);
   }
-  .assistant-web-queries summary {
+  .assistant-web-queries-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
+  }
+  .assistant-web-queries-trigger svg {
+    transition: transform var(--motion-duration-micro) ease-out;
+  }
+  .assistant-web-queries-trigger[aria-expanded="true"] svg {
+    transform: rotate(90deg);
   }
   .assistant-web-queries ul {
     padding-left: 18px;

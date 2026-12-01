@@ -10,7 +10,7 @@ import {
   SaveActions,
   useSaving,
 } from "@/pages/student/shared";
-import { VisibilityField } from "@/components/experience";
+import { Choice, VisibilityField } from "@/components/experience";
 import { DialogBody } from "@/components/ui/dialog";
 import { useWorkspace } from "@/lib/workspace";
 import { seoulToday } from "@/lib/home-meeting";
@@ -163,20 +163,19 @@ export function WrittenFeedbackDialog({
               }}
             />
             <label className="field">
-              <span>{t("어디서 받았나요")}</span>
-              <select
-                className="native-select"
+              <span className="field-name">{t("어디서 받았나요")}</span>
+              <Choice
+                size="large"
+                label={t("어디서 받았나요")}
                 value={source}
-                onChange={(event) => setSource(event.target.value as Source)}
-              >
-                {(imported ? [...SOURCES, "file" as const] : SOURCES).map(
-                  (value) => (
-                    <option key={value} value={value}>
-                      {sourceLabel(value)}
-                    </option>
-                  ),
+                onChange={(value) => setSource(value as Source)}
+                options={(imported ? [...SOURCES, "file" as const] : SOURCES).map(
+                  (value) => ({
+                    value,
+                    label: sourceLabel(value),
+                  }),
                 )}
-              </select>
+              />
             </label>
           </div>
           <div

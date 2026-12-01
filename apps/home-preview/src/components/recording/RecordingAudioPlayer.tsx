@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Slider } from "radix-ui";
 import { t } from "@/lib/i18n";
 import { Icon } from "../icons";
 import "./recording.css";
@@ -195,7 +196,6 @@ export function RecordingAudioPlayer({
   }
 
   const maxDuration = duration > 0 ? duration : Math.max(currentTime, 1);
-  const progress = Math.min(100, (currentTime / maxDuration) * 100);
   const speed = SPEEDS[speedIndex];
 
   return (
@@ -225,30 +225,26 @@ export function RecordingAudioPlayer({
           <Icon name={playing ? "pause" : "play"} size={14} />
         </button>
 
-        <div className="recording-player-seek">
-          <div className="recording-player-track" aria-hidden="true">
-            <span
-              className="recording-player-fill"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <span
+        <Slider.Root
+          className="recording-player-seek"
+          min={0}
+          max={maxDuration}
+          step={0.1}
+          value={[Math.min(currentTime, maxDuration)]}
+          disabled={!resolvedSrc && !onLoadSrc}
+          aria-label={t("재생 위치")}
+          onValueChange={([next]) => {
+            if (next !== undefined) handleSeek(next);
+          }}
+        >
+          <Slider.Track className="recording-player-track">
+            <Slider.Range className="recording-player-fill" />
+          </Slider.Track>
+          <Slider.Thumb
             className="recording-player-thumb"
-            aria-hidden="true"
-            style={{ left: `${progress}%` }}
-          />
-          <input
-            type="range"
-            className="recording-player-range"
-            min={0}
-            max={maxDuration}
-            step={0.1}
-            value={Math.min(currentTime, maxDuration)}
-            disabled={!resolvedSrc && !onLoadSrc}
             aria-label={t("재생 위치")}
-            onChange={(e) => handleSeek(Number(e.target.value))}
           />
-        </div>
+        </Slider.Root>
 
         <span className="recording-player-time">
           {formatClock(currentTime)} / {formatClock(duration)}

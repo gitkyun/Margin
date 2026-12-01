@@ -437,6 +437,7 @@ const dictionary: Record<string, string> = {
   "표시 {count}개": "マーク{count}件",
   "지금 표시 · 표시 {count}개": "今をマーク・マーク{count}件",
   "지금 표시 (⌘/Ctrl+Shift+Enter)": "今をマーク（⌘/Ctrl+Shift+Enter）",
+  "AI 정밀 전사로 덮어쓸까요?": "AI精密文字起こしで上書きしますか？",
 };
 
 export default dictionary;

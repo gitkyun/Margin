@@ -81,25 +81,26 @@ export function MiniRecorder() {
           >
             <Icon name={state === "paused" ? "play" : "pause"} size={16} />
           </button>
-          <button
-            type="button"
-            className="mini-recorder-button"
-            disabled={state === "starting"}
-            aria-label={
-              recorder.moments
-                ? t("지금 표시 · 표시 {count}개", { count: recorder.moments })
-                : t("지금 표시")
-            }
-            title={t("지금 표시 (⌘/Ctrl+Shift+Enter)")}
-            onClick={recorder.markNow}
-          >
-            <Icon name="flag" size={16} />
-            {recorder.moments > 0 && (
-              <span className="mini-recorder-count" aria-hidden>
-                {recorder.moments}
-              </span>
-            )}
-          </button>
+          <Hint label={t("지금 표시 (⌘/Ctrl+Shift+Enter)")}>
+            <button
+              type="button"
+              className="mini-recorder-button"
+              disabled={state === "starting"}
+              aria-label={
+                recorder.moments
+                  ? t("지금 표시 · 표시 {count}개", { count: recorder.moments })
+                  : t("지금 표시")
+              }
+              onClick={recorder.markNow}
+            >
+              <Icon name="flag" size={16} />
+              {recorder.moments > 0 && (
+                <span className="mini-recorder-count" aria-hidden>
+                  {recorder.moments}
+                </span>
+              )}
+            </button>
+          </Hint>
           <button
             type="button"
             className="mini-recorder-button mini-recorder-stop"

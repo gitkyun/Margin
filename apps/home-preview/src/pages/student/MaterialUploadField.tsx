@@ -2,6 +2,7 @@ import { t } from "@/lib/i18n";
 import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { ProgressIndicator } from "@montage-ui/core";
 import { Icon } from "@/components/icons";
 import { StatusBadge } from "@/components/common";
 import { useFileDrop } from "@/lib/use-file-drop";
@@ -167,10 +168,10 @@ export function MaterialUploadField({
               )}
             </strong>
           </div>
-          <progress
-            max={100}
-            value={percentage}
+          <ProgressIndicator
+            percent={Math.min(100, Math.max(0, percentage))}
             aria-label={t("파일 업로드 진행률")}
+            sx={{ height: "4px", borderRadius: "999px" }}
           />
           {transferring && (
             <Button type="button" variant="ghost" size="sm" onClick={onAbort}>

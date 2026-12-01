@@ -31,6 +31,7 @@ import {
   ComparePreview,
 } from "@/components/marketing/MarketingEffects";
 import { Button } from "@/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@montage-ui/core";
 import { configured } from "@/lib/supabase";
 import { GuideReplay } from "@/components/GuideReplay";
 import { PRIVATE_BY_DEFAULT, PROFESSOR_VISIBILITY } from "@/lib/sharing-copy";
@@ -1065,22 +1066,36 @@ export function SignupPage() {
                 </label>
                 <fieldset className="role-choice">
                   <legend>{t("어떤 목적으로 사용하나요?")}</legend>
-                  {[
-                    ["student", t("학생"), t("내 연구 기록과 수정 관리")],
-                    ["professor", t("교수"), t("학생의 검토 요청 확인")],
-                  ].map(([v, l, d]) => (
-                    <label key={v} className={role === v ? "selected" : ""}>
-                      <input
-                        type="radio"
-                        name="role"
-                        value={v}
-                        checked={role === v}
-                        onChange={() => setRole(v)}
-                      />
-                      <strong>{l}</strong>
-                      <small>{d}</small>
-                    </label>
-                  ))}
+                  <RadioGroup
+                    className="role-choice-group"
+                    name="role"
+                    value={role}
+                    onValueChange={setRole}
+                  >
+                    {[
+                      ["student", t("학생"), t("내 연구 기록과 수정 관리")],
+                      ["professor", t("교수"), t("학생의 검토 요청 확인")],
+                    ].map(([v, l, d]) => {
+                      const radioId = `signup-role-${v}`;
+                      return (
+                        <label
+                          key={v}
+                          htmlFor={radioId}
+                          className={role === v ? "selected" : ""}
+                        >
+                          <span className="role-choice-head">
+                            <RadioGroupItem
+                              id={radioId}
+                              size="small"
+                              value={v}
+                            />
+                            <strong>{l}</strong>
+                          </span>
+                          <small>{d}</small>
+                        </label>
+                      );
+                    })}
+                  </RadioGroup>
                 </fieldset>
                 <Button fullWidth size="lg" type="submit">
                   {t("가입 미리보기 마치기")}

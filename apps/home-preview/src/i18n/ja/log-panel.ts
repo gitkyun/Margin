@@ -24,6 +24,7 @@ const dictionary: Record<string, string> = {
   "해결한 질문 {count}개": "解決した質問 {count}件",
   "해결한 질문": "解決した質問",
   "보관한 질문 {count}개": "アーカイブした質問 {count}件",
+  "나온 기록을 골라 주세요.": "出てきた記録を選んでください。",
 };
 
 export default dictionary;

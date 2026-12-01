@@ -180,14 +180,7 @@
   .editor-gutter-row {
     display: inline-flex;
     align-items: center;
-    gap: var(--spacing-2);
-  }
-  .editor-gutter-row input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: var(--brand);
-    cursor: pointer;
+    gap: var(--spacing-4);
   }
   .editor-gutter-open {
     display: grid;
@@ -411,14 +404,11 @@
     align-items: flex-start;
     gap: var(--spacing-8);
   }
-  .editor-info-task input {
+  .editor-info-task > [data-component="checkbox"] {
     flex: none;
-    width: 18px;
-    height: 18px;
-    margin: var(--spacing-6) 0 0;
-    accent-color: var(--brand);
+    margin-top: var(--spacing-4);
   }
-  .editor-info-task button,
+  .editor-info-task > button:not([data-component="checkbox"]),
   .editor-info-feedback {
     display: flex;
     flex: 1;
@@ -447,7 +437,7 @@
     flex: 1;
     min-width: 0;
   }
-  .editor-info-task button:hover,
+  .editor-info-task > button:not([data-component="checkbox"]):hover,
   .editor-info-feedback:hover {
     background: var(--hover-fill);
   }
@@ -539,11 +529,7 @@
     align-items: center;
     gap: var(--spacing-8);
     font-size: var(--typography-label2-fontSize);
-  }
-  .suggest-request-feedback input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--brand);
+    cursor: pointer;
   }
   /* 연구 도우미 초안 띠(05 §3.9): 사람이 고치면 사라집니다. */
   .editor-draft-banner {

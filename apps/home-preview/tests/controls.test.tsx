@@ -9,6 +9,10 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { Choice, Segments } from "../src/components/experience";
+import {
+  CompactCombobox,
+  CompactSelect,
+} from "../src/components/ui/compact-select";
 
 beforeAll(() => {
   Object.defineProperty(window, "matchMedia", {
@@ -87,5 +91,60 @@ describe("search and selection controls", () => {
     );
     expect(document.activeElement).toBe(selected);
     fireEvent.keyUp(selected, { key: "ArrowRight" });
+  });
+  it("handles empty string values in CompactSelect and commits selections", async () => {
+    function CompactExample() {
+      const [value, setValue] = useState("");
+      return (
+        <CompactSelect
+          label="위치"
+          value={value}
+          onChange={setValue}
+          options={[
+            { value: "", label: "글 맨 위" },
+            { value: "intro", label: "서론" },
+          ]}
+        />
+      );
+    }
+    render(<CompactExample />);
+    const trigger = screen.getByRole("combobox", { name: "위치, 글 맨 위" });
+    expect(trigger.textContent).toContain("글 맨 위");
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole("option", { name: "서론" }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("combobox", { name: "위치, 서론" }).textContent,
+      ).toContain("서론"),
+    );
+  });
+  it("filters CompactCombobox options by Korean choseong and selects an item", async () => {
+    function ComboboxExample() {
+      const [value, setValue] = useState("");
+      return (
+        <CompactCombobox
+          label="글"
+          value={value}
+          onChange={setValue}
+          searchable
+          options={[
+            { value: "", label: "고르지 않음" },
+            { value: "d1", label: "선행 연구 정리" },
+            { value: "d2", label: "실험 방법 초안" },
+          ]}
+        />
+      );
+    }
+    render(<ComboboxExample />);
+    fireEvent.click(screen.getByRole("combobox", { name: "글, 고르지 않음" }));
+    const search = await screen.findByRole("combobox", { name: "찾기" });
+    fireEvent.change(search, { target: { value: "ㅅㅎ" } });
+    fireEvent.click(await screen.findByText("선행 연구 정리"));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("combobox", { name: "글, 선행 연구 정리" })
+          .textContent,
+      ).toContain("선행 연구 정리"),
+    );
   });
 });
