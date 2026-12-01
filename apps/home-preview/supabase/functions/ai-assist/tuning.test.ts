@@ -81,6 +81,8 @@ describe("제한 시간과 한 번 재시도", () => {
   it("작업 mode를 전달하면 보정된 effectiveThinking 기준 제한 시간을 쓴다", () => {
     expect(attemptTimeoutFor("low", "review_writing")).toBe(60_000);
     expect(attemptTimeoutFor("high", "continue_writing")).toBe(45_000);
+    expect(attemptTimeoutFor("low", "transcribe_recording")).toBe(125_000);
+    expect(attemptTimeoutFor("low", "punctuate_transcript")).toBe(125_000);
     expect(
       attemptTimeoutFor("xhigh", "ask_research", ["low", "medium", "high"]),
     ).toBe(90_000);

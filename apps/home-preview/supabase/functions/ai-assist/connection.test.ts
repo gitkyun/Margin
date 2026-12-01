@@ -6,8 +6,6 @@ const ids = [
   "gemini-4-neon",
   "gemini-4-hydrogen",
   "gemini-4-carbon",
-  "gemini-4-argon",
-  "gemini-3.8-flash",
 ];
 const env: Record<string, string> = {
   SUPABASE_URL: "https://backend.example.test",
@@ -183,9 +181,9 @@ it("routes five Google models with the server key and settles actual usage", asy
   }
 });
 it("accepts each model's valid effort level and sends uppercase Vertex enum", async () => {
-  expect((await post("gemini-3.8-flash", "minimal")).status).toBe(200);
+  expect((await post("gemini-4-hydrogen", "low")).status).toBe(200);
   expect(sent.at(-1)!.body.generationConfig.thinkingConfig).toEqual({
-    thinkingLevel: "MINIMAL",
+    thinkingLevel: "LOW",
   });
   expect((await post("gemini-4-neon", "xhigh")).status).toBe(200);
   expect(sent.at(-1)!.body.generationConfig.thinkingConfig).toEqual({
@@ -195,9 +193,10 @@ it("accepts each model's valid effort level and sends uppercase Vertex enum", as
 it("rejects untrusted model and invalid effort before Google or credit reservation", async () => {
   for (const [model, thinking] of [
     ["unknown", "low"],
+    ["gemini-4-argon", "low"],
+    ["gemini-3.8-flash", "low"],
     ["gemini-4-neon", "minimal"],
     ["gemini-4-carbon", "xhigh"],
-    ["gemini-3.8-flash", "xhigh"],
   ])
     expect(
       (
@@ -385,16 +384,17 @@ it("supports check_feedback against manuscript and open feedback", async () => {
     globalThis.fetch = prevFetch;
   }
 });
-it("transcribes audio from R2 using Vertex inlineData", async () => {
+it("transcribes audio from R2 using Gemini 3.5 Transcribe on Vertex AI and falls back cleanly on 404", async () => {
   const prevFetch = globalThis.fetch;
+  let transcribeUnavailable = false;
   globalThis.fetch = vi.fn(async (url: string, init: RequestInit = {}) => {
     if (url.includes("/rms_records?")) {
       return Response.json([
         {
           data: {
             title: "7차 미팅 녹음",
-            storagePath: "u/r/rec.webm",
-            mimeType: "audio/webm",
+            storagePath: "u/r/rec.mp4",
+            mimeType: "audio/mp4",
           },
         },
       ]);
@@ -402,7 +402,7 @@ it("transcribes audio from R2 using Vertex inlineData", async () => {
     if (url.startsWith("https://margin-files.rlgus801-dad.workers.dev/file")) {
       return new Response(new Uint8Array([1, 2, 3, 4]), {
         status: 200,
-        headers: { "content-type": "audio/webm" },
+        headers: { "content-type": "audio/mp4" },
       });
     }
     if (url.startsWith("https://aiplatform.googleapis.com/")) {
@@ -411,10 +411,37 @@ it("transcribes audio from R2 using Vertex inlineData", async () => {
         body: JSON.parse(String(init.body)),
         headers: new Headers(init.headers),
       });
+      if (url.includes("gemini-3.5-transcribe")) {
+        if (transcribeUnavailable) {
+          return Response.json({ error: "not found" }, { status: 404 });
+        }
+        return Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    audioTranscription: {
+                      text: "선행연구 보완합시다.",
+                      speakerLabel: "spk_1",
+                      words: [{ word: "선행연구", startOffset: "5s" }],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+          usageMetadata: {
+            promptTokenCount: 100,
+            candidatesTokenCount: 20,
+            totalTokenCount: 120,
+          },
+        });
+      }
       return googleOk(
         JSON.stringify({
           segments: [
-            { timestamp: "00:05", speaker: "화자 1", text: "선행연구 보완합시다." },
+            { timestamp: "00:05", speaker: "화자 1", text: "폴백 전사 결과입니다." },
           ],
         }),
       );
@@ -437,13 +464,99 @@ it("transcribes audio from R2 using Vertex inlineData", async () => {
     );
     expect(r.status).toBe(200);
     const body = await r.json();
+    expect(body.model).toBe("gemini-3.5-transcribe");
     expect(body.answer).toBe("[00:05] 화자 1: 선행연구 보완합시다.");
     expect(body.transcriptSegments).toEqual([
       { text: "[00:05] 화자 1: 선행연구 보완합시다.", final: true },
     ]);
+    expect(sent.at(-1)!.url).toContain("gemini-3.5-transcribe");
     expect(sent.at(-1)!.body.contents[0].parts[0].inlineData).toMatchObject({
-      mimeType: "audio/webm",
+      mimeType: "audio/mp4",
     });
+
+    // Fallback check when gemini-3.5-transcribe returns 404
+    transcribeUnavailable = true;
+    const r2 = await handle(
+      new Request("https://function.example.test", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          mode: "transcribe_recording",
+          researchId,
+          recordingId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          clientRunId: crypto.randomUUID(),
+          model: "gemini-4-neon",
+        }),
+      }),
+    );
+    expect(r2.status).toBe(200);
+    const body2 = await r2.json();
+    expect(body2.model).toBe("gemini-4-neon");
+    expect(body2.answer).toBe("[00:05] 화자 1: 폴백 전사 결과입니다.");
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});
+
+it("sends both R2 audio and draft transcript to Gemini 4 Neon for AI 보정", async () => {
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = vi.fn(async (url: string, init: RequestInit = {}) => {
+    if (url.includes("/rms_records?")) {
+      return Response.json([
+        {
+          data: {
+            title: "연구 미팅 녹음",
+            storagePath: "u/r/rec.mp4",
+            mimeType: "audio/mp4",
+          },
+        },
+      ]);
+    }
+    if (url.startsWith("https://margin-files.rlgus801-dad.workers.dev/file")) {
+      return new Response(new Uint8Array([5, 6, 7, 8]), {
+        status: 200,
+        headers: { "content-type": "audio/mp4" },
+      });
+    }
+    if (url.startsWith("https://aiplatform.googleapis.com/")) {
+      sent.push({
+        url,
+        body: JSON.parse(String(init.body)),
+        headers: new Headers(init.headers),
+      });
+      return googleOk(
+        JSON.stringify({
+          answer: "교수님: 틱 데이터(Thick Data) 관점으로 정리해 봅시다.",
+        }),
+      );
+    }
+    return prevFetch(url, init);
+  }) as typeof fetch;
+  try {
+    const r = await handle(
+      new Request("https://function.example.test", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          mode: "punctuate_transcript",
+          researchId,
+          recordingId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+          clientRunId: crypto.randomUUID(),
+          model: "gemini-4-neon",
+          sourceText: "특 데이터 관점으로 정리해 봅시다",
+        }),
+      }),
+    );
+    expect(r.status).toBe(200);
+    const body = await r.json();
+    expect(body.model).toBe("gemini-4-neon");
+    expect(body.answer).toBe("교수님: 틱 데이터(Thick Data) 관점으로 정리해 봅시다.");
+    const last = sent.at(-1)!;
+    expect(last.url).toContain("gemini-4-neon");
+    expect(last.body.contents[0].parts[0].inlineData).toMatchObject({
+      mimeType: "audio/mp4",
+    });
+    expect(last.body.contents[0].parts[1].text).toContain("특 데이터 관점으로");
   } finally {
     globalThis.fetch = prevFetch;
   }

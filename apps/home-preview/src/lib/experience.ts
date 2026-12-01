@@ -81,12 +81,16 @@ export async function privateBlob(
   const { data: session } = await client.auth.getSession();
   if (!session.session)
     throw new Error(t("로그인이 만료됐어요. 다시 로그인해 주세요."));
+  const withMime = (blob: Blob) =>
+    (!blob.type || blob.type === "application/octet-stream") && record.mimeType
+      ? new Blob([blob], { type: record.mimeType })
+      : blob;
   const stored = await downloadFromR2(
     "research-private",
     record.storagePath,
     session.session.access_token,
   );
-  if (stored instanceof Blob) return stored;
+  if (stored instanceof Blob) return withMime(stored);
   const { data, error } = await client.storage
     .from("research-private")
     .download(record.storagePath);
@@ -99,7 +103,7 @@ export async function privateBlob(
       );
     throw error;
   }
-  return data;
+  return withMime(data);
 }
 export const modeLabels: Record<string, string> = {
   organize_meeting: t("미팅 정리"),
@@ -112,6 +116,6 @@ export const modeLabels: Record<string, string> = {
   check_feedback: t("피드백 반영 점검"),
   transcribe_recording: t("AI 정밀 전사"),
   extract_document: t("문서·이미지 읽기"),
-  punctuate_transcript: t("문장부호 정리"),
+  punctuate_transcript: t("AI 전사 보정"),
   translate_paper: t("논문 번역·요약"),
 };

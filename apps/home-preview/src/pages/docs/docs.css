@@ -395,6 +395,9 @@
     font-size: var(--typography-label2-fontSize);
     text-decoration: none;
   }
+  .doc-tab-link svg {
+    flex: none;
+  }
   .doc-tab-link span {
     overflow: hidden;
     text-overflow: ellipsis;

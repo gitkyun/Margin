@@ -19,7 +19,6 @@ export function availableModels(
   now = new Date(),
 ): ModelDefinition[] {
   const preferred = defaultModel || "gemini-4-neon";
-  const flashIntro = now < new Date("2027-01-01T00:00:00Z");
   const gemini4Intro = now < new Date("2026-12-01T00:00:00Z");
   const list: ModelDefinition[] = [
     {
@@ -53,26 +52,6 @@ export function availableModels(
       cachedInputPrice: gemini4Intro ? 0.1 : 0.2,
       thinking: ["low", "medium", "high"],
     },
-    {
-      id: "gemini-4-argon",
-      label: "Gemini 4 Argon",
-      provider: "google",
-      description: "복잡한 분석과 긴 검토에 써 볼 수 있어요.",
-      inputPrice: gemini4Intro ? 2 : 4,
-      outputPrice: gemini4Intro ? 10 : 20,
-      cachedInputPrice: gemini4Intro ? 0.1 : 0.2,
-      thinking: ["low", "medium", "high"],
-    },
-    {
-      id: "gemini-3.8-flash",
-      label: "Gemini 3.8 Flash",
-      provider: "google",
-      description: "가벼운 질문과 빠른 초안 정리에 써 볼 수 있어요.",
-      inputPrice: flashIntro ? 0.75 : 1.5,
-      outputPrice: flashIntro ? 3.75 : 7.5,
-      cachedInputPrice: flashIntro ? 0.075 : 0.15,
-      thinking: ["minimal", "low", "medium", "high"],
-    },
   ];
   const index = list.findIndex((model) => model.id === preferred);
   if (index > 0) {
@@ -82,6 +61,16 @@ export function availableModels(
   return list;
 }
 export const modelCatalog = availableModels();
+export const TRANSCRIBE_MODEL: ModelDefinition = {
+  id: "gemini-3.5-transcribe",
+  label: "Gemini 3.5 Transcribe",
+  provider: "google",
+  description: "녹음 파일 정밀 전사와 화자 분리에 쓰는 전용 음성 모델이에요.",
+  inputPrice: 2,
+  outputPrice: 12,
+  cachedInputPrice: 0.2,
+  thinking: [],
+};
 export function generationUrl(provider: string, model: string, projectId = "") {
   const resource = `publishers/google/models/${encodeURIComponent(model)}:generateContent`;
   if (provider !== "vertex")

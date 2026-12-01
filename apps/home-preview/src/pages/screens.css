@@ -604,6 +604,13 @@
     line-height: var(--typography-label2-lineHeight);
     letter-spacing: var(--typography-label2-letterSpacing);
   }
+  .recording-start-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
   .recording-wave {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

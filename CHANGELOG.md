@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- (AI·모델·전사) `Gemini 4 Argon`과 `Gemini 3.8 Flash`를 모델 목록에서 제거하고 `Gemini 4 Neon`(추천·기본) · `Gemini 4 Hydrogen` · `Gemini 4 Carbon` 3종 체제로 정리함. 녹음 정밀 전사(`transcribe_recording`)에 Vertex AI 전용 전사 모델 `Gemini 3.5 Transcribe` (`gemini-3.5-transcribe`, 화자 분리·타임스탬프·125초 제한 시간·미지원 시 선택 모델 자동 폴백)를 연결하고, 기존 [문장부호 정리] 를 음성 파일과 전사본을 함께 `Gemini 4 Neon`에 보내 용어·화자·문장부호·단락을 재구성하는 [AI 보정] (`punctuate_transcript`, 125초 제한 시간)으로 확장함. 미팅 녹음 패널에 기존 녹음 파일(`.m4a`·`.mp4`·`.webm`·`.ogg`)을 바로 올릴 수 있는 [음성 파일 올리기]와 다운로드 오디오 MIME 보정을 추가하고, 열린 문서 탭 긴 제목 아이콘 축소와 모바일 PDF 툴바 구분선도 함께 보정함.
+
 - (녹음·PDF·번역) 미팅 녹음 파형을 Kokonut `AIVoice` 기준(3px 막대·2px 간격·시간순 스크롤·비선형 마이크 RMS 감도)으로 맞추고, Safari 기본 `<audio controls>` 오류 막대 대신 Montage 토큰 기반 커스텀 오디오 재생기(`RecordingAudioPlayer` — 재생·탐색·배속·코덱 미지원 내려받기 폴백·키보드 포커스)와 2줄 녹음 카드 레이아웃으로 개편함. 프로덕션 CSP(`_headers`)에 `media-src 'self' blob:`을 추가해 배포 환경에서 녹음 오디오 재생이 차단되던 문제를 고침. 실시간 전사문과 저장된 전사문에 발화 변형 없이 한국어 문장부호·띄어쓰기만 고치는 [문장부호 정리] (`punctuate_transcript`)를 더함.
 - (PDF·문맥형 사이드바) `PdfViewer`를 연속 스크롤 기본 보기(`한 쪽씩` 전환 지원), `pdfjs-dist` v6 정밀 텍스트 선택 레이어(`TextLayer`), 직접 쪽 번호 이동, 폭 맞춤 배율, 본문 드래그 플로팅 바(`번역·해설` · `도우미 질문` · `복사`)로 개편함. PDF 자료를 열면 전역 오른쪽 사이드바(`SideRail` · `#margin-panel`)에 문맥형 [번역] 탭 (`PaperTranslateSidePanel`, `translate_paper`)이 자동으로 나타나 이중 사이드바 없이 현재 쪽 동기화 번역·선택 문단 번역·전체 논문 번역·요약(스캔 PDF는 Vertex 멀티모달 자동 전환)과 `글로 저장`·`도우미 질문`을 제공하며, 연구 도우미 `/논문 번역·요약` 명령과 자료 미리보기 패널에서도 연결됨.
 - (AI·Vertex) 기본 추천 모델을 `Gemini 4 Neon`(`gemini-4-neon`)으로 바꾸고, 모델별 지원 답변 깊이(`Gemini 4 Neon`·`Hydrogen`: `low`~`xhigh`, `Carbon`·`Argon`: `low`~`high`, `Gemini 3.8 Flash`: `minimal`~`high`)가 UI 선택기와 서버(`thinkingLevel` 대문자 REST 열거형·출력 상한·제한 시간)까지 일관되게 적용되도록 고침.
