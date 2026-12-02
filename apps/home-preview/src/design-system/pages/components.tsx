@@ -2,6 +2,8 @@ import { useState, type ReactNode } from "react";
 import { Checkbox, Switch } from "@montage-ui/core";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { CompactCombobox } from "@/components/ui/compact-select";
+import { t } from "@/lib/i18n";
 import { ActionButton } from "@/components/ui/action-button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Tabs } from "@/components/ui/tabs";
@@ -51,6 +53,7 @@ import {
   DocPage,
   DocSection,
   DoDont,
+  NarrowState,
   Preview,
   Specimens,
   SpecTable,
@@ -132,6 +135,14 @@ export function ButtonPage() {
           />
         </Preview>
       </DocSection>
+      <NarrowState label={t("지난 미팅에서 정리한 수정 사항을 교수님께 보내기")}>
+        <div className="dsx-inline-row">
+          <Button className="max-w-full">
+            <span className="whitespace-normal">{t("지난 미팅에서 정리한 수정 사항을 교수님께 보내기")}</span>
+          </Button>
+          <Button variant="outline">{t("취소")}</Button>
+        </div>
+      </NarrowState>
       <DocSection title="쓰는 법">
         <DoDont
           doContent={
@@ -648,6 +659,7 @@ export function MenuPage() {
 /* ───────────────────────── Select ───────────────────────── */
 export function SelectPage() {
   const [v, setV] = useState("professor");
+  const [record, setRecord] = useState("meeting");
   return (
     <DocPage
       eyebrow="컴포넌트 · 입력"
@@ -659,8 +671,27 @@ export function SelectPage() {
         </div>
       }
     >
+      <NarrowState
+        label={t("검토 의견을 남길 때 참고한 미팅 기록 선택")}
+        description={t("검색창에 ‘ㅁㅌ’을 입력해 미팅 기록을 찾아보세요.")}
+      >
+        <CompactCombobox
+          fullWidth
+          searchable
+          label={t("검토 의견을 남길 때 참고한 미팅 기록 선택")}
+          value={record}
+          onChange={setRecord}
+          options={[
+            { value: "meeting", label: t("제7차 미팅 기록 · 선행연구 비교 기준과 원고 수정 범위 확인") },
+            { value: "feedback", label: t("교수님 서면 피드백 · 수정한 표의 출처 확인") },
+          ]}
+        />
+      </NarrowState>
       <DocSection title="마진에서 쓰는 곳">
-        <UsedIn items={[{ where: "19개 파일", file: "components/experience.tsx Choice" }]} />
+        <UsedIn items={[
+          { where: "19개 파일", file: "components/experience.tsx Choice" },
+          { where: t("항목 상세 · 피드백과 기록 연결"), file: "components/item-detail/ItemDetail.tsx" },
+        ]} />
       </DocSection>
     </DocPage>
   );

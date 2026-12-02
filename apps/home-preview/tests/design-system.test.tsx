@@ -3,10 +3,11 @@ import React from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Link } from "react-router-dom";
 import { Button } from "../src/components/ui/button";
-import { THEME_COOKIE_KEY } from "../src/lib/theme";
+import { DesignSystemApp } from "../src/design-system/App";
+import { THEME_COOKIE_KEY, ThemeProvider } from "../src/lib/theme";
 
 const bootstrap = readFileSync(
   resolve(__dirname, "../public/theme-bootstrap.js"),
@@ -123,5 +124,43 @@ describe("Button on Montage", () => {
     const button = screen.getByRole("button", { name: "보내기" });
     expect(button.getAttribute("type")).toBe("submit");
     expect((button as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("Padding pattern documentation", () => {
+  afterEach(() => {
+    cleanup();
+    window.history.replaceState(null, "", window.location.pathname);
+  });
+
+  function renderPage(route: string) {
+    window.history.replaceState(null, "", `#/${route}`);
+    return render(<ThemeProvider><DesignSystemApp /></ThemeProvider>);
+  }
+
+  it("groups links and opens the professor suggestion page by its hash", () => {
+    renderPage("patterns/professor-suggestion");
+    const nav = within(screen.getByRole("navigation", { name: "패턴 문서" }));
+    const common = within(nav.getByText("공통 패턴").parentElement!);
+    const work = within(nav.getByText("마진 업무 패턴").parentElement!);
+    expect(common.getByRole("link", { name: "명령 팔레트" })).toBeTruthy();
+    expect(work.getByRole("link", { name: "교수 수정 제안 카드" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("heading", { level: 1, name: "교수 수정 제안 카드" })).toBeTruthy();
+    expect(screen.getByText(/원문과 정확히 일치하는 문장이 하나일 때만/)).toBeTruthy();
+    expect(screen.getByText("반영함(학생 표시)")).toBeTruthy();
+  });
+
+  it.each([
+    "components/button",
+    "components/select",
+    "patterns/file-upload",
+    "patterns/pdf-view",
+    "patterns/review-comments",
+    "patterns/assistant-input",
+  ])("shows the shared narrow state on %s", (route) => {
+    const { container } = renderPage(route);
+    expect(screen.getByRole("heading", { level: 2, name: "긴 한국어 · 좁은 폭" })).toBeTruthy();
+    const example = container.querySelector(".dsx-box-320.dsx-narrow-demo");
+    expect(example?.querySelector("strong")?.textContent).toMatch(/[가-힣].{15,}/);
   });
 });
