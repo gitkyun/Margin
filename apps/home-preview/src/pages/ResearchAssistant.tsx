@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { isImeComposing } from "@/lib/ime";
 import { Textarea } from "@/components/ui/textarea";
+import { FileDropzone, FileUploadRow } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
 import {
   DEFAULT_THINKING,
@@ -226,6 +227,8 @@ export function ResearchAssistant({
     } | null>(null),
     [error, setError] = useState(""),
     [uploading, setUploading] = useState(false),
+    [attachmentFile, setAttachmentFile] = useState<File | null>(null),
+    [attachmentError, setAttachmentError] = useState(""),
     [uploadProgress, setUploadProgress] = useState<number | null>(null),
     [adopting, setAdopting] = useState<SavedAICandidate | null>(null),
     [candidateTitle, setCandidateTitle] = useState(""),
@@ -608,12 +611,15 @@ export function ResearchAssistant({
     }
   }
   async function attach(file?: File) {
-    if (!file && !pendingFile.current) return;
+    const previousPending = pendingFile.current;
+    if (!file && !previousPending) return;
+    setAttachmentFile(file ?? previousPending?.file ?? null);
+    setAttachmentError("");
     setUploading(true);
     setError("");
     setUploadProgress(null);
     try {
-      let p = pendingFile.current;
+      let p = previousPending;
       let needsAIMultimodal = false;
       if (file) {
         const ext = file.name.split(".").at(-1)?.toLowerCase() ?? "";
@@ -732,9 +738,15 @@ export function ResearchAssistant({
         title: saved.title,
       });
       pendingFile.current = null;
+      setAttachmentFile(null);
       toast.success(t("자료를 첨부했어요. 나만 볼 수 있어요."));
     } catch (e) {
-      setError((e as Error).message);
+      const message = (e as Error).message;
+      // 앞서 올린 파일의 재시도는 새로 고른 파일과 함께 표시하지 않아요.
+      if (!file || !previousPending || pendingFile.current !== previousPending) {
+        setAttachmentError(message);
+      }
+      setError(message);
     } finally {
       setUploading(false);
       setUploadProgress(null);
@@ -1418,6 +1430,8 @@ export function ResearchAssistant({
     setContexts([]);
     setDraft("");
     setQueue([]);
+    setAttachmentFile(null);
+    setAttachmentError("");
     setError("");
   }
   const unavailable = mode === "preview" || aiNotConfigured;
@@ -1557,8 +1571,7 @@ export function ResearchAssistant({
     accept: ASSISTANT_ACCEPT,
     kind: "assistant",
     maxFiles: MAX_SOURCES,
-    // 답을 기다리는 중을 여기 넣으면 폼 전체에 aria-disabled가 붙어 입력창·중단 버튼까지 꺼진 것으로 읽혀요.
-    disabled: uploading || unavailable,
+    disabled: uploading || unavailable || working,
     noClick: true,
     noKeyboard: true,
     onSelect: (file) => {
@@ -1573,7 +1586,10 @@ export function ResearchAssistant({
         }
       })();
     },
-    onError: (err) => setError(err),
+    onError: (err) => {
+      setAttachmentError("");
+      setError(err);
+    },
   });
   // 연구가 바뀌면 이전 연구의 대화·입력·근거 칩이 남지 않도록 초기화합니다.
   const prevResearchIdRef = useRef(researchId);
@@ -1585,6 +1601,8 @@ export function ResearchAssistant({
     setDraft("");
     setContexts([]);
     setQueue([]);
+    setAttachmentFile(null);
+    setAttachmentError("");
     setError("");
     setWebSearch(false);
     setCalendar(false);
@@ -2025,6 +2043,15 @@ export function ResearchAssistant({
             }
             onClear={() => setQueue([])}
           />
+          <FileDropzone
+            {...getComposerDropProps({ className: "mb-(--spacing-8)" })}
+            label={t("파일 첨부")}
+            hint={t("PDF·TXT·MD·PNG·JPG·WEBP · 파일당 500MB 이하")}
+            compact
+            dragging={isComposerDragActive}
+            disabled={unavailable || uploading || working}
+            onPick={openComposerFileDialog}
+          />
           <fieldset
             disabled={unavailable || uploading}
             className="m-0 min-w-0 border-0 p-0"
@@ -2168,6 +2195,7 @@ export function ResearchAssistant({
                     data={data}
                     uploading={uploading}
                     uploadProgress={uploadProgress}
+                    uploadingFile={attachmentFile}
                     disabled={working || uploading}
                     onRemove={(index) => {
                       // 사이드 창에서 '지금 보는 기록'을 ×로 빼면 이 창을 연 동안 다시 놓지 않습니다.
@@ -2338,7 +2366,19 @@ export function ResearchAssistant({
             </Button>
           </p>
         )}
-        {error && (
+        {error && attachmentError === error && attachmentFile ? (
+          <FileUploadRow
+            name={attachmentFile.name}
+            size={attachmentFile.size}
+            state={{
+              kind: "failed",
+              error,
+              retry: pendingFile.current
+                ? { label: t("등록 다시 시도"), onClick: () => void attach() }
+                : undefined,
+            }}
+          />
+        ) : error && (
           <div className="rms-error" role="alert">
             <span className="margin-error-content">
               <AssistantMascot state="attention" size={36} />

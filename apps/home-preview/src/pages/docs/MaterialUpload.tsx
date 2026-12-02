@@ -72,6 +72,7 @@ export function useMaterialUpload(researchId: string) {
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [fileFailed, setFileFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const pendingKey = pendingUploadKey(researchId);
@@ -125,11 +126,13 @@ export function useMaterialUpload(researchId: string) {
     setFile(dropped && !problem ? dropped : null);
     setProgress(null);
     setError(problem);
+    setFileFailed(false);
     setMode(startMode ?? "file");
     setOpen(true);
   }
   function selectFile(chosen: File | undefined) {
     if (!chosen) return;
+    setFileFailed(false);
     const problem = fileProblem(chosen);
     if (problem) {
       setError(problem);
@@ -183,6 +186,7 @@ export function useMaterialUpload(researchId: string) {
   async function register(event: React.FormEvent) {
     event.preventDefault();
     if (saving || !draft) return;
+    setFileFailed(false);
     if (pending) {
       await reconnect();
       return;
@@ -247,6 +251,7 @@ export function useMaterialUpload(researchId: string) {
         );
       }
     } catch (e) {
+      setFileFailed(mode === "file" && !controller.signal.aborted);
       if (e instanceof UploadConnectionError) {
         rememberPending(e.uploadedVersion);
         setError(e.message);
@@ -411,6 +416,7 @@ export function useMaterialUpload(researchId: string) {
                     busy={saving}
                     progress={progress}
                     pending={!!pending}
+                    uploadError={fileFailed ? error : null}
                     onSelect={selectFile}
                     onClear={() => {
                       setFile(null);
@@ -422,7 +428,9 @@ export function useMaterialUpload(researchId: string) {
                 )}
               </>
             )}
-            <ErrorNotice error={error} />
+            <ErrorNotice
+              error={mode === "file" && file && fileFailed ? null : error}
+            />
           </DialogBody>
           <DialogFooter>
             <Button

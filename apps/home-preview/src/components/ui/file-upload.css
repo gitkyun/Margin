@@ -1,0 +1,128 @@
+@layer margin {
+  .file-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+    padding: var(--spacing-20) var(--spacing-16);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+    color: var(--text);
+    text-align: center;
+    transition:
+      border-color var(--motion-duration-micro) ease,
+      background-color var(--motion-duration-micro) ease;
+  }
+  .file-dropzone:not([data-disabled]):hover {
+    background-color: var(--hover-fill);
+  }
+  .file-dropzone[data-dragging]:not([data-disabled]) {
+    border-color: var(--semantic-line-brand-primary);
+    background-color: var(--selected-fill);
+  }
+  .file-dropzone > :is(svg, button),
+  .file-upload-row > svg {
+    flex: none;
+  }
+  .file-dropzone-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: baseline;
+    gap: var(--spacing-4);
+    min-width: 0;
+  }
+  .file-dropzone:not([data-compact]) .file-dropzone-copy {
+    align-items: center;
+  }
+  .file-dropzone-title,
+  .file-upload-name {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: 600;
+  }
+  .file-dropzone-hint,
+  .file-upload-size,
+  .file-upload-status,
+  .file-upload-error {
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+  }
+  .file-dropzone-hint,
+  .file-upload-size {
+    color: var(--text-tertiary);
+  }
+  .file-dropzone[data-compact] {
+    flex-direction: row;
+    height: var(--spacing-48);
+    padding: 0 var(--spacing-8);
+    text-align: start;
+  }
+  .file-dropzone[data-compact] .file-dropzone-copy {
+    flex: 1;
+    flex-direction: row;
+    gap: var(--spacing-8);
+  }
+  .file-dropzone[data-compact] :is(.file-dropzone-title, .file-dropzone-hint),
+  .file-upload-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .file-dropzone[data-compact] .file-dropzone-hint {
+    flex: 1;
+    min-width: 0;
+  }
+  .file-upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .file-upload-info {
+    display: grid;
+    flex: 1 1 var(--spacing-48);
+    min-width: 0;
+  }
+  .file-upload-actions,
+  .file-upload-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-width: 0;
+  }
+  .file-upload-actions {
+    margin-inline-start: auto;
+  }
+  .file-upload-status {
+    color: var(--text-secondary);
+  }
+  .file-upload-size,
+  .file-upload-status {
+    font-variant-numeric: tabular-nums;
+  }
+  .file-upload-status[data-complete] > svg {
+    color: var(--semantic-foreground-positive-primary);
+  }
+  .file-upload-error {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--semantic-foreground-negative-primary);
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .file-dropzone {
+      transition: none;
+    }
+  }
+}

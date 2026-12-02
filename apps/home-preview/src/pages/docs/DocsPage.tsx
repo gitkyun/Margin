@@ -55,6 +55,7 @@ import { DocInfoDialog } from "./DocInfoDialog";
 import { MaterialInfoDialog, MoveFolderDialog } from "./MaterialView";
 import { NewDocDialog } from "./NewDocDialog";
 import { useMaterialUpload } from "./MaterialUpload";
+import { FileDropzone } from "@/components/ui/file-upload";
 import { useFileDrop } from "@/lib/use-file-drop";
 import "./docs.css";
 
@@ -386,16 +387,6 @@ export function DocsPage() {
           }
         }}
       />
-      {drop.isDragActive && (
-        <div className="docs-drop-hint" aria-hidden>
-          <Icon name="upload" size={20} />
-          {folderTitle
-            ? t("놓으면 ‘{folder}’ 폴더에 추가할 PDF를 확인해요", {
-                folder: folderTitle,
-              })
-            : t("놓으면 추가할 PDF를 확인해요")}
-        </div>
-      )}
       <div className="docs-layout" data-preview={preview ? "" : undefined}>
         <nav className="docs-side" aria-label={t("글·자료 분류")}>
           {(
@@ -476,6 +467,18 @@ export function DocsPage() {
               </Button>
             </div>
           </div>
+          <FileDropzone
+            className="docs-drop-hint"
+            label={drop.isDragActive
+              ? folderTitle
+                ? t("놓으면 ‘{folder}’ 폴더에 추가할 PDF를 확인해요", { folder: folderTitle })
+                : t("놓으면 추가할 PDF를 확인해요")
+              : t("PDF 올리기")}
+            hint={t("PDF 파일 · 500MB 이하")}
+            compact
+            dragging={drop.isDragActive}
+            onPick={() => fileInputRef.current?.click()}
+          />
           <div className="docs-filters">
             <SearchField
               className="docs-search"

@@ -931,67 +931,12 @@
   .material-symbol.is-link {
     color: var(--text-secondary);
   }
-  .upload-progress {
-    margin-top: var(--spacing-16);
-  }
-  .upload-progress > div {
-    display: flex;
-    justify-content: space-between;
-    font-size: var(--typography-caption1-fontSize);
-    margin-bottom: var(--spacing-12);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .upload-progress progress {
-    width: 100%;
-    height: 6px;
-    accent-color: var(--brand);
-    border-radius: var(--radius-20);
-  }
   .quick-upload {
     display: grid;
     gap: var(--spacing-12);
     padding: var(--spacing-16);
     border: 1px dashed var(--line);
     border-radius: var(--radius-10);
-  }
-  .quick-upload-dropzone {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-12);
-    padding: var(--spacing-12) var(--spacing-12);
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    cursor: pointer;
-    min-height: 44px;
-    transition:
-      border-color var(--motion-duration-micro) ease,
-      background var(--motion-duration-micro) ease;
-  }
-  .quick-upload-dropzone:hover {
-    border-color: var(--hover-line);
-    background: var(--hover-fill);
-  }
-  .quick-upload-dropzone.is-dragging {
-    border-color: var(--brand);
-    background: var(--hover-fill);
-  }
-  .quick-upload-dropzone:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
-  }
-  .quick-upload-dropzone-text {
-    font-size: var(--typography-body2-fontSize);
-    color: var(--text-secondary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .quick-upload-dropzone.has-file .quick-upload-dropzone-text {
-    color: var(--text);
-  }
-  .quick-upload .upload-progress {
-    margin-top: 0;
   }
   @media (max-width: 991px) {
     .ai-workbench {
