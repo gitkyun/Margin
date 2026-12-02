@@ -86,8 +86,9 @@
   .ob-error {
     margin-top: calc(var(--spacing-8) * -1);
     color: var(--danger);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
 
   /*
@@ -385,10 +386,36 @@
     flex: none;
     white-space: nowrap;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .ob-answers button:hover:not(:disabled) {
     border-color: var(--hover-line);
+  }
+
+  .ob-progress-meter {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: var(--spacing-32);
+  }
+  .ob-progress-actions {
+    position: absolute;
+    inset: 0;
+    display: flex;
+  }
+  .ob-progress-actions > button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-8);
+    background: transparent;
+    cursor: pointer;
+  }
+  .ob-progress-actions > button:focus-visible {
+    outline: 2px solid var(--semantic-line-brand-focus);
   }
 
   /* 고르는 칸: 한 줄에 하나, 고른 것은 테두리와 옅은 채움으로 표시합니다. */
@@ -416,21 +443,14 @@
       border-color var(--motion-duration-micro) ease-out,
       background-color var(--motion-duration-micro) ease-out;
   }
-  .ob-choice input {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
   .ob-choice:hover {
     border-color: var(--hover-line);
   }
-  .ob-choice:has(input:checked) {
+  .ob-choice:has([role="radio"][aria-checked="true"]) {
     border-color: var(--selected-line);
     background: var(--selected-fill);
   }
-  .ob-choice:has(input:focus-visible) {
+  .ob-choice:has([role="radio"]:focus-visible) {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
@@ -439,31 +459,16 @@
     place-items: center;
     width: 24px;
     height: 24px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--surface-muted);
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  .ob-choice:has(input:checked) .ob-choice-number {
+  .ob-choice:has([role="radio"][aria-checked="true"]) .ob-choice-number {
     background: var(--brand);
     color: var(--semantic-static-white);
-  }
-  /* 고르면 오른쪽에 확인 표시가 커지며 나타납니다. */
-  .ob-choice-check {
-    flex: none;
-    margin-left: auto;
-    color: var(--brand);
-    opacity: 0;
-    transform: scale(0.6);
-    transition:
-      opacity var(--motion-duration-micro) ease-out,
-      transform var(--motion-duration-micro) var(--motion-ease-standard);
-  }
-  .ob-choice:has(input:checked) .ob-choice-check {
-    opacity: 1;
-    transform: scale(1);
   }
   .ob-choice-later {
     color: var(--text-secondary);
@@ -506,8 +511,9 @@
   }
   .ob-preview-note {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
     text-align: center;
   }
   /* ── 소개 장면(오른쪽). 실제 화면을 줄인 창 모양이고, 한 번만 움직입니다. ── */
@@ -921,9 +927,10 @@
     min-width: 0;
   }
   .ob-title {
-    font-size: 16px;
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--typography-body1-letterSpacing);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -947,7 +954,7 @@
     gap: var(--spacing-4);
     padding: var(--spacing-2) var(--spacing-8);
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     color: var(--text-secondary);
     white-space: nowrap;
   }
@@ -1052,7 +1059,9 @@
     font-weight: 600;
   }
   .ob-meeting-copy strong {
-    font-size: 13px;
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .ob-empty {
     color: var(--text-secondary);
@@ -1083,7 +1092,7 @@
   .ob-skel-chip {
     width: 72px;
     height: 18px;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
   .ob-skel-row {
     width: 100%;
@@ -1171,7 +1180,7 @@
   }
   html.ob-growing .app-shell {
     transform: none;
-    border-radius: 0;
+    border-radius: var(--radius-0);
     box-shadow: 0 0 0 0 var(--brand-soft);
   }
 
@@ -1262,7 +1271,7 @@
     .ob-actions {
       position: sticky;
       bottom: 0;
-      z-index: 1;
+      z-index: var(--z-raised);
       margin-top: var(--spacing-24);
       padding: var(--spacing-12) 0
         calc(var(--spacing-12) + env(safe-area-inset-bottom));
@@ -1331,7 +1340,6 @@
     }
     .ob-answers button,
     .ob-choice,
-    .ob-choice-check,
     .ob-intro-icon,
     .ob-meter-dot,
     .ob-auto-height {

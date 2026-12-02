@@ -45,8 +45,9 @@
     flex: 0 1 240px;
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: 1.5;
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
   /* 연구 방향: 홈 오른쪽 열 카드(IA v2 03). 목적 한두 문장과 질문 목록, 면 없이 왼쪽 선으로만 구분합니다. */
@@ -56,9 +57,9 @@
     padding-left: var(--spacing-14);
     border-left: 2px solid var(--line-strong);
     color: var(--text);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
     word-break: var(--text-word-break, keep-all);
     overflow-wrap: anywhere;
   }
@@ -122,7 +123,7 @@
     height: 25px;
     margin-left: -6px;
     border: 2px solid var(--surface);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: color-mix(in srgb, var(--brand) 12%, var(--surface));
     color: var(--brand);
     font-size: var(--typography-caption1-fontSize);
@@ -246,7 +247,7 @@
     width: 20px;
     height: 20px;
     border: 1.5px solid var(--line-strong);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
   .rh-start-done .rh-start-check {
     border-color: var(--brand);
@@ -267,8 +268,9 @@
   }
   .rh-start-copy small {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
     word-break: var(--text-word-break, keep-all);
   }
   .rh-start-done .rh-start-copy strong {
@@ -334,7 +336,7 @@
   }
   .rh-phase-track a {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-raised);
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
@@ -344,8 +346,9 @@
     padding-right: var(--spacing-12);
     background: var(--surface);
     color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .rh-phase-track a:hover {
     color: var(--text);
@@ -356,7 +359,7 @@
     width: 29px;
     height: 29px;
     border: 1px solid var(--line);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     font-size: var(--typography-caption2-fontSize);
     letter-spacing: var(--typography-caption2-letterSpacing);
   }
@@ -472,8 +475,9 @@
   .rh-meeting-title-copy > p {
     margin-bottom: var(--spacing-4);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .rh-meeting-title h3 {
     display: -webkit-box;
@@ -512,9 +516,10 @@
     margin: var(--spacing-24) 0 var(--spacing-12);
   }
   .rh-preparation-heading h4 {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .rh-preparation-heading > span {
     color: var(--brand);
@@ -573,7 +578,7 @@
     height: 18px;
     flex: 0 0 18px;
     border: 1px solid var(--line-strong);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     color: var(--text-tertiary);
   }
   /* 읽기 전용 완료 체크는 Montage Checkbox 체크 상태와 같은 모양(검수 D-4). */
@@ -588,11 +593,11 @@
   }
   .rh-inline-empty {
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     word-break: var(--text-word-break, keep-all);
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .rh-preparation-list > .rh-inline-empty {
     padding: var(--spacing-4) 0 var(--spacing-12);
@@ -619,9 +624,10 @@
     gap: var(--spacing-8);
     min-height: 32px;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     white-space: nowrap;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .rh-preparation-links a:hover {
     color: var(--brand);
@@ -648,8 +654,9 @@
   .rh-meeting-empty p {
     margin: var(--spacing-8) 0 var(--spacing-24);
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .rh-work,
   .rh-writing {
@@ -660,8 +667,9 @@
     gap: var(--spacing-8);
     margin-top: var(--spacing-4);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .rh-section-description > span {
     color: var(--line-strong);
@@ -735,8 +743,9 @@
     color: var(--text-secondary);
   }
   .rh-list-empty p {
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .rh-add-link {
     display: flex;
@@ -748,8 +757,9 @@
     margin-top: var(--spacing-12);
     border-radius: var(--radius-8);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .rh-add-link:hover {
     color: var(--brand);
@@ -794,8 +804,9 @@
   }
   .rh-document-copy small {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .rh-document > svg:last-child {
     color: var(--text-tertiary);
@@ -824,8 +835,9 @@
   }
   .rh-writing-empty small {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .rh-writing-empty > svg:last-child {
     color: var(--text-secondary);
@@ -883,10 +895,10 @@
   .rh-attention-row p {
     margin-top: var(--spacing-4);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .rh-attention-row > svg:last-child {
     margin-top: var(--spacing-8);
@@ -908,7 +920,7 @@
     width: 29px;
     height: 29px;
     border: 1px solid var(--line);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     color: var(--success);
   }
   .rh-attention-empty strong {
@@ -919,10 +931,10 @@
   .rh-attention-empty p {
     margin-top: var(--spacing-4);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     word-break: var(--text-word-break, keep-all);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .rh-deadline {
     display: flex;
@@ -949,10 +961,11 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .rh-deadline strong {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .rh-deadline > svg:last-child {
     color: var(--text-tertiary);
@@ -987,7 +1000,7 @@
     flex: 0 0 9px;
     margin-top: var(--spacing-8);
     border: 2px solid var(--surface);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--tone-gray);
     box-shadow: 0 0 0 1px var(--line-strong);
   }
@@ -996,9 +1009,10 @@
     min-width: 0;
   }
   .rh-activity-list strong {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .rh-activity-list p {
     display: -webkit-box;
@@ -1007,10 +1021,10 @@
     overflow: hidden;
     margin-top: var(--spacing-4);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .rh-activity-list small {
     display: block;
@@ -1088,8 +1102,9 @@
       gap: var(--spacing-12);
     }
     .rh-phase-track a {
-      font-size: var(--typography-caption1-fontSize);
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      font-size: var(--typography-label1-fontSize);
+      line-height: var(--typography-label1-lineHeight);
+      letter-spacing: var(--typography-label1-letterSpacing);
     }
     .rh-people {
       font-size: var(--typography-caption1-fontSize);
@@ -1111,24 +1126,28 @@
       letter-spacing: var(--typography-headline1-letterSpacing);
     }
     .rh-meeting-title-copy > p {
-      font-size: var(--typography-caption1-fontSize);
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      font-size: var(--typography-label2-fontSize);
+      line-height: var(--typography-label2-lineHeight);
+      letter-spacing: var(--typography-label2-letterSpacing);
     }
     .rh-meeting-goal {
-      font-size: var(--typography-label1-fontSize);
-      letter-spacing: var(--typography-label1-letterSpacing);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .rh-preparation-links {
       justify-content: flex-start;
       width: 100%;
     }
     .rh-task-copy strong {
-      font-size: var(--typography-label2-fontSize);
-      letter-spacing: var(--typography-label2-letterSpacing);
+      font-size: var(--typography-label1-fontSize);
+      line-height: var(--typography-label1-lineHeight);
+      letter-spacing: var(--typography-label1-letterSpacing);
     }
     .rh-text-link {
-      font-size: var(--typography-caption1-fontSize);
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      font-size: var(--typography-label1-fontSize);
+      line-height: var(--typography-label1-lineHeight);
+      letter-spacing: var(--typography-label1-letterSpacing);
     }
     .rh-meeting-empty h3 {
       font-size: var(--typography-headline1-fontSize);
@@ -1176,10 +1195,10 @@
   }
   .rh-quick-action small {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .rh-quick-action > svg {
     color: var(--text-tertiary);
@@ -1231,7 +1250,7 @@
       min-height: 64px;
       padding: var(--spacing-12) var(--spacing-16);
       border: 0;
-      border-radius: 0;
+      border-radius: var(--radius-0);
     }
     .rh-home .rh-quick-action + .rh-quick-action {
       border-top: 1px solid var(--line);
@@ -1360,9 +1379,9 @@
     padding-left: var(--spacing-8);
     border-left: 2px solid var(--line);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
     word-break: var(--text-word-break, keep-all);
     overflow-wrap: anywhere;
   }
@@ -1373,9 +1392,9 @@
     overflow: hidden;
     margin-top: var(--spacing-2);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
     word-break: var(--text-word-break, keep-all);
   }
   .rh-inbox-actions {
@@ -1398,8 +1417,9 @@
   .rh-inbox-more {
     padding: var(--spacing-12) 0 0;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
 
   /* ── 시작하기 완료 모션 ───────────────────────────── */

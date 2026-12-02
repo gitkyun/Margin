@@ -68,8 +68,9 @@
     min-height: 36px;
     padding: var(--spacing-4) var(--spacing-6);
     border-radius: var(--radius-8);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
     cursor: pointer;
   }
   .filter-menu-option:hover {
@@ -80,7 +81,9 @@
   }
   .filter-menu-option > small {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     font-variant-numeric: tabular-nums;
   }
   .filter-menu-footer {
@@ -99,7 +102,9 @@
     border-radius: var(--radius-full);
     background: var(--brand-soft);
     color: var(--brand);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     overflow-wrap: anywhere;
     animation: text-swap-in var(--motion-duration-enter)
       var(--motion-ease-standard);
@@ -110,7 +115,7 @@
     width: 24px;
     height: 24px;
     border: 0;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: transparent;
     color: inherit;
     cursor: pointer;

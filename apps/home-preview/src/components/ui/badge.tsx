@@ -1,8 +1,18 @@
+import { ContentBadge } from "@montage-ui/core";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import "./ds.css";
+import "./badge.css";
 
-export type BadgeTone = "neutral" | "blue" | "green" | "amber" | "red" | "violet";
+export type BadgeTone =
+  "neutral" | "blue" | "green" | "amber" | "red" | "violet";
+
+const accentColors = {
+  blue: "semantic.foreground.brand.primary",
+  green: "semantic.foreground.positive.primary",
+  amber: "semantic.foreground.cautionary.primary",
+  red: "semantic.foreground.negative.primary",
+  violet: "semantic.foreground.accent.violet",
+} as const;
 
 export type BadgeProps = {
   children: ReactNode;
@@ -36,16 +46,29 @@ export function Badge({
   className,
 }: BadgeProps) {
   return (
-    <span
+    <ContentBadge
       className={cn("ds-badge", className)}
+      color={tone === "neutral" ? "neutral" : "accent"}
+      accentColor={tone === "neutral" ? undefined : accentColors[tone]}
+      neutralColor="semantic.foreground.neutral.secondary"
+      variant={variant === "outline" ? "outlined" : "solid"}
+      size={size === "md" ? "small" : "xsmall"}
+      leadingContent={
+        dot || live ? (
+          <>
+            <span className="ds-badge-dot" aria-hidden="true" />
+            {icon}
+          </>
+        ) : (
+          icon
+        )
+      }
       data-tone={tone}
       data-variant={variant}
       data-size={size}
       data-live={live || undefined}
     >
-      {dot || live ? <span className="ds-badge-dot" aria-hidden="true" /> : null}
-      {icon}
       {children}
-    </span>
+    </ContentBadge>
   );
 }

@@ -9,6 +9,9 @@ test("보관한 연구의 휴지통 이동을 되돌리면 보관함으로 돌�
   const action = page.getByRole("button", { name: new RegExp(`${RESEARCH} 더보기`) });
   await action.click();
   await page.getByRole("menuitemradio", { name: "보관", exact: true }).click();
+  await expect(
+    page.getByText("연구를 보관했어요. 보관함에서 복원할 수 있어요."),
+  ).toBeVisible();
   await page.goto("/r?view=archived");
   await action.click();
   await page.getByRole("menuitemradio", { name: "휴지통으로 옮기기" }).click();
@@ -123,7 +126,10 @@ for (const width of [390, 1440]) {
         const style = getComputedStyle(frame);
         const frameRect = frame.getBoundingClientRect();
         const contentRight = frameRect.right - parseFloat(style.paddingRight);
-        const buttons = [...footerNode.children].map((b) =>
+        // DialogFooter = Montage ActionArea. 버튼은 action-area-wrapper 안에 있어요.
+        const row =
+          footerNode.querySelector('[data-role="action-area-wrapper"]') ?? footerNode;
+        const buttons = [...row.children].map((b) =>
           b.getBoundingClientRect(),
         );
         const top = Math.min(...buttons.map((b) => b.top));

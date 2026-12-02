@@ -72,7 +72,7 @@ export function HomePreview({
           </span>
           <i className="ob-skel ob-topbar-search" />
           <span className="ob-topbar-review">
-            <Icon name="send" size={12} />
+            <Icon name="send" variant="fill" size={12} />
             {t("교수님께 보내기")}
           </span>
         </div>
@@ -94,7 +94,7 @@ export function HomePreview({
             </div>
             {advisorCount > 0 && (
               <span className="ob-chip ob-filled">
-                <Icon name="users" size={12} />
+                <Icon name="users" variant="fill" size={12} />
                 {t("지도교수 {count}명", { count: advisorCount })}
               </span>
             )}
@@ -104,7 +104,7 @@ export function HomePreview({
             <div className="ob-chips">
               {phaseTitle ? (
                 <span className="ob-chip ob-filled" data-part="phase">
-                  <Icon name="flag" size={12} />
+                  <Icon name="flag" variant="fill" size={12} />
                   {t("현재 단계 {title}", { title: phaseTitle })}
                 </span>
               ) : (

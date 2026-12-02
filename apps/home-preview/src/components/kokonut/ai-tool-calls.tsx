@@ -10,6 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import {
   CalendarCheck,
   ChevronRight,
@@ -18,6 +19,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -71,7 +73,6 @@ export interface AIToolCallsProps {
   className?: string;
 }
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const FOLD_DELAY = 650;
 const DEMO_DURATION = 1000;
 const SEARCH_TOOL = /search/;
@@ -298,7 +299,7 @@ export default function AIToolCalls({
         data-state={finished ? "done" : "running"}
       >
         {shownPrompt ? (
-          <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[var(--surface-muted)] px-3.5 py-2 text-[14px] text-[var(--text)] leading-snug  ">
+          <p className="max-w-[85%] self-end rounded-(--radius-16) rounded-br-(--radius-10) bg-[var(--surface-muted)] px-3.5 py-2 kn-fs-label1 text-[var(--text)] leading-snug  ">
             {shownPrompt}
           </p>
         ) : null}
@@ -307,7 +308,7 @@ export default function AIToolCalls({
           <button
             aria-controls={listId}
             aria-expanded={open}
-            className="group flex h-7 items-center gap-2 rounded-md text-[13px] outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)]"
+            className="group flex h-7 items-center gap-2 rounded-(--radius-10) kn-label2 outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)]"
             disabled={!finished}
             onClick={() => setOpen((o) => !o)}
             type="button"
@@ -319,7 +320,7 @@ export default function AIToolCalls({
                   className="flex items-center"
                   initial={{ opacity: 0 }}
                   key="stack"
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: MOTION_DURATION.enter }}
                 >
                   <IconStack calls={calls} still={doneAtMount} />
                 </motion.span>
@@ -337,7 +338,7 @@ export default function AIToolCalls({
               <motion.span
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 className={cn(
-                  "font-medium transition-colors duration-150",
+                  "font-medium transition-colors duration-(--motion-duration-micro)",
                   finished
                     ? "text-[var(--text-secondary)] group-hover:text-[var(--text)]  "
                     : "text-[var(--text)] ",
@@ -345,13 +346,13 @@ export default function AIToolCalls({
                 exit={{ opacity: 0, y: -4, filter: "blur(2px)" }}
                 initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
                 key={finished ? "used" : "working"}
-                transition={{ duration: 0.2, ease: EASE_OUT }}
+                transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
               >
                 {finished ? summary : t("처리 중")}
               </motion.span>
             </AnimatePresence>
             {total === undefined ? null : (
-              <span className="font-mono text-[11.5px] text-[var(--text-tertiary)] tabular-nums ">
+              <span className="font-mono kn-caption1 text-[var(--text-tertiary)] tabular-nums ">
                 {seconds(total)}
               </span>
             )}
@@ -359,7 +360,7 @@ export default function AIToolCalls({
               <ChevronRight
                 aria-hidden="true"
                 className={cn(
-                  "size-3.5 text-[var(--text-tertiary)] transition-transform duration-200 ",
+                  "size-3.5 text-[var(--text-tertiary)] transition-transform duration-(--motion-duration-enter) ",
                   open && "rotate-90",
                 )}
               />
@@ -374,7 +375,7 @@ export default function AIToolCalls({
                 exit={{ height: 0, opacity: 0 }}
                 id={listId}
                 initial={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: EASE_OUT }}
+                transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD }}
               >
                 <ol className="ml-[9.5px] border-[var(--line)] border-l pt-1 pl-[18px] ">
                   <AnimatePresence initial={false}>
@@ -396,11 +397,11 @@ export default function AIToolCalls({
           {answered && shownAnswer ? (
             <motion.div
               animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-              className="text-[15px] text-[var(--text)] leading-7 "
+              className="kn-fs-body2 text-[var(--text)] leading-7 "
               initial={
                 doneAtMount ? false : { opacity: 0, filter: "blur(4px)", y: 4 }
               }
-              transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.1 }}
+              transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD, delay: 0.1 }}
             >
               {shownAnswer}
             </motion.div>
@@ -427,7 +428,7 @@ function IconStack({
       <motion.span
         animate={{ x: 0, opacity: 1 }}
         className={cn(
-          "-ml-1.5 flex size-5 items-center justify-center rounded-full bg-[var(--surface-raised)] ring-1 first:ml-0 ",
+          "-ml-1.5 flex size-5 items-center justify-center rounded-(--radius-full) bg-[var(--surface-raised)] ring-1 first:ml-0 ",
           failed(call.state)
             ? "text-[var(--danger)] ring-[color-mix(in_srgb,var(--danger)_30%,transparent)]"
             : "text-[var(--text-tertiary)] ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
@@ -435,7 +436,7 @@ function IconStack({
         initial={still ? false : { x: -6 * i, opacity: 0 }}
         key={call.id}
         style={{ zIndex: calls.length - i }}
-        transition={{ duration: 0.3, ease: EASE_OUT }}
+        transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD }}
       >
         {call.icon ?? <Icon className="size-2.5" />}
       </motion.span>
@@ -460,9 +461,9 @@ function CallRow({ call, elapsed }: { call: ToolCallItem; elapsed?: number }) {
       className="list-none"
       data-state={running ? "running" : call.state}
       initial={{ height: 0, opacity: 0, filter: "blur(3px)" }}
-      transition={{ duration: 0.3, ease: EASE_OUT }}
+      transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD }}
     >
-      <div className="flex h-8 items-center gap-2 text-[13px]">
+      <div className="flex h-8 items-center gap-2 kn-label2">
         <Icon
           aria-hidden="true"
           className="size-3.5 shrink-0 text-[var(--text-tertiary)] "
@@ -476,25 +477,25 @@ function CallRow({ call, elapsed }: { call: ToolCallItem; elapsed?: number }) {
           {running ? runningLabel(call) : (call.done ?? runningLabel(call))}
         </span>
         {call.detail ? (
-          <span className="min-w-0 truncate font-mono text-[11.5px] text-[var(--text-tertiary)] ">
+          <span className="min-w-0 truncate font-mono kn-caption1 text-[var(--text-tertiary)] ">
             {call.detail}
           </span>
         ) : null}
-        <span className="ml-auto shrink-0 pl-2 text-[12px] tabular-nums">
+        <span className="ml-auto shrink-0 pl-2 kn-caption1 tabular-nums">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               className={cn(
                 "block",
                 running &&
-                  "font-mono text-[11.5px] text-[var(--text-tertiary)] ",
+                  "font-mono kn-caption1 text-[var(--text-tertiary)] ",
                 !running && error && "text-[var(--danger)] ",
                 !(running || error) && "text-[var(--text-secondary)] ",
               )}
               exit={{ opacity: 0, y: -4, filter: "blur(2px)" }}
               initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
               key={running ? "time" : "result"}
-              transition={{ duration: 0.18, ease: EASE_OUT }}
+              transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
             >
               {trailing}
             </motion.span>
@@ -513,7 +514,7 @@ function Spinner() {
       className="size-3.5 text-[var(--text)] "
       fill="none"
       transition={{
-        duration: 0.6,
+        duration: MOTION_DURATION.page,
         ease: "linear",
         repeat: Number.POSITIVE_INFINITY,
       }}

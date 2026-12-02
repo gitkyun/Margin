@@ -261,12 +261,24 @@ test("자료 창과 전체 목록에서 폴더·스크롤·행 초점으로 돌�
   await panel.getByRole("combobox", { name: /^폴더,/ }).click();
   await page.getByRole("option", { name: folder.title }).click();
   const row = panel.getByRole("button", { name: /표본 자료 30/ });
-  await row.scrollIntoViewIfNeeded();
   const panelScroll = () =>
     panel.locator("xpath=..").evaluate((element) => element.scrollTop);
-  const beforePeek = await panelScroll();
-  expect(beforePeek).toBeGreaterThan(0);
+  const position = await row.evaluateHandle((element) => {
+    const snapshot = { top: 0 };
+    // Playwright가 클릭을 준비하면서 화면을 스크롤할 수 있어요.
+    element.addEventListener(
+      "click",
+      () => {
+        snapshot.top = element.closest(".materials-panel")!.parentElement!.scrollTop;
+      },
+      { capture: true, once: true },
+    );
+    return snapshot;
+  });
   await row.click();
+  const { top: beforePeek } = await position.jsonValue();
+  await position.dispose();
+  expect(beforePeek).toBeGreaterThan(0);
   const back = panel.getByRole("button", { name: "목록", exact: true });
   await expect(back).toBeFocused();
   await expect.poll(panelScroll).toBe(0);

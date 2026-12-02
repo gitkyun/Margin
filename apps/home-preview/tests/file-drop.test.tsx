@@ -50,7 +50,7 @@ describe("react-dropzone 파일 끌어놓기", () => {
     const onClear = vi.fn();
     const onAbort = vi.fn();
 
-    render(
+    const { container } = render(
       <MaterialUploadField
         file={null}
         busy={false}
@@ -63,10 +63,8 @@ describe("react-dropzone 파일 끌어놓기", () => {
     );
 
     const dropzone = screen.getByRole("button", {
-      name: /여기에 PDF를 끌어다 놓아 주세요/i,
+      name: "파일 고르기",
     });
-    expect(dropzone).toBeDefined();
-
     const pdfFile = new File(["%PDF-1.4 test"], "document.pdf", {
       type: "application/pdf",
     });
@@ -79,6 +77,13 @@ describe("react-dropzone 파일 끌어놓기", () => {
       expect(onSelect).toHaveBeenCalledTimes(1);
       expect(onSelect).toHaveBeenCalledWith(pdfFile);
     });
+
+    const onPick = vi.fn();
+    container
+      .querySelector('input[type="file"]')!
+      .addEventListener("click", onPick);
+    fireEvent.click(dropzone);
+    expect(onPick).toHaveBeenCalledTimes(1);
   });
 
   it("(b) PDF가 아닌 파일을 놓으면 호출되지 않고 오류 문구가 보임", async () => {
@@ -99,7 +104,7 @@ describe("react-dropzone 파일 끌어놓기", () => {
     );
 
     const dropzone = screen.getByRole("button", {
-      name: /여기에 PDF를 끌어다 놓아 주세요/i,
+      name: "파일 고르기",
     });
 
     const textFile = new File(["hello world"], "notes.txt", {

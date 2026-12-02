@@ -1,3 +1,4 @@
+import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -8,6 +9,7 @@ import { PdfViewer } from "@/components/PdfViewer";
 import { useWorkspace } from "@/lib/workspace";
 import { koreanScore } from "@/lib/hangul-search";
 import { friendlyError } from "@/lib/supabase";
+import { FileDropzone } from "@/components/ui/file-upload";
 import { useFileDrop } from "@/lib/use-file-drop";
 import { useUploadQueue } from "@/lib/upload-queue";
 import { readPDFPage } from "@/lib/pdf-text";
@@ -115,11 +117,6 @@ export function MaterialsPanel({
       )}
       <header className="materials-panel-head">
         <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("글·자료")}</h2>
-        {canUpload && (
-          <Button variant="ghost" size="icon-sm" aria-label={t("PDF 올리기")} onClick={() => fileInput.current?.click()}>
-            <Icon name="upload" size={17} />
-          </Button>
-        )}
         <Button
           variant="ghost"
           size="icon-sm"
@@ -130,7 +127,15 @@ export function MaterialsPanel({
           <Icon name="close" size={18} />
         </Button>
       </header>
-      {drop.isDragActive && <p className="item-detail-empty">{t("놓으면 추가할 PDF를 확인해요")}</p>}
+      {canUpload && (
+        <FileDropzone
+          label={drop.isDragActive ? t("놓으면 추가할 PDF를 확인해요") : t("PDF 올리기")}
+          hint={t("PDF 파일 · 500MB 이하")}
+          compact
+          dragging={drop.isDragActive}
+          onPick={() => fileInput.current?.click()}
+        />
+      )}
       <div ref={list} className="materials-panel-list" hidden={!!open}>
         {folders.length > 0 && (
           <Choice
@@ -150,10 +155,10 @@ export function MaterialsPanel({
           </Disclosure>
         )}
         {all.length > 0 && (
-          <input
+          <SearchField
             ref={search}
             className="materials-panel-search"
-            type="search"
+            width="100%"
             value={query}
             aria-label={t("글·자료에서 찾기")}
             placeholder={t("글·자료에서 찾기")}
@@ -340,7 +345,7 @@ function Peek({
         {row.kind === "material" && latest && (
           <Button variant="outline" size="sm" asChild>
             <Link to={`${href}?panel=translate`}>
-              <Icon name="book" size={15} />
+              <Icon name="book" variant="fill" size={15} />
               {t("번역·요약")}
             </Link>
           </Button>
@@ -352,7 +357,7 @@ function Peek({
             disabled={asking}
             onClick={() => void ask()}
           >
-            <Icon name="sparkles" size={16} />
+            <Icon name="sparkles" variant="fill" size={16} />
             {asking ? t("읽는 중") : t("연구 도우미에게 묻기")}
           </Button>
         )}

@@ -12,11 +12,12 @@ import {
   FallbackViewActionArea,
   FallbackViewContent,
   FallbackViewText,
-  Skeleton,
 } from "@montage-ui/core";
 import { Link } from "react-router-dom";
 import { Icon } from "./icons";
 import { Badge } from "@/components/ui/badge";
+import { Callout } from "@/components/ui/callout";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 /**
  * 화면 머리. 순서와 간격은 docs/design/patterns.md §2 · §2-2(배치 규칙)로 고정합니다:
@@ -82,14 +83,7 @@ export function PageHeader({
     </>
   );
 }
-/**
- * 빈 화면. 모양은 Montage FallbackView(compact)가 맡습니다.
- * Montage는 빈 화면에 그림을 두지 않으므로 `icon`은 받기만 하고 그리지 않습니다.
- */
-/**
- * 빈 상태는 이 부품 하나로 통일합니다: 아이콘, 한 줄 제목, 이 화면에서 하는 일
- * 요점 2~3개, 주 행동 하나(docs/design/patterns.md).
- */
+/** 빈 상태 문장과 가능한 다음 행동을 Montage FallbackView에 표시합니다. */
 export function EmptyState({
   icon,
   title,
@@ -119,7 +113,15 @@ export function EmptyState({
             {typeof icon === "string" ? <Icon name={icon} size={22} /> : icon}
           </span>
         )}
-        <FallbackViewText title={title} description={description ?? ""} />
+        <FallbackViewText
+          title={title}
+          description={description}
+          sx={{
+            "& [data-role='fallback-view-text-description']:empty": {
+              display: "none",
+            },
+          }}
+        />
         {!!points?.length && (
           <ul className="empty-state-points">
             {points.map((point) => (
@@ -428,15 +430,18 @@ export function ErrorNotice({
   retry?: () => void;
 }) {
   return (
-    <div className="error-notice" role="alert">
-      <Icon name="warning" size={18} />
-      <span>{message}</span>
-      {retry && (
+    <Callout
+      className="error-notice"
+      tone="danger"
+      role="alert"
+      action={retry && (
         <Button variant="link" onClick={retry}>
           {t("다시 불러오기")}
         </Button>
       )}
-    </div>
+    >
+      {message}
+    </Callout>
   );
 }
 

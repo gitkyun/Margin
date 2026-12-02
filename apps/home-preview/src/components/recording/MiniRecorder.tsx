@@ -93,7 +93,7 @@ export function MiniRecorder() {
               }
               onClick={recorder.markNow}
             >
-              <Icon name="flag" size={16} />
+              <Icon name="flag" variant="fill" size={16} />
               {recorder.moments > 0 && (
                 <span className="mini-recorder-count" aria-hidden>
                   {recorder.moments}
@@ -108,7 +108,7 @@ export function MiniRecorder() {
             aria-label={t("녹음 마치기")}
             onClick={recorder.stop}
           >
-            <Icon name="stop" size={14} />
+            <Icon name="stop" variant="fill" size={14} />
           </button>
         </>
       )}

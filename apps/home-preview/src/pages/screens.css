@@ -86,8 +86,9 @@
     max-width: min(100%, 328px);
     margin: 0 0 6px;
     padding: 0 12px;
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .roadmap-chart-label > strong {
     font-weight: 600;
@@ -164,8 +165,9 @@
     border-radius: var(--radius-12);
     background: var(--surface-muted);
     padding: 14px 16px;
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .roadmap-proposal-scope > ul {
     margin: 8px 0;
@@ -210,15 +212,18 @@
   .roadmap-proposal-reason,
   .roadmap-proposal-note {
     margin: 0;
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
     color: var(--text-secondary);
   }
   .roadmap-proposal-goal {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .roadmap-timeline {
     position: relative;
@@ -288,9 +293,10 @@
   }
   .phase-card-body > p {
     margin: 3px 0 0;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .phase-milestones {
     display: flex;
@@ -310,15 +316,17 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-8);
     background: var(--surface-muted);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text);
     cursor: pointer;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .phase-milestones > button small {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .phase-milestones > button:hover {
     border-color: var(--hover-line);
@@ -381,9 +389,10 @@
   }
   .roadmap-goals > p {
     margin: 0;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .goal-row {
     display: grid;
@@ -432,14 +441,15 @@
     left: 12px;
     bottom: 10px;
     margin: 0;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-8);
     padding: 4px 8px;
     z-index: var(--z-sticky);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
 
   /* ── 시간 조율 ────────────────────────────────────────── */
@@ -455,18 +465,19 @@
   }
   .schedule-option-input > strong {
     align-self: center;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .schedule-option-field {
     display: grid;
     gap: var(--spacing-4);
     min-width: 0;
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   /* 날짜·시각 두 칸(Montage DatePicker·TimePicker) */
   .margin-date-time {
@@ -487,10 +498,11 @@
   }
   .connection-picker legend {
     padding: 0 4px;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .connection-picker label {
     display: flex;
@@ -544,6 +556,7 @@
   }
   .poll-option > label span {
     font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
     color: var(--text-secondary);
     letter-spacing: var(--typography-label2-letterSpacing);
   }
@@ -599,10 +612,10 @@
   }
   .recording-start p {
     margin: 0;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
     color: var(--text-secondary);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .recording-start-actions {
     display: flex;
@@ -708,7 +721,7 @@
   .member-row .avatar {
     width: 32px;
     height: 32px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     display: grid;
     place-items: center;
     font-size: var(--typography-label2-fontSize);
@@ -745,10 +758,10 @@
   }
   .lifecycle-block p {
     margin: 0;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
     color: var(--text-secondary);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lifecycle-block h3,
   .lifecycle-block p {

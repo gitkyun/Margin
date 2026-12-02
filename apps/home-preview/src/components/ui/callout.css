@@ -1,0 +1,8 @@
+@layer margin {
+  /* Montage SectionMessage는 제목을 h2로 그린다. 문서 사이트·화면의 넓은 h2 규칙(구분선·위 여백)이 안내문 안까지 번지지 않게 막는다. */
+  .ds-callout [data-role="section-message-content-title"] {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}

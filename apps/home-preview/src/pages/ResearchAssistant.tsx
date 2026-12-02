@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { isImeComposing } from "@/lib/ime";
 import { Textarea } from "@/components/ui/textarea";
+import { FileDropzone, FileUploadRow } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
 import {
   DEFAULT_THINKING,
@@ -93,15 +94,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  AssistantRuns,
   AssistantSuggestions,
   MAX_SOURCES,
   type AssistantPanelTab,
   type BatchCandidateResult,
 } from "./assistant/AssistantPanel";
 const EXTRACT_PENDING_MARKER = "[AI 문서 분석 중]"; // i18n-ignore
-import { pendingSuggestions, runTarget } from "@/lib/assistant-runs";
-import { Tabs } from "@/components/ui/tabs";
+import { pendingSuggestions } from "@/lib/assistant-runs";
 import { AnswerActions, questionBefore } from "./assistant/AnswerActions";
 import { NextSteps } from "./assistant/NextSteps";
 import { AnswerTasks } from "./assistant/AnswerTasks";
@@ -136,16 +135,6 @@ import { t } from "@/lib/i18n";
 import AIPrompt, { type PromptCommand } from "@/components/kokonut/ai-prompt";
 import AIInputSearch from "@/components/kokonut/ai-input-search";
 import AIVoice from "@/components/kokonut/ai-voice";
-import {
-  Mic,
-  FolderOpen,
-  Globe,
-  CalendarDays,
-  FileText,
-  Pencil,
-  ListTodo,
-  Sparkles,
-} from "lucide-react";
 import { COMPOSER_COMMANDS } from "@/components/ai/ComposerCommands";
 
 const clockLabel = (sec: number) =>
@@ -200,7 +189,8 @@ export function ResearchAssistant({
   useEffect(() => {
     if (!openView) return;
     setSuggestionRunId(null);
-    setPanelView(openView.view);
+    // 실행 내역 보기는 12-02에 대화 기록으로 합쳤어요. 예전 링크(view=runs)는 대화로 열어요.
+    setPanelView(openView.view === "runs" ? "chat" : openView.view);
     // 자료 창의 [연구 도우미에게 묻기](06 §5): 그 글·자료를 근거 칩으로 놓습니다. 보내기는 사용자가 합니다.
     if (openView.context) void addContext(openView.context);
   }, [openView?.at]);
@@ -237,6 +227,8 @@ export function ResearchAssistant({
     } | null>(null),
     [error, setError] = useState(""),
     [uploading, setUploading] = useState(false),
+    [attachmentFile, setAttachmentFile] = useState<File | null>(null),
+    [attachmentError, setAttachmentError] = useState(""),
     [uploadProgress, setUploadProgress] = useState<number | null>(null),
     [adopting, setAdopting] = useState<SavedAICandidate | null>(null),
     [candidateTitle, setCandidateTitle] = useState(""),
@@ -619,12 +611,15 @@ export function ResearchAssistant({
     }
   }
   async function attach(file?: File) {
-    if (!file && !pendingFile.current) return;
+    const previousPending = pendingFile.current;
+    if (!file && !previousPending) return;
+    setAttachmentFile(file ?? previousPending?.file ?? null);
+    setAttachmentError("");
     setUploading(true);
     setError("");
     setUploadProgress(null);
     try {
-      let p = pendingFile.current;
+      let p = previousPending;
       let needsAIMultimodal = false;
       if (file) {
         const ext = file.name.split(".").at(-1)?.toLowerCase() ?? "";
@@ -743,9 +738,15 @@ export function ResearchAssistant({
         title: saved.title,
       });
       pendingFile.current = null;
+      setAttachmentFile(null);
       toast.success(t("자료를 첨부했어요. 나만 볼 수 있어요."));
     } catch (e) {
-      setError((e as Error).message);
+      const message = (e as Error).message;
+      // 앞서 올린 파일의 재시도는 새로 고른 파일과 함께 표시하지 않아요.
+      if (!file || !previousPending || pendingFile.current !== previousPending) {
+        setAttachmentError(message);
+      }
+      setError(message);
     } finally {
       setUploading(false);
       setUploadProgress(null);
@@ -1419,27 +1420,6 @@ export function ResearchAssistant({
     setPanelView("chat");
     return true;
   }
-  /** 실행 내역 줄의 갈 곳(06 §2.8): 그 답이 남은 대화, 없으면 그 실행의 제안. 진행 중에는 대화를 바꾸지 않습니다. */
-  function runLink(id: string): (() => void) | undefined {
-    const target = runTarget(id, conversations, pending);
-    if (!target) return undefined;
-    if (target.kind === "suggestions") {
-      return () => {
-        setSuggestionRunId(id);
-        setPanelView("suggestions");
-      };
-    }
-    const found = conversations.find((c) => c.id === target.conversationId);
-    if (!found || (running && found.id !== conversation?.id)) return undefined;
-    return async () => {
-      if (found.id !== conversation?.id) {
-        if (!(await openConversation(found))) return;
-      } else {
-        setPanelView("chat");
-      }
-      setJumpToRun(id);
-    };
-  }
   async function startNew() {
     if (draft.trim() && !(await confirmDraftDiscard())) return;
     setPanelView("chat");
@@ -1450,6 +1430,8 @@ export function ResearchAssistant({
     setContexts([]);
     setDraft("");
     setQueue([]);
+    setAttachmentFile(null);
+    setAttachmentError("");
     setError("");
   }
   const unavailable = mode === "preview" || aiNotConfigured;
@@ -1589,8 +1571,7 @@ export function ResearchAssistant({
     accept: ASSISTANT_ACCEPT,
     kind: "assistant",
     maxFiles: MAX_SOURCES,
-    // 답을 기다리는 중을 여기 넣으면 폼 전체에 aria-disabled가 붙어 입력창·중단 버튼까지 꺼진 것으로 읽혀요.
-    disabled: uploading || unavailable,
+    disabled: uploading || unavailable || working,
     noClick: true,
     noKeyboard: true,
     onSelect: (file) => {
@@ -1605,7 +1586,10 @@ export function ResearchAssistant({
         }
       })();
     },
-    onError: (err) => setError(err),
+    onError: (err) => {
+      setAttachmentError("");
+      setError(err);
+    },
   });
   // 연구가 바뀌면 이전 연구의 대화·입력·근거 칩이 남지 않도록 초기화합니다.
   const prevResearchIdRef = useRef(researchId);
@@ -1617,6 +1601,8 @@ export function ResearchAssistant({
     setDraft("");
     setContexts([]);
     setQueue([]);
+    setAttachmentFile(null);
+    setAttachmentError("");
     setError("");
     setWebSearch(false);
     setCalendar(false);
@@ -1649,82 +1635,80 @@ export function ResearchAssistant({
     <div className="assistant-experience" data-variant="panel">
       {confirmDialog}
       <header className="assistant-panel-head">
-        <h2>{t("연구 도우미")}</h2>
-        <span className="assistant-panel-actions">
-          {conversations.length > 0 && (
-            <DropdownMenu value={conversation?.id}>
-              <DropdownMenuTrigger>
-                <Button
-                  variant="outline"
-                  disabled={running || !conversations.length}
-                >
-                  <Icon name="chat" size={16} />
-                  {t("대화 기록")}
-                  <Icon name="chevron-down" size={15} />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="assistant-history-menu"
-              >
-                {conversations.map((c) => (
-                  <DropdownMenuItem
-                    key={c.id}
-                    value={c.id}
-                    onSelect={() => void openConversation(c)}
+        <div className="assistant-panel-head-row">
+          <h2>{t("연구 도우미")}</h2>
+          <span className="assistant-panel-actions">
+            {conversations.length > 0 && (
+              <DropdownMenu value={conversation?.id}>
+                <DropdownMenuTrigger>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="assistant-history-trigger"
+                    aria-label={t("대화 기록")}
+                    title={t("대화 기록")}
+                    disabled={running || !conversations.length}
                   >
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate">{c.title}</span>
-                      <small className="text-[11px] text-[var(--text-tertiary)]">
-                        {formatDateTime(c.updatedAt)}
-                      </small>
-                    </span>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("새 대화")}
-            title={t("새 대화")}
-            disabled={running}
-            onClick={() => void startNew()}
-          >
-            <Icon name="plus" size={18} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="ia-panel-close"
-            aria-label={t("연구 도우미 창 닫기")}
-            onClick={onClose}
-          >
-            <Icon name="close" size={18} />
-          </Button>
-        </span>
-        <Tabs
-          className="assistant-panel-views"
-          label={t("연구 도우미 보기")}
-          value={panelView}
-          onChange={(value) => {
-            setSuggestionRunId(null);
-            setPanelView(value as "chat" | AssistantPanelTab);
-          }}
-          options={[
-            { value: "chat", label: t("대화") },
-            {
-              value: "suggestions",
-              label: t("제안"),
-              count: pending.length,
-            },
-            { value: "runs", label: t("실행 내역") },
-          ]}
-        />
+                    <Icon name="history" size={18} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="assistant-history-menu"
+                >
+                  {conversations.map((c) => (
+                    <DropdownMenuItem
+                      key={c.id}
+                      value={c.id}
+                      onSelect={() => void openConversation(c)}
+                    >
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate">{c.title}</span>
+                        <small className="text-[11px] text-[var(--text-tertiary)]">
+                          {formatDateTime(c.updatedAt)}
+                        </small>
+                      </span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("새 대화")}
+              title={t("새 대화")}
+              disabled={running}
+              onClick={() => void startNew()}
+            >
+              <Icon name="plus" size={18} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="ia-panel-close"
+              aria-label={t("연구 도우미 창 닫기")}
+              onClick={onClose}
+            >
+              <Icon name="close" size={18} />
+            </Button>
+          </span>
+        </div>
       </header>
       {panelView === "suggestions" && (
         <div className="assistant-panel assistant-panel-view">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="assistant-view-back"
+            onClick={() => {
+              setSuggestionRunId(null);
+              setPanelView("chat");
+            }}
+          >
+            <Icon name="arrow-left" size={16} />
+            {t("대화로 돌아가기")}
+          </Button>
           <AssistantSuggestions
             key={suggestionRunId ?? "all"}
             pending={pending}
@@ -1734,15 +1718,6 @@ export function ResearchAssistant({
             onDismiss={(c) => void dismiss(c)}
             onBatchAdopt={batchAdoptCandidates}
             onBatchDismiss={batchDismissCandidates}
-          />
-        </div>
-      )}
-      {panelView === "runs" && (
-        <div className="assistant-panel assistant-panel-view">
-          <AssistantRuns
-            runs={runs}
-            onCancelRun={(id) => void w.cancelRun(id)}
-            runLink={runLink}
           />
         </div>
       )}
@@ -1760,10 +1735,12 @@ export function ResearchAssistant({
         >
           {running && !messages.length ? null : !messages.length ? (
             <div className="assistant-welcome">
-              <AssistantMascot state="ready" size={64} eager />
-              <h2>{t("아직 대화가 없어요")}</h2>
+              {/* 12-02 재설계: 좁은 옆 창에 맞게 왼쪽 정렬 인사 + 목록형 예시 질문(assistant-ui·AI Elements 옆 창 구성). */}
+              <AssistantMascot state="ready" size={40} eager />
+              <h2>{agent.name ? t("{name}에게 물어보세요", { name: agent.name }) : t("무엇을 도와드릴까요?")}</h2>
+              <p>{t("이 연구의 미팅 기록·글·자료를 모두 읽고 답해요.")}</p>
               {!unavailable && (
-                <div className="assistant-prompts">
+                <div className="assistant-prompts" role="list">
                   {/* 지금 화면과 기록에 맞춰 해 볼 만한 것(06 §2.6). 없으면 늘 쓰는 예시 질문. */}
                   {(starters.length
                     ? starters
@@ -1773,17 +1750,20 @@ export function ResearchAssistant({
                         prompt,
                       }))
                   ).map((starter: Starter) => (
-                    <button
-                      key={starter.id}
-                      type="button"
-                      onClick={() => {
-                        selectComposerCommand(starter.mode);
-                        setDraft(starter.prompt);
-                        composerRef.current?.focus();
-                      }}
-                    >
-                      {starter.label}
-                    </button>
+                    <div key={starter.id} role="listitem" className="contents">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectComposerCommand(starter.mode);
+                          setDraft(starter.prompt);
+                          composerRef.current?.focus();
+                        }}
+                      >
+                        <Icon name="sparkles" size={16} />
+                        <span>{starter.label}</span>
+                        <Icon name="arrow-up-right" size={16} />
+                      </button>
+                    </div>
                   ))}
                 </div>
               )}
@@ -2013,6 +1993,21 @@ export function ResearchAssistant({
                 )}
           </p>
         )}
+        {/* 12-02: '제안' 탭 대신, 확인할 제안이 있을 때만 입력창 위에 한 줄로 알려요. */}
+        {pending.length > 0 && (
+          <button
+            type="button"
+            className="assistant-pending-strip"
+            onClick={() => {
+              setSuggestionRunId(null);
+              setPanelView("suggestions");
+            }}
+          >
+            <Icon name="sparkles" size={16} />
+            <span>{t("확인할 제안 {count}개", { count: pending.length })}</span>
+            <Icon name="chevron-right" size={16} />
+          </button>
+        )}
         <div className="assistant-composer-wrap" data-kokonut-composer>
           <ComposerQueue
             items={queue}
@@ -2047,6 +2042,15 @@ export function ResearchAssistant({
               setQueue((prev) => prev.filter((item) => item.id !== itemId))
             }
             onClear={() => setQueue([])}
+          />
+          <FileDropzone
+            {...getComposerDropProps({ className: "mb-(--spacing-8)" })}
+            label={t("파일 첨부")}
+            hint={t("PDF·TXT·MD·PNG·JPG·WEBP · 파일당 500MB 이하")}
+            compact
+            dragging={isComposerDragActive}
+            disabled={unavailable || uploading || working}
+            onPick={openComposerFileDialog}
           />
           <fieldset
             disabled={unavailable || uploading}
@@ -2105,7 +2109,9 @@ export function ResearchAssistant({
                 activeCommand
                   ? {
                       ...activeCommand,
-                      icon: <Icon name={activeCommand.icon} size={14} />,
+                      icon: (
+                        <Icon name={activeCommand.icon} size={14} variant="fill" />
+                      ),
                     }
                   : null
               }
@@ -2119,9 +2125,7 @@ export function ResearchAssistant({
               placeholder={
                 webSearch
                   ? t("웹에서 확인할 내용을 적어 주세요")
-                  : t(
-                      "질문을 적어 주세요 · / 를 치면 요청 종류를 고를 수 있어요",
-                    )
+                  : t("질문을 적거나 / 로 요청 고르기")
               }
               models={models.filter(isAIModelAvailable).map((model) => ({
                 name: researchModelLabel(model),
@@ -2191,6 +2195,7 @@ export function ResearchAssistant({
                     data={data}
                     uploading={uploading}
                     uploadProgress={uploadProgress}
+                    uploadingFile={attachmentFile}
                     disabled={working || uploading}
                     onRemove={(index) => {
                       // 사이드 창에서 '지금 보는 기록'을 ×로 빼면 이 창을 연 동안 다시 놓지 않습니다.
@@ -2361,7 +2366,19 @@ export function ResearchAssistant({
             </Button>
           </p>
         )}
-        {error && (
+        {error && attachmentError === error && attachmentFile ? (
+          <FileUploadRow
+            name={attachmentFile.name}
+            size={attachmentFile.size}
+            state={{
+              kind: "failed",
+              error,
+              retry: pendingFile.current
+                ? { label: t("등록 다시 시도"), onClick: () => void attach() }
+                : undefined,
+            }}
+          />
+        ) : error && (
           <div className="rms-error" role="alert">
             <span className="margin-error-content">
               <AssistantMascot state="attention" size={36} />

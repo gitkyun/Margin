@@ -38,7 +38,7 @@ test("홈 탭은 공간이 부족할 때만 가로로 이동한다", async ({ pa
     .getByRole("link", { name: /연구 도구 사용 경험/ })
     .first()
     .click();
-  const strip = page.locator(".hm-lists-head .margin-tabs");
+  const strip = page.locator(".hm-lists-head .margin-tabs-scroll");
   await expect(strip).toBeVisible();
   for (const width of [1440, 360]) {
     await page.setViewportSize({ width, height: 900 });
@@ -68,7 +68,7 @@ test("좁은 홈에서 End 키로 이동한 탭이 온전히 보인다", async (
     .getByRole("link", { name: /연구 도구 사용 경험/ })
     .first()
     .click();
-  const strip = page.locator(".hm-lists-head .margin-tabs");
+  const strip = page.locator(".hm-lists-head .margin-tabs-scroll");
   await strip.getByRole("tab").first().focus();
   await page.keyboard.press("End");
   const last = strip.getByRole("tab").last();
@@ -93,7 +93,8 @@ test("홈에서 연구 흐름, 다음 미팅, 할 일을 순서대로 보고 검
   await expect(cards.nth(0)).toHaveClass(/hm-flow/);
   await expect(cards.nth(1)).toHaveClass(/hm-meeting/);
   await expect(cards.nth(2)).toHaveClass(/hm-lists/);
-  await page.getByRole("link", { name: "교수님께 보내기" }).click();
+  // 12-02: 상단 '교수님께 보내기'는 뺐어요. 보내기 창은 `?new=review` 주소로 열려요.
+  await page.goto(`${page.url()}?new=review`);
   await expect(page.getByRole("dialog", { name: "교수님께 보내기" })).toBeVisible();
 });
 
@@ -113,15 +114,14 @@ test("제품 의견 작성은 명시적으로 선택할 때만 화면 주소를 
   await expect(dialog).toBeHidden();
 });
 
-test("390px 다크 홈에서도 보내기 이름과 아이콘이 함께 접근 가능하다", async ({ page }) => {
+test("390px 다크 홈에서도 보내기 창이 화면 안에 열린다", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/r");
   await page.getByRole("link", { name: /연구 도구 사용 경험/ }).first().click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  const send = page.getByRole("link", { name: "교수님께 보내기", exact: true });
-  await expect(send.locator("svg")).toBeVisible();
-  await send.click();
+  await expect(page.getByRole("link", { name: "교수님께 보내기", exact: true })).toHaveCount(0);
+  await page.goto(`${page.url()}?new=review`);
   await expect(page.getByRole("dialog", { name: "교수님께 보내기" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

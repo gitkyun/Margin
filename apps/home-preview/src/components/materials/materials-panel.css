@@ -29,16 +29,6 @@
   .materials-panel-list[hidden] {
     display: none;
   }
-  .materials-panel-search {
-    min-height: var(--field-height-toolbar);
-    padding: 0 var(--spacing-12);
-    border: 1px solid var(--line);
-    border-radius: var(--field-radius-toolbar);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--typography-label2-fontSize);
-  }
   .materials-panel-rows {
     display: flex;
     flex-direction: column;
@@ -59,7 +49,9 @@
     background: none;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-align: start;
     cursor: pointer;
   }
@@ -80,7 +72,9 @@
   .materials-panel-row small {
     flex: none;
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .materials-panel-empty {
     display: flex;
@@ -122,7 +116,9 @@
   .materials-peek-url {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
   }
   .materials-peek-pdf {
@@ -183,21 +179,6 @@
     margin: var(--spacing-12) 0;
     border: 0;
     border-top: 1px solid var(--line);
-  }
-  .doc-read-table {
-    margin: 0 0 var(--spacing-8);
-    overflow-x: auto;
-  }
-  .doc-read table {
-    border-collapse: collapse;
-    font-size: var(--typography-label2-fontSize);
-  }
-  .doc-read th,
-  .doc-read td {
-    padding: var(--spacing-4) var(--spacing-8);
-    border: 1px solid var(--line);
-    text-align: start;
-    vertical-align: top;
   }
   .doc-read th > p,
   .doc-read td > p {

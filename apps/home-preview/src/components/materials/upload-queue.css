@@ -11,8 +11,9 @@
     gap: var(--spacing-6);
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: 1.45;
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .visibility-control-hint svg {
     flex: none;
@@ -30,7 +31,6 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-12);
     background: var(--surface);
-    box-shadow: 0 12px 32px color-mix(in srgb, #000 28%, transparent);
     overflow: hidden;
     animation: margin-tray-enter 200ms cubic-bezier(0.2, 0, 0, 1);
   }
@@ -55,7 +55,9 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -92,71 +94,6 @@
     overflow-y: auto;
     list-style: none;
   }
-  .upload-item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-6);
-    padding: var(--spacing-8) var(--spacing-10);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-  }
-  .upload-item[data-status="failed_upload"],
-  .upload-item[data-status="failed_register"] {
-    border-left: 3px solid var(--danger);
-  }
-  .upload-item-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-8);
-  }
-  .upload-item-name {
-    min-width: 0;
-    flex: 1;
-    overflow: hidden;
-    color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .upload-item-meta {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--spacing-6);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    font-variant-numeric: tabular-nums;
-  }
-  .upload-item-error {
-    margin: 0;
-    color: var(--danger);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: 1.4;
-  }
-  .upload-item-track {
-    height: 4px;
-    border-radius: var(--radius-full);
-    background: var(--line);
-    overflow: hidden;
-  }
-  .upload-item-fill {
-    width: 100%;
-    height: 100%;
-    transform-origin: left;
-    background: var(--brand);
-    transition: transform 140ms linear;
-  }
-  .upload-item[data-status="done"] .upload-item-fill {
-    background: var(--semantic-foreground-positive-primary, #2ea043);
-  }
-  .upload-item[data-status="failed_upload"] .upload-item-fill,
-  .upload-item[data-status="failed_register"] .upload-item-fill {
-    background: var(--danger);
-  }
-
   /* 파일 추가 창: 모두에 적용 줄 + 파일 줄 목록 */
   .staging-dialog {
     max-width: min(640px, calc(100vw - 32px));
@@ -242,8 +179,7 @@
     .docs-row[data-fresh] {
       animation: none;
     }
-    .upload-tray-body,
-    .upload-item-fill {
+    .upload-tray-body {
       transition: none;
     }
   }

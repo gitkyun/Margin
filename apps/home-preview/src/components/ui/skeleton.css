@@ -1,0 +1,10 @@
+.ds-skeleton-text {
+  display: grid;
+  gap: var(--spacing-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [aria-hidden].ds-skeleton {
+    animation: none;
+  }
+}

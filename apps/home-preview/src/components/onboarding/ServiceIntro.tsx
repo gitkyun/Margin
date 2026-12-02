@@ -216,7 +216,7 @@ export function ServiceIntro({ onDone, onScene }: ServiceIntroProps) {
           onClick={last ? onDone : () => go(slide + 1)}
         >
           {last ? t("연구 만들기") : t("다음")}
-          <Icon name="arrow-right" size={18} />
+          <Icon name="arrow-right" variant="thick" size={18} />
         </Button>
         {slide > 0 && (
           <button

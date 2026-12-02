@@ -1,5 +1,99 @@
-import type { ComponentProps } from "react";
-import { TextField } from "@montage-ui/core";
+import {
+  cloneElement,
+  useId,
+  type ComponentProps,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import {
+  FormControl,
+  FormControlLabel,
+  FormControlMessage,
+  FormControlNegativeMessage,
+  SearchField as MontageSearchField,
+  TextField,
+} from "@montage-ui/core";
+import { t } from "@/lib/i18n";
+import "./search-field.css";
+
+type FieldChildProps = Pick<
+  ComponentProps<"input">,
+  "id" | "aria-describedby" | "aria-invalid"
+>;
+
+export function FormField({
+  label,
+  required,
+  hint,
+  error,
+  children,
+}: {
+  label: ReactNode;
+  required?: boolean;
+  hint?: ReactNode;
+  error?: string;
+  children: ReactElement<FieldChildProps>;
+}) {
+  const generated = useId();
+  const id = children.props.id ?? generated;
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = `${id}-error`;
+  const describedBy =
+    [children.props["aria-describedby"], error && errorId, hintId]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  return (
+    <FormControl className="field">
+      <FormControlLabel htmlFor={id} className="field-label">
+        {label}
+        {required && (
+          <span aria-hidden="true" className="required-mark">
+            {" "}
+            *
+          </span>
+        )}
+      </FormControlLabel>
+      {cloneElement(children, {
+        id,
+        "aria-describedby": describedBy,
+        "aria-invalid": error ? true : children.props["aria-invalid"],
+      })}
+      <FormControlNegativeMessage
+        id={errorId}
+        role={error ? "alert" : undefined}
+        aria-live="polite"
+        className={error ? undefined : "sr-only"}
+      >
+        <span>{error}</span>
+      </FormControlNegativeMessage>
+      {hint && <FormControlMessage id={hintId}>{hint}</FormControlMessage>}
+    </FormControl>
+  );
+}
+
+function configureSearchReset(wrapper: HTMLDivElement | null) {
+  // Montage 4.2.0 does not expose accessibility props for its reset button.
+  const reset = wrapper?.querySelector<HTMLButtonElement>(
+    '[data-role="search-field-reset"] button',
+  );
+  if (!reset) return;
+  reset.setAttribute("aria-label", t("검색어 지우기"));
+  reset.tabIndex = 0;
+}
+
+export function SearchField(
+  props: Omit<ComponentProps<typeof MontageSearchField>, "wrapperRef">,
+) {
+  return (
+    <MontageSearchField
+      size="medium"
+      variant="outlined"
+      {...props}
+      wrapperRef={configureSearchReset}
+    />
+  );
+}
 
 /**
  * 마진 공통 한 줄 입력. 모양은 Montage TextField(높이 48)가 맡습니다.

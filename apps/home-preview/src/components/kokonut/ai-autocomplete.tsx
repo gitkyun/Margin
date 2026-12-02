@@ -10,6 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import {
   type ChangeEvent,
   type KeyboardEvent,
@@ -223,7 +224,7 @@ export function AIAutocomplete({
           the box grows with the suggestion and never scrolls. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none min-h-32 whitespace-pre-wrap break-words px-4 py-3 text-[15px] leading-6 [@media(pointer:coarse)]:text-base"
+          className="pointer-events-none min-h-32 whitespace-pre-wrap break-words px-4 py-3 kn-fs-body2 leading-6 [@media(pointer:coarse)]:text-base"
         >
           <span className="text-transparent">{value || "​"}</span>
           {value.endsWith("\n") && "​"}
@@ -244,7 +245,7 @@ export function AIAutocomplete({
                   >
                     {last ? word.trimEnd() : word}
                     {last && (
-                      <kbd className="ml-1.5 inline-flex h-5 translate-y-[-1px] items-center rounded border border-[var(--line)] px-1 align-middle font-sans text-[10px] text-[var(--text-tertiary)]  ">
+                      <kbd className="ml-1.5 inline-flex h-5 translate-y-[-1px] items-center rounded-(--radius-4) border border-[var(--line)] px-1 align-middle font-sans kn-caption2 text-[var(--text-tertiary)]  ">
                         Tab
                       </kbd>
                     )}
@@ -256,7 +257,7 @@ export function AIAutocomplete({
         </div>
         <textarea
           aria-label={label}
-          className="absolute inset-0 h-full w-full resize-none overflow-hidden bg-transparent px-4 py-3 text-[15px] text-[var(--text)] leading-6 caret-[var(--brand)] outline-none placeholder:text-[var(--text-tertiary)]  dark:caret-[var(--brand)]  [@media(pointer:coarse)]:text-base"
+          className="absolute inset-0 h-full w-full resize-none overflow-hidden bg-transparent px-4 py-3 kn-fs-body2 text-[var(--text)] leading-6 caret-[var(--brand)] outline-none placeholder:text-[var(--text-tertiary)]  dark:caret-[var(--brand)]  [@media(pointer:coarse)]:text-base"
           onChange={onChange}
           onFocus={onSelect}
           onKeyDown={onKeyDown}
@@ -306,36 +307,36 @@ export function AcceptBar({
   return (
     <div
       className={cn(
-        "flex items-center gap-1 px-3 pb-3 text-xs text-[var(--text-tertiary)] transition-opacity duration-150 ",
+        "flex items-center gap-1 px-3 pb-3 kn-caption1 text-[var(--text-tertiary)] transition-opacity duration-(--motion-duration-micro) ",
         !visible && "pointer-events-none opacity-0",
       )}
     >
       <button
-        className="flex items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors duration-150 hover:bg-[var(--surface-muted)] hover:text-[var(--text)]  "
+        className="flex items-center gap-1.5 rounded-(--radius-10) px-1.5 py-1 transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] hover:text-[var(--text)]  "
         onClick={onAccept}
         onMouseDown={keep}
         tabIndex={-1}
         type="button"
       >
-        <kbd className="rounded border border-[var(--line)] px-1 font-sans text-[10px] ">
+        <kbd className="rounded-(--radius-4) border border-[var(--line)] px-1 font-sans kn-caption2 ">
           Tab
         </kbd>
         {t("반영")}
       </button>
       <button
-        className="flex items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors duration-150 hover:bg-[var(--surface-muted)] hover:text-[var(--text)]  "
+        className="flex items-center gap-1.5 rounded-(--radius-10) px-1.5 py-1 transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] hover:text-[var(--text)]  "
         onClick={onWord}
         onMouseDown={keep}
         tabIndex={-1}
         type="button"
       >
-        <kbd className="rounded border border-[var(--line)] px-1 font-sans text-[10px] ">
+        <kbd className="rounded-(--radius-4) border border-[var(--line)] px-1 font-sans kn-caption2 ">
           →
         </kbd>
         {t("한 단어")}
       </button>
       <span className="ml-1 hidden sm:inline">
-        <kbd className="rounded border border-[var(--line)] px-1 font-sans text-[10px] ">
+        <kbd className="rounded-(--radius-4) border border-[var(--line)] px-1 font-sans kn-caption2 ">
           Esc
         </kbd>{" "}
         {t("닫기")}
@@ -398,11 +399,11 @@ export default function AIAutocompleteDemo({
   return (
     <div
       className={cn(
-        "w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-raised)]  ",
+        "w-full max-w-lg overflow-hidden rounded-(--radius-16) border border-[var(--line)] bg-[var(--surface-raised)]  ",
         className,
       )}
     >
-      <div className="divide-y divide-[var(--line)] border-[var(--line)] border-b text-sm  ">
+      <div className="divide-y divide-[var(--line)] border-[var(--line)] border-b kn-label1  ">
         <p className="flex gap-3 px-4 py-2.5">
           <span className="w-14 text-[var(--text-tertiary)] ">To</span>
           <span className="text-[var(--text)] ">Maya Chen</span>
@@ -445,7 +446,7 @@ export function AutocompleteGhost({
           >
             {last ? word.trimEnd() : word}
             {last && (
-              <kbd className="ml-1.5 inline-flex h-5 translate-y-[-1px] items-center rounded border border-[var(--line)] px-1 align-middle font-sans text-[10px] text-[var(--text-tertiary)]  ">
+              <kbd className="ml-1.5 inline-flex h-5 translate-y-[-1px] items-center rounded-(--radius-4) border border-[var(--line)] px-1 align-middle font-sans kn-caption2 text-[var(--text-tertiary)]  ">
                 Tab
               </kbd>
             )}

@@ -2,6 +2,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /** 휴대폰 폭에서 행을 왼쪽으로 밀어요(마우스 포인터로 손가락 끌기를 흉내). */
 async function swipeLeft(page: Page, locator: Locator) {
+  // 아래 떠 있는 탭 막대에 가리지 않게 행을 화면 가운데로 올려요.
+  await locator.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   const box = (await locator.boundingBox())!;
   const y = box.y + box.height / 2;
   await page.mouse.move(box.x + box.width - 60, y);

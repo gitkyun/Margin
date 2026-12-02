@@ -2,6 +2,7 @@ import { t } from "@/lib/i18n";
 import type { ComponentProps, ReactNode } from "react";
 import {
   ModalContainer,
+  ModalDimmer,
   ModalNavigation,
   ModalNavigationButton,
 } from "@montage-ui/core";
@@ -36,6 +37,7 @@ export function SheetContent({
     <ModalContainer
       className={className}
       data-slot="sheet-content"
+      dimmer={<ModalDimmer className="glass-overlay-dimmer" />}
       variant="full"
     >
       <ModalNavigation

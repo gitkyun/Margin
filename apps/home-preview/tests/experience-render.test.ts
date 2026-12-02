@@ -117,30 +117,16 @@ describe("experience pages render with an empty research", () => {
       screen.getByRole("link", { name: /글·자료/ }).getAttribute("href"),
     ).toBe("/r/r1/docs");
   });
-  it("assistant panel keeps suggestions and run history in its own views", async () => {
+  it("assistant panel has no view tabs; history is an icon and suggestions open from a strip", async () => {
     const { ResearchAssistant } =
       await import("../src/pages/ResearchAssistant");
-    // 연구 도우미는 사이드 창 하나뿐입니다(예전 전체 화면은 5단계에 지움).
+    // 12-02: 대화 | 제안 | 실행 내역 탭을 없앴어요. 기록은 머리의 아이콘, 제안은 있을 때만 입력창 위 한 줄.
     await page(ResearchAssistant, "/r/r1");
-    const views = screen.getByRole("tablist", { name: "연구 도우미 보기" });
-    expect(
-      Array.from(views.querySelectorAll("[role=tab]")).map(
-        (tab) => tab.textContent,
-      ),
-    ).toEqual(["대화", "제안", "실행 내역"]);
-    expect(screen.queryByRole("tab", { name: "사용량" })).toBeNull();
-    // 연구 기록을 항상 전부 읽으므로 기록을 고르는 근거 탭은 없어요.
+    expect(screen.queryByRole("tablist", { name: "연구 도우미 보기" })).toBeNull();
     expect(screen.queryByRole("tab", { name: /근거/ })).toBeNull();
-    fireEvent.click(screen.getByRole("tab", { name: /제안/ }));
-    await waitFor(() =>
-      expect(
-        screen.getByText("AI 제안이 나오면 여기에 표시돼요."),
-      ).toBeTruthy(),
-    );
-    fireEvent.click(screen.getByRole("tab", { name: "실행 내역" }));
-    await waitFor(() =>
-      expect(screen.getByText("아직 실행 내역이 없어요.")).toBeTruthy(),
-    );
+    expect(screen.getByRole("button", { name: "새 대화" })).toBeTruthy();
+    // 빈 연구에는 확인할 제안이 없으므로 알림 줄도 없어요.
+    expect(screen.queryByText(/확인할 제안/)).toBeNull();
   });
   it("assistant panel opens the view it is asked for", async () => {
     const { ResearchAssistant } =

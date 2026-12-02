@@ -136,7 +136,7 @@ export function LoginPage({
               <Button fullWidth size="lg" asChild>
                 <Link to={target}>
                   {target === "/r" ? t("내 연구 열기") : t("계속하기")}
-                  <Icon name="arrow-right" size={18} />
+                  <Icon name="arrow-right" variant="thick" size={18} />
                 </Link>
               </Button>
             </>
@@ -197,7 +197,7 @@ export function LoginPage({
                 disabled={pending || !configured}
               >
                 {pending ? t("로그인 중") : t("로그인")}
-                <Icon name="arrow-right" size={18} />
+                <Icon name="arrow-right" variant="thick" size={18} />
               </Button>
             </form>
           )}

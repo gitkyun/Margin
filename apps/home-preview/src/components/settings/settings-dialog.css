@@ -11,7 +11,7 @@
     position: absolute;
     inset-block-start: var(--spacing-12);
     inset-inline-end: var(--spacing-12);
-    z-index: 1;
+    z-index: var(--z-raised);
     display: inline-grid;
     place-items: center;
     width: 36px;

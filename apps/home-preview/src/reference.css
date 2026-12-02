@@ -39,7 +39,7 @@
       var(--spacing-12);
     background: transparent;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--radius-0);
     box-shadow: none;
   }
   .floating-workspace .sidebar-brand {
@@ -76,11 +76,12 @@
     min-height: 34px;
     padding: var(--spacing-6) 9px;
     margin-bottom: var(--spacing-14);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     border-radius: var(--radius-10);
     border: 1px solid var(--line-strong);
     background: color-mix(in srgb, var(--surface) 55%, transparent);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .sidebar-search kbd {
     color: var(--text-secondary);
@@ -210,11 +211,12 @@
   .floating-workspace .preview-banner {
     min-height: 34px;
     padding: var(--spacing-6) var(--spacing-24);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     border-bottom: 1px solid var(--line);
     background: var(--surface-muted);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   /* 본문 여백은 맨 아래 "화면 틀"에서 정합니다. */
   .floating-workspace .workspace-content {
@@ -272,9 +274,10 @@
     color: var(--text-tertiary);
   }
   .card-label > a {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .card-label > a:hover {
     color: var(--text);
@@ -323,7 +326,7 @@
       padding: 0;
     }
     .floating-workspace .main-shell {
-      border-radius: 0;
+      border-radius: var(--radius-0);
       border: 0;
       min-height: 100dvh;
     }
@@ -452,8 +455,9 @@
   .password-settings > p {
     margin: 0 0 var(--spacing-20);
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   /* 간격·폭은 experience.css의 .settings-page .password-settings form이 정합니다. */
   .password-settings form {
@@ -558,8 +562,9 @@
     gap: var(--spacing-8);
     margin-bottom: var(--spacing-24);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
     text-decoration: none;
   }
   .student-back:hover {
@@ -629,9 +634,9 @@
     min-width: 0;
     margin-top: var(--spacing-8);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   /* 행동 버튼(높이 40)은 제목 줄의 위쪽에 맞춥니다. 버튼 사이 8.
      버튼 글자가 길어 한 줄을 넘으면 행동 칸 안에서 감기고(줄 사이 8) 오른쪽 정렬을 지킵니다. */

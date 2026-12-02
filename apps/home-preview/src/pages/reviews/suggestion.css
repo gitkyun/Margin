@@ -1,0 +1,99 @@
+@layer margin {
+  /* 교수 수정 제안 카드: 솔리드 면 + 선(그림자 없음, SEED 본문 층 규칙) */
+  .suggestion-card {
+    display: grid;
+    gap: var(--spacing-10);
+    margin-top: var(--spacing-8);
+    padding: var(--spacing-14) var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+  }
+  .suggestion-card.is-composer {
+    margin: 0 0 var(--spacing-12);
+    border-color: var(--semantic-line-brand-primary, var(--brand));
+  }
+  .suggestion-card[data-status="applied"],
+  .suggestion-card[data-status="declined"] {
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  .suggestion-card-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .suggestion-card-head > svg {
+    color: var(--semantic-foreground-brand-primary, var(--brand));
+  }
+  .suggestion-card-page {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+  .suggestion-status {
+    margin-inline-start: auto;
+    padding: 2px var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-neutral-tertiary, var(--hover-fill));
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+  }
+  .suggestion-status[data-status="applied"] {
+    background: var(--selected-fill);
+    color: var(--semantic-foreground-brand-primary, var(--brand));
+  }
+  .suggestion-quote {
+    margin: 0;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-inline-start: 3px solid var(--line-strong);
+    border-radius: var(--radius-4);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .suggestion-label {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+  }
+  .suggestion-reason,
+  .suggestion-outcome {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    overflow-wrap: anywhere;
+  }
+  .suggestion-reason > span {
+    margin-inline-end: var(--spacing-6);
+    color: var(--text-tertiary);
+    font-weight: 600;
+  }
+  .suggestion-error {
+    margin: 0;
+    color: var(--semantic-foreground-negative-primary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+  .suggestion-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--spacing-8);
+  }
+  .suggestion-decline {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+  .review-suggestion-count {
+    margin: var(--spacing-6) 0 0;
+    color: var(--semantic-foreground-brand-primary, var(--brand));
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 600;
+  }
+}

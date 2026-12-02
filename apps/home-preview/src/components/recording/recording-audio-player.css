@@ -1,0 +1,40 @@
+.recording-player .recording-player-toggle {
+  width: calc(var(--spacing-24) + var(--spacing-4));
+  height: calc(var(--spacing-24) + var(--spacing-4));
+  background: var(--semantic-surface-neutral-inverse);
+  color: var(--semantic-foreground-neutral-inverse);
+}
+
+.recording-player-seek.ds-glass-slider {
+  width: auto;
+}
+
+.recording-player-seek.ds-glass-slider [data-role="slider-progress-wrapper"] {
+  width: 100%;
+}
+
+.recording-player-seek.ds-glass-slider [data-role="slider-thumb"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.recording-player-seek.ds-glass-slider
+  [data-role="slider-thumb"]:focus-visible {
+  outline: 2px solid var(--semantic-line-brand-focus);
+  outline-offset: 2px;
+}
+
+.recording-player-seek.ds-glass-slider
+  [data-role="slider-thumb"]
+  > .recording-player-thumb {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.recording-player-seek.ds-glass-slider
+  [aria-disabled="true"]
+  > .recording-player-thumb {
+  opacity: var(--opacity-43);
+}

@@ -32,7 +32,11 @@ export function VisibilityControl({
         ]}
       />
       <p className="visibility-control-hint">
-        <Icon name={value === "private" ? "lock" : "users"} size={13} />
+        <Icon
+          name={value === "private" ? "lock" : "users"}
+          size={13}
+          variant="fill"
+         />
         <span>
           {disabled
             ? t("작성자만 공개 범위를 바꿀 수 있어요.")

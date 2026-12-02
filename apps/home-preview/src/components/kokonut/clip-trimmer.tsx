@@ -10,6 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import { Pause, Play } from "lucide-react";
 
 import {
@@ -310,11 +311,11 @@ export default function ClipTrimmer({
   return (
     <div
       className={cn(
-        "w-full max-w-lg select-none rounded-3xl border border-[var(--line)] bg-[var(--surface-raised)] p-4 text-[var(--text)]   ",
+        "w-full max-w-lg select-none rounded-(--radius-24) border border-[var(--line)] bg-[var(--surface-raised)] p-4 text-[var(--text)]   ",
         className,
       )}
     >
-      <div className="relative aspect-video overflow-hidden rounded-2xl bg-[var(--surface-muted)] ">
+      <div className="relative aspect-video overflow-hidden rounded-(--radius-16) bg-[var(--surface-muted)] ">
         <Image
           alt={alt}
           className="pointer-events-none object-cover"
@@ -325,12 +326,12 @@ export default function ClipTrimmer({
           style={{ objectPosition: `${pct(time)}% 50%` }}
           unoptimized
         />
-        <span className="absolute bottom-3 left-3 rounded-full bg-[color-mix(in_srgb,var(--text)_55%,transparent)] px-2.5 py-1 font-medium text-[11px] text-[var(--surface-raised)] tabular-nums">
+        <span className="absolute bottom-3 left-3 rounded-(--radius-full) bg-[color-mix(in_srgb,var(--text)_55%,transparent)] px-2.5 py-1 font-medium kn-caption2 text-[var(--surface-raised)] tabular-nums">
           {formatClock(time)}
         </span>
         <button
           aria-label={playing ? t("녹음 구간 정지") : t("녹음 구간 재생")}
-          className="absolute right-3 bottom-3 flex size-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--text)_55%,transparent)] text-[var(--surface-raised)] outline-none transition-colors duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--text)_70%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--line)]"
+          className="absolute right-3 bottom-3 flex size-8 items-center justify-center rounded-(--radius-full) bg-[color-mix(in_srgb,var(--text)_55%,transparent)] text-[var(--surface-raised)] outline-none transition-colors duration-(--motion-duration-micro) ease-(--motion-ease-standard) hover:bg-[color-mix(in_srgb,var(--text)_70%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--line)]"
           disabled={disabled}
           onClick={togglePlay}
           type="button"
@@ -358,7 +359,7 @@ export default function ClipTrimmer({
           ref={stripRef}
         >
           {/* Filmstrip: one wide shot, cut into frames. */}
-          <div className="absolute inset-0 flex overflow-hidden rounded-lg bg-[var(--hover-fill)] ">
+          <div className="absolute inset-0 flex overflow-hidden rounded-(--radius-12) bg-[var(--hover-fill)] ">
             {Array.from({ length: FRAMES }, (_, i) => (
               <div
                 className="relative h-full flex-1 border-[color-mix(in_srgb,var(--text)_10%,transparent)] border-r last:border-r-0"
@@ -382,7 +383,7 @@ export default function ClipTrimmer({
           </div>
 
           {/* What gets cut is dimmed. Full-width layers moved by transform. */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-(--radius-12)">
             <div
               className="absolute inset-0 bg-[color-mix(in_srgb,var(--surface-raised)_75%,transparent)] "
               style={{ transform: `translateX(${pct(range.start) - 100}%)` }}
@@ -396,13 +397,13 @@ export default function ClipTrimmer({
           {/* Playhead */}
           <div
             className={cn(
-              "pointer-events-none absolute -inset-y-1 left-0 w-full transition-opacity duration-150 ease-out",
+              "pointer-events-none absolute -inset-y-1 left-0 w-full transition-opacity duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
               trimming ? "opacity-0" : "opacity-100",
             )}
             style={{ transform: `translateX(${pct(time)}%)` }}
           >
             <div className="relative h-full w-px -translate-x-1/2 bg-[var(--text)] ">
-              <span className="absolute -top-0.5 left-1/2 size-[7px] -translate-x-1/2 rounded-full bg-[var(--text)] " />
+              <span className="absolute -top-0.5 left-1/2 size-[7px] -translate-x-1/2 rounded-(--radius-full) bg-[var(--text)] " />
             </div>
           </div>
 
@@ -430,8 +431,8 @@ export default function ClipTrimmer({
                 className={cn(
                   "group absolute -inset-y-[3px] flex w-4 cursor-ew-resize items-center justify-center bg-[var(--brand)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--line-strong)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950",
                   part === "start"
-                    ? "-left-4 rounded-l-lg"
-                    : "-right-4 rounded-r-lg",
+                    ? "-left-4 rounded-l-(--radius-12)"
+                    : "-right-4 rounded-r-(--radius-12)",
                 )}
                 data-part={part}
                 key={part}
@@ -442,14 +443,14 @@ export default function ClipTrimmer({
               >
                 <span
                   className={cn(
-                    "h-5 w-[3px] rounded-full bg-[color-mix(in_srgb,var(--surface-raised)_60%,transparent)] transition-colors duration-150 ease-out",
+                    "h-5 w-[3px] rounded-(--radius-full) bg-[color-mix(in_srgb,var(--surface-raised)_60%,transparent)] transition-colors duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
                     active === part && "bg-[var(--surface-raised)]",
                   )}
                 />
                 {/* The exact cut point, while trimming. */}
                 <span
                   className={cn(
-                    "pointer-events-none absolute -top-8 rounded-md bg-[var(--text)] px-1.5 py-0.5 text-[11px] text-[var(--surface-raised)] tabular-nums transition-opacity duration-150 ease-out  ",
+                    "pointer-events-none absolute -top-8 rounded-(--radius-10) bg-[var(--text)] px-1.5 py-0.5 kn-caption2 text-[var(--surface-raised)] tabular-nums transition-opacity duration-(--motion-duration-micro) ease-(--motion-ease-standard)  ",
                     active === part ? "opacity-100" : "opacity-0",
                   )}
                 >
@@ -470,7 +471,7 @@ export default function ClipTrimmer({
             >
               <span
                 className={cn(
-                  "w-px transition-colors duration-150 ease-out",
+                  "w-px transition-colors duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
                   s % labelEvery === 0 ? "h-2" : "h-1",
                   snapped === s
                     ? "bg-[var(--brand)]"
@@ -480,7 +481,7 @@ export default function ClipTrimmer({
               {s % labelEvery === 0 && (
                 <span
                   className={cn(
-                    "clip-ruler-label mt-0.5 text-[10px] tabular-nums transition-colors duration-150 ease-out",
+                    "clip-ruler-label mt-0.5 kn-caption2 tabular-nums transition-colors duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
                     s % (labelEvery * 2) !== 0 && "is-dense",
                     snapped === s
                       ? "text-[var(--brand)] "
@@ -495,7 +496,7 @@ export default function ClipTrimmer({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3 px-1 text-sm">
+      <div className="mt-3 flex items-center justify-between gap-3 px-1 kn-label1">
         <p className="text-[var(--text-tertiary)] tabular-nums ">
           <span className="font-medium text-[var(--text)] ">
             {formatClock(kept)}
@@ -503,7 +504,7 @@ export default function ClipTrimmer({
           / {formatClock(duration)}
         </p>
         <button
-          className="rounded-full px-3 py-1 text-xs text-[var(--text-tertiary)] outline-none transition-colors duration-150 ease-out hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--line-strong)] disabled:pointer-events-none disabled:opacity-40   "
+          className="rounded-(--radius-full) px-3 py-1 kn-caption1 text-[var(--text-tertiary)] outline-none transition-colors duration-(--motion-duration-micro) ease-(--motion-ease-standard) hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--line-strong)] disabled:pointer-events-none disabled:opacity-40   "
           disabled={range.start === 0 && range.end === duration}
           onClick={() => {
             const full = { start: 0, end: duration };

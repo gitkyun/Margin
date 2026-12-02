@@ -108,7 +108,7 @@
     height: 24px;
     display: flex;
     align-items: center;
-    border-radius: var(--radius-6);
+    border-radius: var(--radius-8);
     touch-action: none;
     user-select: none;
     cursor: pointer;
@@ -116,37 +116,6 @@
   .recording-player-seek[data-disabled] {
     opacity: 0.5;
     cursor: default;
-  }
-  .recording-player-track {
-    position: relative;
-    flex-grow: 1;
-    height: 4px;
-    border-radius: var(--radius-full);
-    background: var(--line-strong);
-    overflow: hidden;
-  }
-  .recording-player-fill {
-    position: absolute;
-    height: 100%;
-    border-radius: var(--radius-full);
-    background: var(--brand);
-  }
-  .recording-player-thumb {
-    display: block;
-    width: 10px;
-    height: 10px;
-    border-radius: var(--radius-full);
-    background: var(--brand);
-    transform: scale(0);
-    transition: transform var(--motion-duration-micro) ease-out;
-  }
-  .recording-player-seek:hover .recording-player-thumb,
-  .recording-player-thumb:focus-visible {
-    transform: scale(1);
-  }
-  .recording-player-thumb:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
   }
   .recording-player-time {
     flex: none;
@@ -162,10 +131,12 @@
     height: 24px;
     padding: 0 var(--spacing-6);
     border: 1px solid var(--line);
-    border-radius: var(--radius-6);
+    border-radius: var(--radius-8);
     background: var(--surface);
     color: var(--text-secondary);
-    font-size: var(--typography-caption2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -190,7 +161,9 @@
   }
   .recording-player-error {
     margin: 0;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     color: var(--danger);
   }
   .recording-player-download {
@@ -201,7 +174,9 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     text-decoration: underline;
     cursor: pointer;
@@ -241,9 +216,9 @@
   }
   .recording-alert p {
     margin: 0;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
 
   /* 다른 미팅에서 녹음 중일 때 안내 */
@@ -338,8 +313,9 @@
     align-items: baseline;
     gap: var(--spacing-6);
     min-width: 0;
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .mini-recorder-copy strong {
     font-weight: 600;
@@ -380,7 +356,7 @@
   }
   /* 위치는 Floating UI가 이 바깥 상자에 정하고, 안쪽 막대는 모양과 등장 효과만 맡아요. */
   .selection-toolbar-position {
-    z-index: 20;
+    z-index: var(--z-topbar);
   }
   /* 유리 버튼 묶음(2026-12-02, components/ui/ds.css .ds-button-group과 같은 재질) */
   .selection-toolbar {
@@ -407,9 +383,10 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
     cursor: pointer;
   }
   .selection-toolbar button:hover {
@@ -517,8 +494,9 @@
   .transcript-mark-hint {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
 
   /* 피드백 출처 구간 재생 */
@@ -600,7 +578,9 @@
     border-radius: var(--radius-4);
     background: var(--text);
     color: var(--surface);
-    font-size: var(--typography-caption2-fontSize, 11px);
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     transform: translateX(-50%);
@@ -616,8 +596,9 @@
     flex-basis: 100%;
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .synced-transcript {
     display: grid;
@@ -658,8 +639,9 @@
     font-weight: 600;
   }
   .synced-transcript-text {
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
 
   .clip-ruler {

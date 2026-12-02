@@ -23,7 +23,7 @@
     width: 164px;
     height: 160px;
     pointer-events: none;
-    z-index: 30;
+    z-index: var(--z-sidebar);
   }
   .composer-goo-root:not([data-open]) .composer-goo-layer {
     opacity: 0;
@@ -50,7 +50,7 @@
   }
   .composer-goo-trigger {
     position: relative;
-    z-index: 32;
+    z-index: calc(var(--z-sidebar) + 2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -131,9 +131,10 @@
     border-radius: var(--radius-full);
     background: var(--surface-raised);
     color: var(--text);
-    font-size: var(--typography-caption2-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
     font-weight: 500;
-    line-height: 1.2;
+    line-height: var(--typography-label2-lineHeight);
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
@@ -182,9 +183,12 @@
     background: var(--surface-raised);
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-caption2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
     cursor: pointer;
+    max-width: 100%;
   }
   .composer-command-header-btn:hover {
     background: var(--hover-fill);
@@ -199,7 +203,9 @@
     background: var(--surface-muted);
     color: var(--text-tertiary);
     font-family: inherit;
-    font-size: 10px;
+    font-size: var(--typography-caption2-fontSize);
+    letter-spacing: var(--typography-caption2-letterSpacing);
+    line-height: var(--typography-caption2-lineHeight);
   }
 
   /* ── 컨테이너 폭별 브레이크포인트 (312px에서도 도구 줄 1줄 고정) ── */

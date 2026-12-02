@@ -148,10 +148,11 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text-secondary);
     white-space: nowrap;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .phase-strip li i {
     display: grid;
@@ -159,7 +160,7 @@
     min-width: 28px;
     height: 28px;
     border: 1px solid var(--line);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     font-style: normal;
     font-size: var(--typography-caption1-fontSize);
     background: var(--surface);
@@ -203,9 +204,10 @@
   .card-label > a,
   .card-label > .status-badge {
     margin-left: auto;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .count-chip {
     font-size: var(--typography-caption1-fontSize);
@@ -247,9 +249,9 @@
   }
   .experience-panel p {
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .experience-list {
     display: grid;
@@ -273,10 +275,11 @@
   }
   .experience-list-row small {
     display: block;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
     color: var(--text-secondary);
     margin-top: 5px;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .experience-list-row a {
     color: var(--brand);
@@ -380,12 +383,12 @@
     letter-spacing: var(--typography-headline1-letterSpacing);
   }
   .document-tile-paper p {
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
     max-height: 98px;
     overflow: hidden;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .comparison-selects {
     display: grid;
@@ -494,10 +497,10 @@
     letter-spacing: var(--typography-headline1-letterSpacing);
   }
   .phase-card-body p {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
     color: var(--text-secondary);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .phase-milestones {
     display: flex;
@@ -512,10 +515,11 @@
     color: var(--text);
     border-radius: var(--radius-10);
     padding: 8px 12px;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
     cursor: pointer;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .goal-row {
     padding: 18px 0;
@@ -627,20 +631,20 @@
   .student-simple-row small {
     display: block;
     margin-top: 5px;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
     color: var(--text-secondary);
-    line-height: var(--typography-caption1-lineHeight);
+    line-height: var(--typography-label2-lineHeight);
     overflow: hidden;
     text-overflow: ellipsis;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .student-empty-inline {
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     padding: 14px 0;
     margin: 0;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   /* Assistant: selected context, persisted chat, real executions. */
 
@@ -658,8 +662,9 @@
     gap: 12px;
     margin: 18px 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .run-row,
   .candidate-overview-row {
@@ -684,21 +689,21 @@
   }
   .run-row small,
   .candidate-overview-row small {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
     color: var(--text-secondary);
     display: block;
     margin-top: 6px;
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .candidate-assumption {
     padding: 12px;
     border-radius: var(--radius-10);
     background: var(--surface-muted);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
     color: var(--text-secondary);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .source-picker {
     display: grid;
@@ -741,8 +746,9 @@
     align-items: center;
     gap: 12px;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .recording-wave {
     display: flex;
@@ -909,9 +915,9 @@
     border-radius: var(--radius-10);
     background: var(--surface-muted);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .transcript-notice .button-row {
     margin-top: 10px;
@@ -959,9 +965,10 @@
     letter-spacing: var(--typography-body1-letterSpacing);
   }
   .transcript-original {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .transcript-original summary,
   .transcript-original .disclosure-trigger {
@@ -1028,7 +1035,9 @@
   }
   .project-invite-result p {
     margin: 4px 0 0;
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
   }
   .project-invite-list {
@@ -1055,7 +1064,9 @@
   }
   .project-invite-main small {
     margin-top: 4px;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     color: var(--text-secondary);
   }
   .project-invite-main small.project-invite-warn {
@@ -1140,11 +1151,11 @@
   }
   .lifecycle-block p {
     max-width: 640px;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     margin-bottom: 20px;
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .danger-zone h3 {
     color: var(--danger);
@@ -1180,8 +1191,9 @@
   }
   .invitation-row p {
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .research-card-wrap {
     display: flex;
@@ -1223,10 +1235,10 @@
   .research-card-wrap .research-card p {
     margin: 10px 0 24px;
     min-height: 0;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .research-card-wrap .research-card .meta {
     display: flex;
@@ -1319,11 +1331,12 @@
     text-align: left;
     padding: 8px 10px;
     border-radius: var(--radius-8);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     background: transparent;
     border: 0;
     color: var(--text);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .folder-tree-row button[aria-pressed="true"],
   .folder-all[aria-pressed="true"] {
@@ -1341,11 +1354,12 @@
   }
   .folder-tree summary,
   .folder-tree .disclosure-trigger {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text-secondary);
     padding: 6px 12px;
     cursor: pointer;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .folder-all {
     width: 100%;
@@ -1421,7 +1435,7 @@
     width: 8px;
     height: 8px;
     border: 2px solid var(--brand);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--brand);
   }
   .decision-log > li.is-replaced::after {
@@ -1433,18 +1447,28 @@
   }
   .decision-log-text {
     color: var(--text);
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
     font-weight: 500;
-    line-height: var(--typography-label1Reading-lineHeight);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .decision-log-reason {
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .decision-log-link {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     letter-spacing: var(--typography-label1-letterSpacing);
   }
-  .decision-log-reason,
-  .decision-log-link,
   .decision-log small {
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .decision-log small,
   .decision-log small a {

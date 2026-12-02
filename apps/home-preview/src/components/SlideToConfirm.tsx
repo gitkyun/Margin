@@ -1,3 +1,4 @@
+import { Spinner } from "./ui/spinner";
 import {
   useEffect,
   useId,
@@ -115,6 +116,12 @@ export function SlideToConfirm({
     settle(latest.current);
   }
 
+  function cancelDrag() {
+    drag.current = null;
+    setDragging(false);
+    setProgress(0);
+  }
+
   function stopHold(complete: boolean) {
     if (!hold.current) return;
     cancelAnimationFrame(hold.current.frame);
@@ -186,15 +193,15 @@ export function SlideToConfirm({
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
-        onPointerCancel={up}
+        onPointerCancel={cancelDrag}
         onKeyDown={keyDown}
         onKeyUp={keyUp}
         onBlur={() => stopHold(false)}
       >
         {running ? (
-          <span className="spinner" aria-hidden="true" />
+          <Spinner size={15} />
         ) : (
-          <Icon name="arrow-right" size={18} />
+          <Icon name="arrow-right" variant="thick" size={18} />
         )}
       </div>
       <span id={hintId} className="sr-only">

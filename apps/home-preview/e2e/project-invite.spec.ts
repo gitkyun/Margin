@@ -323,7 +323,7 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
     // 취소는 앱 확인 창(B6)에서 한 번 더 누릅니다.
     await row.getByRole("button", { name: "초대 취소" }).click();
     await page
-      .getByRole("dialog")
+      .getByRole("alertdialog")
       .getByRole("button", { name: "초대 취소" })
       .click();
     await expect(row).toContainText("취소함");
@@ -347,11 +347,17 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
     await expect
       .poll(() => server.count("project-invite"), { timeout: 10000 })
       .toBe(1);
-    await expect(page.locator("#project-invite-error")).toHaveText(
+    const email = page.getByLabel("초대할 이메일");
+    await expect(email).toHaveAccessibleDescription(
       "이미 초대한 이메일이에요. 아래 초대 목록에서 다시 보낼 수 있어요.",
     );
+    await expect(
+      page.locator('[data-component="form-control-negative-message"]').filter({
+        hasText: "이미 초대한 이메일이에요.",
+      }),
+    ).toBeVisible();
     // 입력한 이메일은 그대로 남는다
-    await expect(page.getByLabel("초대할 이메일")).toHaveValue(GUEST.email);
+    await expect(email).toHaveValue(GUEST.email);
   });
 
   test("보내기를 누른 뒤 되돌리면 초대 요청이 서버로 나가지 않는다", async ({

@@ -188,14 +188,14 @@ describe("recording and live Korean text", () => {
   it("버리기를 확인하기 전까지 받아쓴 글을 보존한다", async () => {
     const input = await reviewDraft();
     fireEvent.click(screen.getByRole("button", { name: "버리기" }));
-    const cancelDialog = await screen.findByRole("dialog", { name: "녹음을 버릴까요?" });
+    const cancelDialog = await screen.findByRole("alertdialog", { name: "녹음을 버릴까요?" });
     expect(input.value).toBe("검토할 문장");
-    fireEvent.click(within(cancelDialog).getByText("닫기"));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    fireEvent.click(within(cancelDialog).getByText("취소"));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(input.value).toBe("검토할 문장");
 
     fireEvent.click(screen.getByRole("button", { name: "버리기" }));
-    const discardDialog = await screen.findByRole("dialog", { name: "녹음을 버릴까요?" });
+    const discardDialog = await screen.findByRole("alertdialog", { name: "녹음을 버릴까요?" });
     fireEvent.click(within(discardDialog).getByRole("button", { name: "버리기" }));
     await waitFor(() => expect(screen.queryByRole("textbox", { name: "받아쓴 글" })).toBeNull());
     expect(mocks.save).not.toHaveBeenCalled();

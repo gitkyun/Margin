@@ -77,20 +77,20 @@
     letter-spacing: var(--typography-label2-letterSpacing);
   }
   .review-evidence-warning {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
     color: var(--warning);
-    line-height: var(--typography-caption1-lineHeight);
+    line-height: var(--typography-body2-lineHeight);
     margin-top: var(--spacing-4);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-inline-note {
     display: flex;
     gap: var(--spacing-8);
     align-items: flex-start;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-inline-note > svg {
     margin-top: var(--spacing-4);
@@ -105,11 +105,11 @@
     border: 1px solid var(--danger-line);
     padding: var(--spacing-12) var(--spacing-16);
     border-radius: var(--radius-10);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
     margin: 0;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-preview-heading {
     padding-bottom: var(--spacing-6);
@@ -122,8 +122,9 @@
     letter-spacing: var(--typography-heading1-letterSpacing);
   }
   .review-preview-heading p {
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-preview-item {
     border: 1px solid var(--line);
@@ -154,11 +155,11 @@
   }
   .review-source-block > p {
     white-space: break-spaces;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     margin: var(--spacing-8) 0 0;
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-preserved-copy p,
   .review-preserved-description {
@@ -187,18 +188,19 @@
   }
   .review-file-chip strong {
     display: block;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text);
     font-weight: 600;
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-file-chip small {
     display: block;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
     margin-top: var(--spacing-6);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .review-compose-pdf {
     min-height: 320px;
@@ -262,11 +264,13 @@
   /* 색·간격은 공통 .text-link(styles.css). 검토 머리에서는 한 단계 작은 글자를 씁니다. */
   .review-back-link {
     margin-bottom: var(--spacing-2);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-header-left p {
     font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
     color: var(--text-secondary);
     margin: var(--spacing-4) 0 0;
     overflow-wrap: anywhere;
@@ -301,10 +305,10 @@
     padding: var(--spacing-8) var(--spacing-20);
     color: var(--text-secondary);
     background: var(--surface-muted);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     border-bottom: 1px solid var(--line);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-stopped-banner {
     color: var(--warning);
@@ -324,8 +328,9 @@
     margin: var(--spacing-6) 0 0;
     padding-left: 1.4em;
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
   }
   .review-public-preview > .review-direction-block {
@@ -426,10 +431,10 @@
     margin-top: var(--spacing-4);
   }
   .review-sidebar-note p {
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     margin: 0;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-selected-workspace {
     flex: 1;
@@ -474,19 +479,21 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-6);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-round-picker select {
     height: 36px;
     border: 1px solid var(--line);
     border-radius: var(--radius-10);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text);
     background: var(--surface);
     padding: 0 var(--spacing-32) 0 var(--spacing-12);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-earlier-note {
     display: flex;
@@ -495,12 +502,12 @@
     padding: var(--spacing-12) var(--spacing-16);
     border: 1px solid var(--line);
     border-radius: var(--radius-10);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
     color: var(--text-secondary);
     background: var(--surface);
     margin-bottom: var(--spacing-20);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-earlier-note > button {
     margin-left: auto;
@@ -566,9 +573,10 @@
   }
   .review-location strong {
     font-weight: 500;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-pdf-section {
     min-width: 0;
@@ -586,14 +594,15 @@
     color: var(--text-secondary);
   }
   .review-file-heading strong {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text);
     font-weight: 500;
     flex: 1;
     min-width: 0;
     /* 파일명은 끝부분(_v2·_v3)으로 구분하므로 자르지 않고 줄을 바꿉니다(검수 F-1). */
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-file-heading > span {
     font-size: var(--typography-caption1-fontSize);
@@ -602,12 +611,12 @@
   }
   .review-file-note {
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     padding: var(--spacing-12) var(--spacing-20);
     border-top: 1px solid var(--line);
     margin: 0;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-missing-file,
   .review-nondocument {
@@ -621,9 +630,9 @@
     align-items: center;
     gap: var(--spacing-12);
     text-align: center;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-nondocument {
     flex-direction: row;
@@ -658,12 +667,12 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .review-saved-response p {
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     margin: var(--spacing-12) 0 0;
     white-space: break-spaces;
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-edited-label {
     display: block;
@@ -695,11 +704,12 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-10);
     padding: var(--spacing-12) var(--spacing-12);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text);
     cursor: pointer;
     margin-top: var(--spacing-8);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-response-option.selected {
     border-color: var(--selected-line);
@@ -714,9 +724,9 @@
   .review-response-help {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-progress {
     display: flex;
@@ -732,9 +742,9 @@
   .review-progress > p {
     margin: 0;
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-progress.is-done {
     justify-content: flex-start;
@@ -746,11 +756,12 @@
     gap: var(--spacing-6);
     margin: var(--spacing-16) 0 0;
     padding: 0;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text-secondary);
     border: 0;
     background: none;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-history-button:hover {
     color: var(--brand);
@@ -772,12 +783,12 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .review-response-history p {
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     margin: var(--spacing-12) 0 0;
     white-space: break-spaces;
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-comment-thread {
     border-top: 1px solid var(--line);
@@ -799,15 +810,16 @@
     place-items: center;
     background: var(--surface-muted);
     border: 1px solid var(--line);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     font-size: var(--typography-caption1-fontSize);
     color: var(--text-secondary);
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .review-comment-author strong {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-comment-author time {
     font-size: var(--typography-caption1-fontSize);
@@ -816,12 +828,12 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .review-comment-body {
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     white-space: break-spaces;
     overflow-wrap: anywhere;
     margin: var(--spacing-12) 0;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-comment-actions {
     display: flex;
@@ -832,9 +844,10 @@
     color: var(--text-secondary);
     border: 0;
     background: none;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     padding: 0;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-comment-actions > button:hover {
     color: var(--brand);
@@ -861,8 +874,9 @@
     width: 100%;
     background: none;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
     cursor: pointer;
   }
   .review-resolved-toggle:hover {
@@ -896,15 +910,16 @@
   }
   .review-comment-form > button {
     justify-self: end;
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-no-comments,
   .review-comments-help {
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-comments-help {
     margin: var(--spacing-20) 0 0;
@@ -930,11 +945,11 @@
     letter-spacing: var(--typography-label2-letterSpacing);
   }
   .review-settings-note {
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
     margin: 0;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   /* 공유 중지(위험 구역): 안내 한 줄 위, 밀어서 중지(전체 너비) 아래. */
   .review-sharing-stop {
@@ -947,13 +962,13 @@
     margin-top: var(--spacing-4);
   }
   .review-sharing-stop > p {
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
     flex: 1 1 100%;
     min-width: 0;
     margin: 0;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-sharing-stop button {
     flex-shrink: 0;
@@ -962,9 +977,9 @@
     display: flex;
     align-items: flex-start;
     gap: var(--spacing-12);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-recheck-confirmation > [role="checkbox"] {
     margin-top: var(--spacing-4);
@@ -991,9 +1006,10 @@
   }
   .review-return {
     color: var(--brand);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-no-item {
     flex: 1;
@@ -1074,8 +1090,9 @@
       display: none;
     }
     .review-item-nav strong {
-      font-size: var(--typography-label2-fontSize);
-      letter-spacing: var(--typography-label2-letterSpacing);
+      font-size: var(--typography-label1-fontSize);
+      line-height: var(--typography-label1-lineHeight);
+      letter-spacing: var(--typography-label1-letterSpacing);
     }
     .review-item-version {
       font-size: var(--typography-caption1-fontSize);
@@ -1114,6 +1131,7 @@
     }
     .review-header-left p {
       font-size: var(--typography-caption1-fontSize);
+      line-height: var(--typography-caption1-lineHeight);
       letter-spacing: var(--typography-caption1-letterSpacing);
     }
     .review-header-divider {
@@ -1125,8 +1143,9 @@
       justify-content: flex-end;
     }
     .review-header-actions > button {
-      font-size: var(--typography-caption1-fontSize);
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      font-size: var(--typography-label1-fontSize);
+      line-height: var(--typography-label1-lineHeight);
+      letter-spacing: var(--typography-label1-letterSpacing);
     }
     .review-refresh-label {
       display: none;
@@ -1208,9 +1227,10 @@
     .review-preview-banner,
     .review-stopped-banner {
       justify-content: flex-start;
-      font-size: var(--typography-label2-fontSize);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
       align-items: flex-start;
-      letter-spacing: var(--typography-label2-letterSpacing);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .review-preview-banner > svg,
     .review-stopped-banner > svg {
@@ -1226,7 +1246,7 @@
     height: 32px;
     flex-shrink: 0;
     border: 1px solid var(--line);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--surface-muted);
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
@@ -1284,9 +1304,9 @@
   }
   .review-notify-text p {
     margin: 0;
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
     overflow-wrap: anywhere;
   }
   .review-notify-text strong {
@@ -1328,8 +1348,9 @@
     display: flex;
     align-items: baseline;
     gap: var(--spacing-12);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-email-draft-row > span {
     flex: none;
@@ -1349,13 +1370,15 @@
   }
   .review-email-draft-body p {
     margin: 0;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-email-draft-body small {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     overflow-wrap: anywhere;
   }
 

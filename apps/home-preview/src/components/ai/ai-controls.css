@@ -20,7 +20,9 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
@@ -80,7 +82,7 @@
   }
   .depth-bars i {
     width: 3px;
-    border-radius: 1px;
+    border-radius: var(--radius-0);
     background: var(--line-strong);
     transition: background-color var(--motion-duration-micro) ease-out;
   }
@@ -89,7 +91,7 @@
   }
   /* 선택 목록(Base UI Select Popup) */
   .chip-select-positioner {
-    z-index: 100;
+    z-index: var(--z-control-popup);
   }
   .chip-select-popup {
     min-width: max(240px, var(--anchor-width));
@@ -117,7 +119,7 @@
     margin: 0;
     padding: var(--spacing-6) var(--spacing-8) var(--spacing-4);
     color: var(--text-tertiary);
-    font-size: var(--typography-caption2-fontSize);
+    font-size: var(--typography-caption1-fontSize);
   }
   .chip-select-list {
     display: grid;
@@ -157,7 +159,9 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-6);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
   }
   .chip-select-badge {
@@ -170,8 +174,9 @@
   }
   .chip-select-description {
     color: var(--text-secondary);
-    font-size: var(--typography-caption2-fontSize);
-    line-height: var(--typography-caption2-lineHeight);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     overflow-wrap: anywhere;
   }
   .chip-select-check {
@@ -183,7 +188,9 @@
   .ai-model-controls:not(.is-compact) .composer-chip {
     height: 40px;
     padding: 0 var(--spacing-12);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     border: 1px solid var(--line-strong);
     background: var(--semantic-background-neutral-primary);
   }
@@ -197,7 +204,9 @@
     background: transparent;
     color: var(--semantic-foreground-brand-primary);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
   }
   .ai-model-quick-pick:hover {
@@ -210,8 +219,9 @@
   .ai-model-depth-hint {
     flex-basis: 100%;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   /* 입력창 머리 띠(Kokonut PromoHeader): 36px 한 줄에 로고 · 글 · 동작 하나 */
   .ai-composer-banner {
@@ -221,7 +231,9 @@
     min-height: 36px;
     padding: 0 var(--spacing-6) 0 var(--spacing-12);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .ai-composer-banner > p {
     display: flex;
@@ -339,7 +351,9 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
     cursor: pointer;
     transition:

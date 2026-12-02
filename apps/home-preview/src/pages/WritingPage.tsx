@@ -738,6 +738,26 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     const timer = setTimeout(() => editor.commands.focus("start"), 150);
     return () => clearTimeout(timer);
   }, [editor, focusBody]);
+  // 검토 화면의 [원고에서 바꾸기](교수 수정 제안 S4): 그 문장을 고르고 수락·거절 막대를 띄워요.
+  const professorSuggestion = (
+    location.state as Record<string, unknown> | null
+  )?.professorSuggestion as { quote: string; replacement: string } | undefined;
+  useEffect(() => {
+    if (!editor || !professorSuggestion) return;
+    const timer = setTimeout(() => {
+      if (
+        !review.propose(
+          professorSuggestion.quote,
+          professorSuggestion.replacement,
+          t("교수님 수정 제안"),
+        )
+      )
+        toast.error(
+          t("원고에서 같은 문장을 찾지 못했어요. 복사해서 직접 고쳐 주세요."),
+        );
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [editor, professorSuggestion?.quote, professorSuggestion?.replacement]);
   useEffect(() => {
     if (!editor || !at) return;
     const index = outline.findIndex((entry) => entry.text === at);

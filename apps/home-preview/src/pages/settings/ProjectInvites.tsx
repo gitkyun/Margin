@@ -11,7 +11,7 @@ import { Segments } from "@/components/experience";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialog";
-import { Input } from "@/components/ui/input";
+import { FormField, Input } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/domain";
 import { t } from "@/lib/i18n";
 import AISend from "@/components/kokonut/ai-send";
@@ -185,8 +185,7 @@ function ProjectInvitesForTarget({
                   "공동연구자는 이 연구의 공동 기록을 함께 보고 편집해요. 아직 가입하지 않은 사람도 초대할 수 있어요.",
                 )}
           </p>
-          <label className="field">
-            {t("초대할 이메일")}
+          <FormField label={t("초대할 이메일")} error={problem}>
             <Input
               type="email"
               required
@@ -197,16 +196,10 @@ function ProjectInvitesForTarget({
                 setEmail(event.target.value);
                 setProblem("");
               }}
-              aria-describedby={problem ? "project-invite-error" : undefined}
               placeholder={t("예: name@example.com")}
               disabled={busy === "send"}
             />
-          </label>
-          {problem && (
-            <p id="project-invite-error" role="alert" className="form-error">
-              {problem}
-            </p>
-          )}
+          </FormField>
           {email.trim() && (
             <AISend
               key={`${email.trim()}:${role}`}

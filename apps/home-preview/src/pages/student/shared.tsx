@@ -3,18 +3,17 @@ import { Segments, SelectField } from "@/components/experience";
 import {
   useCallback,
   useEffect,
-  useId,
   useRef,
   useState,
   type ReactNode,
   type Ref,
 } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ErrorNotice as CommonErrorNotice } from "@/components/common";
 import { Tabs } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FormField, Input, SearchField } from "@/components/ui/input";
 import { DateField, TimeField } from "@/components/ui/date-field";
-import { TextField, TextFieldContent } from "@montage-ui/core";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
@@ -24,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ConfirmAlert } from "@/components/ConfirmDialog";
 import { Icon } from "@/components/icons";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 
@@ -203,31 +203,22 @@ export function FormDialog({
           </FormNavigationGuard>
         </DialogContent>
       </Dialog>
-      <Dialog open={discardOpen} onOpenChange={setDiscardOpen}>
-        <DialogContent className="student-dialog">
-          <DialogHeader>
-            <DialogTitle>{t("저장하지 않고 닫을까요?")}</DialogTitle>
-            <DialogDescription>
-              {t("입력한 내용은 사라져요.")}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDiscardOpen(false)}>
-              {t("계속 작성")}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                setDirty(false);
-                setDiscardOpen(false);
-                onOpenChange(false);
-              }}
-            >
-              {t("버리고 닫기")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmAlert
+        open={discardOpen}
+        options={{
+          title: t("저장하지 않고 닫을까요?"),
+          description: t("입력한 내용은 사라져요."),
+          cancelLabel: t("계속 작성"),
+          confirmLabel: t("버리고 닫기"),
+          destructive: true,
+        }}
+        onResult={(confirmed) => {
+          setDiscardOpen(false);
+          if (!confirmed) return;
+          setDirty(false);
+          onOpenChange(false);
+        }}
+      />
     </>
   );
 }
@@ -256,47 +247,23 @@ export function LabeledInput({
   /** 저장을 막았을 때 화면이 포커스를 옮길 입력 */
   inputRef?: Ref<HTMLInputElement>;
 }) {
-  const errorId = useId();
+  const fieldProps = { value, required, disabled };
   return (
-    <label className="field">
-      <span className="field-name">
-        {label}
-        {required && <span className="required-mark"> *</span>}
-      </span>
+    <FormField label={label} required={required} error={error} hint={hint}>
       {type === "date" ? (
-        <DateField
-          value={value}
-          onChange={onChange}
-          required={required}
-          disabled={disabled}
-        />
+        <DateField {...fieldProps} inputRef={inputRef} onChange={onChange} />
       ) : type === "time" ? (
-        <TimeField
-          value={value}
-          onChange={onChange}
-          required={required}
-          disabled={disabled}
-        />
+        <TimeField {...fieldProps} inputRef={inputRef} onChange={onChange} />
       ) : (
         <Input
+          {...fieldProps}
           ref={inputRef}
           type={type}
-          value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
-          required={required}
-          disabled={disabled}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
         />
       )}
-      {error && (
-        <small id={errorId} className="field-error" role="alert">
-          {error}
-        </small>
-      )}
-      {hint && <small className="field-hint">{hint}</small>}
-    </label>
+    </FormField>
   );
 }
 export function LabeledText({
@@ -322,13 +289,8 @@ export function LabeledText({
   /** 저장을 막았을 때 화면이 포커스를 옮길 입력 */
   textareaRef?: Ref<HTMLTextAreaElement>;
 }) {
-  const errorId = useId();
   return (
-    <label className="field">
-      <span className="field-name">
-        {label}
-        {required && <span className="required-mark"> *</span>}
-      </span>
+    <FormField label={label} required={required} error={error} hint={hint}>
       <Textarea
         ref={textareaRef}
         value={value}
@@ -336,16 +298,8 @@ export function LabeledText({
         placeholder={placeholder}
         required={required}
         rows={rows}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
       />
-      {error && (
-        <small id={errorId} className="field-error" role="alert">
-          {error}
-        </small>
-      )}
-      {hint && <small className="field-hint">{hint}</small>}
-    </label>
+    </FormField>
   );
 }
 /** 목록 범위 필터. 선택지마다 실제로 보일 항목 수를 함께 표시한다. */
@@ -408,20 +362,13 @@ export function SearchInput({
   placeholder?: string;
 }) {
   return (
-    <TextField
-      // 너비는 도구 줄 틀(.page-search)이 정합니다: 768px 이상 240, 767px 이하 줄 전체.
+    <SearchField
       className="page-search"
-      size="medium"
       width="100%"
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(event) => onChange(event.target.value)}
       placeholder={placeholder}
       aria-label={placeholder}
-      leadingContent={
-        <TextFieldContent variant="icon">
-          <Icon name="search" size={17} />
-        </TextFieldContent>
-      }
     />
   );
 }
@@ -462,12 +409,7 @@ export function BackLink({
   );
 }
 export function ErrorNotice({ error }: { error: string | null }) {
-  return error ? (
-    <div className="student-error" role="alert">
-      <Icon name="warning" size={17} />
-      <span>{error}</span>
-    </div>
-  ) : null;
+  return error ? <CommonErrorNotice message={error} /> : null;
 }
 export function useSaving() {
   const [saving, setSaving] = useState(false);

@@ -72,7 +72,7 @@
   }
   .lp-mark.margin-brand-mark {
     background: transparent;
-    border-radius: 0;
+    border-radius: var(--radius-0);
   }
   .lp-close > .margin-brand-mark {
     width: 48px;
@@ -135,8 +135,9 @@
   .margin-result-note small {
     color: var(--text-secondary);
     margin-top: var(--spacing-4);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: 1.6;
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .margin-error-content {
     display: flex;
@@ -168,7 +169,9 @@
     gap: var(--spacing-12);
     padding: var(--spacing-10) 0;
     cursor: pointer;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text-secondary);
     list-style: none;
   }
@@ -186,8 +189,9 @@
   }
   .margin-review-fields small {
     display: block;
-    font-size: var(--typography-caption1-fontSize);
-    line-height: 1.65;
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     color: var(--text-secondary);
   }
 }

@@ -4,20 +4,7 @@
     position: relative;
   }
   .docs-drop-hint {
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-sticky);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-8);
-    border: 2px dashed var(--brand);
-    border-radius: var(--radius-12);
-    background: color-mix(in srgb, var(--surface) 85%, transparent);
-    color: var(--brand);
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
-    pointer-events: none;
+    margin-bottom: var(--spacing-12);
   }
   .docs-main .pending-upload-note {
     margin-top: 0;
@@ -57,7 +44,9 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-align: left;
     cursor: pointer;
   }
@@ -74,7 +63,9 @@
   }
   .docs-side-item small {
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .docs-main {
     display: flex;
@@ -111,16 +102,6 @@
     background-position: right var(--spacing-8) center;
     background-size: 16px 16px;
     background-repeat: no-repeat;
-  }
-  .docs-search {
-    min-height: var(--field-height-toolbar);
-    padding: 0 var(--spacing-12);
-    border: 1px solid var(--line);
-    border-radius: var(--field-radius-toolbar);
-    background-color: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--typography-label2-fontSize);
   }
   .docs-search {
     flex: 1;
@@ -199,7 +180,9 @@
   .docs-row-copy small {
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -216,7 +199,9 @@
   .docs-empty {
     margin: 0;
     color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .docs-preview {
     position: sticky;
@@ -248,7 +233,9 @@
   .docs-preview-outline {
     margin: 0;
     padding-left: var(--spacing-20);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .docs-preview-versions {
     padding-left: var(--spacing-16);
@@ -258,7 +245,9 @@
     margin: 0;
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     white-space: pre-wrap;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 10;
@@ -268,7 +257,7 @@
     margin-block: var(--spacing-8);
     padding: 0;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--radius-0);
     background: transparent;
   }
   .docs-side .folder-tree .section-heading {
@@ -317,7 +306,8 @@
     overflow: hidden;
     background: var(--surface-muted);
     color: var(--text-secondary);
-    font-size: 10px;
+    font-size: var(--typography-caption2-fontSize);
+    letter-spacing: var(--typography-caption2-letterSpacing);
     line-height: 1;
   }
   .docs-row .material-preview-badge .preview-fallback svg {
@@ -359,9 +349,11 @@
     align-items: center;
     gap: var(--spacing-4);
     padding: 0 var(--spacing-8);
-    border-radius: var(--radius-8) var(--radius-8) 0 0;
+    border-radius: var(--radius-8) var(--radius-8) var(--radius-0) var(--radius-0);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
   }
   .doc-tabs-list:hover,
@@ -392,7 +384,7 @@
     align-items: center;
     min-width: 96px;
     max-width: 220px;
-    border-radius: var(--radius-8) var(--radius-8) 0 0;
+    border-radius: var(--radius-8) var(--radius-8) var(--radius-0) var(--radius-0);
     color: var(--text-secondary);
   }
   .doc-tab:hover {
@@ -410,7 +402,9 @@
     min-width: 0;
     padding: 0 var(--spacing-4) 0 var(--spacing-10);
     color: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
   }
   .doc-tab-link svg {
@@ -503,6 +497,69 @@
     }
     .docs-layout:not([data-preview]) .docs-col-folder {
       visibility: visible;
+    }
+  }
+}
+
+/* 휴대폰·좁은 판(664 미만): 왼쪽 분류 메뉴를 세로로 쌓지 않고 가로 칩 줄로(W7m G).
+   전체·글·자료 · 폴더(+ 만들기, 폴더 칩) · 보관함 순서 그대로, 넘치면 가로 스크롤. */
+@layer margin {
+  @container (max-width: 663px) {
+    .docs-side {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: var(--spacing-8);
+      margin-inline: calc(-1 * var(--spacing-20));
+      padding: var(--spacing-2) var(--spacing-20);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .docs-side::-webkit-scrollbar {
+      display: none;
+    }
+    .docs-side-item,
+    .docs-side .folder-tree-row .folder-select,
+    .docs-side .folder-all {
+      flex: none;
+      gap: var(--spacing-6);
+      min-height: 36px;
+      padding: 0 var(--spacing-14);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+    .docs-side-item span {
+      flex: none;
+    }
+    .docs-side-item[aria-pressed="true"] {
+      border-color: var(--semantic-foreground-neutral-primary);
+      background: var(--semantic-foreground-neutral-primary);
+      color: var(--semantic-foreground-neutral-inverse);
+    }
+    .docs-side-item[aria-pressed="true"] small {
+      color: inherit;
+      opacity: 0.72;
+    }
+    .docs-side .folder-tree,
+    .docs-side .folder-tree > *:not(.section-heading) {
+      display: contents;
+    }
+    .docs-side .folder-tree .section-heading {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-2);
+      min-height: 36px;
+      margin: 0;
+      padding: 0 var(--spacing-4) 0 var(--spacing-14);
+      border: 1px dashed var(--line-strong, var(--line));
+      border-radius: var(--radius-full);
+    }
+    .docs-side .folder-tree h2 {
+      color: var(--text-secondary);
+      font-size: var(--typography-label1-fontSize);
+      font-weight: 500;
     }
   }
 }

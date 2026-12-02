@@ -6,7 +6,7 @@
     gap: var(--spacing-8);
     min-width: 0;
     max-width: 100%;
-    min-height: 32px;
+    min-height: var(--spacing-32);
     padding: var(--spacing-4) var(--spacing-8) var(--spacing-4)
       var(--spacing-10);
     border: 1px solid var(--line);
@@ -14,8 +14,9 @@
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-align: left;
     cursor: pointer;
     transition:
@@ -60,12 +61,12 @@
 
   .compact-select-content,
   .compact-combobox-content {
-    z-index: calc(var(--zIndex-modal, 1300) + 20);
+    z-index: calc(var(--zIndex-modal) + 20);
     min-width: max(
       var(--radix-select-trigger-width, var(--radix-popover-trigger-width, 160px)),
       160px
     );
-    max-width: min(320px, calc(100vw - 24px));
+    max-width: min(320px, calc(100vw - var(--spacing-24)));
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--radius-12);
@@ -108,12 +109,13 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-8);
-    min-height: 32px;
+    min-height: var(--spacing-32);
     padding: var(--spacing-4) var(--spacing-8);
     border-radius: var(--radius-8);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
     user-select: none;
     outline: none;
@@ -157,8 +159,9 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     outline: none;
   }
   .compact-combobox-search input::placeholder {
@@ -167,7 +170,9 @@
   .compact-combobox-empty {
     padding: var(--spacing-12) var(--spacing-8);
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     text-align: center;
   }
 }

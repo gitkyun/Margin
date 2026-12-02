@@ -69,7 +69,9 @@
     flex-direction: column;
     gap: var(--spacing-4);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   /* 고칠 글처럼 긴 글 제목도 판 밖으로 나가지 않게 합니다. */
   .item-detail-fields label {
@@ -96,11 +98,17 @@
   .item-detail-badge {
     margin: 0;
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: 1.6;
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     white-space: pre-wrap;
     word-break: keep-all;
     overflow-wrap: anywhere;
+  }
+  .item-detail-badge {
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
   }
   .item-detail-lead {
     font-size: var(--typography-body2-fontSize);
@@ -118,8 +126,9 @@
     padding-left: var(--spacing-12);
     border-left: 2px solid var(--line);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: 1.6;
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .item-detail-row {
     display: flex;
@@ -133,7 +142,9 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-align: left;
     text-decoration: none;
     cursor: pointer;
@@ -184,7 +195,9 @@
     align-items: center;
     gap: var(--spacing-2);
     color: var(--brand);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
   }
   .item-detail-actions {
@@ -195,7 +208,9 @@
   .item-detail-plan p {
     margin: var(--spacing-4) 0 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   /* 긴 글 칸(06 §6.1)과 수정 방법(06 §6.2) */
   .item-detail-section-head {
@@ -219,14 +234,17 @@
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
-    line-height: 1.6;
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     resize: vertical;
   }
   .item-detail-note {
     margin: 0;
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .item-detail-plan {
     display: flex;
@@ -264,7 +282,9 @@
   .item-detail-row > span > small {
     display: block;
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .item-detail-review {
     display: flex;
@@ -283,7 +303,9 @@
   .item-detail-review-head strong {
     min-width: 0;
     overflow-wrap: anywhere;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .item-detail-comments {
     display: flex;
@@ -292,18 +314,24 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .item-detail-comments small {
     display: block;
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .item-detail-toggle {
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-8);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .item-detail-archived,
   .item-detail-missing {
@@ -315,7 +343,9 @@
     padding: var(--spacing-12);
     border-radius: var(--radius-12);
     background: var(--surface-muted);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .item-detail-missing p {
     margin: 0;
@@ -342,7 +372,7 @@
     width: 10px;
     height: 10px;
     border: 2px solid var(--line);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
   .item-detail-progress li[data-filled] .item-detail-dot {
     border-color: var(--brand);

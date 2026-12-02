@@ -12,7 +12,51 @@ import {
   TextAction,
 } from "@/components/ui/patterns";
 import { Icon } from "@/components/icons";
-import { Code, DocPage, DocSection, DoDont, Preview, SpecTable } from "../doc";
+import { t } from "@/lib/i18n";
+import { Code, DocPage, DocSection, DoDont, Preview, RelatedDocs, SpecTable, UsedIn } from "../doc";
+
+export function CommonPatternsPage() {
+  return (
+    <DocPage
+      eyebrow={t("공통 패턴")}
+      title={t("빈 상태 · 피드백 · 폼")}
+      description={t("화면이 비었을 때, 동작이 끝났을 때, 입력이 필요할 때 다음에 할 일을 알려 줘요.")}
+    >
+      <DocSection title={t("빈 상태")}>
+        <RelatedDocs items={[
+          { route: "components/feedback", title: "Empty & Toast", description: t("빈 목록에서 첫 행동을 안내해요.") },
+        ]} />
+      </DocSection>
+      <DocSection title={t("피드백")}>
+        <RelatedDocs items={[
+          { route: "foundations/feedback", title: t("피드백 부품 고르기"), description: t("결과를 알릴 위치에 맞춰 표시를 골라요.") },
+        ]} />
+      </DocSection>
+      <DocSection title={t("폼")}>
+        <RelatedDocs items={[
+          { route: "components/input", title: "Input & Field", description: t("입력칸 가까이에 라벨과 오류 메시지를 표시해요.") },
+          { route: "foundations/layout", title: t("레이아웃·그리드"), description: t("폼 하단 버튼 줄에 취소와 저장을 배치해요.") },
+        ]} />
+      </DocSection>
+    </DocPage>
+  );
+}
+
+export function CommandPalettePage() {
+  return (
+    <DocPage
+      eyebrow={t("공통 패턴")}
+      title={t("명령 팔레트")}
+      description={t("⌘K 또는 Ctrl+K로 열어요. 화면, 연구 기록, 만들기 명령을 한곳에서 찾아요.")}
+    >
+      <DocSection title={t("쓰는 화면")}>
+        <UsedIn items={[
+          { where: t("로그인 후 작업 공간 · 통합 찾기"), file: "components/CommandPalette.tsx" },
+        ]} />
+      </DocSection>
+    </DocPage>
+  );
+}
 
 export function ListPatternPage() {
   const [done, setDone] = useState([false, false, true]);
@@ -23,9 +67,9 @@ export function ListPatternPage() {
   ];
   return (
     <DocPage
-      eyebrow="패턴"
+      eyebrow={t("공통 패턴")}
       title="Section & List row"
-      description="홈·미팅·고칠 것·자료에서 똑같이 반복되던 ‘제목 + 개수 + 모두 보기’, ‘체크 + 제목 + 출처 + 기한’을 두 부품으로 묶었습니다. 카드 안에 카드를 넣지 않고, 줄 사이 선 하나로 나눕니다."
+      description="홈·미팅·고칠 것·자료에서 똑같이 반복되던 ‘제목 + 개수 + 모두 보기’, ‘체크 + 제목 + 출처 + 기한’을 두 부품으로 묶었어요. 카드 안에 카드를 넣지 않고, 줄 사이 선 하나로 나눠요."
     >
       <DocSection title="예">
         <Preview align="start" stack minHeight={300}>
@@ -67,25 +111,25 @@ export function ListPatternPage() {
       <DocSection title="쓰는 법">
         <DoDont
           doContent={
-            <ul className="ds-list" style={{ width: "100%" }}>
+            <ul className="ds-list dsx-full-w">
               <li><ListRow title="2장 표에 빠진 출처 확인하기" meta="한글 파일" trail="미팅 전" /></li>
               <li><ListRow title="참여자 모집 문구 초안 쓰기" meta="제6차 미팅" trail="11월 24일" /></li>
             </ul>
           }
-          doText="줄과 선만으로 목록을 만듭니다."
+          doText="줄과 선만으로 목록을 만들어요."
           dontContent={
-            <div style={{ display: "grid", gap: 8, width: "100%" }}>
+            <div className="dsx-stack-sm">
               {["2장 표에 빠진 출처", "참여자 모집 문구"].map((t) => (
-                <div key={t} style={{ display: "flex", gap: 10, alignItems: "center", padding: 12, borderRadius: 12, border: "1px solid var(--line)", background: "var(--surface)" }}>
-                  <span style={{ display: "grid", placeItems: "center", width: 28, height: 28, borderRadius: 8, background: "var(--brand-soft)", color: "var(--brand)" }}>
+                <div key={t} className="dsx-dont-list-card">
+                  <span className="dsx-dont-icon-box">
                     <Icon name="sparkles" size={16} />
                   </span>
-                  <span style={{ fontSize: 14 }}>{t}</span>
+                  <span>{t}</span>
                 </div>
               ))}
             </div>
           }
-          dontText="줄마다 테두리 상자를 두고, 아이콘 상자 색을 제멋대로 칠하지 않습니다. 아이콘 틀이 필요하면 회색 Asset 하나로 맞춥니다. 화면이 ‘AI가 만든 카드 묶음’처럼 보이는 가장 큰 원인입니다."
+          dontText="줄마다 테두리 상자를 두고, 아이콘 상자 색을 제멋대로 칠하지 않아요. 아이콘 틀이 필요하면 회색 Asset 하나로 맞춰요. 화면이 ‘AI가 만든 카드 묶음’처럼 보이는 가장 큰 원인이에요."
         />
       </DocSection>
     </DocPage>
@@ -97,9 +141,9 @@ export function StepperPatternPage() {
   const labels = ["문헌 검토", "연구 설계", "자료 수집", "분석", "논문 작성"];
   return (
     <DocPage
-      eyebrow="패턴"
+      eyebrow={t("공통 패턴")}
       title="Stepper"
-      description="연구 흐름 5단계와 미팅의 준비→미팅→기록→정리를 같은 모양으로 보여 줍니다. 지난 단계는 옅은 파랑, 지금 단계는 진한 파랑과 굵은 글자입니다."
+      description="연구 흐름 5단계와 미팅의 준비→미팅→기록→정리를 같은 모양으로 보여 줘요. 지난 단계는 옅은 파랑, 지금 단계는 진한 파랑과 굵은 글자예요."
     >
       <DocSection title="연구 흐름">
         <Preview stack>
@@ -117,9 +161,9 @@ export function StepperPatternPage() {
 export function SmallPatternsPage() {
   return (
     <DocPage
-      eyebrow="패턴"
+      eyebrow={t("공통 패턴")}
       title="Date, Meter, Kbd, Avatar"
-      description="작지만 여러 화면에서 같은 모양이어야 하는 조각입니다."
+      description="작지만 여러 화면에서 같은 모양이어야 하는 조각이에요."
     >
       <DocSection title="날짜 칸 · 진행 수">
         <Preview>
@@ -130,7 +174,7 @@ export function SmallPatternsPage() {
       </DocSection>
       <DocSection title="단축키 · 사람">
         <Preview>
-          <span style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 14 }}>
+          <span className="dsx-kbd-sample">
             찾기 <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
           </span>

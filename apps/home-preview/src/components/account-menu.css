@@ -1,196 +1,97 @@
 @layer margin {
-  /* 계정 메뉴 머리: 아바타·이름·이메일·역할 배지(Kokonut UI Account Menu + Montage 토큰) */
-  .account-menu {
-    min-width: 276px;
-    max-height: calc(100dvh - 80px);
+  /*
+   * 계정 메뉴(2026-12-02 재설계): Montage Menu 규격(항목 40px·label1·좌우 12·모서리 10)
+   * + 떠 있는 층 유리(glass-overlays). 항목은 설정·사용 안내·의견 보내기 셋, 테마 한 줄, 로그아웃.
+   */
+  .account-menu-panel {
+    position: fixed;
+    z-index: var(--z-control-popup);
+    width: 280px;
+    max-height: calc(100dvh - 72px);
     padding: var(--spacing-6);
     overflow-y: auto;
-    transform-origin: bottom left;
-    animation: account-menu-morph 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-radius: var(--radius-16);
+    background: var(--glass-sheen), var(--glass-overlay-fill);
+    -webkit-backdrop-filter: var(--glass-overlay-filter);
+    backdrop-filter: var(--glass-overlay-filter);
+    box-shadow: var(--glass-overlay-rim), var(--glass-shadow);
+    color: var(--text);
+    transform-origin: top right;
+    animation: glass-menu-in var(--motion-duration-enter) var(--motion-ease-standard) both;
   }
-  @keyframes account-menu-morph {
-    from {
-      opacity: 0;
-      transform: translateY(4px) scale(0.96);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-  .account-menu-header {
-    display: grid;
-    gap: var(--spacing-2);
-    padding: 0;
-  }
-  .account-menu-header-top {
+
+  .account-menu-head {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    margin-bottom: var(--spacing-10);
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-10) var(--spacing-10) var(--spacing-12);
   }
-  .account-menu-avatar {
-    width: 40px;
-    height: 40px;
-    border-color: transparent;
-    background: var(--text);
-    color: var(--surface);
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 600;
-  }
-  .account-menu-status-dot {
-    width: 11px;
-    height: 11px;
-    border-color: var(--surface-raised);
+  .account-menu-who {
+    display: grid;
+    min-width: 0;
+    flex: 1;
   }
   .account-menu-name {
-    font-size: var(--typography-label1-fontSize);
+    overflow: hidden;
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
     font-weight: 600;
-    color: var(--text);
-    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .account-menu-role-quiet {
-    flex: none;
-    color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 500;
-    line-height: 1.4;
-  }
-  .account-menu-plan-row {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-12);
-  }
-  .account-menu-plan-value {
-    margin-left: auto;
-    color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 500;
-  }
-  .account-menu-header .menu-email {
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+  .account-menu-email {
     overflow: hidden;
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-
-  /* 사이드바 아래 계정 버튼: 아바타 + 연결 상태 점 + 화살표 회전 */
-  .profile-avatar-wrap {
-    position: relative;
-    display: inline-flex;
+  .account-menu-plan {
     flex: none;
-  }
-  .profile-status-dot {
-    position: absolute;
-    right: -1px;
-    bottom: -1px;
-    width: 9px;
-    height: 9px;
-    border: 2px solid var(--sidebar);
-    border-radius: 50%;
-    background: var(--success);
-  }
-  .profile-status-dot.is-preview {
-    background: var(--text-tertiary);
-  }
-  .profile-button .avatar {
-    transition:
-      border-color var(--motion-duration-micro) ease-out,
-      color var(--motion-duration-micro) ease-out;
-  }
-  .profile-button:hover .avatar,
-  .profile-button:focus-visible .avatar,
-  .profile-button[aria-expanded="true"] .avatar {
-    border-color: var(--brand);
-    color: var(--brand);
-  }
-  .profile-button > svg {
-    transition: transform var(--motion-duration-micro) ease-out;
-  }
-  .profile-button[aria-expanded="true"] > svg {
-    transform: rotate(180deg);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .account-menu,
-    .profile-button .avatar,
-    .profile-button > svg {
-      animation: none;
-      transition: none;
-    }
-  }
-
-  /* 인라인 테마 전환 줄(Switch Button) 및 길게 눌러 로그아웃 */
-  .account-menu-theme-wrap {
-    padding: var(--spacing-6) var(--spacing-8);
-  }
-  .theme-switch-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-12);
-  }
-  .theme-switch-label {
+    padding: 2px var(--spacing-6);
+    border-radius: var(--radius-4);
+    background: var(--semantic-surface-neutral-secondary);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    font-weight: 500;
+    font-size: var(--typography-caption2-fontSize);
+    line-height: var(--typography-caption2-lineHeight);
+    font-weight: 600;
   }
-  .theme-switch-pills {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    padding: 3px;
-    border-radius: var(--radius-10);
-    background: var(--surface-muted);
-  }
-  .theme-switch-pill {
+
+  .account-avatar {
     display: inline-grid;
+    flex: none;
     place-items: center;
-    width: 36px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-8);
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    cursor: pointer;
-    transition:
-      background-color var(--motion-duration-micro) ease-out,
-      color var(--motion-duration-micro) ease-out;
-  }
-  .theme-switch-pill.is-active {
-    background: var(--surface-raised);
-    color: var(--text);
-    box-shadow: var(--semantic-elevation-shadow-normal-small);
-  }
-  .theme-switch-button {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-6);
+    width: 32px;
     height: 32px;
-    padding: 0 var(--spacing-10);
-    border: 1px solid var(--line);
     border-radius: var(--radius-full);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--typography-label2-fontSize);
-    cursor: pointer;
+    background: var(--text);
+    color: var(--surface);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    user-select: none;
   }
-  .account-menu-hold-wrap {
-    padding: var(--spacing-4) var(--spacing-2) 0;
+  .account-avatar[data-size="lg"] {
+    width: 40px;
+    height: 40px;
+    font-size: var(--typography-label1-fontSize);
   }
-  .account-menu-hold-logout {
+
+  .account-menu-divider {
+    height: 1px;
+    margin: var(--spacing-4) var(--spacing-6);
+    border: 0;
+    background: var(--line);
+  }
+
+  .account-menu-item {
     position: relative;
     display: flex;
     align-items: center;
     gap: var(--spacing-10);
     width: 100%;
-    min-height: 36px;
+    min-height: 40px;
     padding: 0 var(--spacing-10);
     overflow: hidden;
     border: 0;
@@ -199,41 +100,97 @@
     color: var(--text);
     font: inherit;
     font-size: var(--typography-label1-fontSize);
-    font-weight: 500;
-    text-align: left;
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    text-align: start;
+    text-decoration: none;
     cursor: pointer;
-    user-select: none;
+    outline: none;
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
   }
-  .account-menu-hold-logout:hover:not(:disabled) {
+  .account-menu-item > svg {
+    flex: none;
+    color: var(--text-secondary);
+  }
+  .account-menu-item:hover,
+  .account-menu-item:focus-visible {
     background: var(--hover-fill);
   }
-  .account-menu-hold-logout:disabled {
-    opacity: var(--opacity-43);
-    cursor: not-allowed;
+  .account-menu-item:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--semantic-line-brand-focus, var(--brand));
   }
-  .account-menu-hold-fill {
+
+  /* 화면 테마: 이름 + Montage SegmentedControl small 모양의 세 칸 */
+  .account-menu-theme {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    min-height: 44px;
+    padding: 0 var(--spacing-6) 0 var(--spacing-10);
+    font-size: var(--typography-label1-fontSize);
+  }
+  .account-menu-theme-group {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-10);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  .account-menu-theme-option {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 28px;
+    border: 0;
+    border-radius: var(--radius-8);
+    background: transparent;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    outline: none;
+  }
+  .account-menu-theme-option[aria-checked="true"] {
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+    box-shadow: var(--shadow-s1);
+  }
+  .account-menu-theme-option:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--semantic-line-brand-focus, var(--brand));
+  }
+
+  /* 로그아웃: 길게 누르는 동안 왼쪽에서 채워져요 */
+  .account-menu-signout {
+    color: var(--semantic-foreground-negative-primary);
+  }
+  .account-menu-signout > svg {
+    color: currentColor;
+  }
+  .account-menu-signout-hint {
+    margin-inline-start: auto;
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+  .account-menu-signout::before {
+    content: "";
     position: absolute;
     inset: 0;
-    background: color-mix(in srgb, var(--danger) 14%, transparent);
+    background: rgba(var(--semantic-foreground-negative-primary-rgb), var(--opacity-12));
+    transform: scaleX(0);
     transform-origin: left;
     pointer-events: none;
   }
-  .account-menu-hold-logout > svg,
-  .account-menu-hold-logout > span:not(.account-menu-hold-fill),
-  .account-menu-hold-logout > small {
-    position: relative;
-    z-index: 1;
+  .account-menu-signout[data-holding]::before {
+    transform: scaleX(1);
+    transition: transform var(--hold-ms, 1000ms) linear;
   }
-  .account-menu-hold-hint {
-    margin-left: auto;
-    color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 400;
-  }
-}
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+  @media (prefers-reduced-motion: reduce) {
+    .account-menu-panel {
+      animation: none;
+    }
+    .account-menu-signout[data-holding]::before {
+      transition: none;
+      opacity: 1;
+    }
+  }
 }

@@ -180,9 +180,9 @@ it("새 대화는 확인을 닫으면 질문을 보존하고 버리기를 선택
   const newConversation = screen.getByRole("button", { name: "새 대화" });
   fireEvent.change(question, { target: { value: "아직 보내지 않은 질문" } });
   fireEvent.click(newConversation);
-  const confirmation = () => screen.getByRole("dialog", { name: "작성 중인 질문을 버릴까요?" });
-  fireEvent.click(within(confirmation()).getAllByRole("button", { name: "닫기" }).at(-1)!);
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  const confirmation = () => screen.getByRole("alertdialog", { name: "작성 중인 질문을 버릴까요?" });
+  fireEvent.click(within(confirmation()).getByRole("button", { name: "취소" }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   expect((question as HTMLTextAreaElement).value).toBe("아직 보내지 않은 질문");
 
   fireEvent.click(newConversation);

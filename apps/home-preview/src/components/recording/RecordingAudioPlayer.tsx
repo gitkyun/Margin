@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { Slider } from "radix-ui";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Slider, ToggleIcon } from "@montage-ui/core";
 import { t } from "@/lib/i18n";
 import { Icon } from "../icons";
+import { ensureGlassRefractFilter } from "../ui/glass";
 import "./recording.css";
+import "./recording-audio-player.css";
 
 const SPEEDS = [1, 1.25, 1.5, 2] as const;
 
@@ -41,6 +43,7 @@ export function RecordingAudioPlayer({
   fileName,
 }: RecordingAudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const seekRef = useRef<HTMLSpanElement>(null);
   const pendingSeekRef = useRef<number | null>(null);
   const [resolvedSrc, setResolvedSrc] = useState(src ?? "");
   const [loading, setLoading] = useState(false);
@@ -49,6 +52,11 @@ export function RecordingAudioPlayer({
   const [duration, setDuration] = useState(initialDuration);
   const [speedIndex, setSpeedIndex] = useState(0);
   const [errorText, setErrorText] = useState("");
+  const [grabbing, setGrabbing] = useState(false);
+
+  useEffect(() => {
+    ensureGlassRefractFilter();
+  }, []);
 
   useEffect(() => {
     if (src !== undefined) {
@@ -197,6 +205,25 @@ export function RecordingAudioPlayer({
 
   const maxDuration = duration > 0 ? duration : Math.max(currentTime, 1);
   const speed = SPEEDS[speedIndex];
+  const seekLabel = t("재생 위치");
+  // Montage 4.2.0 rounds small fractional values. Use ticks of 0.1 seconds.
+  const maxTick = Math.ceil(maxDuration * 10);
+  const tick = Math.min(Math.round(currentTime * 10), maxTick);
+
+  useLayoutEffect(() => {
+    const thumb = seekRef.current?.querySelector('[data-role="slider-thumb"]');
+    if (!thumb) return;
+    thumb.removeAttribute("aria-labelledby");
+    thumb.setAttribute("aria-label", seekLabel);
+    thumb.setAttribute(
+      "aria-valuetext",
+      t("{seconds}초", { seconds: tick / 10 }),
+    );
+    // Keep the glass lens separate from Montage's inline positioning transform.
+    thumb
+      .querySelector('[data-role="slider-thumb-interaction"]')
+      ?.classList.add("recording-player-thumb", "ds-glass-slider-thumb");
+  }, [seekLabel, tick]);
 
   return (
     <div className="recording-player-wrap">
@@ -209,9 +236,11 @@ export function RecordingAudioPlayer({
         className="sr-only"
       />
       <div className="recording-player" role="group" aria-label={label}>
-        <button
-          type="button"
+        <ToggleIcon
           className="recording-player-toggle"
+          active={playing}
+          size={14}
+          activeColor="semantic.foreground.neutral.inverse"
           disabled={loading}
           aria-label={
             loading
@@ -220,31 +249,33 @@ export function RecordingAudioPlayer({
                 ? t("일시정지")
                 : t("재생")
           }
-          onClick={() => void togglePlay()}
+          onActiveChange={() => void togglePlay()}
         >
-          <Icon name={playing ? "pause" : "play"} size={14} />
-        </button>
+          <Icon name={playing ? "pause" : "play"} size={14} active={playing} />
+        </ToggleIcon>
 
-        <Slider.Root
-          className="recording-player-seek"
+        <Slider
+          ref={seekRef}
+          className="recording-player-seek ds-glass-slider"
           min={0}
-          max={maxDuration}
-          step={0.1}
-          value={[Math.min(currentTime, maxDuration)]}
+          max={maxTick}
+          step={1}
+          value={[tick]}
           disabled={!resolvedSrc && !onLoadSrc}
-          aria-label={t("재생 위치")}
-          onValueChange={([next]) => {
-            if (next !== undefined) handleSeek(next);
+          data-disabled={!resolvedSrc && !onLoadSrc ? "" : undefined}
+          data-grabbing={grabbing ? "true" : undefined}
+          onPointerDown={() => {
+            if (resolvedSrc || onLoadSrc) setGrabbing(true);
           }}
-        >
-          <Slider.Track className="recording-player-track">
-            <Slider.Range className="recording-player-fill" />
-          </Slider.Track>
-          <Slider.Thumb
-            className="recording-player-thumb"
-            aria-label={t("재생 위치")}
-          />
-        </Slider.Root>
+          onPointerUp={() => setGrabbing(false)}
+          onPointerCancel={() => setGrabbing(false)}
+          onLostPointerCapture={() => setGrabbing(false)}
+          onValueChange={([next]) => {
+            if (next !== undefined)
+              handleSeek(Math.min(maxDuration, next / 10));
+          }}
+          onValueChangeComplete={() => setGrabbing(false)}
+        />
 
         <span className="recording-player-time">
           {formatClock(currentTime)} / {formatClock(duration)}

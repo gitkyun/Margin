@@ -1,3 +1,4 @@
+import { Spinner } from "./ui/spinner";
 import { t } from "@/lib/i18n";
 import {
   useCallback,
@@ -271,7 +272,7 @@ function PdfPageCanvas({
       ))}
       {rendering && (
         <div className="pdf-loading-label" role="status">
-          <span className="spinner" />
+          <Spinner size={15} />
           {t("PDF 불러오는 중")}
         </div>
       )}
@@ -290,6 +291,7 @@ export function PdfViewer({
   onPageChange,
   onTranslateSelection,
   onAskSelection,
+  onSuggestSelection,
   toolbarEnd,
 }: {
   version: MaterialVersion;
@@ -306,6 +308,13 @@ export function PdfViewer({
   onTranslateSelection?: (pick: { page: number; text: string }) => void;
   /** PDF 본문에서 드래그한 문단을 연구 도우미 근거로 보낼 때 */
   onAskSelection?: (pick: { page: number; text: string }) => void;
+  /** 검토하는 교수가 고른 문장을 고쳐 쓰기 제안으로 남길 때(쪽 안 위치는 %) */
+  onSuggestSelection?: (pick: {
+    page: number;
+    text: string;
+    x: number;
+    y: number;
+  }) => void;
   /** 도구 막대 오른쪽 끝에 붙일 버튼(예: 번역·요약 토글) */
   toolbarEnd?: ReactNode;
 }) {
@@ -329,6 +338,8 @@ export function PdfViewer({
     text: string;
     top: number;
     left: number;
+    x: number;
+    y: number;
   } | null>(null);
 
   const host = useRef<HTMLDivElement>(null);
@@ -503,7 +514,9 @@ export function PdfViewer({
 
   // PDF 텍스트 레이어 드래그 선택 감지(번역·해설 / 도우미 질문 플로팅 바)
   useEffect(() => {
-    if (!onTranslateSelection && !onAskSelection) return;
+    if (!onTranslateSelection && !onAskSelection && !onSuggestSelection) return;
+    // 고쳐 쓰기 제안은 낱말 하나도 고칠 수 있게 두 글자부터 받아요.
+    const minLength = onSuggestSelection ? 2 : 6;
     const updateSelection = () => {
       const sel = window.getSelection();
       const hostEl = host.current;
@@ -517,7 +530,7 @@ export function PdfViewer({
         return;
       }
       const text = sel.toString().replace(/\s+/g, " ").trim();
-      if (text.length < 6) {
+      if (text.length < minLength) {
         setSelectionPick(null);
         return;
       }
@@ -537,7 +550,17 @@ export function PdfViewer({
         Math.max(16, rect.left - hostRect.left + hostEl.scrollLeft),
         Math.max(16, hostEl.scrollWidth - 240),
       );
-      setSelectionPick({ page: pickedPage, text, top, left });
+      const stageRect = stageEl?.getBoundingClientRect();
+      const pct = (value: number, size: number) =>
+        Math.round(Math.min(100, Math.max(0, (value / Math.max(1, size)) * 100)));
+      setSelectionPick({
+        page: pickedPage,
+        text,
+        top,
+        left,
+        x: stageRect ? pct(rect.left - stageRect.left, stageRect.width) : 0,
+        y: stageRect ? pct(rect.top - stageRect.top, stageRect.height) : 0,
+      });
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -549,7 +572,7 @@ export function PdfViewer({
       document.removeEventListener("selectionchange", updateSelection);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [onTranslateSelection, onAskSelection]);
+  }, [onTranslateSelection, onAskSelection, onSuggestSelection]);
 
   const registerPageEl = useCallback(
     (p: number, el: HTMLDivElement | null) => {
@@ -747,7 +770,7 @@ export function PdfViewer({
           <ErrorNotice message={error} retry={() => setRetry((n) => n + 1)} />
         ) : loading || !doc || !pdfMod ? (
           <div className="pdf-loading-state" role="status">
-            <span className="spinner" />
+            <Spinner size={15} />
             {t("PDF 불러오는 중")}
           </div>
         ) : (
@@ -795,8 +818,27 @@ export function PdfViewer({
                   setSelectionPick(null);
                 }}
               >
-                <Icon name="book" size={14} />
+                <Icon name="book" variant="fill" size={14} />
                 {t("번역·해설")}
+              </Button>
+            )}
+            {onSuggestSelection && (
+              <Button
+                size="xs"
+                variant="ghost"
+                onClick={() => {
+                  onSuggestSelection({
+                    page: selectionPick.page,
+                    text: selectionPick.text,
+                    x: selectionPick.x,
+                    y: selectionPick.y,
+                  });
+                  window.getSelection()?.removeAllRanges();
+                  setSelectionPick(null);
+                }}
+              >
+                <Icon name="edit" size={14} />
+                {t("고쳐 쓰기 제안")}
               </Button>
             )}
             {onAskSelection && (
@@ -812,7 +854,7 @@ export function PdfViewer({
                   setSelectionPick(null);
                 }}
               >
-                <Icon name="sparkles" size={14} />
+                <Icon name="sparkles" variant="fill" size={14} />
                 {t("도우미 질문")}
               </Button>
             )}

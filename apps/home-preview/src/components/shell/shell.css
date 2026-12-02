@@ -49,11 +49,19 @@
     container-name: topbar;
     display: flex;
     align-items: center;
-    gap: var(--spacing-8);
+    justify-content: space-between;
+    gap: var(--spacing-12);
     height: var(--ia-topbar-height);
     margin-inline-end: var(--ia-column-width);
     padding: 0 var(--spacing-12) 0 var(--spacing-16);
     background: var(--canvas);
+  }
+  .ia-shell .ia-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+    flex: 1 1 auto;
   }
   @media (min-width: 768px) {
     .app-shell.floating-workspace.ia-shell:has(> .ia-body > .ia-rail) {
@@ -167,59 +175,81 @@
     align-self: flex-start;
     margin-top: 2px;
   }
-  .ia-shell .ia-search {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    flex: 0 1 248px;
-    min-width: 0;
-    height: 32px;
-    margin-inline-start: auto;
-    padding: 0 var(--spacing-12);
-    border: 1px solid transparent;
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
-  }
-  .ia-shell .ia-search > span {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .ia-shell .ia-search > svg {
-    flex: none;
-  }
-  .ia-shell .ia-search kbd {
-    flex: none;
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-  }
-  .ia-shell .ia-search:hover {
-    background: var(--navigation-selected-fill);
-  }
+  /* 오른쪽 행동 묶음: 검색·교수님께 보내기·알림·아바타를 36px 높이와 같은 간격으로 통일 */
   .ia-shell .ia-topbar-actions {
     display: flex;
     align-items: center;
-    gap: var(--spacing-4);
+    gap: var(--spacing-6);
     flex: none;
   }
-  /* 계정 메뉴는 Kokonut 원본 그대로 두고, 여는 버튼만 아바타 32px로 줄입니다(02 §3.6). */
+  .ia-shell .ia-topbar-icon,
+  .ia-shell .ia-search {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-10);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-duration-micro) var(--motion-ease-standard),
+      color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .ia-shell .ia-topbar-icon > svg,
+  .ia-shell .ia-search > svg {
+    flex: none;
+  }
+  .ia-shell .ia-topbar-icon:hover,
+  .ia-shell .ia-search:hover {
+    background: var(--hover-fill);
+    color: var(--text);
+  }
+  .ia-shell .ia-topbar-icon:focus-visible,
+  .ia-shell .ia-search:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .ia-shell .ia-topbar-actions .notification-trigger > i {
+    right: 8px;
+    top: 7px;
+  }
+  /* 연구 전환 메뉴: 목록만 스크롤되고 '모든 연구 보기'는 하단 구분선 아래 한 줄 고정 */
+  .workspace-menu {
+    min-width: 260px;
+    max-width: min(320px, calc(100vw - 24px));
+    overflow: hidden;
+  }
+  .workspace-menu .research-switch-list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-height: min(280px, 42dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .workspace-menu .research-switch-name {
     display: block;
-    max-width: min(245px, 52vw);
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 210px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .workspace-menu .research-switch-action,
+  .workspace-menu .research-switch-footer-label {
+    white-space: nowrap;
+  }
   .workspace-menu .research-switch-footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
+    flex: none;
+    align-self: stretch;
+    width: 100%;
     background: var(--surface);
   }
   .product-feedback-context {
@@ -228,8 +258,8 @@
     gap: var(--spacing-8);
   }
   .ia-shell .ia-review-compose {
+    flex: none;
     white-space: nowrap;
-    color: var(--brand);
   }
   .ia-shell .ia-review-compose-content {
     display: inline-flex;
@@ -241,12 +271,21 @@
       display: none;
     }
   }
+  /* 계정 메뉴는 Kokonut 원본 그대로 두고, 여는 버튼만 36px 높이에 맞춰 아바타를 가운데 둡니다(02 §3.6). */
   .ia-shell .ia-topbar-actions .kokonut-profile-trigger {
-    width: auto;
-    padding: var(--spacing-2);
-    border-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    gap: 0;
+    border: 0;
     border-radius: var(--radius-full);
     background: transparent;
+  }
+  .ia-shell .ia-topbar-actions .kokonut-profile-trigger:hover {
+    background: var(--hover-fill);
   }
   .ia-shell
     .ia-topbar-actions
@@ -300,6 +339,32 @@
       overflow-y: auto;
       overscroll-behavior: contain;
     }
+    /* 본문 최대 폭 컨테이너는 남은 공간에서 가운데 정렬합니다. 사이드 창 개폐에 따라 자동으로 재계산됩니다. */
+    .app-shell.floating-workspace.ia-shell .main-shell > .workspace-content > * {
+      width: 100%;
+      max-width: 1120px;
+      margin-inline: auto;
+    }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell
+      > .workspace-content
+      > .hm-home {
+      max-width: 1040px;
+    }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell
+      > .workspace-content
+      > .docs-frame:has(.docs-layout[data-preview]),
+    .app-shell.floating-workspace.ia-shell
+      .main-shell
+      > .workspace-content
+      > .editor-page,
+    .app-shell.floating-workspace.ia-shell
+      .main-shell
+      > .workspace-content
+      > .doc-tabs {
+      max-width: 1200px;
+    }
     .app-shell.floating-workspace.ia-shell .main-shell > .workspace-footer {
       flex: none;
       margin-top: 0;
@@ -344,7 +409,7 @@
     width: var(--ia-panel-actual);
     height: 100%;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--radius-0);
     background: var(--canvas);
     box-shadow: var(--ia-column-edge);
   }
@@ -386,10 +451,11 @@
     width: 100%;
     height: var(--ia-topbar-height);
   }
-  .ia-shell .ia-rail-push-button {
+  .ia-shell .ia-rail-item.ia-rail-push-button {
     display: grid;
     place-items: center;
     width: 32px;
+    min-width: 32px;
     height: 32px;
     padding: 0;
     border-radius: var(--radius-8);
@@ -584,7 +650,9 @@
     }
     .ia-shell .ia-topbar .ia-nav-item {
       padding: var(--spacing-6) var(--spacing-8);
-      font-size: var(--typography-label2-fontSize);
+      font-size: var(--typography-label1-fontSize);
+      letter-spacing: var(--typography-label1-letterSpacing);
+      line-height: var(--typography-label1-lineHeight);
     }
     /* 일본어는 메뉴 이름이 길어 좁은 상단 줄에서 여백을 한 단계 더 줄입니다. */
     :root:lang(ja) .ia-shell .ia-topbar .ia-nav-item {
@@ -660,10 +728,25 @@
       min-width: 0;
     }
     .ia-shell .ia-body {
-      padding: 0 0 var(--dock-height, 0px);
+      padding: 0 0 calc(var(--dock-height, 0px) + var(--spacing-16));
+    }
+    /* 휴대폰 본문·상단 막대 좌우 여백 20(세로 시작선 하나로) */
+    .app-shell.floating-workspace.ia-shell .main-shell > .workspace-content {
+      padding: var(--spacing-16) var(--spacing-20) var(--spacing-24);
+    }
+    .ia-shell .ia-topbar {
+      padding-inline: var(--spacing-20) var(--spacing-12);
+    }
+    /* 끝까지 내렸을 때 하단 탭 주변도 본문 바탕과 같은 색 */
+    .ia-shell .ia-body {
+      background: var(--surface);
+    }
+    /* 앱 화면 바닥글은 휴대폰에서 숨김. 문의·개인정보 안내는 프로필 메뉴에 있음. */
+    .app-shell.floating-workspace.ia-shell .main-shell > .workspace-footer {
+      display: none;
     }
     .app-shell.floating-workspace.ia-shell .main-shell {
-      border-radius: 0;
+      border-radius: var(--radius-0);
       box-shadow: none;
       min-height: calc(
         100dvh - var(--ia-topbar-height) - var(--dock-height, 0px)
@@ -681,27 +764,77 @@
       background: var(--surface);
       box-shadow: none;
     }
+    /* Montage iOS 하단 탭: 높이 62, 좌우·아래 20 띄운 유리 알약. 본문은 뒤로 비쳐 지나가고,
+       끝까지 내리면 .ia-body의 아래 여백(--dock-height + 16)만큼 비켜 선다. */
+    .ia-shell .ia-dock {
+      pointer-events: none;
+    }
+    .ia-shell .ia-dock > * {
+      pointer-events: auto;
+    }
     .ia-shell .ia-tabbar {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      min-height: 56px;
-      padding-bottom: env(safe-area-inset-bottom);
-      border-top: 1px solid var(--line);
-      background: var(--surface);
+      align-items: center;
+      height: 62px;
+      margin: 0 var(--spacing-20) max(var(--spacing-20), env(safe-area-inset-bottom));
+      padding: 0 var(--spacing-6);
+      border-radius: var(--radius-full);
+      background-color: var(--glass-overlay-fill);
+      background-image: var(--glass-specular);
+      -webkit-backdrop-filter: var(--glass-overlay-filter);
+      backdrop-filter: var(--glass-overlay-filter);
+      box-shadow: var(--glass-overlay-rim), var(--glass-shadow-raised);
     }
     .ia-shell .ia-tab {
+      position: relative;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: var(--spacing-2);
-      min-height: 48px;
+      height: 50px;
       padding: 0 var(--spacing-2);
-      color: var(--text-secondary);
-      font-size: var(--typography-caption1-fontSize);
+      border-radius: var(--radius-full);
+      color: var(--semantic-foreground-neutral-tertiary);
+      font-size: var(--typography-caption2-fontSize);
+      line-height: var(--typography-caption2-lineHeight);
       font-weight: 500;
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      letter-spacing: var(--typography-caption2-letterSpacing);
       white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      transition: color var(--motion-duration-micro) var(--motion-ease-standard);
+    }
+    /* 선택 탭 뒤 연회색 캡슐(Montage iOS) */
+    .ia-shell .ia-tab::before {
+      content: "";
+      position: absolute;
+      inset: 0 var(--spacing-2);
+      z-index: -1;
+      border-radius: inherit;
+      background: rgba(var(--semantic-foreground-neutral-primary-rgb), var(--opacity-8));
+      opacity: 0;
+      scale: 0.9;
+      transition:
+        opacity var(--motion-duration-micro) var(--motion-ease-standard),
+        scale var(--motion-duration-spring) var(--motion-ease-spring);
+    }
+    .ia-shell .ia-tab.active::before {
+      opacity: 1;
+      scale: 1;
+    }
+    /* 누름: 겹침 normal 12%와 2px 축소(basis 50 → 0.96) */
+    .ia-shell .ia-tab:active {
+      scale: 0.96;
+    }
+    .ia-shell .ia-tab:active:not(.active)::before {
+      opacity: 0.6;
+      scale: 1;
+    }
+    .ia-shell .ia-tab svg {
+      width: 24px;
+      height: 24px;
     }
     /* 이름은 한 줄(02 §6). 일본어가 길면 사전의 아래 탭 전용 짧은 이름을 씀(V14) */
     .ia-shell .ia-tab > span {
@@ -742,18 +875,26 @@
   .ia-shell .ia-layer-head {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: var(--z-raised);
     flex: none;
     display: flex;
     align-items: center;
     gap: var(--spacing-4);
-    padding: var(--spacing-8) var(--spacing-12);
+    padding: 0 var(--spacing-12) 0 var(--spacing-20);
     border-bottom: 1px solid var(--line);
     background: var(--surface);
   }
   .ia-shell .ia-layer-segments {
     flex: 1;
     min-width: 0;
+    align-self: stretch;
+  }
+  /* 머리 줄의 아래 선이 탭 선을 겸한다(선 두 줄 방지). 선택 밑줄은 그 선 위에 놓인다. */
+  .ia-shell .ia-layer-head .margin-tabs-list {
+    border-bottom: 0;
+  }
+  .ia-shell .ia-layer-head .margin-tabs .margin-tabs-list .margin-tabs-tab {
+    padding-inline: var(--spacing-12);
   }
   .ia-shell .ia-layer-more {
     position: relative;
@@ -765,7 +906,7 @@
     right: 4px;
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--brand);
   }
 
@@ -811,5 +952,31 @@
     .ia-shell .ia-panel-viewport {
       transition: none;
     }
+  }
+}
+
+/* Montage MenuList/MenuItem·Button은 레이어 밖 Emotion 스타일이라, 연구 전환 메뉴의 폭·한 줄 높이와 좁은 상단 버튼 폭만 최소 범위로 보정합니다. */
+.workspace-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.workspace-menu .research-switch-list > *,
+.workspace-menu .research-switch-footer > * {
+  width: 100%;
+  align-self: stretch;
+}
+.workspace-menu [role="menuitem"],
+.workspace-menu [role="menuitemradio"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: var(--spacing-8) var(--spacing-16);
+}
+@container topbar (max-width: 825px) {
+  .ia-shell .ia-topbar .ia-review-compose {
+    width: 36px;
+    min-width: 36px;
+    padding-inline: 0;
   }
 }

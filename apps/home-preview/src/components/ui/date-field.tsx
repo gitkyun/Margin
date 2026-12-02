@@ -1,3 +1,4 @@
+import type { AriaAttributes, Ref } from "react";
 import { t } from "@/lib/i18n";
 import { DatePicker, TimePicker } from "@montage-ui/core";
 import { timeFieldFormat } from "@/lib/time-format";
@@ -50,6 +51,9 @@ type FieldProps = {
   required?: boolean;
   disabled?: boolean;
   "aria-label"?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: AriaAttributes["aria-invalid"];
+  inputRef?: Ref<HTMLInputElement>;
   size?: "large" | "medium";
 };
 
@@ -62,6 +66,11 @@ export function DateField({
   return (
     <DatePicker
       {...props}
+      status={
+        props["aria-invalid"] === true || props["aria-invalid"] === "true"
+          ? "negative"
+          : "normal"
+      }
       size={size}
       width="100%"
       format="YYYY.MM.DD"
@@ -81,6 +90,11 @@ export function TimeField({
   return (
     <TimePicker
       {...props}
+      status={
+        props["aria-invalid"] === true || props["aria-invalid"] === "true"
+          ? "negative"
+          : "normal"
+      }
       size={size}
       width="100%"
       {...timeFieldFormat()}

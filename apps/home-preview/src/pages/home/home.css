@@ -5,14 +5,14 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-20);
+    width: 100%;
     max-width: 1040px;
-    /* 다른 메뉴 화면과 같은 시작선(본문 판 왼쪽 안쪽 여백)에 둡니다. 넓은 화면에서 가운데로 옮기지 않음. */
-    margin: 0;
+    margin-inline: auto;
   }
   .hm-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: var(--spacing-12) var(--spacing-24);
   }
@@ -37,14 +37,24 @@
     margin: var(--spacing-4) 0 0;
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .hm-chips {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
     gap: var(--spacing-8);
+    flex: none;
+  }
+  .hm-chips .rh-countdown {
+    min-height: 32px;
+    align-items: center;
+    padding: 0 var(--spacing-12);
   }
   .hm-chip {
     display: inline-flex;
@@ -53,10 +63,12 @@
     min-height: 32px;
     padding: 0 var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--surface);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
     white-space: nowrap;
   }
@@ -136,7 +148,9 @@
   .hm-meeting-goal {
     margin: var(--spacing-4) 0;
     color: var(--text);
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
   }
   .hm-meeting-goal strong {
@@ -164,7 +178,7 @@
     position: absolute;
     inset: 0 0 auto;
     height: 3px;
-    border-radius: 3px;
+    border-radius: var(--radius-4);
     background: var(--line);
   }
   .hm-flow .rh-phase-track .rh-phase-current::after,
@@ -205,7 +219,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-12);
-    padding: var(--spacing-12) var(--spacing-16);
+    padding: var(--spacing-16) var(--spacing-20);
     border: 1px solid var(--line);
     border-radius: var(--radius-12);
     background: var(--surface);
@@ -214,13 +228,17 @@
     flex: 1 1 240px;
     margin: 0;
     color: var(--text);
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
   .hm-when {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
   }
   .hm-meeting-title {
     margin: 0;
@@ -237,7 +255,9 @@
   .hm-summary {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .hm-actions {
     display: flex;
@@ -250,7 +270,9 @@
   .hm-text-links {
     display: inline-flex;
     gap: var(--spacing-6);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .hm-text-links a,
   .hm-more {
@@ -258,12 +280,29 @@
     align-items: center;
     gap: var(--spacing-2);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
   }
   .hm-more-end {
     align-self: flex-end;
-    margin-top: var(--spacing-4);
+    margin-top: var(--spacing-8);
+  }
+  .hm-more-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-12);
+    margin-top: var(--spacing-8);
+  }
+  .hm-lists-actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-12);
+    margin-inline-start: auto;
   }
   .hm-poll {
     display: inline-flex;
@@ -272,7 +311,9 @@
     padding-top: var(--spacing-8);
     border-top: 1px solid var(--line);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
   }
   /* 탭 넷이 좁은 판에 다 들어가지 않으면 탭 줄만 가로로 넘깁니다(페이지는 넘치지 않게). */
@@ -280,6 +321,22 @@
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hm-lists-head > :first-child::-webkit-scrollbar {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .hm-lists-head .margin-tabs-list {
+      gap: var(--spacing-2);
+    }
+    .hm-lists-head .margin-tabs .margin-tabs-list .margin-tabs-tab {
+      padding-inline: var(--spacing-8);
+    }
+    .hm-lists-head .margin-tab-count {
+      margin-left: var(--spacing-4);
+      padding-inline: var(--spacing-4);
+    }
   }
   .hm-lists-head {
     display: flex;
@@ -318,20 +375,24 @@
   }
   .hm-row-main strong {
     overflow: hidden;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .hm-row-main small {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .hm-dot {
     flex: none;
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
   .hm-row.is-unread .hm-dot {
     background: var(--brand);
@@ -346,7 +407,9 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
   }
   .hm-add:disabled {
@@ -357,7 +420,9 @@
     margin: 0;
     padding: var(--spacing-12) 0;
     color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .hm-empty-block {
     display: flex;
@@ -377,5 +442,36 @@
   .hm-text-links a:hover,
   .hm-more:hover {
     color: var(--text);
+  }
+}
+
+/* ── 목록 시작선 통일(W7m B): 할 일 행과 피드백·알림 행의 앞 요소를 같은 24px 칸에,
+   글자 시작선도 같게(4 + 24 + 12 = 40px), 구분선도 같은 규칙으로. ── */
+@layer margin {
+  .hm-list .task-line {
+    min-height: 56px;
+    padding-inline: var(--spacing-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .hm-list .hm-row {
+    gap: var(--spacing-12);
+    min-height: 56px;
+  }
+  .hm-list .hm-row > svg:first-child {
+    box-sizing: content-box;
+    flex: none;
+    padding: var(--spacing-4);
+  }
+  @media (max-width: 767px) {
+    /* 탭 줄 아래로 꺾인 '전체 보기'는 오른쪽에 혼자 떠 있지 않게 왼쪽 시작선에 맞춘다. */
+    .hm-lists-actions {
+      margin-inline-start: var(--spacing-4);
+    }
+    .hm-card {
+      padding: var(--spacing-16);
+    }
+    .hm-notice {
+      padding: var(--spacing-16);
+    }
   }
 }

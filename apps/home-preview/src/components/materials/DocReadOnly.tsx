@@ -1,3 +1,11 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeadCell,
+  TableRow,
+} from "@montage-ui/core";
 import type { ReactNode } from "react";
 
 /** 글 본문(Tiptap JSON)의 한 마디. 편집기와 같은 StarterKit·표 노드만 그리고, 모르는 노드는 안쪽만 그립니다. */
@@ -82,20 +90,31 @@ function block(node: DocNode, key: number): ReactNode {
       );
     case "horizontalRule":
       return <hr key={key} />;
-    case "table":
-      return (
-        <div key={key} className="doc-read-table">
-          <table>
-            <tbody>{children(node)}</tbody>
-          </table>
-        </div>
+    case "table": {
+      const rows = node.content ?? [];
+      const bodyStart = rows.findIndex(
+        (row) =>
+          !row.content?.length ||
+          row.content.some((cell) => cell.type !== "tableHeader"),
       );
+      const headerCount = bodyStart === -1 ? rows.length : bodyStart;
+      return (
+        <Table key={key} className="doc-read-table">
+          {headerCount > 0 && (
+            <TableHead>{rows.slice(0, headerCount).map(block)}</TableHead>
+          )}
+          {headerCount < rows.length && (
+            <TableBody>{rows.slice(headerCount).map(block)}</TableBody>
+          )}
+        </Table>
+      );
+    }
     case "tableRow":
-      return <tr key={key}>{children(node)}</tr>;
+      return <TableRow key={key}>{children(node)}</TableRow>;
     case "tableHeader":
-      return <th key={key}>{children(node)}</th>;
+      return <TableHeadCell key={key}>{children(node)}</TableHeadCell>;
     case "tableCell":
-      return <td key={key}>{children(node)}</td>;
+      return <TableCell key={key}>{children(node)}</TableCell>;
     default:
       return <div key={key}>{children(node)}</div>;
   }

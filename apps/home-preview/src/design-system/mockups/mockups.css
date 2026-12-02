@@ -384,7 +384,7 @@
     font-size: var(--typography-label1-fontSize);
     cursor: pointer;
   }
-  .mk-checklist label[data-done] span {
+  .mk-checklist label[data-done] > span {
     color: var(--text-tertiary);
   }
   .mk-recap {
@@ -1035,7 +1035,7 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .mk-send-list svg {
+  .mk-send-list label > svg {
     color: var(--text-tertiary);
   }
   .mk-send-list small {

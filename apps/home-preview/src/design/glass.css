@@ -1,111 +1,442 @@
 /*
- * 마진 유리 재질(Material) 토큰 — 2026-12-02 사용자 결정
+ * 마진 리퀴드 글라스(Liquid Glass) 토큰 및 조작 부품 재질 — 2026-12-02 확정
  *
- * Liquid Glass UI(v2.3.3)의 느낌을 WebGL 없이 CSS로 옮긴 재질입니다.
- * 값은 모두 Montage 토큰(--semantic-*-rgb, --opacity-*, --radius-*)에서 고릅니다.
+ * Liquid Glass UI(v2.3.3), Apple iOS 26 Liquid Glass, SEED, Montage 기준을
+ * WebGL 없이 CSS(blur·saturate·2겹 안쪽 굴절 테두리·위쪽 specular 광택·스프링)로 구현합니다.
+ * 값은 모두 Montage 토큰(--semantic-*-rgb, --atomic-*, --opacity-*, --radius-*)에서 고릅니다.
  *
- * 쓰는 곳(절제 원칙, docs/design/glass.md):
- *   1) 화면 위에 떠 있는 층: 대화상자, 메뉴, 팝오버, 선택 막대, 떠 있는 도구, 토스트
- *   2) 움직이는 표시: 보기 전환의 선택 렌즈, 밀어서 확인 손잡이
- *   3) 한 화면에 하나뿐인 주 행동 위의 유리 버튼
- * 쓰지 않는 곳: 본문 카드, 목록 행, 입력칸, 원문·PDF, 표.
+ * 쓰는 곳(docs/design/glass.md):
+ *   1) 떠 있는 층(화면당 큰 면 최대 2개): 대화상자, 메뉴, 선택 목록, 글 선택 막대, 상단 알약
+ *   2) 조작 부품의 움직이는 부분과 선택 표시(큰 면 개수에 세지 않음):
+ *      - (버튼·액션 버튼·칩은 12-02부터 솔리드 기본. 유리 없음)
+ *      - 버튼 묶음(하나의 유리 몸체), 세그먼트·칩형 탭(미끄러지는 유리 렌즈 + 약한 글자 확대)
+ *      - 스위치(유리 렌즈 손잡이, 1.2배 이하), 체크박스(누를 때만 덮개 유리, 1.08배 이하)
+ *      - 녹음 재생 슬라이더(잡을 때 손잡이 유리 렌즈, 트랙 휨 없음)
+ *      - 아코디언·펼치기(펼친 머리 줄 얇은 유리 강조, 화살표 회전 스프링)
+ * 쓰지 않는 곳: 본문 면, 큰 카드, 목록 행, 입력칸, 원문·PDF·녹취, 표.
  *
+ * 이 파일은 레이어 밖(unlayered)이라 Montage(Emotion) 스타일 위에 재질을 입힙니다.
  * 다크 값은 아래 [data-theme="dark"] 블록 한 곳에서만 바꿉니다.
  */
 :root {
-  /* 재질 3단계: 얇음(작은 칩·렌즈) · 보통(메뉴·막대) · 두꺼움(대화상자) */
+  /* ── 면 유리 3단계: 얇음(칩·렌즈·보조 버튼) · 보통(메뉴·막대) · 두꺼움(대화상자) ── */
+  /* 12-02 사용자 피드백: 글자가 얹히는 유리는 더 불투명하게(52·74·88 → 74·88·97) */
   --glass-fill-thin: rgba(
-    var(--semantic-background-neutral-primary-rgb),
-    var(--opacity-52)
-  );
-  --glass-fill: rgba(
     var(--semantic-background-neutral-primary-rgb),
     var(--opacity-74)
   );
-  --glass-fill-thick: rgba(
+  --glass-fill: rgba(
     var(--semantic-background-neutral-primary-rgb),
     var(--opacity-88)
   );
-  /* 원본 면 유리(frost 10.25px, 채도 1.5)에 맞춘 세 단계 */
-  --glass-blur-thin: 6px;
-  --glass-blur: 12px;
+  --glass-fill-thick: rgba(
+    var(--semantic-background-neutral-primary-rgb),
+    var(--opacity-97)
+  );
+  --glass-blur-thin: 8px;
+  --glass-blur: 14px;
   --glass-blur-thick: 20px;
-  /* 채도를 올려 뒤 색이 유리에 번져 보이게 합니다(굴절 대신). */
-  --glass-saturate: 150%;
+  --glass-saturate: 160%;
 
-  /* 테두리(rim): 위쪽은 빛, 아래쪽은 그늘. 1px 안쪽 선 두 겹 */
-  --glass-rim-light: rgba(var(--semantic-static-white-rgb), var(--opacity-88));
-  --glass-rim-shade: rgba(var(--semantic-static-black-rgb), var(--opacity-5));
+  /* ── 테두리(rim) & 가장자리 굴절감(안쪽 그림자 2겹) ── */
+  --glass-rim-light: rgba(var(--semantic-static-white-rgb), var(--opacity-97));
+  --glass-rim-glow: rgba(var(--semantic-static-white-rgb), var(--opacity-43));
+  --glass-rim-shade: rgba(var(--semantic-static-black-rgb), var(--opacity-8));
   --glass-hairline: rgba(
     var(--semantic-line-neutral-primary-rgb),
-    var(--opacity-12)
+    var(--opacity-16)
   );
   --glass-rim:
     inset 0 1px 0 0 var(--glass-rim-light),
-    inset 0 -1px 0 0 var(--glass-rim-shade),
+    inset 0 2px 6px -1px var(--glass-rim-glow),
+    inset 0 -1px 1px 0 var(--glass-rim-shade),
     inset 0 0 0 1px var(--glass-hairline);
-  /* 반사광(specular): 위 왼쪽에서 들어오는 빛 한 줄기 */
+  --glass-refract-rim:
+    inset 0 1px 0 0 var(--glass-rim-light),
+    inset 0 3px 8px -2px var(--glass-rim-glow),
+    inset 0 -1.5px 2px 0 var(--glass-rim-shade),
+    inset 0 0 0 1px var(--glass-hairline);
+
+  /* ── 반사광(specular): 평평한 바탕 위에서도 유리가 드러나도록 위쪽 빛과 아래 반사 ── */
   --glass-sheen: linear-gradient(
-    160deg,
+    165deg,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-52)) 0%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-12)) 34%,
+    rgba(var(--semantic-static-white-rgb), 0) 56%
+  );
+  --glass-specular: linear-gradient(
+    180deg,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-74)) 0%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-22)) 26%,
+    rgba(var(--semantic-static-white-rgb), 0) 52%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-16)) 100%
+  );
+  --glass-specular-tinted: linear-gradient(
+    180deg,
     rgba(var(--semantic-static-white-rgb), var(--opacity-35)) 0%,
-    rgba(var(--semantic-static-white-rgb), 0) 42%
+    rgba(var(--semantic-static-white-rgb), var(--opacity-12)) 28%,
+    rgba(var(--semantic-static-white-rgb), 0) 54%,
+    rgba(var(--semantic-static-black-rgb), var(--opacity-8)) 100%
   );
 
-  /* 그림자: Montage 높이 단계를 그대로 씁니다. */
-  --glass-shadow: var(--semantic-elevation-shadow-normal-medium);
-  --glass-shadow-raised: var(--semantic-elevation-shadow-normal-large);
-
-  /* 색 유리(tinted): 주 행동 버튼·켜진 상태 */
-  --glass-tint-brand: rgba(
-    var(--semantic-surface-brand-primary-rgb),
-    var(--opacity-88)
-  );
+  /* ── 주 행동(불투명 브랜드 색 + 유리 광택) & 색 유리 ── */
+  /* 라이트: #0066FF(흰 글자 대비 4.83:1), 다크: --semantic-surface-brand-heavy(#0066FF, 4.83:1) */
+  --glass-brand-solid: var(--semantic-surface-brand-primary);
+  --glass-brand-solid-rgb: var(--semantic-surface-brand-primary-rgb);
+  --glass-tint-brand: rgba(var(--glass-brand-solid-rgb), var(--opacity-88));
   --glass-tint-negative: rgba(
-    var(--semantic-surface-negative-strong-rgb),
+    var(--semantic-foreground-negative-primary-rgb),
     var(--opacity-88)
   );
+  --glass-rim-tinted:
+    inset 0 1px 0 0 rgba(var(--semantic-static-white-rgb), var(--opacity-52)),
+    inset 0 2px 6px -1px rgba(var(--semantic-static-white-rgb), var(--opacity-22)),
+    inset 0 -1px 1px 0 rgba(var(--semantic-static-black-rgb), var(--opacity-16)),
+    inset 0 0 0 1px rgba(var(--semantic-static-white-rgb), var(--opacity-16));
+
+  /* ── 조작 부품 얇은 유리(보조·외곽선 버튼, 펼친 아코디언 머리) ── */
+  --glass-control-fill: rgba(
+    var(--semantic-background-neutral-primary-rgb),
+    var(--opacity-74)
+  );
+  --glass-control-fill-hover: rgba(
+    var(--semantic-background-neutral-primary-rgb),
+    var(--opacity-88)
+  );
+  --glass-control-blur: 10px;
+  --glass-control-shadow: none;
+
+  /* ── 움직이는 유리 렌즈(세그먼트·칩형 탭·스위치 손잡이·슬라이더 손잡이·액션 물방울) ── */
+  --glass-lens-fill: rgba(
+    var(--semantic-static-white-rgb),
+    var(--opacity-88)
+  );
+  --glass-lens-fill-active: rgba(
+    var(--semantic-static-white-rgb),
+    var(--opacity-52)
+  );
+  --glass-lens-blur: 8px;
+  --glass-lens-rim:
+    inset 0 1.5px 0 0 rgba(var(--semantic-static-white-rgb), var(--opacity-97)),
+    inset 0 3px 7px -2px rgba(var(--semantic-static-white-rgb), var(--opacity-52)),
+    inset 0 -1.5px 2px 0 rgba(var(--semantic-static-black-rgb), var(--opacity-8)),
+    inset 0 0 0 1px rgba(var(--semantic-line-neutral-primary-rgb), var(--opacity-16));
+  --glass-lens-shadow: var(--shadow-s1);
+  --glass-lens-magnify: 1.03;
+
+  /* ── 액션 버튼 오른쪽 유리 물방울 ── */
+  --glass-droplet-fill: rgba(var(--glass-brand-solid-rgb), var(--opacity-88));
+  --glass-droplet-rim:
+    inset 0 1.5px 0 0 rgba(var(--semantic-static-white-rgb), var(--opacity-61)),
+    inset 0 3px 8px -2px rgba(var(--semantic-static-white-rgb), var(--opacity-28)),
+    inset 0 -1.5px 2px 0 rgba(var(--semantic-static-black-rgb), var(--opacity-16)),
+    inset 0 0 0 1px rgba(var(--semantic-static-white-rgb), var(--opacity-22));
+
+  /* ── 누름·호버·확대 한계치(절제 기준표 준수) ── */
+  --press-scale: 0.97;
+  --glass-press-scale: 0.97;
+  --glass-hover-scale: 1.015;
+  --glass-press-bloom: radial-gradient(
+    circle at 50% 30%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-43)) 0%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-16)) 46%,
+    rgba(var(--semantic-static-white-rgb), 0) 74%
+  );
+  --glass-press-shadow:
+    0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-8));
+  --glass-cap-scale: 1.07;
+  --glass-switch-stretch: 1.18;
+  --glass-switch-swell-y: 1.1;
+
+  /* ── 그림자: Montage 높이 단계 ── */
+  /* 12-02 사용자 피드백: 그림자가 과함 → 한 단계씩 낮춤(medium·large → small·medium) */
+  --glass-shadow: var(--shadow-s2);
+  --glass-shadow-raised: var(--shadow-s3);
 
   /*
    * 움직임: 원본 스프링(ω/ζ)을 CSS linear()로 옮긴 곡선(Chrome 113·Safari 17.2·Firefox 112 이상).
-   *   slide 14/0.75 · 0.52s · 넘침 2.8%  → 렌즈·손잡이 이동
-   *   press 16/0.6  · 0.57s · 넘침 9.5%  → 누름·부풂·대화상자 등장
+   *   slide  14/0.75 · 0.52s · 넘침 2.8%  → 렌즈·탭 이동
+   *   switch 15/0.68 · 0.42s · 넘침 5.5%  → 스위치 손잡이(튐 0.1 이하)
+   *   press  16/0.6  · 0.57s · 넘침 9.5%  → 누름·부풂·화살표 스프링
    */
   --motion-ease-spring: linear(0, 0.086, 0.279, 0.505, 0.713, 0.879, 0.994, 1.061, 1.091, 1.093, 1.08, 1.06, 1.039, 1.021, 1.007, 0.998, 0.993, 0.991, 0.992, 0.993, 0.995, 1);
+  --motion-ease-switch: linear(0, 0.072, 0.238, 0.442, 0.642, 0.812, 0.937, 1.016, 1.052, 1.055, 1.044, 1.029, 1.015, 1.005, 0.999, 0.997, 0.998, 0.999, 1);
   --motion-ease-slide: linear(0, 0.055, 0.182, 0.339, 0.496, 0.638, 0.757, 0.85, 0.919, 0.968, 0.999, 1.017, 1.026, 1.028, 1.027, 1.023, 1.019, 1.015, 1.01, 1.007, 1);
   --motion-ease-glide: cubic-bezier(0.645, 0.045, 0.355, 1);
   --motion-duration-spring: 570ms;
+  --motion-duration-switch: 420ms;
   --motion-duration-slide: 520ms;
   --motion-duration-morph: 450ms;
-  /* 누를 때 줄어드는 정도 */
-  --press-scale: 0.97;
 }
 
 [data-theme="dark"] {
-  --glass-fill-thin: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-52));
-  --glass-fill: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-74));
-  --glass-fill-thick: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-88));
-  --glass-rim-light: rgba(var(--semantic-static-white-rgb), var(--opacity-16));
-  --glass-rim-shade: rgba(var(--semantic-static-black-rgb), var(--opacity-28));
-  --glass-hairline: rgba(var(--semantic-static-white-rgb), var(--opacity-8));
+  --glass-fill-thin: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-74));
+  --glass-fill: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-88));
+  --glass-fill-thick: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-97));
+  --glass-rim-light: rgba(var(--semantic-static-white-rgb), var(--opacity-28));
+  --glass-rim-glow: rgba(var(--semantic-static-white-rgb), var(--opacity-12));
+  --glass-rim-shade: rgba(var(--semantic-static-black-rgb), var(--opacity-43));
+  --glass-hairline: rgba(var(--semantic-static-white-rgb), var(--opacity-16));
   --glass-sheen: linear-gradient(
-    160deg,
-    rgba(var(--semantic-static-white-rgb), var(--opacity-8)) 0%,
-    rgba(var(--semantic-static-white-rgb), 0) 42%
+    165deg,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-16)) 0%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-5)) 36%,
+    rgba(var(--semantic-static-white-rgb), 0) 58%
+  );
+  --glass-specular: linear-gradient(
+    180deg,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-22)) 0%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-8)) 26%,
+    rgba(var(--semantic-static-white-rgb), 0) 54%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-8)) 100%
+  );
+  --glass-specular-tinted: linear-gradient(
+    180deg,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-28)) 0%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-8)) 30%,
+    rgba(var(--semantic-static-white-rgb), 0) 56%,
+    rgba(var(--semantic-static-black-rgb), var(--opacity-22)) 100%
+  );
+  /* 다크: Montage --semantic-surface-brand-heavy(#0066FF)로 흰 글자 대비 4.83:1 확보 */
+  --glass-brand-solid: var(--semantic-surface-brand-heavy);
+  --glass-brand-solid-rgb: var(--semantic-surface-brand-heavy-rgb);
+  --glass-rim-tinted:
+    inset 0 1px 0 0 rgba(var(--semantic-static-white-rgb), var(--opacity-43)),
+    inset 0 2px 6px -1px rgba(var(--semantic-static-white-rgb), var(--opacity-16)),
+    inset 0 -1px 1px 0 rgba(var(--semantic-static-black-rgb), var(--opacity-35)),
+    inset 0 0 0 1px rgba(var(--semantic-static-white-rgb), var(--opacity-16));
+  --glass-control-fill: rgba(
+    var(--atomic-coolNeutral-25-rgb),
+    var(--opacity-74)
+  );
+  --glass-control-fill-hover: rgba(
+    var(--atomic-coolNeutral-30-rgb),
+    var(--opacity-88)
+  );
+  --glass-control-shadow: none;
+  --glass-lens-fill: rgba(
+    var(--atomic-coolNeutral-30-rgb),
+    var(--opacity-88)
+  );
+  --glass-lens-fill-active: rgba(
+    var(--atomic-coolNeutral-40-rgb),
+    var(--opacity-61)
+  );
+  --glass-lens-rim:
+    inset 0 1.5px 0 0 rgba(var(--semantic-static-white-rgb), var(--opacity-35)),
+    inset 0 3px 7px -2px rgba(var(--semantic-static-white-rgb), var(--opacity-16)),
+    inset 0 -1.5px 2px 0 rgba(var(--semantic-static-black-rgb), var(--opacity-43)),
+    inset 0 0 0 1px rgba(var(--semantic-static-white-rgb), var(--opacity-22));
+  --glass-lens-shadow: var(--shadow-s1);
+  --glass-droplet-rim:
+    inset 0 1.5px 0 0 rgba(var(--semantic-static-white-rgb), var(--opacity-52)),
+    inset 0 3px 8px -2px rgba(var(--semantic-static-white-rgb), var(--opacity-22)),
+    inset 0 -1.5px 2px 0 rgba(var(--semantic-static-black-rgb), var(--opacity-35)),
+    inset 0 0 0 1px rgba(var(--semantic-static-white-rgb), var(--opacity-22));
+  --glass-press-bloom: radial-gradient(
+    circle at 50% 30%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-28)) 0%,
+    rgba(var(--semantic-static-white-rgb), var(--opacity-8)) 46%,
+    rgba(var(--semantic-static-white-rgb), 0) 74%
   );
   --glass-shadow:
-    0 0 0 1px rgba(var(--semantic-static-black-rgb), var(--opacity-22)),
-    var(--semantic-elevation-shadow-normal-medium);
+    0 0 0 1px rgba(var(--semantic-static-black-rgb), var(--opacity-35)),
+    var(--shadow-s2);
+  --glass-shadow-raised:
+    0 0 0 1px rgba(var(--semantic-static-black-rgb), var(--opacity-35)),
+    var(--shadow-s3);
 }
 
-/* 투명도 줄이기를 켠 사용자: 유리 대신 불투명 면 */
+/* ── 투명도 줄이기를 켠 사용자: 유리 대신 불투명 면 ── */
 @media (prefers-reduced-transparency: reduce) {
   :root,
   [data-theme="dark"] {
     --glass-fill-thin: var(--surface-raised);
     --glass-fill: var(--surface-raised);
     --glass-fill-thick: var(--surface-raised);
+    --glass-control-fill: var(--surface-raised);
+    --glass-control-fill-hover: var(--surface-muted);
+    --glass-lens-fill: var(--surface-raised);
+    --glass-lens-fill-active: var(--surface-raised);
+    --glass-droplet-fill: var(--glass-brand-solid);
+    --glass-tint-brand: var(--glass-brand-solid);
+    --glass-tint-negative: var(--semantic-foreground-negative-primary);
     --glass-blur-thin: 0px;
     --glass-blur: 0px;
     --glass-blur-thick: 0px;
+    --glass-control-blur: 0px;
+    --glass-lens-blur: 0px;
+    --glass-saturate: 100%;
+    --glass-sheen: none;
+    --glass-specular: none;
+    --glass-specular-tinted: none;
+    --glass-press-bloom: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+ * 조작 부품 리퀴드 글라스 (레이어 밖 — Montage Emotion 기본값 위에 적용)
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1. 버튼: 12-02 사용자 결정으로 유리를 걷고 Montage 기본 솔리드 버튼으로 되돌림(ds.css·button.tsx 기본값). */
+
+/* ───────── 2. 스위치(Montage Switch): 유리 렌즈 손잡이(1.2배 이하, 튐 0.1 이하) ───────── */
+button[role="switch"][aria-checked] {
+  overflow: visible;
+  box-shadow:
+    inset 0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-12)),
+    inset 0 0 0 1px rgba(var(--semantic-line-neutral-primary-rgb), var(--opacity-12));
+  transition:
+    background-color var(--motion-duration-enter) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-enter) var(--motion-ease-standard);
+}
+button[role="switch"][aria-checked="true"] {
+  background-color: var(--semantic-surface-brand-primary);
+  box-shadow:
+    inset 0 1px 3px rgba(var(--semantic-static-black-rgb), var(--opacity-16)),
+    inset 0 -1px 0 rgba(var(--semantic-static-white-rgb), var(--opacity-22));
+}
+button[role="switch"][aria-checked] > span[data-role="switch-knob"] {
+  z-index: 2;
+  background-color: var(--glass-lens-fill);
+  background-image: var(--glass-specular);
+  -webkit-backdrop-filter: blur(var(--glass-lens-blur))
+    saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-lens-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-lens-rim), var(--glass-lens-shadow);
+  transform-origin: center;
+  transition:
+    margin-left var(--motion-duration-switch) var(--motion-ease-switch),
+    width 240ms var(--motion-ease-switch),
+    transform 260ms var(--motion-ease-switch),
+    background-color var(--motion-duration-micro) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-micro) var(--motion-ease-standard);
+}
+/* 끄는 동안(누름): 손잡이가 유리 렌즈로 1.18×1.10 부풀어 늘어나고 투명해짐 (1.2배 이하) */
+button[role="switch"][aria-checked]:not(:disabled):active > span[data-role="switch-knob"],
+button[role="switch"][aria-checked]:not(:disabled):hover:active > span[data-role="switch-knob"] {
+  width: calc(var(--switch-thumb-size, 24px) * var(--glass-switch-stretch));
+  transform: scaleY(var(--glass-switch-swell-y));
+  background-color: var(--glass-lens-fill-active);
+  box-shadow:
+    var(--glass-lens-rim),
+    0 4px 12px -2px rgba(var(--semantic-static-black-rgb), var(--opacity-22));
+}
+button[role="switch"][aria-checked="true"]:not(:disabled):active > span[data-role="switch-knob"],
+button[role="switch"][aria-checked="true"]:not(:disabled):hover:active > span[data-role="switch-knob"] {
+  margin-left: calc(
+    var(--switch-width, 52px) -
+      var(--switch-thumb-size, 24px) * var(--glass-switch-stretch) -
+      (var(--switch-padding, 4px) * 2)
+  );
+}
+
+/* ───────── 3. 체크박스(Montage Checkbox): 평소엔 원본, 누를 때만 덮개 유리(1.08배 이하) ───────── */
+[data-component="checkbox"][role="checkbox"] [data-role="checkbox-icon-wrapper"] {
+  overflow: visible;
+  transition:
+    background-color 200ms var(--motion-ease-standard),
+    box-shadow 200ms var(--motion-ease-standard),
+    transform var(--motion-duration-spring) var(--motion-ease-spring);
+}
+[data-component="checkbox"][role="checkbox"] [data-role="checkbox-icon-wrapper"]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: calc(var(--radius-4) + 2px);
+  background-color: var(--glass-lens-fill-active);
+  background-image: var(--glass-specular);
+  box-shadow: var(--glass-lens-rim), var(--glass-lens-shadow);
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity var(--motion-duration-micro) var(--motion-ease-standard),
+    transform var(--motion-duration-spring) var(--motion-ease-spring);
+}
+[data-component="checkbox"][role="checkbox"]:not(:disabled):active
+  [data-role="checkbox-icon-wrapper"] {
+  transform: scale(var(--glass-cap-scale));
+}
+[data-component="checkbox"][role="checkbox"]:not(:disabled):active
+  [data-role="checkbox-icon-wrapper"]::after {
+  opacity: 1;
+  transform: scale(1);
+  -webkit-backdrop-filter: blur(4px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(4px) saturate(var(--glass-saturate));
+}
+
+/* ───────── 4. 녹음 재생 슬라이더(RecordingAudioPlayer): 잡을 때 손잡이 유리 렌즈, 트랙 휨 없음 ───────── */
+.recording-player-seek.ds-glass-slider .recording-player-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background-color: var(--glass-lens-fill);
+  background-image: var(--glass-specular);
+  box-shadow: var(--glass-lens-rim), var(--glass-lens-shadow);
+  transform: scale(0.86);
+  transition:
+    width var(--motion-duration-switch) var(--motion-ease-switch),
+    height var(--motion-duration-switch) var(--motion-ease-switch),
+    transform var(--motion-duration-switch) var(--motion-ease-switch),
+    background-color var(--motion-duration-micro) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-micro) var(--motion-ease-standard);
+}
+.recording-player-seek.ds-glass-slider:hover .recording-player-thumb,
+.recording-player-seek.ds-glass-slider .recording-player-thumb:focus-visible {
+  transform: scale(1);
+}
+.recording-player-seek.ds-glass-slider[data-grabbing="true"] .recording-player-thumb,
+.recording-player-seek.ds-glass-slider .recording-player-thumb:active {
+  width: 26px;
+  height: 18px;
+  transform: scale(1);
+  background-color: var(--glass-lens-fill-active);
+  background-image: var(--glass-specular);
+  -webkit-backdrop-filter: blur(var(--glass-lens-blur))
+    saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-lens-blur)) saturate(var(--glass-saturate));
+  box-shadow:
+    var(--glass-lens-rim),
+    0 4px 12px -2px rgba(var(--semantic-static-black-rgb), var(--opacity-22));
+}
+
+/* ───────── 5. 크로뮴 점진적 향상: SVG 변위 굴절(지원·마운트 시에만) ───────── */
+[data-glass-refract="ready"] .ds-segmented[data-traveling] .ds-segmented-lens,
+[data-glass-refract="ready"] .recording-player-seek.ds-glass-slider[data-grabbing="true"] .recording-player-thumb {
+  backdrop-filter: url(#ds-glass-refract) blur(var(--glass-lens-blur))
+    saturate(var(--glass-saturate));
+}
+
+/* ── 동작 줄이기를 켠 사용자: 늘어남·튀어오름 없이 바로 전환 ── */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"][data-variant="default"],
+  [data-slot="button"][data-variant="secondary"],
+  [data-slot="button"][data-variant="outline"],
+  [data-slot="button"][data-variant="destructive"],
+  [data-slot="button"]::after,
+  button[role="switch"][aria-checked],
+  button[role="switch"][aria-checked] > span[data-role="switch-knob"],
+  [data-component="checkbox"][role="checkbox"] [data-role="checkbox-icon-wrapper"],
+  [data-component="checkbox"][role="checkbox"] [data-role="checkbox-icon-wrapper"]::after,
+  .recording-player-seek.ds-glass-slider .recording-player-thumb {
+    transition-duration: 0s !important;
+  }
+  [data-slot="button"]:hover,
+  [data-slot="button"]:active,
+  button[role="switch"][aria-checked]:active > span[data-role="switch-knob"],
+  [data-component="checkbox"][role="checkbox"]:active [data-role="checkbox-icon-wrapper"] {
+    transform: none !important;
+  }
+  button[role="switch"][aria-checked]:not(:disabled):active > span[data-role="switch-knob"],
+  button[role="switch"][aria-checked]:not(:disabled):hover:active > span[data-role="switch-knob"] {
+    width: var(--switch-thumb-size, 24px) !important;
+  }
+  button[role="switch"][aria-checked="true"]:not(:disabled):active > span[data-role="switch-knob"],
+  button[role="switch"][aria-checked="true"]:not(:disabled):hover:active > span[data-role="switch-knob"] {
+    margin-left: calc(
+      var(--switch-width, 52px) - var(--switch-thumb-size, 24px) -
+        (var(--switch-padding, 4px) * 2)
+    ) !important;
   }
 }

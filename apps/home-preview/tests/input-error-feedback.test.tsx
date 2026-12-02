@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 import React, { useState } from "react";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ThemeProvider } from "@montage-ui/core";
 import { Field } from "../src/components/common";
 import { EmailChips } from "../src/components/EmailChips";
-import { LabeledInput } from "../src/pages/student/shared";
+import { LabeledInput, LabeledText } from "../src/pages/student/shared";
 
 afterEach(cleanup);
 
@@ -66,7 +64,7 @@ describe("입력 오류 문구 및 접근성 연결 (U2-03·U2-04)", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("LabeledInput은 오류 문구에 field-error 클래스와 alert 역할을 부여하고 CSS가 var(--danger)를 유지한다", () => {
+  it("LabeledInput은 Montage 오류와 도움말을 입력에 함께 연결한다", () => {
     render(
       <ThemeProvider>
         <LabeledInput
@@ -74,35 +72,51 @@ describe("입력 오류 문구 및 접근성 연결 (U2-03·U2-04)", () => {
           value=""
           onChange={() => {}}
           error="연구 이름을 입력해 주세요."
+          hint="나중에 바꿀 수 있어요."
         />
       </ThemeProvider>,
     );
     const alert = screen.getByRole("alert");
     expect(alert.textContent).toBe("연구 이름을 입력해 주세요.");
-    expect(alert.tagName).toBe("SMALL");
-    expect(alert.className).toBe("field-error");
+    expect(alert.getAttribute("data-component")).toBe(
+      "form-control-negative-message",
+    );
+    expect(alert.getAttribute("aria-live")).toBe("polite");
 
-    const input = screen.getByRole("textbox");
+    const input = screen.getByRole("textbox", { name: "연구 이름" });
+    const hint = screen
+      .getByText("나중에 바꿀 수 있어요.")
+      .closest("[data-component]");
+    expect(hint?.getAttribute("data-component")).toBe("form-control-message");
     expect(input.getAttribute("aria-invalid")).toBe("true");
-    expect(input.getAttribute("aria-describedby")).toBe(alert.id);
+    expect(input.getAttribute("aria-describedby")).toBe(
+      `${alert.id} ${hint?.id}`,
+    );
+  });
 
-    // experience.css·writing.css의 .field small 규칙이 .field-error를 덮지 않는지 확인
-    const experienceCss = readFileSync(
-      resolve(__dirname, "../src/experience.css"),
-      "utf8",
+  it("날짜와 여러 줄 입력도 라벨과 필드 오류가 연결된다", () => {
+    render(
+      <ThemeProvider>
+        <LabeledInput
+          label="날짜"
+          type="date"
+          value=""
+          onChange={() => {}}
+          error="날짜 오류"
+        />
+        <LabeledText
+          label="설명"
+          value=""
+          onChange={() => {}}
+          error="설명 오류"
+        />
+      </ThemeProvider>,
     );
-    const writingCss = readFileSync(
-      resolve(__dirname, "../src/pages/writing.css"),
-      "utf8",
-    );
-    const stylesCss = readFileSync(
-      resolve(__dirname, "../src/styles.css"),
-      "utf8",
-    );
-    expect(experienceCss).toContain(".field small:not(.field-error)");
-    expect(experienceCss).not.toMatch(/\.field small\s*\{/);
-    expect(writingCss).toContain(".writing-apply .field small:not(.field-error)");
-    expect(writingCss).not.toMatch(/\.writing-apply \.field small\s*\{/);
-    expect(stylesCss).toMatch(/\.field-error\s*\{[^}]*color:\s*var\(--danger\)/);
+    for (const label of ["날짜", "설명"]) {
+      const input = screen.getByLabelText(label);
+      const error = screen.getByText(`${label} 오류`).closest('[role="alert"]');
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect(input.getAttribute("aria-describedby")).toBe(error?.id);
+    }
   });
 });

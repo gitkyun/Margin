@@ -85,8 +85,9 @@
   .command-palette [cmdk-item] small {
     flex: none;
     color: var(--semantic-foreground-neutral-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
 
   .command-palette-keys {
@@ -139,9 +140,9 @@
   }
   .command-palette-excerpt {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .command-palette-excerpt mark {
     border-radius: var(--radius-4);

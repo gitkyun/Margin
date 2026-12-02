@@ -120,10 +120,11 @@
     gap: var(--spacing-8);
   }
   .field-name {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     color: var(--text);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .required-mark {
     color: var(--brand);
@@ -154,10 +155,11 @@
     border-radius: var(--radius-10);
     background-color: var(--surface);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     font-family: inherit;
     max-width: 100%;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .native-select:focus-visible {
     outline: 2px solid var(--brand);
@@ -169,15 +171,15 @@
     display: flex;
     gap: var(--spacing-8);
     align-items: flex-start;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--danger);
     background: color-mix(in srgb, var(--danger) 7%, transparent);
     border: 1px solid color-mix(in srgb, var(--danger) 16%, transparent);
     padding: var(--spacing-12) var(--spacing-16);
     border-radius: var(--radius-10);
     margin-top: var(--spacing-12);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .student-error > svg {
     flex-shrink: 0;
@@ -186,20 +188,20 @@
   .student-footnote {
     margin: var(--spacing-16) 0 0;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .student-inline-note {
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     padding: var(--spacing-12) var(--spacing-16);
     border: 1px solid var(--line);
     background: var(--surface-muted);
     border-radius: var(--radius-10);
     margin: 0;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .student-body-text {
     font-size: var(--typography-body2-fontSize);
@@ -421,11 +423,11 @@
     flex-shrink: 0;
   }
   .student-question-row p {
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     margin: 0;
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .student-picker {
     border-top: 1px solid var(--line);
@@ -442,17 +444,18 @@
     cursor: pointer;
   }
   .student-choice-row > span {
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     color: var(--text);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .student-choice-row small {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
     color: var(--text-secondary);
     display: block;
     margin-top: var(--spacing-6);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .record-layout {
     display: grid;
@@ -473,7 +476,7 @@
     padding: var(--spacing-20) 0;
     border: 0;
     background: transparent;
-    border-radius: 0;
+    border-radius: var(--radius-0);
     box-shadow: none;
     margin-top: var(--spacing-12);
     letter-spacing: var(--typography-body1-letterSpacing);
@@ -497,7 +500,7 @@
   .save-state > span {
     width: 5px;
     height: 5px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: currentColor;
   }
   .save-state.error {
@@ -542,7 +545,7 @@
     width: 5px;
     height: 5px;
     background: var(--brand);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     margin-top: var(--spacing-12);
     flex-shrink: 0;
   }
@@ -555,9 +558,9 @@
   }
   .question-detail-row p {
     margin: 0 0 var(--spacing-8);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .question-detail-row.resolved p {
     color: var(--text-secondary);
@@ -588,13 +591,13 @@
     margin: var(--spacing-20) 0;
     padding: var(--spacing-16) var(--spacing-20);
     border-left: 1px solid var(--line);
-    border-radius: 0 var(--radius-8) var(--radius-8) 0;
+    border-radius: var(--radius-0) var(--radius-8) var(--radius-8) var(--radius-0);
     background: var(--surface-muted);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     white-space: pre-wrap;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .source-excerpt small {
     display: block;
@@ -620,17 +623,18 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .ai-assumption p {
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     margin: var(--spacing-6) 0 0;
     white-space: pre-wrap;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .student-details {
     margin-top: var(--spacing-24);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .student-details summary,
   .student-details .disclosure-trigger {
@@ -768,12 +772,15 @@
     padding: var(--spacing-12) var(--spacing-12);
     border-radius: var(--radius-12);
     background: var(--surface-muted);
-    font-size: var(--typography-label1-fontSize);
-    line-height: 1.6;
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .ai-candidate-note {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .ai-scope {
     background: var(--surface-muted);
@@ -791,10 +798,10 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .ai-scope strong {
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .ai-scope small {
     font-size: var(--typography-caption1-fontSize);
@@ -802,11 +809,11 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .ai-disclosure {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
     color: var(--text-secondary);
-    line-height: var(--typography-caption1-lineHeight);
+    line-height: var(--typography-label1-lineHeight);
     margin: var(--spacing-16) 0;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .ai-workbench > .student-inline-note {
     margin-bottom: var(--spacing-16);
@@ -822,10 +829,11 @@
   }
   .ai-running small {
     display: block;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
     color: var(--text-secondary);
     margin-top: var(--spacing-6);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   @keyframes rms-ai-pulse {
     0%,
@@ -892,7 +900,7 @@
     width: 5px;
     height: 5px;
     background: var(--warning);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     flex-shrink: 0;
   }
   /* 자료 행의 앞 칸(PDF 썸네일·링크 아이콘)도 목록 행의 앞 칸 규칙을 따릅니다. */
@@ -923,67 +931,12 @@
   .material-symbol.is-link {
     color: var(--text-secondary);
   }
-  .upload-progress {
-    margin-top: var(--spacing-16);
-  }
-  .upload-progress > div {
-    display: flex;
-    justify-content: space-between;
-    font-size: var(--typography-caption1-fontSize);
-    margin-bottom: var(--spacing-12);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .upload-progress progress {
-    width: 100%;
-    height: 6px;
-    accent-color: var(--brand);
-    border-radius: var(--radius-20);
-  }
   .quick-upload {
     display: grid;
     gap: var(--spacing-12);
     padding: var(--spacing-16);
     border: 1px dashed var(--line);
     border-radius: var(--radius-10);
-  }
-  .quick-upload-dropzone {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-12);
-    padding: var(--spacing-12) var(--spacing-12);
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    cursor: pointer;
-    min-height: 44px;
-    transition:
-      border-color var(--motion-duration-micro) ease,
-      background var(--motion-duration-micro) ease;
-  }
-  .quick-upload-dropzone:hover {
-    border-color: var(--hover-line);
-    background: var(--hover-fill);
-  }
-  .quick-upload-dropzone.is-dragging {
-    border-color: var(--brand);
-    background: var(--hover-fill);
-  }
-  .quick-upload-dropzone:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
-  }
-  .quick-upload-dropzone-text {
-    font-size: var(--typography-body2-fontSize);
-    color: var(--text-secondary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .quick-upload-dropzone.has-file .quick-upload-dropzone-text {
-    color: var(--text);
-  }
-  .quick-upload .upload-progress {
-    margin-top: 0;
   }
   @media (max-width: 991px) {
     .ai-workbench {
@@ -1074,9 +1027,10 @@
   }
   .smart-suggestion-summary {
     margin: 0;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .smart-suggestion {
     display: grid;
@@ -1138,17 +1092,19 @@
     margin: 0;
     padding: var(--spacing-8) var(--spacing-12);
     border-left: 2px solid var(--line-strong);
-    border-radius: 0 var(--radius-8) var(--radius-8) 0;
+    border-radius: var(--radius-0) var(--radius-8) var(--radius-8) var(--radius-0);
     background: var(--surface-muted);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
   }
   .smart-suggestion-body p {
     margin: 0;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -1163,7 +1119,9 @@
   }
   .smart-suggestion-body dd {
     margin: 0;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
   }
   .smart-suggestion .ai-assumption {

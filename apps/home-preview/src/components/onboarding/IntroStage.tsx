@@ -105,7 +105,7 @@ function FlowScreen({ index }: { index: number }) {
         </span>
         <p>{example}</p>
         <p className="ob-shot-reply ob-shot-focus">
-          <Icon name="check-circle" size={14} />
+          <Icon name="check-circle" variant="fill" size={14} />
           {t("교수님 응답")}
           <span className="ob-shot-badge">{t("수정 내용 확인")}</span>
         </p>

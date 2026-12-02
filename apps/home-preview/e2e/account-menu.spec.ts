@@ -26,15 +26,13 @@ test("계정 메뉴가 768px/900px 높이에서 잘리지 않고 지시된 항�
   for (const height of [900, 768]) {
     await openAccountMenu(page, 1280, height);
     const menu = page.locator(".kokonut-profile-panel");
-    await expect(menu).toContainText("프로필 설정");
-    await expect(menu).toContainText("AI 기본 설정");
-    await expect(menu).toContainText("사용량·플랜");
-    await expect(menu).toContainText("Free");
+    // 12-02 재설계: 설정·사용 안내·의견 보내기 셋만(연구 목록·휴지통·AI·사용량·화면 배치는 설정과 목록 화면에)
+    await expect(menu).toContainText("설정");
     await expect(menu).toContainText("사용 안내");
-    await expect(menu).not.toContainText("화면 설정");
-    await expect(menu).toContainText("모든 연구 보기");
-    await expect(menu).toContainText("휴지통");
-    await expect(menu).toContainText("화면 배치");
+    await expect(menu).toContainText("마진에 의견 보내기");
+    await expect(menu).toContainText("Free");
+    await expect(menu).not.toContainText("휴지통");
+    await expect(menu).not.toContainText("모든 연구 보기");
     const logoutBtn = menu.getByRole("menuitem", { name: /로그아웃/ });
     await expect(logoutBtn).toBeInViewport();
     await page.keyboard.press("Escape");
@@ -98,11 +96,11 @@ test("원고가 저장되지 않았을 때 확인을 닫으면 로그아웃 요�
   const action = page.locator(".kokonut-profile-panel").getByRole("menuitem", { name: /로그아웃/ });
   await action.focus();
   await page.keyboard.down("Enter");
-  const confirmation = page.getByRole("dialog", { name: "로그아웃할까요?" });
+  const confirmation = page.getByRole("alertdialog", { name: "로그아웃할까요?" });
   await expect(confirmation).toBeVisible();
   await page.keyboard.up("Enter");
   expect(signOuts).toBe(0);
-  await confirmation.getByRole("button", { name: "닫기", exact: true }).last().click();
+  await confirmation.getByRole("button", { name: "취소", exact: true }).click();
   await expect(confirmation).toBeHidden();
   await expect(page.locator(".kokonut-profile-trigger")).toBeFocused();
   await expect(page.locator(".rms-document-editor")).toHaveText("저장 확인 전까지 원고에 남을 내용");

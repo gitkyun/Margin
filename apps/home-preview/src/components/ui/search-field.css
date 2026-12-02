@@ -1,0 +1,5 @@
+/* Keep the reset control in the tab order while there is a query to clear. */
+[data-component="search-field"]:has(input[value]:not([value=""]):enabled)
+  [data-role="search-field-reset"] {
+  display: flex;
+}

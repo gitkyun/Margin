@@ -43,7 +43,7 @@ export function SmartSuggestionCard({
     >
       <header className="smart-suggestion-head">
         <span className="smart-suggestion-badge">
-          <Icon name="sparkles" size={13} />
+          <Icon name="sparkles" variant="fill" size={13} />
           {t("AI 제안 {number}", { number })}
         </span>
         {adopted ? (
@@ -113,7 +113,7 @@ export function SmartSuggestionCard({
             aria-describedby={blocked ? blockedReasonId : undefined}
             onClick={onEdit}
           >
-            <Icon name="edit" size={14} />
+            <Icon name="edit" variant="fill" size={14} />
             {t("고쳐서 쓰기")}
           </Button>
         </footer>

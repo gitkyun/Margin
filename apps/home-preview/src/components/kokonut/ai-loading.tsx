@@ -10,8 +10,10 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -37,7 +39,6 @@ interface AILoadingStateProps {
   className?: string;
 }
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const LINE_HEIGHT = 24;
 const VISIBLE_LINES = 3;
 
@@ -165,10 +166,10 @@ function StepIcon({ status }: { status: AgentStepStatus }) {
           exit={{ opacity: 0, filter: "blur(2px)" }}
           initial={{ opacity: 0, filter: "blur(2px)" }}
           key={status}
-          transition={{ duration: 0.18, ease: EASE_OUT }}
+          transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
         >
           {status === "pending" && (
-            <span className="size-1.5 rounded-full bg-[var(--hover-fill)] " />
+            <span className="size-1.5 rounded-(--radius-full) bg-[var(--hover-fill)] " />
           )}
           {status === "running" && (
             <svg
@@ -209,7 +210,7 @@ function StepIcon({ status }: { status: AgentStepStatus }) {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth="1.75"
-                transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.05 }}
+                transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD, delay: 0.05 }}
               />
             </svg>
           )}
@@ -240,7 +241,7 @@ function StepLog({ lines }: { lines: string[] }) {
   return (
     <div
       aria-hidden="true"
-      className="relative overflow-hidden font-mono text-xs"
+      className="relative overflow-hidden font-mono kn-caption1"
       style={{
         height: LINE_HEIGHT * Math.min(lines.length, VISIBLE_LINES),
         maskImage:
@@ -255,7 +256,7 @@ function StepLog({ lines }: { lines: string[] }) {
       }}
     >
       <div
-        className="transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+        className="transition-transform duration-(--motion-duration-page) ease-(--motion-ease-standard) motion-reduce:transition-none"
         style={{ transform: `translateY(${-offset * LINE_HEIGHT}px)` }}
       >
         {lines.map((line, index) => (
@@ -265,7 +266,7 @@ function StepLog({ lines }: { lines: string[] }) {
             initial={{ opacity: 0 }}
             key={`${index}-${line}`}
             style={{ height: LINE_HEIGHT }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
           >
             <span className="w-4 select-none text-right text-[var(--text-tertiary)] tabular-nums ">
               {index + 1}
@@ -412,7 +413,7 @@ function StepRow({
         >
           <span
             className={cn(
-              "block h-full w-full origin-top bg-[var(--hover-fill)] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ",
+              "block h-full w-full origin-top bg-[var(--hover-fill)] transition-transform duration-(--motion-duration-page) ease-(--motion-ease-standard) ",
               step.status === "done" ? "scale-y-100" : "scale-y-0",
             )}
           />
@@ -423,7 +424,7 @@ function StepRow({
         <div className="flex items-baseline gap-2">
           <p
             className={cn(
-              "min-w-0 truncate text-sm transition-colors duration-200",
+              "min-w-0 truncate kn-label1 transition-colors duration-(--motion-duration-enter)",
               LABEL_COLORS[step.status],
             )}
           >
@@ -441,9 +442,9 @@ function StepRow({
           {time !== undefined && (
             <motion.span
               animate={{ opacity: 1 }}
-              className="ml-auto shrink-0 text-xs text-[var(--text-tertiary)] tabular-nums "
+              className="ml-auto shrink-0 kn-caption1 text-[var(--text-tertiary)] tabular-nums "
               initial={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
+              transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
             >
               {formatStepTime(time)}
             </motion.span>
@@ -513,7 +514,7 @@ export default function AILoadingState({
           <button
             aria-controls={listId}
             aria-expanded={isOpen}
-            className="group/header flex w-full items-center gap-2 rounded-md py-1 text-left font-medium text-sm text-[var(--text-secondary)] outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_40%,transparent)] "
+            className="group/header flex w-full items-center gap-2 rounded-(--radius-10) py-1 text-left font-medium kn-label1 text-[var(--text-secondary)] outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_40%,transparent)] "
             onClick={() => setIsOpen((open) => !open)}
             type="button"
           >
@@ -533,7 +534,7 @@ export default function AILoadingState({
             <ChevronDown
               aria-hidden="true"
               className={cn(
-                "ml-auto size-4 text-[var(--text-tertiary)] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/header:text-[var(--text-secondary)] dark:group-hover/header:text-[var(--text-tertiary)]",
+                "ml-auto size-4 text-[var(--text-tertiary)] transition-transform duration-(--motion-duration-enter) ease-(--motion-ease-standard) group-hover/header:text-[var(--text-secondary)] dark:group-hover/header:text-[var(--text-tertiary)]",
                 isOpen && "rotate-180",
               )}
             />
@@ -547,7 +548,7 @@ export default function AILoadingState({
                 exit={{ height: 0, opacity: 0 }}
                 id={listId}
                 initial={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.25, ease: EASE_OUT }}
+                transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
               >
                 {steps.map((step, i) => (
                   <StepRow

@@ -4,6 +4,7 @@ import {
   type ElementType,
   type ReactNode,
 } from "react";
+import { ProgressIndicator } from "@montage-ui/core";
 import { cn } from "@/lib/utils";
 import { Icon } from "../icons";
 import "./ds.css";
@@ -216,22 +217,37 @@ export function Meter({
   max: number;
   label?: ReactNode;
 }) {
-  const ratio = max > 0 ? Math.min(1, value / max) : 0;
+  const maximum = Number.isFinite(max) && max > 0 ? max : 1;
+  const current =
+    Number.isFinite(value) && Number.isFinite(max) && max > 0
+      ? Math.max(0, Math.min(maximum, value))
+      : 0;
+  const percent = (current / maximum) * 100;
+  const inlineElement = { as: "span" };
   return (
-    <span className="ds-meter" data-complete={ratio === 1 || undefined}>
-      <span
+    <span className="ds-meter" data-complete={percent === 100 || undefined}>
+      <ProgressIndicator
+        {...inlineElement}
         className="ds-meter-track"
+        percent={percent}
         role="meter"
         aria-valuemin={0}
-        aria-valuemax={max}
-        aria-valuenow={value}
-        aria-label={typeof label === "string" ? label : undefined}
-      >
-        <span
-          className="ds-meter-value"
-          style={{ "--_v": `${ratio * 100}%` } as CSSProperties}
-        />
-      </span>
+        aria-valuemax={maximum}
+        aria-valuenow={current}
+        aria-valuetext={undefined}
+        aria-label={typeof label === "string" ? label : `${value} / ${max}`}
+        sx={{
+          width: "var(--spacing-48)",
+          height: "var(--spacing-4)",
+          borderRadius: "var(--radius-full)",
+          "&::after": {
+            ...(percent === 100 && {
+              backgroundColor: "var(--semantic-foreground-positive-primary)",
+            }),
+            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+          },
+        }}
+      />
       <span>
         {value} / {max}
         {label ? <> {label}</> : null}

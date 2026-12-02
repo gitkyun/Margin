@@ -443,7 +443,7 @@ export function useWritingReview({
             aria-describedby={startReason.describedBy}
             onClick={() => start()}
           >
-            <Icon name="sparkles" size={16} />
+            <Icon name="sparkles" variant="fill" size={16} />
             {t("AI 문장 점검 시작")}
           </Button>
           {startReason.node}
@@ -647,5 +647,25 @@ export function useWritingReview({
         )
       : null;
 
-  return { start, active: !!input, panel, dialog, selectionBar };
+  /**
+   * 교수 수정 제안을 원고에 띄워요(교수 수정 제안 S4). 원문이 문단 하나 안에 그대로 있으면
+   * 그 곳을 고르고 AI 고쳐 쓰기와 같은 비교·수락·거절 막대를 열어요. 찾지 못하면 false.
+   */
+  function propose(quote: string, replacement: string, label: string): boolean {
+    if (!editor || editor.isDestroyed) return false;
+    const doc = editor.state.doc;
+    const range = findQuoteRange(doc, quote, { from: 0, to: doc.content.size });
+    if (!range) return false;
+    editor.chain().focus().setTextSelection(range).scrollIntoView().run();
+    setInlineEdit({
+      range,
+      original: rangeText(doc, range),
+      rewritten: replacement,
+      instruction: label,
+      busy: false,
+    });
+    return true;
+  }
+
+  return { start, active: !!input, panel, dialog, selectionBar, propose };
 }

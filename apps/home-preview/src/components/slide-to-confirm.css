@@ -1,20 +1,15 @@
 @layer margin {
-  /*
-   * 밀어서 확인(2026-12-02 개편). Liquid Glass UI GlassSlideToConfirm의 모양을 Montage 색으로 옮겼습니다.
-   * 손잡이 40px + 양쪽 4px = 48px(SlideToConfirm.tsx HANDLE_SPACE).
-   *  - 쉬는 손잡이: 흰 원판 + 두 겹 그림자
-   *  - 끄는 동안: 맑은 유리 렌즈로 바뀌며 12% 부풂, 뒤로 진한 채움이 따라옴
-   *  - 안내 글자: 빛이 한 방향으로 지나가며 밀 방향을 알려 줌(동작 줄이기에서는 멈춤)
-   */
+  /* 손잡이 지름 40px + 양쪽 4px은 SlideToConfirm의 이동 거리 계산과 같아요. */
   .slide-confirm {
+    /* 12-02: 완료 색을 검정 섞인 남색 대신 Montage 주 버튼과 같은 브랜드 색으로(흰 글자 4.83:1) */
     --slide-accent: var(--semantic-surface-brand-primary);
-    --slide-accent-rgb: var(--semantic-surface-brand-primary-rgb);
+
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-width: 220px;
+    min-width: 0;
     height: 48px;
     border-radius: var(--radius-full);
     background: var(--semantic-surface-neutral-secondary);
@@ -26,10 +21,17 @@
     touch-action: pan-y;
   }
   .slide-confirm[data-tone="danger"] {
-    --slide-accent: var(--semantic-surface-negative-strong);
-    --slide-accent-rgb: var(--semantic-surface-negative-strong-rgb);
+    /* 위험 행동: 라이트 #E52222(흰 글자 4.6:1). 다크는 아래에서 조금 낮춤 */
+    --slide-accent: var(--semantic-foreground-negative-strong);
   }
-  .slide-confirm[aria-disabled="true"] {
+  [data-theme="dark"] .slide-confirm[data-tone="danger"] {
+    --slide-accent: color-mix(
+      in srgb,
+      var(--semantic-foreground-negative-strong) 82%,
+      var(--semantic-static-black)
+    );
+  }
+  .slide-confirm[aria-disabled="true"]:not([data-running]) {
     opacity: 0.4;
   }
   .slide-confirm-fill {
@@ -39,14 +41,14 @@
     width: calc(var(--slide-progress) * (100% - 48px) + 48px);
     border-radius: inherit;
     background: var(--slide-accent);
-    opacity: min(1, calc(var(--slide-progress) * 4));
+    opacity: min(var(--opacity-16), calc(var(--slide-progress) * 4));
     transition:
       width var(--motion-duration-slide) var(--motion-ease-slide),
       opacity var(--motion-duration-enter) var(--motion-ease-standard);
   }
   .slide-confirm-label {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-raised);
     padding-inline: calc(var(--spacing-24) * 2 + var(--spacing-4));
     overflow: hidden;
     font-size: var(--typography-label1-fontSize);
@@ -54,38 +56,23 @@
     letter-spacing: var(--typography-label1-letterSpacing);
     white-space: nowrap;
     text-overflow: ellipsis;
-    /* 글자 위로 빛이 지나갑니다. */
-    background: linear-gradient(
-        100deg,
-        var(--text-secondary) 40%,
-        var(--text) 50%,
-        var(--text-secondary) 60%
-      )
-      0 0 / 300% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: slide-confirm-shine 3.2s var(--motion-ease-standard) infinite;
-    /* 밀수록 안내가 옅어져 손잡이에 눈이 가게 해요. */
-    opacity: calc(1 - var(--slide-progress) * 1.4);
+    color: var(--text);
+  }
+  .slide-confirm[data-running] .slide-confirm-fill {
+    opacity: 1;
   }
   .slide-confirm[data-running] .slide-confirm-label {
-    opacity: 1;
-    background: none;
     color: var(--semantic-static-white);
-    animation: none;
   }
-  @keyframes slide-confirm-shine {
-    from {
-      background-position: 100% 0;
-    }
-    to {
-      background-position: 0% 0;
-    }
+  /* 끝까지 밀면 손잡이는 흰 원 + 강조색 아이콘으로 바탕과 한 벌이 돼요 */
+  .slide-confirm[data-running] .slide-confirm-handle {
+    background: var(--semantic-static-white);
+    box-shadow: none;
+    color: var(--slide-accent);
   }
   .slide-confirm-handle {
     position: absolute;
-    z-index: 2;
+    z-index: calc(var(--z-raised) + 1);
     top: 4px;
     left: calc(4px + var(--slide-progress) * (100% - 48px));
     display: grid;
@@ -93,67 +80,45 @@
     width: 40px;
     height: 40px;
     border-radius: var(--radius-full);
-    background: var(--semantic-static-white);
-    box-shadow:
-      0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-12)),
-      0 3px 8px rgba(var(--semantic-static-black-rgb), var(--opacity-12));
-    color: var(--slide-accent);
+    background: var(--glass-sheen), var(--glass-lens-fill);
+    -webkit-backdrop-filter: var(--glass-lens-filter);
+    backdrop-filter: var(--glass-lens-filter);
+    box-shadow: var(--glass-overlay-rim), var(--glass-control-shadow);
+    color: var(--text);
     cursor: grab;
     touch-action: none;
     transition:
       left var(--motion-duration-slide) var(--motion-ease-slide),
-      scale var(--motion-duration-spring) var(--motion-ease-spring),
-      background-color var(--motion-duration-enter) var(--motion-ease-standard),
-      color var(--motion-duration-enter) var(--motion-ease-standard);
+      scale var(--motion-duration-spring) var(--motion-ease-spring);
   }
   .slide-confirm-handle svg {
     stroke-width: 2.25;
   }
-  /* 끄는 동안: 맑은 유리 렌즈 */
   .slide-confirm[data-dragging] .slide-confirm-handle {
-    scale: 1.12;
-    background: var(--glass-sheen),
-      rgba(var(--semantic-static-white-rgb), var(--opacity-22));
-    -webkit-backdrop-filter: blur(2px) saturate(160%);
-    backdrop-filter: blur(2px) saturate(160%);
-    box-shadow:
-      inset 0 1px 0 rgba(var(--semantic-static-white-rgb), var(--opacity-74)),
-      inset 0 0 0 1px rgba(var(--semantic-static-white-rgb), var(--opacity-35)),
-      0 6px 16px rgba(var(--slide-accent-rgb), var(--opacity-28));
-    color: var(--semantic-static-white);
+    scale: var(--glass-lens-stretch);
     cursor: grabbing;
+    transition: scale var(--motion-duration-spring) var(--motion-ease-spring);
   }
-  .slide-confirm[data-dragging] .slide-confirm-handle,
   .slide-confirm[data-dragging] .slide-confirm-fill {
-    transition-property: scale, background-color, color;
+    transition: opacity var(--motion-duration-enter) var(--motion-ease-standard);
   }
   .slide-confirm-handle:focus-visible {
     outline: 2px solid var(--semantic-line-brand-focus);
     outline-offset: 3px;
   }
-  .slide-confirm[data-running] .slide-confirm-handle {
-    background: rgba(var(--semantic-static-white-rgb), var(--opacity-22));
-    box-shadow: inset 0 0 0 1px
-      rgba(var(--semantic-static-white-rgb), var(--opacity-35));
-    color: var(--semantic-static-white);
-  }
-  /* 손잡이 위 진행 표시 */
   .slide-confirm-handle .spinner {
-    border-color: rgba(var(--semantic-static-white-rgb), var(--opacity-35));
-    border-top-color: var(--semantic-static-white);
+    border-color: var(--line-strong);
+    border-top-color: currentColor;
   }
   .slide-confirm[aria-disabled="true"] .slide-confirm-handle,
   .slide-confirm[data-running] .slide-confirm-handle {
     cursor: default;
   }
   @media (prefers-reduced-motion: reduce) {
-    .slide-confirm-label {
-      animation: none;
-      background: none;
-      color: var(--text-secondary);
-    }
-    .slide-confirm[data-dragging] .slide-confirm-handle {
-      scale: 1;
+    .slide-confirm .slide-confirm-handle,
+    .slide-confirm .slide-confirm-fill,
+    .slide-confirm[data-dragging] :is(.slide-confirm-handle, .slide-confirm-fill) {
+      transition: none;
     }
   }
 }

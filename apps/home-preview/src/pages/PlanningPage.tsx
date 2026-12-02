@@ -250,7 +250,7 @@ export function PlanningPage() {
                       setProposalOpen(true);
                     }}
                   >
-                    <Icon name="calendar" size={16} />
+                    <Icon name="calendar" variant="fill" size={16} />
                     {t("균등 배분 초안")}
                   </Button>
                 ) : (
@@ -261,7 +261,7 @@ export function PlanningPage() {
                       setProposalOpen(true);
                     }}
                   >
-                    <Icon name="sparkles" size={16} />
+                    <Icon name="sparkles" variant="fill" size={16} />
                     {t("투고일로 계획 제안받기")}
                   </Button>
                 )}
@@ -275,7 +275,10 @@ export function PlanningPage() {
       {tab === "roadmap" ? (
         <>
           <div className="planning-summary">
-            <StatusBadge tone="blue" icon={<Icon name="flag" size={14} />}>
+            <StatusBadge
+              tone="blue"
+              icon={<Icon name="flag" variant="fill" size={14} />}
+            >
               {phases.find((p) => p.id === research.currentPhaseId)?.title ??
                 phases.find((p) => p.status === "active")?.title ??
                 t("현재 단계 미정")}
@@ -419,7 +422,7 @@ export function PlanningPage() {
                           disabled={busy}
                           onClick={() => setPhase(p)}
                         >
-                          <Icon name="edit" size={16} />
+                          <Icon name="edit" variant="fill" size={16} />
                         </Button>
                       </div>
                       <p>
@@ -460,7 +463,7 @@ export function PlanningPage() {
                               })
                             }
                           >
-                            <Icon name="flag" size={14} />
+                            <Icon name="flag" variant="fill" size={14} />
                             {t("현재 단계로 설정")}
                           </Button>
                         </div>
@@ -1087,6 +1090,7 @@ export function PollPage() {
                     icon={
                       <Icon
                         name={m.available.includes(o.id) ? "check" : "user"}
+                        variant="fill"
                         size={13}
                       />
                     }

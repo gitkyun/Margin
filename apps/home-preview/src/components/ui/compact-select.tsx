@@ -79,7 +79,7 @@ export function CompactSelect({
         <Select.Content
           className="compact-select-content"
           position="popper"
-          sideOffset={4}
+          sideOffset={8}
           collisionPadding={12}
         >
           <Select.Viewport className="compact-select-viewport">
@@ -175,7 +175,7 @@ export function CompactCombobox({
         <Popover.Content
           className="compact-combobox-content"
           align="start"
-          sideOffset={4}
+          sideOffset={8}
           collisionPadding={12}
           onKeyDown={(event) => {
             if (event.key === "Escape") event.stopPropagation();
