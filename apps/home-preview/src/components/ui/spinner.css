@@ -1,0 +1,15 @@
+.ds-spinner.ds-spinner {
+  display: inline-flex;
+  flex: none;
+}
+
+.ds-spinner svg circle {
+  stroke: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-spinner svg circle {
+    animation: none;
+    stroke-dasharray: 58 21;
+  }
+}

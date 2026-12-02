@@ -2,11 +2,13 @@ import {
   cloneElement,
   Fragment,
   isValidElement,
+  useCallback,
   useId,
   type ReactNode,
 } from "react";
+import { PushBadge } from "@montage-ui/core";
 import { t } from "@/lib/i18n";
-import "./ds.css";
+import "./notification-badge.css";
 
 export type NotificationBadgeProps = {
   count?: number;
@@ -27,6 +29,13 @@ export function NotificationBadge({
   const total =
     count !== undefined && Number.isFinite(count) ? Math.floor(count) : 0;
   const showBadge = dot || total > 0;
+  // Montage's marker only hides from assistive technology when invisible.
+  const hideMarker = useCallback((wrapper: HTMLElement | null) => {
+    wrapper
+      ?.querySelector('[data-component="push-badge"]')
+      ?.setAttribute("aria-hidden", "true");
+  }, []);
+  const inlineElement = { as: "span" };
 
   const anchor =
     showBadge &&
@@ -43,25 +52,24 @@ export function NotificationBadge({
       : children;
 
   return (
-    <span className="ds-notification-badge">
+    <PushBadge
+      {...inlineElement}
+      ref={showBadge ? hideMarker : undefined}
+      className="ds-notification-badge"
+      variant={dot ? "dot" : "max-count"}
+      invisible={!showBadge}
+      text={total}
+      maxCount={max}
+    >
       {anchor}
       {showBadge && (
-        <>
-          <span
-            className="ds-notification-marker"
-            data-dot={dot || undefined}
-            aria-hidden="true"
-          >
-            {!dot && (total > max ? `${max}+` : total)}
-          </span>
-          <span id={descriptionId} className="sr-only">
-            {label ??
-              (total > 0
-                ? t("새 알림 {count}개", { count: total })
-                : t("새 알림"))}
-          </span>
-        </>
+        <span id={descriptionId} className="sr-only">
+          {label ??
+            (total > 0
+              ? t("새 알림 {count}개", { count: total })
+              : t("새 알림"))}
+        </span>
       )}
-    </span>
+    </PushBadge>
   );
 }

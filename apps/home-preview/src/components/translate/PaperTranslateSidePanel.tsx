@@ -1,3 +1,4 @@
+import { Spinner } from "@/components/ui/spinner";
 import { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import { toast } from "sonner";
@@ -347,7 +348,7 @@ export function PaperTranslateSidePanel({
       {isRunning ? (
         <div className="paper-translate-status" role="status">
           <div className="paper-translate-status-row">
-            <span className="spinner" />
+            <Spinner size={15} />
             <p>
               {scope === "page"
                 ? t("{page}쪽을 학술 한국어로 번역·요약하고 있어요.", {

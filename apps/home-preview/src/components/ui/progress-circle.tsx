@@ -1,4 +1,4 @@
-import "./ds.css";
+import "./progress-circle.css";
 
 export type ProgressCircleProps = {
   value?: number;

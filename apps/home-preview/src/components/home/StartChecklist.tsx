@@ -1,3 +1,4 @@
+import { ProgressIndicator } from "@montage-ui/core";
 import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -159,16 +160,23 @@ export function StartChecklist({
             {`${Math.round(shownRatio * items.length)} / ${items.length}`}
           </span>
         </h2>
-        <div
+        <ProgressIndicator
           className="rh-start-progress"
-          role="progressbar"
+          percent={shownRatio * 100}
           aria-label={t("시작하기 진행")}
           aria-valuemin={0}
           aria-valuemax={items.length}
           aria-valuenow={done}
-        >
-          <span style={{ width: `${shownRatio * 100}%` }} />
-        </div>
+          aria-valuetext={undefined}
+          sx={{
+            flex: 1,
+            height: "var(--spacing-4)",
+            borderRadius: "var(--radius-4)",
+            "&::after": {
+              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+            },
+          }}
+        />
         <Button
           variant="ghost"
           size="icon-xs"

@@ -1,0 +1,3 @@
+.ds-notification-badge [data-component="push-badge"] {
+  pointer-events: none;
+}

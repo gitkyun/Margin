@@ -10,6 +10,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Callout } from "../src/components/ui/callout";
 import { Chip, TagGroup } from "../src/components/ui/chip";
 import { NotificationBadge } from "../src/components/ui/notification-badge";
+import { Meter } from "../src/components/ui/patterns";
+import { Spinner } from "../src/components/ui/spinner";
 import { ProgressCircle } from "../src/components/ui/progress-circle";
 import { SkeletonText } from "../src/components/ui/skeleton";
 
@@ -145,6 +147,31 @@ describe("Padding component accessibility", () => {
     expect(screen.queryByRole("alert")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "안내 닫기" }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("preserves the meter scale while rendering the Montage percentage", () => {
+    render(<Meter value={2} max={3} label="준비" />);
+    const meter = screen.getByRole("meter", {
+      name: "준비",
+      value: { min: 0, max: 3, now: 2 },
+    });
+    expect(meter.dataset.component).toBe("progress-indicator");
+    expect(meter.hasAttribute("aria-valuetext")).toBe(false);
+  });
+
+  it("keeps the decorative circular loading indicator inline in a button", () => {
+    render(
+      <button>
+        <Spinner size={14} />
+        저장 중
+      </button>,
+    );
+    const indicator = screen.getByRole("button", {
+      name: "저장 중",
+    }).firstElementChild;
+    expect(indicator?.tagName).toBe("SPAN");
+    expect(indicator?.getAttribute("aria-hidden")).toBe("true");
+    expect(indicator?.querySelector("svg circle")).toBeTruthy();
   });
 
   it("hides skeleton shapes from screen readers under a busy region", () => {
