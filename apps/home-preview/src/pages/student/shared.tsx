@@ -23,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ConfirmAlert } from "@/components/ConfirmDialog";
 import { Icon } from "@/components/icons";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 
@@ -202,31 +203,22 @@ export function FormDialog({
           </FormNavigationGuard>
         </DialogContent>
       </Dialog>
-      <Dialog open={discardOpen} onOpenChange={setDiscardOpen}>
-        <DialogContent className="student-dialog">
-          <DialogHeader>
-            <DialogTitle>{t("저장하지 않고 닫을까요?")}</DialogTitle>
-            <DialogDescription>
-              {t("입력한 내용은 사라져요.")}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDiscardOpen(false)}>
-              {t("계속 작성")}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                setDirty(false);
-                setDiscardOpen(false);
-                onOpenChange(false);
-              }}
-            >
-              {t("버리고 닫기")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmAlert
+        open={discardOpen}
+        options={{
+          title: t("저장하지 않고 닫을까요?"),
+          description: t("입력한 내용은 사라져요."),
+          cancelLabel: t("계속 작성"),
+          confirmLabel: t("버리고 닫기"),
+          destructive: true,
+        }}
+        onResult={(confirmed) => {
+          setDiscardOpen(false);
+          if (!confirmed) return;
+          setDirty(false);
+          onOpenChange(false);
+        }}
+      />
     </>
   );
 }

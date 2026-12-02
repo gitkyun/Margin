@@ -730,17 +730,6 @@
   .margin-dialog-body > p {
     margin-block: 0;
   }
-  .margin-dialog-footer {
-    display: flex;
-    flex: none;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--spacing-8);
-    min-width: 0;
-    /* 본문 ↔ 버튼 줄 24 = 틀 간격 20 + 4 */
-    margin-top: var(--spacing-4);
-  }
   @media (max-width: 767px) {
     [data-slot="dialog-content"] {
       --margin-dialog-max-width: 480px;
@@ -757,23 +746,7 @@
       );
     }
   }
-  /* 아주 좁은 화면(479px 이하): 버튼들이 같은 너비로 한 줄을 나눠 씁니다(배치 규칙 2-2 대화상자). */
-  @media (max-width: 479px) {
-    .margin-dialog-footer {
-      flex-wrap: nowrap;
-    }
-    .margin-dialog-footer > * {
-      flex: 1 1 0;
-      min-width: 0;
-    }
-    /* 버튼이 셋 이상이면 보조 행동(첫 버튼)이 윗줄을 쓰고, [취소][주 행동]이 아랫줄을 나눕니다. */
-    .margin-dialog-footer:has(> :nth-child(3)) {
-      flex-wrap: wrap;
-    }
-    .margin-dialog-footer:has(> :nth-child(3)) > :first-child {
-      flex-basis: 100%;
-    }
-  }
+  /* 버튼 줄(.margin-dialog-footer)은 components/ui/dialog-footer.css가 맡습니다. */
   .inline-form {
     display: flex;
     gap: 8px;

@@ -1,0 +1,57 @@
+/* 대화상자 버튼 줄. components/ui/dialog.tsx DialogFooter = Montage ActionArea(compact).
+   Montage가 감싸개에 낸 간격은 emotion 클래스라 @layer 바깥에서 이 선택자로 덮습니다.
+   규칙(padding-guidelines 7절 4번): 오른쪽 끝, 주 행동이 맨 오른쪽, 버튼 간격 8px,
+   설명(caption)은 왼쪽, 600px 이하에서는 버튼이 같은 폭으로 가로를 채웁니다. */
+.margin-dialog-footer {
+  /* 바깥 여백은 대화상자 틀이 잡습니다. ActionArea 기본 20px를 0으로 둡니다. */
+  --action-area-margin-x: 0px;
+  --action-area-margin-y: 0px;
+  flex: none;
+  min-width: 0;
+  /* 본문 ↔ 버튼 줄 24 = 틀 간격 20 + 4 */
+  margin-top: var(--spacing-4);
+}
+
+.margin-dialog-footer [data-role="action-area-wrapper"] {
+  gap: var(--spacing-8);
+}
+
+.margin-dialog-footer [data-role="action-area-compact-wrapper"] {
+  gap: var(--spacing-12);
+}
+
+.margin-dialog-footer [data-role="action-area-caption"] {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 600px) {
+  .margin-dialog-footer [data-role="action-area-wrapper"] {
+    align-self: stretch;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .margin-dialog-footer [data-role="action-area-wrapper"] > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* 버튼이 셋 이상이면 보조 행동(첫 버튼)이 윗줄을 쓰고, [취소][주 행동]이 아랫줄을 나눕니다. */
+  .margin-dialog-footer
+    [data-role="action-area-wrapper"]:has(> :nth-child(3))
+    > :first-child {
+    flex-basis: 100%;
+  }
+
+  /* 설명이 있으면 버튼 위에 놓고 버튼 줄은 가로를 채웁니다. */
+  .margin-dialog-footer [data-role="action-area-compact-wrapper"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .margin-dialog-footer
+    [data-role="action-area-compact-wrapper"]
+    > [data-role="action-area-wrapper"] {
+    flex-shrink: 1;
+  }
+}

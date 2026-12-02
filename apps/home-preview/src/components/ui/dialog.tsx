@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ActionArea,
   IconButton,
   Modal,
   ModalContainer,
@@ -18,9 +19,39 @@ import {
   ModalSummary,
 } from "@montage-ui/core";
 import { IconClose } from "@montage-ui/icon";
+import "./dialog-footer.css";
 
 /** 닫기 버튼이 대화상자를 닫을 수 있게 Dialog의 onOpenChange를 내려 줍니다. */
 const DialogCloseContext = createContext<(() => void) | undefined>(undefined);
+
+/**
+ * 열리는 순간의 포커스를 기억했다가 닫힐 때 돌려줍니다(WCAG 2.4.3).
+ * Montage Modal·Alert는 상태로 열면 연 버튼을 알 수 없어서 마진이 대신 기억합니다.
+ */
+export function useFocusReturn(open: boolean) {
+  const returnTo = useRef<Element | null>(null);
+  const wasOpen = useRef(false);
+  if (open && !wasOpen.current && typeof document !== "undefined") {
+    returnTo.current = document.activeElement;
+  }
+  useEffect(() => {
+    if (wasOpen.current && !open) {
+      const target = returnTo.current;
+      // Montage가 포커스를 정리한 다음 프레임에 돌려줍니다.
+      const frame = requestAnimationFrame(() => {
+        if (
+          target instanceof HTMLElement &&
+          target !== document.body &&
+          target.isConnected
+        )
+          target.focus();
+      });
+      wasOpen.current = false;
+      return () => cancelAnimationFrame(frame);
+    }
+    wasOpen.current = open;
+  }, [open]);
+}
 
 /**
  * 마진 공통 대화상자. 면·포커스 가두기·닫기 동작은 Montage Modal이 맡습니다.
@@ -58,28 +89,7 @@ export function Dialog({
   onOpenChange?: (open: boolean) => void;
   children?: ReactNode;
 }) {
-  const returnTo = useRef<Element | null>(null);
-  const wasOpen = useRef(false);
-  if (open && !wasOpen.current && typeof document !== "undefined") {
-    returnTo.current = document.activeElement;
-  }
-  useEffect(() => {
-    if (wasOpen.current && !open) {
-      const target = returnTo.current;
-      // Montage가 포커스를 정리한 다음 프레임에 돌려줍니다.
-      const frame = requestAnimationFrame(() => {
-        if (
-          target instanceof HTMLElement &&
-          target !== document.body &&
-          target.isConnected
-        )
-          target.focus();
-      });
-      wasOpen.current = false;
-      return () => cancelAnimationFrame(frame);
-    }
-    wasOpen.current = open;
-  }, [open]);
+  useFocusReturn(open);
   return (
     <DialogCloseContext.Provider value={() => onOpenChange?.(false)}>
       <Modal open={open} onOpenChange={onOpenChange}>
@@ -215,15 +225,31 @@ export function DialogBody({ className, ...props }: ComponentProps<"div">) {
 }
 
 /**
- * 대화상자 버튼 줄. 오른쪽 정렬, 순서는 [취소][주 행동], 사이 8px, 버튼 높이 40(Button 기본 크기).
- * 479px 이하에서는 버튼들이 같은 너비로 한 줄을 나눠 씁니다.
+ * 대화상자 버튼 줄. Montage ActionArea(compact)가 줄 구조를 맡습니다: 버튼은 오른쪽 끝,
+ * 주 행동이 맨 오른쪽(순서는 [취소][주 행동]), 설명(caption)은 왼쪽.
+ * 600px 이하에서는 버튼들이 같은 너비로 가로를 채웁니다(padding-guidelines 7절 4번).
+ * ActionArea의 바깥 여백은 대화상자 틀이 잡으므로 dialog-footer.css에서 0으로 둡니다.
  */
-export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
+export function DialogFooter({
+  className,
+  caption,
+  children,
+  ...props
+}: Omit<ComponentProps<"div">, "color" | "style"> & {
+  /** 버튼 왼쪽에 놓는 짧은 설명(예: 저장 위치 안내). */
+  caption?: ReactNode;
+  style?: CSSProperties;
+}) {
   return (
-    <div
+    <ActionArea
+      {...(props as Record<string, unknown>)}
       data-slot="dialog-footer"
       className={["margin-dialog-footer", className].filter(Boolean).join(" ")}
-      {...props}
-    />
+      variant="compact"
+      background={false}
+      caption={caption}
+    >
+      {children}
+    </ActionArea>
   );
 }
