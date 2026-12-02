@@ -26,8 +26,13 @@
     touch-action: pan-y;
   }
   .slide-confirm[data-tone="danger"] {
-    --slide-accent: var(--semantic-surface-negative-strong);
-    --slide-accent-rgb: var(--semantic-surface-negative-strong-rgb);
+    /* surface-negative-strong은 12~22% 옅은 바탕이라 흰 손잡이 화살표와 실행 채움이 묻힘 */
+    --slide-accent: color-mix(
+      in srgb,
+      var(--semantic-foreground-negative-strong) 88%,
+      var(--semantic-static-black)
+    );
+    --slide-accent-rgb: var(--semantic-foreground-negative-strong-rgb);
   }
   .slide-confirm[aria-disabled="true"] {
     opacity: 0.4;

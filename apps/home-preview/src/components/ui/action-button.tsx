@@ -128,15 +128,17 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
           </span>
         </span>
         <span className="ds-action-drop" aria-hidden="true">
-          {status === "pending" ? (
-            <span className="ds-action-spin" />
-          ) : status === "done" ? (
-            <Icon name="check" />
-          ) : status === "error" ? (
-            <Icon name="refresh" />
-          ) : (
-            <Icon name={icon} />
-          )}
+          <span key={status} className="ds-action-drop-icon">
+            {status === "pending" ? (
+              <span className="ds-action-spin" />
+            ) : status === "done" ? (
+              <Icon name="check" />
+            ) : status === "error" ? (
+              <Icon name="refresh" />
+            ) : (
+              <Icon name={icon} />
+            )}
+          </span>
         </span>
         <span className="sr-only" role="status" aria-live="polite">
           {status === "idle" ? "" : labels[status]}

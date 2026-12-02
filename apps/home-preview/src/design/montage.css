@@ -390,3 +390,9 @@
 [data-placement] > [role="dialog"][data-status] > div {
   background: transparent;
 }
+
+/* Montage Checkbox 내부 체크 표시는 부모의 자손 span·svg 색 규칙에 덮이지 않게 흰색을 유지합니다. */
+[data-component="checkbox"] [data-role="checkbox-icon-wrapper"],
+[data-component="checkbox"] [data-role="checkbox-icon-wrapper"] svg {
+  color: var(--semantic-static-white);
+}

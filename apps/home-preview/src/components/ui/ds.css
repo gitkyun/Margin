@@ -173,53 +173,71 @@
     border-radius: var(--_r);
     background: var(--_fill);
     transition:
-      border-radius var(--motion-duration-morph) var(--motion-ease-spring),
-      padding var(--motion-duration-morph) var(--motion-ease-spring);
+      border-radius var(--motion-duration-morph) var(--motion-ease-glide),
+      padding-inline var(--motion-duration-morph) var(--motion-ease-glide),
+      background-color var(--motion-duration-enter) var(--motion-ease-standard);
   }
   .ds-action-label {
     display: inline-grid;
     justify-items: center;
+    overflow: hidden;
   }
-  /* 글자 바뀜: 이전 글자가 위로, 새 글자가 아래에서 */
+  /* 글자 바뀜: 이전 글자가 가려지고 새 글자가 아래에서 올라옴 */
   .ds-action-label > span {
     grid-area: 1 / 1;
     transition:
       opacity var(--motion-duration-enter) var(--motion-ease-standard),
-      transform var(--motion-duration-enter) var(--motion-ease-standard);
+      transform var(--motion-duration-enter) var(--motion-ease-glide);
   }
   .ds-action-label > span[aria-hidden="true"] {
     opacity: 0;
-    transform: translateY(40%);
+    transform: translateY(35%);
+    pointer-events: none;
   }
   .ds-action-drop {
     position: relative;
     display: grid;
     place-items: center;
+    flex: none;
     width: var(--_h);
     margin-left: var(--_gap);
-    border-radius: var(--radius-full);
+    border-radius: calc(var(--_h) / 2);
     background: var(--_fill);
     transition:
-      margin var(--motion-duration-morph) var(--motion-ease-spring),
-      border-radius var(--motion-duration-morph) var(--motion-ease-spring),
-      transform var(--motion-duration-morph) var(--motion-ease-spring);
+      margin-left var(--motion-duration-morph) var(--motion-ease-glide),
+      border-radius var(--motion-duration-morph) var(--motion-ease-glide),
+      transform var(--motion-duration-morph) var(--motion-ease-glide),
+      background-color var(--motion-duration-enter) var(--motion-ease-standard);
   }
-  /* 합쳐지는 순간 사이를 메우는 다리(물방울 목) */
+  /* 합쳐지는 순간 사이를 메우는 다리(물방울 목): overshoot 없는 glide 이징으로 높이 100%를 넘지 않음 */
   .ds-action-drop::before {
     content: "";
     position: absolute;
-    right: 100%;
+    right: calc(100% - 1px);
     top: 50%;
     width: calc(var(--_gap) + 2px);
     height: 0;
+    opacity: 0;
     background: var(--_fill);
     transform: translateY(-50%);
-    transition: height var(--motion-duration-morph) var(--motion-ease-spring);
+    pointer-events: none;
+    transition:
+      height var(--motion-duration-morph) var(--motion-ease-glide),
+      opacity var(--motion-duration-enter) var(--motion-ease-standard),
+      background-color var(--motion-duration-enter) var(--motion-ease-standard);
+  }
+  .ds-action-drop-icon {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    animation: ds-action-icon-in var(--motion-duration-enter)
+      var(--motion-ease-glide) both;
   }
   .ds-action-drop svg {
     width: 45%;
     height: 45%;
-    transition: transform var(--motion-duration-enter) var(--motion-ease-spring);
+    transition: transform var(--motion-duration-enter) var(--motion-ease-glide);
   }
   @media (hover: hover) {
     .ds-action[data-status="idle"]:hover .ds-action-drop {
@@ -232,6 +250,7 @@
   .ds-action[data-status="pending"] .ds-action-body,
   .ds-action[data-status="done"] .ds-action-body,
   .ds-action[data-status="error"] .ds-action-body {
+    padding-inline: calc(var(--_h) * 0.4 + var(--_gap) / 2);
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
@@ -243,10 +262,13 @@
     border-end-start-radius: 0;
     border-start-end-radius: var(--_r);
     border-end-end-radius: var(--_r);
+    transform: translateX(0);
   }
   .ds-action[data-status="pending"] .ds-action-drop::before,
-  .ds-action[data-status="done"] .ds-action-drop::before {
+  .ds-action[data-status="done"] .ds-action-drop::before,
+  .ds-action[data-status="error"] .ds-action-drop::before {
     height: 100%;
+    opacity: 1;
   }
   .ds-action[data-status="error"] {
     /* surface-negative-*는 12~% 옅은 바탕이라 흰 글자가 보이지 않음. 진한 빨강 글자색을 바탕으로 씀 */
@@ -299,6 +321,16 @@
   @keyframes ds-spin {
     to {
       transform: rotate(1turn);
+    }
+  }
+  @keyframes ds-action-icon-in {
+    from {
+      opacity: 0;
+      transform: scale(0.82);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
     }
   }
 
@@ -423,6 +455,7 @@
   .ds-badge {
     --_c: var(--semantic-foreground-neutral-secondary);
     --_c-rgb: var(--semantic-foreground-neutral-secondary-rgb);
+    --_ink: var(--_c);
     position: relative;
     display: inline-flex;
     flex: none;
@@ -432,7 +465,7 @@
     padding: 0 var(--spacing-8);
     border-radius: var(--radius-8);
     background: rgba(var(--_c-rgb), var(--opacity-8));
-    color: var(--_c);
+    color: var(--_ink);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
     letter-spacing: var(--typography-caption1-letterSpacing);
@@ -450,22 +483,39 @@
   .ds-badge[data-tone="blue"] {
     --_c: var(--semantic-foreground-brand-primary);
     --_c-rgb: var(--semantic-foreground-brand-primary-rgb);
+    --_ink: var(--_c);
   }
   .ds-badge[data-tone="green"] {
     --_c: var(--semantic-foreground-positive-primary);
     --_c-rgb: var(--semantic-foreground-positive-primary-rgb);
+    --_ink: color-mix(
+      in srgb,
+      var(--semantic-foreground-positive-primary) 70%,
+      var(--semantic-foreground-neutral-primary)
+    );
   }
   .ds-badge[data-tone="amber"] {
     --_c: var(--semantic-foreground-cautionary-primary);
     --_c-rgb: var(--semantic-foreground-cautionary-primary-rgb);
+    --_ink: color-mix(
+      in srgb,
+      var(--semantic-foreground-cautionary-primary) 68%,
+      var(--semantic-foreground-neutral-primary)
+    );
   }
   .ds-badge[data-tone="red"] {
     --_c: var(--semantic-foreground-negative-primary);
     --_c-rgb: var(--semantic-foreground-negative-primary-rgb);
+    --_ink: color-mix(
+      in srgb,
+      var(--semantic-foreground-negative-primary) 76%,
+      var(--semantic-foreground-neutral-primary)
+    );
   }
   .ds-badge[data-tone="violet"] {
     --_c: var(--semantic-foreground-accent-violet);
     --_c-rgb: var(--semantic-foreground-accent-violet-rgb);
+    --_ink: var(--_c);
   }
   .ds-badge[data-variant="solid"] {
     background: var(--_c);
@@ -961,7 +1011,7 @@
     transition: width var(--motion-duration-morph) var(--motion-ease-glide);
   }
   .ds-meter[data-complete] .ds-meter-value {
-    background: var(--semantic-surface-positive-primary, var(--success));
+    background: var(--semantic-foreground-positive-primary);
   }
 
   /* 단축키 표시(Kbd) */
@@ -1002,19 +1052,23 @@
   @media (prefers-reduced-motion: reduce) {
     .ds-badge[data-live]::after,
     .ds-badge[data-live] .ds-badge-dot,
-    .ds-action-spin {
-      animation-duration: 0s;
-      animation-iteration-count: 1;
-    }
-    .ds-action-spin {
-      animation: ds-breathe 1600ms linear infinite;
+    .ds-action-spin,
+    .ds-action-drop-icon {
+      animation: none;
     }
     .ds-segmented-lens,
+    .ds-action,
     .ds-action-drop,
+    .ds-action-drop::before,
+    .ds-action-drop svg,
     .ds-action-body,
+    .ds-action-label > span,
     .ds-accordion-panel,
     .ds-accordion-item {
       transition-duration: 0s;
+    }
+    .ds-action-label > span[aria-hidden="true"] {
+      transform: none;
     }
   }
 }
@@ -1123,13 +1177,17 @@
     width: 16px;
     height: 16px;
     border-radius: var(--radius-full);
-    background: var(--semantic-surface-positive-primary, var(--success));
+    /* surface-positive-primary는 8% 투명 초록이라 흰 체크가 묻힘. 진한 불투명 초록으로 대비 3:1 이상을 확보함 */
+    background: color-mix(
+      in srgb,
+      var(--semantic-foreground-positive-primary) 70%,
+      var(--semantic-static-black)
+    );
     color: var(--semantic-static-white);
   }
   .ds-asset-acc-check svg {
-    width: 10px;
-    height: 10px;
-    stroke-width: 3;
+    width: 11px;
+    height: 11px;
   }
   .ds-asset-acc-dot {
     width: 10px;
