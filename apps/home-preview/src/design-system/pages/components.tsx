@@ -70,7 +70,7 @@ export function ButtonPage() {
       hero={
         <>
           <BackdropArt />
-          <div style={{ position: "relative", display: "flex", gap: 12 }}>
+          <div className="dsx-hero-overlay dsx-inline-row is-md">
             <Button variant="glass">자료 열기</Button>
             <Button variant="glass-primary">미팅 시작</Button>
           </div>
@@ -92,7 +92,13 @@ export function ButtonPage() {
         />
       </DocSection>
       <DocSection title="종류" description="위계는 네 단계입니다. 주 행동 하나만 진하게 둡니다.">
-        <Preview>
+        <Preview
+          code={`<Button>미팅 준비하기</Button>
+<Button variant="secondary">기록 열기</Button>
+<Button variant="outline">취소</Button>
+<Button variant="ghost">모두 보기</Button>
+<Button variant="destructive">삭제</Button>`}
+        >
           <Specimens
             items={[
               { label: "default · 주 행동", node: <Button>미팅 준비하기</Button> },
@@ -129,14 +135,14 @@ export function ButtonPage() {
       <DocSection title="쓰는 법">
         <DoDont
           doContent={
-            <span style={{ display: "flex", gap: 8 }}>
+            <span className="dsx-inline-row">
               <Button variant="outline">취소</Button>
               <Button>보내기</Button>
             </span>
           }
           doText="주 행동은 오른쪽 끝에 하나. 보조 행동은 outline."
           dontContent={
-            <span style={{ display: "flex", gap: 8 }}>
+            <span className="dsx-inline-row">
               <Button>임시 저장</Button>
               <Button>보내기</Button>
             </span>
@@ -169,7 +175,7 @@ export function ActionButtonPage() {
       title="Action Button"
       description="한 번 누르면 결과가 버튼 위에 나타나는 버튼입니다. 화살표 물방울이 본체로 합쳐지며 실행 중을 알리고, 끝나면 체크로 바뀐 뒤 잠시 후 돌아옵니다. 링크 복사·보내기·AI 정리처럼 결과가 바로 나오는 행동에 씁니다."
       hero={
-        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
+        <div className="dsx-inline-row is-lg is-center">
           <ActionButton onAction={() => wait(1400)} pendingLabel="보내는 중" doneLabel="보냈어요" icon="send" size="lg">
             교수님께 보내기
           </ActionButton>
@@ -333,7 +339,7 @@ export function BadgePage() {
       title="Badge"
       description="상태를 짧게 붙이는 표시입니다. 색은 뜻이 정해져 있습니다. 진행 중인 것 하나(녹음·AI 정리)에만 빛이 흐르는 live를 씁니다."
       hero={
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+        <div className="dsx-inline-row is-md is-center">
           <Badge tone="red" live size="md">녹음 중 12:04</Badge>
           <Badge tone="amber" size="md">오늘</Badge>
           <Badge tone="green" size="md">고쳤어요</Badge>
@@ -371,9 +377,9 @@ export function BadgePage() {
       </DocSection>
       <DocSection title="쓰는 법">
         <DoDont
-          doContent={<span style={{ display: "flex", gap: 6 }}><Badge>카톡 피드백</Badge><Badge tone="amber">오늘</Badge></span>}
+          doContent={<span className="dsx-inline-row is-tight"><Badge>카톡 피드백</Badge><Badge tone="amber">오늘</Badge></span>}
           doText="출처는 회색, 판단이 필요한 기한만 색."
-          dontContent={<span style={{ display: "flex", gap: 6 }}><Badge tone="red" live>오늘</Badge><Badge tone="blue" live>진행</Badge><Badge tone="violet" live>AI</Badge></span>}
+          dontContent={<span className="dsx-inline-row is-tight"><Badge tone="red" live>오늘</Badge><Badge tone="blue" live>진행</Badge><Badge tone="violet" live>AI</Badge></span>}
           dontText="live를 여러 개 두지 않습니다. 흐르는 빛은 지금 진행 중인 단 하나."
         />
       </DocSection>
@@ -392,7 +398,7 @@ export function SlidePage() {
       title="Slide to Confirm"
       description="되돌리기 어려운 행동을 손으로 끝까지 밀어야 실행되게 합니다. 쉬는 손잡이는 흰 원판, 끄는 동안 맑은 유리 렌즈로 부풀고 뒤로 색이 따라옵니다."
       hero={
-        <div style={{ width: 360 }}>
+        <div className="dsx-box-360">
           <SlideToConfirm label="밀어서 공유 중지" confirmLabel="공유를 중지하는 중" onConfirm={() => wait(1200)} />
         </div>
       }
@@ -436,10 +442,10 @@ export function SurfacePage() {
       hero={
         <>
           <BackdropArt />
-          <GlassSurface material="regular" radius={20} style={{ position: "relative", display: "flex", alignItems: "center", gap: 14, padding: "14px 16px 14px 20px", minWidth: 340 }}>
+          <GlassSurface material="regular" radius={20} className="dsx-glass-recorder-demo">
             <Badge tone="red" live>녹음 중</Badge>
-            <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 700, fontSize: 20 }}>12:04</span>
-            <span style={{ flex: 1 }} />
+            <span className="dsx-recorder-time">12:04</span>
+            <span className="dsx-spacer" />
             <Button variant="glass" size="icon-sm" aria-label="일시 정지"><Icon name="pause" /></Button>
             <Button variant="glass-primary" size="sm">끝내기</Button>
           </GlassSurface>
@@ -449,7 +455,7 @@ export function SurfacePage() {
       <DocSection title="재질" description="얇음·보통·두꺼움. 배경을 바꿔 보세요.">
         <Preview backdrop="art" switchable minHeight={220}>
           {(["thin", "regular", "thick"] as const).map((m) => (
-            <GlassSurface key={m} material={m} style={{ width: 160, height: 104, display: "grid", placeItems: "center", fontWeight: 600 }}>
+            <GlassSurface key={m} material={m} className="dsx-glass-tier-demo">
               {m}
             </GlassSurface>
           ))}
@@ -648,7 +654,7 @@ export function SelectPage() {
       title="Select"
       description="정해진 값 중 하나를 고르는 상자입니다. 폼 안은 48, 목록 위 필터는 40입니다. 목록 면은 메뉴와 같은 유리입니다."
       hero={
-        <div style={{ width: 280 }}>
+        <div className="dsx-box-280">
           <Choice label="공개 범위" value={v} onChange={setV} options={[{ value: "me", label: "나만" }, { value: "professor", label: "지도교수와 공유" }, { value: "lab", label: "연구실 전체" }]} />
         </div>
       }
@@ -673,11 +679,11 @@ export function ControlsPage() {
     >
       <DocSection title="Checkbox">
         <Preview align="start">
-          <div style={{ display: "grid", gap: 12 }}>
+          <div className="dsx-stack-md">
             {items.map((label, i) => (
-              <label key={label} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 15 }}>
+              <label key={label} className="dsx-check-row">
                 <Checkbox checked={checks[i]} onCheckedChange={() => setChecks((c) => c.map((x, j) => (j === i ? !x : x)))} />
-                <span style={{ color: checks[i] ? "var(--text-tertiary)" : "var(--text)", textDecoration: checks[i] ? "line-through" : undefined }}>{label}</span>
+                <span data-done={checks[i] || undefined}>{label}</span>
               </label>
             ))}
           </div>
@@ -685,10 +691,10 @@ export function ControlsPage() {
       </DocSection>
       <DocSection title="Switch">
         <Preview align="start">
-          <label style={{ display: "flex", gap: 16, alignItems: "center", justifyContent: "space-between", width: 360, fontSize: 15 }}>
+          <label className="dsx-switch-row">
             <span>
               미팅 하루 전 알림
-              <span style={{ display: "block", fontSize: 13, color: "var(--text-tertiary)" }}>가져갈 것이 남아 있을 때만 보내요</span>
+              <span className="dsx-switch-sub">가져갈 것이 남아 있을 때만 보내요</span>
             </span>
             <Switch checked={on} onCheckedChange={setOn} />
           </label>
@@ -782,7 +788,7 @@ export function AssetPage() {
       title="Asset"
       description="아이콘·이미지·글자를 같은 크기와 모양의 틀에 담아 보여 줍니다. 토스 TDS의 Asset(Frame · Content · Union) 구조를 마진 토큰으로 옮겼습니다. 목록 앞 아이콘, 파일·사람 표시처럼 틀이 반복되는 곳에 씁니다."
       hero={
-        <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+        <div className="dsx-inline-row is-xl">
           <Asset icon="file" shape="square" size="lg" />
           <Asset icon="calendar" shape="circle" size="lg" tone="brand" />
           <Asset icon="file" shape="square" size="lg" acc={<AssetAccCheck />} />
@@ -833,14 +839,14 @@ export function AssetPage() {
       <DocSection title="쓰는 법">
         <DoDont
           doContent={
-            <ul className="ds-list" style={{ width: "100%" }}>
+            <ul className="ds-list dsx-full-w">
               <li><ListRow lead={<Asset icon="file" shape="square" />} title="2장 이론적 배경 초안" meta="11월 24일 보냄" /></li>
               <li><ListRow lead={<Asset icon="file" shape="square" acc={<AssetAccCheck />} />} title="연구계획서 심사 자료" meta="교수님 확인" /></li>
             </ul>
           }
           doText="같은 목록 안에서는 같은 모양·크기·회색 틀. 상태는 모서리 표시로."
           dontContent={
-            <span style={{ display: "flex", gap: 10 }}>
+            <span className="dsx-inline-row is-md">
               <Asset icon="file" tone="violet" shape="square" />
               <Asset icon="chat" tone="amber" shape="circle" size="lg" />
               <Asset icon="sparkles" tone="brand" shape="rect" size="sm" />
@@ -1009,7 +1015,7 @@ export function SkeletonPage() {
       eyebrow="컴포넌트 · 불러오기"
       title="Skeleton"
       description="내용을 기다리는 동안 제목과 본문이 들어갈 자리를 보여 줍니다."
-      hero={<div aria-busy="true" style={{ width: "min(100%, calc(var(--spacing-80) * 4))" }}><SkeletonText /></div>}
+      hero={<div aria-busy="true" className="dsx-box-320"><SkeletonText /></div>}
     >
       <DocSection title="구성">
         <Anatomy
@@ -1034,7 +1040,7 @@ export function SkeletonPage() {
       </DocSection>
       <DocSection title="쓰는 법">
         <DoDont
-          doContent={<div style={{ width: "100%" }}><SkeletonText lines={2} /></div>}
+          doContent={<div className="dsx-full-w"><SkeletonText lines={2} /></div>}
           doText="기록 요약 두 줄을 불러오는 자리에는 두 줄을 둡니다."
           dontContent={<Skeleton width="var(--spacing-56)" circle />}
           dontText="기록 요약 자리에 원을 그리면 내용이 도착한 뒤 배치가 크게 바뀝니다."
