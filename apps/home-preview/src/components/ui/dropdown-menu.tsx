@@ -63,7 +63,7 @@ export function DropdownMenuContent({
   children?: ReactNode;
 }) {
   return (
-    <MenuContent position={`${side}-${align}`} sx={contentSx}>
+    <MenuContent position={`${side}-${align}`} offset={10} sx={contentSx}>
       <MenuList className={className}>{children}</MenuList>
     </MenuContent>
   );

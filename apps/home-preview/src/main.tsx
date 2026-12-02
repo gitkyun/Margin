@@ -20,6 +20,7 @@ import "@montage-ui/core/theme.css";
 import "./styles.css";
 import "./design/tokens.css";
 import "./design/glass.css";
+import "./design/glass-overlays.css";
 import "./experience.css";
 // 화면 언어를 문서에 알립니다(줄바꿈 규칙, 화면 낭독기 발음).
 document.documentElement.lang = currentLang();

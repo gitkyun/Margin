@@ -631,10 +631,11 @@ function ModelMenu({
   selected: string;
   onSelect: (model: PromptModel) => void;
 }) {
+  const reduceMotion = useReducedMotion();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className={cn(ghostButton, "group pr-2")} type="button">
+        <button className={cn(ghostButton, "glass-model-trigger group pr-2")} type="button">
           <span className="flex items-center [&_svg]:size-3.5">
             {getModelIcon(selected)}
           </span>
@@ -647,7 +648,7 @@ function ModelMenu({
                 exit={{ opacity: 0, filter: "blur(2px)" }}
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 key={selected}
-                transition={{ duration: 0.15, ease: EASE_OUT }}
+                transition={{ duration: reduceMotion ? 0 : 0.15, ease: EASE_OUT }}
               >
                 {selected}
               </motion.span>
@@ -663,7 +664,7 @@ function ModelMenu({
           grows out of its trigger. */}
       <DropdownMenuContent
         align="start"
-        className={cn(menuPanel, "w-72")}
+        className={cn(menuPanel, "glass-model-menu w-72")}
         side="top"
         sideOffset={8}
       >
@@ -684,7 +685,7 @@ function ModelMenu({
                 {model.name}
               </span>
               {model.description && (
-                <span className="block truncate text-[11px] text-[var(--text-tertiary)] ">
+                <span className="glass-model-detail block truncate text-[11px] text-[var(--text-tertiary)] ">
                   {model.description}
                 </span>
               )}

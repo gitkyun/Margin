@@ -13,6 +13,7 @@ import {
   Modal,
   ModalContainer,
   ModalContent,
+  ModalDimmer,
   ModalHeading,
   ModalSummary,
 } from "@montage-ui/core";
@@ -119,6 +120,7 @@ export function DialogContent({
       {...(rest as Record<string, unknown>)}
       className={className}
       data-slot="dialog-content"
+      dimmer={<ModalDimmer className="glass-overlay-dimmer" />}
       variant="bottom"
       sm={{ variant: "popup" }}
       size="xlarge"
