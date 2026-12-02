@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils";
+import { ensureGlassRefractFilter } from "./glass";
 import "./ds.css";
 
 export type SegmentedOption = {
@@ -51,9 +52,12 @@ export function SegmentedControl({
   const root = useRef<HTMLDivElement>(null);
   const [lens, setLens] = useState<{ x: number; w: number } | null>(null);
   const [ready, setReady] = useState(false);
-  const [pressing, setPressing] = useState(false);
   const [traveling, setTraveling] = useState(false);
   const previous = useRef(value);
+
+  useEffect(() => {
+    ensureGlassRefractFilter();
+  }, []);
 
   const measure = useCallback(() => {
     const host = root.current;
@@ -66,12 +70,12 @@ export function SegmentedControl({
     measure();
   }, [measure, value, options.length]);
 
-  // 값이 바뀌면 렌즈가 옮겨 가는 동안만 부풀어요(원본 GlassLens의 travel).
+  // 값이 바뀌면 렌즈가 옮겨 가는 동안만 부풀어요(길게 누르기 효과는 두지 않음).
   useEffect(() => {
     if (previous.current === value) return;
     previous.current = value;
     setTraveling(true);
-    const timer = window.setTimeout(() => setTraveling(false), 260);
+    const timer = window.setTimeout(() => setTraveling(false), 300);
     return () => window.clearTimeout(timer);
   }, [value]);
 
@@ -118,11 +122,8 @@ export function SegmentedControl({
       data-size={size}
       data-fill={fill || undefined}
       data-ready={ready || undefined}
-      data-pressing={pressing || undefined}
       data-traveling={traveling || undefined}
       onKeyDown={keyDown}
-      onPointerUp={() => setPressing(false)}
-      onPointerLeave={() => setPressing(false)}
       style={
         lens
           ? ({ "--_x": `${lens.x}px`, "--_w": `${lens.w}px` } as CSSProperties)
@@ -143,14 +144,15 @@ export function SegmentedControl({
             disabled={option.disabled}
             className="ds-segmented-item"
             data-value={option.value}
-            onPointerDown={() => checked && setPressing(true)}
             onClick={() => !checked && onValueChange(option.value)}
           >
-            {option.icon}
-            {option.label}
-            {option.count !== undefined && (
-              <small className="segment-count">{option.count}</small>
-            )}
+            <span className="ds-segmented-item-content">
+              {option.icon}
+              {option.label}
+              {option.count !== undefined && (
+                <small className="segment-count">{option.count}</small>
+              )}
+            </span>
           </button>
         );
       })}

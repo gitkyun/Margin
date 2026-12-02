@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { cn } from "@/lib/utils";
+import "./ds.css";
 
 export interface DisclosureProps {
   summary: ReactNode;

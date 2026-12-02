@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Slider } from "radix-ui";
 import { t } from "@/lib/i18n";
 import { Icon } from "../icons";
+import { ensureGlassRefractFilter } from "../ui/glass";
 import "./recording.css";
 
 const SPEEDS = [1, 1.25, 1.5, 2] as const;
@@ -49,6 +50,11 @@ export function RecordingAudioPlayer({
   const [duration, setDuration] = useState(initialDuration);
   const [speedIndex, setSpeedIndex] = useState(0);
   const [errorText, setErrorText] = useState("");
+  const [grabbing, setGrabbing] = useState(false);
+
+  useEffect(() => {
+    ensureGlassRefractFilter();
+  }, []);
 
   useEffect(() => {
     if (src !== undefined) {
@@ -226,22 +232,28 @@ export function RecordingAudioPlayer({
         </button>
 
         <Slider.Root
-          className="recording-player-seek"
+          className="recording-player-seek ds-glass-slider"
           min={0}
           max={maxDuration}
           step={0.1}
           value={[Math.min(currentTime, maxDuration)]}
           disabled={!resolvedSrc && !onLoadSrc}
+          data-grabbing={grabbing ? "true" : undefined}
           aria-label={t("재생 위치")}
+          onPointerDown={() => setGrabbing(true)}
+          onPointerUp={() => setGrabbing(false)}
+          onPointerCancel={() => setGrabbing(false)}
+          onLostPointerCapture={() => setGrabbing(false)}
           onValueChange={([next]) => {
             if (next !== undefined) handleSeek(next);
           }}
+          onValueCommit={() => setGrabbing(false)}
         >
           <Slider.Track className="recording-player-track">
             <Slider.Range className="recording-player-fill" />
           </Slider.Track>
           <Slider.Thumb
-            className="recording-player-thumb"
+            className="recording-player-thumb ds-glass-slider-thumb"
             aria-label={t("재생 위치")}
           />
         </Slider.Root>
