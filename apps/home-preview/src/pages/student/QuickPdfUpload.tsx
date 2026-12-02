@@ -3,7 +3,7 @@ import { SelectField } from "@/components/experience";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { ProgressIndicator } from "@montage-ui/core";
+import { FileDropzone, FileUploadRow } from "@/components/ui/file-upload";
 import { Icon } from "@/components/icons";
 import { useDisabledReason } from "@/components/common";
 import { useWorkspace } from "@/lib/workspace";
@@ -33,6 +33,7 @@ export function QuickPdfUpload({
   const [targetId, setTargetId] = useState("");
   const [progress, setProgress] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<"retry" | "register" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileReason = useDisabledReason(
     !busy && !file && t("PDF 파일을 고르면 올릴 수 있어요."),
@@ -43,13 +44,18 @@ export function QuickPdfUpload({
     (item) => item.researchId === researchId && !item.externalUrl,
   );
 
-  const { getRootProps, getInputProps, isDragActive } = useFileDrop({
+  const drop = useFileDrop({
     disabled: busy,
+    noKeyboard: true,
     onSelect: choose,
-    onError: (err) => setError(err || null),
+    onError: (err) => {
+      setFailure(null);
+      setError(err || null);
+    },
   });
   function close() {
     setOpen(false);
+    setFailure(null);
     setFile(null);
     setTargetId("");
     setProgress(null);
@@ -57,6 +63,7 @@ export function QuickPdfUpload({
   }
   function choose(chosen: File | undefined) {
     if (!chosen) return;
+    setFailure(null);
     try {
       validatePDF(chosen);
       setFile(chosen);
@@ -72,6 +79,7 @@ export function QuickPdfUpload({
     const abort = new AbortController();
     controller.current = abort;
     setBusy(true);
+    setFailure(null);
     setError(null);
     setProgress(0);
     try {
@@ -98,6 +106,7 @@ export function QuickPdfUpload({
       );
       close();
     } catch (e) {
+      setFailure(e instanceof UploadConnectionError ? "register" : "retry");
       setProgress(null);
       if (e instanceof UploadConnectionError) {
         try {
@@ -138,37 +147,55 @@ export function QuickPdfUpload({
     );
   return (
     <div className="quick-upload">
-      <div className="field">
-        <span className="field-name">{t("PDF 파일 · 500MB 이하")}</span>
-        <div
-          {...getRootProps({
-            className: `quick-upload-dropzone${isDragActive ? " is-dragging" : ""}${file ? " has-file" : ""}`,
-            tabIndex: busy ? -1 : 0,
-            role: "button",
-            "aria-label": t("PDF 파일 끌어놓기 또는 선택"),
-          })}
-        >
-          <input {...getInputProps()} />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            tabIndex={-1}
-            aria-hidden="true"
-          >
-            <Icon name="upload" size={15} />
-            {file ? t("파일 바꾸기") : t("파일 선택")}
-          </Button>
-          <span className="quick-upload-dropzone-text">
-            {isDragActive
-              ? t("여기에 놓으면 이 PDF를 골라요")
-              : file
-                ? file.name
-                : t("또는 여기에 PDF를 끌어다 놓아 주세요")}
-          </span>
-        </div>
-      </div>
+      <FileDropzone
+        {...drop.getRootProps({
+          className: `quick-upload-dropzone${drop.isDragActive ? " is-dragging" : ""}${file ? " has-file" : ""}`,
+        })}
+        label={
+          drop.isDragActive
+            ? t("여기에 놓으면 이 PDF를 골라요")
+            : t("PDF 올리기")
+        }
+        hint={t("PDF 파일 · 500MB 이하")}
+        compact
+        dragging={drop.isDragActive}
+        disabled={busy}
+        onPick={drop.open}
+      >
+        <input {...drop.getInputProps()} />
+      </FileDropzone>
+      {file && (
+        <FileUploadRow
+          name={file.name}
+          size={file.size}
+          state={
+            failure && error
+              ? {
+                  kind: "failed",
+                  error,
+                  retry: failure === "retry" ? { onClick: submit } : undefined,
+                }
+              : progress === 100
+                ? { kind: "done", label: t("자료에 등록 중") }
+                : progress !== null
+                  ? {
+                      kind: "progress",
+                      label: t("파일 업로드 중"),
+                      percent: progress,
+                    }
+                  : { kind: "status", label: t("선택됨") }
+          }
+          onRemove={
+            busy
+              ? undefined
+              : () => {
+                  setFailure(null);
+                  setFile(null);
+                  setError(null);
+                }
+          }
+        />
+      )}
       <label className="field">
         <span className="field-name">{t("올릴 자료")}</span>
         <SelectField
@@ -185,22 +212,7 @@ export function QuickPdfUpload({
           ))}
         </SelectField>
       </label>
-      {progress !== null && (
-        <div className="upload-progress">
-          <div>
-            <span>
-              {progress === 100 ? t("자료에 등록 중") : t("파일 업로드 중")}
-            </span>
-            <strong>{Math.round(progress)}%</strong>
-          </div>
-          <ProgressIndicator
-            percent={Math.min(100, Math.max(0, progress))}
-            aria-label={t("파일 업로드 진행률")}
-            sx={{ height: "4px", borderRadius: "999px" }}
-          />
-        </div>
-      )}
-      <ErrorNotice error={error} />
+      <ErrorNotice error={file && failure ? null : error} />
       <div className="button-row">
         {busy ? (
           <Button
@@ -213,15 +225,17 @@ export function QuickPdfUpload({
           </Button>
         ) : (
           <>
-            <Button
-              type="button"
-              size="sm"
-              disabled={!file}
-              aria-describedby={fileReason.describedBy}
-              onClick={submit}
-            >
-              {t("올리기")}
-            </Button>
+            {failure !== "retry" && (
+              <Button
+                type="button"
+                size="sm"
+                disabled={!file}
+                aria-describedby={fileReason.describedBy}
+                onClick={submit}
+              >
+                {t("올리기")}
+              </Button>
+            )}
             <Button type="button" variant="ghost" size="sm" onClick={close}>
               {t("닫기")}
             </Button>

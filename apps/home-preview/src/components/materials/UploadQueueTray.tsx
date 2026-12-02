@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FileUploadRow, formatUploadSize } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/icons";
 import { Choice } from "@/components/experience";
@@ -33,11 +34,6 @@ const TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: "analysis", label: materialTypeLabel("analysis") },
   { value: "other", label: materialTypeLabel("other") },
 ];
-
-function formatSize(bytes: number) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))}KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
-}
 
 /**
  * 전역 비차단 업로드 트레이 + 정보 먼저 확인하기 시트 + 중복 후보 확인 창.
@@ -173,84 +169,12 @@ export function UploadQueueTray() {
             <div className="upload-tray-body-inner">
               <ul className="upload-tray-list">
                 {sortedJobs.map((job) => (
-                  <li
+                  <QueuedFileRow
                     key={job.id}
-                    className="upload-item"
-                    data-status={job.status}
-                  >
-                    <div className="upload-item-top">
-                      <span className="upload-item-name" title={job.title}>
-                        {job.title}
-                      </span>
-                      <span className="upload-item-meta">
-                        {job.status === "queued" && t("대기")}
-                        {job.status === "uploading" && `${job.progress}%`}
-                        {job.status === "registering" && t("등록 중")}
-                        {job.status === "done" && (
-                          <>
-                            <span>{t("저장됨")}</span>
-                            {job.completedMaterialId && (
-                              <Link
-                                to={`/r/${job.researchId}/docs/m/${job.completedMaterialId}`}
-                              >
-                                {t("열기")}
-                              </Link>
-                            )}
-                          </>
-                        )}
-                        {(job.status === "queued" ||
-                          job.status === "uploading") && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => cancelJob(job.id)}
-                          >
-                            {t("취소")}
-                          </Button>
-                        )}
-                        {job.status === "failed_upload" && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => retryJob(job.id)}
-                          >
-                            {t("재시도")}
-                          </Button>
-                        )}
-                        {job.status === "failed_register" && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => retryJob(job.id)}
-                          >
-                            {t("등록 다시 시도")}
-                          </Button>
-                        )}
-                      </span>
-                    </div>
-                    {job.error && (
-                      <p className="upload-item-error" role="alert">
-                        {job.error}
-                      </p>
-                    )}
-                    <div className="upload-item-track" aria-hidden="true">
-                      <div
-                        className="upload-item-fill"
-                        style={{
-                          transform: `scaleX(${
-                            job.status === "done"
-                              ? 1
-                              : job.status === "failed_register"
-                                ? 1
-                                : Math.max(0.04, job.progress / 100)
-                          })`,
-                        }}
-                      />
-                    </div>
-                  </li>
+                    job={job}
+                    onCancel={() => cancelJob(job.id)}
+                    onRetry={() => retryJob(job.id)}
+                  />
                 ))}
               </ul>
             </div>
@@ -277,6 +201,57 @@ export function UploadQueueTray() {
         />
       )}
     </>
+  );
+}
+
+function QueuedFileRow({
+  job,
+  onCancel,
+  onRetry,
+}: {
+  job: UploadJob;
+  onCancel: () => void;
+  onRetry: () => void;
+}) {
+  const canCancel = job.status === "queued" || job.status === "uploading";
+  const failed = job.status === "failed_upload" || job.status === "failed_register";
+  return (
+    <FileUploadRow
+      as="li"
+      className="upload-item"
+      data-status={job.status}
+      name={job.title}
+      size={job.file.size}
+      state={
+        failed
+          ? {
+              kind: "failed",
+              error: job.error ?? t("파일을 올리지 못했어요. 다시 시도해 주세요."),
+              retry: {
+                label: job.status === "failed_register" ? t("등록 다시 시도") : undefined,
+                onClick: onRetry,
+              },
+            }
+          : job.status === "done"
+            ? { kind: "done", label: t("저장됨") }
+            : job.status === "uploading"
+              ? { kind: "progress", label: t("파일 업로드 중"), percent: job.progress }
+              : job.status === "registering"
+                ? { kind: "status", label: t("등록 중") }
+                : { kind: "status", label: t("대기") }
+      }
+      actions={
+        canCancel ? (
+          <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+            {t("취소")}
+          </Button>
+        ) : job.status === "done" && job.completedMaterialId ? (
+          <Link to={`/r/${job.researchId}/docs/m/${job.completedMaterialId}`}>
+            {t("열기")}
+          </Link>
+        ) : null
+      }
+    />
   );
 }
 
@@ -414,7 +389,7 @@ function MetadataReviewDialog({
                     />
                   )}
                   <span className="staging-row-size">
-                    {formatSize(draft.file.size)}
+                    {formatUploadSize(draft.file.size)}
                   </span>
                 </li>
               ))}

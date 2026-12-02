@@ -2,6 +2,7 @@ import AIContextMeter from "@/components/kokonut/ai-context-meter";
 import { QueueList } from "@/components/kokonut/ai-message-queue";
 import { toast } from "sonner";
 import { Icon } from "@/components/icons";
+import { FileUploadRow } from "@/components/ui/file-upload";
 import { Button } from "@/components/ui/button";
 import type { AIContext, AIInput, WorkspaceData } from "@/lib/domain";
 import { modeLabels } from "@/lib/experience";
@@ -293,13 +294,6 @@ export function ComposerContextMeter({
   );
 }
 
-function formatSize(bytes?: number): string | undefined {
-  if (!bytes || bytes <= 0) return undefined;
-  return bytes >= 1048576
-    ? `${(bytes / 1048576).toFixed(1)}MB`
-    : `${Math.max(1, Math.round(bytes / 1024))}KB`;
-}
-
 const CHIP_CLASS =
   "flex h-11 max-w-60 items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--text)_3%,transparent)] py-1 pr-1.5 pl-1 ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)]";
 const CHIP_ICON_CLASS =
@@ -341,12 +335,11 @@ function contextIcon(kind: AIContext["kind"]): string {
   return "file";
 }
 
-/** 칩 아래 줄: 종류 · (쪽) · (크기). 확인되지 않은 쪽 수는 만들지 않아요. */
-function contextMeta(context: AIContext, size?: number): string {
+/** 기록 칩 아래에 종류와 알고 있는 쪽 수를 보여 줘요. */
+function contextMeta(context: AIContext): string {
   return [
     contextKindLabel(context.kind),
     context.page ? t("{page}쪽", { page: context.page }) : undefined,
-    formatSize(size),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -354,13 +347,14 @@ function contextMeta(context: AIContext, size?: number): string {
 
 /**
  * 입력창 안 칩 줄(AIPrompt `tray`)에 그리는 붙인 기록·첨부 파일.
- * 라이브러리의 AttachmentChip과 같은 모양을 써서 입력창 밖에 따로 뜨지 않게 해요.
+ * 파일만 공용 업로드 행을 쓰고 연구 기록은 기존 칩을 유지해요.
  */
 export function ComposerAttachmentCards({
   contexts,
   data,
   uploading,
   uploadProgress,
+  uploadingFile,
   disabled,
   onRemove,
 }: {
@@ -368,6 +362,7 @@ export function ComposerAttachmentCards({
   data: WorkspaceData;
   uploading: boolean;
   uploadProgress: number | null;
+  uploadingFile?: File | null;
   disabled: boolean;
   onRemove: (index: number) => void;
 }) {
@@ -375,10 +370,20 @@ export function ComposerAttachmentCards({
   return (
     <>
       {contexts.map((context, index) => {
-        const attachment =
-          context.kind === "attachments"
-            ? data.attachments.find((item) => item.id === context.id)
-            : undefined;
+        if (context.kind === "attachments") {
+          const attachment = data.attachments.find((item) => item.id === context.id);
+          return (
+            <FileUploadRow
+              as="li"
+              key={`attachments:${context.id}:${context.page ?? ""}`}
+              name={context.title}
+              size={attachment?.size}
+              state={{ kind: "done", label: t("첨부됨") }}
+              onRemove={() => onRemove(index)}
+              removeDisabled={disabled}
+            />
+          );
+        }
         return (
           <li
             key={`${context.kind}:${context.id}:${context.page ?? ""}`}
@@ -392,7 +397,7 @@ export function ComposerAttachmentCards({
                 {context.title}
               </span>
               <span className="block truncate text-[10px] text-[var(--text-tertiary)] tabular-nums">
-                {contextMeta(context, attachment?.size)}
+                {contextMeta(context)}
               </span>
             </span>
             <button
@@ -408,21 +413,16 @@ export function ComposerAttachmentCards({
         );
       })}
       {uploading && (
-        <li className={CHIP_CLASS} aria-live="polite">
-          <span className={CHIP_ICON_CLASS}>
-            <span className="size-4 animate-spin rounded-full border-2 border-[var(--line)] border-t-[var(--brand)] motion-reduce:animate-none" />
-          </span>
-          <span className="min-w-0 flex-1 pr-2 leading-tight">
-            <span className="block truncate text-xs text-[var(--text)]">
-              {t("파일 올리는 중")}
-            </span>
-            <span className="block text-[10px] text-[var(--text-tertiary)] tabular-nums">
-              {uploadProgress === null
-                ? t("내용 읽는 중")
-                : `${Math.round(uploadProgress)}%`}
-            </span>
-          </span>
-        </li>
+        <FileUploadRow
+          as="li"
+          name={uploadingFile?.name ?? t("파일 올리는 중")}
+          size={uploadingFile?.size}
+          state={{
+            kind: "progress",
+            label: uploadProgress === null ? t("내용 읽는 중") : t("파일 업로드 중"),
+            percent: uploadProgress,
+          }}
+        />
       )}
     </>
   );
