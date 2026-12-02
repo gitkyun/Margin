@@ -1,3 +1,4 @@
+import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -176,10 +177,17 @@ export function DocsPage() {
     if (!position || position.search !== location.search) return;
     const area = scrollArea();
     if (area) area.scrollTop = position.scrollY;
-    const row = Array.from(rowList.current?.querySelectorAll<HTMLAnchorElement>("[data-docs-row-key]") ?? [])
-      .find((link) => link.dataset.docsRowKey === position.rowKey);
-    (row ?? rowList.current?.parentElement?.querySelector<HTMLElement>(".docs-search"))
-      ?.focus({ preventScroll: true });
+    const row = Array.from(
+      rowList.current?.querySelectorAll<HTMLAnchorElement>(
+        "[data-docs-row-key]",
+      ) ?? [],
+    ).find((link) => link.dataset.docsRowKey === position.rowKey);
+    (
+      row ??
+      rowList.current?.parentElement?.querySelector<HTMLInputElement>(
+        ".docs-search input",
+      )
+    )?.focus({ preventScroll: true });
   }, [researchId, user.id]);
 
   const hrefOf = (row: DocRow) =>
@@ -469,9 +477,8 @@ export function DocsPage() {
             </div>
           </div>
           <div className="docs-filters">
-            <input
+            <SearchField
               className="docs-search"
-              type="search"
               value={query}
               aria-label={t("글·자료에서 찾기")}
               placeholder={t("글·자료에서 찾기")}

@@ -1,3 +1,4 @@
+import { Checkbox } from "@montage-ui/core";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -255,12 +256,13 @@ export function AssistantSuggestions({
             <div>
               <div className="button-row">
                 {batchEnabled && (
-                  <input
-                    type="checkbox"
+                  <Checkbox
+                    size="small"
+                    tight
                     aria-label={t("{title} 선택", { title: item.title })}
                     checked={checked}
                     disabled={batchBusy}
-                    onChange={() => toggleSelect(item.id)}
+                    onCheckedChange={() => toggleSelect(item.id)}
                   />
                 )}
                 <StatusBadge>

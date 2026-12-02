@@ -1,16 +1,27 @@
 import { t } from "@/lib/i18n";
 import { formatClock } from "@/lib/time-format";
-import { useRef, useState, type FormEvent } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { BrandMark, BrandWordmark } from "@/components/brand/Brand";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FormField, Input } from "@/components/ui/input";
 import { addAdvisor } from "@/lib/advisors";
 import { EmailChips } from "@/components/EmailChips";
 import { PURPOSE_MAX, parseQuestions } from "@/lib/research-direction";
 import { Textarea } from "@/components/ui/textarea";
-import { Field } from "@/components/common";
+import {
+  ProgressStepIndicator,
+  ProgressStepIndicatorItem,
+  RadioGroup,
+  RadioGroupItem,
+} from "@montage-ui/core";
 import { Icon } from "@/components/icons";
 import { StartGlow } from "@/components/StartGlow";
 import { HomePreview } from "@/components/onboarding/HomePreview";
@@ -19,7 +30,6 @@ import {
   ServiceIntro,
   type IntroScene,
 } from "@/components/onboarding/ServiceIntro";
-import { StepMeter } from "@/components/onboarding/StepMeter";
 import { AutoHeight } from "@/components/onboarding/AutoHeight";
 import { isIntroSeen, markIntroSeen, shouldShowIntro } from "@/lib/intro";
 import { useWorkspace } from "@/lib/workspace";
@@ -58,6 +68,25 @@ const MEETING_CHOICES: { kind: MeetingAnswer["kind"]; label: string }[] = [
   { kind: "just_finished", label: t("방금 미팅을 마쳤어요") },
 ];
 
+function selectAdjacentChoice(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const choices = [
+    ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
+      'button[role="radio"]:enabled',
+    ),
+  ];
+  const index = choices.findIndex((choice) => choice === event.target);
+  if (index === -1) return;
+
+  // Montage defers arrow focus and can miss selection after a quick key release.
+  event.preventDefault();
+  const direction = event.key === "ArrowDown" ? 1 : -1;
+  const next = choices[(index + direction + choices.length) % choices.length];
+  next.focus();
+  next.click();
+}
+
 /** 저장이 중간에 끊겼다가 다시 시도할 때 같은 기록을 두 번 만들지 않도록 기억합니다. */
 interface SaveProgress {
   research?: Research;
@@ -82,6 +111,7 @@ function meetingSummary(answer: MeetingAnswer | null, today: string): string {
  * (docs/design/product-design-plan.md 5절)
  */
 export function OnboardingPage() {
+  const choiceId = useId();
   const { data, user, save, saveResearch } = useWorkspace();
   const navigate = useNavigate();
   const today = seoulToday();
@@ -339,12 +369,33 @@ export function OnboardingPage() {
                 ))}
               </ol>
             )}
-            <StepMeter
-              labels={QUESTIONS}
-              current={step}
-              onPick={pick}
-              disabled={pending}
-            />
+            <div
+              className="ob-progress-meter"
+              role="group"
+              aria-label={t("단계 이동")}
+            >
+              <ProgressStepIndicator value={String(step)} aria-hidden="true">
+                {QUESTIONS.map((question, index) => (
+                  <ProgressStepIndicatorItem
+                    key={question}
+                    value={String(index)}
+                  />
+                ))}
+              </ProgressStepIndicator>
+              <div className="ob-progress-actions">
+                {QUESTIONS.map((question, index) => (
+                  <button
+                    key={question}
+                    type="button"
+                    title={question}
+                    aria-label={question}
+                    aria-current={step === index ? "step" : undefined}
+                    disabled={pending}
+                    onClick={() => pick(index)}
+                  />
+                ))}
+              </div>
+            </div>
             <AutoHeight>
               <div className="ob-step" data-dir={direction} key={step}>
                 {reviewing ? (
@@ -371,7 +422,13 @@ export function OnboardingPage() {
                         "지도받는 연구마다 하나씩 만들어요. 이름은 나중에 바꿀 수 있어요.",
                       )}
                     </p>
-                    <Field label={t("연구 이름")} required>
+                    <FormField
+                      label={t("연구 이름")}
+                      required
+                      error={
+                        nameError ? t("연구 이름을 입력해 주세요.") : undefined
+                      }
+                    >
                       <Input
                         ref={nameInput}
                         value={name}
@@ -381,16 +438,11 @@ export function OnboardingPage() {
                         }}
                         maxLength={120}
                         autoFocus
-                        aria-invalid={nameError || undefined}
+                        aria-required="true"
                         placeholder={t("예: 대학원생의 연구 도구 사용 경험")}
                       />
-                    </Field>
-                    {nameError && (
-                      <p className="ob-error" role="alert">
-                        {t("연구 이름을 입력해 주세요.")}
-                      </p>
-                    )}
-                    <Field
+                    </FormField>
+                    <FormField
                       label={t("한 줄 설명")}
                       hint={t("나중에 적어도 돼요.")}
                     >
@@ -401,8 +453,8 @@ export function OnboardingPage() {
                           "예: 대학원생 12명 심층 인터뷰를 바탕으로 한 질적 연구",
                         )}
                       />
-                    </Field>
-                    <Field
+                    </FormField>
+                    <FormField
                       label={t("지도교수 이메일")}
                       hint={t(
                         "Enter나 쉼표로 한 명씩 넣어요. 나중에 연구 설정에서 바꿀 수 있어요.",
@@ -415,66 +467,87 @@ export function OnboardingPage() {
                         onDraftChange={setAdvisorDraft}
                         placeholder="professor@example.com"
                       />
-                    </Field>
+                    </FormField>
                   </div>
                 )}
                 {step === 1 && (
-                  <fieldset className="ob-choices">
-                    <legend className="ob-sr-only">{QUESTIONS[1]}</legend>
+                  <RadioGroup
+                    className="ob-choices"
+                    name="ob-phase"
+                    aria-label={QUESTIONS[1]}
+                    orientation="vertical"
+                    onKeyDownCapture={selectAdjacentChoice}
+                    value={
+                      phaseIndex === null ? "later" : String(phaseIndex ?? "")
+                    }
+                    onValueChange={(value) =>
+                      setPhaseIndex(value === "later" ? null : Number(value))
+                    }
+                  >
                     {phaseTitles.map((title, index) => (
-                      <label key={title} className="ob-choice">
-                        <input
-                          type="radio"
-                          name="ob-phase"
-                          checked={phaseIndex === index}
-                          onChange={() => setPhaseIndex(index)}
+                      <label
+                        key={title}
+                        className="ob-choice"
+                        htmlFor={`${choiceId}-phase-${index}`}
+                      >
+                        <RadioGroupItem
+                          id={`${choiceId}-phase-${index}`}
+                          size="small"
+                          tight
+                          value={String(index)}
                         />
-                        <span className="ob-choice-number">{index + 1}</span>
+                        <span className="ob-choice-number" aria-hidden="true">
+                          {index + 1}
+                        </span>
                         <span>{title}</span>
-                        <Icon
-                          name="check"
-                          size={16}
-                          className="ob-choice-check"
-                        />
                       </label>
                     ))}
-                    <label className="ob-choice ob-choice-later">
-                      <input
-                        type="radio"
-                        name="ob-phase"
-                        checked={phaseIndex === null}
-                        onChange={() => setPhaseIndex(null)}
+                    <label
+                      className="ob-choice ob-choice-later"
+                      htmlFor={`${choiceId}-phase-later`}
+                    >
+                      <RadioGroupItem
+                        id={`${choiceId}-phase-later`}
+                        size="small"
+                        tight
+                        value="later"
                       />
                       <span>{t("나중에 정할게요")}</span>
-                      <Icon
-                        name="check"
-                        size={16}
-                        className="ob-choice-check"
-                      />
                     </label>
-                  </fieldset>
+                  </RadioGroup>
                 )}
                 {step === 2 && (
                   <>
-                    <fieldset className="ob-choices">
-                      <legend className="ob-sr-only">{QUESTIONS[2]}</legend>
+                    <RadioGroup
+                      className="ob-choices"
+                      name="ob-meeting"
+                      aria-label={QUESTIONS[2]}
+                      orientation="vertical"
+                      onKeyDownCapture={selectAdjacentChoice}
+                      value={meetingKind ?? ""}
+                      onValueChange={(value) => {
+                        const choice = MEETING_CHOICES.find(
+                          (item) => item.kind === value,
+                        );
+                        if (choice) setMeetingKind(choice.kind);
+                      }}
+                    >
                       {MEETING_CHOICES.map((choice) => (
-                        <label key={choice.kind} className="ob-choice">
-                          <input
-                            type="radio"
-                            name="ob-meeting"
-                            checked={meetingKind === choice.kind}
-                            onChange={() => setMeetingKind(choice.kind)}
+                        <label
+                          key={choice.kind}
+                          className="ob-choice"
+                          htmlFor={`${choiceId}-meeting-${choice.kind}`}
+                        >
+                          <RadioGroupItem
+                            id={`${choiceId}-meeting-${choice.kind}`}
+                            size="small"
+                            tight
+                            value={choice.kind}
                           />
                           <span>{choice.label}</span>
-                          <Icon
-                            name="check"
-                            size={16}
-                            className="ob-choice-check"
-                          />
                         </label>
                       ))}
-                    </fieldset>
+                    </RadioGroup>
                     {meetingKind === "dated" && (
                       <div className="ob-date-fields">
                         <LabeledInput
@@ -495,13 +568,14 @@ export function OnboardingPage() {
                     <div className="ob-date-fields ob-submission">
                       <LabeledInput
                         label={t("투고·제출 목표일")}
-                        hint={
+                        hint={t(
+                          "정하지 않았으면 비워 두세요. 연구 홈에 D-Day로 보여요.",
+                        )}
+                        error={
                           submission &&
                           submissionDateProblem(todayKey(), submission)
                             ? t("오늘 뒤 5년 안의 날짜만 저장해요.")
-                            : t(
-                                "정하지 않았으면 비워 두세요. 연구 홈에 D-Day로 보여요.",
-                              )
+                            : undefined
                         }
                         type="date"
                         value={submission}
@@ -517,7 +591,7 @@ export function OnboardingPage() {
                         "아직 정하지 못했으면 비워 둬도 돼요. 나중에 연구 홈에서 적거나 계획서에서 가져올 수 있어요.",
                       )}
                     </p>
-                    <Field label={t("연구 목적")}>
+                    <FormField label={t("연구 목적")}>
                       <Textarea
                         value={purpose}
                         maxLength={PURPOSE_MAX}
@@ -526,8 +600,8 @@ export function OnboardingPage() {
                           "예: 대학원생이 지도 미팅 뒤 피드백을 어떻게 기록하고 다시 쓰는지 밝힌다",
                         )}
                       />
-                    </Field>
-                    <Field
+                    </FormField>
+                    <FormField
                       label={t("연구 질문")}
                       hint={t("한 줄에 하나씩, 5개까지 적을 수 있어요.")}
                     >
@@ -538,7 +612,7 @@ export function OnboardingPage() {
                           "예: 미팅에서 받은 피드백은 어느 단계에서 사라지는가?",
                         )}
                       />
-                    </Field>
+                    </FormField>
                   </div>
                 )}
               </div>

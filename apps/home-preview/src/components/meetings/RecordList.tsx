@@ -1,3 +1,4 @@
+import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
 import {
   RowContextMenu,
@@ -270,9 +271,9 @@ export function RecordList({
             if (file) onImport?.(file);
           }}
         />
-        <input
+        <SearchField
           className="record-list-search"
-          type="search"
+          width="100%"
           value={query}
           aria-label={t("기록에서 찾기")}
           placeholder={t("기록에서 찾기")}

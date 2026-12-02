@@ -1,5 +1,5 @@
 import { t, tc } from "@/lib/i18n";
-import { useId } from "react";
+import { FormField } from "@/components/ui/input";
 import { TagChips } from "@/components/TagChips";
 import { Choice } from "@/components/experience";
 import {
@@ -36,18 +36,21 @@ export function ResearchProfileFields({
   onCitationChange,
   disabled = false,
 }: ResearchProfileFieldsProps) {
-  const keywordId = useId();
-  const keywordHintId = useId();
-  const citationId = useId();
   return (
     <>
-      <div className="field">
-        <label htmlFor={keywordId}>
-          {t("연구 키워드")} <small>{tc("optional", "선택")}</small>
-        </label>
-        <fieldset disabled={disabled} className="research-keyword-field">
+      <fieldset disabled={disabled} className="research-keyword-field">
+        <FormField
+          label={
+            <>
+              {t("연구 키워드")} <small>{tc("optional", "선택")}</small>
+            </>
+          }
+          hint={t(
+            "Enter나 쉼표로 하나씩 넣어요. {count}개까지, 하나에 {length}자까지 적을 수 있어요.",
+            { count: MAX_KEYWORDS, length: KEYWORD_MAX_LENGTH },
+          )}
+        >
           <TagChips
-            id={keywordId}
             values={keywords}
             onChange={onKeywordsChange}
             draft={keywordDraft}
@@ -61,34 +64,27 @@ export function ResearchProfileFields({
               count: MAX_KEYWORDS,
             })}
             placeholder={t("예: 질적 연구, 지도 미팅")}
-            aria-describedby={keywordHintId}
           />
-        </fieldset>
-        <small id={keywordHintId} className="field-hint">
-          {t(
-            "Enter나 쉼표로 하나씩 넣어요. {count}개까지, 하나에 {length}자까지 적을 수 있어요.",
-            { count: MAX_KEYWORDS, length: KEYWORD_MAX_LENGTH },
-          )}
-        </small>
-      </div>
-      <div className="field">
-        <label htmlFor={citationId}>
-          {t("목표 학회 인용 양식")} <small>{tc("optional", "선택")}</small>
-        </label>
+        </FormField>
+      </fieldset>
+      <FormField
+        label={
+          <>
+            {t("목표 학회 인용 양식")} <small>{tc("optional", "선택")}</small>
+          </>
+        }
+        hint={t(
+          "투고할 곳이 쓰는 양식을 골라 두면 연구 정보에 함께 기록돼요. 원고의 인용을 자동으로 바꾸지는 않아요.",
+        )}
+      >
         <Choice
-          id={citationId}
           value={citation}
           label={t("목표 학회 인용 양식")}
           options={citationStyleOptions()}
           onChange={onCitationChange}
           disabled={disabled}
         />
-        <small className="field-hint">
-          {t(
-            "투고할 곳이 쓰는 양식을 골라 두면 연구 정보에 함께 기록돼요. 원고의 인용을 자동으로 바꾸지는 않아요.",
-          )}
-        </small>
-      </div>
+      </FormField>
     </>
   );
 }

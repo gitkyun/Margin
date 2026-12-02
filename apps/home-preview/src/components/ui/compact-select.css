@@ -6,7 +6,7 @@
     gap: var(--spacing-8);
     min-width: 0;
     max-width: 100%;
-    min-height: 32px;
+    min-height: var(--spacing-32);
     padding: var(--spacing-4) var(--spacing-8) var(--spacing-4)
       var(--spacing-10);
     border: 1px solid var(--line);
@@ -61,12 +61,12 @@
 
   .compact-select-content,
   .compact-combobox-content {
-    z-index: calc(var(--zIndex-modal, 1300) + 20);
+    z-index: calc(var(--zIndex-modal) + 20);
     min-width: max(
       var(--radix-select-trigger-width, var(--radix-popover-trigger-width, 160px)),
       160px
     );
-    max-width: min(320px, calc(100vw - 24px));
+    max-width: min(320px, calc(100vw - var(--spacing-24)));
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--radius-12);
@@ -109,7 +109,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-8);
-    min-height: 32px;
+    min-height: var(--spacing-32);
     padding: var(--spacing-4) var(--spacing-8);
     border-radius: var(--radius-8);
     color: var(--text);

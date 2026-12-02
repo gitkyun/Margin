@@ -1,8 +1,8 @@
 import { t } from "@/lib/i18n";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FormField, Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Segments } from "@/components/experience";
 import { useDisabledReason } from "@/components/common";
@@ -34,9 +34,6 @@ export function AgentSettings({
   const { prefs, setPrefs, persist, busy, loaded } = preferences;
   const saved = readAgentProfile(prefs);
   const [draft, setDraft] = useState<AgentProfile>(saved);
-  const nameId = useId();
-  const guideId = useId();
-  const guideCountId = useId();
   // 불러온 값으로 입력을 한 번 채웁니다.
   useEffect(() => {
     if (loaded) setDraft(readAgentProfile(prefs));
@@ -82,19 +79,17 @@ export function AgentSettings({
           if (!busy && dirty) void save();
         }}
       >
-        <label className="field" htmlFor={nameId}>
-          <span className="field-label">
-            {t("이름")}{" "}
-            <small>{t("선택 · {max}자까지", { max: AGENT_NAME_MAX })}</small>
-          </span>
+        <FormField
+          label={t("이름")}
+          hint={t("선택 · {max}자까지", { max: AGENT_NAME_MAX })}
+        >
           <Input
-            id={nameId}
             value={draft.name}
             maxLength={AGENT_NAME_MAX}
             onChange={(event) => update({ name: event.target.value })}
             placeholder={t("예: 콩이")}
           />
-        </label>
+        </FormField>
         <div className="field">
           <span>{t("말투")}</span>
           <Segments
@@ -104,28 +99,27 @@ export function AgentSettings({
             options={agentToneOptions()}
           />
         </div>
-        <label className="field" htmlFor={guideId}>
-          <span className="field-label">
-            {t("개인 지침")} <small>{t("선택")}</small>
-          </span>
+        <FormField
+          label={
+            <>
+              {t("개인 지침")} <small>{t("선택")}</small>
+            </>
+          }
+          hint={t("{count} / {max}자 · 제품 규칙보다 우선하지 않아요.", {
+            count: draft.instructions.length,
+            max: AGENT_INSTRUCTIONS_MAX,
+          })}
+        >
           <Textarea
-            id={guideId}
             rows={5}
             value={draft.instructions}
             maxLength={AGENT_INSTRUCTIONS_MAX}
-            aria-describedby={guideCountId}
             onChange={(event) => update({ instructions: event.target.value })}
             placeholder={t(
               "예: 질적 연구 용어로 설명해 주세요. 고칠 문장은 예시를 하나씩 보여 주세요.",
             )}
           />
-          <small id={guideCountId} className="field-hint">
-            {t("{count} / {max}자 · 제품 규칙보다 우선하지 않아요.", {
-              count: draft.instructions.length,
-              max: AGENT_INSTRUCTIONS_MAX,
-            })}
-          </small>
-        </label>
+        </FormField>
         <div className="bottom-actions">
           <Button
             type="button"

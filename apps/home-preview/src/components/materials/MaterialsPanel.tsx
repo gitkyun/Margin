@@ -1,3 +1,4 @@
+import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -150,10 +151,10 @@ export function MaterialsPanel({
           </Disclosure>
         )}
         {all.length > 0 && (
-          <input
+          <SearchField
             ref={search}
             className="materials-panel-search"
-            type="search"
+            width="100%"
             value={query}
             aria-label={t("글·자료에서 찾기")}
             placeholder={t("글·자료에서 찾기")}
