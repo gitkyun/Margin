@@ -26,7 +26,7 @@ import {
   Telescope,
   X,
 } from "lucide-react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import {
   type ReactNode,
   useEffect,
@@ -687,12 +687,13 @@ function ModelMenu({
   onSelect: (model: string) => void;
   onCloseAutoFocus: (event: Event) => void;
 }) {
+  const reduceMotion = useReducedMotion();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           aria-label={t("모델: {value} · 바꾸기", { value: selected })}
-          className={cn(ghostButton, "group gap-1 pr-2")}
+          className={cn(ghostButton, "glass-model-trigger group gap-1 pr-2")}
           type="button"
         >
           {/* Only the name swaps; the chevron stays put. */}
@@ -704,7 +705,7 @@ function ModelMenu({
                 exit={{ opacity: 0, filter: "blur(2px)" }}
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 key={selected}
-                transition={{ duration: 0.15, ease: EASE_OUT }}
+                transition={{ duration: reduceMotion ? 0 : 0.15, ease: EASE_OUT }}
               >
                 {/* Phones get the family name only, to leave room for the chip. */}
                 <span className="sm:hidden">{selected.split(" ")[0]}</span>
@@ -723,7 +724,7 @@ function ModelMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className={cn(menuPanel, "w-44")}
+        className={cn(menuPanel, "glass-model-menu w-44")}
         onCloseAutoFocus={onCloseAutoFocus}
         side="bottom"
         sideOffset={8}

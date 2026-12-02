@@ -115,6 +115,12 @@ export function SlideToConfirm({
     settle(latest.current);
   }
 
+  function cancelDrag() {
+    drag.current = null;
+    setDragging(false);
+    setProgress(0);
+  }
+
   function stopHold(complete: boolean) {
     if (!hold.current) return;
     cancelAnimationFrame(hold.current.frame);
@@ -186,7 +192,7 @@ export function SlideToConfirm({
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
-        onPointerCancel={up}
+        onPointerCancel={cancelDrag}
         onKeyDown={keyDown}
         onKeyUp={keyUp}
         onBlur={() => stopHold(false)}

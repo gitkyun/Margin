@@ -1,0 +1,245 @@
+/* 떠 있는 면의 테두리와 작은 모델·슬라이드 렌즈. 기본 재질은 glass.css를 따릅니다. */
+:root {
+  --glass-overlay-edge: rgba(var(--semantic-static-white-rgb), var(--opacity-35));
+  --glass-overlay-rim:
+    var(--glass-rim), inset 0 2px 4px var(--glass-overlay-edge),
+    inset 0 -2px 5px var(--glass-rim-shade);
+  --glass-overlay-fill: color-mix(in srgb, var(--glass-fill-thick) 90%, var(--glass-fill));
+  --glass-dialog-fill: var(--glass-fill-thick);
+  --glass-overlay-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  --glass-overlay-enter: var(--motion-duration-enter);
+  --glass-overlay-exit: var(--motion-duration-exit);
+  --glass-lens-fill: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+  --glass-lens-filter: blur(var(--glass-blur-thin)) saturate(var(--glass-saturate));
+  --glass-lens-stretch: 1.14 1.07;
+}
+
+[data-theme="dark"] {
+  --glass-overlay-edge: rgba(var(--semantic-static-white-rgb), var(--opacity-12));
+}
+
+@keyframes glass-menu-in {
+  from { opacity: 0; scale: var(--glass-popup-start, 0.94 0.88); }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes glass-menu-out {
+  to { opacity: 0; scale: var(--glass-popup-end, 0.97 0.94); }
+}
+
+@keyframes glass-dialog-in {
+  from { opacity: 0; scale: 0.96; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes glass-overlay-fade-out {
+  to { opacity: 0; }
+}
+
+.glass-overlay-dimmer[data-role="modal-dimmer"],
+[data-status]:has(> .command-palette) > [data-role="modal-dimmer"] {
+  background-color: rgba(var(--semantic-static-black-rgb), 0.3);
+}
+
+:is(.command-palette, [data-slot="dialog-content"], [data-slot="sheet-content"])[role="dialog"][data-status] {
+  background: var(--glass-sheen), var(--glass-dialog-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
+}
+
+:is(.command-palette, [data-slot="dialog-content"])[role="dialog"][data-status="open"]:not([data-snap="peek"]) {
+  box-shadow: var(--glass-overlay-rim), var(--glass-shadow-raised);
+}
+
+/* Montage가 모바일 바텀 시트의 이동을 맡고, 중앙 팝업에만 크기 변화를 더합니다. */
+@media (prefers-reduced-motion: no-preference) {
+  .command-palette[role="dialog"][data-status="open"] {
+    animation: glass-dialog-in var(--motion-duration-morph) var(--motion-ease-spring) both;
+  }
+
+  .command-palette[role="dialog"][data-status="close"] {
+    animation: glass-overlay-fade-out var(--glass-overlay-exit) ease-out both;
+  }
+
+  @media (min-width: 768px) {
+    [data-slot="dialog-content"][role="dialog"][data-status="open"]:not([data-snap="peek"]) {
+      animation: glass-dialog-in var(--motion-duration-morph) var(--motion-ease-spring) both;
+    }
+
+    [data-slot="dialog-content"][role="dialog"][data-status="close"] {
+      animation: glass-overlay-fade-out var(--glass-overlay-exit) ease-out both;
+    }
+  }
+}
+
+[data-slot="dialog-content"] [data-slot="dialog-description"],
+.settings-dialog :is(.settings-dialog-group > p, .settings-dialog-foot),
+.material-info-popover :is(.material-info-row small, .material-info-note),
+.editor-feedback-popover small:not([data-handled]),
+.command-palette .command-palette-field input::placeholder {
+  color: var(--text-secondary);
+}
+
+[data-slot="dialog-footer"] [data-variant="destructive"]:not(:disabled) {
+  color: color-mix(in srgb, var(--semantic-foreground-negative-strong) 70%, var(--text));
+}
+
+[data-theme="dark"] [data-placement] [data-menu-selected="true"]:not([aria-disabled="true"]) [data-role="list-text-wrapper"],
+[data-theme="dark"] :is(.compact-select-item[data-state="checked"], .compact-combobox-item.is-selected):not([data-disabled]) {
+  color: color-mix(in srgb, var(--brand) 55%, var(--text));
+}
+
+[data-placement] > [role="dialog"][data-status] [data-role="list-text-description"],
+.compact-combobox-search input::placeholder {
+  color: var(--text-secondary);
+}
+
+:is([data-placement] > [role="dialog"][data-status], .compact-select-content,
+    .compact-combobox-content, .filter-menu-content, .editor-feedback-popover,
+    .editor-outline-popover, .material-info-popover, .glass-model-menu,
+    .chip-select-popup:has(.model-logo)) {
+  background: var(--glass-sheen), var(--glass-overlay-fill);
+  color: var(--text);
+  -webkit-backdrop-filter: var(--glass-overlay-filter);
+  backdrop-filter: var(--glass-overlay-filter);
+  box-shadow: var(--glass-overlay-rim), var(--glass-shadow);
+}
+
+/* Montage 위치 계산은 바깥 래퍼가 맡고, 안쪽 면만 기준점에서 자랍니다. */
+[data-placement] > [role="dialog"][data-status] {
+  transform-origin: var(--glass-anchor-x, 50%) var(--glass-anchor-y, 50%);
+}
+
+[data-placement][data-align="start"] { --glass-anchor-x: 16px; }
+[data-placement][data-align="end"] { --glass-anchor-x: calc(100% - 16px); }
+[data-placement][data-side="bottom"] { --glass-anchor-y: top; }
+[data-placement][data-side="top"] { --glass-anchor-y: bottom; }
+[data-placement]:is([data-side="left"], [data-side="right"]) {
+  --glass-anchor-x: 100%;
+  --glass-anchor-y: 50%;
+  --glass-popup-start: 0.88 0.94;
+  --glass-popup-end: 0.94 0.97;
+}
+[data-placement][data-side="right"] { --glass-anchor-x: 0%; }
+[data-placement]:is([data-side="left"], [data-side="right"])[data-align="start"] { --glass-anchor-y: 16px; }
+[data-placement]:is([data-side="left"], [data-side="right"])[data-align="end"] { --glass-anchor-y: calc(100% - 16px); }
+[data-side]:is([data-side="left"], [data-side="right"]):is(
+  .filter-menu-content, .editor-feedback-popover, .editor-outline-popover,
+  .material-info-popover, .compact-select-content, .compact-combobox-content
+) {
+  --glass-popup-start: 0.88 0.94;
+  --glass-popup-end: 0.94 0.97;
+}
+
+:is(.filter-menu-content, .editor-feedback-popover, .editor-outline-popover, .material-info-popover) {
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+
+:is([data-placement] > [role="dialog"][data-status="open"], .compact-select-content[data-state="open"],
+    .compact-combobox-content[data-state="open"], .filter-menu-content[data-state="open"],
+    .editor-feedback-popover[data-state="open"], .editor-outline-popover[data-state="open"],
+    .material-info-popover[data-state="open"], .glass-model-menu[data-state="open"]) {
+  animation: glass-menu-in var(--glass-overlay-enter) var(--motion-ease-slide) both;
+}
+
+:is([data-placement] > [role="dialog"][data-status="close"], .compact-select-content[data-state="closed"],
+    .compact-combobox-content[data-state="closed"], .filter-menu-content[data-state="closed"],
+    .editor-feedback-popover[data-state="closed"], .editor-outline-popover[data-state="closed"],
+    .material-info-popover[data-state="closed"], .glass-model-menu[data-state="closed"]) {
+  animation: glass-menu-out var(--glass-overlay-exit) ease-out both;
+}
+
+/* 검색은 떠 있는 팔레트만 유리로 두고, 입력 줄과 본문 검색칸은 불투명하게 유지합니다. */
+.command-palette .command-palette-field,
+.compact-combobox-content .compact-combobox-search,
+.page-toolbar .page-search:has(input) {
+  background: var(--surface-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.command-palette .command-palette-list {
+  height: min(420px, 56vh, calc(var(--cmdk-list-height) + 2 * var(--spacing-8)));
+  transition: height var(--motion-duration-morph) var(--motion-ease-glide);
+}
+
+:is(.ai-model-trigger, .glass-model-trigger) {
+  background: var(--glass-sheen), var(--glass-lens-fill);
+  -webkit-backdrop-filter: var(--glass-lens-filter);
+  backdrop-filter: var(--glass-lens-filter);
+  box-shadow: var(--glass-overlay-rim);
+  color: var(--text);
+  transition: scale var(--motion-duration-spring) var(--motion-ease-spring);
+}
+
+:is(.ai-model-trigger, .glass-model-trigger):is([data-popup-open], [data-state="open"], :active):not(:disabled) {
+  scale: var(--press-scale);
+}
+
+.chip-select-popup:has(.model-logo) {
+  transition:
+    scale var(--glass-overlay-enter) var(--motion-ease-slide),
+    opacity var(--glass-overlay-enter) ease-out;
+}
+
+.chip-select-popup:has(.model-logo):is([data-starting-style], [data-ending-style]) {
+  scale: 0.94 0.88;
+  transform: none;
+}
+
+.chip-select-popup:has(.model-logo)[data-ending-style] {
+  transition-duration: var(--glass-overlay-exit);
+}
+
+:is(.chip-select-popup:has(.model-logo), .glass-model-menu)
+  :is(.chip-select-heading, .chip-select-description, small, [data-slot="dropdown-menu-label"], .glass-model-detail) {
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="dark"] {
+    --glass-overlay-fill: var(--surface-raised);
+    --glass-dialog-fill: var(--surface-raised);
+    --glass-lens-fill: var(--surface-raised);
+    --glass-overlay-filter: none;
+    --glass-lens-filter: none;
+  }
+
+  :is(.command-palette, [data-slot="dialog-content"], [data-slot="sheet-content"])[role="dialog"][data-status] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --glass-overlay-enter: 0ms;
+    --glass-overlay-exit: 0ms;
+    --glass-lens-stretch: 1;
+  }
+
+  :is(.command-palette, [data-slot="dialog-content"], [data-slot="sheet-content"])[role="dialog"][data-status] {
+    animation: none;
+    transition: none;
+  }
+
+  :is([data-placement] > [role="dialog"][data-status], .compact-select-content,
+      .compact-combobox-content, .filter-menu-content, .editor-feedback-popover,
+      .editor-outline-popover, .material-info-popover, .glass-model-menu,
+      .chip-select-popup:has(.model-logo)) {
+    animation: none;
+    transition: none;
+  }
+
+  .command-palette .command-palette-list,
+  :is(.ai-model-trigger, .glass-model-trigger),
+  :is(.ai-model-trigger, .glass-model-trigger) :is(svg, .composer-chip-caret) {
+    transition: none;
+  }
+
+  :is(.ai-model-trigger, .glass-model-trigger):is([data-popup-open], [data-state="open"], :active):not(:disabled),
+  .chip-select-popup:has(.model-logo):is([data-starting-style], [data-ending-style]) {
+    scale: 1;
+  }
+}
