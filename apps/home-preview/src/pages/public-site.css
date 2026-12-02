@@ -2416,3 +2416,54 @@
     }
   }
 }
+
+/* 공개 헤더: 스크롤하면 가운데 떠 있는 유리 알약으로(2026-12-02, SEED 첫 화면 방식). 767px 이하는 기존 막대 유지 */
+@layer margin {
+  .lp-header {
+    transition:
+      background var(--motion-duration-morph) var(--motion-ease-glide),
+      border-color var(--motion-duration-morph) var(--motion-ease-glide);
+  }
+  .lp-nav-shell {
+    transition:
+      max-width var(--motion-duration-morph) var(--motion-ease-glide),
+      padding var(--motion-duration-morph) var(--motion-ease-glide),
+      margin var(--motion-duration-morph) var(--motion-ease-glide),
+      background var(--motion-duration-morph) var(--motion-ease-glide),
+      box-shadow var(--motion-duration-morph) var(--motion-ease-glide);
+  }
+  @media (min-width: 768px) {
+    .lp-header[data-floating] {
+      background: transparent;
+      border-bottom-color: transparent;
+      pointer-events: none;
+    }
+    .lp-header[data-floating] .lp-nav-shell {
+      max-width: 980px;
+      min-height: 56px;
+      margin-top: var(--spacing-10);
+      padding: var(--spacing-6) var(--spacing-8) var(--spacing-6) var(--spacing-16);
+      border-radius: var(--radius-full);
+      background: var(--glass-sheen), var(--glass-fill);
+      -webkit-backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
+      box-shadow: var(--glass-rim), var(--glass-shadow-raised);
+      pointer-events: auto;
+    }
+    .lp-header[data-floating] .lp-brand > :not(:first-child) {
+      display: none;
+    }
+  }
+  .lp-footer-settings {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lp-header,
+    .lp-nav-shell {
+      transition: none;
+    }
+  }
+}
+

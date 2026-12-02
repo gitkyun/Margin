@@ -2,6 +2,10 @@ import { useState, type CSSProperties } from "react";
 import { GlassSurface } from "@/components/ui/glass";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Icon, iconNames } from "@/components/icons";
+import { Input } from "@/components/ui/input";
+import { SegmentedControl } from "@/components/ui/segmented";
+import { toast } from "sonner";
 import {
   BackdropArt,
   DocPage,
@@ -21,7 +25,7 @@ export function OverviewPage({ go }: { go: (route: string) => void }) {
   ];
   return (
     <DocPage
-      eyebrow="마진 디자인 시스템 · 2026-12-02"
+      eyebrow="패딩(Padding) · 마진 디자인 시스템"
       title="조용한 도구, 떠 있는 유리"
       description="마진은 대학원생이 지도 미팅과 원고를 이어 가는 작업 도구입니다. 본문은 종이처럼 조용하게 두고, 그 위에 떠서 일을 돕는 층(메뉴·도구 막대·대화상자)만 유리로 만듭니다. 색·글자·간격은 Wanted Montage를 그대로 따르고, 유리 재질과 움직임은 Liquid Glass UI(v2.3.3)의 느낌을 CSS로 옮겼습니다."
       hero={
@@ -445,6 +449,74 @@ export function MotionPage() {
             ["하지 않는 것", "들어올 때마다 튀는 카드, 끝없이 도는 장식, 스크롤에 붙은 시차 효과"],
           ]}
         />
+      </DocSection>
+    </DocPage>
+  );
+}
+
+export function IconographyPage() {
+  const [query, setQuery] = useState("");
+  const [size, setSize] = useState("20");
+  const sizes = ["16", "20", "24"];
+  const matches = iconNames.filter((name) => name.includes(query.trim().toLowerCase()));
+
+  async function copyName(name: string) {
+    try {
+      await navigator.clipboard.writeText(name);
+      toast.success("복사했어요");
+    } catch {
+      toast.error("아이콘 이름을 복사하지 못했어요.");
+    }
+  }
+
+  return (
+    <DocPage eyebrow="기초" title="Iconography" description="마진에서 쓰는 아이콘입니다. 이름을 검색하거나 아이콘을 눌러 코드에 넣을 이름을 복사할 수 있어요.">
+      <DocSection title="아이콘 찾아보기">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--spacing-12)", marginBottom: "var(--spacing-16)" }}>
+          <Input
+            fieldSize="medium"
+            type="search"
+            aria-label="아이콘 이름 검색"
+            placeholder="이름으로 검색"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <SegmentedControl
+            size="small"
+            label="아이콘 크기"
+            value={size}
+            onValueChange={setSize}
+            options={sizes.map((value) => ({ value, label: `${value}px` }))}
+          />
+        </div>
+        {matches.length > 0 ? (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, var(--spacing-80)), 1fr))", gap: "var(--spacing-8)" }}>
+            {matches.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className="dsx-card-link"
+                aria-label={`${name} 아이콘 이름 복사`}
+                style={{ alignItems: "center", padding: "var(--spacing-8)", textAlign: "center", overflowWrap: "anywhere" }}
+                onClick={() => void copyName(name)}
+              >
+                <Icon name={name} size={Number(size)} />
+                <span>{name}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p role="status">검색한 이름과 일치하는 아이콘이 없어요.</p>
+        )}
+      </DocSection>
+      <DocSection title="사용 규칙">
+        <SpecTable head={["항목", "규칙"]} rows={[
+          ["크기", "16px은 보조 표시, 20px은 기본 동작, 24px은 주요 탐색에 씁니다."],
+          ["선 두께", "아이콘 세트의 기본 두께를 유지합니다. 같은 줄에서 임의로 두께를 섞지 않습니다."],
+          ["색", "currentColor로 주변 글자색이나 상태색을 따릅니다."],
+          ["의미", "동작이나 대상을 알아보는 데 필요한 아이콘만 둡니다. 문구와 함께 있으면 아이콘은 낭독에서 숨깁니다."],
+          ["아이콘만 있는 버튼", "aria-label에 ‘알림 열기’처럼 버튼을 누르면 일어날 일을 적습니다."],
+        ]} />
       </DocSection>
     </DocPage>
   );

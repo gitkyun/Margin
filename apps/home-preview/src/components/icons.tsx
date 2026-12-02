@@ -135,6 +135,9 @@ const icons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   play: Play,
   chart: ChartBar,
 };
+
+export const iconNames = Object.keys(icons);
+
 export function Icon({
   name,
   size = 20,

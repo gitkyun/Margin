@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- (디자인 시스템 · 패딩) 디자인 시스템 이름을 패딩(Padding)으로 정하고 심볼·글자 로고를 더함. 문서 상단을 SEED 방식(맨 위 평평한 막대 → 스크롤하면 가운데 유리 알약, 구역 탭, ⌘K 찾기)으로, 첫 화면을 큰 도형 그래픽 + 부품 진열 칸으로 바꿈. 공개 소개 페이지 상단도 스크롤하면 유리 알약으로 뜨게 하고, 언어 선택을 푸터로 옮김.
+- 패딩 디자인 시스템에 본문 안내, 선택 칩과 태그 묶음, 불러오기 자리 표시, 원형 진행 표시, 알림 배지를 추가함. 아이콘 목록에서 이름 검색, 16·20·24px 미리보기, 이름 복사를 제공함.
+
 - (디자인 시스템) Liquid Glass UI(v2.3.3)의 느낌을 Montage 토큰으로 옮긴 유리 재질(`design/glass.css`)과 스프링 움직임 곡선을 더하고, 공용 부품을 새로 만들거나 개편함: 실행 버튼(`ActionButton`, 초대 링크 복사에 적용), 보기 전환(`SegmentedControl`, `Segments` 19곳), 배지(`Badge`, `StatusBadge` 17곳), 버튼 묶음, 유리 표면, 아코디언, 패턴 7종(`Section`·`ListRow`·`Stepper` 등), `Button variant="glass"`. 대화상자·메뉴·선택 목록·글 선택 막대의 면을 유리로, 밀어서 확인 손잡이를 흰 원판 → 끄는 동안 유리 렌즈로 바꿈. 개발 서버에 Montage 문서 구성을 따른 디자인 시스템 화면(`/design-system.html`)과 페이즈 6 주요 화면 시안 5종을 더하고, 배포 빌드에 함께 넣어 소개 페이지 푸터 ‘도움말 › 디자인 시스템’에서 열리게 함. 실행 버튼 오류 상태의 바탕이 옅어 글자가 보이지 않던 문제도 고침. 문서: `docs/design/glass.md`, `docs/design/components.md`.
 - (UI·컴포넌트 통일) 남아 있던 OS/브라우저 기본 UI 컨트롤을 Montage 4.2.0과 Radix·cmdk 기반으로 일괄 교체함: 사이드 패널·도구 막대·대화상자의 `<select>` 12곳(`CompactSelect`·`CompactCombobox`·`Choice`), `ItemDetail` 할 일 기한 `<input type="date">` (`DateField`), `SavedTranscript` 덮어쓰기 `window.confirm` (`ConfirmDialog`), `<input type="checkbox">` 7곳(Montage `Checkbox` + `DrawnCheck`), 노출형 `<input type="radio">` (`PublicPages`·`ReviewDetailPage`, Montage `RadioGroup`), `<progress>` 4곳(Montage `ProgressIndicator`), 오디오 탐색 `<input type="range">` (`radix-ui` `Slider`), 웹 검색어 `<details>` (`Disclosure`), 주요 아이콘·도구 버튼의 기본 `title` 툴팁(`Hint`).
 - (AI·전사 핫픽스) 서버 환경변수 `GEMINI_MODEL`에 종료된 모델 ID가 남아 있을 때 기본 허용 모델(`gemini-4-neon`)로 안전하게 폴백하도록 고치고, `RecordingAudioPlayer`가 재생 중 `AbortError`를 코덱 미지원 오류로 오인하던 문제와 빈 전사문 안내 행의 좌우 정렬을 보정함.

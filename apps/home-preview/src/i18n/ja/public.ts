@@ -504,7 +504,7 @@ const dictionary: Record<string, string> = {
     "いいえ。リンクが作られるだけです。コピーして先生に直接お送りください。",
   "AI 제안은 직접 골라요": "AI提案は自分で選びます",
   "녹음과 전사": "録音と文字起こし",
-  "디자인 시스템": "デザインシステム",
+  "패딩 디자인 시스템": "Padding デザインシステム",
 };
 
 export default dictionary;
