@@ -32,22 +32,28 @@
   to { opacity: 1; scale: 1; }
 }
 
+@keyframes glass-overlay-fade-in {
+  from { opacity: 0; }
+}
+
 @keyframes glass-overlay-fade-out {
   to { opacity: 0; }
 }
 
-.glass-overlay-dimmer[data-role="modal-dimmer"],
+.glass-overlay-dimmer:is([data-role="modal-dimmer"], [data-role="alert-dimmer"]),
 [data-status]:has(> .command-palette) > [data-role="modal-dimmer"] {
   background-color: rgba(var(--semantic-static-black-rgb), 0.3);
 }
 
-:is(.command-palette, [data-slot="dialog-content"], [data-slot="sheet-content"])[role="dialog"][data-status] {
+:is(.command-palette, [data-slot="dialog-content"], [data-slot="sheet-content"])[role="dialog"][data-status],
+[data-slot="alert-content"][role="alertdialog"][data-status] {
   background: var(--glass-sheen), var(--glass-dialog-fill);
   -webkit-backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
 }
 
-:is(.command-palette, [data-slot="dialog-content"])[role="dialog"][data-status="open"]:not([data-snap="peek"]) {
+:is(.command-palette, [data-slot="dialog-content"])[role="dialog"][data-status="open"]:not([data-snap="peek"]),
+[data-slot="alert-content"][role="alertdialog"][data-status="open"] {
   box-shadow: var(--glass-overlay-rim), var(--glass-shadow-raised);
 }
 
@@ -58,6 +64,23 @@
   }
 
   .command-palette[role="dialog"][data-status="close"] {
+    animation: glass-overlay-fade-out var(--glass-overlay-exit) ease-out both;
+  }
+
+  /* Montage Alert는 열림·닫힘 움직임이 없어 대화상자와 같은 크기 변화와 사라짐을 입힙니다. */
+  [data-slot="alert-content"][role="alertdialog"][data-status="open"] {
+    animation: glass-dialog-in var(--motion-duration-morph) var(--motion-ease-spring) both;
+  }
+
+  [data-slot="alert-content"][role="alertdialog"][data-status="close"] {
+    animation: glass-overlay-fade-out var(--glass-overlay-exit) ease-out both;
+  }
+
+  .glass-overlay-dimmer[data-role="alert-dimmer"][data-status="open"] {
+    animation: glass-overlay-fade-in var(--glass-overlay-enter) ease-out both;
+  }
+
+  .glass-overlay-dimmer[data-role="alert-dimmer"][data-status="close"] {
     animation: glass-overlay-fade-out var(--glass-overlay-exit) ease-out both;
   }
 
@@ -73,6 +96,7 @@
 }
 
 [data-slot="dialog-content"] [data-slot="dialog-description"],
+[data-slot="alert-content"] [data-component="alert-description"],
 .settings-dialog :is(.settings-dialog-group > p, .settings-dialog-foot),
 .material-info-popover :is(.material-info-row small, .material-info-note),
 .editor-feedback-popover small:not([data-handled]),
@@ -206,7 +230,8 @@
     --glass-lens-filter: none;
   }
 
-  :is(.command-palette, [data-slot="dialog-content"], [data-slot="sheet-content"])[role="dialog"][data-status] {
+  :is(.command-palette, [data-slot="dialog-content"], [data-slot="sheet-content"])[role="dialog"][data-status],
+[data-slot="alert-content"][role="alertdialog"][data-status] {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -219,7 +244,8 @@
     --glass-lens-stretch: 1;
   }
 
-  :is(.command-palette, [data-slot="dialog-content"], [data-slot="sheet-content"])[role="dialog"][data-status] {
+  :is(.command-palette, [data-slot="dialog-content"], [data-slot="sheet-content"])[role="dialog"][data-status],
+[data-slot="alert-content"][role="alertdialog"][data-status] {
     animation: none;
     transition: none;
   }
