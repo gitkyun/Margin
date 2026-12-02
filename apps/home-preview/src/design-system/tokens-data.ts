@@ -75,27 +75,27 @@ const SEMANTIC_GROUP_ORDER = [
 export const SEMANTIC_GROUP_LABEL: Record<string, { title: string; note: string }> = {
   foreground: {
     title: "전경 · 글자·아이콘 (foreground)",
-    note: "본문, 보조 설명, 비활성, 브랜드, 상태 및 강조 글자·아이콘 색입니다.",
+    note: "본문, 보조 설명, 비활성, 브랜드, 상태 및 강조 글자·아이콘 색이에요.",
   },
   background: {
     title: "배경 (background)",
-    note: "화면 전체 바탕(secondary)과 기본 작업 면(primary)입니다.",
+    note: "화면 전체 바탕(secondary)과 기본 작업 면(primary)이에요.",
   },
   surface: {
     title: "표면 (surface)",
-    note: "카드, 떠 있는 층, 브랜드·상태 채움 면에 씁니다.",
+    note: "카드, 떠 있는 층, 브랜드·상태 채움 면에 써요.",
   },
   line: {
     title: "선 · 경계 (line)",
-    note: "구역 구분선, 입력칸 테두리, 포커스 링에 씁니다.",
+    note: "구역 구분선, 입력칸 테두리, 포커스 링에 써요.",
   },
   static: {
     title: "고정 색 (static)",
-    note: "테마와 무관하게 흰색·검정으로 고정되는 색입니다.",
+    note: "테마와 무관하게 흰색·검정으로 고정되는 색이에요.",
   },
   effect: {
     title: "효과 · 딤 (effect)",
-    note: "모달 뒤 어둡힘(dimmer)과 투명 덮개에 씁니다.",
+    note: "모달 뒤 어둡힘(dimmer)과 투명 덮개에 써요.",
   },
 };
 
@@ -276,7 +276,7 @@ const TYPOGRAPHY_META: Record<string, { sample: string; usage: string }> = {
   headline1: { sample: "받아쓴 글에서 피드백 뽑기", usage: "카드·블록 대표 제목" },
   headline2: { sample: "가져갈 것과 남은 질문", usage: "서브 섹션 제목, 미팅 안건" },
   body1: { sample: "미팅이 끝나면 받아쓴 글과 메모를 한 번에 정리할 수 있어요.", usage: "강조 본문, 긴 안내 문구" },
-  body1Reading: { sample: "서로 다른 연구가 참여자의 경험을 어떻게 기록했는지 비교하기 위해 방법, 참여 맥락, 자료의 세부 수준을 기준으로 삼았다.", usage: "원고 편집기·전사문 긴 글 읽기" },
+  body1Reading: { sample: "서로 다른 연구가 참여자의 경험을 어떻게 기록했는지 비교하기 위해 방법, 참여 맥락, 자료의 세부 수준을 기준으로 삼았다.", usage: "원고 편집기·받아쓴 글 긴 글 읽기" },
   body2: { sample: "2장 선행연구 표에 빠진 출처 두 곳을 확인해 주세요.", usage: "앱 기본 본문, 목록 제목, 버튼" },
   body2Reading: { sample: "지난 미팅에서 교수님이 짚어 주신 비교 기준 세 가지를 본문 2.3절 첫 문단에 먼저 정리해 두었어요.", usage: "피드백 설명·검토 응답 문단" },
   label1: { sample: "교수님께 검토 요청하기", usage: "입력 라벨, 메뉴 항목, 탭, 보조 버튼" },
@@ -391,8 +391,8 @@ export const Z_INDEX_TOKEN_NAMES = [
 ] as const;
 
 /**
- * 현재 문서 루트(`:root` / `html[data-theme]`)에서 계산된 CSS 변수 값을 실시간으로 읽습니다.
- * 테마가 바뀌면 MutationObserver로 다시 읽어 최신 값을 돌려줍니다.
+ * 현재 문서 루트(`:root` / `html[data-theme]`)에서 계산된 CSS 변수 값을 실시간으로 읽어요.
+ * 테마가 바뀌면 MutationObserver로 다시 읽어 최신 값을 돌려줘요.
  */
 export function useComputedTokens(names: readonly string[]): Record<string, string> {
   const key = names.join(",");

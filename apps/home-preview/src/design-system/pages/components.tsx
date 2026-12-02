@@ -66,7 +66,7 @@ export function ButtonPage() {
     <DocPage
       eyebrow="컴포넌트 · 행동"
       title="Button"
-      description="행동을 시작하는 버튼입니다. 화면에 붙은 버튼은 Montage 버튼을 그대로 쓰고, 그림·글 위에 떠 있는 자리에서만 유리 버튼을 씁니다. 한 화면에 진한 파란 버튼은 하나입니다."
+      description="행동을 시작하는 버튼이에요. 화면에 붙은 버튼은 Montage 버튼을 그대로 쓰고, 그림·글 위에 떠 있는 자리에서만 유리 버튼을 써요. 한 화면에 진한 파란 버튼은 하나예요."
       hero={
         <>
           <BackdropArt />
@@ -91,7 +91,7 @@ export function ButtonPage() {
           parts={["앞 아이콘(뜻을 도울 때만)", "이름(동사로 끝냄)", "뒤 아이콘(다음 화면으로 갈 때)", "몸체"]}
         />
       </DocSection>
-      <DocSection title="종류" description="위계는 네 단계입니다. 주 행동 하나만 진하게 둡니다.">
+      <DocSection title="종류" description="위계는 네 단계예요. 주 행동 하나만 진하게 둬요.">
         <Preview
           code={`<Button>미팅 준비하기</Button>
 <Button variant="secondary">기록 열기</Button>
@@ -120,7 +120,7 @@ export function ButtonPage() {
           />
         </Preview>
       </DocSection>
-      <DocSection title="크기" description="높이는 고정, 너비는 내용에 맞춥니다.">
+      <DocSection title="크기" description="높이는 고정, 너비는 내용에 맞춰요.">
         <Preview>
           <Specimens
             items={[
@@ -147,7 +147,7 @@ export function ButtonPage() {
               <Button>보내기</Button>
             </span>
           }
-          dontText="진한 버튼을 나란히 두지 않습니다. 무엇을 눌러야 할지 흐려집니다."
+          dontText="진한 버튼을 나란히 두지 않아요. 무엇을 눌러야 할지 흐려져요."
         />
       </DocSection>
       <DocSection title="마진에서 쓰는 곳">
@@ -173,7 +173,7 @@ export function ActionButtonPage() {
     <DocPage
       eyebrow="컴포넌트 · 행동"
       title="Action Button"
-      description="한 번 누르면 결과가 버튼 위에 나타나는 버튼입니다. 화살표 물방울이 본체로 합쳐지며 실행 중을 알리고, 끝나면 체크로 바뀐 뒤 잠시 후 돌아옵니다. 링크 복사·보내기·AI 정리처럼 결과가 바로 나오는 행동에 씁니다."
+      description="한 번 누르면 결과가 버튼 위에 나타나는 버튼이에요. 화살표 물방울이 본체로 합쳐지며 실행 중을 알리고, 끝나면 체크로 바뀐 뒤 잠시 후 돌아와요. 링크 복사·보내기·AI 정리처럼 결과가 바로 나오는 행동에 써요."
       hero={
         <div className="dsx-inline-row is-lg is-center">
           <ActionButton onAction={() => wait(1400)} pendingLabel="보내는 중" doneLabel="보냈어요" icon="send" size="lg">
@@ -182,7 +182,7 @@ export function ActionButtonPage() {
         </div>
       }
     >
-      <DocSection title="상태" description="눌러서 확인해 보세요. 실패하면 빨갛게 바뀌고 다시 누를 수 있습니다.">
+      <DocSection title="상태" description="눌러서 확인해 보세요. 실패하면 빨갛게 바뀌고 다시 누를 수 있어요.">
         <Preview>
           <Specimens
             items={[
@@ -222,9 +222,9 @@ export function ActionButtonPage() {
       <DocSection title="쓰는 법">
         <DoDont
           doContent={<ActionButton onAction={() => wait(900)} doneLabel="복사했어요" icon="link">링크 복사</ActionButton>}
-          doText="결과가 1~3초 안에 나오는 한 번짜리 행동."
+          doText="결과가 1-3초 안에 나오는 한 번짜리 행동이에요."
           dontContent={<ActionButton onAction={() => wait(900)}>저장</ActionButton>}
-          dontText="폼 제출에는 쓰지 않습니다. 오류를 칸마다 알려야 하므로 일반 Button + 칸 오류를 씁니다."
+          dontText="폼 제출에는 쓰지 않아요. 오류를 칸마다 알려야 하므로 일반 Button과 칸 오류를 써요."
         />
       </DocSection>
       <DocSection title="접근성">
@@ -259,7 +259,7 @@ export function SegmentedPage() {
     <DocPage
       eyebrow="컴포넌트 · 고르기"
       title="Segmented Control"
-      description="같은 목록을 다르게 보는 전환입니다. 고른 칸 뒤로 렌즈가 미끄러져 옮겨 가고, 옮기는 동안만 살짝 부풀며 맑아집니다. 화면을 옮기는 탭은 Tabs를 씁니다."
+      description="같은 목록을 다르게 보는 전환이에요. 고른 칸 뒤로 렌즈가 미끄러져 옮겨 가고, 옮기는 동안만 살짝 부풀며 맑아져요. 화면을 옮기는 탭은 Tabs를 써요."
       hero={
         <SegmentedControl label="할 일 보기" value={a} onValueChange={setA} options={[{ value: "mine", label: "내 할 일", count: 3 }, { value: "all", label: "모두", count: 12 }, { value: "done", label: "끝낸 것" }]} size="large" />
       }
@@ -288,9 +288,9 @@ export function SegmentedPage() {
       <DocSection title="쓰는 법">
         <DoDont
           doContent={<SegmentedControl label="보기" value="a" onValueChange={() => {}} options={[{ value: "a", label: "남은 것" }, { value: "b", label: "고친 것" }]} />}
-          doText="두세 개, 짧은 이름. 바꿔도 같은 자리의 내용만 바뀝니다."
+          doText="두세 개, 짧은 이름이에요. 바꿔도 같은 자리의 내용만 바뀌어요."
           dontContent={<SegmentedControl label="보기" value="a" onValueChange={() => {}} options={[{ value: "a", label: "홈" }, { value: "b", label: "미팅" }, { value: "c", label: "원고" }, { value: "d", label: "자료" }, { value: "e", label: "설정" }]} />}
-          dontText="화면 이동에 쓰지 않습니다. 다섯 개 이상이면 Tabs나 메뉴로."
+          dontText="화면 이동에 쓰지 않아요. 다섯 개 이상이면 Tabs나 메뉴를 써요."
         />
       </DocSection>
       <DocSection title="마진에서 쓰는 곳">
@@ -319,7 +319,7 @@ export function TabsPage() {
     <DocPage
       eyebrow="컴포넌트 · 이동"
       title="Tabs"
-      description="한 화면 안의 구역을 옮기는 밑줄 탭입니다. 밑줄이 다음 탭으로 미끄러져 갑니다. 보기 전환은 Segmented Control을 씁니다."
+      description="한 화면 안의 구역을 옮기는 밑줄 탭이에요. 밑줄이 다음 탭으로 미끄러져 가요. 보기 전환은 Segmented Control을 써요."
       hero={<Tabs label="미팅 단계" value={v} onChange={setV} size="medium" options={[{ value: "prep", label: "준비" }, { value: "meet", label: "미팅" }, { value: "record", label: "기록", count: 2 }, { value: "wrap", label: "정리" }]} />}
     >
       <DocSection title="마진에서 쓰는 곳">
@@ -337,7 +337,7 @@ export function BadgePage() {
     <DocPage
       eyebrow="컴포넌트 · 표시"
       title="Badge"
-      description="상태를 짧게 붙이는 표시입니다. 색은 뜻이 정해져 있습니다. 진행 중인 것 하나(녹음·AI 정리)에만 빛이 흐르는 live를 씁니다."
+      description="상태를 짧게 붙이는 표시예요. 색은 뜻이 정해져 있어요. 진행 중인 것 하나(녹음·AI 정리)에만 빛이 흐르는 live를 써요."
       hero={
         <div className="dsx-inline-row is-md is-center">
           <Badge tone="red" live size="md">녹음 중 12:04</Badge>
@@ -380,7 +380,7 @@ export function BadgePage() {
           doContent={<span className="dsx-inline-row is-tight"><Badge>카톡 피드백</Badge><Badge tone="amber">오늘</Badge></span>}
           doText="출처는 회색, 판단이 필요한 기한만 색."
           dontContent={<span className="dsx-inline-row is-tight"><Badge tone="red" live>오늘</Badge><Badge tone="blue" live>진행</Badge><Badge tone="violet" live>AI</Badge></span>}
-          dontText="live를 여러 개 두지 않습니다. 흐르는 빛은 지금 진행 중인 단 하나."
+          dontText="live를 여러 개 두지 않아요. 흐르는 빛은 지금 진행 중인 단 하나에만 써요."
         />
       </DocSection>
       <DocSection title="마진에서 쓰는 곳">
@@ -396,7 +396,7 @@ export function SlidePage() {
     <DocPage
       eyebrow="컴포넌트 · 확인"
       title="Slide to Confirm"
-      description="되돌리기 어려운 행동을 손으로 끝까지 밀어야 실행되게 합니다. 쉬는 손잡이는 흰 원판, 끄는 동안 맑은 유리 렌즈로 부풀고 뒤로 색이 따라옵니다."
+      description="되돌리기 어려운 행동을 손으로 끝까지 밀어야 실행되게 해요. 쉬는 손잡이는 흰 원판, 끄는 동안 맑은 유리 렌즈로 부풀고 뒤로 색이 따라와요."
       hero={
         <div className="dsx-box-360">
           <SlideToConfirm label="밀어서 공유 중지" confirmLabel="공유를 중지하는 중" onConfirm={() => wait(1200)} />
@@ -438,7 +438,7 @@ export function SurfacePage() {
     <DocPage
       eyebrow="컴포넌트 · 표면"
       title="Glass Surface"
-      description="떠 있는 면을 만드는 바탕 부품입니다(원본의 GlassCard). 떠 있는 녹음기, 업로드 진행, 둘러보기 안내처럼 본문 위에 잠시 떠 있는 것에만 씁니다."
+      description="떠 있는 면을 만드는 바탕 부품이에요(원본의 GlassCard). 떠 있는 녹음기, 파일 올리기 진행, 둘러보기 안내처럼 본문 위에 잠시 떠 있는 것에만 써요."
       hero={
         <>
           <BackdropArt />
@@ -465,7 +465,7 @@ export function SurfacePage() {
         <UsedIn
           items={[
             { where: "떠 있는 녹음기", file: "components/recording/MiniRecorder.tsx" },
-            { where: "업로드 진행", file: "components/materials/UploadQueueTray.tsx" },
+            { where: "파일 올리기 진행", file: "components/materials/UploadQueueTray.tsx" },
             { where: "둘러보기 안내", file: "components/home/HomeTour.tsx" },
           ]}
         />
@@ -482,7 +482,7 @@ export function ButtonGroupPage() {
     <DocPage
       eyebrow="컴포넌트 · 행동"
       title="Button Group"
-      description="관련된 행동 몇 개를 하나의 몸체로 묶습니다. 글을 고르면 뜨는 막대, PDF 확대 막대, AI 답변 아래 도구처럼 떠 있는 자리에서는 유리로, 화면에 붙은 자리에서는 옅은 면으로 씁니다."
+      description="관련된 행동 몇 개를 하나의 몸체로 묶어요. 글을 고르면 뜨는 막대, PDF 확대 막대, AI 답변 아래 도구처럼 떠 있는 자리에서는 유리로, 화면에 붙은 자리에서는 옅은 면으로 써요."
       hero={
         <>
           <BackdropArt />
@@ -517,7 +517,7 @@ export function ButtonGroupPage() {
       <DocSection title="마진에서 쓰는 곳">
         <UsedIn
           items={[
-            { where: "녹취·원고 글 선택 막대", file: "components/recording/SelectionPopover.tsx" },
+            { where: "받아쓴 글·원고 선택 막대", file: "components/recording/SelectionPopover.tsx" },
             { where: "PDF 확대 막대", file: "components/PdfViewer.tsx" },
             { where: "AI 답변 도구", file: "pages/assistant/AnswerActions.tsx" },
           ]}
@@ -533,7 +533,7 @@ export function AccordionPage() {
     <DocPage
       eyebrow="컴포넌트 · 펼치기"
       title="Accordion"
-      description="여러 질문 중 몇 개를 펼쳐 보는 목록입니다. 접힌 항목은 옅은 알약, 펼치면 흰 카드로 떠오르며 + 표시가 − 로 돌아갑니다."
+      description="여러 질문 중 몇 개를 펼쳐 보는 목록이에요. 접힌 항목은 옅은 알약, 펼치면 흰 카드로 떠오르며 + 표시가 − 로 돌아가요."
     >
       <DocSection title="기본">
         <Preview stack minHeight={320}>
@@ -552,7 +552,7 @@ export function AccordionPage() {
           head={["부품", "언제"]}
           rows={[
             ["Accordion", "같은 모양의 항목이 여러 개(자주 묻는 질문, 설정 자세히)"],
-            ["Disclosure", "한 덩어리를 접고 펴기(보관 폴더, 전사문 비교)"],
+            ["Disclosure", "한 덩어리를 접고 펴기(보관 폴더, 받아쓴 글 비교)"],
           ]}
         />
       </DocSection>
@@ -567,7 +567,7 @@ export function DialogPage() {
     <DocPage
       eyebrow="컴포넌트 · 겹침"
       title="Dialog"
-      description="흐름을 잠시 멈추고 한 가지를 묻는 창입니다. 넓은 화면은 가운데, 좁은 화면은 아래에서 올라옵니다. 면은 두꺼운 유리, 뒤는 30% 어둡게 덮습니다."
+      description="흐름을 잠시 멈추고 한 가지를 묻는 창이에요. 넓은 화면은 가운데, 좁은 화면은 아래에서 올라와요. 면은 두꺼운 유리, 뒤는 30% 어둡게 덮어요."
       hero={<Button onClick={() => setOpen(true)}>대화상자 열기</Button>}
     >
       <Dialog open={open} onOpenChange={setOpen}>
@@ -620,7 +620,7 @@ export function MenuPage() {
     <DocPage
       eyebrow="컴포넌트 · 겹침"
       title="Menu"
-      description="버튼에서 이어져 열리는 행동 목록입니다. 면은 보통 유리, 항목 높이 40, 위험한 행동은 맨 아래 선 뒤에 둡니다."
+      description="버튼에서 이어져 열리는 행동 목록이에요. 면은 보통 유리, 항목 높이 40, 위험한 행동은 맨 아래 선 뒤에 둬요."
       hero={
         <DropdownMenu>
           <DropdownMenuTrigger>
@@ -652,7 +652,7 @@ export function SelectPage() {
     <DocPage
       eyebrow="컴포넌트 · 입력"
       title="Select"
-      description="정해진 값 중 하나를 고르는 상자입니다. 폼 안은 48, 목록 위 필터는 40입니다. 목록 면은 메뉴와 같은 유리입니다."
+      description="정해진 값 중 하나를 고르는 상자예요. 폼 안은 48, 목록 위 필터는 40이에요. 목록 면은 메뉴와 같은 유리예요."
       hero={
         <div className="dsx-box-280">
           <Choice label="공개 범위" value={v} onChange={setV} options={[{ value: "me", label: "나만" }, { value: "professor", label: "지도교수와 공유" }, { value: "lab", label: "연구실 전체" }]} />
@@ -675,7 +675,7 @@ export function ControlsPage() {
     <DocPage
       eyebrow="컴포넌트 · 입력"
       title="Checkbox & Switch"
-      description="체크박스는 할 일·가져갈 것처럼 끝냈는지를, 스위치는 설정을 바로 켜고 끕니다. 둘 다 Montage 부품을 그대로 씁니다. 목록에 수십 개가 함께 그려지므로 유리를 입히지 않습니다."
+      description="체크박스는 할 일·가져갈 것처럼 끝냈는지를, 스위치는 설정을 바로 켜고 꺼요. 둘 다 Montage 부품을 그대로 써요. 목록에 수십 개가 함께 그려지므로 유리를 입히지 않아요."
     >
       <DocSection title="Checkbox">
         <Preview align="start">
@@ -710,7 +710,7 @@ export function InputPage() {
     <DocPage
       eyebrow="컴포넌트 · 입력"
       title="Input & Field"
-      description="입력 칸은 Montage TextField 모양을 그대로 씁니다. Field가 이름·필수·설명·오류를 한 칸으로 묶고, 오류가 있으면 칸 아래에 바로 보여 줍니다. 입력 칸에는 유리를 쓰지 않습니다."
+      description="입력 칸은 Montage TextField 모양을 그대로 써요. Field가 이름·필수·설명·오류를 한 칸으로 묶고, 오류가 있으면 칸 아래에 바로 보여 줘요. 입력 칸에는 유리를 쓰지 않아요."
     >
       <DocSection title="상태">
         <Preview stack>
@@ -732,7 +732,7 @@ export function TooltipPage() {
     <DocPage
       eyebrow="컴포넌트 · 표시"
       title="Tooltip"
-      description="아이콘 버튼의 이름과 단축키를 알려 줍니다. 첫 줄은 이름, 둘째 줄은 짧은 요약입니다."
+      description="아이콘 버튼의 이름과 단축키를 알려 줘요. 첫 줄은 이름, 둘째 줄은 짧은 요약이에요."
       hero={
         <Hint label="찾기" detail="연구 안의 미팅·원고·자료" shortcut="⌘K">
           <Button variant="outline" size="icon" aria-label="찾기">
@@ -754,7 +754,7 @@ export function FeedbackPage() {
     <DocPage
       eyebrow="컴포넌트 · 알림"
       title="Empty state & Toast"
-      description="빈 화면은 이 자리에서 무엇을 하는지와 첫 행동 하나를 보여 줍니다. 토스트는 끝난 일을 알리고 되돌리기를 줍니다."
+      description="빈 화면은 이 자리에서 무엇을 하는지와 첫 행동 하나를 보여 줘요. 토스트는 끝난 일을 알리고 되돌리기를 줘요."
     >
       <DocSection title="빈 화면">
         <Preview backdrop="canvas" minHeight={280}>
@@ -786,7 +786,7 @@ export function AssetPage() {
     <DocPage
       eyebrow="컴포넌트 · 표시"
       title="Asset"
-      description="아이콘·이미지·글자를 같은 크기와 모양의 틀에 담아 보여 줍니다. 토스 TDS의 Asset(Frame · Content · Union) 구조를 마진 토큰으로 옮겼습니다. 목록 앞 아이콘, 파일·사람 표시처럼 틀이 반복되는 곳에 씁니다."
+      description="아이콘·이미지·글자를 같은 크기와 모양의 틀에 담아 보여 줘요. 토스 TDS의 Asset(Frame · Content · Union) 구조를 마진 토큰으로 옮겼어요. 목록 앞 아이콘, 파일·사람 표시처럼 틀이 반복되는 곳에 써요."
       hero={
         <div className="dsx-inline-row is-xl">
           <Asset icon="file" shape="square" size="lg" />
@@ -796,7 +796,7 @@ export function AssetPage() {
         </div>
       }
     >
-      <DocSection title="구성" description="틀(Frame)이 크기·모양·바탕을, 내용(Content)이 아이콘·이미지·글자를, 덧붙임(Union)이 모서리 표시와 겹침을 맡습니다.">
+      <DocSection title="구성" description="틀(Frame)이 크기·모양·바탕을, 내용(Content)이 아이콘·이미지·글자를, 덧붙임(Union)이 모서리 표시와 겹침을 맡아요.">
         <Anatomy
           figure={<Asset icon="file" shape="square" size="lg" acc={<AssetAccDot tone="brand" />} accPosition="top-right" />}
           parts={["틀(Frame): 모양·크기·바탕", "내용(Content): 아이콘 50% · 글자 · 이미지", "모서리 표시(acc): 새 답장, 확인함"]}
@@ -814,7 +814,7 @@ export function AssetPage() {
           />
         </Preview>
       </DocSection>
-      <DocSection title="색" description="기본은 회색입니다. 색은 뜻이 있을 때만: 파랑은 지금·다음, 초록은 끝남, 주황은 기한, 빨강은 지남.">
+      <DocSection title="색" description="기본은 회색이에요. 색은 뜻이 있을 때만 써요: 파랑은 지금·다음, 초록은 끝남, 주황은 기한, 빨강은 지남.">
         <Preview>
           <Specimens
             items={(["neutral", "brand", "green", "amber", "red", "violet"] as const).map((tone) => ({
@@ -852,7 +852,7 @@ export function AssetPage() {
               <Asset icon="sparkles" tone="brand" shape="rect" size="sm" />
             </span>
           }
-          dontText="항목마다 다른 색·모양·크기를 섞지 않습니다. 화면이 어수선해지고 무엇이 중요한지 흐려집니다."
+          dontText="항목마다 다른 색·모양·크기를 섞지 않아요. 화면이 어수선해지고 무엇이 중요한지 흐려져요."
         />
         <Code>{`
 <ListRow
@@ -881,7 +881,7 @@ export function CalloutPage() {
     <DocPage
       eyebrow="컴포넌트 · 안내"
       title="Callout"
-      description="읽고 있는 내용과 관련된 안내를 본문 안에서 보여 줍니다."
+      description="읽고 있는 내용과 관련된 안내를 본문 안에서 보여 줘요."
       hero={<Callout tone="info" title="검토 범위">이 링크로는 지금 선택한 원고만 볼 수 있어요.</Callout>}
     >
       <DocSection title="구성">
@@ -907,22 +907,22 @@ export function CalloutPage() {
           {tones.map(([tone, message]) => <Callout key={tone} tone={tone}>{message}</Callout>)}
         </Preview>
         <SpecTable head={["옵션", "동작"]} rows={[
-          ["tone", "중립·정보·성공·주의·위험에 맞춰 아이콘과 바탕색을 바꿉니다."],
-          ["title / action", "본문 양에 맞춰 높이가 늘어납니다. 필요하면 제목과 다음 행동을 추가합니다."],
-          ["onClose", "닫기 버튼을 표시합니다. 호출부에서 안내 표시 여부를 관리합니다."],
+          ["tone", "중립·정보·성공·주의·위험에 맞춰 아이콘과 바탕색을 바꿔요."],
+          ["title / action", "본문 양에 맞춰 높이가 늘어나요. 필요하면 제목과 다음 행동을 추가해요."],
+          ["onClose", "닫기 버튼을 표시해요. 호출부에서 안내 표시 여부를 관리해요."],
         ]} />
       </DocSection>
       <DocSection title="쓰는 법">
         <DoDont
           doContent={<Callout tone="warning">검토 링크가 내일 만료돼요.</Callout>}
-          doText="기한처럼 판단에 필요한 사실을 안내 위치에 적습니다."
+          doText="기한처럼 판단에 필요한 사실을 안내 위치에 적어요."
           dontContent={<Callout tone="danger">원고가 한 편 있어요.</Callout>}
-          dontText="평범한 정보에 위험색을 쓰면 실제 오류와 구분하기 어렵습니다."
+          dontText="평범한 정보에 위험색을 쓰면 실제 오류와 구분하기 어려워요."
         />
       </DocSection>
       <DocSection title="비교">
         <SpecTable head={["부품", "쓰는 때"]} rows={[
-          ["Callout", "본문을 읽을 때 계속 참고할 안내. 주의와 위험도 정적 안내로 읽힙니다."],
+          ["Callout", "본문을 읽을 때 계속 참고할 안내예요. 주의와 위험도 정적 안내로 읽혀요."],
           ["Toast", "복사처럼 방금 실행한 동작의 짧은 결과."],
           ["Dialog", "계속 진행하기 전에 응답이나 확인을 받아야 할 때."],
         ]} />
@@ -947,7 +947,7 @@ export function ChipPage() {
     <DocPage
       eyebrow="컴포넌트 · 선택"
       title="Chip"
-      description="필터를 켜고 끄거나 입력한 키워드를 한 항목씩 보여 줍니다. 태그 묶음(TagGroup)은 공간이 좁으면 다음 줄로 이어집니다."
+      description="필터를 켜고 끄거나 입력한 키워드를 한 항목씩 보여 줘요. 태그 묶음(TagGroup)은 공간이 좁으면 다음 줄로 이어져요."
       hero={<TagGroup label="할 일 필터"><Chip icon={<Icon name="filter" size={16} />} selected={selected} onSelectedChange={setSelected}>미완료만</Chip></TagGroup>}
     >
       <DocSection title="구성">
@@ -976,17 +976,17 @@ export function ChipPage() {
           </TagGroup>
         </Preview>
         <SpecTable head={["옵션", "동작"]} rows={[
-          ["sm / md", "기본 최소 높이 24 / 32px. 긴 이름은 필요한 만큼 줄바꿈합니다."],
-          ["selected / onSelectedChange", "호출부에서 선택을 관리합니다. 버튼의 눌림 상태를 스크린리더가 읽습니다."],
-          ["onRemove", "별도 삭제 버튼이 항목 이름을 설명으로 제공합니다."],
+          ["sm / md", "기본 최소 높이 24 / 32px이에요. 긴 이름은 필요한 만큼 줄바꿈해요."],
+          ["selected / onSelectedChange", "호출부에서 선택을 관리해요. 버튼의 눌림 상태를 스크린리더가 읽어요."],
+          ["onRemove", "별도 삭제 버튼이 항목 이름을 설명으로 제공해요."],
         ]} />
       </DocSection>
       <DocSection title="쓰는 법">
         <DoDont
           doContent={<Chip selected={selected} onSelectedChange={setSelected}>미완료만</Chip>}
-          doText="필터를 켜거나 끌 때에도 같은 이름을 유지합니다."
+          doText="필터를 켜거나 끌 때에도 같은 이름을 유지해요."
           dontContent={<Chip selected={selected} onSelectedChange={setSelected}>{selected ? "필터 해제" : "필터 적용"}</Chip>}
-          dontText="선택할 때 이름까지 바뀌면 어떤 조건을 선택했는지 알기 어렵습니다."
+          dontText="선택할 때 이름까지 바뀌면 어떤 조건을 선택했는지 알기 어려워요."
         />
       </DocSection>
       <DocSection title="비교">
@@ -1014,7 +1014,7 @@ export function SkeletonPage() {
     <DocPage
       eyebrow="컴포넌트 · 불러오기"
       title="Skeleton"
-      description="내용을 기다리는 동안 제목과 본문이 들어갈 자리를 보여 줍니다."
+      description="내용을 기다리는 동안 제목과 본문이 들어갈 자리를 보여 줘요."
       hero={<div aria-busy="true" className="dsx-box-320"><SkeletonText /></div>}
     >
       <DocSection title="구성">
@@ -1032,18 +1032,18 @@ export function SkeletonPage() {
           ]} />
         </Preview>
         <SpecTable head={["옵션", "동작"]} rows={[
-          ["width / height / radius", "실제 콘텐츠의 너비·높이·모서리를 따릅니다."],
-          ["circle", "너비나 높이 중 하나를 지름으로 써서 원을 그립니다."],
-          ["SkeletonText lines", "기본 3줄. 여러 줄일 때 마지막 줄은 짧게 표시합니다."],
-          ["aria-busy", "불러오는 구역의 부모에 true를 설정하고 콘텐츠가 준비되면 false로 바꿉니다. 자리 표시 자체는 낭독에서 숨깁니다."],
+          ["width / height / radius", "실제 콘텐츠의 너비·높이·모서리를 따라요."],
+          ["circle", "너비나 높이 중 하나를 지름으로 써서 원을 그려요."],
+          ["SkeletonText lines", "기본 3줄이에요. 여러 줄일 때 마지막 줄은 짧게 표시해요."],
+          ["aria-busy", "불러오는 구역의 부모에 true를 설정하고 콘텐츠가 준비되면 false로 바꿔요. 자리 표시 자체는 낭독에서 숨겨요."],
         ]} />
       </DocSection>
       <DocSection title="쓰는 법">
         <DoDont
           doContent={<div className="dsx-full-w"><SkeletonText lines={2} /></div>}
-          doText="기록 요약 두 줄을 불러오는 자리에는 두 줄을 둡니다."
+          doText="기록 요약 두 줄을 불러오는 자리에는 두 줄을 둬요."
           dontContent={<Skeleton width="var(--spacing-56)" circle />}
-          dontText="기록 요약 자리에 원을 그리면 내용이 도착한 뒤 배치가 크게 바뀝니다."
+          dontText="기록 요약 자리에 원을 그리면 내용이 도착한 뒤 배치가 크게 바뀌어요."
         />
       </DocSection>
       <DocSection title="비교">
@@ -1071,55 +1071,55 @@ export function ProgressCirclePage() {
     <DocPage
       eyebrow="컴포넌트 · 진행"
       title="Progress Circle"
-      description="작은 자리에서 작업의 실행 여부나 진행률을 원으로 보여 줍니다."
-      hero={<ProgressCircle value={65} size={32} label="자료 업로드" />}
+      description="작은 자리에서 작업의 실행 여부나 진행률을 원으로 보여 줘요."
+      hero={<ProgressCircle value={65} size={32} label="자료 올리기" />}
     >
       <DocSection title="구성">
         <Anatomy
-          figure={<ProgressCircle value={65} size={32} label="자료 업로드" />}
+          figure={<ProgressCircle value={65} size={32} label="자료 올리기" />}
           parts={["전체 범위를 표시하는 원", "진행한 만큼 원을 채우는 호", "스크린리더에서 읽을 작업 이름"]}
         />
       </DocSection>
       <DocSection title="크기와 상태">
         <Preview>
           <Specimens items={([16, 20, 24, 32] as const).map((size) => ({
-            label: `${size}px`, node: <ProgressCircle value={65} size={size} label="자료 업로드" />,
+            label: `${size}px`, node: <ProgressCircle value={65} size={size} label="자료 올리기" />,
           }))} />
         </Preview>
         <Preview>
           <Specimens items={[
             { label: "진행률을 모름", node: <ProgressCircle label="자료 불러오기" /> },
-            { label: "0%", node: <ProgressCircle label="자료 업로드" value={0} /> },
-            { label: "65%", node: <ProgressCircle label="자료 업로드" value={65} /> },
-            { label: "100%", node: <ProgressCircle label="자료 업로드" value={100} /> },
+            { label: "0%", node: <ProgressCircle label="자료 올리기" value={0} /> },
+            { label: "65%", node: <ProgressCircle label="자료 올리기" value={65} /> },
+            { label: "100%", node: <ProgressCircle label="자료 올리기" value={100} /> },
           ]} />
         </Preview>
         <SpecTable head={["상태", "표시"]} rows={[
-          ["value 있음", "0~100 범위에서 호를 채우고 진행률을 전달합니다."],
-          ["value 생략", "진행 중임을 표시합니다. 동작 줄이기 설정에서는 호가 멈춥니다."],
-          ["label", "‘자료 업로드’처럼 어떤 작업인지 이름을 붙입니다."],
+          ["value 있음", "0-100 범위에서 호를 채우고 진행률을 전달해요."],
+          ["value 생략", "진행 중임을 표시해요. 동작 줄이기 설정에서는 호가 멈춰요."],
+          ["label", "‘자료 올리기’처럼 어떤 작업인지 이름을 붙여요."],
         ]} />
       </DocSection>
       <DocSection title="쓰는 법">
         <DoDont
-          doContent={<TagGroup label="작업"><ProgressCircle label="음성 전사" /> 음성을 전사하고 있어요.</TagGroup>}
-          doText="완료까지 얼마나 남았는지 알 수 없으면 실행 중임을 표시합니다."
-          dontContent={<TagGroup label="작업"><ProgressCircle label="음성 전사" value={65} /> 전사 65%</TagGroup>}
-          dontText="전사 진행률을 서버에서 받지 못했다면 임의의 수치를 보여 주지 않습니다."
+          doContent={<TagGroup label="작업"><ProgressCircle label="음성 받아쓰기" /> 음성을 받아쓰고 있어요.</TagGroup>}
+          doText="완료까지 얼마나 남았는지 알 수 없으면 실행 중임을 표시해요."
+          dontContent={<TagGroup label="작업"><ProgressCircle label="음성 받아쓰기" value={65} /> 받아쓰기 65%</TagGroup>}
+          dontText="받아쓰기 진행률을 서버에서 받지 못했다면 임의의 수치를 보여 주지 않아요."
         />
       </DocSection>
       <DocSection title="비교">
         <SpecTable head={["부품", "쓰는 때"]} rows={[
           ["Progress Circle", "버튼이나 목록 행 옆 작은 공간에 진행 상태를 표시할 때."],
-          ["Progress Indicator", "업로드 화면처럼 가로로 진행량을 읽을 공간이 있을 때."],
+          ["Progress Indicator", "파일 올리기 화면처럼 가로로 진행량을 읽을 공간이 있을 때."],
           ["Skeleton", "불러온 본문이 채워질 자리를 보여 줄 때."],
         ]} />
       </DocSection>
       <DocSection title="마진에서 쓰는 곳">
-        <UsedIn items={[{ where: "적용 후보 · 자료 업로드 행이나 전사 실행 상태", file: "components/ui/progress-circle.tsx" }]} />
+        <UsedIn items={[{ where: "적용 후보 · 자료 올리기 행이나 받아쓰기 실행 상태", file: "components/ui/progress-circle.tsx" }]} />
       </DocSection>
       <DocSection title="코드">
-        <Code>{`<ProgressCircle size={20} label="자료 업로드" value={uploadPercent} />`}</Code>
+        <Code>{`<ProgressCircle size={20} label="자료 올리기" value={uploadPercent} />`}</Code>
       </DocSection>
     </DocPage>
   );
@@ -1131,7 +1131,7 @@ export function NotificationBadgePage() {
     <DocPage
       eyebrow="컴포넌트 · 표시"
       title="Notification Badge"
-      description="새 소식이 있는 아이콘이나 버튼의 모서리에 점이나 개수를 붙입니다."
+      description="새 소식이 있는 아이콘이나 버튼의 모서리에 점이나 개수를 붙여요."
       hero={<NotificationBadge count={3}>{bell}</NotificationBadge>}
     >
       <DocSection title="구성">
@@ -1150,17 +1150,17 @@ export function NotificationBadgePage() {
           ]} />
         </Preview>
         <SpecTable head={["옵션", "동작"]} rows={[
-          ["dot", "개수가 중요하지 않을 때 작은 점으로 새 소식을 표시합니다."],
-          ["count / max", "개수가 있으면 숫자를 표시합니다. 기본 상한은 99이고 초과하면 99+로 보입니다."],
-          ["label", "표시의 낭독 문구를 지정합니다. 기본 문구는 실제 알림 개수를 읽습니다. 감싸는 버튼이 aria-describedby를 전달하는지 확인합니다."],
+          ["dot", "개수가 중요하지 않을 때 작은 점으로 새 소식을 표시해요."],
+          ["count / max", "개수가 있으면 숫자를 표시해요. 기본 상한은 99이고 초과하면 99+로 보여요."],
+          ["label", "표시의 낭독 문구를 지정해요. 기본 문구는 실제 알림 개수를 읽어요. 감싸는 버튼이 aria-describedby를 전달하는지 확인해요."],
         ]} />
       </DocSection>
       <DocSection title="쓰는 법">
         <DoDont
           doContent={<NotificationBadge count={3}>{bell}</NotificationBadge>}
-          doText="새 알림을 열 수 있는 버튼에 표시를 붙입니다."
+          doText="새 알림을 열 수 있는 버튼에 표시를 붙여요."
           dontContent={<NotificationBadge count={0} dot>{bell}</NotificationBadge>}
-          dontText="새 알림이 없으면 점을 켜 두지 않습니다."
+          dontText="새 알림이 없으면 점을 켜 두지 않아요."
         />
       </DocSection>
       <DocSection title="비교">
