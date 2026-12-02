@@ -2,6 +2,7 @@ import { dateLocale, t } from "@/lib/i18n";
 import { timeParts } from "./time-format";
 import type { MeetingCadence } from "./recurrence";
 import type { MarkKind } from "./mark-kinds";
+import type { BibCheck } from "./scholar/citation-check";
 import type { WorkMeta } from "./scholar";
 export type { WorkMeta } from "./scholar";
 export type ID = string;
@@ -469,7 +470,18 @@ export const phaseTitles = [
   t("최종 수정·제출"),
 ];
 
+export interface CitationCheck extends BaseRecord {
+  documentId: ID;
+  versionId: ID | null;
+  entryText: string;
+  entryHash: string;
+  entryIndex: number;
+  bib: BibCheck;
+  checkedAt: string;
+}
+
 export interface EntityMap {
+  citationChecks: CitationCheck;
   documents: DocumentRecord;
   documentVersions: DocumentVersion;
   folders: MaterialFolder;
@@ -491,6 +503,7 @@ export interface EntityMap {
 }
 export type EntityKind = keyof EntityMap;
 export interface WorkspaceData {
+  citationChecks: CitationCheck[];
   documents: DocumentRecord[];
   documentVersions: DocumentVersion[];
   folders: MaterialFolder[];
@@ -600,6 +613,7 @@ export interface AIInput {
   range?: { start: number; end: number };
 }
 export const emptyWorkspace = (): WorkspaceData => ({
+  citationChecks: [],
   documents: [],
   documentVersions: [],
   folders: [],

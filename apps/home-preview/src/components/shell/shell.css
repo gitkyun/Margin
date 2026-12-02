@@ -861,7 +861,8 @@
       display: none !important;
     }
     .ia-shell .ia-panel-frame[data-layer] .tasks-panel-head,
-    .ia-shell .ia-panel-frame[data-layer] .materials-panel-head {
+    .ia-shell .ia-panel-frame[data-layer] .materials-panel-head,
+    .ia-shell .ia-panel-frame[data-layer] .citation-panel-head {
       display: none;
     }
     .ia-shell .ia-panel-frame[data-layer] .assistant-panel-head > h2 {
@@ -956,16 +957,14 @@
       height: calc(100dvh - var(--ia-topbar-height) - var(--ia-gap) - var(--dock-height, 0px));
       visibility: hidden;
     }
-    .ia-shell[data-panel-mode="focus"] :is(.ia-topbar, .skip-link) {
-      visibility: hidden;
+    .ia-shell[data-panel-mode="focus"] .ia-rail {
+      margin-inline-start: auto;
     }
-    .ia-shell[data-panel-mode="focus"] .ia-panel-frame {
-      z-index: var(--z-sheet);
-      margin-left: auto;
+    .ia-shell[data-panel-side="left"][data-panel-mode="focus"] .ia-rail {
+      margin-inline: 0 auto;
     }
-    .ia-shell[data-panel-side="left"][data-panel-mode="focus"] .ia-panel-frame {
-      margin-left: calc(-1 * var(--ia-panel-gutter));
-      margin-right: auto;
+    .app-shell.floating-workspace.ia-shell.margin-panel-open[data-panel-mode="focus"] {
+      --ia-column-width: var(--ia-rail-width);
     }
     .ia-shell .ia-panel-viewport {
       position: absolute;
@@ -1027,6 +1026,24 @@
     }
     .ia-shell[data-panel-overlay]:not([data-panel-mode="focus"]) .ia-panel-viewport {
       box-shadow: var(--shadow-pop);
+    }
+  }
+  @media (min-width: 768px) {
+    .ia-shell:not(.ia-shell-outside)[data-panel-mode="focus"] .ia-panel-frame {
+      position: fixed;
+      inset: var(--ia-topbar-height) var(--ia-rail-width) var(--dock-height, 0px) auto;
+      z-index: var(--z-sheet);
+      width: calc(100vw - var(--ia-rail-width));
+      height: auto;
+      margin: 0;
+    }
+    .ia-shell[data-panel-side="left"]:not(.ia-shell-outside)[data-panel-mode="focus"] .ia-panel-frame {
+      inset-inline: var(--ia-rail-width) auto;
+    }
+    .ia-shell[data-panel-mode="focus"] .ia-panel-tab:not([data-focus-full-width]):not([hidden]) {
+      width: 100%;
+      max-width: 960px;
+      margin-inline: auto;
     }
   }
   @media (prefers-reduced-motion: reduce) {

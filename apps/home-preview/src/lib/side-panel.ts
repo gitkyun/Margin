@@ -24,7 +24,12 @@ interface RailContext {
   pdf: boolean;
 }
 
+export function writingDocumentId(pathname: string) {
+  return /^\/r\/[^/]+\/(?:docs\/w|writing)\/([^/]+)\/?$/.exec(pathname)?.[1];
+}
+
 const CONTEXTUAL_TABS = [
+  { tab: "citations", when: ({ pathname }: RailContext) => !!writingDocumentId(pathname), icon: "quote", label: () => t("인용"), name: () => t("인용") },
   { tab: "translate", when: ({ pdf }: RailContext) => pdf, icon: "book", label: () => t("번역"), name: () => t("논문 번역·요약") },
 ] as const;
 
@@ -146,12 +151,12 @@ export interface AssistantOpen {
 
 /** 휴대폰 층(02 §6, D16)의 세그먼트. 할 일은 아래 탭에 따로 있어 빠집니다. */
 export const LAYER_SEGMENTS = ["assistant", "log", "materials"] as const;
-export type LayerSegment = (typeof LAYER_SEGMENTS)[number] | "translate";
+export type LayerSegment = (typeof LAYER_SEGMENTS)[number] | (typeof CONTEXTUAL_TABS)[number]["tab"];
 const LAYER_KEY = "margin-phone-layer";
 
 export function isLayerSegment(tab: string | null): tab is LayerSegment {
   return (
-    tab === "translate" ||
+    CONTEXTUAL_TABS.some((item) => item.tab === tab) ||
     (LAYER_SEGMENTS as readonly string[]).includes(tab ?? "")
   );
 }
@@ -165,5 +170,5 @@ export function lastLayerSegment(): LayerSegment {
 }
 
 export function rememberLayerSegment(segment: LayerSegment): void {
-  if (segment !== "translate") write(LAYER_KEY, segment);
+  if (LAYER_SEGMENTS.some((tab) => tab === segment)) write(LAYER_KEY, segment);
 }

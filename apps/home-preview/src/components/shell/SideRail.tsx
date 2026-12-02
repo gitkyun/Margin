@@ -37,7 +37,7 @@ export interface SideRailProps {
   /** 열린 실제 탭(연구 도우미, 문맥형 논문 번역, 할 일 P2, 결정·질문 P3, 자료 P4)과 여닫기 */
   openTab?: RailTab | null;
   onTab?(tab: RailTab): void;
-  /** PDF 자료를 열었을 때만 문맥형 '번역' 탭을 나타냅니다. */
+  /** 열린 문서에 맞춰 번역 또는 인용 탭을 나타냅니다. */
   contextualItems?: readonly ContextualRailItem[];
   /** 사람이 끌어서 바꾼 사이드 창 너비(없으면 기본 너비) */
   panelWidth?: number | null;

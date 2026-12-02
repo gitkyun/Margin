@@ -1,14 +1,12 @@
 import { createContext, useContext } from "react";
 import { t } from "@/lib/i18n";
 import type { PanelMode } from "@/lib/panel-mode";
-import type { PanelSide } from "@/lib/panel-side";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Hint } from "@/components/ui/hint";
 
 export const PanelModeContext = createContext<{
   mode: PanelMode;
-  side: PanelSide;
   toggleWide(): void;
   toggleFocus(): void;
 } | null>(null);
@@ -66,11 +64,7 @@ export function PanelModeActions({
           {!focus && (
             <PanelAction
               label={wide ? t("원래 크기로") : t("넓게 보기")}
-              icon={
-                (controls.side === "left") === wide
-                  ? "chevrons-left"
-                  : "chevrons-right"
-              }
+              icon={wide ? "width-collapse" : "width-expand"}
               pressed={wide}
               onClick={controls.toggleWide}
               iconSize={iconSize}
@@ -78,7 +72,7 @@ export function PanelModeActions({
           )}
           <PanelAction
             label={focus ? t("돌아가기") : t("크게 보기")}
-            icon={focus ? "panel" : "full"}
+            icon={focus ? "minimize" : "full"}
             pressed={focus}
             onClick={controls.toggleFocus}
             iconSize={iconSize}
