@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n";
 import { MiniRecorder } from "@/components/recording/MiniRecorder";
-import ProfileDropdown from "@/components/kokonut/profile-dropdown";
+import { AccountMenuPanel } from "@/components/AccountMenuPanel";
 import { useTheme } from "@/lib/theme";
 import { formatDateTime } from "@/lib/domain";
 import {
@@ -121,6 +121,7 @@ function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: b
   const prepareLeave = usePrepareLeave();
   const [confirmDialog, confirm] = useConfirm();
   const signingOut = useRef(false);
+  const phone = useMediaQuery(PHONE_QUERY);
   useEffect(() => {
     if (!attempt) return;
     const frame = requestAnimationFrame(() => {
@@ -160,83 +161,38 @@ function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: b
   return (
     <>
       {confirmDialog}
-      <ProfileDropdown
-      key={attempt}
-      id={menuId}
-      placement="bottom"
-      accounts={[
-        {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          initials: user.name.slice(0, 1),
-          plan: "Free",
-        },
-      ]}
-      theme={theme}
-      onThemeChange={setTheme}
-      items={[
-        {
-          label: t("프로필 설정"),
-          icon: <Icon name="user" size={16} />,
-          onSelect: () => openSettings("profile"),
-        },
-        ...(!incomingOnly ? [
+      {/* 12-02 재설계: 자주 쓰는 셋만 남겼어요. 연구 목록·휴지통은 연구 전환 메뉴와 목록 화면에,
+          AI·사용량·화면 배치는 설정 안 탭에 있어요. */}
+      <AccountMenuPanel
+        key={attempt}
+        id={menuId}
+        name={user.name}
+        email={user.email}
+        plan={incomingOnly ? undefined : "Free"}
+        theme={theme}
+        onThemeChange={setTheme}
+        items={[
           {
-            label: t("AI 기본 설정"),
-            icon: <Icon name="sparkles" size={16} />,
-            onSelect: () => openSettings("assistant"),
+            label: t("설정"),
+            icon: "settings",
+            onSelect: () => openSettings("profile"),
           },
           {
-            label: t("사용량·플랜"),
-            icon: <Icon name="chart" size={16} />,
-            value: "Free",
-            onSelect: () => openSettings("usage"),
+            label: t("사용 안내"),
+            icon: "help",
+            onSelect: () => navigate("/guide"),
           },
           {
-            label: t("모든 연구 보기"),
-            icon: <Icon name="grid" size={16} />,
-            onSelect: () => navigate("/r"),
+            label: t("마진에 의견 보내기"),
+            icon: "message",
+            onSelect: onFeedback,
           },
-          {
-            label: t("휴지통"),
-            icon: <Icon name="trash" size={16} />,
-            onSelect: () => navigate("/r?view=trash"),
-          },
-        ] : []),
-        {
-          label: t("화면 배치"),
-          icon: <Icon name="monitor" size={16} />,
-          onSelect: () => openSettings("display"),
-        },
-        ...(researchId ? [{
-          label: t("홈 화면 둘러보기"),
-          icon: <Icon name="help" size={16} />,
-          onSelect: () => navigate("/r/" + researchId + "?tour=1"),
-        }] : []),
-        {
-          label: t("마진에 의견 보내기"),
-          icon: <Icon name="message" size={16} />,
-          onSelect: onFeedback,
-        },
-        {
-          label: t("사용 안내"),
-          icon: <Icon name="help" size={16} />,
-          onSelect: () => navigate("/guide"),
-        },
-        // 휴대폰에서는 앱 바닥글을 숨기므로 문의·개인정보 안내를 여기서도 엽니다.
-        {
-          label: t("문의 admin@margin.com"),
-          icon: <Icon name="message" size={16} />,
-          href: "mailto:admin@margin.com",
-        },
-        {
-          label: t("자료·개인정보 안내"),
-          icon: <Icon name="help" size={16} />,
-          onSelect: () => navigate("/privacy"),
-        },
-      ]}
-      onSignOut={() => void leave()}
+          // 휴대폰은 앱 바닥글(문의·개인정보)을 숨기므로 여기서 열어요.
+          ...(phone
+            ? [{ label: t("자료·개인정보 안내"), icon: "lock", onSelect: () => navigate("/privacy") }]
+            : []),
+        ]}
+        onSignOut={() => void leave()}
       />
     </>
   );

@@ -25,6 +25,7 @@ export interface TopBarProps {
   researchId?: string;
   researchName?: string;
   incomingOnly: boolean;
+  /** 12-02: 상단의 '교수님께 보내기'는 뺐어요. 보내기는 미팅 기록·원고 화면에서 해요. */
   canComposeReview?: boolean;
   /** 안 읽은 교수 응답·검토 댓글이 있으면 '미팅' 메뉴에 점을 찍습니다(IA v2 02 §3.4). */
   hasReviewUpdates: boolean;
@@ -40,7 +41,6 @@ export function TopBar({
   researchId,
   researchName,
   incomingOnly,
-  canComposeReview,
   hasReviewUpdates,
   totalUnread,
   onSearch,
@@ -54,9 +54,6 @@ export function TopBar({
     : incomingOnly
       ? t("검토 요청 찾기")
       : t("연구 찾기");
-  const reviewParams = new URLSearchParams(location.search);
-  reviewParams.set("new", "review");
-  reviewParams.delete("result");
   return (
     <header className="ia-topbar">
       <div className="ia-topbar-left">
@@ -125,23 +122,6 @@ export function TopBar({
             <Icon name="search" size={18} />
           </button>
         </Hint>
-        {inResearch && !incomingOnly && canComposeReview && (
-          <Button
-            variant="default"
-            size="sm"
-            className="ia-review-compose"
-            aria-label={t("교수님께 보내기")}
-            title={t("교수님께 보내기")}
-            asChild
-          >
-            <Link to={{ search: reviewParams.toString(), hash: location.hash }}>
-              <span className="ia-review-compose-content">
-                <Icon name="send" variant="fill" size={16} />
-                <span className="ia-review-compose-label">{t("교수님께 보내기")}</span>
-              </span>
-            </Link>
-          </Button>
-        )}
         <Hint
           label={t("알림")}
           detail={

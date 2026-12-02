@@ -2147,3 +2147,42 @@
     color: var(--text-secondary);
   }
 }
+
+/* 12-02: 제안 탭 대신 입력창 위 한 줄 알림, 제안 보기의 '대화로 돌아가기' */
+@layer margin {
+  .assistant-pending-strip {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    width: 100%;
+    max-width: 760px;
+    min-height: 40px;
+    margin: 0 auto var(--spacing-8);
+    padding: 0 var(--spacing-12);
+    border: 0;
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-brand-subtle, var(--selected-fill));
+    color: var(--semantic-foreground-brand-primary, var(--brand));
+    font: inherit;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .assistant-pending-strip > span {
+    flex: 1;
+  }
+  .assistant-pending-strip:hover {
+    background: var(--selected-fill);
+  }
+  .assistant-pending-strip:focus-visible {
+    outline: 2px solid var(--semantic-line-brand-focus, var(--brand));
+    outline-offset: 2px;
+  }
+  .assistant-view-back {
+    align-self: flex-start;
+    margin-bottom: var(--spacing-8);
+  }
+}

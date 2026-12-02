@@ -93,15 +93,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  AssistantRuns,
   AssistantSuggestions,
   MAX_SOURCES,
   type AssistantPanelTab,
   type BatchCandidateResult,
 } from "./assistant/AssistantPanel";
 const EXTRACT_PENDING_MARKER = "[AI 문서 분석 중]"; // i18n-ignore
-import { pendingSuggestions, runTarget } from "@/lib/assistant-runs";
-import { Tabs } from "@/components/ui/tabs";
+import { pendingSuggestions } from "@/lib/assistant-runs";
 import { AnswerActions, questionBefore } from "./assistant/AnswerActions";
 import { NextSteps } from "./assistant/NextSteps";
 import { AnswerTasks } from "./assistant/AnswerTasks";
@@ -190,7 +188,8 @@ export function ResearchAssistant({
   useEffect(() => {
     if (!openView) return;
     setSuggestionRunId(null);
-    setPanelView(openView.view);
+    // 실행 내역 보기는 12-02에 대화 기록으로 합쳤어요. 예전 링크(view=runs)는 대화로 열어요.
+    setPanelView(openView.view === "runs" ? "chat" : openView.view);
     // 자료 창의 [연구 도우미에게 묻기](06 §5): 그 글·자료를 근거 칩으로 놓습니다. 보내기는 사용자가 합니다.
     if (openView.context) void addContext(openView.context);
   }, [openView?.at]);
@@ -1409,27 +1408,6 @@ export function ResearchAssistant({
     setPanelView("chat");
     return true;
   }
-  /** 실행 내역 줄의 갈 곳(06 §2.8): 그 답이 남은 대화, 없으면 그 실행의 제안. 진행 중에는 대화를 바꾸지 않습니다. */
-  function runLink(id: string): (() => void) | undefined {
-    const target = runTarget(id, conversations, pending);
-    if (!target) return undefined;
-    if (target.kind === "suggestions") {
-      return () => {
-        setSuggestionRunId(id);
-        setPanelView("suggestions");
-      };
-    }
-    const found = conversations.find((c) => c.id === target.conversationId);
-    if (!found || (running && found.id !== conversation?.id)) return undefined;
-    return async () => {
-      if (found.id !== conversation?.id) {
-        if (!(await openConversation(found))) return;
-      } else {
-        setPanelView("chat");
-      }
-      setJumpToRun(id);
-    };
-  }
   async function startNew() {
     if (draft.trim() && !(await confirmDraftDiscard())) return;
     setPanelView("chat");
@@ -1646,14 +1624,14 @@ export function ResearchAssistant({
               <DropdownMenu value={conversation?.id}>
                 <DropdownMenuTrigger>
                   <Button
-                    variant="outline"
-                    size="sm"
+                    variant="ghost"
+                    size="icon-sm"
                     className="assistant-history-trigger"
+                    aria-label={t("대화 기록")}
+                    title={t("대화 기록")}
                     disabled={running || !conversations.length}
                   >
-                    <Icon name="chat" size={16} />
-                    {t("대화 기록")}
-                    <Icon name="chevron-down" size={15} />
+                    <Icon name="history" size={18} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -1698,27 +1676,21 @@ export function ResearchAssistant({
             </Button>
           </span>
         </div>
-        <Tabs
-          className="assistant-panel-views"
-          label={t("연구 도우미 보기")}
-          value={panelView}
-          onChange={(value) => {
-            setSuggestionRunId(null);
-            setPanelView(value as "chat" | AssistantPanelTab);
-          }}
-          options={[
-            { value: "chat", label: t("대화") },
-            {
-              value: "suggestions",
-              label: t("제안"),
-              count: pending.length,
-            },
-            { value: "runs", label: t("실행 내역") },
-          ]}
-        />
       </header>
       {panelView === "suggestions" && (
         <div className="assistant-panel assistant-panel-view">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="assistant-view-back"
+            onClick={() => {
+              setSuggestionRunId(null);
+              setPanelView("chat");
+            }}
+          >
+            <Icon name="arrow-left" size={16} />
+            {t("대화로 돌아가기")}
+          </Button>
           <AssistantSuggestions
             key={suggestionRunId ?? "all"}
             pending={pending}
@@ -1728,15 +1700,6 @@ export function ResearchAssistant({
             onDismiss={(c) => void dismiss(c)}
             onBatchAdopt={batchAdoptCandidates}
             onBatchDismiss={batchDismissCandidates}
-          />
-        </div>
-      )}
-      {panelView === "runs" && (
-        <div className="assistant-panel assistant-panel-view">
-          <AssistantRuns
-            runs={runs}
-            onCancelRun={(id) => void w.cancelRun(id)}
-            runLink={runLink}
           />
         </div>
       )}
@@ -2006,6 +1969,21 @@ export function ResearchAssistant({
                   "지금은 연구 도우미를 쓸 수 없어요. 직접 작성은 그대로 할 수 있어요.",
                 )}
           </p>
+        )}
+        {/* 12-02: '제안' 탭 대신, 확인할 제안이 있을 때만 입력창 위에 한 줄로 알려요. */}
+        {pending.length > 0 && (
+          <button
+            type="button"
+            className="assistant-pending-strip"
+            onClick={() => {
+              setSuggestionRunId(null);
+              setPanelView("suggestions");
+            }}
+          >
+            <Icon name="sparkles" size={16} />
+            <span>{t("확인할 제안 {count}개", { count: pending.length })}</span>
+            <Icon name="chevron-right" size={16} />
+          </button>
         )}
         <div className="assistant-composer-wrap" data-kokonut-composer>
           <ComposerQueue
