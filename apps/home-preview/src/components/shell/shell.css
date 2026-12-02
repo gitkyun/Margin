@@ -728,7 +728,22 @@
       min-width: 0;
     }
     .ia-shell .ia-body {
-      padding: 0 0 var(--dock-height, 0px);
+      padding: 0 0 calc(var(--dock-height, 0px) + var(--spacing-16));
+    }
+    /* 휴대폰 본문·상단 막대 좌우 여백 20(세로 시작선 하나로) */
+    .app-shell.floating-workspace.ia-shell .main-shell > .workspace-content {
+      padding: var(--spacing-16) var(--spacing-20) var(--spacing-24);
+    }
+    .ia-shell .ia-topbar {
+      padding-inline: var(--spacing-20) var(--spacing-12);
+    }
+    /* 끝까지 내렸을 때 하단 탭 주변도 본문 바탕과 같은 색 */
+    .ia-shell .ia-body {
+      background: var(--surface);
+    }
+    /* 앱 화면 바닥글은 휴대폰에서 숨김. 문의·개인정보 안내는 프로필 메뉴에 있음. */
+    .app-shell.floating-workspace.ia-shell .main-shell > .workspace-footer {
+      display: none;
     }
     .app-shell.floating-workspace.ia-shell .main-shell {
       border-radius: var(--radius-0);
@@ -749,27 +764,77 @@
       background: var(--surface);
       box-shadow: none;
     }
+    /* Montage iOS 하단 탭: 높이 62, 좌우·아래 20 띄운 유리 알약. 본문은 뒤로 비쳐 지나가고,
+       끝까지 내리면 .ia-body의 아래 여백(--dock-height + 16)만큼 비켜 선다. */
+    .ia-shell .ia-dock {
+      pointer-events: none;
+    }
+    .ia-shell .ia-dock > * {
+      pointer-events: auto;
+    }
     .ia-shell .ia-tabbar {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      min-height: 56px;
-      padding-bottom: env(safe-area-inset-bottom);
-      border-top: 1px solid var(--line);
-      background: var(--surface);
+      align-items: center;
+      height: 62px;
+      margin: 0 var(--spacing-20) max(var(--spacing-20), env(safe-area-inset-bottom));
+      padding: 0 var(--spacing-6);
+      border-radius: var(--radius-full);
+      background-color: var(--glass-overlay-fill);
+      background-image: var(--glass-specular);
+      -webkit-backdrop-filter: var(--glass-overlay-filter);
+      backdrop-filter: var(--glass-overlay-filter);
+      box-shadow: var(--glass-overlay-rim), var(--glass-shadow-raised);
     }
     .ia-shell .ia-tab {
+      position: relative;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: var(--spacing-2);
-      min-height: 48px;
+      height: 50px;
       padding: 0 var(--spacing-2);
-      color: var(--text-secondary);
-      font-size: var(--typography-caption1-fontSize);
+      border-radius: var(--radius-full);
+      color: var(--semantic-foreground-neutral-tertiary);
+      font-size: var(--typography-caption2-fontSize);
+      line-height: var(--typography-caption2-lineHeight);
       font-weight: 500;
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      letter-spacing: var(--typography-caption2-letterSpacing);
       white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      transition: color var(--motion-duration-micro) var(--motion-ease-standard);
+    }
+    /* 선택 탭 뒤 연회색 캡슐(Montage iOS) */
+    .ia-shell .ia-tab::before {
+      content: "";
+      position: absolute;
+      inset: 0 var(--spacing-2);
+      z-index: -1;
+      border-radius: inherit;
+      background: rgba(var(--semantic-foreground-neutral-primary-rgb), var(--opacity-8));
+      opacity: 0;
+      scale: 0.9;
+      transition:
+        opacity var(--motion-duration-micro) var(--motion-ease-standard),
+        scale var(--motion-duration-spring) var(--motion-ease-spring);
+    }
+    .ia-shell .ia-tab.active::before {
+      opacity: 1;
+      scale: 1;
+    }
+    /* 누름: 겹침 normal 12%와 2px 축소(basis 50 → 0.96) */
+    .ia-shell .ia-tab:active {
+      scale: 0.96;
+    }
+    .ia-shell .ia-tab:active:not(.active)::before {
+      opacity: 0.6;
+      scale: 1;
+    }
+    .ia-shell .ia-tab svg {
+      width: 24px;
+      height: 24px;
     }
     /* 이름은 한 줄(02 §6). 일본어가 길면 사전의 아래 탭 전용 짧은 이름을 씀(V14) */
     .ia-shell .ia-tab > span {
@@ -815,13 +880,21 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-4);
-    padding: var(--spacing-8) var(--spacing-12);
+    padding: 0 var(--spacing-12) 0 var(--spacing-20);
     border-bottom: 1px solid var(--line);
     background: var(--surface);
   }
   .ia-shell .ia-layer-segments {
     flex: 1;
     min-width: 0;
+    align-self: stretch;
+  }
+  /* 머리 줄의 아래 선이 탭 선을 겸한다(선 두 줄 방지). 선택 밑줄은 그 선 위에 놓인다. */
+  .ia-shell .ia-layer-head .margin-tabs-list {
+    border-bottom: 0;
+  }
+  .ia-shell .ia-layer-head .margin-tabs .margin-tabs-list .margin-tabs-tab {
+    padding-inline: var(--spacing-12);
   }
   .ia-shell .ia-layer-more {
     position: relative;

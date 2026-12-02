@@ -1438,16 +1438,26 @@
     .workspace-content {
       padding: var(--spacing-16) var(--spacing-16) var(--spacing-32);
     }
+    /* 휴대폰: 한 줄 오토레이아웃(아이콘 · 문구 · 화살표, 세로 가운데). 넘치면 말줄임. */
     .preview-banner {
-      padding: 8px 18px;
-      gap: 6px;
-      font-size: var(--typography-body2-fontSize);
-      line-height: var(--typography-body2-lineHeight);
-      letter-spacing: var(--typography-body2-letterSpacing);
+      flex-wrap: nowrap;
+      align-items: center;
+      min-height: 40px;
+      padding: var(--spacing-8) var(--spacing-20);
+      gap: var(--spacing-6);
+      font-size: var(--typography-label2-fontSize);
+      line-height: var(--typography-label2-lineHeight);
+      letter-spacing: var(--typography-label2-letterSpacing);
     }
     .preview-banner > span {
-      line-height: 1.6;
-      max-width: 270px;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .preview-banner > svg {
+      flex: none;
     }
     .preview-banner > a {
       font-size: 0;

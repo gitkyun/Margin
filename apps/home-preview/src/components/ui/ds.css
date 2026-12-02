@@ -446,17 +446,25 @@
     }
   }
 
-  /* ───────── 보기 전환(SegmentedControl): 유리 렌즈가 미끄러지며 아래 글자를 살짝 확대 ───────── */
+  /* ───────── 보기 전환(SegmentedControl): Montage 크기·모서리·글자 + SEED 여백(24)·최소 폭(86) + 유리 렌즈 ───────── */
   .ds-segmented {
-    --_h: 36px;
+    --_h: 40px;
+    --_pad: var(--spacing-4);
+    --_radius: var(--radius-12);
+    --_item-radius: var(--radius-8);
     position: relative;
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
+    /* 칸은 같은 폭(SEED 1fr)이되 글자보다 좁아지지 않는다. 다 안 들어가면 말줄임 대신 가로 스크롤. */
+    grid-auto-columns: minmax(max-content, 1fr);
+    align-items: stretch;
     flex: none;
     width: fit-content;
     max-width: 100%;
-    padding: 3px;
-    gap: 2px;
-    border-radius: var(--radius-12);
+    height: var(--_h);
+    padding: var(--_pad);
+    gap: 0;
+    border-radius: var(--_radius);
     background: var(--semantic-surface-neutral-secondary);
     box-shadow:
       inset 0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-8)),
@@ -465,24 +473,76 @@
     scrollbar-width: none;
     isolation: isolate;
   }
+  .ds-segmented::-webkit-scrollbar {
+    display: none;
+  }
   .ds-segmented[data-fill] {
-    display: flex;
+    display: grid;
     width: 100%;
   }
   .ds-segmented[data-size="small"] {
     --_h: 32px;
-    border-radius: var(--radius-10);
+    --_radius: var(--radius-10);
+    --_item-radius: var(--radius-8);
+    grid-auto-columns: minmax(0, 1fr);
   }
   .ds-segmented[data-size="large"] {
-    --_h: 40px;
+    --_h: 48px;
+    --_radius: var(--radius-14);
+    --_item-radius: var(--radius-10);
+  }
+  /* 넘칠 때만 양 끝 페이드 마스크(9절 4항: 16-32px 안에서) */
+  .ds-segmented[data-overflow-end]:not([data-overflow-start]) {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(100% - var(--spacing-24)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(100% - var(--spacing-24)),
+      transparent 100%
+    );
+  }
+  .ds-segmented[data-overflow-start]:not([data-overflow-end]) {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--spacing-24),
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--spacing-24),
+      #000 100%
+    );
+  }
+  .ds-segmented[data-overflow-start][data-overflow-end] {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--spacing-24),
+      #000 calc(100% - var(--spacing-24)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--spacing-24),
+      #000 calc(100% - var(--spacing-24)),
+      transparent 100%
+    );
   }
   .ds-segmented-lens {
     position: absolute;
     z-index: var(--z-behind);
-    top: 3px;
+    top: var(--_pad);
     left: 0;
-    height: calc(100% - 6px);
-    border-radius: calc(var(--radius-12) - 3px);
+    height: calc(100% - 2 * var(--_pad));
+    border-radius: var(--_item-radius);
     background-color: var(--glass-lens-fill);
     background-image: var(--glass-specular);
     -webkit-backdrop-filter: blur(var(--glass-lens-blur))
@@ -499,9 +559,6 @@
       background-color var(--motion-duration-enter) var(--motion-ease-standard),
       box-shadow var(--motion-duration-enter) var(--motion-ease-standard);
   }
-  .ds-segmented[data-size="small"] .ds-segmented-lens {
-    border-radius: calc(var(--radius-10) - 3px);
-  }
   .ds-segmented:not([data-ready]) .ds-segmented-lens {
     transition: none;
   }
@@ -515,36 +572,68 @@
   }
   .ds-segmented-item {
     display: inline-flex;
-    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    height: calc(var(--_h) - 6px);
-    padding: 0 var(--spacing-12);
+    min-width: 86px;
+    height: 100%;
+    padding: var(--spacing-6) var(--spacing-24);
     border: 0;
-    border-radius: calc(var(--radius-12) - 3px);
+    border-radius: var(--_item-radius);
     background: transparent;
-    color: var(--text-secondary);
+    color: var(--semantic-foreground-neutral-tertiary);
     font: inherit;
     font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
     letter-spacing: var(--typography-label1-letterSpacing);
     white-space: nowrap;
     cursor: pointer;
-    transition: color var(--motion-duration-micro) var(--motion-ease-standard);
+    transition: color 200ms var(--motion-ease-standard);
   }
   .ds-segmented-item-content {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--spacing-6);
+    min-width: 0;
+    max-width: 100%;
     transition: transform var(--motion-duration-spring) var(--motion-ease-spring);
   }
-  .ds-segmented[data-fill] .ds-segmented-item {
-    flex: 1 1 0;
+  .ds-segmented-item-label {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    word-break: keep-all;
+  }
+  .ds-segmented-item-content > :not(.ds-segmented-item-label) {
+    flex-shrink: 0;
   }
   .ds-segmented[data-size="small"] .ds-segmented-item {
-    padding: 0 var(--spacing-10);
-    font-size: var(--typography-label2-fontSize);
+    min-width: 0;
+    padding: var(--spacing-4) var(--spacing-6);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+  }
+  .ds-segmented[data-size="small"] .ds-segmented-item-content {
+    gap: var(--spacing-4);
+  }
+  .ds-segmented[data-size="small"] .ds-segmented-item svg {
+    width: 14px;
+    height: 14px;
+  }
+  .ds-segmented[data-size="large"] .ds-segmented-item {
+    min-width: 86px;
+    padding: calc(var(--spacing-8) + 1px) var(--spacing-24);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .ds-segmented[data-size="large"] .ds-segmented-item svg {
+    width: 18px;
+    height: 18px;
   }
   .ds-segmented-item[aria-checked="true"] {
     color: var(--semantic-foreground-neutral-primary);
@@ -554,9 +643,17 @@
   .ds-segmented-item[aria-checked="true"] .ds-segmented-item-content {
     transform: scale(var(--glass-lens-magnify));
   }
+  /* SEED scaleScope: content — 누를 때 안쪽 내용만 살짝 축소 */
+  .ds-segmented-item:not(:disabled):active .ds-segmented-item-content {
+    transform: scale(0.95);
+  }
+  .ds-segmented-item[aria-checked="true"]:not(:disabled):active
+    .ds-segmented-item-content {
+    transform: scale(0.99);
+  }
   @media (hover: hover) {
     .ds-segmented-item[aria-checked="false"]:hover {
-      color: var(--text);
+      color: var(--semantic-foreground-neutral-primary);
     }
   }
   .ds-segmented-item:focus-visible {
@@ -573,7 +670,64 @@
     cursor: not-allowed;
   }
 
-  /* ───────── 탭(Tabs): 밑줄 탭 슬라이드 + 칩형 탭 유리 렌즈 ───────── */
+  /* ───────── 탭(Tabs): 밑줄 탭 전체 폭 선·스크롤 페이드 + 칩형 탭 유리 렌즈 ───────── */
+  .margin-tabs[data-variant="underline"] {
+    width: 100%;
+    min-width: 0;
+  }
+  .margin-tabs-scroll {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .margin-tabs-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .margin-tabs-scroll[data-overflow-end]:not([data-overflow-start]) {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(100% - var(--spacing-24)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(100% - var(--spacing-24)),
+      transparent 100%
+    );
+  }
+  .margin-tabs-scroll[data-overflow-start]:not([data-overflow-end]) {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--spacing-24),
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--spacing-24),
+      #000 100%
+    );
+  }
+  .margin-tabs-scroll[data-overflow-start][data-overflow-end] {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--spacing-24),
+      #000 calc(100% - var(--spacing-24)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--spacing-24),
+      #000 calc(100% - var(--spacing-24)),
+      transparent 100%
+    );
+  }
   .margin-tabs .margin-tabs-list [data-slot="tab-indicator"] {
     transition-duration: var(--motion-duration-slide);
     transition-timing-function: var(--motion-ease-slide);
@@ -585,6 +739,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--spacing-6);
+    white-space: nowrap;
     transition: transform var(--motion-duration-spring) var(--motion-ease-spring);
   }
   .margin-tabs .margin-tabs-tab[data-active] .ds-tab-label {
@@ -595,26 +750,17 @@
     position: relative;
     isolation: isolate;
   }
-  .margin-tabs[data-variant="underline"] .margin-tabs-tab[data-active]::before {
-    content: "";
-    position: absolute;
-    inset: 4px 2px 6px;
-    z-index: 0;
-    border-radius: var(--radius-8);
-    background-color: var(--glass-control-fill);
-    background-image: var(--glass-specular);
-    -webkit-backdrop-filter: blur(var(--glass-blur-thin))
-      saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur-thin))
-      saturate(var(--glass-saturate));
-    box-shadow: var(--glass-refract-rim);
-    pointer-events: none;
-  }
+  /* 밑줄 탭은 밑줄 하나로만 선택을 표시한다(유리 상자를 겹치면 선택 표시가 두 번 나옴). 유리 렌즈는 칩형 탭에만. */
   /* 칩형 탭(variant="chip"): 선택 표시가 유리 렌즈로 미끄러져 이동 */
+  .margin-tabs.ds-tabs-chip .margin-tabs-scroll {
+    width: fit-content;
+    max-width: 100%;
+  }
   .margin-tabs.ds-tabs-chip .ds-tabs-chip-list {
     width: fit-content;
-    padding: 3px;
-    gap: 2px;
+    min-width: 0;
+    padding: var(--spacing-4);
+    gap: var(--spacing-2);
     border-bottom: 0;
     border-radius: var(--radius-12);
     background: var(--semantic-surface-neutral-secondary);
@@ -625,14 +771,14 @@
   .margin-tabs.ds-tabs-chip .ds-tabs-chip-tab {
     height: 32px;
     padding-inline: var(--spacing-12);
-    border-radius: calc(var(--radius-12) - 3px);
+    border-radius: var(--radius-8);
     color: var(--text-secondary);
   }
   .margin-tabs.ds-tabs-chip .ds-tabs-chip-tab[data-active] {
     color: var(--semantic-foreground-neutral-primary);
   }
   .margin-tabs.ds-tabs-chip [data-slot="tab-indicator"] {
-    border-radius: calc(var(--radius-12) - 3px);
+    border-radius: var(--radius-8);
     background-color: var(--glass-lens-fill);
     background-image: var(--glass-specular);
     -webkit-backdrop-filter: blur(var(--glass-lens-blur))
