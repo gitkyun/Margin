@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { FileText, FolderOpen, Image as ImageIcon, Mic, Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { t } from "@/lib/i18n";
 import "./composer-goo-menu.css";
 
@@ -82,21 +82,28 @@ export function ComposerGooMenu({
       id: "file",
       label: t("파일"),
       ariaLabel: t("파일 첨부"),
-      icon: <FileText aria-hidden="true" className="size-4" />,
+      icon: <Icon name="file" size={16} className="size-4" variant="fill" />,
       onClick: onAttachFile,
     },
     {
       id: "photo",
       label: t("사진"),
       ariaLabel: t("사진 첨부"),
-      icon: <ImageIcon aria-hidden="true" className="size-4" />,
+      icon: <Icon name="image" size={16} className="size-4" variant="fill" />,
       onClick: onAttachPhoto,
     },
     {
       id: "voice",
       label: t("음성"),
       ariaLabel: t("음성으로 질문 입력"),
-      icon: <Mic aria-hidden="true" className="size-4" />,
+      icon: (
+        <Icon
+          name={voiceActive ? "mic" : "mic-off"}
+          active={voiceActive}
+          size={16}
+          className="size-4"
+        />
+      ),
       active: voiceActive,
       onClick: onToggleVoice,
     },
@@ -104,7 +111,7 @@ export function ComposerGooMenu({
       id: "source",
       label: t("자료 붙이기"),
       ariaLabel: t("이 연구의 기록·자료 붙이기"),
-      icon: <FolderOpen aria-hidden="true" className="size-4" />,
+      icon: <Icon name="folder" size={16} className="size-4" variant="fill" />,
       onClick: onPickSource,
     },
   ];
@@ -354,7 +361,7 @@ export function ComposerGooMenu({
         onClick={() => setOpen((v) => !v)}
       >
         <span ref={plusRef} className="composer-goo-plus">
-          <Plus aria-hidden="true" className="size-4" />
+          <Icon name="plus" size={16} className="size-4" />
         </span>
       </button>
     </div>

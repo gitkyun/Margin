@@ -53,7 +53,7 @@ export function FilterMenu({ groups, onClear }: FilterMenuProps) {
               total ? t("필터, {count}개 선택함", { count: total }) : t("필터")
             }
           >
-            <Icon name="filter" size={15} />
+            <Icon name="filter" variant="fill" size={15} />
             {t("필터")}
             {total > 0 && (
               <span className="filter-menu-count" key={total}>

@@ -415,7 +415,7 @@ export function PaperTranslateSidePanel({
                 })
               }
             >
-              <Icon name="file" size={14} />
+              <Icon name="file" variant="fill" size={14} />
               {t("글로 저장")}
             </Button>
             <Button
@@ -423,7 +423,7 @@ export function PaperTranslateSidePanel({
               variant="ghost"
               onClick={() => void askFollowUp()}
             >
-              <Icon name="sparkles" size={14} />
+              <Icon name="sparkles" variant="fill" size={14} />
               {t("도우미 질문")}
             </Button>
             <span className="paper-translate-spacer" />
@@ -454,7 +454,7 @@ export function PaperTranslateSidePanel({
                   )}
           </p>
           <Button onClick={() => void runTranslate(scope)}>
-            <Icon name="sparkles" size={16} />
+            <Icon name="sparkles" variant="fill" size={16} />
             {ctaLabel}
           </Button>
         </div>

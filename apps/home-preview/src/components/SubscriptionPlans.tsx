@@ -117,7 +117,7 @@ export function SubscriptionPlans({
                         ? t("가입하기")
                         : t("가입 과정 미리보기")
                     : t("내 연구로 돌아가기")}
-                  <Icon name="arrow-right" size={16} />
+                  <Icon name="arrow-right" variant="thick" size={16} />
                 </Link>
               </Button>
             ) : (

@@ -397,7 +397,7 @@ export function ReviewComposeDialog({
                 </Button>
                 <Button type="submit" disabled={busy || !results.length}>
                   {busy ? t("교수 계정 확인 중") : t("공유할 내용 확인")}
-                  <Icon name="arrow-right" size={16} />
+                  <Icon name="arrow-right" variant="thick" size={16} />
                 </Button>
               </DialogFooter>
             </form>

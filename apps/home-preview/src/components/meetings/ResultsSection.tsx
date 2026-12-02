@@ -102,7 +102,7 @@ export function ResultsSection({ researchId }: { researchId: string }) {
                       openDetail({ kind: "result", id: result.id })
                     }
                   >
-                    <Icon name="result" size={16} />
+                    <Icon name="result" variant="fill" size={16} />
                     <span className="record-line-copy">
                       <strong>{result.title}</strong>
                       <small>
@@ -147,7 +147,7 @@ export function ResultsSection({ researchId }: { researchId: string }) {
             </Button>
             <Button variant="outline" size="sm" asChild>
               <Link to="?type=review&new=review">
-                <Icon name="send" size={15} />
+                <Icon name="send" variant="fill" size={15} />
                 {t("검토 요청 만들기")}
               </Link>
             </Button>

@@ -136,16 +136,6 @@ import { t } from "@/lib/i18n";
 import AIPrompt, { type PromptCommand } from "@/components/kokonut/ai-prompt";
 import AIInputSearch from "@/components/kokonut/ai-input-search";
 import AIVoice from "@/components/kokonut/ai-voice";
-import {
-  Mic,
-  FolderOpen,
-  Globe,
-  CalendarDays,
-  FileText,
-  Pencil,
-  ListTodo,
-  Sparkles,
-} from "lucide-react";
 import { COMPOSER_COMMANDS } from "@/components/ai/ComposerCommands";
 
 const clockLabel = (sec: number) =>
@@ -2109,7 +2099,9 @@ export function ResearchAssistant({
                 activeCommand
                   ? {
                       ...activeCommand,
-                      icon: <Icon name={activeCommand.icon} size={14} />,
+                      icon: (
+                        <Icon name={activeCommand.icon} size={14} variant="fill" />
+                      ),
                     }
                   : null
               }

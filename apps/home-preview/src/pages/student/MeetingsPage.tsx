@@ -332,7 +332,7 @@ export function MeetingsPage() {
                     navigate(`/r/${researchId}/meetings?${next.toString()}`);
                   }}
                 >
-                  <Icon name="clock" size={15} />
+                  <Icon name="clock" variant="fill" size={15} />
                   {t("시간 같이 정하기")}
                 </Button>
               </div>
@@ -1270,7 +1270,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                       </span>
                       <div className="button-row">
                         <Button variant="ghost" onClick={beginPreparation}>
-                          <Icon name="edit" size={16} />
+                          <Icon name="edit" variant="fill" size={16} />
                           {t("준비 편집")}
                         </Button>
                         {meeting.status !== "preparing" && (

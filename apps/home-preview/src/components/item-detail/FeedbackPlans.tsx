@@ -163,7 +163,7 @@ export function FeedbackPlans({
                   form.setError(null);
                 }}
               >
-                <Icon name="edit" size={15} />
+                <Icon name="edit" variant="fill" size={15} />
               </Button>
               <Button
                 variant="ghost"
@@ -200,7 +200,7 @@ export function FeedbackPlans({
             form.setError(null);
           }}
         >
-          <Icon name="edit" size={15} />
+          <Icon name="edit" variant="fill" size={15} />
           {t("직접 쓰기")}
         </Button>
         <Button
@@ -209,7 +209,7 @@ export function FeedbackPlans({
           aria-expanded={aiOpen}
           onClick={() => (aiOpen && !aiStale ? setAiOpen(false) : openAI())}
         >
-          <Icon name="sparkles" size={15} />
+          <Icon name="sparkles" variant="fill" size={15} />
           {t("연구 도우미에게 제안받기")}
         </Button>
       </div>

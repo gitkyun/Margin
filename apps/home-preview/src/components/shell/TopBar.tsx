@@ -136,7 +136,7 @@ export function TopBar({
           >
             <Link to={{ search: reviewParams.toString(), hash: location.hash }}>
               <span className="ia-review-compose-content">
-                <Icon name="send" size={16} />
+                <Icon name="send" variant="fill" size={16} />
                 <span className="ia-review-compose-label">{t("교수님께 보내기")}</span>
               </span>
             </Link>

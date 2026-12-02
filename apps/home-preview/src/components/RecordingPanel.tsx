@@ -560,7 +560,7 @@ function RecordingPanelView({
                   onClick={recorder.markNow}
                   title="⌘/Ctrl+Shift+Enter"
                 >
-                  <Icon name="flag" size={16} />
+                  <Icon name="flag" variant="fill" size={16} />
                   {t("지금 표시")}
                   {recorder.moments > 0 && (
                     <span className="record-moments" aria-live="polite">
@@ -675,7 +675,7 @@ function RecordingPanelView({
                       }
                       onClick={() => void punctuateDraft()}
                     >
-                      <Icon name="sparkles" size={13} />
+                      <Icon name="sparkles" variant="fill" size={13} />
                       {punctuating ? t("AI로 다듬는 중") : t("AI 다듬기")}
                     </Button>
                   )}

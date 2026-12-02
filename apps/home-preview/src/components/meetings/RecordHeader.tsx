@@ -168,7 +168,7 @@ export function RecordHeader({
           {mode === "prepare" && view === "prepare" && (
             <>
               <Button onClick={onStartRecording}>
-                <Icon name="mic" size={16} />
+                <Icon name="mic" variant="fill" size={16} />
                 {t("녹음 시작")}
               </Button>
               <Button variant="outline" onClick={() => onView("record")}>
@@ -179,7 +179,7 @@ export function RecordHeader({
           {mode === "drafting" && (
             <>
               <Button variant="outline" onClick={onStartRecording}>
-                <Icon name="mic" size={16} />
+                <Icon name="mic" variant="fill" size={16} />
                 {t("녹음 시작")}
               </Button>
               <Button

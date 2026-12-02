@@ -306,7 +306,7 @@ export function RevisionSuggestions({
               aiBlocked ? availabilityNoteId : sourceReason.describedBy
             }
           >
-            <Icon name="sparkles" size={16} />
+            <Icon name="sparkles" variant="fill" size={16} />
             {candidates.length ? t("다시 제안받기") : t("제안받기")}
           </Button>
         )}

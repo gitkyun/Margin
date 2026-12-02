@@ -548,13 +548,13 @@ export function OnboardingPage() {
                 <StartGlow>
                   <Button type="submit" size="lg" disabled={pending}>
                     {pending ? t("만드는 중") : t("내 연구 홈으로")}
-                    <Icon name="arrow-right" size={18} />
+                    <Icon name="arrow-right" variant="thick" size={18} />
                   </Button>
                 </StartGlow>
               ) : (
                 <Button type="submit" size="lg">
                   {t("계속")}
-                  <Icon name="arrow-right" size={18} />
+                  <Icon name="arrow-right" variant="thick" size={18} />
                 </Button>
               )}
               {!reviewing && (

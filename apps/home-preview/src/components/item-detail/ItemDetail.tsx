@@ -845,7 +845,7 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
             size="sm"
             onClick={() => void bringToNext()}
           >
-            <Icon name="calendar" size={16} />
+            <Icon name="calendar" variant="fill" size={16} />
             {t("다음 미팅에 가져가기")}
           </Button>
         )}
@@ -1381,7 +1381,7 @@ function ResultBody({
           size="sm"
           onClick={() => setDraft({ ...result })}
         >
-          <Icon name="edit" size={15} />
+          <Icon name="edit" variant="fill" size={15} />
           {t("편집")}
         </Button>
       </div>

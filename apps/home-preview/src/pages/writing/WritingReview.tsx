@@ -443,7 +443,7 @@ export function useWritingReview({
             aria-describedby={startReason.describedBy}
             onClick={() => start()}
           >
-            <Icon name="sparkles" size={16} />
+            <Icon name="sparkles" variant="fill" size={16} />
             {t("AI 문장 점검 시작")}
           </Button>
           {startReason.node}

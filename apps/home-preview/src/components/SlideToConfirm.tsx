@@ -200,7 +200,7 @@ export function SlideToConfirm({
         {running ? (
           <span className="spinner" aria-hidden="true" />
         ) : (
-          <Icon name="arrow-right" size={18} />
+          <Icon name="arrow-right" variant="thick" size={18} />
         )}
       </div>
       <span id={hintId} className="sr-only">

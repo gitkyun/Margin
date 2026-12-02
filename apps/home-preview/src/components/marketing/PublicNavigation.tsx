@@ -118,7 +118,7 @@ export function PublicNavigation({
           onClick={onNavigate}
         >
           {signedIn ? t("내 연구 열기") : t("시작하기")}
-          <Icon name="arrow-right" size={16} />
+          <Icon name="arrow-right" variant="thick" size={16} />
         </Link>
       </div>
     </NavigationMenu.Root>
