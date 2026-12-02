@@ -12,7 +12,51 @@ import {
   TextAction,
 } from "@/components/ui/patterns";
 import { Icon } from "@/components/icons";
-import { Code, DocPage, DocSection, DoDont, Preview, SpecTable } from "../doc";
+import { t } from "@/lib/i18n";
+import { Code, DocPage, DocSection, DoDont, Preview, RelatedDocs, SpecTable, UsedIn } from "../doc";
+
+export function CommonPatternsPage() {
+  return (
+    <DocPage
+      eyebrow={t("공통 패턴")}
+      title={t("빈 상태 · 피드백 · 폼")}
+      description={t("화면이 비었을 때, 동작이 끝났을 때, 입력이 필요할 때 다음에 할 일을 알려 줘요.")}
+    >
+      <DocSection title={t("빈 상태")}>
+        <RelatedDocs items={[
+          { route: "components/feedback", title: "Empty & Toast", description: t("빈 목록에서 첫 행동을 안내해요.") },
+        ]} />
+      </DocSection>
+      <DocSection title={t("피드백")}>
+        <RelatedDocs items={[
+          { route: "foundations/feedback", title: t("피드백 부품 고르기"), description: t("결과를 알릴 위치에 맞춰 표시를 골라요.") },
+        ]} />
+      </DocSection>
+      <DocSection title={t("폼")}>
+        <RelatedDocs items={[
+          { route: "components/input", title: "Input & Field", description: t("입력칸 가까이에 라벨과 오류 메시지를 표시해요.") },
+          { route: "foundations/layout", title: t("레이아웃·그리드"), description: t("폼 하단 버튼 줄에 취소와 저장을 배치해요.") },
+        ]} />
+      </DocSection>
+    </DocPage>
+  );
+}
+
+export function CommandPalettePage() {
+  return (
+    <DocPage
+      eyebrow={t("공통 패턴")}
+      title={t("명령 팔레트")}
+      description={t("⌘K 또는 Ctrl+K로 열어요. 화면, 연구 기록, 만들기 명령을 한곳에서 찾아요.")}
+    >
+      <DocSection title={t("쓰는 화면")}>
+        <UsedIn items={[
+          { where: t("로그인 후 작업 공간 · 통합 찾기"), file: "components/CommandPalette.tsx" },
+        ]} />
+      </DocSection>
+    </DocPage>
+  );
+}
 
 export function ListPatternPage() {
   const [done, setDone] = useState([false, false, true]);
@@ -23,7 +67,7 @@ export function ListPatternPage() {
   ];
   return (
     <DocPage
-      eyebrow="패턴"
+      eyebrow={t("공통 패턴")}
       title="Section & List row"
       description="홈·미팅·고칠 것·자료에서 똑같이 반복되던 ‘제목 + 개수 + 모두 보기’, ‘체크 + 제목 + 출처 + 기한’을 두 부품으로 묶었어요. 카드 안에 카드를 넣지 않고, 줄 사이 선 하나로 나눠요."
     >
@@ -97,7 +141,7 @@ export function StepperPatternPage() {
   const labels = ["문헌 검토", "연구 설계", "자료 수집", "분석", "논문 작성"];
   return (
     <DocPage
-      eyebrow="패턴"
+      eyebrow={t("공통 패턴")}
       title="Stepper"
       description="연구 흐름 5단계와 미팅의 준비→미팅→기록→정리를 같은 모양으로 보여 줘요. 지난 단계는 옅은 파랑, 지금 단계는 진한 파랑과 굵은 글자예요."
     >
@@ -117,7 +161,7 @@ export function StepperPatternPage() {
 export function SmallPatternsPage() {
   return (
     <DocPage
-      eyebrow="패턴"
+      eyebrow={t("공통 패턴")}
       title="Date, Meter, Kbd, Avatar"
       description="작지만 여러 화면에서 같은 모양이어야 하는 조각이에요."
     >

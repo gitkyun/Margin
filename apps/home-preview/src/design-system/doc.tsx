@@ -2,15 +2,16 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { IconCheck, IconCopy } from "@montage-ui/icon";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { toast } from "sonner";
+import { t } from "@/lib/i18n";
 
-/** 한글·영문 제목을 안정적인 HTML id 슬러그로 바꿔요(우측 목차 연동용). */
+/** 문서 제목을 HTML id로 바꿔요(우측 목차 연동용). */
 export function slugifySection(title: string): string {
   return (
     "sec-" +
     title
       .trim()
       .toLowerCase()
-      .replace(/[^a-z0-9가-힣]+/g, "-")
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
       .replace(/^-+|-+$/g, "")
   );
 }
@@ -91,6 +92,28 @@ export function DocSection({
 
 export function SubHead({ children }: { children: ReactNode }) {
   return <h3 className="dsx-subhead">{children}</h3>;
+}
+
+export function NarrowState({
+  label,
+  children,
+  description,
+}: {
+  label: string;
+  children?: ReactNode;
+  description?: string;
+}) {
+  return (
+    <DocSection title={t("긴 한국어 · 좁은 폭")}>
+      <Preview stack minHeight={0} caption={t("최대 320px")}>
+        <div className="dsx-box-320 dsx-stack-sm dsx-narrow-demo">
+          <strong>{label}</strong>
+          {children}
+          {description ? <p>{description}</p> : null}
+        </div>
+      </Preview>
+    </DocSection>
+  );
 }
 
 type Backdrop = "plain" | "canvas" | "art";

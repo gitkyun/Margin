@@ -17,6 +17,7 @@ import {
 import { BrandMark } from "@/components/brand/Brand";
 import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/lib/theme";
+import { t } from "@/lib/i18n";
 import { PaddingMark, PaddingWordmark } from "./PaddingMark";
 import { PaddingHome } from "./home";
 import {
@@ -64,10 +65,22 @@ import {
   TooltipPage,
 } from "./pages/components";
 import {
+  CommandPalettePage,
+  CommonPatternsPage,
   ListPatternPage,
   SmallPatternsPage,
   StepperPatternPage,
 } from "./pages/patterns";
+import {
+  AssistantInputPage,
+  FileUploadPatternPage,
+  MeetingRecordPage,
+  PdfViewPage,
+  ProfessorSuggestionPage,
+  ReviewCommentsPage,
+  ReviewRequestPatternPage,
+  VersionPatternPage,
+} from "./pages/work-patterns";
 import { UpdatesPage } from "./pages/updates";
 import {
   HomeMock,
@@ -94,7 +107,10 @@ type Group = {
   id: GroupId;
   title: string;
   entries: Entry[];
+  sections?: NavSection[];
 };
+
+type NavSection = { title: string; entries: Entry[] };
 
 type Screen = {
   title: string;
@@ -225,6 +241,32 @@ function screenEntry(key: string): Entry {
     ),
   };
 }
+
+const PATTERN_SECTIONS: NavSection[] = [
+  {
+    title: t("공통 패턴"),
+    entries: [
+      { route: "patterns/list", title: "Section & List row", description: "제목·개수·모두 보기 머리와 선 하나로 나누는 목록 줄", keywords: ["목록", "리스트", "섹션", "list", "row"], tag: "new", render: () => <ListPatternPage /> },
+      { route: "patterns/stepper", title: "Stepper", description: "연구 흐름 5단계와 미팅 진행 단계 표시", keywords: ["단계", "스텝", "연구 흐름", "stepper"], tag: "new", render: () => <StepperPatternPage /> },
+      { route: "patterns/small", title: "Date · Meter · Kbd", description: "날짜 타일, 준비 비율 미터, 단축키 배지, 아바타", keywords: ["날짜", "단축키", "아바타", "date", "kbd", "avatar"], tag: "new", render: () => <SmallPatternsPage /> },
+      { route: "patterns/common", title: t("빈 상태 · 피드백 · 폼"), description: t("빈 화면, 실행 결과, 입력 안내"), keywords: ["empty", "feedback", "form"], render: () => <CommonPatternsPage /> },
+      { route: "patterns/command-palette", title: t("명령 팔레트"), description: t("작업 공간에서 화면과 기록 찾기"), keywords: ["command palette", "⌘K", "Ctrl+K"], render: () => <CommandPalettePage /> },
+    ],
+  },
+  {
+    title: t("마진 업무 패턴"),
+    entries: [
+      { route: "patterns/meeting-record", title: t("미팅 기록"), description: t("미팅 진행 단계와 녹음 파형"), keywords: ["meeting", "recording", "waveform"], render: () => <MeetingRecordPage /> },
+      { route: "patterns/review-request", title: t("검토 요청"), description: t("설명과 파일을 보내고 항목별 결과 받기"), keywords: ["review", "검토 요청", "보내기"], render: () => <ReviewRequestPatternPage /> },
+      { route: "patterns/file-upload", title: t("파일 올리기 흐름"), description: t("파일 선택, 올리기 진행 상태와 업로드 대기열"), keywords: ["upload", "queue", "업로드 큐"], render: () => <FileUploadPatternPage /> },
+      { route: "patterns/pdf-view", title: t("PDF 보기"), description: t("PDF 도구와 쪽 이동"), keywords: ["PDF", "zoom"], render: () => <PdfViewPage /> },
+      { route: "patterns/review-comments", title: t("검토 의견"), description: t("원문에 연결하는 댓글"), keywords: ["review", "comment", "원문 댓글"], render: () => <ReviewCommentsPage /> },
+      { route: "patterns/professor-suggestion", title: t("교수 수정 제안 카드"), description: t("문장 단위 수정 제안의 설계 예시"), keywords: ["professor", "suggestion", "수정 제안"], render: () => <ProfessorSuggestionPage /> },
+      { route: "patterns/version", title: t("원고 버전"), description: t("원고 버전 남기기, 비교와 복원"), keywords: ["version", "diff", "restore"], render: () => <VersionPatternPage /> },
+      { route: "patterns/assistant-input", title: t("연구 도우미 입력창"), description: t("연구 도우미 질문 입력"), keywords: ["AI", "assistant", "composer"], render: () => <AssistantInputPage /> },
+    ],
+  },
+];
 
 const GROUPS: Group[] = [
   {
@@ -400,7 +442,7 @@ const GROUPS: Group[] = [
       { route: "components/accordion", title: "Accordion", description: "자주 묻는 질문과 부가 정보를 여닫는 접힘 목록", keywords: ["아코디언", "접기", "펼치기", "accordion"], tag: "new", render: () => <AccordionPage /> },
       { route: "components/dialog", title: "Dialog", description: "두꺼운 유리 대화상자와 확인 창", keywords: ["대화상자", "모달", "dialog", "modal"], tag: "glass", render: () => <DialogPage /> },
       { route: "components/menu", title: "Menu", description: "떠 있는 유리 드롭다운·더보기 메뉴", keywords: ["메뉴", "드롭다운", "menu", "dropdown"], tag: "glass", render: () => <MenuPage /> },
-      { route: "components/select", title: "Select", description: "단일 선택 드롭다운과 좁은 패널 선택기", keywords: ["선택", "셀렉트", "select"], tag: "glass", render: () => <SelectPage /> },
+      { route: "components/select", title: "Select", description: "단일 선택 드롭다운과 좁은 패널 선택기", keywords: ["선택", "셀렉트", "초성 검색", "select"], tag: "glass", render: () => <SelectPage /> },
       { route: "components/controls", title: "Checkbox & Switch", description: "할 일 체크박스와 설정 켜기·끄기 스위치", keywords: ["체크박스", "스위치", "토글", "checkbox", "switch"], render: () => <ControlsPage /> },
       { route: "components/input", title: "Input & Field", description: "한 줄·여러 줄 입력칸과 라벨·오류 메시지", keywords: ["입력", "폼", "input", "textarea", "field"], render: () => <InputPage /> },
       { route: "components/tooltip", title: "Tooltip", description: "아이콘 버튼 설명과 단축키 힌트", keywords: ["툴팁", "힌트", "tooltip"], render: () => <TooltipPage /> },
@@ -413,11 +455,8 @@ const GROUPS: Group[] = [
   {
     id: "patterns",
     title: "패턴",
-    entries: [
-      { route: "patterns/list", title: "Section & List row", description: "제목·개수·모두 보기 머리와 선 하나로 나누는 목록 줄", keywords: ["목록", "리스트", "섹션", "list", "row"], tag: "new", render: () => <ListPatternPage /> },
-      { route: "patterns/stepper", title: "Stepper", description: "연구 흐름 5단계와 미팅 진행 단계 표시", keywords: ["단계", "스텝", "연구 흐름", "stepper"], tag: "new", render: () => <StepperPatternPage /> },
-      { route: "patterns/small", title: "Date · Meter · Kbd", description: "날짜 타일, 준비 비율 미터, 단축키 배지, 아바타", keywords: ["날짜", "단축키", "아바타", "date", "kbd", "avatar"], tag: "new", render: () => <SmallPatternsPage /> },
-    ],
+    entries: PATTERN_SECTIONS.flatMap(({ entries }) => entries),
+    sections: PATTERN_SECTIONS,
   },
   {
     id: "screens",
@@ -655,25 +694,27 @@ function Catalog() {
         </main>
       ) : (
         <div className="dsx-shell" data-wide={entry.wide || undefined}>
-          <nav className="dsx-nav" aria-label={`${group.title} 문서`}>
-            <div className="dsx-nav-group">
-              <p>{group.title}</p>
-              {group.entries.map((e) => (
-                <a
-                  key={e.route}
-                  href={`#/${e.route}`}
-                  aria-current={e.route === entry.route ? "page" : undefined}
-                  onClick={(ev) => {
-                    ev.preventDefault();
-                    go(e.route);
-                  }}
-                >
-                  <span>{e.title}</span>
-                  {e.tag === "new" ? <Badge tone="blue">신규</Badge> : null}
-                  {e.tag === "renewed" ? <Badge tone="green">개편</Badge> : null}
-                </a>
-              ))}
-            </div>
+          <nav className="dsx-nav" data-group={group.id} aria-label={`${group.title} 문서`}>
+            {(group.sections ?? [group]).map((section) => (
+              <div className="dsx-nav-group" key={section.title}>
+                <p>{section.title}</p>
+                {section.entries.map((e) => (
+                  <a
+                    key={e.route}
+                    href={`#/${e.route}`}
+                    aria-current={e.route === entry.route ? "page" : undefined}
+                    onClick={(ev) => {
+                      ev.preventDefault();
+                      go(e.route);
+                    }}
+                  >
+                    <span>{e.title}</span>
+                    {e.tag === "new" ? <Badge tone="blue">신규</Badge> : null}
+                    {e.tag === "renewed" ? <Badge tone="green">개편</Badge> : null}
+                  </a>
+                ))}
+              </div>
+            ))}
           </nav>
 
           <main className="dsx-main" data-wide={entry.wide || undefined} key={entry.route}>
