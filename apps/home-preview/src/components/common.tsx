@@ -8,16 +8,15 @@ import {
   type ReactElement,
 } from "react";
 import {
-  ContentBadge,
   FallbackView,
   FallbackViewActionArea,
   FallbackViewContent,
   FallbackViewText,
   Skeleton,
-  type ThemeColorsToken,
 } from "@montage-ui/core";
 import { Link } from "react-router-dom";
 import { Icon } from "./icons";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 /**
  * 화면 머리. 순서와 간격은 docs/design/patterns.md §2 · §2-2(배치 규칙)로 고정합니다:
@@ -193,15 +192,9 @@ export function TextLink({
   );
 }
 type BadgeTone = "neutral" | "blue" | "green" | "amber" | "red";
-const BADGE_COLOR: Record<Exclude<BadgeTone, "neutral">, ThemeColorsToken> = {
-  blue: "semantic.foreground.brand.primary",
-  green: "semantic.foreground.positive.primary",
-  amber: "semantic.foreground.cautionary.primary",
-  red: "semantic.foreground.negative.primary",
-};
 /**
- * 상태 표시. 모양은 Montage ContentBadge(small)가 맡습니다.
- * 학생 작업 상태는 solid, 교수 결과는 outlined + 아이콘으로 모양을 나눕니다
+ * 상태 표시. 모양은 마진 Badge(components/ui/badge.tsx)가 맡습니다(2026-12-02).
+ * 학생 작업 상태는 옅은 채움(soft), 교수 결과는 선(outline) + 아이콘으로 모양을 나눕니다
  * (docs/design/patterns.md §1, 작업 완료와 교수 결과를 합치지 않음).
  */
 export function StatusBadge({
@@ -216,16 +209,14 @@ export function StatusBadge({
   icon?: ReactNode;
 }) {
   return (
-    <ContentBadge
+    <Badge
       className={`status-badge tone-${tone}`}
-      size="small"
-      variant={variant}
-      leadingContent={icon}
-      color={tone === "neutral" ? "neutral" : "accent"}
-      accentColor={tone === "neutral" ? undefined : BADGE_COLOR[tone]}
+      tone={tone}
+      variant={variant === "outlined" ? "outline" : "soft"}
+      icon={icon}
     >
       {children}
-    </ContentBadge>
+    </Badge>
   );
 }
 /**

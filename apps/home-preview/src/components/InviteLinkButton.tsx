@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { toast } from "sonner";
-import { Icon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { ActionButton } from "@/components/ui/action-button";
 import { t } from "@/lib/i18n";
 import { inviteLink } from "@/lib/invites";
 import { playCue } from "@/lib/ui-sound";
@@ -20,11 +18,9 @@ export function InviteLinkButton({
   label = t("초대 링크 복사"),
   size = "sm",
 }: InviteLinkButtonProps) {
-  const [busy, setBusy] = useState(false);
-
+  // 2026-12-02: 결과가 버튼 위에 나타나는 실행 버튼(ActionButton)으로 바꿨어요.
+  // 링크 만료(14일) 안내는 버튼에 담기 길어서 알림으로 함께 보여요.
   async function copy() {
-    if (busy) return;
-    setBusy(true);
     try {
       const { data, error } = await assertConnected().rpc("rms_create_invite");
       if (error) throw new Error(error.message);
@@ -39,24 +35,23 @@ export function InviteLinkButton({
           description: link,
           duration: 20000,
         });
+        return false;
       }
     } catch (failure) {
       toast.error(friendlyError(failure));
-    } finally {
-      setBusy(false);
+      throw failure;
     }
   }
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size={size}
-      disabled={busy}
-      onClick={() => void copy()}
+    <ActionButton
+      variant="assistive"
+      size={size === "sm" ? "sm" : "md"}
+      icon="link"
+      doneLabel={t("복사했어요")}
+      onAction={copy}
     >
-      <Icon name="link" size={16} />
       {label}
-    </Button>
+    </ActionButton>
   );
 }

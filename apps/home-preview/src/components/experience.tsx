@@ -10,12 +10,8 @@ import {
   type ReactElement,
 } from "react";
 import { useParams } from "react-router-dom";
-import {
-  Option,
-  SegmentedControl,
-  SegmentedControlItem,
-  Select,
-} from "@montage-ui/core";
+import { Option, Select } from "@montage-ui/core";
+import { SegmentedControl } from "./ui/segmented";
 import { useWorkspace } from "@/lib/workspace";
 import { motion, useReducedMotion, useMotionValue } from "motion/react";
 import { Icon } from "./icons";
@@ -156,24 +152,17 @@ export function Segments({
   size?: "small" | "medium" | "large";
   fill?: boolean;
 }) {
+  // 2026-12-02: Montage SegmentedControl 대신 마진 SegmentedControl(유리 렌즈)로 그립니다.
   return (
     <SegmentedControl
-      className={`rms-segments${fill ? " is-fill" : ""}`}
-      aria-label={label}
+      className="rms-segments"
+      label={label}
       value={value}
       onValueChange={onChange}
+      options={options}
       size={size}
-    >
-      {options.map((o) => (
-        <SegmentedControlItem key={o.value} value={o.value}>
-          {o.icon}
-          {o.label}
-          {o.count !== undefined && (
-            <small className="segment-count">{o.count}</small>
-          )}
-        </SegmentedControlItem>
-      ))}
-    </SegmentedControl>
+      fill={fill}
+    />
   );
 }
 // Motion-value pointer radius follows Magic UI's MIT Magic Card approach; opaque content stays readable.
