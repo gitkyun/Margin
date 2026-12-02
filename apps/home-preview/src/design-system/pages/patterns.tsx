@@ -25,7 +25,7 @@ export function ListPatternPage() {
     <DocPage
       eyebrow="패턴"
       title="Section & List row"
-      description="홈·미팅·고칠 것·자료에서 똑같이 반복되던 ‘제목 + 개수 + 모두 보기’, ‘체크 + 제목 + 출처 + 기한’을 두 부품으로 묶었습니다. 카드 안에 카드를 넣지 않고, 줄 사이 선 하나로 나눕니다."
+      description="홈·미팅·고칠 것·자료에서 똑같이 반복되던 ‘제목 + 개수 + 모두 보기’, ‘체크 + 제목 + 출처 + 기한’을 두 부품으로 묶었어요. 카드 안에 카드를 넣지 않고, 줄 사이 선 하나로 나눠요."
     >
       <DocSection title="예">
         <Preview align="start" stack minHeight={300}>
@@ -72,7 +72,7 @@ export function ListPatternPage() {
               <li><ListRow title="참여자 모집 문구 초안 쓰기" meta="제6차 미팅" trail="11월 24일" /></li>
             </ul>
           }
-          doText="줄과 선만으로 목록을 만듭니다."
+          doText="줄과 선만으로 목록을 만들어요."
           dontContent={
             <div className="dsx-stack-sm">
               {["2장 표에 빠진 출처", "참여자 모집 문구"].map((t) => (
@@ -85,7 +85,7 @@ export function ListPatternPage() {
               ))}
             </div>
           }
-          dontText="줄마다 테두리 상자를 두고, 아이콘 상자 색을 제멋대로 칠하지 않습니다. 아이콘 틀이 필요하면 회색 Asset 하나로 맞춥니다. 화면이 ‘AI가 만든 카드 묶음’처럼 보이는 가장 큰 원인입니다."
+          dontText="줄마다 테두리 상자를 두고, 아이콘 상자 색을 제멋대로 칠하지 않아요. 아이콘 틀이 필요하면 회색 Asset 하나로 맞춰요. 화면이 ‘AI가 만든 카드 묶음’처럼 보이는 가장 큰 원인이에요."
         />
       </DocSection>
     </DocPage>
@@ -99,7 +99,7 @@ export function StepperPatternPage() {
     <DocPage
       eyebrow="패턴"
       title="Stepper"
-      description="연구 흐름 5단계와 미팅의 준비→미팅→기록→정리를 같은 모양으로 보여 줍니다. 지난 단계는 옅은 파랑, 지금 단계는 진한 파랑과 굵은 글자입니다."
+      description="연구 흐름 5단계와 미팅의 준비→미팅→기록→정리를 같은 모양으로 보여 줘요. 지난 단계는 옅은 파랑, 지금 단계는 진한 파랑과 굵은 글자예요."
     >
       <DocSection title="연구 흐름">
         <Preview stack>
@@ -119,7 +119,7 @@ export function SmallPatternsPage() {
     <DocPage
       eyebrow="패턴"
       title="Date, Meter, Kbd, Avatar"
-      description="작지만 여러 화면에서 같은 모양이어야 하는 조각입니다."
+      description="작지만 여러 화면에서 같은 모양이어야 하는 조각이에요."
     >
       <DocSection title="날짜 칸 · 진행 수">
         <Preview>

@@ -3,7 +3,7 @@ import { IconCheck, IconCopy } from "@montage-ui/icon";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { toast } from "sonner";
 
-/** 한글·영문 제목을 안정적인 HTML id 슬러그로 바꿉니다(우측 목차 연동용). */
+/** 한글·영문 제목을 안정적인 HTML id 슬러그로 바꿔요(우측 목차 연동용). */
 export function slugifySection(title: string): string {
   return (
     "sec-" +
@@ -96,7 +96,7 @@ export function SubHead({ children }: { children: ReactNode }) {
 type Backdrop = "plain" | "canvas" | "art";
 type PreviewTab = "preview" | "code";
 
-/** 미리보기 틀. 선택형 `code`가 있으면 미리보기/코드 탭과 복사 버튼을 함께 제공합니다. */
+/** 미리보기 틀. 선택형 `code`가 있으면 미리보기/코드 탭과 복사 버튼을 함께 제공해요. */
 export function Preview({
   children,
   caption,
@@ -223,7 +223,7 @@ export function Preview({
   );
 }
 
-/** 유리 뒤에 깔리는 그림: 색 덩어리 + 원고 글. 유리가 무엇을 흐리는지 보이게 합니다. */
+/** 유리 뒤에 깔리는 그림: 색 덩어리 + 원고 글. 유리가 무엇을 흐리는지 보이게 해요. */
 export function BackdropArt() {
   return (
     <div className="dsx-art" aria-hidden="true">

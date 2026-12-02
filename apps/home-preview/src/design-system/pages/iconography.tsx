@@ -129,13 +129,13 @@ export function IconographyPage({ go }: { go?: (route: string) => void }) {
   return (
     <DocPage
       eyebrow="파운데이션 · 아이콘"
-      title="아이콘 (Iconography)"
-      description={`패딩은 @montage-ui/icon ${ICON_COUNTS.all}종 한 벌을 기준으로 삼습니다. line과 fill 변형을 일관되게 나눠 요소의 선택·켜짐·중요도를 색에만 기대지 않고 드러냅니다.`}
+      title="아이콘"
+      description={`패딩은 @montage-ui/icon ${ICON_COUNTS.all}종 한 벌을 기준으로 삼아요. line과 fill 변형을 일관되게 나눠 요소의 선택·켜짐·중요도를 색에만 기대지 않고 드러내요.`}
     >
       <DocSection
         id="sec-overview"
         title="개요 · 변형과 크기"
-        description="아이콘은 네 가지 변형(line·fill·thick·color)과 세 가지 크기(16·20·24px)로 씁니다. 색은 기본 currentColor로 글자색을 따릅니다."
+        description="아이콘은 네 가지 변형(line·fill·thick·color)과 세 가지 크기(16·20·24px)로 써요. 색은 기본 currentColor로 글자색을 따라요."
       >
         <div className="dsx-icon-variant-grid">
           <div className="dsx-icon-variant-card">
@@ -178,7 +178,7 @@ export function IconographyPage({ go }: { go?: (route: string) => void }) {
 
         <Preview
           backdrop="canvas"
-          caption="크기는 16·20·24px 세 단계만 씁니다. 아이콘만 있는 버튼의 누름 영역은 데스크톱 최소 32px, 터치 화면 최소 40px을 지킵니다."
+          caption="크기는 16·20·24px 세 단계만 써요. 아이콘만 있는 버튼의 누름 영역은 데스크톱 최소 32px, 터치 화면 최소 40px을 지켜요."
           code={`import { IconBell, IconBellFill } from "@montage-ui/icon";
 
 <IconBell width={20} height={20} aria-hidden="true" />
@@ -205,7 +205,7 @@ export function IconographyPage({ go }: { go?: (route: string) => void }) {
       <DocSection
         id="sec-rules"
         title="사용 규칙"
-        description="SEED 아이콘 구분 규칙을 마진 화면에 맞췄습니다. 아래 표의 각 예시를 직접 눌러 상태에 따른 line·fill 전환을 확인해 보세요."
+        description="SEED 아이콘 구분 규칙을 마진 화면에 맞췄어요. 아래 표의 각 예시를 직접 눌러 상태에 따른 line·fill 전환을 확인해 보세요."
       >
         <SpecTable
           head={["상황", "변형", "예시 그림", "마진 적용 예"]}
@@ -342,7 +342,7 @@ export function IconographyPage({ go }: { go?: (route: string) => void }) {
               </span>
             </div>
           }
-          doText="선택·켜짐 상태는 fill, 기본 상태는 line으로 구분해 색을 보지 않아도 상태가 드러나게 합니다."
+          doText="선택·켜짐 상태는 fill, 기본 상태는 line으로 구분해 색을 보지 않아도 상태가 드러나게 해요."
           dontContent={
             <div className="dsx-icon-dodont-row">
               <span className="dsx-icon-pill-demo is-brand">
@@ -354,14 +354,14 @@ export function IconographyPage({ go }: { go?: (route: string) => void }) {
               </span>
             </div>
           }
-          dontText="장식용 색 상자에 아이콘을 가두거나, 강조 화살표와 일반 화살표 두께를 기준 없이 섞지 않습니다."
+          dontText="장식용 색 상자에 아이콘을 가두거나, 강조 화살표와 일반 화살표 두께를 기준 없이 섞지 않아요."
         />
       </DocSection>
 
       <DocSection
         id="sec-library"
         title={`아이콘 라이브러리 (${ICON_COUNTS.all}종)`}
-        description="@montage-ui/icon 전체를 직접 불러옵니다. 변형과 크기를 바꿔 미리 보고, 카드를 눌러 컴포넌트 이름을 복사하세요."
+        description="@montage-ui/icon 전체를 직접 불러와요. 변형과 크기를 바꿔 미리 보고, 카드를 눌러 컴포넌트 이름을 복사하세요."
       >
         <div className="dsx-icon-toolbar">
           <div className="dsx-icon-search">
@@ -437,8 +437,8 @@ export function IconographyPage({ go }: { go?: (route: string) => void }) {
         <RelatedDocs
           go={go}
           items={[
-            { route: "foundations/color", title: "색 (Color)", description: "아이콘 전경색과 의미 상태 색 규칙" },
-            { route: "foundations/accessibility", title: "접근성", description: "아이콘만 있는 버튼의 aria-label과 40px 터치 영역" },
+            { route: "foundations/color", title: "색", description: "아이콘 전경색과 의미 상태 색 규칙" },
+            { route: "foundations/inclusive-design", title: "포용적 디자인", description: "아이콘만 있는 버튼의 aria-label과 40px 터치 영역" },
             { route: "components/button", title: "Button", description: "버튼 안 앞·뒤 아이콘과 iconOnly 사용법" },
             { route: "components/asset", title: "Asset", description: "목록 앞 32·40·56px 아이콘 틀 사용 기준" },
           ]}

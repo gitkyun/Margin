@@ -369,7 +369,7 @@ function BentoSection({ go }: { go: (route: string) => void }) {
                 className="pd-tile-link"
                 onClick={() => go("components/badge")}
               >
-                Badge →
+                배지 →
               </button>
             </div>
             {DRAG_CHIPS.map((chip) => {
@@ -413,7 +413,7 @@ function BentoSection({ go }: { go: (route: string) => void }) {
                 className="pd-tile-link"
                 onClick={() => go("components/button-group")}
               >
-                Button Group →
+                버튼 묶음 →
               </button>
             </div>
             <div className="pd-paper">
@@ -559,7 +559,7 @@ function BentoSection({ go }: { go: (route: string) => void }) {
                 className="pd-tile-link"
                 onClick={() => go("components/slide")}
               >
-                Slide to Confirm →
+                밀어서 확인 →
               </button>
             </div>
             <div className="pd-slide-body">
@@ -610,7 +610,7 @@ const MANIFESTO_WORDS = [
   "꼭",
   "필요한",
   "순간에만",
-  "나타납니다.",
+  "나타나요.",
 ];
 
 type PrincipleKey = "quiet" | "glass" | "signal";
@@ -680,7 +680,7 @@ function ManifestoAndPrinciples() {
             <p>
               디자인 시스템은 부품을 늘리는 목록이 아니라, 화면에서 덜어낼 기준을
               약속하는 문서예요. 패딩은 Montage 원본 토큰을 지키면서 연구 작업에
-              필요한 밀도와 시선 순서를 고정합니다.
+              필요한 밀도와 시선 순서를 고정해요.
             </p>
             <PaddingMark size={92} className="pd-manifesto-mark" />
           </div>
@@ -688,7 +688,7 @@ function ManifestoAndPrinciples() {
 
         <div className="pd-principles-split">
           <div className="pd-principles-sticky">
-            <span className="pd-principles-eyebrow">3 PRINCIPLES</span>
+            <span className="pd-principles-eyebrow">세 가지 원칙</span>
             <h2>
               원칙을 눌러
               <br />
@@ -696,7 +696,7 @@ function ManifestoAndPrinciples() {
             </h2>
             <p>
               카드를 누르면 패딩 원칙을 적용하기 전과 적용한 뒤의 화면 차이가 바로
-              바뀝니다.
+              바뀌어요.
             </p>
           </div>
 
@@ -707,7 +707,7 @@ function ManifestoAndPrinciples() {
                 <div>
                   <span className="pd-principle-num">01</span>
                   <h3>조용한 본문</h3>
-                  <p>카드 안 카드를 없애고 흰 면과 1px 구분선, 글자 위계만으로 나눕니다.</p>
+                  <p>카드 안 카드를 없애고 흰 면과 1px 구분선, 글자 위계만으로 나눠요.</p>
                 </div>
                 <button
                   type="button"
@@ -757,7 +757,7 @@ function ManifestoAndPrinciples() {
                 <div>
                   <span className="pd-principle-num">02</span>
                   <h3>떠 있는 유리</h3>
-                  <p>유리는 상단 알약·메뉴·글 선택 막대처럼 떠 있는 층에만 제한합니다.</p>
+                  <p>유리는 상단 알약·메뉴·글 선택 막대처럼 떠 있는 층에만 제한해요.</p>
                 </div>
                 <button
                   type="button"
@@ -771,7 +771,7 @@ function ManifestoAndPrinciples() {
               <div className="pd-principle-stage" data-applied={applied.glass || undefined}>
                 {applied.glass ? (
                   <div className="pd-demo-glass-good">
-                    <p>본문은 불투명한 면에 선명하게 두고, 선택한 글 위 도구 막대만 유리로 띄웁니다.</p>
+                    <p>본문은 불투명한 면에 선명하게 두고, 선택한 글 위 도구 막대만 유리로 띄워요.</p>
                     <div className="pd-demo-float-pill">형광펜 · 고칠 것 · AI</div>
                   </div>
                 ) : (
@@ -790,7 +790,7 @@ function ManifestoAndPrinciples() {
                 <div>
                   <span className="pd-principle-num">03</span>
                   <h3>의미 있는 색과 숫자</h3>
-                  <p>판단에 쓰는 숫자는 크게 두고, 색은 상태(오늘·지남·완료)에만 씁니다.</p>
+                  <p>판단에 쓰는 숫자는 크게 두고, 색은 상태(오늘·지남·완료)에만 써요.</p>
                 </div>
                 <button
                   type="button"
@@ -841,21 +841,26 @@ interface MarqueeCard {
 }
 
 const MARQUEE_ROW_1: MarqueeCard[] = [
-  { route: "foundations/color", label: "COLOR", title: "색", meta: "역할 162 · 팔레트 332", accent: "blue" },
-  { route: "foundations/typography", label: "TYPOGRAPHY", title: "타이포그래피", meta: "Pretendard 19단계", accent: "neutral" },
-  { route: "foundations/iconography", label: "ICONOGRAPHY", title: "아이콘", meta: "Montage 361종 · line/fill", accent: "violet" },
-  { route: "foundations/spacing", label: "SPACING", title: "간격", meta: "0~80px · 19단계", accent: "green" },
-  { route: "foundations/radius", label: "RADIUS", title: "모서리", meta: "0~full · 12단계", accent: "amber" },
-  { route: "foundations/elevation", label: "ELEVATION", title: "그림자·층위", meta: "normal·drop·spread 12단계", accent: "blue" },
+  { route: "foundations/tokens", label: "토큰", title: "디자인 토큰", meta: "원자·시맨틱 두 겹 · 추가 3묶음", accent: "neutral" },
+  { route: "foundations/color", label: "색상", title: "색", meta: "역할 162 · 팔레트 332", accent: "blue" },
+  { route: "foundations/typography", label: "글자", title: "타이포그래피", meta: "Pretendard 19단계", accent: "neutral" },
+  { route: "foundations/iconography", label: "아이콘", title: "아이콘", meta: "Montage 361종 · line/fill", accent: "violet" },
+  { route: "foundations/elevation", label: "층위", title: "그림자·층위", meta: "normal·drop·spread 12단계", accent: "blue" },
+  { route: "foundations/material", label: "재질", title: "유리 재질", meta: "얇음·보통·두꺼움 3단계", accent: "violet" },
+  { route: "foundations/gradient", label: "그라디언트", title: "그라디언트", meta: "AI 반짝임 · 16-32px 마스크", accent: "blue" },
+  { route: "foundations/layout", label: "배치", title: "레이아웃·그리드", meta: "375·768·1200·1440 기준점", accent: "green" },
 ];
 
 const MARQUEE_ROW_2: MarqueeCard[] = [
-  { route: "foundations/tokens", label: "TOKENS", title: "디자인 토큰", meta: "theme.css 단일 출처", accent: "neutral" },
-  { route: "foundations/layout", label: "LAYOUT", title: "레이아웃·그리드", meta: "5 중단점 · Dimension 13", accent: "blue" },
-  { route: "foundations/motion", label: "MOTION", title: "움직임", meta: "기본 3단계 · 스프링 3곡선", accent: "violet" },
-  { route: "foundations/state", label: "STATE", title: "상태", meta: "불투명도 15단계 · 위치≠선택", accent: "green" },
-  { route: "foundations/writing", label: "WRITING", title: "문구", meta: "받아쓰기 확정 용어 · 해요체", accent: "amber" },
-  { route: "foundations/accessibility", label: "A11Y", title: "접근성", meta: "40px 터치 · WCAG AA · IME", accent: "blue" },
+  { route: "foundations/spacing", label: "여백", title: "간격", meta: "0-80px · 19단계", accent: "green" },
+  { route: "foundations/radius", label: "곡률", title: "모서리", meta: "0-full · 12단계", accent: "amber" },
+  { route: "foundations/motion", label: "동작", title: "움직임", meta: "기본 3단계 · 스프링 3곡선", accent: "violet" },
+  { route: "foundations/state", label: "상태", title: "상태", meta: "상호작용·옵션 8개 상태", accent: "green" },
+  { route: "foundations/feedback", label: "반응", title: "피드백", meta: "겹침 층 · 2px 축소 · 부품 고르기", accent: "blue" },
+  { route: "foundations/voice-tone", label: "태도", title: "보이스와 톤", meta: "차분한 조교 · 상황별 톤 7가지", accent: "amber" },
+  { route: "foundations/writing", label: "문구", title: "글쓰기", meta: "해요체 · 확정 용어 · 요소별 규칙", accent: "amber" },
+  { route: "foundations/inclusive-design", label: "포용", title: "포용적 디자인", meta: "4.5:1 대비 · 40px 터치 · 11기준", accent: "blue" },
+  { route: "foundations/i18n", label: "다국어", title: "국제화", meta: "한국어·일본어 · 1.5-2.5배 확장", accent: "neutral" },
 ];
 
 function MarqueeTrack({
@@ -960,8 +965,8 @@ function FoundationMarquee({ go }: { go: (route: string) => void }) {
     <section className="pd-marquee-section" aria-label="파운데이션 바로가기">
       <div className="pd-section-inner pd-marquee-head">
         <div>
-          <p className="pd-intro-eyebrow">FOUNDATIONS</p>
-          <h2>Montage 원본 토큰에서 읽는 13개 파운데이션</h2>
+          <p className="pd-intro-eyebrow">파운데이션</p>
+          <h2>Montage 원본 토큰에서 읽는 18개 파운데이션</h2>
         </div>
         <p className="pd-marquee-hint">좌우로 끌어 넘기거나 카드를 눌러 문서를 여세요.</p>
       </div>

@@ -20,12 +20,15 @@ import { useTheme } from "@/lib/theme";
 import { PaddingMark, PaddingWordmark } from "./PaddingMark";
 import { PaddingHome } from "./home";
 import {
-  AccessibilityPage,
   ColorPage,
   DesignTokensPage,
   ElevationPage,
+  FeedbackFoundationPage,
   FoundationsOverviewPage,
+  GradientPage,
+  I18nPage,
   IconographyPage,
+  InclusiveDesignPage,
   LayoutPage,
   MaterialPage,
   MotionPage,
@@ -33,6 +36,7 @@ import {
   SpacingPage,
   StatePage,
   TypographyPage,
+  VoiceTonePage,
   WritingPage,
 } from "./pages/foundations";
 import {
@@ -104,66 +108,66 @@ const SCREENS: Record<string, Screen> = {
   home: {
     title: "홈 · 다음 미팅 중심",
     summary:
-      "페이즈 6 HOM-01. 연구 흐름 → 다음 미팅 → 할 일 순서와 지난번 말씀 되짚기, 보낸 것 현황을 한 화면에 담았습니다.",
+      "페이즈 6 HOM-01. 연구 흐름 → 다음 미팅 → 할 일 순서와 지난번 말씀 되짚기, 보낸 것 현황을 한 화면에 담았어요.",
     keywords: ["홈", "대시보드", "다음 미팅", "할 일", "home"],
     notes: [
-      ["가장 중요한 한 줄을 크게", "‘다음 미팅까지 2일’을 제목으로 두어 오늘 할 일을 바로 읽게 했습니다."],
-      ["카드 안 카드를 없앰", "다음 미팅은 흰 면 하나를 1px 선으로 나눴습니다."],
-      ["색은 뜻이 있을 때만", "파랑은 주 행동, 주황은 오늘·남음, 초록은 반영. 출처는 회색 글자로 내렸습니다."],
+      ["가장 중요한 한 줄을 크게", "‘다음 미팅까지 2일’을 제목으로 두어 오늘 할 일을 바로 읽게 했어요."],
+      ["카드 안 카드를 없앰", "다음 미팅은 흰 면 하나를 1px 선으로 나눴어요."],
+      ["색은 뜻이 있을 때만", "파랑은 주 행동, 주황은 오늘·남음, 초록은 반영이에요. 출처는 회색 글자로 내렸어요."],
     ],
     node: <HomeMock />,
   },
   meeting: {
     title: "미팅 · 진행 중",
     summary:
-      "미팅 한 페이지(준비 → 미팅 → 기록 → 정리)의 진행 중 단계입니다. 빈 메모에 바로 받아 적고 떠 있는 녹음기만 유리로 둡니다.",
+      "미팅 한 페이지(준비 → 미팅 → 기록 → 정리)의 진행 중 단계예요. 빈 메모에 바로 받아 적고 떠 있는 녹음기만 유리로 둬요.",
     keywords: ["미팅", "녹음", "받아쓰기", "메모", "meeting"],
     notes: [
-      ["받아 적기가 먼저", "미팅 중에는 메모 칸을 가장 넓게 두고 정리는 끝난 뒤로 미뤘습니다."],
-      ["번호로 부르기", "미팅 차수-순번(7-1)을 자동으로 붙여 교수님과 같은 번호로 부릅니다."],
-      ["유리는 녹음기 하나", "본문 위에 떠 있는 녹음기만 유리 재질을 씁니다."],
+      ["받아 적기가 먼저", "미팅 중에는 메모 칸을 가장 넓게 두고 정리는 끝난 뒤로 미뤘어요."],
+      ["번호로 부르기", "미팅 차수-순번(7-1)을 자동으로 붙여 교수님과 같은 번호로 불러요."],
+      ["유리는 녹음기 하나", "본문 위에 떠 있는 녹음기만 유리 재질을 써요."],
     ],
     node: <MeetingMock />,
   },
   writing: {
     title: "원고 · 고칠 것",
     summary:
-      "원고 문장과 고칠 것을 같은 번호로 잇습니다. 글을 고르면 유리 버튼 묶음이 떠서 메모·고칠 것·형광펜을 바로 붙입니다.",
+      "원고 문장과 고칠 것을 같은 번호로 이어 줘요. 글을 고르면 유리 버튼 묶음이 떠서 메모·고칠 것·형광펜을 바로 붙여요.",
     keywords: ["원고", "글쓰기", "형광펜", "고칠 것", "writing"],
     notes: [
-      ["번호 하나로 양쪽 연결", "본문의 ①과 오른쪽 ‘고칠 것 1’이 같은 항목입니다."],
-      ["무엇 · 왜 · 다음", "제목·교수님 말·행동 세 줄로 정리하고 선택한 항목만 펼칩니다."],
-      ["선택 막대만 유리", "상단 서식 막대는 평면 묶음, 글 선택 막대만 유리입니다."],
+      ["번호 하나로 양쪽 연결", "본문의 ①과 오른쪽 ‘고칠 것 1’이 같은 항목이에요."],
+      ["무엇 · 왜 · 다음", "제목·교수님 말·행동 세 줄로 정리하고 선택한 항목만 펼쳐요."],
+      ["선택 막대만 유리", "상단 서식 막대는 평면 묶음, 글 선택 막대만 유리예요."],
     ],
     node: <WritingMock />,
   },
   send: {
     title: "교수님께 보내기",
     summary:
-      "보낼 때 ‘지난번 말씀과 반영’ 첫 장이 함께 갑니다. 대화상자는 두꺼운 유리, 보내기는 결과가 버튼 위에 나타나는 실행 버튼입니다.",
+      "보낼 때 ‘지난번 말씀과 반영’ 첫 장이 함께 가요. 대화상자는 두꺼운 유리, 보내기는 결과가 버튼 위에 나타나는 실행 버튼이에요.",
     keywords: ["검토 요청", "보내기", "링크", "send", "review"],
     notes: [
-      ["첫 장을 먼저 보여 줌", "지난번 말씀 → 반영 내역을 보내기 전에 확인합니다."],
-      ["보낸 결과는 버튼에서", "보내는 중 → 보냈어요가 버튼 안에서 바로 바뀝니다."],
-      ["링크 복사는 보조", "메일이 주 행동, 링크 복사는 보조 텍스트 버튼으로 나눕니다."],
+      ["첫 장을 먼저 보여 줌", "지난번 말씀 → 반영 내역을 보내기 전에 확인해요."],
+      ["보낸 결과는 버튼에서", "보내는 중 → 보냈어요가 버튼 안에서 바로 바뀌어요."],
+      ["링크 복사는 보조", "메일이 주 행동, 링크 복사는 보조 텍스트 버튼으로 나눠요."],
     ],
     node: <SendMock />,
   },
   professor: {
     title: "교수님 화면 · 링크로 열기",
     summary:
-      "교수님은 가입 없이 링크로 읽고 짧게 답합니다. 되짚기 → 바뀐 곳 → 답 순서로만 구성하고 메뉴·레일을 비웠습니다.",
+      "교수님은 가입 없이 링크로 읽고 짧게 답해요. 되짚기 → 바뀐 곳 → 답 순서로만 구성하고 메뉴·레일을 비웠어요.",
     keywords: ["교수", "검토 응답", "수정 내용 확인", "professor"],
     notes: [
       ["읽는 순서 그대로", "지난번 말씀과 반영 → 형광펜 문장 → 아래 떠 있는 답 막대."],
       ["답은 두 가지", "수정 내용 확인 또는 추가 수정 필요(이유 필수)."],
-      ["바뀌지 않은 곳은 접음", "지난번과 같은 절은 한 줄로 접어 검토 피로를 줄입니다."],
+      ["바뀌지 않은 곳은 접음", "지난번과 같은 절은 한 줄로 접어 검토 피로를 줄여요."],
     ],
     node: <ProfessorMock />,
   },
 };
 
-/** 1440px 시안을 창 너비에 맞게 줄여 보여 줍니다(글자·간격 비율 유지). */
+/** 1440px 시안을 창 너비에 맞게 줄여 보여 줘요(글자·간격 비율 유지). */
 function ScaledFrame({ children }: { children: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -243,24 +247,23 @@ const GROUPS: Group[] = [
       {
         route: "foundations/overview",
         title: "개요",
-        description: "패딩의 5가지 원칙, 토큰 출처, 13개 파운데이션 구성",
+        description: "패딩의 5가지 원칙, 토큰 출처, 18개 파운데이션 구성",
         keywords: ["개요", "원칙", "montage", "overview", "principles"],
         render: (go) => <FoundationsOverviewPage go={go} />,
       },
       {
         route: "foundations/tokens",
         title: "디자인 토큰",
-        description: "시맨틱 162 · 팔레트 332 · 눈금 토큰 계층과 실시간 계산 값",
-        keywords: ["토큰", "변수", "css", "theme", "tokens", "semantic", "atomic"],
-        tag: "new",
+        description: "원자·시맨틱 두 겹 구조, 패딩 추가 3묶음, 글자 단계와 실시간 계산 값",
+        keywords: ["토큰", "디자인 토큰", "변수", "css", "theme", "tokens", "semantic", "atomic", "원자 토큰", "시맨틱 토큰", "글자 단계"],
+        tag: "renewed",
         render: (go) => <DesignTokensPage go={go} />,
       },
       {
         route: "foundations/color",
-        title: "색 (Color)",
+        title: "색",
         description: "역할(시맨틱 162)과 팔레트(원자 332) 탭 · 라이트·다크 나란히 비교",
         keywords: ["색", "컬러", "시맨틱", "팔레트", "형광펜", "color", "palette", "semantic"],
-        tag: "renewed",
         render: (go) => <ColorPage go={go} />,
       },
       {
@@ -268,7 +271,6 @@ const GROUPS: Group[] = [
         title: "타이포그래피",
         description: "Pretendard 19단계 크기·줄간격·굵기 변형과 마진 문장 예시",
         keywords: ["글꼴", "폰트", "타이포", "크기", "굵기", "pretendard", "typography", "font"],
-        tag: "renewed",
         render: (go) => <TypographyPage go={go} />,
       },
       {
@@ -276,7 +278,6 @@ const GROUPS: Group[] = [
         title: "아이콘",
         description: "@montage-ui/icon 361종 라이브러리와 line·fill·thick·color 사용 규칙",
         keywords: ["아이콘", "line", "fill", "thick", "color", "icon", "iconography", "361"],
-        tag: "renewed",
         render: (go) => <IconographyPage go={go} />,
       },
       {
@@ -295,26 +296,33 @@ const GROUPS: Group[] = [
         render: (go) => <MaterialPage go={go} />,
       },
       {
+        route: "foundations/gradient",
+        title: "그라디언트",
+        description: "연구 도우미(AI) 아이콘·shimmer 반짝임과 16-32px 끝 흐림 마스크 제한 기준",
+        keywords: ["그라디언트", "shimmer", "반짝임", "뼈대", "스켈레톤", "마스크", "fade", "연구 도우미", "AI", "gradient"],
+        tag: "new",
+        render: (go) => <GradientPage go={go} />,
+      },
+      {
         route: "foundations/layout",
         title: "레이아웃·그리드",
-        description: "5단계 중단점(xs~xl), 12열 그리드, Dimension 13단계",
-        keywords: ["레이아웃", "그리드", "중단점", "반응형", "크기", "layout", "grid", "dimension", "breakpoint"],
+        description: "대시보드형·콘텐츠형, 375·768·1200·1440 기준점, 하단 버튼 줄, Dimension 13단계",
+        keywords: ["레이아웃", "그리드", "중단점", "너비 기준점", "대시보드형", "콘텐츠형", "오토레이아웃", "하단 버튼 줄", "사이드 창", "아이콘 레일", "반응형", "크기", "layout", "grid", "dimension", "breakpoint"],
+        tag: "renewed",
         render: (go) => <LayoutPage go={go} />,
       },
       {
         route: "foundations/spacing",
         title: "간격",
-        description: "0~80px 19단계 간격 눈금과 여백 리듬 기준",
+        description: "0-80px 19단계 간격 눈금과 여백 리듬 기준",
         keywords: ["간격", "여백", "패딩", "spacing", "margin", "gap"],
-        tag: "new",
         render: (go) => <SpacingPage go={go} />,
       },
       {
         route: "foundations/radius",
         title: "모서리",
-        description: "0~full 12단계 모서리 곡률과 중첩 모서리 공식",
+        description: "0-full 12단계 모서리 곡률과 중첩 모서리 공식",
         keywords: ["모서리", "곡률", "둥글기", "radius", "border-radius"],
-        tag: "new",
         render: (go) => <RadiusPage go={go} />,
       },
       {
@@ -327,26 +335,50 @@ const GROUPS: Group[] = [
       {
         route: "foundations/state",
         title: "상태",
-        description: "현재 위치·고른 값·완료 구분과 불투명도 15단계",
-        keywords: ["상태", "호버", "포커스", "선택", "불투명도", "state", "opacity", "hover"],
-        tag: "new",
+        description: "상호작용·옵션 8개 상태 비교 표(버튼·스위치·탭)와 불투명도 15단계",
+        keywords: ["상태", "상호작용 상태", "옵션 상태", "기본", "마우스 올림", "호버", "누름", "키보드 초점", "포커스", "선택", "비활성", "불러오는 중", "오류", "불투명도", "state", "opacity", "hover", "pressed", "focus", "disabled", "loading", "error"],
+        tag: "renewed",
         render: (go) => <StatePage go={go} />,
       },
       {
-        route: "foundations/writing",
-        title: "문구",
-        description: "받아쓰기·받아쓴 글·AI 다듬기 확정 용어, 해요체, 잡초 뽑기",
-        keywords: ["문구", "라이팅", "용어", "받아쓰기", "받아쓴 글", "해요체", "writing", "ux writing"],
+        route: "foundations/feedback",
+        title: "피드백",
+        description: "겹침 층 3강도 비교, 2px 축소 공식 계산기, 피드백 부품 고르기",
+        keywords: ["피드백", "누름", "축소", "2px", "겹침 층", "WithInteraction", "유리 부풂", "토스트", "확인창", "안내문", "입력 오류", "밀어서 확인", "알림 배지", "feedback", "press", "scale"],
         tag: "new",
+        render: (go) => <FeedbackFoundationPage go={go} />,
+      },
+      {
+        route: "foundations/voice-tone",
+        title: "보이스와 톤",
+        description: "차분한 조교 보이스, 3가지 원칙, 상황별 톤 7가지 기준",
+        keywords: ["보이스", "톤", "보이스와 톤", "조교", "차분하게", "정확하게", "짧고 쉽게", "문구", "voice", "tone"],
+        tag: "new",
+        render: (go) => <VoiceTonePage go={go} />,
+      },
+      {
+        route: "foundations/writing",
+        title: "글쓰기",
+        description: "단어·문장·말투·상태 구분·문장부호·요소별 작성 규칙과 부품 미리보기",
+        keywords: ["글쓰기", "문구", "라이팅", "해요체", "범위 표기", "붙임표", "용어", "받아쓰기", "받아쓴 글", "AI 다듬기", "올리기", "잡초 뽑기", "빈 화면", "확인창", "오류", "writing", "ux writing"],
+        tag: "renewed",
         render: (go) => <WritingPage go={go} />,
       },
       {
-        route: "foundations/accessibility",
-        title: "접근성",
-        description: "포커스 링, 32·40px 누름 영역, WCAG AA 대비, 한글 IME 처리",
-        keywords: ["접근성", "키보드", "포커스", "대비", "스크린리더", "ime", "a11y", "accessibility"],
+        route: "foundations/inclusive-design",
+        title: "포용적 디자인",
+        description: "4.5:1 대비, 32·40px 누름 영역, 대체 조작, 키보드·스크린리더·동작 줄이기 11가지 기준",
+        keywords: ["포용적 디자인", "접근성", "대비", "WCAG", "4.5:1", "3:1", "누름 영역", "키보드", "초점", "포커스", "스크린리더", "대체 텍스트", "동작 줄이기", "투명도 줄이기", "자동 재생", "a11y", "accessibility", "inclusive"],
+        tag: "renewed",
+        render: (go) => <InclusiveDesignPage go={go} />,
+      },
+      {
+        route: "foundations/i18n",
+        title: "국제화",
+        description: "한국어·일본어 대응, 24시간제 날짜·상대 시각, 1.5-2.5배 글자 늘어남 기준",
+        keywords: ["국제화", "다국어", "한국어", "일본어", "번역", "글자 늘어남", "날짜", "시각", "상대 시각", "범위 표기", "글꼴", "Pretendard JP", "i18n", "localization"],
         tag: "new",
-        render: (go) => <AccessibilityPage go={go} />,
+        render: (go) => <I18nPage go={go} />,
       },
     ],
   },
@@ -375,7 +407,7 @@ const GROUPS: Group[] = [
       { route: "components/callout", title: "Callout", description: "안내·주의·오류 본문 배너와 해결 행동", keywords: ["안내문", "콜아웃", "경고", "callout", "banner"], tag: "new", render: () => <CalloutPage /> },
       { route: "components/feedback", title: "Empty & Toast", description: "빈 화면 안내와 실행 결과 토스트 알림", keywords: ["빈 화면", "토스트", "알림", "empty", "toast"], render: () => <FeedbackPage /> },
       { route: "components/skeleton", title: "Skeleton", description: "콘텐츠 로딩 자리 표시 스켈레톤", keywords: ["스켈레톤", "로딩", "skeleton"], tag: "new", render: () => <SkeletonPage /> },
-      { route: "components/progress-circle", title: "Progress Circle", description: "파일 업로드 등 확정 진행률 원형 표시", keywords: ["진행률", "원형", "로딩", "progress"], tag: "new", render: () => <ProgressCirclePage /> },
+      { route: "components/progress-circle", title: "Progress Circle", description: "파일 올리기 등 확정 진행률 원형 표시", keywords: ["진행률", "원형", "로딩", "progress"], tag: "new", render: () => <ProgressCirclePage /> },
     ],
   },
   {
@@ -417,9 +449,28 @@ for (const g of GROUPS) {
   }
 }
 
-function readRoute() {
+const LEGACY_ROUTES: Record<string, string> = {
+  "foundations/accessibility": "foundations/inclusive-design",
+};
+
+function resolveRouteFromHash() {
   const hash = window.location.hash.replace(/^#\/?/, "");
-  return ALL.some((e) => e.route === hash) ? hash : "overview";
+  const mapped = LEGACY_ROUTES[hash];
+  if (mapped && ALL.some((e) => e.route === mapped)) {
+    return { route: mapped, redirected: true };
+  }
+  return {
+    route: ALL.some((e) => e.route === hash) ? hash : "overview",
+    redirected: false,
+  };
+}
+
+function readRoute() {
+  const resolved = resolveRouteFromHash();
+  if (resolved.redirected) {
+    window.history.replaceState(null, "", `#/${resolved.route}`);
+  }
+  return resolved.route;
 }
 
 function readFrame() {
@@ -680,7 +731,7 @@ function Catalog() {
 /**
  * 상단 내비게이션(76px):
  * 최상단 7-트랙 그리드(0fr auto 1fr auto 1fr auto 0fr) → 스크롤 시 가운데 유리 알약(1fr auto 0fr auto 0fr auto 1fr) 수축.
- * 어두운 구간([data-topbar-tone="dark"]) 위를 지날 때 전경색을 밝게 자동 전환합니다.
+ * 어두운 구간([data-topbar-tone="dark"]) 위를 지날 때 전경색을 밝게 자동 전환해요.
  */
 function TopBar({
   current,
@@ -887,7 +938,7 @@ function SearchDialog({
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="토큰, 아이콘, 컴포넌트, 문구 키워드 찾기"
+            placeholder="토큰, 피드백, 글쓰기, 대비, 컴포넌트 키워드 찾기"
             aria-label="찾을 문서"
           />
           <kbd className="ds-kbd">esc</kbd>
