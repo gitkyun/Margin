@@ -151,7 +151,7 @@ describe("Liquid Glass controls behavior", () => {
 
     const okBtn = screen.getByRole("button", { name: /교수님께 보내기/ });
     expect(okBtn.getAttribute("data-status")).toBe("idle");
-    expect(okBtn.querySelector(".ds-action-drop")).toBeTruthy();
+    expect(okBtn.querySelector(".ds-action-icon")).toBeTruthy();
 
     fireEvent.click(okBtn);
     expect(okBtn.getAttribute("data-status")).toBe("pending");

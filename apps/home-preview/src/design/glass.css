@@ -8,8 +8,7 @@
  * 쓰는 곳(docs/design/glass.md):
  *   1) 떠 있는 층(화면당 큰 면 최대 2개): 대화상자, 메뉴, 선택 목록, 글 선택 막대, 상단 알약
  *   2) 조작 부품의 움직이는 부분과 선택 표시(큰 면 개수에 세지 않음):
- *      - 주 버튼(불투명 브랜드 색 + 위쪽 빛·테두리 빛), 보조·외곽선 버튼(얇은 유리)
- *      - 액션 버튼(오른쪽 유리 물방울 분리·합침, 화면당 1개)
+ *      - (버튼·액션 버튼·칩은 12-02부터 솔리드 기본. 유리 없음)
  *      - 버튼 묶음(하나의 유리 몸체), 세그먼트·칩형 탭(미끄러지는 유리 렌즈 + 약한 글자 확대)
  *      - 스위치(유리 렌즈 손잡이, 1.2배 이하), 체크박스(누를 때만 덮개 유리, 1.08배 이하)
  *      - 녹음 재생 슬라이더(잡을 때 손잡이 유리 렌즈, 트랙 휨 없음)
@@ -21,17 +20,18 @@
  */
 :root {
   /* ── 면 유리 3단계: 얇음(칩·렌즈·보조 버튼) · 보통(메뉴·막대) · 두꺼움(대화상자) ── */
+  /* 12-02 사용자 피드백: 글자가 얹히는 유리는 더 불투명하게(52·74·88 → 74·88·97) */
   --glass-fill-thin: rgba(
-    var(--semantic-background-neutral-primary-rgb),
-    var(--opacity-52)
-  );
-  --glass-fill: rgba(
     var(--semantic-background-neutral-primary-rgb),
     var(--opacity-74)
   );
-  --glass-fill-thick: rgba(
+  --glass-fill: rgba(
     var(--semantic-background-neutral-primary-rgb),
     var(--opacity-88)
+  );
+  --glass-fill-thick: rgba(
+    var(--semantic-background-neutral-primary-rgb),
+    var(--opacity-97)
   );
   --glass-blur-thin: 8px;
   --glass-blur: 14px;
@@ -105,8 +105,7 @@
   );
   --glass-control-blur: 10px;
   --glass-control-shadow:
-    0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-8)),
-    0 4px 10px -3px rgba(var(--semantic-static-black-rgb), var(--opacity-5));
+    0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-5));
 
   /* ── 움직이는 유리 렌즈(세그먼트·칩형 탭·스위치 손잡이·슬라이더 손잡이·액션 물방울) ── */
   --glass-lens-fill: rgba(
@@ -124,8 +123,7 @@
     inset 0 -1.5px 2px 0 rgba(var(--semantic-static-black-rgb), var(--opacity-8)),
     inset 0 0 0 1px rgba(var(--semantic-line-neutral-primary-rgb), var(--opacity-16));
   --glass-lens-shadow:
-    0 2px 6px -1px rgba(var(--semantic-static-black-rgb), var(--opacity-12)),
-    0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-8));
+    0 1px 3px rgba(var(--semantic-static-black-rgb), var(--opacity-8));
   --glass-lens-magnify: 1.03;
 
   /* ── 액션 버튼 오른쪽 유리 물방울 ── */
@@ -153,8 +151,9 @@
   --glass-switch-swell-y: 1.1;
 
   /* ── 그림자: Montage 높이 단계 ── */
-  --glass-shadow: var(--semantic-elevation-shadow-normal-medium);
-  --glass-shadow-raised: var(--semantic-elevation-shadow-normal-large);
+  /* 12-02 사용자 피드백: 그림자가 과함 → 한 단계씩 낮춤(medium·large → small·medium) */
+  --glass-shadow: var(--semantic-elevation-shadow-normal-small);
+  --glass-shadow-raised: var(--semantic-elevation-shadow-normal-medium);
 
   /*
    * 움직임: 원본 스프링(ω/ζ)을 CSS linear()로 옮긴 곡선(Chrome 113·Safari 17.2·Firefox 112 이상).
@@ -173,9 +172,9 @@
 }
 
 [data-theme="dark"] {
-  --glass-fill-thin: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-61));
-  --glass-fill: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-74));
-  --glass-fill-thick: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-88));
+  --glass-fill-thin: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-74));
+  --glass-fill: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-88));
+  --glass-fill-thick: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-97));
   --glass-rim-light: rgba(var(--semantic-static-white-rgb), var(--opacity-28));
   --glass-rim-glow: rgba(var(--semantic-static-white-rgb), var(--opacity-12));
   --glass-rim-shade: rgba(var(--semantic-static-black-rgb), var(--opacity-43));
@@ -217,8 +216,7 @@
     var(--opacity-88)
   );
   --glass-control-shadow:
-    0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-43)),
-    0 4px 12px -3px rgba(var(--semantic-static-black-rgb), var(--opacity-35));
+    0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-35));
   --glass-lens-fill: rgba(
     var(--atomic-coolNeutral-30-rgb),
     var(--opacity-88)
@@ -233,8 +231,7 @@
     inset 0 -1.5px 2px 0 rgba(var(--semantic-static-black-rgb), var(--opacity-43)),
     inset 0 0 0 1px rgba(var(--semantic-static-white-rgb), var(--opacity-22));
   --glass-lens-shadow:
-    0 2px 8px -1px rgba(var(--semantic-static-black-rgb), var(--opacity-52)),
-    0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-43));
+    0 1px 3px rgba(var(--semantic-static-black-rgb), var(--opacity-35));
   --glass-droplet-rim:
     inset 0 1.5px 0 0 rgba(var(--semantic-static-white-rgb), var(--opacity-52)),
     inset 0 3px 8px -2px rgba(var(--semantic-static-white-rgb), var(--opacity-22)),
@@ -248,10 +245,10 @@
   );
   --glass-shadow:
     0 0 0 1px rgba(var(--semantic-static-black-rgb), var(--opacity-35)),
-    var(--semantic-elevation-shadow-normal-medium);
+    var(--semantic-elevation-shadow-normal-small);
   --glass-shadow-raised:
     0 0 0 1px rgba(var(--semantic-static-black-rgb), var(--opacity-35)),
-    var(--semantic-elevation-shadow-normal-large);
+    var(--semantic-elevation-shadow-normal-medium);
 }
 
 /* ── 투명도 줄이기를 켠 사용자: 유리 대신 불투명 면 ── */
@@ -285,107 +282,7 @@
  * 조작 부품 리퀴드 글라스 (레이어 밖 — Montage Emotion 기본값 위에 적용)
  * ═══════════════════════════════════════════════════════════════════════ */
 
-/* ───────── 1. 버튼(Montage Button · IconButton): 주 버튼 광택 + 보조·외곽선 얇은 유리 ───────── */
-[data-slot="button"][data-variant="default"],
-[data-slot="button"][data-variant="secondary"],
-[data-slot="button"][data-variant="outline"],
-[data-slot="button"][data-variant="destructive"] {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  transition:
-    transform var(--motion-duration-spring) var(--motion-ease-spring),
-    box-shadow var(--motion-duration-enter) var(--motion-ease-standard),
-    background-color var(--motion-duration-enter) var(--motion-ease-standard);
-}
-
-/* 누를 때 빛이 퍼지는 반사층 */
-[data-slot="button"][data-variant="default"]::after,
-[data-slot="button"][data-variant="secondary"]::after,
-[data-slot="button"][data-variant="outline"]::after,
-[data-slot="button"][data-variant="destructive"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-image: var(--glass-press-bloom);
-  opacity: 0;
-  transform: scale(0.7);
-  pointer-events: none;
-  transition:
-    opacity var(--motion-duration-enter) var(--motion-ease-standard),
-    transform var(--motion-duration-spring) var(--motion-ease-spring);
-}
-
-/* 주 버튼: 불투명 브랜드 색 + 위쪽 specular 빛 + 2겹 rim 광택 */
-[data-slot="button"][data-variant="default"]:not(:disabled):not([aria-disabled="true"]) {
-  background-color: var(--glass-brand-solid);
-  background-image: var(--glass-specular-tinted);
-  box-shadow:
-    var(--glass-rim-tinted),
-    0 2px 8px -2px rgba(var(--glass-brand-solid-rgb), var(--opacity-43)),
-    var(--glass-control-shadow);
-  color: var(--semantic-static-white);
-}
-
-/* 위험 버튼: 불투명 위험 색 + 유리 광택 */
-[data-slot="button"][data-variant="destructive"]:not(:disabled):not([aria-disabled="true"]) {
-  background-color: var(--semantic-foreground-negative-primary);
-  background-image: var(--glass-specular-tinted);
-  box-shadow:
-    var(--glass-rim-tinted),
-    var(--glass-control-shadow);
-  color: var(--semantic-static-white);
-}
-
-/* 보조·외곽선 버튼: 얇은 유리 + 위쪽 빛·테두리 굴절 (글자 대비 4.5:1 이상 확보) */
-[data-slot="button"][data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]),
-[data-slot="button"][data-variant="outline"]:not(:disabled):not([aria-disabled="true"]) {
-  background-color: var(--glass-control-fill);
-  background-image: var(--glass-specular);
-  -webkit-backdrop-filter: blur(var(--glass-control-blur))
-    saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-control-blur))
-    saturate(var(--glass-saturate));
-  box-shadow: var(--glass-refract-rim), var(--glass-control-shadow);
-  color: var(--semantic-foreground-neutral-primary);
-}
-
-@media (hover: hover) {
-  [data-slot="button"][data-variant="default"]:not(:disabled):not([aria-disabled="true"]):hover,
-  [data-slot="button"][data-variant="destructive"]:not(:disabled):not([aria-disabled="true"]):hover {
-    transform: scale(var(--glass-hover-scale));
-    box-shadow:
-      var(--glass-rim-tinted),
-      0 6px 16px -4px rgba(var(--glass-brand-solid-rgb), var(--opacity-43)),
-      var(--glass-control-shadow);
-  }
-  [data-slot="button"][data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):hover,
-  [data-slot="button"][data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):hover {
-    transform: scale(var(--glass-hover-scale));
-    background-color: var(--glass-control-fill-hover);
-    box-shadow: var(--glass-refract-rim), var(--glass-shadow);
-  }
-}
-
-[data-slot="button"][data-variant="default"]:not(:disabled):not([aria-disabled="true"]):active,
-[data-slot="button"][data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):active,
-[data-slot="button"][data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):active,
-[data-slot="button"][data-variant="destructive"]:not(:disabled):not([aria-disabled="true"]):active {
-  transform: scale(var(--glass-press-scale));
-  box-shadow: var(--glass-rim-tinted), var(--glass-press-shadow);
-}
-[data-slot="button"][data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):active,
-[data-slot="button"][data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):active {
-  box-shadow: var(--glass-lens-rim), var(--glass-press-shadow);
-}
-[data-slot="button"][data-variant="default"]:not(:disabled):not([aria-disabled="true"]):active::after,
-[data-slot="button"][data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):active::after,
-[data-slot="button"][data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):active::after,
-[data-slot="button"][data-variant="destructive"]:not(:disabled):not([aria-disabled="true"]):active::after {
-  opacity: 1;
-  transform: scale(1.12);
-}
+/* 1. 버튼: 12-02 사용자 결정으로 유리를 걷고 Montage 기본 솔리드 버튼으로 되돌림(ds.css·button.tsx 기본값). */
 
 /* ───────── 2. 스위치(Montage Switch): 유리 렌즈 손잡이(1.2배 이하, 튐 0.1 이하) ───────── */
 button[role="switch"][aria-checked] {

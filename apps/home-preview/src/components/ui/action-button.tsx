@@ -118,28 +118,24 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
         onClick={() => void run()}
         {...rest}
       >
-        <span className="ds-action-body">
-          {/* 네 글자를 한 칸에 겹쳐 두고 지금 것만 보여요. 버튼 너비가 가장 긴 글자에 맞춰져 흔들리지 않아요. */}
-          <span className="ds-action-label">
-            {LABEL_KEYS.map((key) => (
-              <span key={key} aria-hidden={key === shown ? undefined : true}>
-                {labels[key]}
-              </span>
-            ))}
-          </span>
+        {/* 네 글자를 한 칸에 겹쳐 두고 지금 것만 보여요. 버튼 너비가 가장 긴 글자에 맞춰져 흔들리지 않아요. */}
+        <span className="ds-action-label">
+          {LABEL_KEYS.map((key) => (
+            <span key={key} aria-hidden={key === shown ? undefined : true}>
+              {labels[key]}
+            </span>
+          ))}
         </span>
-        <span className="ds-action-drop" aria-hidden="true">
-          <span key={status} className="ds-action-drop-icon">
-            {status === "pending" ? (
-              <span className="ds-action-spin" />
-            ) : status === "done" ? (
-              <Icon name="check" />
-            ) : status === "error" ? (
-              <Icon name="refresh" />
-            ) : (
-              <Icon name={icon} />
-            )}
-          </span>
+        <span className="ds-action-icon" aria-hidden="true">
+          {status === "pending" ? (
+            <span key="pending" className="ds-action-spin" />
+          ) : status === "done" ? (
+            <Icon key="done" name="check" />
+          ) : status === "error" ? (
+            <Icon key="error" name="refresh" />
+          ) : (
+            <Icon key="idle" name={icon} />
+          )}
         </span>
         <span className="sr-only" role="status" aria-live="polite">
           {status === "idle" ? "" : labels[status]}
