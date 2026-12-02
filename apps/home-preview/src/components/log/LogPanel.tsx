@@ -1,3 +1,4 @@
+import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { t } from "@/lib/i18n";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -58,6 +59,7 @@ export function LogPanel({
     <section className="tasks-panel" aria-labelledby="log-panel-heading">
       <header className="tasks-panel-head">
         <h2 id="log-panel-heading">{t("결정·질문")}</h2>
+        <PanelModeActions />
         <Button
           variant="ghost"
           size="icon-sm"

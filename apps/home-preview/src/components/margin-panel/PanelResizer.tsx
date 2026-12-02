@@ -22,10 +22,10 @@ export function clampPanelWidth(width: number): number {
   );
 }
 
-function readStored(key: string): number | null {
+function readStored(key: string, clamp: (width: number) => number): number | null {
   try {
     const raw = Number(localStorage.getItem(key));
-    return raw ? clampPanelWidth(raw) : null;
+    return Number.isFinite(raw) && raw ? clamp(raw) : null;
   } catch {
     return null;
   }
@@ -34,13 +34,14 @@ function readStored(key: string): number | null {
 /** 사용자가 정한 여백 패널 너비. null이면 화면 너비별 기본값을 써요. */
 export function usePanelWidth(
   key: string = PANEL_WIDTH_KEY,
+  clamp = clampPanelWidth,
 ): [number | null, (width: number | null) => void] {
   const [stored, setStored] = useState(() => ({
     key,
-    width: readStored(key),
+    width: readStored(key, clamp),
   }));
   // 화면이 바뀌어 기억 키가 달라지면 그 키의 값을 다시 읽어요.
-  const width = stored.key === key ? stored.width : readStored(key);
+  const width = stored.key === key ? stored.width : readStored(key, clamp);
   if (stored.key !== key) setStored({ key, width });
   const setWidth = useCallback(
     (value: number | null) => setStored({ key, width: value }),
@@ -48,7 +49,7 @@ export function usePanelWidth(
   );
   const update = useCallback(
     (next: number | null) => {
-      const value = next === null ? null : clampPanelWidth(next);
+      const value = next === null ? null : clamp(next);
       setWidth(value);
       try {
         if (value === null) localStorage.removeItem(key);
@@ -57,7 +58,7 @@ export function usePanelWidth(
         // 저장소를 못 쓰면 이번 화면에서만 유지해요.
       }
     },
-    [key, setWidth],
+    [key, setWidth, clamp],
   );
   return [width, update];
 }
@@ -70,6 +71,8 @@ interface PanelResizerProps {
   onDraggingChange?: (dragging: boolean) => void;
   /** 사이드 창이 왼쪽이면 끄는 방향과 ←/→ 키가 반대예요. */
   side?: "right" | "left";
+  minWidth?: number;
+  maxWidth?: number;
 }
 
 /**
@@ -82,6 +85,8 @@ export function PanelResizer({
   onChange,
   onDraggingChange,
   side = "right",
+  minWidth = PANEL_MIN_WIDTH,
+  maxWidth = PANEL_MAX_WIDTH,
 }: PanelResizerProps) {
   const grow = side === "left" ? -1 : 1;
   const drag = useRef<{ x: number; width: number } | null>(null);
@@ -116,8 +121,8 @@ export function PanelResizer({
       role="separator"
       aria-orientation="vertical"
       aria-label={t("패널 너비 조절")}
-      aria-valuemin={PANEL_MIN_WIDTH}
-      aria-valuemax={PANEL_MAX_WIDTH}
+      aria-valuemin={minWidth}
+      aria-valuemax={maxWidth}
       aria-valuenow={width ?? undefined}
       tabIndex={0}
       title={t("끌어서 너비 조절 · 두 번 누르면 기본 너비")}

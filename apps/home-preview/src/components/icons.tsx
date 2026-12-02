@@ -2,6 +2,7 @@ import type { ComponentType, SVGProps } from "react";
 import {
   IconApps,
   IconArrowLeft,
+  IconFull,
   IconArrowLeftThick,
   IconArrowRight,
   IconArrowRightThick,
@@ -173,6 +174,7 @@ const icons: Record<string, IconVariants> = {
   eye: { line: IconEye, fill: IconEyeFill },
   layers: { line: Layers },
   panel: { line: IconRightSide },
+  full: { line: IconFull },
   "chevrons-left": { line: IconChevronDoubleLeft, thick: IconChevronDoubleLeftThick },
   "chevrons-right": { line: IconChevronDoubleRight, thick: IconChevronDoubleRightThick },
   gear: { line: IconSetting },

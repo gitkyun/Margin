@@ -753,9 +753,9 @@ test("예전 연구 도우미 주소는 화면을 옮기지 않고 사이드 창
   await expect(page).toHaveURL(new RegExp(`/r/${RESEARCH_ID}$`));
   const panel = page.locator(".assistant-side-panel");
   await expect(panel).toBeVisible();
-  // 예전 제안 탭(tab=overview)은 창의 제안 보기로 엽니다(12-02: 보기 탭 대신 '대화로 돌아가기').
+  // 예전 제안 탭(tab=overview)은 창의 제안 보기로 열고 머리에서 대화로 돌아갑니다.
   await expect(
-    panel.getByRole("button", { name: "대화로 돌아가기" }),
+    panel.getByRole("button", { name: "뒤로", exact: true }),
   ).toBeVisible();
   await expect(
     page
@@ -908,8 +908,18 @@ test("대화 기록 아이콘으로 지난 대화를 열고, 쓰던 질문이 �
     .getByRole("textbox", { name: "연구 도우미에게 질문" });
   await panelInput.fill("쓰던 질문");
 
-  await panel.getByRole("button", { name: "대화 기록" }).click();
-  await page.getByRole("menuitemradio", { name: /지난 대화/ }).click();
+  const history = panel.getByRole("button", { name: "대화 기록" });
+  const back = panel.getByRole("button", { name: "뒤로", exact: true });
+  const previous = page.getByRole("menuitemradio", { name: /지난 대화/ });
+  await history.click();
+  await expect(previous).toBeVisible();
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(previous).toBeHidden();
+  await expect(panelInput).toHaveText("쓰던 질문");
+
+  await history.click();
+  await previous.click();
   const discard = page.getByRole("alertdialog", { name: "작성 중인 질문을 버릴까요?" });
   await discard.getByRole("button", { name: "질문 버리기" }).click();
   await expect(panel.getByText("지난 답의 본문")).toBeVisible();
