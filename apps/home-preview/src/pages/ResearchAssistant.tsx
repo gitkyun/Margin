@@ -1750,20 +1750,20 @@ export function ResearchAssistant({
                         prompt,
                       }))
                   ).map((starter: Starter) => (
-                    <button
-                      key={starter.id}
-                      type="button"
-                      role="listitem"
-                      onClick={() => {
-                        selectComposerCommand(starter.mode);
-                        setDraft(starter.prompt);
-                        composerRef.current?.focus();
-                      }}
-                    >
-                      <Icon name="sparkles" size={16} />
-                      <span>{starter.label}</span>
-                      <Icon name="arrow-up-right" size={16} />
-                    </button>
+                    <div key={starter.id} role="listitem" className="contents">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectComposerCommand(starter.mode);
+                          setDraft(starter.prompt);
+                          composerRef.current?.focus();
+                        }}
+                      >
+                        <Icon name="sparkles" size={16} />
+                        <span>{starter.label}</span>
+                        <Icon name="arrow-up-right" size={16} />
+                      </button>
+                    </div>
                   ))}
                 </div>
               )}

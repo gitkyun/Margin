@@ -635,10 +635,12 @@ test("기존 대화의 표지 PDF를 재선택 없이 전체 추출하고 실패
     "https://margin-files.rlgus801-dad.workers.dev/**",
     (route) =>
       route.fulfill({
-        status: available ? 200 : 500,
+        status:
+          route.request().method() === "OPTIONS" ? 204 : available ? 200 : 500,
         headers: {
           "access-control-allow-origin": "*",
-          "access-control-allow-headers": "*",
+          "access-control-allow-headers": "authorization",
+          "access-control-allow-methods": "GET, OPTIONS",
           "content-type": "application/pdf",
         },
         body:
@@ -651,8 +653,14 @@ test("기존 대화의 표지 PDF를 재선택 없이 전체 추출하고 실패
   );
   await page.reload();
   await page.getByRole("button", { name: /대화 기록/ }).click();
-  await page.getByRole("menuitemradio", { name: "기존 논문 대화" }).click();
+  await page.getByRole("menuitemradio", { name: /^기존 논문 대화/ }).click();
+  await expect(page.getByText("과거 표지 요약")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: /^AI 모델/ })).toBeEnabled();
+  await input(page).click();
   await input(page).fill("이 논문의 결과를 본문으로 다시 요약해 줘");
+  await expect(input(page)).toHaveValue(
+    "이 논문의 결과를 본문으로 다시 요약해 줘",
+  );
   await input(page).press("Enter");
   await expect(
     page.getByText(/PDF 전체 본문을 준비하지 못했어요/),
@@ -901,7 +909,7 @@ test("대화 기록 아이콘으로 지난 대화를 열고, 쓰던 질문이 �
   await panelInput.fill("쓰던 질문");
 
   await panel.getByRole("button", { name: "대화 기록" }).click();
-  await page.getByRole("menuitem", { name: /지난 대화/ }).click();
+  await page.getByRole("menuitemradio", { name: /지난 대화/ }).click();
   const discard = page.getByRole("alertdialog", { name: "작성 중인 질문을 버릴까요?" });
   await discard.getByRole("button", { name: "질문 버리기" }).click();
   await expect(panel.getByText("지난 답의 본문")).toBeVisible();

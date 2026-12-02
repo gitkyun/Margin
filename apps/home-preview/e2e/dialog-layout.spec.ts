@@ -9,6 +9,9 @@ test("보관한 연구의 휴지통 이동을 되돌리면 보관함으로 돌�
   const action = page.getByRole("button", { name: new RegExp(`${RESEARCH} 더보기`) });
   await action.click();
   await page.getByRole("menuitemradio", { name: "보관", exact: true }).click();
+  await expect(
+    page.getByText("연구를 보관했어요. 보관함에서 복원할 수 있어요."),
+  ).toBeVisible();
   await page.goto("/r?view=archived");
   await action.click();
   await page.getByRole("menuitemradio", { name: "휴지통으로 옮기기" }).click();
