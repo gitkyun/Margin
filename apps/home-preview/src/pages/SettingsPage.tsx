@@ -5,7 +5,7 @@ import { submissionDateProblem, todayKey } from "@/lib/roadmap-plan";
 import { MIN_PASSWORD_LENGTH, PASSWORD_HELP } from "../lib/password-policy";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
+import { FormField, Input } from "@/components/ui/input";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   Link,
@@ -28,7 +28,15 @@ import { ThemeSwitch } from "./AuthPages";
 import { HourStyleSwitch } from "@/components/HourStyleSwitch";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { Button } from "@/components/ui/button";
-import { ProgressIndicator } from "@montage-ui/core";
+import {
+  ProgressIndicator,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeadCell,
+  TableRow,
+} from "@montage-ui/core";
 import { Disclosure } from "@/components/ui/disclosure";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { AdvisorSettings } from "./settings/AdvisorSettings";
@@ -180,26 +188,40 @@ export function UsageDetails() {
       </div>
       <Disclosure summary={t("크레딧 이력")}>
         {credits?.ledger.length ? (
-          <ul className="ai-credit-ledger">
-            {[...credits.ledger]
-              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-              .map((entry) => (
-                <li key={entry.id}>
-                  <div>
-                    <strong>{kinds[entry.kind] ?? t("크레딧 조정")}</strong>
-                    <small>
-                      {date(entry.createdAt)}
-                      {entry.model ? ` · ${entry.model}` : ""}
-                    </small>
-                  </div>
-                  <strong>
-                    {t("{amount}크레딧", {
-                      amount: `${entry.amount > 0 ? "+" : ""}${formatCredits(entry.amount)}`,
-                    })}
-                  </strong>
-                </li>
-              ))}
-          </ul>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableHeadCell scope="col">{t("구분")}</TableHeadCell>
+                <TableHeadCell scope="col" align="right">
+                  {t("크레딧")}
+                </TableHeadCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {[...credits.ledger]
+                .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+                .map((entry) => (
+                  <TableRow key={entry.id}>
+                    <TableCell>
+                      <strong>{kinds[entry.kind] ?? t("크레딧 조정")}</strong>
+                      <div>
+                        <small>
+                          {date(entry.createdAt)}
+                          {entry.model ? ` · ${entry.model}` : ""}
+                        </small>
+                      </div>
+                    </TableCell>
+                    <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                      <strong>
+                        {t("{amount}크레딧", {
+                          amount: `${entry.amount > 0 ? "+" : ""}${formatCredits(entry.amount)}`,
+                        })}
+                      </strong>
+                    </TableCell>
+                  </TableRow>
+                ))}
+            </TableBody>
+          </Table>
         ) : (
           <p className="settings-note">
             {credits
@@ -359,22 +381,20 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
                   }
                 }}
               >
-                <label className="field">
-                  {t("표시 이름")}
+                <FormField label={t("표시 이름")}>
                   <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={40}
                     required
                   />
-                </label>
-                <label className="field">
-                  {t("로그인 이메일")}
+                </FormField>
+                <FormField
+                  label={t("로그인 이메일")}
+                  hint={t("로그인 이메일은 여기서 바꿀 수 없어요.")}
+                >
                   <Input value={user.email} readOnly />
-                  <small className="field-hint">
-                    {t("로그인 이메일은 여기서 바꿀 수 없어요.")}
-                  </small>
-                </label>
+                </FormField>
                 <div className="settings-form-actions">
                   <Button
                     variant="outline"
@@ -574,7 +594,6 @@ export function ResearchSettingsPage({
   const base = useRef(research);
   const [confirmDialog, confirm] = useConfirm();
   // 이름을 비우면 저장 버튼만 꺼지지 않고 이유를 칸 아래에 알려 줍니다(QA F-005).
-  const nameErrorId = useId();
   const nameBlank = !name.trim();
   // 꺼진 버튼의 이유 한 줄(감사 B2). 조건은 research를 확인한 뒤에 정합니다.
   const unchangedReasonId = useId(),
@@ -732,41 +751,43 @@ export function ResearchSettingsPage({
                     });
                   }}
                 >
-                  <label className="field">
-                    {t("연구 이름")}
+                  <FormField
+                    label={t("연구 이름")}
+                    error={
+                      nameBlank ? t("연구 이름을 입력해 주세요.") : undefined
+                    }
+                  >
                     <Input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       maxLength={120}
                       required
-                      aria-invalid={nameBlank || undefined}
-                      aria-describedby={nameBlank ? nameErrorId : undefined}
                     />
-                    {nameBlank && (
-                      <small
-                        id={nameErrorId}
-                        className="field-error"
-                        role="alert"
-                      >
-                        {t("연구 이름을 입력해 주세요.")}
-                      </small>
-                    )}
-                  </label>
-                  <label className="field">
-                    <span className="field-label">
-                      {t("설명")} <small>{tc("optional", "선택")}</small>
-                    </span>
+                  </FormField>
+                  <FormField
+                    label={
+                      <>
+                        {" "}
+                        {t("설명")} <small>{tc("optional", "선택")}</small>{" "}
+                      </>
+                    }
+                  >
                     <Textarea
                       rows={5}
                       value={description}
                       maxLength={3000}
                       onChange={(e) => setDescription(e.target.value)}
                     />
-                  </label>
-                  <label className="field">
-                    <span className="field-label">
-                      {t("연구 목적")} <small>{tc("optional", "선택")}</small>
-                    </span>
+                  </FormField>
+                  <FormField
+                    label={
+                      <>
+                        {" "}
+                        {t("연구 목적")}{" "}
+                        <small>{tc("optional", "선택")}</small>{" "}
+                      </>
+                    }
+                  >
                     <Textarea
                       rows={3}
                       value={purpose}
@@ -776,50 +797,60 @@ export function ResearchSettingsPage({
                         "이 연구로 무엇을 밝히려 하는지 한두 문장으로 적어요.",
                       )}
                     />
-                  </label>
-                  {!purpose.trim() && planExcerpt(data.documents, research.id) && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => {
-                        const excerpt = planExcerpt(data.documents, research.id);
-                        if (excerpt) setPurpose(excerpt);
-                      }}
-                    >
-                      {t("계획서에서 가져오기")}
-                    </Button>
-                  )}
-                  <label className="field">
-                    <span className="field-label">
-                      {t("연구 질문")}{" "}
-                      <small>{t("선택 · 한 줄에 하나씩, 5개까지")}</small>
-                    </span>
+                  </FormField>
+                  {!purpose.trim() &&
+                    planExcerpt(data.documents, research.id) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => {
+                          const excerpt = planExcerpt(
+                            data.documents,
+                            research.id,
+                          );
+                          if (excerpt) setPurpose(excerpt);
+                        }}
+                      >
+                        {t("계획서에서 가져오기")}
+                      </Button>
+                    )}
+                  <FormField
+                    label={
+                      <>
+                        {" "}
+                        {t("연구 질문")}{" "}
+                        <small>
+                          {t("선택 · 한 줄에 하나씩, 5개까지")}
+                        </small>{" "}
+                      </>
+                    }
+                  >
                     <Textarea
                       rows={4}
                       value={questions}
                       onChange={(e) => setQuestions(e.target.value)}
                     />
-                  </label>
-                  <label className="field">
-                    <span className="field-label">
-                      {t("투고·제출 목표일")}{" "}
-                      <small>{tc("optional", "선택")}</small>
-                    </span>
-                    <DateField value={submission} onChange={setSubmission} />
-                    <small
-                      className={
-                        submissionProblem ? "field-error" : "field-hint"
-                      }
-                    >
-                      {submissionProblem
+                  </FormField>
+                  <FormField
+                    label={
+                      <>
+                        {t("투고·제출 목표일")}{" "}
+                        <small>{tc("optional", "선택")}</small>
+                      </>
+                    }
+                    hint={t(
+                      "연구 홈에 D-Day로 보이고, 로드맵 계획 제안에 미리 채워져요.",
+                    )}
+                    error={
+                      submissionProblem
                         ? t("오늘 뒤 5년 안의 날짜만 저장해요.")
-                        : t(
-                            "연구 홈에 D-Day로 보이고, 로드맵 계획 제안에 미리 채워져요.",
-                          )}
-                    </small>
-                  </label>
+                        : undefined
+                    }
+                  >
+                    <DateField value={submission} onChange={setSubmission} />
+                  </FormField>
                   <ResearchProfileFields
                     keywords={keywords}
                     onKeywordsChange={setKeywords}
@@ -991,28 +1022,17 @@ export function ResearchSettingsPage({
                       });
                     }}
                   >
-                    <label className="field">
-                      {t("공동연구자 이메일")}
+                    <FormField label={t("공동연구자 이메일")} error={error}>
                       <Input
                         type="email"
 
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        aria-describedby={error ? "invite-error" : undefined}
                         placeholder={t("예: name@example.com")}
                       />
-                    </label>
+                    </FormField>
                     <p className="settings-note">
-                      {error && (
-                        <span
-                          id="invite-error"
-                          role="alert"
-                          className="form-error"
-                        >
-                          {error}
-                        </span>
-                      )}
                       {t(
                         "발급받은 마진 계정이 있는 사람만 초대할 수 있어요. 편집자도 검토 요청을 만들어 수정 결과를 교수님께 공유할 수 있어요.",
                       )}
@@ -1297,8 +1317,7 @@ function PasswordSettings() {
           }
         }}
       >
-        <label className="field">
-          {t("현재 비밀번호")}
+        <FormField label={t("현재 비밀번호")}>
           <Input
             type="password"
             autoComplete="current-password"
@@ -1307,9 +1326,11 @@ function PasswordSettings() {
             required
             disabled={busy}
           />
-        </label>
-        <label className="field">
-          {t("새 비밀번호")}
+        </FormField>
+        <FormField
+          label={t("새 비밀번호")}
+          hint={next ? undefined : PASSWORD_HELP}
+        >
           <Input
             type="password"
             autoComplete="new-password"
@@ -1319,14 +1340,9 @@ function PasswordSettings() {
             required
             disabled={busy}
           />
-          {next ? (
-            <PasswordStrength value={next} />
-          ) : (
-            <small className="field-hint">{PASSWORD_HELP}</small>
-          )}
-        </label>
-        <label className="field">
-          {t("새 비밀번호 확인")}
+        </FormField>
+        {next && <PasswordStrength value={next} />}
+        <FormField label={t("새 비밀번호 확인")}>
           <Input
             type="password"
             autoComplete="new-password"
@@ -1335,7 +1351,7 @@ function PasswordSettings() {
             required
             disabled={busy}
           />
-        </label>
+        </FormField>
         {error && (
           <p role="alert" className="form-error">
             {error}

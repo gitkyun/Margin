@@ -263,13 +263,14 @@ describe("Liquid Glass controls behavior", () => {
       />,
     );
     const sliderRoot = container.querySelector(".ds-glass-slider");
-    expect(sliderRoot).toBeTruthy();
+    const thumb = screen.getByRole("slider", { name: "재생 위치" });
+    expect(thumb.querySelector(".ds-glass-slider-thumb")).toBeTruthy();
     expect(sliderRoot?.hasAttribute("data-grabbing")).toBe(false);
 
-    fireEvent.pointerDown(sliderRoot!);
+    fireEvent.pointerDown(thumb);
     expect(sliderRoot?.getAttribute("data-grabbing")).toBe("true");
 
-    fireEvent.pointerUp(sliderRoot!);
+    fireEvent.pointerUp(thumb);
     expect(sliderRoot?.hasAttribute("data-grabbing")).toBe(false);
   });
 });

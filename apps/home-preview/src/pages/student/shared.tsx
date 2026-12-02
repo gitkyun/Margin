@@ -3,7 +3,6 @@ import { Segments, SelectField } from "@/components/experience";
 import {
   useCallback,
   useEffect,
-  useId,
   useRef,
   useState,
   type ReactNode,
@@ -13,9 +12,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ErrorNotice as CommonErrorNotice } from "@/components/common";
 import { Tabs } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FormField, Input, SearchField } from "@/components/ui/input";
 import { DateField, TimeField } from "@/components/ui/date-field";
-import { TextField, TextFieldContent } from "@montage-ui/core";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
@@ -257,47 +255,23 @@ export function LabeledInput({
   /** 저장을 막았을 때 화면이 포커스를 옮길 입력 */
   inputRef?: Ref<HTMLInputElement>;
 }) {
-  const errorId = useId();
+  const fieldProps = { value, required, disabled };
   return (
-    <label className="field">
-      <span className="field-name">
-        {label}
-        {required && <span className="required-mark"> *</span>}
-      </span>
+    <FormField label={label} required={required} error={error} hint={hint}>
       {type === "date" ? (
-        <DateField
-          value={value}
-          onChange={onChange}
-          required={required}
-          disabled={disabled}
-        />
+        <DateField {...fieldProps} inputRef={inputRef} onChange={onChange} />
       ) : type === "time" ? (
-        <TimeField
-          value={value}
-          onChange={onChange}
-          required={required}
-          disabled={disabled}
-        />
+        <TimeField {...fieldProps} inputRef={inputRef} onChange={onChange} />
       ) : (
         <Input
+          {...fieldProps}
           ref={inputRef}
           type={type}
-          value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
-          required={required}
-          disabled={disabled}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
         />
       )}
-      {error && (
-        <small id={errorId} className="field-error" role="alert">
-          {error}
-        </small>
-      )}
-      {hint && <small className="field-hint">{hint}</small>}
-    </label>
+    </FormField>
   );
 }
 export function LabeledText({
@@ -323,13 +297,8 @@ export function LabeledText({
   /** 저장을 막았을 때 화면이 포커스를 옮길 입력 */
   textareaRef?: Ref<HTMLTextAreaElement>;
 }) {
-  const errorId = useId();
   return (
-    <label className="field">
-      <span className="field-name">
-        {label}
-        {required && <span className="required-mark"> *</span>}
-      </span>
+    <FormField label={label} required={required} error={error} hint={hint}>
       <Textarea
         ref={textareaRef}
         value={value}
@@ -337,16 +306,8 @@ export function LabeledText({
         placeholder={placeholder}
         required={required}
         rows={rows}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
       />
-      {error && (
-        <small id={errorId} className="field-error" role="alert">
-          {error}
-        </small>
-      )}
-      {hint && <small className="field-hint">{hint}</small>}
-    </label>
+    </FormField>
   );
 }
 /** 목록 범위 필터. 선택지마다 실제로 보일 항목 수를 함께 표시한다. */
@@ -409,20 +370,13 @@ export function SearchInput({
   placeholder?: string;
 }) {
   return (
-    <TextField
-      // 너비는 도구 줄 틀(.page-search)이 정합니다: 768px 이상 240, 767px 이하 줄 전체.
+    <SearchField
       className="page-search"
-      size="medium"
       width="100%"
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(event) => onChange(event.target.value)}
       placeholder={placeholder}
       aria-label={placeholder}
-      leadingContent={
-        <TextFieldContent variant="icon">
-          <Icon name="search" size={17} />
-        </TextFieldContent>
-      }
     />
   );
 }

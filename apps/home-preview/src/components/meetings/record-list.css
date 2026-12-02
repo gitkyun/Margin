@@ -24,19 +24,6 @@
     width: 32px;
     height: 32px;
   }
-  .record-list-search {
-    width: 100%;
-    min-height: var(--field-height-toolbar);
-    padding: 0 var(--spacing-12);
-    border: 1px solid var(--line);
-    border-radius: var(--field-radius-toolbar);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-  }
   .record-list-filter {
     display: flex;
     align-items: center;

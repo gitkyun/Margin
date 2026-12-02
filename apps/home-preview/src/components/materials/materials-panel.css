@@ -29,18 +29,6 @@
   .materials-panel-list[hidden] {
     display: none;
   }
-  .materials-panel-search {
-    min-height: var(--field-height-toolbar);
-    padding: 0 var(--spacing-12);
-    border: 1px solid var(--line);
-    border-radius: var(--field-radius-toolbar);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-  }
   .materials-panel-rows {
     display: flex;
     flex-direction: column;
@@ -191,23 +179,6 @@
     margin: var(--spacing-12) 0;
     border: 0;
     border-top: 1px solid var(--line);
-  }
-  .doc-read-table {
-    margin: 0 0 var(--spacing-8);
-    overflow-x: auto;
-  }
-  .doc-read table {
-    border-collapse: collapse;
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-  }
-  .doc-read th,
-  .doc-read td {
-    padding: var(--spacing-4) var(--spacing-8);
-    border: 1px solid var(--line);
-    text-align: start;
-    vertical-align: top;
   }
   .doc-read th > p,
   .doc-read td > p {

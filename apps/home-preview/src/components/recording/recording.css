@@ -117,37 +117,6 @@
     opacity: 0.5;
     cursor: default;
   }
-  .recording-player-track {
-    position: relative;
-    flex-grow: 1;
-    height: 4px;
-    border-radius: var(--radius-full);
-    background: var(--line-strong);
-    overflow: hidden;
-  }
-  .recording-player-fill {
-    position: absolute;
-    height: 100%;
-    border-radius: var(--radius-full);
-    background: var(--brand);
-  }
-  .recording-player-thumb {
-    display: block;
-    width: 10px;
-    height: 10px;
-    border-radius: var(--radius-full);
-    background: var(--brand);
-    transform: scale(0);
-    transition: transform var(--motion-duration-micro) ease-out;
-  }
-  .recording-player-seek:hover .recording-player-thumb,
-  .recording-player-thumb:focus-visible {
-    transform: scale(1);
-  }
-  .recording-player-thumb:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
-  }
   .recording-player-time {
     flex: none;
     font-size: var(--typography-caption1-fontSize);
