@@ -382,14 +382,17 @@
   .selection-toolbar-position {
     z-index: 20;
   }
+  /* 유리 버튼 묶음(2026-12-02, components/ui/ds.css .ds-button-group과 같은 재질) */
   .selection-toolbar {
     display: flex;
     gap: var(--spacing-2);
     padding: var(--spacing-4);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-10);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-pop);
+    border-radius: var(--radius-12);
+    background: var(--glass-sheen), var(--glass-fill);
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow: var(--glass-rim), var(--glass-shadow);
     white-space: nowrap;
     animation: selection-toolbar-in var(--motion-duration-micro)
       var(--motion-ease-standard);
@@ -410,7 +413,10 @@
     cursor: pointer;
   }
   .selection-toolbar button:hover {
-    background: var(--selected-fill);
+    background: rgba(
+      var(--semantic-foreground-neutral-primary-rgb),
+      var(--opacity-5)
+    );
   }
   /* 같은 일을 하는 단축키(형광펜 H) */
   .selection-toolbar kbd {

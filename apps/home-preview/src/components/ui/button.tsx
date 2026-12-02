@@ -7,6 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import "./ds.css";
 import {
   Button as MontageButton,
   IconButton,
@@ -25,6 +26,8 @@ import {
  * | ghost        | TextButton · assistive                    |
  * | link         | TextButton · primary                      |
  * | size=icon*   | IconButton (ghost → normal, outline → outlined, 그 밖 → solid) |
+ * | glass        | 마진 유리 버튼(투명) — 떠 있는 자리의 행동만(docs/design/glass.md) |
+ * | glass-primary| 마진 유리 버튼(브랜드 색 유리) — 사진·그림 위 주 행동 하나 |
  *
  * | size            | Montage                     |
  * |-----------------|-----------------------------|
@@ -38,7 +41,14 @@ import {
  * 남깁니다. 이 속성으로 색·크기·모서리를 다시 덮지 않습니다.
  */
 export type ButtonVariant =
-  "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
+  | "default"
+  | "destructive"
+  | "outline"
+  | "secondary"
+  | "ghost"
+  | "link"
+  | "glass"
+  | "glass-primary";
 export type ButtonSize =
   "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
 
@@ -136,6 +146,31 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       // 호출부가 aria-label을 주면 그 이름을 그대로 씁니다.
       ...(props["aria-label"] ? { "aria-labelledby": undefined } : {}),
     } as Record<string, unknown>;
+
+    if (variant === "glass" || variant === "glass-primary") {
+      // Montage에 유리 재질이 없어 마진 부품(ds.css .ds-glass-button)이 그립니다.
+      const Comp = (as ?? "button") as ElementType;
+      const glassSize = size.startsWith("icon")
+        ? ({ "icon-xs": "xs", "icon-sm": "sm", icon: "default", "icon-lg": "lg" } as const)[
+            size as "icon"
+          ]
+        : size;
+      return (
+        <Comp
+          {...shared}
+          {...(link ? {} : { type: props.type ?? "button" })}
+          className={["ds-glass-button", props.className]
+            .filter(Boolean)
+            .join(" ")}
+          data-tint={variant === "glass-primary" ? "brand" : undefined}
+          data-size={glassSize}
+          data-icon={size.startsWith("icon") || undefined}
+          aria-disabled={link && props.disabled ? true : undefined}
+        >
+          {content}
+        </Comp>
+      );
+    }
 
     if (size.startsWith("icon")) {
       return (

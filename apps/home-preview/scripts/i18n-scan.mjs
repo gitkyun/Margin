@@ -15,8 +15,9 @@ import { parse } from "@babel/parser";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HANGUL = /[가-힣]/;
-/** 화면 문구가 아닌 파일: 가상 데이터, 한글 검색 규칙, 사전, 테스트 */
+/** 화면 문구가 아닌 파일: 가상 데이터, 한글 검색 규칙, 사전, 테스트, 개발용 디자인 시스템 문서 */
 const SKIP = [
+  /^src\/design-system\//,
   /\.test\.tsx?$/,
   /^src\/i18n\//,
   /^src\/lib\/demo\.ts$/,

@@ -360,3 +360,33 @@
   );
   color: var(--semantic-foreground-neutral-inverse);
 }
+
+/*
+ * 유리 재질(2026-12-02, design/glass.css · docs/design/glass.md)
+ * 화면 위에 떠 있는 Montage 면(대화상자·메뉴·선택 목록)에만 입힙니다.
+ * Montage가 같은 요소에 흰 바탕을 주므로 속성 선택자로 구체성을 높여 덮습니다.
+ */
+[data-slot="dialog-content"][role="dialog"][data-status] {
+  background: var(--glass-sheen), var(--glass-fill-thick);
+  -webkit-backdrop-filter: blur(var(--glass-blur-thick))
+    saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
+  box-shadow:
+    var(--glass-rim),
+    0 28px 70px rgba(var(--semantic-static-black-rgb), var(--opacity-16)),
+    var(--semantic-elevation-shadow-normal-large);
+}
+/* 메뉴·선택 목록: popper(data-placement) 안의 role=dialog 면 */
+[data-placement] > [role="dialog"][data-status] {
+  border-radius: var(--radius-16);
+  background: var(--glass-sheen), var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow:
+    var(--glass-rim),
+    0 20px 48px rgba(var(--semantic-static-black-rgb), var(--opacity-12)),
+    0 3px 10px rgba(var(--semantic-static-black-rgb), var(--opacity-5));
+}
+[data-placement] > [role="dialog"][data-status] > div {
+  background: transparent;
+}
