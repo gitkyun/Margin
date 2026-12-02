@@ -5,6 +5,8 @@
     --pd-light: color-mix(in srgb, var(--brand) 42%, #fff);
     --pd-deep: color-mix(in srgb, var(--brand) 38%, #07122b);
     --pd-ink: #0b1220;
+    /* 첫 화면 도형의 먹색. 다크에서는 바탕에 묻히지 않게 밝게 뒤집음 */
+    --pd-shape: var(--pd-ink);
     display: grid;
     gap: var(--spacing-48);
   }
@@ -23,7 +25,7 @@
     width: 14px;
     height: 14px;
     border-radius: var(--radius-full);
-    background: var(--pd-ink);
+    background: var(--pd-shape);
     animation: pd-drop 900ms var(--motion-ease-spring) both;
   }
   .pd-hero-stack {
@@ -51,7 +53,7 @@
   }
   .pd-hero-stack .is-3 {
     height: 96px;
-    background: var(--pd-ink);
+    background: var(--pd-shape);
     animation-delay: 160ms;
   }
   .pd-hero-band {
@@ -71,7 +73,7 @@
   }
   .pd-hero-band .is-ink {
     width: 70%;
-    background: var(--pd-ink);
+    background: var(--pd-shape);
   }
   .pd-hero-band .is-deep {
     width: 78%;
@@ -101,6 +103,10 @@
       transform: translateY(-40px);
       opacity: 0;
     }
+  }
+
+  [data-theme="dark"] .pd-home {
+    --pd-shape: #e9edf5;
   }
 
   /* ── 소개 글 ── */
