@@ -21,7 +21,7 @@ export interface CslItem {
 
 export interface OpenAccess {
   url: string;
-  license?: string;
+  license?: string | null;
   version?: string;
   source: "openalex" | "unpaywall";
 }
@@ -817,10 +817,12 @@ export interface ResolvedWork extends WorkMeta {
 
 export interface MatchedWork {
   cslJson: CslItem;
+  source: "crossref" | "openalex";
+  score: number;
   matches: {
     title: boolean | null;
     firstAuthor: boolean | null;
-    year: boolean | null;
+    year: boolean | "near" | null;
   };
 }
 

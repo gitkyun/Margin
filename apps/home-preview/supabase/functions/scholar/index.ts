@@ -99,7 +99,7 @@ Deno.serve(async (request) => {
           };
       },
       async writeWork(work) {
-        const { error } = await service.from("rms_work_cache").upsert(
+        const { data: inserted, error } = await service.from("rms_work_cache").upsert(
           {
             doi: work.doi,
             csl_json: work.cslJson,
@@ -109,8 +109,22 @@ Deno.serve(async (request) => {
             fetched_at: work.verifiedAt,
           },
           { onConflict: "doi", ignoreDuplicates: true },
-        );
+        ).select("doi");
         if (error) throw error;
+        if (!inserted?.length && (work.oa || work.openAlexId)) {
+          const update = service
+            .from("rms_work_cache")
+            .update({
+              oa: work.oa ?? null,
+              openalex_id: work.openAlexId ?? null,
+            })
+            .eq("doi", work.doi)
+            .is("oa", null);
+          const { error: enrichmentError } = await (
+            work.oa ? update : update.is("openalex_id", null)
+          );
+          if (enrichmentError) throw enrichmentError;
+        }
       },
       async reserveSearch(userId) {
         const { data, error } = await service.rpc("rms_take_scholar_search", {

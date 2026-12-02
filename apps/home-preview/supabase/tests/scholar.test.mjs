@@ -65,6 +65,9 @@ test('scholar resolves arXiv, DOI in publisher URLs and DOI in a known article p
   const calls = []
   const scholar = createScholarService({ fetch: async (url) => {
     calls.push(url.href)
+    if (url.hostname === 'api.openalex.org') {
+      return url.pathname.endsWith('/' + DOI) ? Response.json(openAlexRecord) : status(404)
+    }
     if (url.hostname === 'pubmed.ncbi.nlm.nih.gov') {
       return new Response('<meta content="10.1234/work" name="citation_doi">')
     }
@@ -80,7 +83,7 @@ test('scholar resolves arXiv, DOI in publisher URLs and DOI in a known article p
   assert.deepEqual(await scholar(resolve('https://pubmed.ncbi.nlm.nih.gov/12345/?a=private'), 'user', store), embedded)
   assert.equal(calls.at(-1), 'https://pubmed.ncbi.nlm.nih.gov/12345/')
   await assert.rejects(scholar(resolve('https://example.test/private-page'), 'user', store), { code: 'bad_request' })
-  assert.equal(calls.length, 4)
+  assert.equal(calls.length, 7)
 })
 
 test('scholar falls back from DOI to Crossref and then OpenAlex when needed', async () => {
@@ -99,7 +102,7 @@ test('scholar falls back from DOI to Crossref and then OpenAlex when needed', as
     const { work } = await scholar(resolve(), 'user', makeStore())
     assert.equal(work.source, crossrefAvailable ? 'crossref' : 'openalex')
     assert.equal(work.cslJson.title, 'Citation practice')
-    assert.deepEqual(calls, ['doi.org', 'api.crossref.org', ...(!crossrefAvailable ? ['api.openalex.org'] : [])])
+    assert.deepEqual(calls, ['doi.org', 'api.crossref.org', 'api.openalex.org'])
   }
 })
 
@@ -111,6 +114,7 @@ test('scholar returns not found if all DOI providers return no record', async ()
 test('scholar blocks DOI redirects to other hosts and keeps metadata fallback', async () => {
   const scholar = createScholarService({ fetch: async (url) => {
     if (url.hostname === 'doi.org') return new Response(null, { status: 302, headers: { Location: 'http://127.0.0.1/' } })
+    if (url.hostname === 'api.openalex.org') return status(404)
     assert.equal(url.hostname, 'api.crossref.org')
     return Response.json({ message: crossrefRecord })
   } })
@@ -124,6 +128,7 @@ test('scholar Crossref matching requests three candidates and compares the reque
     assert.equal(url.searchParams.get('query.bibliographic'), 'Citation practice Lee 2023')
     assert.equal(url.searchParams.get('mailto'), 'operator@example.test')
     assert.equal(url.searchParams.get('rows'), '3')
+    assert.equal(url.searchParams.get('filter'), 'from-pub-date:2022,until-pub-date:2024')
     assert.equal(url.searchParams.has('researchTitle'), false)
     return Response.json({ message: { items: [
       crossrefRecord,
@@ -135,7 +140,6 @@ test('scholar Crossref matching requests three candidates and compares the reque
   const { candidates } = await scholar({ ...match, researchTitle: 'Private research' }, 'user', makeStore())
   assert.deepEqual(candidates.map((item) => item.matches), [
     { title: true, firstAuthor: true, year: true },
-    { title: false, firstAuthor: false, year: false },
     { title: true, firstAuthor: null, year: null },
   ])
 })
@@ -143,7 +147,8 @@ test('scholar Crossref matching requests three candidates and compares the reque
 test('scholar caps simultaneous Crossref requests at three', async () => {
   let active = 0
   let peak = 0
-  const scholar = createScholarService({ fetch: async () => {
+  const scholar = createScholarService({ fetch: async (url) => {
+    if (url.hostname !== 'api.crossref.org') return status(404)
     active++
     peak = Math.max(peak, active)
     await new Promise((done) => setTimeout(done, 4))
@@ -157,9 +162,9 @@ test('scholar caps simultaneous Crossref requests at three', async () => {
 test('scholar retries 429 once and reports persistent 429 or timeout', async () => {
   let attempts = 0
   const retry = createScholarService({ retryDelayMs: 1, fetch: async () =>
-    ++attempts === 1 ? status(429) : Response.json({ message: { items: [] } }),
+    ++attempts === 1 ? status(429) : Response.json({ message: { items: [crossrefRecord] } }),
   })
-  assert.deepEqual(await retry(match, 'user', makeStore()), { candidates: [] })
+  assert.equal((await retry(match, 'user', makeStore())).candidates[0].cslJson.DOI, DOI)
   assert.equal(attempts, 2)
 
   attempts = 0
@@ -247,4 +252,104 @@ test('scholar formats APA/IEEE locally and negotiates ACM/Chicago/MLA by DOI onl
     'text/x-bibliography; style=chicago-author-date; locale=en-US',
     'text/x-bibliography; style=modern-language-association; locale=en-US',
   ])
+})
+
+test('scholar ranks the 2017 OpenAlex preprint above same-title Crossref noise without charging search quota', async () => {
+  const title = 'Attention Is All You Need'
+  const calls = []
+  const scholar = createScholarService({ fetch: async (url) => {
+    calls.push([url.hostname, url.searchParams.get('filter')])
+    if (url.hostname === 'api.crossref.org') {
+      const items = url.searchParams.has('filter') ? [{ title: ['Unrelated work'] }] : [
+        { ...crossrefRecord, title: [title], issued: { 'date-parts': [[2025]] } },
+      ]
+      return Response.json({ message: { items } })
+    }
+    assert.equal(url.searchParams.get('search'), title)
+    return Response.json({ results: [2018, 2017].map((publication_year) => ({
+      ...openAlexRecord, title, publication_year,
+      doi: 'https://doi.org/' + (publication_year === 2017 ? '10.48550/arxiv.1706.03762' : '10.1234/proceedings'),
+      type: publication_year === 2017 ? 'preprint' : 'article',
+      authorships: [{ author: { display_name: 'Ashish Vaswani' } }],
+    })) })
+  } })
+  const store = makeStore(false)
+  const { candidates } = await scholar({ action: 'match', title, authorFamily: 'Vaswani', year: 2017 }, 'user', store)
+  assert.deepEqual(calls, [
+    ['api.crossref.org', 'from-pub-date:2016,until-pub-date:2018'],
+    ['api.crossref.org', null],
+    ['api.openalex.org', null],
+  ])
+  assert.deepEqual(candidates.map((item) => [item.source, item.cslJson.DOI, item.matches]), [
+    ['openalex', '10.48550/arxiv.1706.03762', { title: true, firstAuthor: true, year: true }],
+    ['openalex', '10.1234/proceedings', { title: true, firstAuthor: true, year: 'near' }],
+    ['crossref', DOI, { title: true, firstAuthor: false, year: false }],
+  ])
+  assert.ok(candidates[0].score > candidates[1].score && candidates[1].score > candidates[2].score)
+  assert.deepEqual(store.charges, [])
+})
+
+test('scholar retains the correct title and flags an incorrect year when OpenAlex is unavailable', async () => {
+  const scholar = createScholarService({ fetch: async (url) => {
+    if (url.hostname === 'api.openalex.org') return status(503)
+    const items = url.searchParams.has('filter') ? [] : [crossrefRecord]
+    return Response.json({ message: { items } })
+  } })
+  const { candidates } = await scholar({ ...match, year: 2025 }, 'user', makeStore())
+  assert.equal(candidates[0].cslJson.DOI, DOI)
+  assert.deepEqual(candidates[0].matches, { title: true, firstAuthor: true, year: false })
+})
+
+test('scholar uses OpenAlex OA when Unpaywall is unavailable or has no operator email', async () => {
+  for (const mailto of [undefined, 'operator@example.test']) {
+    const calls = []
+    const scholar = createScholarService({ mailto, fetch: async (url) => {
+      calls.push(url.hostname)
+      if (url.hostname === 'doi.org') return Response.json(crossrefRecord)
+      if (url.hostname === 'api.unpaywall.org') return status(503)
+      assert.equal(url.pathname, '/works/https://doi.org/' + DOI)
+      return Response.json({
+        ...openAlexRecord,
+        best_oa_location: { version: 'acceptedVersion' },
+        open_access: { is_oa: true, oa_url: 'https://example.test/open' },
+      })
+    } })
+    const { work } = await scholar(resolve(), 'user', makeStore())
+    assert.equal(work.source, 'doi')
+    assert.equal(work.openAlexId, openAlexRecord.id)
+    assert.deepEqual(work.oa, { url: 'https://example.test/open', license: null, version: 'acceptedVersion', source: 'openalex' })
+    assert.deepEqual(calls, ['doi.org', ...(mailto ? ['api.unpaywall.org'] : []), 'api.openalex.org'])
+  }
+})
+
+test('scholar enriches an existing cache row without changing its citation metadata', async () => {
+  let calls = 0
+  const scholar = createScholarService({ fetch: async (url) => {
+    calls++
+    assert.equal(url.hostname, 'api.openalex.org')
+    return Response.json(openAlexRecord)
+  } })
+  const store = makeStore()
+  const cached = {
+    doi: DOI, cacheDoi: DOI, source: 'doi', cslJson: { title: 'Cached citation' },
+    verifiedAt: '2026-12-01T00:00:00.000Z',
+  }
+  await store.writeWork(cached)
+  const { work } = await scholar(resolve(), 'user', store)
+  assert.deepEqual(work, {
+    ...cached, openAlexId: openAlexRecord.id,
+    oa: { url: 'https://example.test/open.pdf', license: 'cc-by', version: undefined, source: 'openalex' },
+  })
+  assert.deepEqual(await scholar(resolve(), 'user', store), { work })
+  assert.equal(calls, 1)
+})
+
+test('scholar cleans empty editors, parentheses and repeated punctuation in negotiated MLA', async () => {
+  const scholar = createScholarService({ fetch: async () => new Response(
+    '  Lee. Article. Journal, edited by , (), ,  vol. 3, pp. 1–2.\n  Editor, edited by Jane Doe, 2023 (revised).  ',
+  ) })
+  const { entries: [entry] } = await scholar({ action: 'format', style: 'mla', items: [crossrefRecord] }, 'user', makeStore())
+  const expected = 'Lee. Article. Journal, vol. 3, pp. 1–2. Editor, edited by Jane Doe, 2023 (revised).'
+  assert.equal(entry.text, expected)
+  assert.deepEqual(entry.parts, [{ text: expected }])
 })

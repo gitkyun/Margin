@@ -104,6 +104,7 @@ const cslTypes: Record<string, string> = {
   "journal-article": "article-journal",
   article: "article-journal",
   "proceedings-article": "paper-conference",
+  proceedings: "paper-conference",
   "book-chapter": "chapter",
   dissertation: "thesis",
   "posted-content": "manuscript",
@@ -203,7 +204,7 @@ function oaLocation(
   if (url)
     return {
       url,
-      license: string(location.license),
+      license: string(location.license) ?? null,
       version: string(location.version),
       source,
     };
@@ -216,6 +217,70 @@ function openAlexOa(value: Json) {
     "openalex",
     open.is_oa === true ? open.oa_url : undefined,
   );
+}
+
+function titleSimilarity(expected: string, actual: string) {
+  const normalizedExpected = normalizedText(expected);
+  if (!normalizedExpected) return 0;
+  if (normalizedExpected === normalizedText(actual)) return 1;
+
+  const words = (title: string) =>
+    new Set(title.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu));
+  const left = words(expected);
+  const right = words(actual);
+  const shared = [...left].filter((word) => right.has(word)).length;
+  return shared >= 3 ? (2 * shared) / (left.size + right.size) : 0;
+}
+
+function scoreCandidate(
+  csl: CslItem,
+  source: MatchedWork["source"],
+  title: string,
+  family?: string,
+  year?: number,
+): MatchedWork[] {
+  if (!csl.title) return [];
+  const similarity = titleSimilarity(title, csl.title);
+  if (similarity < 0.85) return [];
+
+  const actualFamily = normalizedText(familyName(csl.author?.[0]));
+  const firstAuthor =
+    family && actualFamily ? actualFamily === normalizedText(family) : null;
+  const actualYear = citationYear(csl);
+  const distance =
+    year === undefined || actualYear === undefined
+      ? undefined
+      : Math.abs(year - actualYear);
+  const yearMatch =
+    distance === undefined ? null : distance === 1 ? "near" : distance === 0;
+  const typeScore =
+    csl.type === "manuscript" ? 2 :
+    ["article-journal", "paper-conference", "chapter"].includes(csl.type ?? "") ? 4 : 0;
+  const authorScore = firstAuthor === null ? 0 : firstAuthor ? 30 : -30;
+  let yearScore = 0;
+  if (distance === 0) yearScore = 30;
+  else if (distance === 1) yearScore = 15;
+  else if (distance !== undefined) yearScore = -15 - Math.min(distance, 10);
+
+  return [
+    {
+      cslJson: csl,
+      source,
+      score: Math.round(similarity * 100) + authorScore + yearScore + typeScore,
+      matches: { title: similarity === 1, firstAuthor, year: yearMatch },
+    },
+  ];
+}
+
+function cleanBibliography(value: string) {
+  return value
+    .replace(/\(\s*\)/g, "")
+    .replace(/,\s*edited by\s*(?=[,.;]|$)/gi, "")
+    .replace(/(?:,\s*){2,}/g, ", ")
+    .replace(/,\s*(?=[.;])/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.;])/g, "$1")
+    .trim();
 }
 
 function abstractExcerpt(raw: unknown) {
@@ -500,6 +565,16 @@ export function createScholarService(options: Options = {}) {
     );
   }
 
+  async function openAlexAccess(doi: string) {
+    try {
+      const record = object(await openAlex(new URLSearchParams(), doi));
+      return { oa: openAlexOa(record), openAlexId: string(record.id) };
+    } catch (error) {
+      if (!(error instanceof ScholarError)) throw error;
+      return {};
+    }
+  }
+
   async function resolve(
     input: unknown,
     store: ScholarStore,
@@ -518,7 +593,14 @@ export function createScholarService(options: Options = {}) {
       if (!doi) throw notFound();
     }
     const cached = await store.readWork(doi);
-    if (cached) return cached;
+    if (cached) {
+      if (cached.oa || cached.openAlexId) return cached;
+      const enrichment = await openAlexAccess(doi);
+      if (!enrichment.oa && !enrichment.openAlexId) return cached;
+      const work = { ...cached, ...enrichment };
+      await store.writeWork(work);
+      return work;
+    }
     const failures: ScholarError[] = [];
     let open: Json = {};
     let source: ResolvedWork["source"] = "doi";
@@ -570,6 +652,7 @@ export function createScholarService(options: Options = {}) {
       );
     }
     let oa = openAlexOa(open);
+    let openAlexId = string(open.id);
     if (mailto) {
       const url = new URL(`https://api.unpaywall.org/v2/${doiPath(doi)}`);
       url.searchParams.set("email", mailto);
@@ -584,12 +667,17 @@ export function createScholarService(options: Options = {}) {
         if (!(error instanceof ScholarError)) throw error;
       }
     }
+    if (!oa && source !== "openalex") {
+      const enrichment = await openAlexAccess(doi);
+      oa = enrichment.oa;
+      openAlexId = enrichment.openAlexId;
+    }
     const work = {
       doi,
       source,
       cslJson: csl,
       oa,
-      openAlexId: string(open.id),
+      openAlexId,
       cacheDoi: doi,
       verifiedAt: now().toISOString(),
     };
@@ -608,26 +696,47 @@ export function createScholarService(options: Options = {}) {
       "query.bibliographic": [title, family, year].filter(Boolean).join(" "),
       rows: "3",
     });
-    const candidates = object(await crossref(params));
-    return list(candidates.items)
-      .slice(0, 3)
-      .map((value) => toCsl(object(value)))
-      .filter((csl) => csl.title)
-      .map((csl) => ({
-        cslJson: csl,
-        matches: {
-          title: normalizedText(csl.title) === normalizedText(title),
-          firstAuthor:
-            family !== undefined && familyName(csl.author?.[0])
-              ? normalizedText(familyName(csl.author?.[0])) ===
-                normalizedText(family)
-              : null,
-          year:
-            year !== undefined && citationYear(csl) !== undefined
-              ? citationYear(csl) === year
-              : null,
-        },
-      }));
+    const crossrefCandidates = async () => {
+      const result = object(await crossref(params));
+      return list(result.items).slice(0, 3).flatMap((value) =>
+        scoreCandidate(toCsl(object(value)), "crossref", title, family, year),
+      );
+    };
+    if (year !== undefined)
+      params.set("filter", `from-pub-date:${year - 1},until-pub-date:${year + 1}`);
+    let candidates = await crossrefCandidates();
+    if (year !== undefined && candidates.length === 0) {
+      params.delete("filter");
+      candidates = await crossrefCandidates();
+    }
+
+    const strongMatch = candidates.some(
+      ({ matches }) => matches.title && matches.year === true,
+    );
+    if (!strongMatch) {
+      try {
+        const params = new URLSearchParams({ search: title, per_page: "10" });
+        const found = object(await openAlex(params));
+        for (const value of list(found.results)) {
+          const csl = openAlexCsl(object(value));
+          candidates.push(...scoreCandidate(csl, "openalex", title, family, year));
+        }
+      } catch (error) {
+        // Additional candidates are optional when OpenAlex is unavailable.
+        if (!(error instanceof ScholarError)) throw error;
+      }
+    }
+
+    const seenDois = new Set<string>();
+    return candidates
+      .sort((left, right) => right.score - left.score)
+      .filter(({ cslJson: { DOI } }) => {
+        if (!DOI) return true;
+        if (seenDois.has(DOI)) return false;
+        seenDois.add(DOI);
+        return true;
+      })
+      .slice(0, 3);
   }
 
   async function search(input: Json, userId: string, store: ScholarStore) {
@@ -712,18 +821,17 @@ export function createScholarService(options: Options = {}) {
             if (!item.DOI)
               return { ...formatApa7(item), fallback: "missing_doi" };
             const doi = item.DOI;
-            const value = (
-              await withCrossrefSlot(() =>
-                request(
-                  `https://doi.org/${doiPath(doi)}`,
-                  text,
-                  {
-                    Accept: `text/x-bibliography; style=${externalStyles[style]}; locale=en-US`,
-                  },
-                  true,
-                ),
-              )
-            )?.trim();
+            const raw = await withCrossrefSlot(() =>
+              request(
+                `https://doi.org/${doiPath(doi)}`,
+                text,
+                {
+                  Accept: `text/x-bibliography; style=${externalStyles[style]}; locale=en-US`,
+                },
+                true,
+              ),
+            );
+            const value = cleanBibliography(raw ?? "");
             if (!value) throw notFound();
             return { style, text: value, parts: [{ text: value }] };
           }),
