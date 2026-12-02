@@ -5,7 +5,7 @@ import themePlugin from "@fullcalendar/react/themes/forma";
 import { Input } from "@/components/ui/input";
 import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/forma/theme.css";
-import { lazy, Suspense, useEffect, useId, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -101,8 +101,15 @@ export function PlanningPage() {
     return date ? daysUntil(todayKey(), date) : null;
   }, [data.researches, researchId]);
   const countdown = countdownDays === null ? "" : dDayLabel(countdownDays);
-  const [view, setView] = useState("timeline"),
-    [phase, setPhase] = useState<ResearchPhase | null>(null),
+  const requestedView = params.get("view");
+  // 평가표에 남은 월별 링크도 엽니다. 시간순 새 링크는 view=cards를 씁니다.
+  const view =
+    requestedView === "months" || requestedView === "timeline"
+      ? "months"
+      : requestedView === "diagram"
+        ? "diagram"
+        : "cards";
+  const [phase, setPhase] = useState<ResearchPhase | null>(null),
     [milestone, setMilestone] = useState<Milestone | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -133,10 +140,11 @@ export function PlanningPage() {
     ),
     datedPhases = phases.filter(
       (p) => p.startDate && p.dueDate && p.startDate <= p.dueDate,
-    );
+    ),
+    undatedPhases = phases.filter((p) => !datedPhases.includes(p));
   const linkedPhase = params.get("phase");
   useEffect(() => {
-    if (!linkedPhase || tab !== "roadmap" || view !== "timeline") return;
+    if (!linkedPhase || tab !== "roadmap" || view !== "cards") return;
     const card = document.getElementById(`phase-${linkedPhase}`);
     card?.scrollIntoView({ block: "center" });
     card?.focus({ preventScroll: true });
@@ -217,9 +225,14 @@ export function PlanningPage() {
                 <Segments
                   label={t("로드맵 보기")}
                   value={view}
-                  onChange={setView}
+                  onChange={(value) => {
+                    const next = new URLSearchParams(params);
+                    next.set("view", value);
+                    next.delete("phase");
+                    setParams(next);
+                  }}
                   options={[
-                    { value: "timeline", label: t("시간순") },
+                    { value: "cards", label: t("시간순") },
                     { value: "months", label: t("월별") },
                     { value: "diagram", label: t("관계도") },
                   ]}
@@ -303,7 +316,7 @@ export function PlanningPage() {
               }
             />
           ) : view === "months" ? (
-            datedPhases.length ? (
+            <>
               <RoadmapTimeline
                 label={t("월별 연구 로드맵")}
                 bars={datedPhases.map((p) => ({
@@ -316,14 +329,23 @@ export function PlanningPage() {
                 markers={milestones
                   .filter((m) => m.dueDate && m.status !== "done")
                   .map((m) => ({ id: m.id, label: m.title, date: m.dueDate! }))}
+                onOpenBar={(id) => setPhase(phases.find((p) => p.id === id) ?? null)}
+                onOpenMarker={(id) => setMilestone(milestones.find((m) => m.id === id) ?? null)}
               />
-            ) : (
-              <InlineEmpty variant="panel">
-                {t(
-                  "시작일과 목표일이 모두 있는 단계가 없어요. 단계를 편집해 날짜를 넣거나 투고일로 계획을 제안받을 수 있어요.",
-                )}
-              </InlineEmpty>
-            )
+              {undatedPhases.length > 0 && (
+                <section className="experience-panel">
+                  <h2>{t("날짜를 확인할 단계")}</h2>
+                  <p>{t("시작일과 목표일을 순서에 맞게 정하면 월별 보기에 표시돼요.")}</p>
+                  <div className="button-row">
+                    {undatedPhases.map((p) => (
+                      <Button key={p.id} variant="outline" size="sm" onClick={() => setPhase(p)}>
+                        {p.title}
+                      </Button>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
           ) : view === "diagram" ? (
             <SectionBoundary>
               <Suspense fallback={<LoadingState />}>
@@ -479,7 +501,7 @@ export function PlanningPage() {
               />
             )}
             {!milestones.length && (
-              <p>{t("아직 주요 목표가 없어요. 예: 계획서 제출, 학회 발표")}</p>
+              <p>{t("아직 주요 목표가 없어요.")}</p>
             )}
           </section>
         </>
@@ -536,6 +558,16 @@ export function PlanningPage() {
               listItemEventTitleClass="rms-list-title"
               height="auto"
               events={[
+                ...(research.submissionDate
+                  ? [{
+                      id: "submission-" + researchId,
+                      title: t("투고·제출 목표일"),
+                      start: research.submissionDate,
+                      allDay: true,
+                      url: "?tab=calendar&settings=research",
+                      ...eventTone("violet"),
+                    }]
+                  : []),
                 ...meetings
                   .filter((m) => m.date)
                   .map((m) => ({
@@ -897,6 +929,11 @@ export function PollPage() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     participantReasonId = useId();
+  const sending = useRef(false);
+  useEffect(() => {
+    setSelected(null);
+    setError("");
+  }, [pollId]);
   if (!p)
     return (
       <EmptyState
@@ -920,6 +957,8 @@ export function PollPage() {
       p.status === "open" &&
       t("참석자로 초대된 사람만 가능한 시간을 고를 수 있어요.");
   async function run(input: Record<string, unknown>) {
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     setError("");
     try {
@@ -935,6 +974,7 @@ export function PollPage() {
     } catch (e) {
       setError((e as Error).message);
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }
@@ -960,13 +1000,24 @@ export function PollPage() {
               : t("가능한 시간을 모두 선택해 주세요.")
         }`}
         actions={
-          <StatusBadge tone={p.status === "confirmed" ? "green" : "blue"}>
-            {p.status === "confirmed"
-              ? t("확정")
-              : p.status === "cancelled"
-                ? t("취소")
-                : t("조율 중")}
-          </StatusBadge>
+          <>
+            <StatusBadge tone={p.status === "confirmed" ? "green" : "blue"}>
+              {p.status === "confirmed" ? t("확정") : p.status === "cancelled" ? t("취소") : t("조율 중")}
+            </StatusBadge>
+            {canConfirm && p.status === "open" && (
+              <Button size="sm" variant="outline" onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(new URL(`/schedule/${p.id}`, window.location.origin).href);
+                  toast.success(t("링크를 복사했어요."));
+                } catch {
+                  toast.error(t("링크를 복사하지 못했어요."));
+                }
+              }}>
+                <Icon name="link" size={16} />
+                {t("링크 복사")}
+              </Button>
+            )}
+          </>
         }
       />
       {error && <p className="rms-error">{error}</p>}

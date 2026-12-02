@@ -36,7 +36,7 @@ export function downloadTranscript(text: string, title: string) {
     url = URL.createObjectURL(blob),
     a = document.createElement("a");
   a.href = url;
-  a.download = t("{title}_전사문.txt", {
+  a.download = t("{title}_받아쓴 글.txt", {
     title: title.replace(/[\\/:*?"<>|]/g, "_"),
   });
   a.click();
@@ -86,7 +86,7 @@ export async function saveLiveTranscript(
   )
     throw new Error(
       t(
-        "다른 창에서 전사문을 수정했어요. 지금 쓴 내용을 복사해 둔 뒤 새로고침해 주세요.",
+        "다른 창에서 받아쓴 글을 수정했어요. 지금 쓴 내용을 복사한 뒤 새로고침해 주세요.",
       ),
     );
   const value: LiveTranscript = {

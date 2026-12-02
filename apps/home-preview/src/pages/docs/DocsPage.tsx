@@ -1,7 +1,8 @@
 import { t } from "@/lib/i18n";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Link,
+  useLocation,
   useNavigate,
   useParams,
   useSearchParams,
@@ -26,6 +27,7 @@ import {
 } from "@/components/row-actions/RowActions";
 import { MaterialFolders } from "@/components/MaterialFolders";
 import { MaterialPreviewBadge } from "@/components/MaterialPreviewBadge";
+import { readDocsList, rememberDocsList } from "@/lib/open-tabs";
 import { useWorkspace } from "@/lib/workspace";
 import { useUploadQueue } from "@/lib/upload-queue";
 import { koreanScore } from "@/lib/hangul-search";
@@ -72,6 +74,8 @@ export function DocsPage() {
   const { data, user, save, remove, openFile } = useWorkspace();
   const uploadQueue = useUploadQueue();
   const navigate = useNavigate();
+  const location = useLocation();
+  const rowList = useRef<HTMLUListElement>(null);
   const [params, setParams] = useSearchParams();
   const [selected, setSelected] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -79,7 +83,12 @@ export function DocsPage() {
   const rawKind = params.get("kind");
   const kind: DocsKind =
     rawKind === "writing" || rawKind === "material" ? rawKind : "all";
-  const folder = params.get("folder") ?? "";
+  const folders = data.folders.filter(
+    (f) => f.researchId === researchId && !f.archivedAt,
+  );
+  const requestedFolder = params.get("folder");
+  const folder = requestedFolder === "archived" || folders.some((f) => f.id === requestedFolder)
+    ? requestedFolder ?? "" : "";
   const rawType = params.get("type") ?? "";
   const type = (MATERIAL_TYPES as readonly string[]).includes(rawType)
     ? (rawType as DocsView["type"])
@@ -101,9 +110,6 @@ export function DocsPage() {
   const [moving, setMoving] = useState<DocRow | null>(null);
   const [editing, setEditing] = useState<DocRow | null>(null);
   const [creating, setCreating] = useState(false);
-  const folders = data.folders.filter(
-    (f) => f.researchId === researchId && !f.archivedAt,
-  );
   const hasCollaborators =
     data.members.filter(
       (m) => m.researchId === researchId && m.status === "active",
@@ -136,9 +142,14 @@ export function DocsPage() {
   });
 
   useEffect(() => {
-    if (params.get("new") !== "1") return;
-    setCreating(true);
-    set({ new: null });
+    const createParam = params.get("new");
+    if (createParam === "1" || createParam === "doc") {
+      setCreating(true);
+      set({ new: null });
+    } else if (createParam === "material") {
+      uploader.start({ folderId: uploadFolder, mode: "file" });
+      set({ new: null });
+    }
   }, [params]);
 
   function set(patch: Record<string, string | null>) {
@@ -148,6 +159,29 @@ export function DocsPage() {
       else next.delete(key);
     setParams(next, { replace: true });
   }
+  const scrollArea = () => {
+    const content = rowList.current?.closest("#main-content");
+    return content && /auto|scroll/.test(getComputedStyle(content).overflowY)
+      ? content : document.scrollingElement;
+  };
+  function rememberRow(row: DocRow) {
+    rememberDocsList(researchId, user.id, {
+      search: location.search,
+      scrollY: scrollArea()?.scrollTop ?? 0,
+      rowKey: `${row.kind}:${row.id}`,
+    });
+  }
+  useLayoutEffect(() => {
+    const position = readDocsList(researchId, user.id);
+    if (!position || position.search !== location.search) return;
+    const area = scrollArea();
+    if (area) area.scrollTop = position.scrollY;
+    const row = Array.from(rowList.current?.querySelectorAll<HTMLAnchorElement>("[data-docs-row-key]") ?? [])
+      .find((link) => link.dataset.docsRowKey === position.rowKey);
+    (row ?? rowList.current?.parentElement?.querySelector<HTMLElement>(".docs-search"))
+      ?.focus({ preventScroll: true });
+  }, [researchId, user.id]);
+
   const hrefOf = (row: DocRow) =>
     row.kind === "writing" ? `${base}/w/${row.id}` : `${base}/m/${row.id}`;
 
@@ -190,6 +224,7 @@ export function DocsPage() {
       );
     } catch (error) {
       toast.error(friendlyError(error));
+      throw error;
     }
   }
 
@@ -220,6 +255,7 @@ export function DocsPage() {
       link.download = row.latest.fileName;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success(t("파일을 내려받았어요."));
     } catch (error) {
       toast.error(friendlyError(error));
     }
@@ -241,7 +277,10 @@ export function DocsPage() {
         id: "open",
         label: t("열기"),
         icon: "file",
-        onSelect: () => navigate(hrefOf(row)),
+        onSelect: () => {
+          rememberRow(row);
+          navigate(hrefOf(row));
+        },
       },
       {
         id: "open-tab",
@@ -268,7 +307,7 @@ export function DocsPage() {
         id: "unfolder",
         label: t("폴더에서 빼기"),
         icon: "folder",
-        onSelect: () => void moveTo(row, undefined),
+        onSelect: () => void moveTo(row, undefined).catch(() => undefined),
       });
     if (row.kind === "material" && row.latest && !row.material.externalUrl)
       list.push({
@@ -285,7 +324,14 @@ export function DocsPage() {
         onSelect: () =>
           void navigator.clipboard
             .writeText(row.material.externalUrl!)
-            .then(() => toast.success(t("링크를 복사했어요."))),
+            .then(() => toast.success(t("링크를 복사했어요.")))
+            .catch(() =>
+              toast.error(
+                t(
+                  "링크를 복사하지 못했어요. 링크를 직접 선택해 복사해 주세요.",
+                ),
+              ),
+            ),
       });
     list.push({
       id: "archive",
@@ -472,7 +518,7 @@ export function DocsPage() {
               <span>{t("고친 날")}</span>
             </div>
           )}
-          <ul className="docs-rows">
+          <ul className="docs-rows" ref={rowList}>
             {rows.map((row) => {
               const key = `${row.kind}:${row.id}`;
               const isFresh =
@@ -489,12 +535,14 @@ export function DocsPage() {
                       <div className="docs-row-inner">
                         {archivedView ? (
                           <span className="docs-row-link">
-                            <RowBody row={row} />
+                            <RowBody row={row} folders={data.folders} />
                           </span>
                         ) : (
                           <Link
                             className="docs-row-link"
                             to={hrefOf(row)}
+                            data-docs-row-key={key}
+                            onClick={() => rememberRow(row)}
                             draggable={false}
                             onKeyDown={(event) => {
                               if (event.key === " ") {
@@ -545,18 +593,53 @@ export function DocsPage() {
             })}
           </ul>
           {!rows.length && (
-            <p className="docs-empty">
-              {query || type
-                ? t("조건에 맞는 글이나 자료가 없어요.")
-                : archivedView
-                  ? t("보관한 글이나 자료가 없어요.")
-                  : t("아직 글이나 자료가 없어요.")}
-            </p>
+            <div className="docs-empty">
+              <p>
+                {query || type
+                  ? t("검색 결과가 없어요.")
+                  : archivedView
+                    ? t("보관한 글이나 자료가 없어요.")
+                    : t("아직 글이나 자료가 없어요.")}
+              </p>
+              {query ||
+              type ||
+              (folder && !archivedView) ||
+              (kind !== "all" && counts.all > 0) ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    set({ q: null, type: null, folder: null, kind: null })
+                  }
+                >
+                  {t("전체 보기")}
+                </Button>
+              ) : (
+                !archivedView &&
+                (kind === "writing" ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCreating(true)}
+                  >
+                    {t("새 글")}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {t("PDF 올리기")}
+                  </Button>
+                ))
+              )}
+            </div>
           )}
         </section>
         {preview && (
           <aside className="docs-preview" aria-label={t("미리보기")}>
-            <DocPreview row={preview} href={hrefOf(preview)} />
+            <DocPreview row={preview} href={hrefOf(preview)} onOpen={() => rememberRow(preview)} />
           </aside>
         )}
       </div>
@@ -737,7 +820,7 @@ function RowBody({
   );
 }
 
-function DocPreview({ row, href }: { row: DocRow; href: string }) {
+function DocPreview({ row, href, onOpen }: { row: DocRow; href: string; onOpen: () => void }) {
   const { data } = useWorkspace();
   if (row.kind === "writing") {
     const d = row.document;
@@ -760,7 +843,7 @@ function DocPreview({ row, href }: { row: DocRow; href: string }) {
           <p className="docs-preview-text">{d.text.slice(0, 600)}</p>
         )}
         <Button variant="outline" size="sm" asChild>
-          <Link to={href}>{t("열기")}</Link>
+          <Link to={href} onClick={onOpen}>{t("열기")}</Link>
         </Button>
       </>
     );
@@ -784,6 +867,13 @@ function DocPreview({ row, href }: { row: DocRow; href: string }) {
               void navigator.clipboard
                 .writeText(m.externalUrl!)
                 .then(() => toast.success(t("링크를 복사했어요.")))
+                .catch(() =>
+                  toast.error(
+                    t(
+                      "링크를 복사하지 못했어요. 링크를 직접 선택해 복사해 주세요.",
+                    ),
+                  ),
+                )
             }
           >
             {t("복사")}
@@ -813,7 +903,7 @@ function DocPreview({ row, href }: { row: DocRow; href: string }) {
         ))}
       </ul>
       <Button variant="outline" size="sm" asChild>
-        <Link to={href}>{t("열기")}</Link>
+        <Link to={href} onClick={onOpen}>{t("열기")}</Link>
       </Button>
     </>
   );

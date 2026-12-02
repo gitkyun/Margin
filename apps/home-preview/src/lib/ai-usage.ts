@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { useWorkspace } from "./workspace";
 import { assertConnected, friendlyError } from "./supabase";
@@ -15,11 +16,29 @@ export interface AICredits {
   allowance: number;
   reserved: number;
   used: number;
+  /** 추가 지급 잔액. 서버에서는 아직 정산하지 않은 예약을 포함합니다. */
+  grant?: number;
   resetsAt: string;
   ledger: AICreditEntry[];
 }
 export function formatCredits(value: number) {
   return Math.round(value).toLocaleString();
+}
+/** 서버는 월 기본분의 정산 사용량과 전체 예약량을 따로 돌려줍니다. */
+export function remainingCreditLabel(credits: AICredits): string {
+  if (!Number.isFinite(credits.allowance) || !Number.isFinite(credits.used)) {
+    return t("크레딧 정보를 불러오지 못했어요.");
+  }
+  if (credits.allowance <= 0) {
+    return t("이번 달 지급된 크레딧이 없어요.");
+  }
+  const monthlyRemaining = Math.min(
+    credits.allowance,
+    Math.max(0, credits.allowance - credits.used),
+  );
+  return t("월 기본분 · {percent}% 남음", {
+    percent: Math.floor((100 * monthlyRemaining) / credits.allowance),
+  });
 }
 /** Reservations are provisional; only settled debits count as actual usage. */
 export function runCreditUsage(credits: AICredits | undefined, runId: string) {

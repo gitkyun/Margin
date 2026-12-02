@@ -209,6 +209,38 @@
     flex: none;
   }
   /* 계정 메뉴는 Kokonut 원본 그대로 두고, 여는 버튼만 아바타 32px로 줄입니다(02 §3.6). */
+  .workspace-menu .research-switch-name {
+    display: block;
+    max-width: min(245px, 52vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .workspace-menu .research-switch-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+  .product-feedback-context {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+  .ia-shell .ia-review-compose {
+    white-space: nowrap;
+    color: var(--brand);
+  }
+  .ia-shell .ia-review-compose-content {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+  @container topbar (max-width: 825px) {
+    .ia-shell .ia-review-compose-label {
+      display: none;
+    }
+  }
   .ia-shell .ia-topbar-actions .kokonut-profile-trigger {
     width: auto;
     padding: var(--spacing-2);

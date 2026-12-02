@@ -2,10 +2,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   closeTab,
+  docsListHref,
+  readDocsList,
+  rememberDocsList,
   moveTab,
   neighborTab,
   openTab,
   readTabs,
+  updateTabPosition,
   writeTabs,
   type OpenTab,
 } from "../src/lib/open-tabs";
@@ -17,7 +21,10 @@ const tab = (id: string, seen: number, kind: "w" | "m" = "w"): OpenTab => ({
 });
 
 describe("열어 둔 탭(IA v2 05 §3.2)", () => {
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
   it("열면 끝에 더하고, 이미 있으면 본 때만 바꾼다", () => {
     const a = openTab([], { kind: "w", id: "a" }, 1);
     const b = openTab(a, { kind: "m", id: "b" }, 2);
@@ -60,5 +67,34 @@ describe("열어 둔 탭(IA v2 05 §3.2)", () => {
       JSON.stringify([{ kind: "x", id: "a", seen: 1 }, tab("b", 2)]),
     );
     expect(readTabs("r4")).toEqual([tab("b", 2)]);
+  });
+  it("PDF 쪽 번호와 원고 스크롤 위치를 탭별로 기억한다(DOC-07)", () => {
+    let tabs = openTab([], { kind: "m", id: "pdf1" }, 1);
+    tabs = openTab(tabs, { kind: "w", id: "doc1" }, 2);
+    tabs = updateTabPosition(
+      tabs,
+      { kind: "m", id: "pdf1" },
+      { page: 5, versionId: "previous-pdf" },
+    );
+    tabs = updateTabPosition(tabs, { kind: "w", id: "doc1" }, { scrollY: 420 });
+    writeTabs("r5", tabs);
+    expect(readTabs("r5")).toEqual([
+      { kind: "m", id: "pdf1", seen: 1, page: 5, versionId: "previous-pdf" },
+      { kind: "w", id: "doc1", seen: 2, scrollY: 420 },
+    ]);
+  });
+  it("목록 복귀에 쓸 폴더·검색·스크롤·행을 연구별로 기억한다", () => {
+    const position = {
+      search: "?folder=paper&q=sample",
+      scrollY: 260,
+      rowKey: "material:pdf1",
+    };
+    rememberDocsList("r1", "owner", position);
+    expect(readDocsList("r1", "owner")).toEqual(position);
+    expect(docsListHref("r1", "owner")).toBe(
+      "/r/r1/docs?folder=paper&q=sample",
+    );
+    expect(docsListHref("r2", "owner")).toBe("/r/r2/docs");
+    expect(docsListHref("r1", "guest")).toBe("/r/r1/docs");
   });
 });

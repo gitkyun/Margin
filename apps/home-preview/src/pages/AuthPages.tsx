@@ -17,6 +17,7 @@ import {
 import {
   researchCardActions,
   researchListView,
+  moveResearchToTrash,
   researchStatusBadge,
   type ResearchCardActionId,
 } from "@/lib/research-card-actions";
@@ -36,12 +37,7 @@ import {
   DialogBody,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  PageHeader,
-  EmptyState,
-  StatusBadge,
-  useDisabledReason,
-} from "@/components/common";
+import { PageHeader, EmptyState, StatusBadge } from "@/components/common";
 import { Icon } from "@/components/icons";
 import { t } from "@/lib/i18n";
 import { joinPath, pendingJoin } from "@/lib/project-invites";
@@ -262,6 +258,11 @@ export function ResearchSelectPage() {
   const invites = data.members.filter(
     (m) => m.userId === user.id && m.status === "pending",
   );
+  const openPolls = data.polls.filter(
+    (p) =>
+      p.status === "open" &&
+      p.participants.some((m) => m.userId === user.id),
+  );
   const visibleResearches = data.researches.filter((r) =>
     trashView
       ? !!r.deletedAt
@@ -274,25 +275,24 @@ export function ResearchSelectPage() {
   const [trashTarget, setTrashTarget] = useState<
     (typeof data.researches)[number] | null
   >(null);
-  const [trashName, setTrashName] = useState("");
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
-  const trashReason = useDisabledReason(
-    !!trashTarget &&
-      !pending &&
-      trashName !== trashTarget.name &&
-      t("연구 이름을 똑같이 입력하면 옮길 수 있어요."),
-  );
+  const pendingRef = useRef(false);
   // 연구 만들기는 온보딩 화면(/r/new)이 맡습니다. 예전 주소(?new=1)도 그리로 보냅니다.
   const wantsNew = creationParams.get("new") === "1";
   const noResearchYet =
-    data.researches.length === 0 && !incomingOnly && invites.length === 0;
+    data.researches.length === 0 &&
+    !incomingOnly &&
+    invites.length === 0 &&
+    openPolls.length === 0;
 
   /** 보관·복원처럼 연구 상태만 바꾸는 저장. 실패하면 이유를 알리고 화면은 그대로 둡니다. */
   async function changeResearch(
     next: Research,
     success: string,
   ): Promise<Research | null> {
+    if (pendingRef.current) return null;
+    pendingRef.current = true;
     setPending(true);
     try {
       const saved = await saveResearch(next);
@@ -302,20 +302,21 @@ export function ResearchSelectPage() {
       toast.error(friendlyError(e));
       return null;
     } finally {
+      pendingRef.current = false;
       setPending(false);
     }
   }
 
   /** 우클릭 메뉴와 ⋯ 메뉴가 함께 쓰는 카드 동작 */
   function runCardAction(research: Research, id: ResearchCardActionId) {
-    if (pending) return;
+    if (pending || pendingRef.current) return;
     if (id === "open") navigate(`/r/${research.id}`);
     else if (id === "open-tab")
       window.open(`/r/${research.id}`, "_blank", "noopener");
     else if (id === "settings") navigate(`/r/${research.id}?settings=research`);
+    else if (research.ownerId !== user.id) return;
     else if (id === "trash") {
       setTrashTarget(research);
-      setTrashName("");
     } else if (id === "complete")
       void changeResearch(
         { ...research, completedAt: new Date().toISOString() },
@@ -334,7 +335,9 @@ export function ResearchSelectPage() {
     else if (id === "unarchive")
       void changeResearch(
         { ...research, archivedAt: undefined },
-        t("진행 중인 연구로 복원했어요."),
+        research.completedAt
+          ? t("완료된 연구로 복원했어요.")
+          : t("진행 중인 연구로 복원했어요."),
       );
     else if (id === "restore")
       void changeResearch(
@@ -347,7 +350,13 @@ export function ResearchSelectPage() {
   return (
     <div className="research-list-page">
       <PageHeader
-        title={incomingOnly ? t("받은 검토 요청") : t("내 연구")}
+        title={
+          incomingOnly
+            ? t("받은 검토 요청")
+            : trashView
+              ? t("휴지통")
+              : t("내 연구")
+        }
         description={
           incomingOnly
             ? t("학생이 요청한 검토를 열어 항목마다 응답을 남겨 주세요.")
@@ -429,6 +438,8 @@ export function ResearchSelectPage() {
               <Button
                 disabled={pending}
                 onClick={async () => {
+                  if (pendingRef.current) return;
+                  pendingRef.current = true;
                   setPending(true);
                   try {
                     await w.action("rms_member_action", {
@@ -439,6 +450,7 @@ export function ResearchSelectPage() {
                   } catch (e) {
                     toast.error(friendlyError(e));
                   } finally {
+                    pendingRef.current = false;
                     setPending(false);
                   }
                 }}
@@ -449,17 +461,11 @@ export function ResearchSelectPage() {
           ))}
         </section>
       )}
-      {data.polls
-        .filter(
-          (p) =>
-            p.status === "open" &&
-            p.participants.some((m) => m.userId === user.id),
-        )
-        .map((p) => (
+      {openPolls.map((p) => (
           <Link key={p.id} to={`/schedule/${p.id}`} className="invitation-row">
             <div>
               <h3>{p.title}</h3>
-              <p>{t("미팅 시간 조율 · 가능한 시간을 알려 주세요.")}</p>
+              <p>{t("미팅에 참석할 수 있는 시간을 골라 주세요.")}</p>
             </div>
             <Icon name="arrow-right" size={18} />
           </Link>
@@ -509,6 +515,7 @@ export function ResearchSelectPage() {
             const actions = researchCardActions(
               view,
               research.ownerId === user.id,
+              !!research.completedAt,
             );
             return (
               <ResearchCardContextMenu
@@ -578,13 +585,15 @@ export function ResearchSelectPage() {
                   </Link>
                   <div className="research-card-actions">
                     {trashView ? (
-                      <Button
-                        variant="outline"
-                        disabled={pending}
-                        onClick={() => runCardAction(research, "restore")}
-                      >
-                        {t("복원")}
-                      </Button>
+                      research.ownerId === user.id && (
+                        <Button
+                          variant="outline"
+                          disabled={pending}
+                          onClick={() => runCardAction(research, "restore")}
+                        >
+                          {t("복원")}
+                        </Button>
+                      )
                     ) : (
                       <Button asChild variant="outline">
                         <Link to={`/r/${research.id}?settings=research`}>
@@ -647,10 +656,16 @@ export function ResearchSelectPage() {
                   : t("연구를 만들거나 보관함의 연구를 복원하세요.")
           }
           action={
-            <Button onClick={() => navigate("/r/new")}>
-              <Icon name="plus" size={16} />
-              {t("연구 만들기")}
-            </Button>
+            trashView ? (
+              <Button variant="outline" onClick={() => setCreationParams({})}>
+                {t("내 연구로 돌아가기")}
+              </Button>
+            ) : (
+              <Button onClick={() => navigate("/r/new")}>
+                <Icon name="plus" size={16} />
+                {t("연구 만들기")}
+              </Button>
+            )
           }
         />
       ) : null}
@@ -665,25 +680,18 @@ export function ResearchSelectPage() {
             <DialogTitle>{t("연구를 휴지통으로 옮길까요?")}</DialogTitle>
             <DialogDescription>
               {t(
-                "옮기면 공동연구자가 이 연구에 접근할 수 없고, 공유 중인 검토 요청이 중지돼 교수님도 볼 수 없어요. 휴지통에서 복원할 수 있지만, 검토 요청 공유는 자동으로 다시 시작되지 않아요. 확인을 위해 연구 이름을 입력해 주세요.",
+                "공동연구자가 이 연구에 접근할 수 없고, 공유 중인 검토 요청이 중지돼 교수님도 볼 수 없어요. 휴지통에서 복원할 수 있지만, 검토 요청 공유는 자동으로 다시 시작되지 않아요.",
               )}
             </DialogDescription>
           </DialogHeader>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              if (!trashTarget || pending || trashName !== trashTarget.name)
-                return;
+              if (!trashTarget || pending) return;
               setPending(true);
               try {
-                await saveResearch({
-                  ...trashTarget,
-                  deletedAt: new Date().toISOString(),
-                });
+                await moveResearchToTrash(trashTarget, saveResearch);
                 setTrashTarget(null);
-                toast.success(
-                  t("휴지통으로 옮겼어요. 휴지통에서 복원할 수 있어요."),
-                );
               } catch (e) {
                 toast.error(friendlyError(e));
               } finally {
@@ -691,17 +699,7 @@ export function ResearchSelectPage() {
               }
             }}
           >
-            <DialogBody>
-              <label className="field">
-                {trashTarget?.name}
-                <Input
-                  value={trashName}
-                  onChange={(e) => setTrashName(e.target.value)}
-                  autoComplete="off"
-                />
-              </label>
-              {trashReason.node}
-            </DialogBody>
+            <DialogBody>{trashTarget?.name}</DialogBody>
             <DialogFooter>
               <Button
                 type="button"
@@ -714,8 +712,7 @@ export function ResearchSelectPage() {
               <Button
                 type="submit"
                 variant="destructive"
-                disabled={pending || trashName !== trashTarget?.name}
-                aria-describedby={trashReason.describedBy}
+                disabled={pending}
               >
                 {t("휴지통으로 옮기기")}
               </Button>

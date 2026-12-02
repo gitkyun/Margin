@@ -3,6 +3,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { t } from "@/lib/i18n";
 import { useExperience } from "@/lib/experience";
 import { uid, type MeetingPoll } from "@/lib/domain";
+import {
+  POLL_OPTION_LIMIT,
+  localTimeZone,
+  validatePollDraft,
+} from "@/lib/meeting-poll";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/icons";
@@ -18,18 +23,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-/** 시간 조율 후보는 이 개수까지 넣을 수 있어요. */
-const POLL_OPTION_LIMIT = 12;
-
 /** `?new=poll`이면 true(01 §3.3) */
 export function newPollRequest(search: string): boolean {
   return new URLSearchParams(search).get("new") === "poll";
 }
 
-/** 창을 연 뒤 주소에서 `new=poll`을 지운 검색어. 다른 값(보기)은 남깁니다. */
+/** 창을 연 뒤 주소에서 `new=poll`과 초기 `title`을 지운 검색어. 다른 값(보기)은 남깁니다. */
 export function withoutNewPoll(search: string): string {
   const params = new URLSearchParams(search);
   params.delete("new");
+  params.delete("title");
   const query = params.toString();
   return query ? `?${query}` : "";
 }
@@ -42,8 +45,11 @@ export function PollCreateHost({ researchId }: { researchId: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [at, setAt] = useState<number | null>(null);
+  const [initialTitle, setInitialTitle] = useState("");
   useEffect(() => {
     if (!newPollRequest(location.search)) return;
+    const params = new URLSearchParams(location.search);
+    setInitialTitle(params.get("title") ?? "");
     setAt(Date.now());
     navigate(
       {
@@ -59,6 +65,7 @@ export function PollCreateHost({ researchId }: { researchId: string }) {
     <PollCreate
       key={at}
       open
+      initialTitle={initialTitle}
       onClose={() => setAt(null)}
       researchId={researchId}
     />
@@ -69,18 +76,24 @@ export function PollCreate({
   open,
   onClose,
   researchId,
+  initialTitle = "",
 }: {
   open: boolean;
   onClose: () => void;
   researchId: string;
+  initialTitle?: string;
 }) {
   const { action } = useExperience(),
     navigate = useNavigate(),
-    [title, setTitle] = useState(""),
+    [title, setTitle] = useState(initialTitle),
     [emails, setEmails] = useState(""),
     [options, setOptions] = useState([{ id: uid(), start: "", end: "" }]),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [titleError, setTitleError] = useState(""),
+    [emailError, setEmailError] = useState(""),
+    [slotErrors, setSlotErrors] = useState<Record<string, string>>({});
+  const timeZone = localTimeZone();
   const optionLimitReason = useDisabledReason(
     options.length >= POLL_OPTION_LIMIT &&
       t("후보 시간은 {count}개까지 넣을 수 있어요.", {
@@ -104,21 +117,26 @@ export function PollCreate({
           </DialogDescription>
         </DialogHeader>
         <form
+          noValidate
           onSubmit={async (e) => {
             e.preventDefault();
+            const checked = validatePollDraft({ title, emails, options });
+            setTitleError(checked.titleError);
+            setEmailError(checked.emailError);
+            setSlotErrors(checked.slotErrors);
+            if (!checked.valid) {
+              setError("");
+              return;
+            }
             setBusy(true);
             setError("");
             try {
               const p = await action<MeetingPoll>("rms_poll_action", {
                 action: "create",
                 researchId,
-                title,
-                emails: emails.split(/[,;\s]+/).filter(Boolean),
-                options: options.map((o) => ({
-                  ...o,
-                  start: new Date(o.start).toISOString(),
-                  end: new Date(o.end).toISOString(),
-                })),
+                title: title.trim(),
+                emails: checked.parsedEmails,
+                options: checked.parsedOptions,
               });
               onClose();
               navigate(`/schedule/${p.id}`);
@@ -135,16 +153,29 @@ export function PollCreate({
               <Input
                 required
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                aria-invalid={titleError ? true : undefined}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (titleError) setTitleError("");
+                }}
                 maxLength={200}
               />
+              {titleError && (
+                <p className="rms-error" role="alert">
+                  {titleError}
+                </p>
+              )}
             </label>
             <label className="field">
               {t("참석자 이메일")}
               <Input
                 required
                 value={emails}
-                onChange={(e) => setEmails(e.target.value)}
+                aria-invalid={emailError ? true : undefined}
+                onChange={(e) => {
+                  setEmails(e.target.value);
+                  if (emailError) setEmailError("");
+                }}
                 placeholder={t("쉼표로 구분해 입력")}
               />
               <small>
@@ -152,7 +183,15 @@ export function PollCreate({
                   "마진 계정이 있는 사람만 초대할 수 있어요. 이메일은 최대 20개예요.",
                 )}
               </small>
+              {emailError && (
+                <p className="rms-error" role="alert">
+                  {emailError}
+                </p>
+              )}
             </label>
+            <p className="student-footnote">
+              {t("기준 시간대: {timeZone}", { timeZone })}
+            </p>
             {options.map((o, i) => (
               <div className="schedule-option-input" key={o.id}>
                 <strong>{t("후보 {n}", { n: i + 1 })}</strong>
@@ -162,13 +201,20 @@ export function PollCreate({
                     label={t("후보 {n} 시작", { n: i + 1 })}
                     required
                     value={o.start}
-                    onChange={(startValue) =>
+                    onChange={(startValue) => {
                       setOptions(
                         options.map((v) =>
                           v.id === o.id ? { ...v, start: startValue } : v,
                         ),
-                      )
-                    }
+                      );
+                      if (slotErrors[o.id]) {
+                        setSlotErrors((prev) => {
+                          const next = { ...prev };
+                          delete next[o.id];
+                          return next;
+                        });
+                      }
+                    }}
                   />
                 </div>
                 <div className="schedule-option-field">
@@ -177,23 +223,40 @@ export function PollCreate({
                     label={t("후보 {n} 종료", { n: i + 1 })}
                     required
                     value={o.end}
-                    onChange={(endValue) =>
+                    onChange={(endValue) => {
                       setOptions(
                         options.map((v) =>
                           v.id === o.id ? { ...v, end: endValue } : v,
                         ),
-                      )
-                    }
+                      );
+                      if (slotErrors[o.id]) {
+                        setSlotErrors((prev) => {
+                          const next = { ...prev };
+                          delete next[o.id];
+                          return next;
+                        });
+                      }
+                    }}
                   />
                 </div>
+                {slotErrors[o.id] && (
+                  <p className="rms-error" role="alert">
+                    {slotErrors[o.id]}
+                  </p>
+                )}
                 {options.length > 1 && (
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() =>
-                      setOptions(options.filter((v) => v.id !== o.id))
-                    }
+                    onClick={() => {
+                      setOptions(options.filter((v) => v.id !== o.id));
+                      setSlotErrors((prev) => {
+                        const next = { ...prev };
+                        delete next[o.id];
+                        return next;
+                      });
+                    }}
                   >
                     {t("후보 제거")}
                   </Button>
@@ -213,7 +276,11 @@ export function PollCreate({
               {t("후보 추가")}
             </Button>
             {optionLimitReason.node}
-            {error && <p className="rms-error">{error}</p>}
+            {error && (
+              <p className="rms-error" role="alert">
+                {error}
+              </p>
+            )}
           </DialogBody>
           <DialogFooter>
             <Button

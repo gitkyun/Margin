@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fileURLToPath } from "node:url";
 
 // 미리보기 모드(서버 없이 가상 기록을 이 브라우저에만 저장)로 주요 화면이 열리고 이어지는지 봅니다.
 const RESEARCH = "연구 도구 사용 경험";
@@ -14,10 +15,8 @@ test("내 연구에서 연구 홈으로 들어가 주요 메뉴를 오간다", a
   await expect(page).toHaveURL(/\/r\/[0-9a-f-]{36}$/);
   const menu = page.getByRole("navigation", { name: "주요 메뉴" }).first();
   for (const [name, path, title] of [
-    // IA v2 상단 메뉴 넷(docs/design/ia-v2/02-shell.md §3.1). 0단계에는 지금 화면을 그대로 띄워요.
-    ["할 일", "/tasks", "할 일"],
     ["미팅", "/meetings", "미팅"],
-    ["글·자료", "/docs", "글·자료"],
+    ["원고", "/docs\\?kind=writing", "글·자료"],
     ["홈", "", "홈"],
   ] as const) {
     // 미팅 메뉴는 새 교수 응답이 있으면 이름 뒤에 '새 응답 있음'이 붙어요(점의 화면 낭독 문구).
@@ -40,9 +39,7 @@ test("할 일 목록에 가상 연구의 할 일이 보인다", async ({ page })
     .first()
     .click();
   await page
-    .getByRole("navigation", { name: "주요 메뉴" })
-    .first()
-    .getByRole("link", { name: "할 일", exact: true })
+    .getByRole("link", { name: "할 일 전체 보기", exact: true })
     .click();
   // 연구 홈에도 같은 제목의 링크가 있어서, 할 일 화면에 도착한 뒤 목록 행 안에서 찾아요.
   await expect(page).toHaveURL(/\/tasks$/);
@@ -273,7 +270,8 @@ test("사이드 창을 전환하거나 닫아도 각 창에서 고른 보기가 
   const log = rail.getByRole("button", { name: "결정·질문", exact: true });
   const panel = page.locator("#margin-panel");
   // 미리보기에는 AI 모델이 없어 입력창이 꺼져 있으므로, 창 안에서 고른 탭으로 보존을 확인합니다.
-  await assistant.click();
+  if ((await assistant.getAttribute("aria-pressed")) !== "true")
+    await assistant.click();
   const suggestions = panel.getByRole("tab", { name: "제안", exact: true });
   await suggestions.click();
   await expect(suggestions).toHaveAttribute("aria-selected", "true");
@@ -372,9 +370,7 @@ test("피드백 상세에서 수정 방법을 직접 쓰고, 할 일로 만들�
     .first()
     .click();
   await page
-    .getByRole("navigation", { name: "주요 메뉴" })
-    .first()
-    .getByRole("link", { name: "할 일", exact: true })
+    .getByRole("link", { name: "할 일 전체 보기", exact: true })
     .click();
   await expect(page).toHaveURL(/\/tasks$/);
   await page.getByRole("tab", { name: /피드백/ }).click();
@@ -540,7 +536,7 @@ test("검토 요청은 예전 화면으로 가지 않고 그 자리의 창에서
   // 예전 만들기 주소(피드백 상세의 '교수에게 보내기'와 같은 꼴)는 미팅 검토 보기 위의 창으로 엽니다.
   await page.goto(`${base}/reviews?new=1`);
   await expect(page).toHaveURL(new RegExp(`${base}/meetings\\?type=review$`));
-  const dialog = page.getByRole("dialog", { name: "검토 요청 만들기" });
+  const dialog = page.getByRole("dialog", { name: "교수님께 보내기" });
   await expect(dialog).toBeVisible();
   await dialog
     .getByRole("textbox", { name: "검토 요청 제목" })
@@ -553,4 +549,100 @@ test("검토 요청은 예전 화면으로 가지 않고 그 자리의 창에서
   await dialog.getByRole("button", { name: /공유할 내용 확인/ }).click();
   await page.getByRole("button", { name: /검토 링크 만들기/ }).click();
   await expect(page).toHaveURL(/\/reviews\/[^/?]+/);
+});
+
+test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐 검토 링크를 만든다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/r/new");
+  const intro = page.getByRole("button", { name: "소개 건너뛰기" });
+  const name = page.getByPlaceholder("예: 대학원생의 연구 도구 사용 경험");
+  await expect(intro.or(name)).toBeVisible();
+  if (await intro.isVisible()) await intro.click();
+  await name.fill("검수용 신규 연구");
+  await page.getByRole("button", { name: "건너뛰고 빈 연구로 시작" }).click();
+  await expect(page).toHaveURL(/\/r\/[0-9a-f-]{36}$/);
+  const base = new URL(page.url()).pathname;
+
+  await page.goto(`${base}/meetings?new=written`);
+  const written = page.getByRole("dialog", { name: "서면 피드백 붙여넣기" });
+  await written
+    .getByRole("textbox", { name: "제목" })
+    .fill("비교표 미팅 후 받은 의견");
+  await written
+    .getByRole("textbox", { name: "내용" })
+    .fill("비교 기준마다 출처를 적어 주세요.");
+  await written.getByRole("button", { name: "저장", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "비교표 미팅 후 받은 의견" }),
+  ).toBeVisible();
+  const side = page.getByRole("complementary", { name: "요약·할 일" });
+  await side.getByRole("button", { name: "할 일 추가", exact: true }).click();
+  const task = side.getByRole("textbox", { name: "새 할 일 제목" });
+  await task.fill("비교 기준 출처 확인");
+  await task.press("Enter");
+  await expect(
+    side.getByText("비교 기준 출처 확인", { exact: true }),
+  ).toBeVisible();
+  await page.goto(`${base}/tasks`);
+  await expect(
+    page.getByText("비교 기준 출처 확인", { exact: true }).first(),
+  ).toBeVisible();
+
+  await page.goto(`${base}/docs?new=doc`);
+  const newDoc = page.getByRole("dialog", { name: "새 글" });
+  await newDoc
+    .getByRole("textbox", { name: "제목 (필수)" })
+    .fill("비교표 원고");
+  await newDoc.getByRole("button", { name: "만들기", exact: true }).click();
+  const body = page.locator(".rms-document-editor");
+  await body.fill("비교 기준과 출처를 표에 함께 적었습니다.");
+  const saveStatus = page.locator(".editor-save");
+  await expect(saveStatus).toContainText("저장하지 않은 변경");
+  await page.keyboard.press("Control+s");
+  await expect(saveStatus).toContainText("저장됨");
+  await page.reload();
+  await expect(body).toHaveText("비교 기준과 출처를 표에 함께 적었습니다.");
+  await expect(saveStatus).toContainText("저장됨");
+
+  await page.getByRole("link", { name: "교수님께 보내기" }).click();
+  const send = page.getByRole("dialog", { name: "교수님께 보내기" });
+  await send.getByRole("button", { name: "수정 결과 작성" }).click();
+  const result = page.getByRole("dialog", { name: "수정 결과 작성" });
+  await result.getByRole("textbox", { name: /제목/ }).fill("비교표 출처 보완");
+  await result
+    .getByRole("textbox", { name: /수정한 내용/ })
+    .fill("비교 기준별로 출처를 표에 기재했습니다.");
+  await result.getByRole("button", { name: "새 PDF 올리기" }).click();
+  await result
+    .locator('input[type="file"]')
+    .setInputFiles(
+      fileURLToPath(
+        new URL("../public/demo/research-sample.pdf", import.meta.url),
+      ),
+    );
+  await result.getByRole("button", { name: "올리기", exact: true }).click();
+  await expect(result.getByText(/research-sample.pdf · v1/)).toBeVisible();
+  await result.getByRole("textbox", { name: "볼 위치" }).fill("첫 페이지 표 1");
+  await result.getByRole("button", { name: /저장/ }).click();
+
+  await send
+    .getByRole("textbox", { name: "검토 요청 제목" })
+    .fill("비교표 확인 요청");
+  await send
+    .getByRole("textbox", { name: "교수 계정 이메일" })
+    .fill("advisor@example.test");
+  await expect(
+    send
+      .locator(".review-pick-row")
+      .filter({ hasText: "비교표 출처 보완" })
+      .getByRole("checkbox"),
+  ).toBeChecked();
+  await send.getByRole("button", { name: /공유할 내용 확인/ }).click();
+  await page.getByRole("button", { name: /검토 링크 만들기/ }).click();
+  await expect(page).toHaveURL(/\/reviews\/[^/?]+/);
+  await expect(
+    page.getByText("비교표 출처 보완", { exact: true }).first(),
+  ).toBeVisible();
 });

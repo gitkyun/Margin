@@ -8,6 +8,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { BrowserRecognition } from "../src/lib/live-speech";
@@ -16,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   upload: vi.fn(),
   transcript: vi.fn(),
   guard: vi.fn(),
+  ai: vi.fn(),
 }));
 vi.mock("@/lib/workspace", () => ({
   useWorkspace: () => ({
@@ -31,6 +33,7 @@ vi.mock("@/lib/workspace", () => ({
   }),
 }));
 vi.mock("@/lib/navigation-guard", () => ({ useNavigationGuard: mocks.guard }));
+vi.mock("@/lib/repository", () => ({ executeAI: mocks.ai }));
 vi.mock("@/lib/experience", () => ({
   privateBlob: vi.fn(),
   uploadPrivate: mocks.upload,
@@ -144,26 +147,75 @@ function view() {
 }
 async function begin() {
   fireEvent.click(screen.getByRole("button", { name: "녹음 시작" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: /참석자에게/ }));
-  fireEvent.click(screen.getByRole("button", { name: "녹음·전사 시작" }));
+  const dialog = within(screen.getByRole("dialog", { name: "녹음을 시작할까요?" }));
+  fireEvent.click(dialog.getByRole("checkbox", { name: /참석자에게/ }));
+  fireEvent.click(dialog.getByRole("button", { name: "녹음 시작" }));
   await waitFor(() => expect(Recognition.instances).toHaveLength(1));
 }
+async function reviewDraft() {
+  view();
+  await begin();
+  act(() => Recognition.instances[0].result("검토할 문장", true));
+  fireEvent.click(screen.getByRole("button", { name: "녹음 마치기" }));
+  return (await screen.findByRole("textbox", { name: "받아쓴 글" })) as HTMLTextAreaElement;
+}
+
 describe("recording and live Korean text", () => {
+  it("AI로 다듬는 동안 글과 저장을 잠그고 응답 후 다시 편집할 수 있다", async () => {
+    let finish!: (result: { answer: string }) => void;
+    mocks.ai.mockImplementationOnce(() => new Promise((resolve) => {
+      finish = resolve;
+    }));
+    const input = await reviewDraft();
+
+    fireEvent.click(screen.getByRole("button", { name: "AI 다듬기" }));
+    expect(mocks.ai.mock.calls[0][0].sourceText).toBe("검토할 문장");
+    expect(input.readOnly).toBe(true);
+    expect(screen.getByRole("status").textContent).toContain("끝나면 글을 고칠 수 있어요.");
+    const save = screen.getByRole("button", { name: "녹음 저장" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: "처리 중 입력" } });
+    expect(input.value).toBe("검토할 문장");
+
+    await act(async () => finish({ answer: "검토할 문장." }));
+    expect(input.value).toBe("검토할 문장.");
+    expect(input.readOnly).toBe(false);
+    expect(save.disabled).toBe(false);
+    fireEvent.change(input, { target: { value: "직접 고친 문장." } });
+    expect(input.value).toBe("직접 고친 문장.");
+  });
+
+  it("버리기를 확인하기 전까지 받아쓴 글을 보존한다", async () => {
+    const input = await reviewDraft();
+    fireEvent.click(screen.getByRole("button", { name: "버리기" }));
+    const cancelDialog = await screen.findByRole("dialog", { name: "녹음을 버릴까요?" });
+    expect(input.value).toBe("검토할 문장");
+    fireEvent.click(within(cancelDialog).getByText("닫기"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(input.value).toBe("검토할 문장");
+
+    fireEvent.click(screen.getByRole("button", { name: "버리기" }));
+    const discardDialog = await screen.findByRole("dialog", { name: "녹음을 버릴까요?" });
+    fireEvent.click(within(discardDialog).getByRole("button", { name: "버리기" }));
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "받아쓴 글" })).toBeNull());
+    expect(mocks.save).not.toHaveBeenCalled();
+  });
+
   it("renders actual recognition events, allows corrections and saves both source and edited Korean", async () => {
     view();
     await begin();
     act(() => Recognition.instances[0].result("비교 표", false));
     expect(screen.getByRole("log").textContent).toContain("비교 표");
-    expect(screen.getByRole("log").textContent).toContain("인식 중");
+    expect(screen.getByRole("log").textContent).toContain("받아쓰는 중");
     act(() => Recognition.instances[0].result("비교표를 보완하세요.", true));
     fireEvent.click(screen.getByRole("button", { name: "녹음 마치기" }));
     const input = await screen.findByRole("textbox", {
-      name: "한국어 전사문",
+      name: "받아쓴 글",
     });
     fireEvent.change(input, {
       target: { value: "선행연구 비교표를 보완하세요." },
     });
-    fireEvent.click(screen.getByRole("button", { name: "녹음·전사 저장" }));
+    fireEvent.click(screen.getByRole("button", { name: "녹음 저장" }));
     await waitFor(() => expect(mocks.transcript).toHaveBeenCalledTimes(1));
     const value = mocks.transcript.mock.calls[0][0];
     expect(value.edited_text).toBe("선행연구 비교표를 보완하세요.");
@@ -195,13 +247,13 @@ describe("recording and live Korean text", () => {
     await begin();
     act(() => Recognition.instances[0].result("저장할 문장", true));
     fireEvent.click(screen.getByRole("button", { name: "녹음 마치기" }));
-    await screen.findByRole("textbox", { name: "한국어 전사문" });
-    fireEvent.click(screen.getByRole("button", { name: "녹음·전사 저장" }));
+    await screen.findByRole("textbox", { name: "받아쓴 글" });
+    fireEvent.click(screen.getByRole("button", { name: "녹음 저장" }));
     await screen.findByRole("button", { name: "저장 다시 시도" });
     expect(
       (
         screen.getByRole("textbox", {
-          name: "한국어 전사문",
+          name: "받아쓴 글",
         }) as HTMLTextAreaElement
       ).value,
     ).toBe("저장할 문장");
@@ -212,12 +264,12 @@ describe("recording and live Korean text", () => {
   it("does not reopen a discarded recording due to a late stop callback", async () => {
     view();
     await begin();
-    const guard = mocks.guard.mock.calls.at(-1)?.[0];
+    const guard = mocks.guard.mock.calls.findLast(([options]) => options.dirty)?.[0];
     act(() => guard.onDiscard());
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "녹음 시작" })).toBeTruthy(),
     );
-    expect(screen.queryByRole("textbox", { name: "한국어 전사문" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "받아쓴 글" })).toBeNull();
     expect(mocks.save).not.toHaveBeenCalled();
   });
   it("reports microphone denial without inventing a transcript", async () => {

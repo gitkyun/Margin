@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@/components/icons";
-import { formatCredits, runCreditUsage, useAIUsage } from "@/lib/ai-usage";
+import { formatCredits, remainingCreditLabel, runCreditUsage, useAIUsage } from "@/lib/ai-usage";
 import { t } from "@/lib/i18n";
 import { ModelLogo } from "./ModelLogo";
 import "./ai-controls.css";
@@ -47,21 +47,6 @@ export function AIComposerBanner({
   command?: ComposerBannerCommand;
   onTryPromo?: () => void;
 }) {
-  const usage = useAIUsage();
-  const credits = usage.isError ? undefined : usage.data?.credits;
-  const used = runId
-    ? (runCreditUsage(credits, runId) ?? usedCredits)
-    : undefined;
-  const navigate = useNavigate();
-  const balance = credits
-    ? t("내 잔액 · {credits}크레딧", {
-        credits: formatCredits(credits.balance),
-      })
-    : usage.isError
-      ? t("크레딧 정보를 불러오지 못했어요.")
-      : usage.isPending
-        ? t("크레딧 불러오는 중")
-        : t("크레딧 정보는 서버 연결 후 표시돼요.");
   if (command) {
     return (
       <div className="composer-command-header">
@@ -110,7 +95,7 @@ export function AIComposerUsage({
 }) {
   const usage = useAIUsage();
   const navigate = useNavigate();
-  const credits = usage.data?.credits;
+  const credits = usage.isError ? undefined : usage.data?.credits;
   const used = runId
     ? (runCreditUsage(credits, runId) ?? usedCredits)
     : undefined;
@@ -118,12 +103,10 @@ export function AIComposerUsage({
     <div className="composer-usage-footer" aria-live="polite">
       <span>
         {credits
-          ? t("내 잔액 · {credits}크레딧", {
-              credits: formatCredits(credits.balance),
-            })
+          ? remainingCreditLabel(credits)
           : usage.isError
             ? t("크레딧 정보를 불러오지 못했어요.")
-            : usage.isPending
+            : usage.fetchStatus === "fetching"
               ? t("크레딧 불러오는 중")
               : t("크레딧 정보는 서버 연결 후 표시돼요.")}
         {used !== undefined && (

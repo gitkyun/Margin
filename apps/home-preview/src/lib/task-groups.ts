@@ -88,19 +88,23 @@ export function dueLabel(
   return { text: t("{month}월 {day}일", { month, day }), overdue: false };
 }
 
-/**
- * 할 일이 나온 기록: 딸린 피드백의 기록 → 가져간 미팅 순으로 찾고, 없으면 "직접 추가".
- */
+/** 기록에서 만든 항목의 출처를 우선하고, 예전 항목의 연결도 읽습니다. */
+export function taskRecordId(
+  task: Pick<Task, "id" | "feedbackIds" | "sourceRecordId">,
+  feedback: Pick<Feedback, "id" | "meetingId">[],
+  meetings: Pick<Meeting, "id" | "taskIds">[],
+): string | undefined {
+  return task.sourceRecordId ??
+    feedback.find((item) => task.feedbackIds.includes(item.id) && item.meetingId)?.meetingId ??
+    meetings.find((item) => item.taskIds.includes(task.id))?.id;
+}
+
 export function taskSource(
   task: Task,
   feedback: Pick<Feedback, "id" | "meetingId">[],
   meetings: Pick<Meeting, "id" | "title" | "taskIds">[],
 ): string {
-  const fromFeedback = feedback.find(
-    (item) => task.feedbackIds.includes(item.id) && item.meetingId,
-  )?.meetingId;
-  const meeting =
-    meetings.find((item) => item.id === fromFeedback) ??
-    meetings.find((item) => item.taskIds.includes(task.id));
-  return meeting?.title ?? t("직접 추가");
+  const id = taskRecordId(task, feedback, meetings);
+  if (!id) return t("직접 추가");
+  return meetings.find((item) => item.id === id)?.title ?? t("기록을 열 수 없어요.");
 }

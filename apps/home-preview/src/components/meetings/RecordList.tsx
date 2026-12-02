@@ -5,7 +5,7 @@ import {
   rowMenuLabel,
   type RowAction,
 } from "@/components/row-actions/RowActions";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Checkbox } from "@montage-ui/core";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ const SOURCE_LABELS: Record<string, string> = {
 function filterLabel(filter: RecordFilter): string {
   return {
     all: t("전체"),
-    open: t("남은 할 일 있는 기록"),
+    open: t("할 일이 남은 기록"),
     written: t("서면 피드백"),
     review: t("검토 요청"),
     poll: t("시간 조율"),
@@ -149,7 +149,11 @@ export function RecordList({
           .filter((group) => group.rows.length > 0)
       : allGroups;
 
+  const [busyId, setBusyId] = useState<string | null>(null);
+
   async function archive(meeting: Meeting) {
+    if (busyId === meeting.id) return;
+    setBusyId(meeting.id);
     try {
       await remove("meetings", meeting.id);
       if (meeting.id === meetingId) navigate(`${base}/meetings`);
@@ -162,9 +166,13 @@ export function RecordList({
       });
     } catch (error) {
       toast.error(friendlyError(error));
+    } finally {
+      setBusyId((current) => (current === meeting.id ? null : current));
     }
   }
   async function restore(meeting: Meeting) {
+    if (busyId === meeting.id) return;
+    setBusyId(meeting.id);
     try {
       const current =
         data.meetings.find((item) => item.id === meeting.id) ?? meeting;
@@ -172,6 +180,8 @@ export function RecordList({
       toast.success(t("복원했어요."));
     } catch (error) {
       toast.error(friendlyError(error));
+    } finally {
+      setBusyId((current) => (current === meeting.id ? null : current));
     }
   }
 
@@ -234,6 +244,11 @@ export function RecordList({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <Button variant="ghost" size="icon-sm" asChild>
+          <Link to={`${base}/flow?tab=calendar`} aria-label={t("연구 달력 보기")}>
+            <Icon name="calendar" size={16} />
+          </Link>
+        </Button>
         <input
           ref={fileInput}
           type="file"
@@ -310,6 +325,7 @@ export function RecordList({
                   <Button
                     variant="outline"
                     size="sm"
+                    disabled={busyId === meeting.id}
                     onClick={() => void restore(meeting)}
                   >
                     {t("복원")}
@@ -408,11 +424,21 @@ export function RecordList({
             </section>
           ))}
           {!groups.length && (
-            <p className="record-list-empty">
-              {query || filter !== "all"
-                ? t("조건에 맞는 기록이 없어요.")
-                : t("아직 기록이 없어요.")}
-            </p>
+            <div className="record-list-empty-box">
+              <p className="record-list-empty">
+                {query || filter !== "all"
+                  ? t("조건에 맞는 기록이 없어요.")
+                  : t("아직 기록이 없어요.")}
+              </p>
+              {!query && filter === "all" && (
+                <Button variant="outline" size="sm" asChild>
+                  <Link to={`${base}/meetings?new=1`}>
+                    <Icon name="plus" size={15} />
+                    {t("미팅 만들기")}
+                  </Link>
+                </Button>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -528,7 +554,7 @@ function RecordLine({
   const date = formatDate(meeting.date);
   const sub =
     state === "recording"
-      ? t("지금 녹음 중")
+      ? t("녹음 중")
       : state === "cancelled"
         ? t("{date} · 취소", { date })
         : state === "unrecorded"

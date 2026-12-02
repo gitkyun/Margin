@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { t } from "@/lib/i18n";
+import { isIncomingOnly } from "@/lib/command-items";
+import { useWorkspace } from "@/lib/workspace";
 import { AccountPage, ResearchSettingsPage } from "@/pages/SettingsPage";
 import { Icon } from "../icons";
 import { ShortcutList } from "../ShortcutHelp";
@@ -55,11 +57,22 @@ export function useOpenSettings() {
  * IA v2 설정 창(07 §1). 0단계는 지금 설정 화면을 그대로 담고(`embedded`),
  * 구획 파일 나누기와 미팅 주기(Q7)는 뒤 단계에서 합니다.
  */
+const STUDENT_ONLY_SECTIONS = new Set<SettingsSection>(["assistant", "usage"]);
+
 export function SettingsDialog({ researchId }: { researchId?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { data, user } = useWorkspace();
+  const incomingOnly = isIncomingOnly(data, user.id);
   const raw = new URLSearchParams(location.search).get("settings");
-  const resolved = resolveSettingsSection(raw, !!researchId);
+  const baseResolved = resolveSettingsSection(raw, !!researchId);
+  const resolved =
+    incomingOnly &&
+    baseResolved &&
+    baseResolved !== "invalid" &&
+    STUDENT_ONLY_SECTIONS.has(baseResolved)
+      ? "profile"
+      : baseResolved;
   const section = resolved === "invalid" ? null : resolved;
   const [mobileView, setMobileView] = useState<"list" | "content">("content");
 
@@ -124,6 +137,7 @@ export function SettingsDialog({ researchId }: { researchId?: string }) {
             <SectionList
               current={section}
               inResearch={!!researchId}
+              incomingOnly={incomingOnly}
               onChoose={choose}
             />
             <button
@@ -155,10 +169,12 @@ export function SettingsDialog({ researchId }: { researchId?: string }) {
 function SectionList({
   current,
   inResearch,
+  incomingOnly,
   onChoose,
 }: {
   current: SettingsSection;
   inResearch: boolean;
+  incomingOnly: boolean;
   onChoose: (section: SettingsSection) => void;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -202,7 +218,12 @@ function SectionList({
       onKeyDown={onKeyDown}
     >
       <DialogTitle className="settings-dialog-title">{t("설정")}</DialogTitle>
-      {group(t("내 계정"), ACCOUNT_SECTIONS)}
+      {group(
+        t("내 계정"),
+        incomingOnly
+          ? ACCOUNT_SECTIONS.filter((item) => !STUDENT_ONLY_SECTIONS.has(item.id))
+          : ACCOUNT_SECTIONS,
+      )}
       {inResearch && group(t("이 연구"), RESEARCH_SECTIONS)}
       <div className="settings-dialog-foot">
         <Link to="/guide">{t("사용 안내")}</Link>

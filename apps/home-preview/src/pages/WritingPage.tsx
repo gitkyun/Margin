@@ -10,11 +10,21 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { toast } from "sonner";
-import { loadConnected, UploadConnectionError } from "@/lib/repository";
+import { loadConnected, rpc, updatePreview, UploadConnectionError } from "@/lib/repository";
 import type { Material, MaterialVersion } from "@/lib/domain";
+import { docsListHref } from "@/lib/open-tabs";
 import { useWorkspace } from "@/lib/workspace";
 import { useNavigationGuard } from "@/lib/navigation-guard";
-import { restoreWritingDraft } from "@/lib/writing-draft";
+import {
+  hasDocumentSnapshotDiff,
+  readWritingRestoreRequest,
+  restoreWritingDraft,
+  restorePreviewVersion,
+  versionScope,
+  type WritingRestoreRequest,
+  type DocumentVisibility,
+} from "@/lib/writing-draft";
+import { useTaskCompletion } from "@/lib/use-task-completion";
 import {
   recordBase,
   type DocumentRecord,
@@ -79,11 +89,45 @@ export const TextComparison = WordDiff;
  */
 export function WritingPage() {
   const { researchId = "", documentId } = useParams(),
-    { data } = useWorkspace();
+    { data, save } = useWorkspace(),
+    [restoring, setRestoring] = useState(false);
   const current = data.documents.find(
     (d) => d.id === documentId && d.researchId === researchId && !d.archivedAt,
   );
   if (current) return <DocumentEditor key={current.id} initial={current} />;
+  const archived = data.documents.find(
+    (d) => d.id === documentId && d.researchId === researchId && !!d.archivedAt,
+  );
+  if (archived) {
+    return (
+      <div className="experience-page">
+        <BackLink to={`/r/${researchId}/docs`}>{t("글·자료")}</BackLink>
+        <EmptyState
+          title={t("보관한 글이에요")}
+          description={t("복원하면 이어서 고칠 수 있어요.")}
+          action={
+            <Button
+              variant="outline"
+              disabled={restoring}
+              onClick={async () => {
+                setRestoring(true);
+                try {
+                  await save("documents", { ...archived, archivedAt: undefined });
+                  toast.success(t("복원했어요."));
+                } catch (e) {
+                  toast.error((e as Error).message);
+                } finally {
+                  setRestoring(false);
+                }
+              }}
+            >
+              {restoring ? t("복원 중") : t("복원")}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
   return (
     <div className="experience-page">
       <BackLink to={`/r/${researchId}/docs`}>{t("글·자료")}</BackLink>
@@ -100,7 +144,7 @@ export function WritingPage() {
 const AUTOSAVE_DELAY_MS = 1500;
 function DocumentEditor({ initial }: { initial: DocumentRecord }) {
   const navigate = useNavigate();
-  const { data, save, remove, user, upload, runAI, mode } = useWorkspace(),
+  const { data, save, remove, user, upload, runAI, mode, refresh } = useWorkspace(),
     // 편집기를 만들기 전에 이 브라우저의 작성본을 읽어 초기 내용으로 쓴다.
     [restored] = useState(() => {
       try {
@@ -108,6 +152,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
           localStorage.getItem(`rms-writing-draft:${user.id}:${initial.id}`),
           initial.content,
           initial.title,
+          initial.visibility ?? "private",
         );
       } catch {
         return null;
@@ -118,8 +163,25 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       ...(restored?.baseUpdatedAt ? { updatedAt: restored.baseUpdatedAt } : {}),
     }),
     [title, setTitle] = useState(restored?.title ?? initial.title),
-    [visibility, setVisibility] = useState(initial.visibility ?? "private"),
-    [dirty, setDirty] = useState(!!restored),
+    [visibility, setVisibility] = useState<DocumentVisibility>(
+      restored?.visibility ?? initial.visibility ?? "private",
+    ),
+    [visibilityState, setVisibilityState] = useState<
+      "idle" | "saving" | "failed"
+    >(() =>
+      restored?.visibility &&
+      restored.visibility !== (initial.visibility ?? "private")
+        ? "failed"
+        : "idle",
+    ),
+    [dirty, setDirty] = useState(() =>
+      restored
+        ? hasDocumentSnapshotDiff(
+            { title: initial.title, content: initial.content },
+            { title: restored.title ?? initial.title, content: restored.content },
+          ).any
+        : false,
+    ),
     // 고칠 때마다 올라가서 자동 저장 타이머를 다시 잽니다.
     [editTick, setEditTick] = useState(0),
     [busy, setBusy] = useState(""),
@@ -133,6 +195,45 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       url: string;
     } | null>(null),
     [infoEdit, setInfoEdit] = useState(false);
+  const baseRef = useRef(base);
+  baseRef.current = base;
+  const titleRef = useRef(title);
+  titleRef.current = title;
+  const visibilityRef = useRef(visibility);
+  visibilityRef.current = visibility;
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  const privateDraftConflict =
+    conflict?.visibility === "shared" && visibility === "private";
+  // 본문 저장과 공개 범위 독립 저장이 같은 문서 row에 동시 충돌하지 않도록 직렬화합니다.
+  const saveChainRef = useRef<Promise<unknown>>(Promise.resolve());
+  function enqueueDocSave<T>(fn: () => Promise<T>): Promise<T> {
+    const next = saveChainRef.current.then(fn, fn);
+    saveChainRef.current = next.catch(() => undefined);
+    return next;
+  }
+  const restoreKey = `rms-writing-restore:${user.id}:${initial.id}`;
+  const restoringRef = useRef(false);
+  const [pendingRestore, setPendingRestore] = useState(() => {
+    try {
+      return readWritingRestoreRequest(sessionStorage.getItem(restoreKey), initial.id);
+    } catch {
+      return null;
+    }
+  });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const compareParam = searchParams.get("compare");
+  function rememberRestore(request: WritingRestoreRequest | null) {
+    setPendingRestore(request);
+    try {
+      if (request) sessionStorage.setItem(restoreKey, JSON.stringify(request));
+      else sessionStorage.removeItem(restoreKey);
+    } catch {}
+  }
+  const conflictBackupRef = useRef<{
+    updatedAt: string;
+    side: "mine" | "server";
+  } | null>(null);
   // 제목 칸 높이를 글 줄 수에 맞춥니다(폭이 바뀌어도 다시 잽니다).
   const titleField = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
@@ -156,6 +257,16 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     versionList = data.documentVersions
       .filter((v) => v.documentId === initial.id)
       .sort((a, b) => a.number - b.number);
+  const compareVersion = compareParam
+    ? versionList.find(
+        (v) =>
+          v.id === compareParam ||
+          String(v.number) === compareParam ||
+          `v${v.number}` === compareParam,
+      )
+    : undefined;
+  const retryingComparison =
+    pendingRestore !== null && pendingRestore.versionId === compareVersion?.id;
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -179,37 +290,48 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       if (discarded.current) return;
       setDirty(true);
       setEditTick((value) => value + 1);
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          title,
-          content: editor.getJSON(),
-          baseUpdatedAt: base.updatedAt,
-        }),
-      );
-    },
-  });
-  useEffect(() => {
-    if (dirty && editor && !discarded.current)
       try {
         localStorage.setItem(
           key,
           JSON.stringify({
-            title,
+            title: titleRef.current,
             content: editor.getJSON(),
-            baseUpdatedAt: base.updatedAt,
+            visibility: visibilityRef.current,
+            baseUpdatedAt: baseRef.current.updatedAt,
           }),
         );
       } catch {}
-  }, [title, dirty, base.updatedAt]);
+    },
+  });
+  function writeLocalDraft(
+    nextVisibility: DocumentVisibility = visibilityRef.current,
+  ) {
+    if (!editor || discarded.current) return;
+    try {
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          title: titleRef.current,
+          content: editor.getJSON(),
+          visibility: nextVisibility,
+          baseUpdatedAt: baseRef.current.updatedAt,
+        }),
+      );
+    } catch {}
+  }
+  useEffect(() => {
+    if ((dirty || visibilityState === "failed") && editor && !discarded.current)
+      writeLocalDraft();
+  }, [title, dirty, visibility, visibilityState, base.updatedAt]);
   const discarded = useRef(false);
   const guard = useNavigationGuard({
-    dirty,
-    busy: !!busy,
+    dirty: dirty || visibilityState === "failed",
+    busy: !!busy || visibilityState === "saving",
     label: t("문서 초안"),
     // "버리고 이동" must not leave the draft to come back on the next visit.
     onDiscard: () => {
       discarded.current = true;
+      rememberRestore(null);
       try {
         localStorage.removeItem(key);
       } catch {}
@@ -231,6 +353,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
   // 열어 둔 탭을 닫거나 바꿀 때 먼저 저장합니다(05 §3.2). 실패하면 이동 보호가 확인을 띄웁니다.
   const flushRef = useRef<() => Promise<boolean>>(async () => true);
   flushRef.current = async () => {
+    if (restoringRef.current || retryingComparison) return false;
     if (!dirty) return true;
     if (!title.trim()) return false;
     try {
@@ -257,6 +380,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     });
   }, [editor, initial.id]);
   function saveNow() {
+    if (restoringRef.current || retryingComparison) return;
     void action("save", async () => {
       await persist();
       toast.success(t("문서를 저장했어요."));
@@ -266,7 +390,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
   // "Save page" dialog.
   const saveShortcut = useRef(saveNow);
   saveShortcut.current = () => {
-    if (!busy && dirty && title.trim()) saveNow();
+    if (!busy && !retryingComparison && dirty && title.trim()) saveNow();
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -286,7 +410,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
   // 실패하거나 충돌이 나면 다음 입력까지 다시 시도하지 않습니다.
   const failedTick = useRef(-1);
   useEffect(() => {
-    if (!dirty || busy || conflict || !title.trim()) return;
+    if (!dirty || busy || conflict || !title.trim() || retryingComparison) return;
     if (failedTick.current === editTick) return;
     const tick = editTick;
     const timer = setTimeout(() => {
@@ -300,47 +424,103 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       });
     }, AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [dirty, editTick, busy, conflict, title]);
+  }, [dirty, editTick, busy, conflict, title, retryingComparison]);
   async function persist() {
-    if (!editor || !title.trim())
+    if (!editor || !titleRef.current.trim())
       throw new Error(t("문서 제목을 적어 주세요."));
-    const input = {
-      ...base,
-      title: title.trim(),
-      visibility,
-      content: editor.getJSON(),
-      text: editor.getText(),
-      // 연구 도우미 초안을 사람이 처음 고쳐 저장하면 그때를 남겨 '초안' 띠를 거둡니다(05 §3.9).
-      ...(base.origin === "ai" && !base.humanEditedAt
-        ? { humanEditedAt: new Date().toISOString() }
-        : {}),
-    };
-    let value: DocumentRecord;
+    return enqueueDocSave(async () => {
+      const currentBase = baseRef.current;
+      const inputTitle = titleRef.current.trim();
+      const inputContent = editor.getJSON();
+      const input = {
+        ...currentBase,
+        title: inputTitle,
+        // 공개 범위는 독립 저장이 담당하므로 본문 저장은 서버 확인 값을 보존합니다(WRT-01).
+        visibility: currentBase.visibility ?? "private",
+        content: inputContent,
+        text: editor.getText(),
+        // 연구 도우미 초안을 사람이 처음 고쳐 저장하면 그때를 남겨 '초안' 띠를 거둡니다(05 §3.9).
+        ...(currentBase.origin === "ai" && !currentBase.humanEditedAt
+          ? { humanEditedAt: new Date().toISOString() }
+          : {}),
+      };
+      let value: DocumentRecord;
+      try {
+        value = await save("documents", input);
+      } catch (e) {
+        // 오류 응답이 유실되어도 최신본과 작성본을 대조한다. 작성 중 내용은 유지한다.
+        const latest = await loadConnected().catch(() => null);
+        const stored = latest?.documents.find((d) => d.id === currentBase.id);
+        if (
+          stored &&
+          stored.title === input.title &&
+          stored.visibility === input.visibility &&
+          JSON.stringify(stored.content) === JSON.stringify(input.content)
+        )
+          value = stored;
+        else {
+          if (stored && stored.updatedAt !== currentBase.updatedAt) {
+            conflictBackupRef.current = null;
+            setConflict(stored);
+          }
+          throw e;
+        }
+      }
+      baseRef.current = value;
+      setBase(value);
+      // 저장하는 동안 제목이나 본문을 더 고쳤으면 '저장하지 않은 변경'으로 남겨 다음 자동 저장이 맡아요.
+      const unchangedBody =
+        titleRef.current.trim() === inputTitle &&
+        JSON.stringify(editor.getJSON()) === JSON.stringify(inputContent);
+      if (unchangedBody) {
+        dirtyRef.current = false;
+        setDirty(false);
+        if (visibilityRef.current === (value.visibility ?? "private")) {
+          try {
+            localStorage.removeItem(key);
+          } catch {}
+        } else {
+          writeLocalDraft(visibilityRef.current);
+        }
+      }
+      return value;
+    });
+  }
+  /** 공개 범위는 본문 자동 저장과 분리해 즉시 독립 저장합니다(WRT-01). */
+  async function saveVisibility(next: DocumentVisibility) {
+    if (restoringRef.current) return;
+    setVisibility(next);
+    visibilityRef.current = next;
+    setVisibilityState("saving");
+    writeLocalDraft(next);
     try {
-      value = await save("documents", input);
+      await enqueueDocSave(async () => {
+        const currentBase = baseRef.current;
+        const saved = await save("documents", {
+          ...currentBase,
+          visibility: next,
+        });
+        baseRef.current = saved;
+        setBase(saved);
+      });
+      if (visibilityRef.current === next) {
+        setVisibilityState("idle");
+        if (!dirtyRef.current) {
+          try {
+            localStorage.removeItem(key);
+          } catch {}
+        }
+      }
     } catch (e) {
-      // 오류 응답이 유실되어도 최신본과 작성본을 대조한다. 작성 중 내용은 유지한다.
-      const latest = await loadConnected().catch(() => null);
-      const stored = latest?.documents.find((d) => d.id === base.id);
-      if (
-        stored &&
-        stored.title === input.title &&
-        stored.visibility === input.visibility &&
-        JSON.stringify(stored.content) === JSON.stringify(input.content)
-      )
-        value = stored;
-      else {
-        if (stored && stored.updatedAt !== base.updatedAt) setConflict(stored);
-        throw e;
+      if (visibilityRef.current === next) {
+        setVisibilityState("failed");
+        writeLocalDraft(next);
+        toast.error(
+          (e as Error).message ||
+            t("공개 범위를 저장하지 못했어요. 다시 시도해 주세요."),
+        );
       }
     }
-    setBase(value);
-    // 저장하는 동안 더 쓴 내용이 있으면 '저장하지 않은 변경'으로 남겨 다음 자동 저장이 맡아요.
-    if (JSON.stringify(editor.getJSON()) === JSON.stringify(input.content)) {
-      setDirty(false);
-      localStorage.removeItem(key);
-    }
-    return value;
   }
   async function action(name: string, fn: () => Promise<void>) {
     setBusy(name);
@@ -382,7 +562,10 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
           number: preview.version.number,
         }),
         type: "draft",
-        visibility,
+        visibility:
+          visibility === "shared" && baseRef.current.visibility === "shared"
+            ? "shared"
+            : "private",
       });
       pending.file ??= new File(
         [preview.blob],
@@ -433,6 +616,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       number: 0,
       content: d.content,
       text: d.text,
+      ...versionScope(d),
     });
     return v;
   }
@@ -508,7 +692,8 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       setSuggesting(false);
     }
   }
-  // 여백(05 §3.5): 이 글을 고칠 할 일과 딸린 피드백
+  // 여백(05 §3.5, WRT-07): 이 글을 고칠 할 일과 딸린 피드백. 완료/되돌리기는 공통 훅을 씁니다.
+  const taskCompletion = useTaskCompletion(save);
   const openDetail = useOpenDetail();
   const paper = useRef<HTMLDivElement>(null);
   const marginTasks = documentTasks(data.tasks, initial.id);
@@ -517,14 +702,31 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     marginFeedback.map((item) => [item.feedback.id, item.number]),
   );
   function toggleTask(task: Task) {
-    void save("tasks", {
-      ...task,
-      status: task.status === "done" ? "todo" : "done",
-    }).catch((e: Error) => toast.error(e.message));
+    void taskCompletion.toggle(task);
   }
   // 할 일 상세의 [글 열기]는 `?at=제목`으로 그 제목 위치를 엽니다(06 항목 상세 '고칠 글').
-  const [searchParams, setSearchParams] = useSearchParams();
   const at = searchParams.get("at");
+  const [outlineOpen, setOutlineOpen] = useState(
+    () => searchParams.get("side") === "outline",
+  );
+  useEffect(() => {
+    setOutlineOpen(searchParams.get("side") === "outline");
+  }, [searchParams]);
+  useEffect(() => {
+    if (searchParams.get("suggest") !== "1") return;
+    setSuggestOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete("suggest");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+  const versionAuthors = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const m of data.members) {
+      if (m.researchId === initial.researchId && m.name) map[m.userId] = m.name;
+    }
+    if (user.id && user.name && !map[user.id]) map[user.id] = user.name;
+    return map;
+  }, [data.members, initial.researchId, user.id, user.name]);
   // 새 글 창에서 만들고 오면 본문 첫 줄에 커서를 둡니다(05 §2.4).
   const location = useLocation();
   const focusBody = !!(location.state as Record<string, unknown> | null)?.[
@@ -598,7 +800,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       });
     });
   }
-  // 정보 보기(05 §3.8): 여백 자리에 300px 정보 열(`?side=info`).
+  // 정보 보기(05 §3.8, WRT-02): 여백 자리에 300px 정보 열(`?side=info`), 좁은 화면 목차(`?side=outline`).
   const sideInfo = searchParams.get("side") === "info";
   function setSideInfo(on: boolean) {
     const next = new URLSearchParams(searchParams);
@@ -606,10 +808,15 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     else next.delete("side");
     setSearchParams(next);
   }
-  // 비교 보기(05 §3.7): 버전을 고르면 본문 자리가 비교 보기로 바뀝니다(`?compare=`).
-  const compareVersion = versionList.find(
-    (v) => v.id === searchParams.get("compare"),
-  );
+  function handleOutlineOpenChange(open: boolean) {
+    setOutlineOpen(open);
+    if (!open && searchParams.get("side") === "outline") {
+      const next = new URLSearchParams(searchParams);
+      next.delete("side");
+      setSearchParams(next, { replace: true });
+    }
+  }
+  // 비교 보기(05 §3.7, WRT-03·04): 버전을 고르면 본문 자리가 비교 보기로 바뀝니다(`?compare=`).
   function openCompare(id: string) {
     const next = new URLSearchParams(searchParams);
     next.set("compare", id);
@@ -620,47 +827,242 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     next.delete("compare");
     setSearchParams(next);
   }
-  /** 고른 버전 내용으로 되살리고 그 내용을 새 버전으로 남깁니다. 지금 내용은 지우지 않습니다. */
-  function restoreVersion(v: DocumentVersion) {
+  function restoreVersion(version: DocumentVersion) {
+    if (!editor || restoringRef.current || conflict || visibilityState === "saving") return;
+    restoringRef.current = true;
     void action("restore", async () => {
-      // 지금 내용이 어느 버전에도 없으면 먼저 버전으로 남겨 사라지지 않게 합니다.
-      let current = base;
-      const latest = versionList.at(-1);
-      if (dirty || !latest || latest.text !== (editor?.getText() ?? "")) {
-        current = await persist();
-        await save("documentVersions", {
-          ...recordBase(current.researchId),
-          documentId: current.id,
-          title: current.title,
-          number: 0,
-          content: current.content,
-          text: current.text,
+      try {
+        const saved = await enqueueDocSave(async () => {
+          const current = baseRef.current;
+          const savedVisibility = current.visibility ?? "private";
+          const draft = dirtyRef.current ? {
+            title: titleRef.current.trim(),
+            content: editor.getJSON(),
+            text: editor.getText(),
+            visibility: visibilityRef.current,
+          } : undefined;
+          const pending = pendingRestore;
+          const retry = pending?.versionId === version.id && (
+            !draft ||
+            (pending.draft && !hasDocumentSnapshotDiff(pending.draft, draft).any)
+          );
+          if (!retry && draft && draft.visibility !== savedVisibility)
+            throw new Error(t("공개 범위를 저장한 뒤 복원해 주세요."));
+          if (!retry && draft && !draft.title)
+            throw new Error(t("문서 제목을 적어 주세요."));
+          const request: WritingRestoreRequest = retry ? pending : {
+            requestKey: crypto.randomUUID(),
+            documentId: current.id,
+            versionId: version.id,
+            baseUpdatedAt: current.updatedAt,
+            ...(draft ? { draft } : {}),
+          };
+          rememberRestore(request);
+          try {
+            if (mode === "connected")
+              return await rpc<DocumentRecord>("rms_restore_document_version", { p_input: request });
+
+            let restoredDoc: DocumentRecord | undefined;
+            await updatePreview((workspace) => {
+              restoredDoc = restorePreviewVersion(workspace, request, user.id);
+            });
+            if (!restoredDoc) throw new Error(t("복원 결과를 확인하지 못했어요. 다시 시도해 주세요."));
+            return restoredDoc;
+          } catch (error) {
+            const code = (error as { code?: string }).code;
+            if (mode === "preview") {
+              rememberRestore(null);
+              throw error;
+            }
+            if (code === "22023" || code === "42501" || code === "40001") {
+              rememberRestore(null);
+              if (code === "40001") {
+                const latest = await loadConnected().catch(() => null);
+                const stored = latest?.documents.find((doc) => doc.id === current.id);
+                if (stored && stored.updatedAt !== current.updatedAt) setConflict(stored);
+              }
+              throw new Error(t("복원하지 못했어요. 최신 내용을 확인해 주세요."));
+            }
+            throw new Error(t("복원 결과를 확인하지 못했어요. 다시 시도해 주세요."));
+          }
         });
+        baseRef.current = saved;
+        setBase(saved);
+        setTitle(saved.title);
+        titleRef.current = saved.title;
+        editor.commands.setContent(saved.content, { emitUpdate: false });
+        dirtyRef.current = false;
+        setDirty(false);
+        if (visibilityState === "idle") {
+          setVisibility(saved.visibility ?? "private");
+          visibilityRef.current = saved.visibility ?? "private";
+        }
+        if (visibilityRef.current === (saved.visibility ?? "private")) {
+          try { localStorage.removeItem(key); } catch {}
+          guard.clear();
+        } else {
+          writeLocalDraft();
+        }
+        closeCompare();
+        rememberRestore(null);
+        await refresh();
+        toast.success(t("v{number}에서 복원해 새 버전으로 남겼어요.", { number: version.number }));
+      } finally {
+        restoringRef.current = false;
       }
-      const saved = await save("documents", {
-        ...current,
-        title: v.title,
-        content: v.content,
-        text: v.text,
-      });
-      await save("documentVersions", {
-        ...recordBase(saved.researchId),
-        documentId: saved.id,
-        title: saved.title,
-        number: 0,
-        content: saved.content,
-        text: saved.text,
-      });
-      setBase(saved);
-      setTitle(saved.title);
-      editor?.commands.setContent(saved.content);
+    });
+  }
+  function downloadPrivateDraft(content: unknown, title: string) {
+    const blob = new Blob([JSON.stringify({ title, content }, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${title.replace(/[\\/:*?"<>|]/g, "_")}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  /** 충돌 해결(WRT-05): 공유 문서로 바뀌었으면 비공개 초안은 파일로 보존합니다. */
+  function resolveConflictUseServer() {
+    if (!conflict || !editor) return;
+    void action("conflict-server", async () => {
+      const target = conflict;
+      const myContent = editor.getJSON();
+      const myText = editor.getText();
+      const myTitle = titleRef.current.trim() || target.title;
+      const alreadyBacked =
+        conflictBackupRef.current?.updatedAt === target.updatedAt &&
+        conflictBackupRef.current?.side === "server";
+      const diff = hasDocumentSnapshotDiff(
+        { title: target.title, content: target.content, text: target.text },
+        { title: myTitle, content: myContent, text: myText },
+      );
+      if (diff.any && privateDraftConflict) {
+        downloadPrivateDraft(myContent, myTitle);
+      } else if (diff.any && !alreadyBacked) {
+        await save("documentVersions", {
+          ...recordBase(target.researchId),
+          documentId: target.id,
+          title: myTitle,
+          number: 0,
+          content: myContent,
+          text: myText,
+          ...versionScope(target),
+        });
+        conflictBackupRef.current = {
+          updatedAt: target.updatedAt,
+          side: "server",
+        };
+      }
+      baseRef.current = target;
+      setBase(target);
+      setTitle(target.title);
+      setVisibility(target.visibility ?? "private");
+      setVisibilityState("idle");
+      editor.commands.setContent(target.content, { emitUpdate: false });
+      dirtyRef.current = false;
       setDirty(false);
-      localStorage.removeItem(key);
-      closeCompare();
+      try {
+        localStorage.removeItem(key);
+      } catch {}
+      conflictBackupRef.current = null;
+      setConflict(null);
+      setError("");
       toast.success(
-        t("v{number} 내용으로 되돌리고 새 버전으로 남겼어요.", {
-          number: v.number,
-        }),
+        privateDraftConflict && diff.any
+          ? t("최신 내용을 열고 비공개 초안을 파일로 내보냈어요.")
+          : diff.any
+            ? t("저장된 최신 내용으로 바꾸고, 내가 쓴 초안은 버전으로 남겼어요.")
+            : t("저장된 최신 내용으로 바꿨어요."),
+      );
+    });
+  }
+  /** 충돌 해결(WRT-05): 서버 최신 본을 버전으로 보존한 뒤 내 내용을 즉시 저장합니다. 다시 충돌하면 비교 창을 다시 엽니다. */
+  function resolveConflictKeepMine() {
+    if (!conflict || !editor) return;
+    void action("conflict-mine", async () => {
+      const target = conflict;
+      const myTitle = titleRef.current.trim();
+      if (!myTitle) throw new Error(t("문서 제목을 적어 주세요."));
+      const myContent = editor.getJSON();
+      const myText = editor.getText();
+      const savedVisibility =
+        privateDraftConflict ? "private" : (target.visibility ?? "private");
+      const alreadyBacked =
+        conflictBackupRef.current?.updatedAt === target.updatedAt &&
+        conflictBackupRef.current?.side === "mine";
+      const latestVer = versionList.at(-1);
+      const needsServerBackup =
+        !alreadyBacked &&
+        (!latestVer ||
+          hasDocumentSnapshotDiff(
+            {
+              title: latestVer.title,
+              content: latestVer.content,
+              text: latestVer.text,
+            },
+            { title: target.title, content: target.content, text: target.text },
+          ).any);
+      if (needsServerBackup) {
+        await save("documentVersions", {
+          ...recordBase(target.researchId),
+          documentId: target.id,
+          title: target.title,
+          number: 0,
+          content: target.content,
+          text: target.text,
+          ...versionScope(target),
+        });
+        conflictBackupRef.current = {
+          updatedAt: target.updatedAt,
+          side: "mine",
+        };
+      }
+      let saved: DocumentRecord;
+      try {
+        saved = await enqueueDocSave(() =>
+          save("documents", {
+            ...target,
+            title: myTitle,
+            visibility: savedVisibility,
+            content: myContent,
+            text: myText,
+          }),
+        );
+      } catch (e) {
+        const latest = await loadConnected().catch(() => null);
+        const stored = latest?.documents.find((d) => d.id === target.id);
+        if (stored && stored.updatedAt !== target.updatedAt) {
+          conflictBackupRef.current = null;
+          setConflict(stored);
+          toast.info(
+            t("저장하는 사이 서버 내용이 또 바뀌어 다시 비교해요."),
+          );
+          return;
+        }
+        throw e;
+      }
+      baseRef.current = saved;
+      setBase(saved);
+      setVisibility(savedVisibility);
+      visibilityRef.current = savedVisibility;
+      setVisibilityState("idle");
+      const unchangedBody =
+        titleRef.current.trim() === myTitle &&
+        JSON.stringify(editor.getJSON()) === JSON.stringify(myContent);
+      if (unchangedBody) {
+        dirtyRef.current = false;
+        setDirty(false);
+        try {
+          localStorage.removeItem(key);
+        } catch {}
+      }
+      conflictBackupRef.current = null;
+      setConflict(null);
+      setError("");
+      toast.success(
+        t("내가 쓴 내용으로 저장하고, 먼저 저장된 내용은 버전으로 남겼어요."),
       );
     });
   }
@@ -668,7 +1070,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     <div className="writing-page editor-page">
       {/* 휴대폰 폭에서는 열어 둔 탭 줄이 없어 뒤로 가기로 목록에 갑니다(05 §3.1). */}
       <span className="editor-back">
-        <BackLink to={`/r/${initial.researchId}/docs`}>{t("글·자료")}</BackLink>
+        <BackLink to={docsListHref(initial.researchId, user.id)}>{t("글·자료")}</BackLink>
       </span>
       <EditorHeader
         titleField={
@@ -682,6 +1084,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
               className="document-title-input"
               value={title}
               maxLength={300}
+              readOnly={!!compareVersion}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.nativeEvent.isComposing)
                   e.preventDefault();
@@ -700,13 +1103,19 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         onRetry={saveNow}
         visibility={visibility}
         onVisibility={(v) => {
-          setVisibility(v);
-          setDirty(true);
-          setEditTick((value) => value + 1);
+          void saveVisibility(v);
+        }}
+        visibilityStatus={{
+          state: visibilityState,
+          saved: base.visibility ?? "private",
+          onRetry: () => void saveVisibility(visibilityRef.current),
         }}
         outline={outline}
         onOutline={scrollToHeading}
+        outlineOpen={outlineOpen}
+        onOutlineOpenChange={handleOutlineOpenChange}
         versions={versionList}
+        versionAuthors={versionAuthors}
         onKeepVersion={() =>
           void action("version", async () => {
             await keepVersion();
@@ -788,9 +1197,12 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
           <CompareView
             version={compareVersion}
             current={editor?.getText() ?? ""}
+            currentTitle={title}
+            currentContent={editor?.getJSON()}
+            currentVisibility={base.visibility ?? "private"}
             mode={compareMode}
             onMode={setCompareMode}
-            busy={!!busy}
+            busy={!!busy || visibilityState === "saving" || !!conflict}
             onRestore={() => restoreVersion(compareVersion)}
             onClose={closeCompare}
           />
@@ -880,6 +1292,17 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         open={suggestOpen}
         onOpenChange={setSuggestOpen}
         hasSelection={editor?.state.selection.empty === false}
+        selectedText={
+          editor && !editor.state.selection.empty
+            ? editor.state.doc
+                .textBetween(
+                  editor.state.selection.from,
+                  editor.state.selection.to,
+                  " ",
+                )
+                .trim()
+            : ""
+        }
         feedback={marginFeedback}
         busy={suggesting}
         onSubmit={(request) => void requestSuggestions(request)}
@@ -902,7 +1325,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       <Dialog
         open={!!conflict}
         onOpenChange={(v) => {
-          if (!v) setConflict(null);
+          if (!v && !busy) setConflict(null);
         }}
       >
         <DialogContent className="rms-dialog wide-dialog">
@@ -911,12 +1334,74 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
               {t("다른 창이나 공동연구자가 먼저 저장했어요")}
             </DialogTitle>
             <DialogDescription>
-              {t(
-                "내가 쓴 내용은 아직 그대로 있어요. 저장된 내용으로 바꾸면 이 내용은 사라지니, 달라진 부분을 확인하고 선택해 주세요.",
-              )}
+              {privateDraftConflict
+                ? t(
+                    "현재 문서는 공유 중이에요. 저장된 내용을 열면 비공개 초안을 파일로 내려받아요. 내 초안으로 저장하면 이 문서의 공개 범위가 나만 보기로 바뀌어요.",
+                  )
+                : t(
+                    "고르지 않은 내용은 버전으로 남겨요. 내 초안을 저장할 때는 서버의 공개 범위를 유지해요.",
+                  )}
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
+            {conflict && (() => {
+              const diff = hasDocumentSnapshotDiff(
+                {
+                  title: conflict.title,
+                  content: conflict.content,
+                  text: conflict.text,
+                  visibility: conflict.visibility ?? "private",
+                },
+                {
+                  title,
+                  content: editor?.getJSON(),
+                  text: editor?.getText() ?? "",
+                  visibility,
+                },
+              );
+              return (
+                <dl className="compare-view-meta">
+                  <div>
+                    <dt>{t("제목")}</dt>
+                    <dd>
+                      {diff.titleChanged
+                        ? t("서버: {before} / 내 초안: {after}", {
+                            before: conflict.title,
+                            after: title,
+                          })
+                        : t("같음 ({title})", { title: conflict.title })}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("공개 범위")}</dt>
+                    <dd>
+                      {diff.visibilityChanged
+                        ? t("서버: {before} / 내 초안: {after}", {
+                            before:
+                              conflict.visibility === "shared"
+                                ? t("함께 보기")
+                                : t("나만 보기"),
+                            after:
+                              visibility === "shared"
+                                ? t("함께 보기")
+                                : t("나만 보기"),
+                          })
+                        : visibility === "shared"
+                          ? t("함께 보기")
+                          : t("나만 보기")}
+                    </dd>
+                  </div>
+                  {diff.formattingOnly && (
+                    <div>
+                      <dt>{t("본문·서식")}</dt>
+                      <dd>
+                        {t("서식이나 문서 구조가 달라요")}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              );
+            })()}
             <TextComparison
               before={conflict?.text ?? ""}
               after={editor?.getText() ?? ""}
@@ -925,35 +1410,21 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => {
-                if (conflict) {
-                  setBase(conflict);
-                  setTitle(conflict.title);
-                  editor?.commands.setContent(conflict.content);
-                  setDirty(false);
-                  localStorage.removeItem(key);
-                  setConflict(null);
-                  setError("");
-                }
-              }}
+              disabled={!!busy}
+              onClick={resolveConflictUseServer}
             >
-              {t("저장된 내용으로 바꾸기")}
+              {busy === "conflict-server"
+                ? t("바꾸는 중")
+                : privateDraftConflict
+                  ? t("초안 내려받고 최신 내용 열기")
+                  : t("저장된 내용으로 바꾸기")}
             </Button>
-            <Button
-              onClick={() => {
-                if (conflict) {
-                  setBase(conflict);
-                  setConflict(null);
-                  setError("");
-                  toast.info(
-                    t(
-                      "내가 쓴 내용을 유지했어요. 저장하면 먼저 저장된 내용을 덮어써요.",
-                    ),
-                  );
-                }
-              }}
-            >
-              {t("내가 쓴 내용 유지")}
+            <Button disabled={!!busy} onClick={resolveConflictKeepMine}>
+              {busy === "conflict-mine"
+                ? t("저장 중")
+                : privateDraftConflict
+                  ? t("내 초안을 비공개로 저장")
+                  : t("내가 쓴 내용으로 저장")}
             </Button>
           </DialogFooter>
         </DialogContent>

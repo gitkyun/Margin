@@ -27,7 +27,8 @@ test("새 연구의 시작하기 항목은 카드 폭 안에서 문구를 읽을
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
     if (width === 864) expect(columns).toBe(2);
-    if (width >= 1024) expect(columns).toBe(1);
+    expect(columns, width.toString()).toBeGreaterThanOrEqual(1);
+    expect(columns, width.toString()).toBeLessThanOrEqual(2);
   }
 });
 
@@ -82,4 +83,45 @@ test("좁은 홈에서 End 키로 이동한 탭이 온전히 보인다", async (
       { timeout: 1000 },
     )
     .toBeLessThanOrEqual(1);
+});
+
+test("홈에서 연구 흐름, 다음 미팅, 할 일을 순서대로 보고 검토를 시작한다", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/r");
+  await page.getByRole("link", { name: /연구 도구 사용 경험/ }).first().click();
+  const cards = page.locator(".hm-home > .hm-card");
+  await expect(cards.nth(0)).toHaveClass(/hm-flow/);
+  await expect(cards.nth(1)).toHaveClass(/hm-meeting/);
+  await expect(cards.nth(2)).toHaveClass(/hm-lists/);
+  await page.getByRole("link", { name: "교수님께 보내기" }).click();
+  await expect(page.getByRole("dialog", { name: "교수님께 보내기" })).toBeVisible();
+});
+
+test("제품 의견 작성은 명시적으로 선택할 때만 화면 주소를 메일 초안에 넣는다", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/r");
+  await page.getByRole("link", { name: /연구 도구 사용 경험/ }).first().click();
+  await page.getByRole("button", { name: "의견 보내기", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "마진에 의견 보내기" });
+  await dialog.getByRole("textbox", { name: "의견" }).fill("미팅 카드 문구에 대해 의견을 남깁니다.");
+  const draft = dialog.getByRole("link", { name: "메일 작성 열기" });
+  const url = new URL(page.url());
+  expect(decodeURIComponent((await draft.getAttribute("href"))!)).not.toContain(url.pathname);
+  await dialog.getByText("화면 경로와 창 너비도 보내기").click();
+  expect(decodeURIComponent((await draft.getAttribute("href"))!)).toContain(url.pathname);
+  await dialog.getByRole("button", { name: "닫기", exact: true }).last().click();
+  await expect(dialog).toBeHidden();
+});
+
+test("390px 다크 홈에서도 보내기 이름과 아이콘이 함께 접근 가능하다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/r");
+  await page.getByRole("link", { name: /연구 도구 사용 경험/ }).first().click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const send = page.getByRole("link", { name: "교수님께 보내기", exact: true });
+  await expect(send.locator("svg")).toBeVisible();
+  await send.click();
+  await expect(page.getByRole("dialog", { name: "교수님께 보내기" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

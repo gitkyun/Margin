@@ -33,6 +33,7 @@ export function assistantStarters(
       out.push(starter);
   };
   const base = `/r/${researchId}`;
+  if (pathname !== base && !pathname.startsWith(`${base}/`)) return out;
   const [section, sub, id] = pathname.startsWith(`${base}/`)
     ? pathname.slice(base.length + 1).split("/")
     : [];
@@ -103,6 +104,21 @@ export function assistantStarters(
     }
   }
 
+  if (
+    ((section === "docs" && sub === "m" && id) ||
+      (section === "materials" && sub)) &&
+    live(data.materials).some(
+      (material) =>
+        material.id === (section === "docs" ? id : sub) &&
+        !material.externalUrl,
+    )
+  )
+    add({
+      id: "pdf",
+      label: t("이 자료의 핵심 내용 파악하기"),
+      prompt: t("지금 열어 둔 자료의 핵심 주장과 근거를 정리해 줘"),
+    });
+
   if (pathname === base || pathname === `${base}/`) {
     const open = live(data.tasks).some((task) => task.status !== "done");
     if (open)
@@ -127,5 +143,22 @@ export function assistantStarters(
       mode: "read_material",
       prompt: t("첨부한 파일을 읽고 요약해 줘"),
     });
+  add({
+    id: "next-step",
+    label: t("다음 연구 단계 정리하기"),
+    prompt: t("지금 확인할 수 있는 정보를 기준으로 다음에 할 일을 정리해 줘"),
+  });
+  add({
+    id: "prepare-feedback",
+    label: t("받은 피드백 정리하기"),
+    prompt: t("피드백을 붙여넣으면 확인할 점과 할 일로 나누어 정리해 줘"),
+  });
+  add({
+    id: "plan-draft",
+    label: t("원고 목차 초안 잡기"),
+    prompt: t(
+      "내 연구 목적을 바탕으로 원고 목차 초안을 잡아 줘. 필요한 정보가 없으면 먼저 물어봐 줘",
+    ),
+  });
   return out;
 }

@@ -4,6 +4,12 @@ export interface OpenTab {
   id: string;
   /** 마지막으로 본 때(ms). 넘치면 가장 오래 안 본 탭이 빠집니다. */
   seen: number;
+  /** PDF 탭에서 마지막으로 보고 있던 쪽 번호(1부터 시작). */
+  page?: number;
+  /** 마지막으로 본 PDF 버전. */
+  versionId?: string;
+  /** 원고 탭에서 마지막으로 보고 있던 스크롤 위치(px). */
+  scrollY?: number;
 }
 
 export const TAB_LIMIT = 8;
@@ -20,6 +26,22 @@ export function readTabs(researchId: string): OpenTab[] {
               typeof t.id === "string" &&
               typeof t.seen === "number",
           )
+          .map((t) => ({
+            kind: t.kind as "w" | "m",
+            id: t.id as string,
+            seen: t.seen as number,
+            ...(t.kind === "m" && typeof t.versionId === "string" && t.versionId
+              ? { versionId: t.versionId }
+              : {}),
+            ...(typeof t.page === "number" && Number.isFinite(t.page) && t.page >= 1
+              ? { page: Math.round(t.page) }
+              : {}),
+            ...(typeof t.scrollY === "number" &&
+            Number.isFinite(t.scrollY) &&
+            t.scrollY >= 0
+              ? { scrollY: Math.round(t.scrollY) }
+              : {}),
+          }))
           .slice(0, TAB_LIMIT)
       : [];
   } catch {
@@ -82,4 +104,57 @@ export function neighborTab(
   const at = tabs.findIndex((t) => t.kind === tab.kind && t.id === tab.id);
   if (at < 0) return undefined;
   return tabs[at + 1] ?? tabs[at - 1];
+}
+
+/** 열린 탭의 작업 위치(PDF 쪽 번호 또는 원고 스크롤 위치)를 갱신합니다(DOC-07). */
+export function updateTabPosition(
+  tabs: readonly OpenTab[],
+  tab: Pick<OpenTab, "kind" | "id">,
+  position: { page?: number; scrollY?: number; versionId?: string | null },
+): OpenTab[] {
+  return tabs.map((item) => {
+    if (item.kind !== tab.kind || item.id !== tab.id) return item;
+    const next = {
+      ...item,
+      ...(position.page !== undefined ? { page: Math.max(1, Math.round(position.page)) } : {}),
+      ...(position.scrollY !== undefined
+        ? { scrollY: Math.max(0, Math.round(position.scrollY)) }
+        : {}),
+    };
+    if (position.versionId === null) delete next.versionId;
+    else if (position.versionId) next.versionId = position.versionId;
+    return next;
+  });
+}
+
+type DocsListPosition = { search: string; scrollY: number; rowKey: string };
+const docsListKey = (researchId: string, userId: string) =>
+  `margin-docs-list:${userId}:${researchId}`;
+
+export function rememberDocsList(
+  researchId: string,
+  userId: string,
+  position: DocsListPosition,
+) {
+  try {
+    sessionStorage.setItem(docsListKey(researchId, userId), JSON.stringify(position));
+  } catch {}
+}
+
+export function readDocsList(researchId: string, userId: string): DocsListPosition | null {
+  try {
+    const position = JSON.parse(sessionStorage.getItem(docsListKey(researchId, userId)) ?? "null");
+    return position &&
+      typeof position.search === "string" &&
+      (position.search === "" || position.search.startsWith("?")) &&
+      Number.isFinite(position.scrollY) && position.scrollY >= 0 &&
+      typeof position.rowKey === "string"
+      ? position : null;
+  } catch {
+    return null;
+  }
+}
+
+export function docsListHref(researchId: string, userId: string) {
+  return `/r/${researchId}/docs${readDocsList(researchId, userId)?.search ?? ""}`;
 }

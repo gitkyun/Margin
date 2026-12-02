@@ -333,6 +333,25 @@
     margin-bottom: var(--spacing-12);
     border-bottom: 1px solid var(--line);
   }
+  @media (min-width: 768px) {
+    .workspace-content:has(> .doc-tabs + .editor-page) {
+      --editor-tab-bar-height: 36px;
+    }
+    .doc-tabs:has(+ .editor-page) {
+      position: sticky;
+      top: 0;
+      z-index: calc(var(--z-sticky) + 2);
+      min-height: var(--editor-tab-bar-height);
+      background: var(--surface);
+    }
+    .doc-tabs + .editor-page .editor-toolbar {
+      top: calc(var(--editor-tab-bar-height) + var(--spacing-8));
+    }
+    .doc-tabs + .editor-page :is(.editor-outline, .editor-info) {
+      top: calc(var(--editor-tab-bar-height) + 76px);
+      max-height: calc(100dvh - var(--editor-tab-bar-height) - 96px);
+    }
+  }
   .doc-tabs-list,
   .doc-tabs-new {
     display: inline-flex;

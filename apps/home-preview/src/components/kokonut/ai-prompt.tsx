@@ -39,6 +39,8 @@ import {
 import { Textarea } from "@/components/kokonut/primitives/textarea";
 import { useAutoResizeTextarea } from "@/components/kokonut/primitives/use-auto-resize-textarea";
 import { cn } from "@/lib/utils";
+import { isImeComposing } from "@/lib/ime";
+import { koreanScore } from "@/lib/hangul-search";
 
 export interface PromptCommand {
   id: string;
@@ -393,7 +395,7 @@ function CommandMenu({
           <div
             aria-selected={i === activeIndex}
             className={cn(
-              "flex h-9 cursor-pointer items-center gap-2 rounded-lg px-2",
+              "flex min-h-9 cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5",
               i === activeIndex &&
                 "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] ",
             )}
@@ -405,17 +407,19 @@ function CommandMenu({
             role="option"
             tabIndex={-1}
           >
-            <span className="flex size-6 shrink-0 items-center justify-center text-[var(--text-tertiary)]  [&_svg]:size-4">
+            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center text-[var(--text-tertiary)]  [&_svg]:size-4">
               {command.icon ?? <Slash />}
             </span>
-            <span className="shrink-0 text-[var(--text-secondary)] text-sm ">
-              <MatchedLabel label={command.label} query={query ?? ""} />
-            </span>
-            {command.description && (
-              <span className="min-w-0 truncate text-[var(--text-tertiary)] text-xs ">
-                {command.description}
+            <span className="flex min-w-0 flex-1 flex-col leading-snug">
+              <span className="text-[var(--text-secondary)] text-sm ">
+                <MatchedLabel label={command.label} query={query ?? ""} />
               </span>
-            )}
+              {command.description && (
+                <span className="break-keep text-[var(--text-tertiary)] text-xs ">
+                  {command.description}
+                </span>
+              )}
+            </span>
           </div>
         ))}
       </div>
@@ -893,7 +897,20 @@ export default function AI_Prompt({
   const matches =
     slashQuery === null
       ? []
-      : commands.filter((c) => c.label.toLowerCase().includes(slashQuery));
+      : slashQuery === ""
+        ? commands
+        : commands
+            .map((c, order) => ({
+              c,
+              order,
+              score: Math.max(
+                koreanScore(c.label, slashQuery),
+                c.description ? koreanScore(c.description, slashQuery) * 0.5 : 0,
+              ),
+            }))
+            .filter((entry) => entry.score > 0)
+            .sort((a, b) => b.score - a.score || a.order - b.order)
+            .map((entry) => entry.c);
   const menuOpen = matches.length > 0 && !menuDismissed;
   const activeIndex = Math.min(menuIndex, matches.length - 1);
 
@@ -998,7 +1015,7 @@ export default function AI_Prompt({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Enter during IME composition confirms the candidate; it must not submit.
-    if (e.nativeEvent.isComposing) {
+    if (isImeComposing(e)) {
       return;
     }
     if (menuOpen && handleMenuKey(e)) {

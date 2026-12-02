@@ -1,8 +1,10 @@
 import type { ReviewRequest, WorkspaceData } from "./domain";
 
 export interface ReviewPermissions {
-  /** 연구 소유자 또는 활성 편집자 멤버로서 공유 설정·재확인 요청 등 연구 측 관리를 할 수 있는지 */
+  /** 연구 소유자 또는 활성 연구 멤버인지 */
   canManageResearch: boolean;
+  /** 보낸 쪽에서 공유 설정과 재확인 요청을 관리할 수 있는지 */
+  canManageSending: boolean;
   /** 이 검토 요청의 지정된 지도교수인지 (연구 편집자 멤버 여부와 무관) */
   isAssignedProfessor: boolean;
   /** 검토 요청을 열람할 수 있는지 */
@@ -14,9 +16,7 @@ export interface ReviewPermissions {
 }
 
 /**
- * 검토 요청 화면의 행동별 권한을 서버 RPC(rms_can_read_request·rms_respond·rms_set_sharing·rms_recheck)와
- * 같은 기준으로 계산합니다. 교수가 연구의 편집자 멤버로 초대되어 있어도 이 검토의 지정 교수(professorId)라면
- * 응답 권한(canRespondLatest)을 유지합니다(U10-01).
+ * 지정 교수는 연구 편집 권한이 있어도 해당 검토에서는 받는 쪽 권한을 적용합니다.
  */
 export function reviewPermissions(
   request: ReviewRequest | undefined,
@@ -26,6 +26,7 @@ export function reviewPermissions(
   if (!request) {
     return {
       canManageResearch: false,
+      canManageSending: false,
       isAssignedProfessor: false,
       canRead: false,
       canWrite: false,
@@ -35,6 +36,7 @@ export function reviewPermissions(
   const research = data.researches.find((r) => r.id === request.researchId);
   const canManageResearch =
     !!research &&
+    !research.deletedAt &&
     (research.ownerId === userId ||
       data.members.some(
         (m) =>
@@ -43,12 +45,15 @@ export function reviewPermissions(
           m.status === "active",
       ));
   const isAssignedProfessor = request.professorId === userId;
+  const canManageSending = canManageResearch && !isAssignedProfessor;
   const canRead =
-    canManageResearch || (isAssignedProfessor && request.status === "shared");
+    !research?.deletedAt &&
+    (canManageSending || (isAssignedProfessor && request.status === "shared"));
   const canWrite = canRead && request.status === "shared";
   const canRespondLatest = isAssignedProfessor && canWrite;
   return {
     canManageResearch,
+    canManageSending,
     isAssignedProfessor,
     canRead,
     canWrite,

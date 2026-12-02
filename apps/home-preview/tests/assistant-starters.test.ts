@@ -36,20 +36,36 @@ const ids = (path: string, data = base) =>
 
 describe("assistantStarters (IA v2 06 §2.6)", () => {
   it("기록됨: 요약이 없으면 정리하기, 남은 피드백이 있으면 수정 방법 제안", () => {
-    expect(ids("/r/r/meetings/m1")).toEqual(["organize"]);
-    expect(ids("/r/r/meetings/m2")).toEqual(["revisions"]);
+    expect(ids("/r/r/meetings/m1")).toEqual([
+      "organize",
+      "next-step",
+      "prepare-feedback",
+    ]);
+    expect(ids("/r/r/meetings/m2")).toEqual([
+      "revisions",
+      "next-step",
+      "prepare-feedback",
+    ]);
   });
 
   it("준비: 넘어온 할 일이 있으면 보여 줄 것 정리, 늘 질문 제안", () => {
-    expect(ids("/r/r/meetings/m3")).toEqual(["prepare", "questions"]);
+    expect(ids("/r/r/meetings/m3")).toEqual([
+      "prepare",
+      "questions",
+      "next-step",
+    ]);
   });
 
   it("글: 안 다룬 연결 피드백이 있으면 그 점검, 늘 흐름 점검", () => {
-    expect(ids("/r/r/docs/w/d1")).toEqual(["doc-feedback", "doc-flow"]);
+    expect(ids("/r/r/docs/w/d1")).toEqual([
+      "doc-feedback",
+      "doc-flow",
+      "next-step",
+    ]);
   });
 
   it("홈: 남은 할 일이 있으면 이번 주 정리", () => {
-    expect(ids("/r/r")).toEqual(["week"]);
+    expect(ids("/r/r")).toEqual(["week", "next-step", "prepare-feedback"]);
   });
 
   it("기록이 거의 없으면 어디서나 파일 올리기를 권하고, 세 개를 넘지 않는다", () => {
@@ -60,8 +76,12 @@ describe("assistantStarters (IA v2 06 §2.6)", () => {
       feedback: [],
       tasks: [],
     } as never;
-    expect(ids("/r/r/assistant", empty)).toEqual(["upload"]);
-    expect(ids("/r/r/meetings/m3").length).toBeLessThanOrEqual(3);
+    expect(ids("/r/r/assistant", empty)).toEqual([
+      "upload",
+      "next-step",
+      "prepare-feedback",
+    ]);
+    expect(ids("/r/r/meetings/m3")).toHaveLength(3);
     // 다른 연구·없는 기록은 권하지 않는다
     expect(ids("/r/other/meetings/m1")).toEqual([]);
   });

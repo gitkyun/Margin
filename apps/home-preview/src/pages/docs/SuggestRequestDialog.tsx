@@ -29,6 +29,7 @@ export function SuggestRequestDialog({
   open,
   onOpenChange,
   hasSelection,
+  selectedText = "",
   feedback,
   busy,
   onSubmit,
@@ -36,6 +37,7 @@ export function SuggestRequestDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   hasSelection: boolean;
+  selectedText?: string;
   feedback: { feedback: Feedback; number: number }[];
   busy: boolean;
   onSubmit: (request: SuggestRequest) => void;
@@ -84,6 +86,16 @@ export function SuggestRequestDialog({
                   { value: "all", label: t("글 전체") },
                 ]}
               />
+            )}
+            {hasSelection && scope === "selection" && selectedText && (
+              <blockquote
+                className="suggest-request-selection"
+                aria-label={t("선택한 범위")}
+              >
+                {selectedText.length > 240
+                  ? `${selectedText.slice(0, 240)}…`
+                  : selectedText}
+              </blockquote>
             )}
             <label className="field">
               <span>{t("지시 (선택)")}</span>

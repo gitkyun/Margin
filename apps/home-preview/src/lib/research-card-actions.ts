@@ -1,4 +1,33 @@
 import { t } from "./i18n";
+import { toast } from "sonner";
+import type { Research } from "./domain";
+import { friendlyError } from "./supabase";
+import type { WorkspaceContextValue } from "./workspace-contract";
+
+export async function moveResearchToTrash(
+  research: Research,
+  saveResearch: WorkspaceContextValue["saveResearch"],
+) {
+  const trashed = await saveResearch({
+    ...research,
+    deletedAt: new Date().toISOString(),
+  });
+  toast.success(t("휴지통으로 옮겼어요. 공유 중이던 검토 요청은 중지됐어요."), {
+    duration: 6000,
+    action: {
+      label: t("되돌리기"),
+      onClick: () => {
+        void saveResearch({ ...trashed, deletedAt: undefined })
+          .then(() =>
+            toast.success(
+              t("연구를 복원했어요. 검토 요청 공유는 직접 다시 시작해 주세요."),
+            ),
+          )
+          .catch((e) => toast.error(friendlyError(e)));
+      },
+    },
+  });
+}
 
 /** 내 연구 목록(/r) 카드의 동작. 우클릭 메뉴와 ⋯ 메뉴가 같은 목록을 씁니다. */
 export type ResearchCardActionId =
@@ -38,6 +67,7 @@ export function researchListView(value: string | null): ResearchListView {
 export function researchCardActions(
   view: ResearchListView,
   owner: boolean,
+  completed = false,
 ): ResearchCardAction[] {
   if (view === "trash")
     return owner ? [{ id: "restore", label: t("복원"), icon: "refresh" }] : [];
@@ -73,7 +103,7 @@ export function researchCardActions(
     view === "archived"
       ? {
           id: "unarchive",
-          label: t("진행 중으로 복원"),
+          label: completed ? t("완료된 연구로 복원") : t("진행 중으로 복원"),
           icon: "refresh",
           separated: true,
         }

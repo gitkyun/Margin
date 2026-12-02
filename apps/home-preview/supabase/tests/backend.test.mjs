@@ -867,3 +867,76 @@ test('Wave 2 Slice 1: new materials default to private, keep existing shared vis
  assert.equal(retryVer.id,privVer.id)
  assert.equal(retryVer.number,1)
 })
+
+test('review sender permissions follow the current recipient and preserve rounds after sharing stops', async () => {
+ const invite = email => inputCall('rms_member_action', {action:'invite', researchId:ids.research, email})
+ const accept = () => inputCall('rms_member_action', {action:'accept', researchId:ids.research})
+ await as(ids.student)
+ await invite('professor@example.test')
+ await invite('next@example.test')
+ const result = await save('results', {
+  ...base('bfafabab-abab-4bab-8bab-abababababac'),
+  kind:'other', title:'인용문 수정', description:'인용문을 추가했어요.',
+  feedbackIds:[], taskIds:[], location:'', visibility:'shared',
+ })
+ const shared = await inputCall('rms_create_review', {
+  researchId:ids.research, title:'공동편집 연구 검토', professorEmail:'professor@example.test', resultIds:[result.id],
+ })
+ const initial = await call('rms_bootstrap')
+ const item = initial.reviewItems.find(entry => entry.requestId === shared.id)
+ const firstRound = initial.rounds.find(entry => entry.itemId === item.id)
+ const recheck = {
+  requestId:shared.id, itemId:item.id, resultId:result.id, requestKey:'bfafabab-abab-4bab-8bab-abababababab',
+ }
+ const setSharing = (status, professorEmail) =>
+  inputCall('rms_set_sharing', {requestId:shared.id, status, professorEmail})
+
+ await as(ids.professor)
+ await accept()
+ assert.equal(await call('rms_can_edit_research', [ids.research]), true)
+ await failure(() => setSharing('shared', 'next@example.test'), '42501')
+ await failure(() => setSharing('stopped'), '42501')
+ await failure(() => inputCall('rms_recheck', recheck), '42501')
+ const firstResponse = await inputCall('rms_respond', {
+  roundId:firstRound.id, result:'changes_requested', comment:'인용문을 보완해 주세요.',
+ })
+ const firstComment = await inputCall('rms_comment', {roundId:firstRound.id, body:'참고할 자료를 남겨요.'})
+
+ await db.exec('reset role')
+ await db.query("select set_config('request.jwt.claim.sub','',false)")
+ await db.exec('set role anon')
+ await failure(() => setSharing('stopped'), '42501')
+ await failure(() => inputCall('rms_recheck', recheck), '42501')
+ await as(ids.newProfessor)
+ await failure(() => setSharing('stopped'), '42501')
+ await failure(() => inputCall('rms_recheck', recheck), '42501')
+ await accept()
+ const revised = await save('results', {...result, description:'인용문에 출처를 달았어요.'})
+ const secondRound = await inputCall('rms_recheck', recheck)
+ assert.equal(secondRound.number, 2)
+ assert.equal(secondRound.description, revised.description)
+ assert.equal((await inputCall('rms_recheck', recheck)).id, secondRound.id)
+
+ await as(ids.student)
+ await setSharing('shared', 'next@example.test')
+ await as(ids.newProfessor)
+ await failure(() => inputCall('rms_recheck', recheck), '42501')
+ await as(ids.professor)
+ await setSharing('stopped')
+ const stopped = await call('rms_bootstrap')
+ assert.equal(stopped.reviews.find(entry => entry.id === shared.id).status, 'stopped')
+ const rounds = stopped.rounds.filter(entry => entry.itemId === item.id)
+ assert.deepEqual(rounds.map(entry => entry.id), [firstRound.id, secondRound.id])
+ assert.deepEqual(rounds[0], firstRound)
+ assert.deepEqual(stopped.responses.find(entry => entry.roundId === firstRound.id), firstResponse)
+ assert.equal(stopped.comments.find(entry => entry.id === firstComment.id).body, firstComment.body)
+
+ await as(ids.newProfessor)
+ assert.equal(await call('rms_can_edit_research', [ids.research]), true)
+ assert.equal(await call('rms_can_read_request', [shared.id]), false)
+ assert.equal(await call('rms_can_read_round', [firstRound.id]), false)
+ const recipient = await call('rms_bootstrap')
+ assert.ok(!recipient.reviews.some(entry => entry.id === shared.id))
+ assert.ok(!recipient.rounds.some(entry => entry.requestId === shared.id))
+ await failure(() => inputCall('rms_respond', {roundId:secondRound.id, result:'confirmed'}), '42501')
+})

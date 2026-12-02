@@ -30,7 +30,9 @@ import {
   phaseTitles,
   recordBase,
   uid,
+  type Meeting,
   type Research,
+  type ResearchPhase,
 } from "@/lib/domain";
 import { seoulNowTime, seoulToday } from "@/lib/home-meeting";
 import { expandIntoHome } from "@/lib/expand-home";
@@ -59,8 +61,11 @@ const MEETING_CHOICES: { kind: MeetingAnswer["kind"]; label: string }[] = [
 /** 저장이 중간에 끊겼다가 다시 시도할 때 같은 기록을 두 번 만들지 않도록 기억합니다. */
 interface SaveProgress {
   research?: Research;
-  phases: number;
-  meeting: boolean;
+  phaseIndex?: number;
+  phases: ResearchPhase[];
+  phasesSaved: number;
+  meeting?: Meeting;
+  saving: boolean;
 }
 
 function meetingSummary(answer: MeetingAnswer | null, today: string): string {
@@ -81,7 +86,11 @@ export function OnboardingPage() {
   const navigate = useNavigate();
   const today = seoulToday();
   const researchId = useRef(uid());
-  const progress = useRef<SaveProgress>({ phases: 0, meeting: false });
+  const progress = useRef<SaveProgress>({
+    phases: [],
+    phasesSaved: 0,
+    saving: false,
+  });
   const nameInput = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -191,10 +200,11 @@ export function OnboardingPage() {
     phaseIndex: number | null;
     meeting: MeetingAnswer | null;
   }) {
-    if (pending || !requireName()) return;
+    const saved = progress.current;
+    if (saved.saving || !requireName()) return;
+    saved.saving = true;
     setPending(true);
     try {
-      const saved = progress.current;
       if (!saved.research) {
         const stamp = now();
         saved.research = await saveResearch({
@@ -214,25 +224,31 @@ export function OnboardingPage() {
         });
       }
       const id = saved.research.id;
-      if (answers.phaseIndex !== null) {
+      // 응답이 끊기기 전에 저장됐을 수 있어, 시도한 기록은 같은 내용과 ID로 다시 보냅니다.
+      const author = { createdBy: user.id, updatedBy: user.id };
+      if (answers.phaseIndex !== null) saved.phaseIndex ??= answers.phaseIndex;
+      if (saved.phaseIndex !== undefined) {
         for (const [index, title] of phaseTitles.entries()) {
-          if (index < saved.phases) continue;
-          await save("phases", {
+          if (index < saved.phasesSaved) continue;
+          const phase = (saved.phases[index] ??= {
             ...recordBase(id),
+            ...author,
             title,
             order: index,
-            status: index === answers.phaseIndex ? "active" : "planned",
+            status: index === saved.phaseIndex ? "active" : "planned",
             dependsOn: [],
             dueDate: null,
             visibility: "shared",
           });
-          saved.phases = index + 1;
+          await save("phases", phase);
+          saved.phasesSaved = index + 1;
         }
       }
       const meeting = onboardingMeeting(answers.meeting, today, seoulNowTime());
       if (meeting && !saved.meeting) {
-        await save("meetings", {
+        saved.meeting = {
           ...recordBase(id),
+          ...author,
           ...meeting,
           status: "preparing",
           goal: "",
@@ -242,13 +258,14 @@ export function OnboardingPage() {
           taskIds: [],
           versionIds: [],
           questionIds: [],
-        });
-        saved.meeting = true;
+        };
       }
+      if (saved.meeting) await save("meetings", saved.meeting);
       openHome(id);
     } catch (error) {
       // 입력은 그대로 두고 같은 자리에서 다시 시도할 수 있게 합니다.
       toast.error(friendlyError(error));
+      saved.saving = false;
       setPending(false);
     }
   }
@@ -335,7 +352,7 @@ export function OnboardingPage() {
                     <h1 tabIndex={-1}>{t("이렇게 시작할게요")}</h1>
                     <p className="ob-help">
                       {t(
-                        "연구를 만든 뒤에도 이름, 단계, 미팅, 연구 방향은 모두 바꿀 수 있어요.",
+                        "이름, 단계, 미팅, 연구 방향은 나중에 바꿀 수 있어요.",
                       )}
                     </p>
                   </>

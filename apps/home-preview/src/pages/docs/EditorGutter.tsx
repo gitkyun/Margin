@@ -85,10 +85,18 @@ export function EditorGutter({
         >
           {group.tasks.map((task) => {
             const done = task.status === "done";
+            const missingAnchor =
+              group.anchor === null && !!task.sectionAnchor?.trim();
+            const taskLabel = missingAnchor
+              ? t("{title} · 찾을 수 없는 제목: {anchor}", {
+                  title: task.title,
+                  anchor: task.sectionAnchor!.trim(),
+                })
+              : task.title;
             return (
               <div key={task.id} className="editor-gutter-task">
                 <span className="editor-gutter-row">
-                  <Hint label={task.title}>
+                  <Hint label={taskLabel}>
                     <Checkbox
                       size="small"
                       checked={done}
@@ -97,7 +105,7 @@ export function EditorGutter({
                       onCheckedChange={() => onToggle(task)}
                     />
                   </Hint>
-                  <Hint label={task.title}>
+                  <Hint label={taskLabel}>
                     <button
                       type="button"
                       className="editor-gutter-open"

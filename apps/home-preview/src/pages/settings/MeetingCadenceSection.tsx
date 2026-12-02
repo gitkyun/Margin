@@ -25,16 +25,25 @@ const DEFAULT_CADENCE: MeetingCadence = { weekday: 3, time: "14:00", every: 1 };
  * '다음 미팅 잡기'를 열 때 날짜·시각을 미리 채우는 데만 씁니다.
  */
 export function MeetingCadenceSection({ researchId }: { researchId?: string }) {
-  const { data, saveResearch } = useWorkspace();
+  const { data, user, mode, saveResearch } = useWorkspace();
   const research = data.researches.find((r) => r.id === researchId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (!research) return null;
   const cadence = readCadence(research.meetingCadence);
-  const readOnly = !!research.archivedAt;
+  const hasPermission =
+    research.ownerId === user.id ||
+    data.members.some(
+      (m) =>
+        m.researchId === research.id &&
+        m.userId === user.id &&
+        m.status === "active",
+    );
+  const previewOnly = mode === "preview";
+  const readOnly = !!research.archivedAt || previewOnly || !hasPermission;
 
   async function save(next: MeetingCadence | null) {
-    if (!research) return;
+    if (!research || readOnly) return;
     setBusy(true);
     setError("");
     try {
@@ -47,7 +56,7 @@ export function MeetingCadenceSection({ researchId }: { researchId?: string }) {
     }
   }
   const change = (patch: Partial<MeetingCadence>) =>
-    cadence && void save({ ...cadence, ...patch });
+    cadence && !readOnly && void save({ ...cadence, ...patch });
 
   const next =
     cadence &&
@@ -55,6 +64,13 @@ export function MeetingCadenceSection({ researchId }: { researchId?: string }) {
       cadence,
       data.meetings.filter((m) => m.researchId === research.id),
     );
+  const readOnlyNotice = research.archivedAt
+    ? t("보관한 연구는 미팅 주기를 바꿀 수 없어요.")
+    : previewOnly
+      ? t("미리보기에서는 미팅 주기를 바꿀 수 없어요.")
+      : !hasPermission
+        ? t("이 연구의 소유자와 공동연구자만 미팅 주기를 바꿀 수 있어요.")
+        : "";
   return (
     <section className="settings-section meeting-cadence">
       <h2>{t("미팅 주기")}</h2>
@@ -68,7 +84,7 @@ export function MeetingCadenceSection({ researchId }: { researchId?: string }) {
           {error}
         </p>
       )}
-      {readOnly && <p>{t("보관한 연구는 미팅 주기를 바꿀 수 없어요.")}</p>}
+      {readOnlyNotice && <p className="inline-notice">{readOnlyNotice}</p>}
       <div className="preferences-list">
         <label>
           <span>{t("정해진 미팅 요일이 있어요")}</span>

@@ -1,10 +1,11 @@
 import { t, tc } from "@/lib/i18n";
 
-/** IA v2 상단 메뉴 넷(00 D3, 02 §3.1). 휴대폰 아래 탭(02 §6)도 같은 목록을 씁니다. */
+/** 위 메뉴와 휴대폰 아래 탭이 공유하는 연구 화면 이름과 경로입니다. */
 export interface ShellMenu {
   key: "home" | "meetings" | "tasks" | "docs";
   /** `/r/:id` 뒤에 붙는 경로. 홈은 빈 문자열. */
   path: string;
+  search?: string;
   /** 미리보기 말풍선·단축키 표시에 쓰는 지금 화면 경로 */
   previewPath: string;
   label: string;
@@ -50,9 +51,10 @@ export const SHELL_MENUS: readonly ShellMenu[] = [
   {
     key: "docs",
     path: "docs",
+    search: "?kind=writing",
     previewPath: "writing",
-    label: t("글·자료"),
-    tabLabel: tc("tabbar", "글·자료"),
+    label: t("원고"),
+    tabLabel: tc("tabbar", "원고"),
     icon: "file",
     alsoActive: ["/writing", "/materials"],
   },

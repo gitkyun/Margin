@@ -1,4 +1,4 @@
-import { useAIUsage, formatCredits, runCreditUsage } from "@/lib/ai-usage";
+import { useAIUsage, formatCredits, remainingCreditLabel, runCreditUsage } from "@/lib/ai-usage";
 import { t } from "@/lib/i18n";
 import "./ai-controls.css";
 
@@ -15,9 +15,7 @@ export function AICreditStatus({ runId }: { runId?: string }) {
               credits: formatCredits(actual),
             })
         : credits
-          ? t("내 잔액 · {credits}크레딧", {
-              credits: formatCredits(credits.balance),
-            })
+          ? remainingCreditLabel(credits)
           : usage.isError
             ? t("크레딧 정보를 불러오지 못했어요.")
             : t("크레딧 정보는 서버 연결 후 표시돼요.")}

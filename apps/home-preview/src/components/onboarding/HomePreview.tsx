@@ -7,8 +7,7 @@ import { Icon } from "@/components/icons";
 import { formatDate, relativeDay } from "@/lib/domain";
 import type { OnboardingMeeting } from "@/lib/onboarding";
 
-/** 상단 줄 메뉴 넷(IA v2 02 §3). 홈이 켜져 있습니다. */
-const MENUS = [t("홈"), t("미팅"), t("할 일"), t("글·자료")];
+const MENUS = [t("홈"), t("미팅"), t("원고")];
 
 export interface HomePreviewProps {
   name: string;
@@ -72,6 +71,10 @@ export function HomePreview({
             ))}
           </span>
           <i className="ob-skel ob-topbar-search" />
+          <span className="ob-topbar-review">
+            <Icon name="send" size={12} />
+            {t("교수님께 보내기")}
+          </span>
         </div>
         <div className="ob-main">
           <div className="ob-head">
@@ -89,6 +92,15 @@ export function HomePreview({
                 <i className="ob-skel ob-skel-line" />
               )}
             </div>
+            {advisorCount > 0 && (
+              <span className="ob-chip ob-filled">
+                <Icon name="users" size={12} />
+                {t("지도교수 {count}명", { count: advisorCount })}
+              </span>
+            )}
+          </div>
+          <div className="ob-card ob-card-flow">
+            <span className="ob-card-label">{t("연구 흐름")}</span>
             <div className="ob-chips">
               {phaseTitle ? (
                 <span className="ob-chip ob-filled" data-part="phase">
@@ -99,12 +111,6 @@ export function HomePreview({
                 (phaseTitle === undefined || focus === "phase") && (
                   <i className="ob-skel ob-skel-chip" data-part="phase" />
                 )
-              )}
-              {advisorCount > 0 && (
-                <span className="ob-chip ob-filled">
-                  <Icon name="users" size={12} />
-                  {t("지도교수 {count}명", { count: advisorCount })}
-                </span>
               )}
             </div>
           </div>

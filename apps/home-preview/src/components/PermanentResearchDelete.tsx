@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SlideToConfirm } from "./SlideToConfirm";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useWorkspace } from "@/lib/workspace";
@@ -32,12 +32,14 @@ export function PermanentResearchDelete({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const busyRef = useRef(false);
   /**
    * 슬라이드를 끝까지 밀면 서버에서 삭제합니다. 서버는 소유자·휴지통 상태를 다시 확인하고
    * 확인 값으로 연구 이름을 받으므로, 화면에 보이는 이 연구의 이름을 그대로 넘겨요.
    */
   async function remove() {
-    if (busy) return;
+    if (busyRef.current || busy) return;
+    busyRef.current = true;
     setBusy(true);
     setError("");
     try {
@@ -70,6 +72,7 @@ export function PermanentResearchDelete({
     } catch (e) {
       setError(friendlyError(e));
     } finally {
+      busyRef.current = false;
       setBusy(false);
       void client.invalidateQueries({
         queryKey: ["pending-deletions", w.user.id],

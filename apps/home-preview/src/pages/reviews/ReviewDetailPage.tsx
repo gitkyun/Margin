@@ -65,7 +65,6 @@ import {
   type PdfPin,
   type PdfViewerHandle,
 } from "@/components/PdfViewer";
-import { SlideToConfirm } from "@/components/SlideToConfirm";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { playCue } from "@/lib/ui-sound";
 import { useWorkspace } from "@/lib/workspace";
@@ -397,10 +396,10 @@ function CommentThread({
       {authorLine(comment)}
       {bodyOf(comment)}
       <div className="review-comment-actions">
-        {comment.resolved && (
+        {comment.resolved && !comment.deletedAt && (
           <StatusBadge tone="neutral">{t("해결됨")}</StatusBadge>
         )}
-        {canWrite && (
+        {canWrite && !comment.deletedAt && (
           <>
             <button
               type="button"
@@ -521,6 +520,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const permissions = reviewPermissions(request, user.id, data);
   const isOwner = permissions.canManageResearch;
   const isProfessor = permissions.isAssignedProfessor;
+  const canManageSending = permissions.canManageSending;
   const canRead = permissions.canRead;
   const canWrite = permissions.canWrite;
   const canRespond =
@@ -567,6 +567,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const [recheckConfirmed, setRecheckConfirmed] = useState(false);
   const [history, setHistory] = useState<Record<string, ReviewResponse[]>>({});
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyError, setHistoryError] = useState("");
   // 해결한 댓글은 접어 두고, 펼친 상태는 차수를 바꾸면 처음으로 돌아가요(감사 F6).
   const [resolvedOpen, setResolvedOpen] = useState(false);
   const scrolledAnchor = useRef("");
@@ -666,10 +667,16 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     setError("");
     setReasonError("");
     setHistoryOpen(false);
+    setHistoryError("");
+    setPinMode(false);
     setResolvedOpen(false);
   }, [round?.id]);
+  const activeCommentCount = comments.filter((c) => !c.deletedAt).length;
   const commentThreads = comments.filter(
-    (r) => !r.parentId || !comments.some((parent) => parent.id === r.parentId),
+    (r) =>
+      (!r.parentId || !comments.some((parent) => parent.id === r.parentId)) &&
+      (!r.deletedAt ||
+        comments.some((reply) => reply.parentId === r.id && !reply.deletedAt)),
   );
   const { open: openThreads, resolved: resolvedThreads } =
     splitResolvedThreads(commentThreads);
@@ -711,7 +718,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     <CommentThread
       key={record.id}
       comment={record}
-      replies={comments.filter((reply) => reply.parentId === record.id)}
+      replies={comments.filter(
+        (reply) => reply.parentId === record.id && !reply.deletedAt,
+      )}
       canWrite={canWrite}
       busy={!!busy}
       userId={user.id}
@@ -750,7 +759,11 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               `delete-${target.id}`,
               () => deleteComment(target.id),
               t("댓글을 삭제했어요."),
-            );
+            ).then((deleted) => {
+              if (deleted && round && replyTo[round.id]?.id === target.id) {
+                setReplyTo((current) => ({ ...current, [round.id]: undefined }));
+              }
+            });
         })
       }
     />
@@ -792,7 +805,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           result: chosenResult,
           comment: draft.comment.trim(),
         }),
-      t("이 항목의 검토 결과를 저장했어요."),
+      t("검토 결과를 저장했어요."),
     );
     if (saved)
       setResponseDrafts((current) => {
@@ -820,6 +833,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     }
   };
   const copyLink = async () => {
+    if (!canManageSending) return;
     try {
       const url = new URL(`/reviews/${requestId}`, window.location.origin);
       if (item) url.searchParams.set("item", item.id);
@@ -843,13 +857,13 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     status: "shared" | "stopped",
     changeEmail: boolean,
   ) => {
-    if (!request || !isOwner) return;
+    if (!request || !canManageSending) return;
     if (
       changeEmail &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sharingEmail.trim())
     ) {
       setEmailError(
-        t("이메일 형식이 맞지 않아요. 교수님 계정 이메일을 확인해 주세요."),
+        t("교수님 계정의 이메일 주소를 확인해 주세요."),
       );
       emailInput.current?.focus();
       return;
@@ -872,7 +886,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     if (saved) setSharingOpen(false);
   };
   const submitRecheck = async () => {
-    if (!request || !item || !privateResult || !recheckConfirmed) return;
+    if (!canManageSending || request?.status !== "shared" || !item || !privateResult || !recheckConfirmed) return;
     const issue = evidenceIssue(privateResult, data);
     if (issue) {
       setError(issue);
@@ -911,9 +925,16 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       responseHistory?: (roundId: string) => Promise<ReviewResponse[]>;
     };
     if (!historyContext.responseHistory) return;
-    const saved = await doAction("history", async () => {
-      const values = await historyContext.responseHistory!(round.id);
-      setHistory((current) => ({ ...current, [round.id]: values }));
+    setHistoryError("");
+    const saved = await runBusy("history", async () => {
+      try {
+        const values = await historyContext.responseHistory!(round.id);
+        setHistory((current) => ({ ...current, [round.id]: values }));
+        return true;
+      } catch (failure) {
+        setHistoryError(errorText(failure));
+        return false;
+      }
     });
     if (saved) setHistoryOpen(true);
   };
@@ -933,7 +954,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         <EmptyState
           title={t("이 검토를 열 수 없어요")}
           description={t(
-            "공유가 중지되었거나 지금 로그인한 계정에 열람 권한이 없어요. 학생이 지정한 교수 계정으로 로그인했는지 확인해 주세요.",
+            "공유가 중지됐거나 이 계정에 열람 권한이 없어요.",
           )}
           action={
             <div className="button-row">
@@ -960,6 +981,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       </main>
     );
   const openSharing = () => {
+    if (!canManageSending) return;
     setSharingEmail(request.professorEmail);
     setError("");
     setEmailError("");
@@ -967,7 +989,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   };
   const sharedLine = (
     <>
-      {isOwner
+      {canManageSending
         ? t("{email}에게 공유", { email: request.professorEmail })
         : t("학생이 보낸 수정 내용")}{" "}
       · {timeText(request.createdAt)}
@@ -1024,7 +1046,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   disabled: !!busy,
                   onSelect: () => void refresh(),
                 },
-                ...(isOwner
+                ...(canManageSending
                   ? [
                       {
                         id: "sharing",
@@ -1036,7 +1058,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   : []),
               ]}
               primary={
-                isOwner
+                canManageSending
                   ? [
                       {
                         id: "copy-link",
@@ -1086,7 +1108,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           )}
         </div>
       )}
-      {isOwner && request.status === "shared" && (
+      {canManageSending && request.status === "shared" && (
         <ReviewNotifyBar
           requestId={request.id}
           requestTitle={request.title}
@@ -1099,11 +1121,11 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         <div className="review-stopped-banner">
           <Icon name="lock" size={16} />
           {t(
-            "공유를 중지한 검토예요. 교수님은 열 수 없고, 지금까지의 검토 기록은 그대로 남아요.",
+            "공유를 중지했어요. 검토 링크로는 열 수 없고, 지금까지의 기록은 남아요.",
           )}
         </div>
       )}
-      {!isOwner && (
+      {!canManageSending && (
         <div className="review-direction-bar">
           <RequestDirection
             name={request.researchName}
@@ -1189,7 +1211,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     }))}
                   />
                 </div>
-                {isOwner && request.status === "shared" && (
+                {canManageSending && request.status === "shared" && (
                   <Button
                     variant="outline"
                     disabled={!!busy || !privateResult}
@@ -1299,6 +1321,19 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       <strong>{version.fileName}</strong>
                       <span>{t("보낸 당시 파일")}</span>
                     </div>
+                    {pinMode && canWrite && (
+                      <div className="review-pin-bar" role="status">
+                        <span>{t("PDF에서 위치를 누르세요")}</span>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setPinMode(false)}
+                        >
+                          {t("취소")}
+                        </Button>
+                      </div>
+                    )}
                     <SectionBoundary resetKeys={[round.id]}>
                       <PdfViewer
                         key={round.id}
@@ -1400,7 +1435,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   )}
                   {/* ‘추가 수정 필요’를 받은 학생이 고칠 곳으로 바로 갑니다(검수 H-1).
                       교수 결과와 학생의 수정 결과 상태는 합치지 않고 길만 이어 줍니다. */}
-                  {isOwner &&
+                  {canManageSending &&
                     response?.result === "changes_requested" &&
                     privateResult && (
                       <span className="review-fit-button">
@@ -1550,7 +1585,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                               current: round.number,
                             },
                           )
-                        : isOwner
+                        : canManageSending
                           ? t("교수님 응답은 여기에 보여요.")
                           : t("공유 중일 때 응답할 수 있어요.")}
                     </p>
@@ -1579,8 +1614,15 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                         ? t("이력 불러오는 중")
                         : historyOpen
                           ? t("응답 변경 이력 닫기")
-                          : t("응답 변경 이력 보기")}
+                          : historyError
+                            ? t("이력 다시 불러오기")
+                            : t("응답 변경 이력 보기")}
                     </button>
+                  )}
+                  {historyError && (
+                    <p className="review-form-error" role="alert">
+                      {historyError}
+                    </p>
                   )}
                   {historyOpen && (
                     <div className="review-response-history">
@@ -1603,9 +1645,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 <section className="review-comments-card">
                   <div className="section-heading">
                     <h3>{t("댓글")}</h3>
-                    <span className="meta">{comments.length}</span>
+                    <span className="meta">{activeCommentCount}</span>
                   </div>
-                  {!comments.length && (
+                  {!commentThreads.length && (
                     <p className="review-no-comments">
                       {t("아직 댓글이 없어요.")}
                     </p>
@@ -1763,7 +1805,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         )}
       </div>
       <Dialog
-        open={sharingOpen}
+        open={canManageSending && sharingOpen}
         onOpenChange={(value: boolean) => {
           if (!busy) {
             setSharingOpen(value);
@@ -1788,6 +1830,15 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               <StatusBadge tone={sharingTone[request.status]}>
                 {sharingLabels[request.status]}
               </StatusBadge>
+            </div>
+            <div className="review-sharing-current">
+              <span>{t("공유 범위")}</span>
+              <span>
+                {t("검토 항목 {count}개", { count: items.length })} ·{" "}
+                {t(
+                  "이 요청에 담긴 내용만 공개돼요. 학생의 개인 기록은 공유되지 않아요.",
+                )}
+              </span>
             </div>
             <Field
               label={t("교수 계정 이메일")}
@@ -1838,14 +1889,23 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   {t("다시 공유")}
                 </Button>
               ) : (
-                // 실수로 누르지 않게 끝까지 밀어야 공유를 멈춰요.
-                <SlideToConfirm
-                  label={t("밀어서 공유 중지")}
-                  confirmLabel={t("공유를 중지하는 중")}
-                  tone="danger"
+                <Button
+                  variant="outline"
                   disabled={!!busy}
-                  onConfirm={() => saveSharing("stopped", false)}
-                />
+                  onClick={async () => {
+                    const confirmed = await askConfirm({
+                      title: t("검토 공유를 중지할까요?"),
+                      description: t(
+                        "{email} 계정은 검토를 열 수 없게 돼요. 보낸 내용과 응답은 남아요.",
+                        { email: request.professorEmail },
+                      ),
+                      confirmLabel: t("공유 중지"),
+                    });
+                    if (confirmed) await saveSharing("stopped", false);
+                  }}
+                >
+                  {t("공유 중지")}
+                </Button>
               )}
             </div>
           </DialogBody>
@@ -1872,7 +1932,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         </DialogContent>
       </Dialog>
       <Dialog
-        open={recheckOpen}
+        open={canManageSending && request.status === "shared" && recheckOpen}
         onOpenChange={(value: boolean) => {
           if (!busy) {
             setRecheckOpen(value);
@@ -1887,10 +1947,10 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           disableOutsideClickClose
         >
           <DialogHeader>
-            <DialogTitle>{t("이 항목만 다시 확인을 요청할까요?")}</DialogTitle>
+            <DialogTitle>{t("이 항목을 다시 요청할까요?")}</DialogTitle>
             <DialogDescription>
               {t(
-                "{number}차 검토로 새로 요청해요. 이전 검토의 설명, 파일, 응답은 그대로 남고, 다른 항목은 바뀌지 않아요.",
+                "이 항목의 {number}차 검토를 만들고 이전 검토 기록은 남겨요.",
                 { number: nextRoundNumber },
               )}
             </DialogDescription>
@@ -1945,7 +2005,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     }
                   />
                   <span>
-                    {t("설명과 파일 전체가 교수님께 공개되는 것을 확인했어요.")}
+                    {privateVersion
+                      ? t("설명과 파일 전체를 교수님께 공유해요.")
+                      : t("첨부 파일 없이 위 내용을 공유해요.")}
                   </span>
                 </label>
                 {error && (
@@ -2011,13 +2073,13 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   <Icon name="refresh" size={16} />
                   {t("새로고침")}
                 </Button>
-                {isOwner && (
+                {canManageSending && (
                   <Button variant="outline" onClick={openSharing}>
                     <Icon name="settings" size={16} />
                     {t("공유 설정")}
                   </Button>
                 )}
-                {isOwner && (
+                {canManageSending && (
                   <Button onClick={copyLink}>
                     <Icon name="link" size={16} />
                     {t("링크 복사")}

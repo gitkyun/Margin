@@ -160,9 +160,11 @@ test.describe("Wave 2 Slice 1 — 글·자료 다중 수집 경험", () => {
     await expect(tray).toBeVisible();
     await expect(tray).toContainText("2개 자료 추가됨", { timeout: 15000 });
 
-    // 다시 글·자료로 복귀하면 두 자료가 목록에 있어야 함
-    await page.getByRole("link", { name: /^글/ }).first().click();
+    // 원고 메뉴로 복귀한 뒤 자료 분류를 열면 두 자료가 목록에 있어야 함
+    await page.getByRole("link", { name: /^원고/ }).first().click();
     await page.waitForURL("**/docs**");
+    await page.getByRole("navigation", { name: "글·자료 분류" })
+      .getByRole("button", { name: /^자료/ }).click();
     await expect(
       page.locator(".docs-row", { hasText: "Nav Keep Paper 1" }),
     ).toBeVisible();

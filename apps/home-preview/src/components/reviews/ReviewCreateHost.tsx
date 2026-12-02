@@ -60,9 +60,16 @@ export function ReviewCreateHost({ researchId }: { researchId: string }) {
         open
         initialResultIds={request.ids}
         onClose={() => setRequest(null)}
-        onWriteResult={() =>
-          navigate({ pathname: location.pathname, search: "?new=result" })
-        }
+        onWriteResult={() => {
+          const next = new URLSearchParams(location.search);
+          next.set("new", "result");
+          next.set("continue", "review");
+          navigate({
+            pathname: location.pathname,
+            search: next.toString(),
+            hash: location.hash,
+          });
+        }}
       />
     </Suspense>
   );

@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Icon } from "@/components/icons";
 import {
   DropdownMenu,
@@ -11,10 +11,12 @@ import {
 import { useWorkspace } from "@/lib/workspace";
 import {
   closeTab,
+  docsListHref,
   moveTab,
   neighborTab,
   openTab,
   readTabs,
+  updateTabPosition,
   writeTabs,
   type OpenTab,
 } from "@/lib/open-tabs";
@@ -22,6 +24,13 @@ import { flushEditor } from "@/lib/editor-flush";
 import "./docs.css";
 
 const DRAG_TYPE = "application/x-margin-doc-tab";
+
+function tabScrollArea(tabBar: HTMLElement | null) {
+  const content = tabBar?.closest<HTMLElement>("#main-content");
+  return content && /auto|scroll/.test(getComputedStyle(content).overflowY)
+    ? content
+    : document.scrollingElement;
+}
 
 /**
  * 글 편집(W2)·자료 보기(W3) 위의 열어 둔 탭 줄(IA v2 05 §3.2).
@@ -36,8 +45,11 @@ export function DocTabsFrame({
 }) {
   const { researchId = "", documentId, materialId } = useParams();
   const id = (kind === "w" ? documentId : materialId) ?? "";
-  const { data } = useWorkspace();
+  const { data, user } = useWorkspace();
   const navigate = useNavigate();
+  const location = useLocation();
+  const headingAnchor = new URLSearchParams(location.search).get("at");
+  const tabBar = useRef<HTMLElement>(null);
   const [tabs, setTabs] = useState<OpenTab[]>(() => readTabs(researchId));
   const [dragFrom, setDragFrom] = useState<number | null>(null);
 
@@ -69,16 +81,62 @@ export function DocTabsFrame({
     setTabs(next);
   }, [researchId, kind, id, data.documents, data.materials]);
 
+  // PDF 쪽 번호가 바뀌면 현재 탭에 기억해 전환 뒤 다시 돌아와도 같은 쪽으로 복원합니다(DOC-07).
+  useEffect(() => {
+    if (kind !== "m" || !id) return;
+    const search = new URLSearchParams(location.search);
+    const rawPage = Number(search.get("page"));
+    const versionId = search.get("ver") ?? search.get("version");
+    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.round(rawPage) : 1;
+    const stored = readTabs(researchId);
+    const existing = stored.find((tab) => tab.kind === "m" && tab.id === id);
+    if (!existing || ((existing.page ?? 1) === page && (existing.versionId ?? null) === versionId)) return;
+    const next = updateTabPosition(stored, { kind: "m", id }, { page, versionId });
+    writeTabs(researchId, next);
+    setTabs(next);
+  }, [researchId, kind, id, location.search]);
+
+  // 원고 탭을 다시 열었을 때 본문을 이전 위치로 돌립니다(DOC-07).
+  useEffect(() => {
+    if (!id || (kind === "w" && headingAnchor)) return;
+    const savedScroll =
+      kind === "w"
+        ? readTabs(researchId).find((tab) => tab.kind === "w" && tab.id === id)
+            ?.scrollY
+        : 0;
+    const frame = requestAnimationFrame(() => {
+      const area = tabScrollArea(tabBar.current);
+      if (savedScroll || area !== document.scrollingElement)
+        area?.scrollTo({ top: savedScroll ?? 0, behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [researchId, kind, id, headingAnchor]);
+
   const visible = tabs.filter(exists);
-  const hrefOf = (tab: Pick<OpenTab, "kind" | "id">) =>
-    `/r/${researchId}/docs/${tab.kind}/${tab.id}`;
+  const listHref = docsListHref(researchId, user.id);
+  function hrefOf(tab: Pick<OpenTab, "kind" | "id" | "page" | "versionId">) {
+    const href = `/r/${researchId}/docs/${tab.kind}/${tab.id}`;
+    if (tab.kind !== "m") return href;
+    const search = new URLSearchParams();
+    if (tab.versionId) search.set("ver", tab.versionId);
+    if (tab.page && tab.page > 1) search.set("page", String(tab.page));
+    return search.size ? `${href}?${search}` : href;
+  }
   function update(next: OpenTab[]) {
     writeTabs(researchId, next);
     setTabs(next);
   }
-  /** 지금 보는 글을 떠나기 전에 저장 안 한 내용을 먼저 저장합니다(05 §3.2). */
+  /** 지금 보는 글을 떠나기 전에 작업 위치와 저장 안 한 내용을 먼저 저장합니다(05 §3.2, DOC-07). */
   async function leave(href: string) {
-    if (kind === "w" && id) await flushEditor(id);
+    if (kind === "w" && id) {
+      const next = updateTabPosition(
+        readTabs(researchId),
+        { kind: "w", id },
+        { scrollY: tabScrollArea(tabBar.current)?.scrollTop ?? 0 },
+      );
+      update(next);
+      await flushEditor(id);
+    }
     // 저장에 실패했으면 화면의 이동 보호가 '저장하지 않고 이동할까요?'를 띄웁니다.
     navigate(href);
   }
@@ -90,7 +148,7 @@ export function DocTabsFrame({
       return;
     }
     // 지금 보던 탭을 닫으면 먼저 저장하고 옆 탭으로, 없으면 목록으로 갑니다.
-    const target = neighbor ? hrefOf(neighbor) : `/r/${researchId}/docs`;
+    const target = neighbor ? hrefOf(neighbor) : listHref;
     if (kind === "w" && id && !(await flushEditor(id))) {
       // 저장하지 못했으면 탭은 그대로 두고 이동만 시도합니다(이동 보호가 확인을 띄움).
       navigate(target);
@@ -110,14 +168,14 @@ export function DocTabsFrame({
 
   return (
     <>
-      <nav className="doc-tabs" aria-label={t("열어 둔 글·자료")}>
+      <nav ref={tabBar} className="doc-tabs" aria-label={t("열어 둔 글·자료")}>
         <Link
           className="doc-tabs-list"
-          to={`/r/${researchId}/docs`}
+          to={listHref}
           onClick={(event) => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey) return;
             event.preventDefault();
-            void leave(`/r/${researchId}/docs`);
+            void leave(listHref);
           }}
         >
           <Icon name="list" size={16} />

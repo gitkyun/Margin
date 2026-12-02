@@ -1,15 +1,17 @@
 import { t } from "@/lib/i18n";
-import { useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Checkbox } from "@montage-ui/core";
 import { DrawnCheck } from "@/components/DrawnCheck";
+import { Button } from "@/components/ui/button";
 import { RowUndoButton, TaskRowFrame } from "@/components/TaskRowFrame";
 import type { useTaskRowMotion } from "@/components/task-row-motion";
 import type { useTaskCompletion } from "@/lib/use-task-completion";
 import type { DetailHistoryState } from "@/lib/item-detail";
 import { dueLabel } from "@/lib/task-groups";
-import type { Task } from "@/lib/domain";
+import { now, type Task } from "@/lib/domain";
+import { selectNextMeeting } from "@/lib/home-meeting";
 import {
   RowContextMenu,
   RowMoreMenu,
@@ -18,6 +20,7 @@ import {
 } from "@/components/row-actions/RowActions";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
+import { TaskCreateDialog, type TaskCreateContext } from "./TaskCreateDialog";
 import "./tasks.css";
 
 /** YYYY-MM-DD에 날짜를 더해요(달력 날짜만, 시간대 영향 없음). */
@@ -28,9 +31,6 @@ export function addDays(day: string, days: number): string {
 }
 
 type Completion = ReturnType<typeof useTaskCompletion>;
-
-/** 줄을 눌러 연 항목 상세(앱 안에서 연 첫 단계, 02 §4.3) */
-const DETAIL_STATE: DetailHistoryState = { layer: "detail", depth: 1 };
 
 /**
  * 공통 할 일 줄(IA v2 06 §3: `TaskRow`). 체크 · 제목 · 기한 · 출처.
@@ -54,54 +54,66 @@ export function TaskRow({
 }) {
   const done = task.status === "done";
   const due = dueLabel(task.dueDate, today);
-  const busy = completion.busy.has(task.id);
+  const [changing, setChanging] = useState(false);
+  const changingRef = useRef(false);
+  const openerId = useId();
+  const detailState: DetailHistoryState & { openerId: string } = {
+    layer: "detail",
+    depth: 1,
+    openerId,
+  };
+  const busy = changing || completion.busy.has(task.id);
   const recent = completion.recent.get(task.id);
-  const { save, remove } = useWorkspace();
+  const { data, save, user } = useWorkspace();
   const navigate = useNavigate();
+  const research = data.researches.find((r) => r.id === task.researchId);
+  const canEdit = !!research && !research.archivedAt && (
+    research.ownerId === user.id ||
+    data.members.some((m) => m.userId === user.id && m.researchId === research.id && m.status === "active")
+  );
+  const nextMeeting = selectNextMeeting(
+    data.meetings.filter((m) => m.researchId === task.researchId && !m.archivedAt),
+    research?.nextMeetingId,
+  );
 
   async function update(patch: Partial<Task>, message: string) {
-    const before = task;
+    if (changingRef.current || busy || !canEdit) return;
+    changingRef.current = true;
+    setChanging(true);
     try {
-      await save("tasks", { ...task, ...patch });
+      const saved = await save("tasks", { ...task, ...patch });
       toast.success(message, {
         duration: 6000,
         action: {
           label: t("되돌리기"),
-          onClick: () => void save("tasks", before).catch(() => {}),
+          onClick: () => void save("tasks", { ...task, updatedAt: saved.updatedAt })
+            .catch((error) => toast.error(friendlyError(error))),
         },
       });
     } catch (error) {
       toast.error(friendlyError(error));
+    } finally {
+      changingRef.current = false;
+      setChanging(false);
     }
   }
-  async function archive() {
+  async function bringToNext() {
+    if (!nextMeeting || nextMeeting.taskIds.includes(task.id) || changingRef.current || busy) return;
+    changingRef.current = true;
+    setChanging(true);
     try {
-      await remove("tasks", task.id);
-      toast.success(t("보관했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () =>
-            void save("tasks", { ...task, archivedAt: undefined }).catch(
-              () => {},
-            ),
-        },
-      });
+      await save("meetings", { ...nextMeeting, taskIds: [...nextMeeting.taskIds, task.id] });
+      toast.success(t("이 미팅에 가져갔어요."));
     } catch (error) {
       toast.error(friendlyError(error));
+    } finally {
+      changingRef.current = false;
+      setChanging(false);
     }
   }
   const postpone = (days: number, label: string) =>
-    void update(
-      {
-        dueDate: addDays(
-          task.dueDate && task.dueDate > today ? task.dueDate : today,
-          days,
-        ),
-      },
-      label,
-    );
-  const actions: RowAction[] = task.archivedAt
+    void update({ dueDate: addDays(today, days) }, label);
+  const actions: RowAction[] = task.archivedAt || !canEdit || busy
     ? []
     : [
         {
@@ -118,7 +130,7 @@ export function TaskRow({
                 label: t("내일로 미루기"),
                 icon: "clock",
                 swipe: "end" as const,
-                onSelect: () => postpone(1, t("내일로 미뤘어요.")),
+                onSelect: () => postpone(1, t("기한을 내일로 바꿨어요.")),
               },
               {
                 id: "next-week",
@@ -150,7 +162,7 @@ export function TaskRow({
           onSelect: () =>
             navigate(
               { search: detailSearch(task.id) },
-              { state: DETAIL_STATE },
+              { state: detailState },
             ),
         },
         {
@@ -158,8 +170,16 @@ export function TaskRow({
           label: t("보관"),
           icon: "trash",
           separated: true,
-          onSelect: () => void archive(),
+          onSelect: () => void update({ archivedAt: now() }, t("보관했어요.")),
         },
+        ...(nextMeeting && !nextMeeting.taskIds.includes(task.id)
+          ? [{
+              id: "bring",
+              label: t("다음 미팅에 가져가기"),
+              icon: "calendar",
+              onSelect: () => void bringToNext(),
+            }]
+          : []),
       ];
   const postponeAction = actions.find((a) => a.swipe === "end");
   return (
@@ -168,7 +188,7 @@ export function TaskRow({
         <TaskRowFrame
           rowMotion={rowMotion}
           className={`task-line ${done ? "is-complete" : ""}`}
-          swipeable={swipeable && !task.archivedAt && !busy}
+          swipeable={swipeable && canEdit && !task.archivedAt && !busy}
           done={done}
           onSwipe={() => void completion.toggle(task)}
           swipeEnd={
@@ -184,15 +204,16 @@ export function TaskRow({
           <Checkbox
             checked={done}
             onCheckedChange={() => void completion.toggle(task)}
-            disabled={!!task.archivedAt || busy}
+            disabled={!canEdit || !!task.archivedAt || busy}
             icon={<DrawnCheck />}
             className={recent ? "task-check-draw" : undefined}
             aria-label={t("{title} 완료", { title: task.title })}
           />
           <Link
+            id={openerId}
             className="task-line-text"
             to={{ search: detailSearch(task.id) }}
-            state={DETAIL_STATE}
+            state={detailState}
           >
             <strong>
               {task.priority === "high" && (
@@ -256,15 +277,18 @@ export function QuickTaskInput({
   onAdd,
   onClose,
   note,
+  details,
 }: {
   /** 실패하면 스스로 안내(toast)를 띄운 뒤 던지세요. 던지면 적은 글이 남아요. */
   onAdd(title: string): Promise<void>;
   onClose(): void;
   /** 입력 줄 아래 한 줄 안내(예: 이어 둘 피드백) */
   note?: string;
+  details?: TaskCreateContext;
 }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   async function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
@@ -301,6 +325,19 @@ export function QuickTaskInput({
         onKeyDown={(event) => void onKeyDown(event)}
       />
       {note && <small className="task-quick-add-note">{note}</small>}
+      {details && (
+        <Button variant="ghost" size="sm" type="button" disabled={busy} onClick={() => setShowDetails(true)}>
+          {t("할 일 세부 정보")}
+        </Button>
+      )}
+      {details && showDetails && (
+        <TaskCreateDialog
+          context={details}
+          initialTitle={text}
+          onClose={() => setShowDetails(false)}
+          onSaved={onClose}
+        />
+      )}
     </div>
   );
 }

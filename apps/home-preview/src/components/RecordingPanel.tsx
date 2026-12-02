@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useWorkspace } from "@/lib/workspace";
 import { privateBlob, uploadPrivate } from "@/lib/experience";
 import { executeAI } from "@/lib/repository";
+import { useNavigationGuard } from "@/lib/navigation-guard";
 import { recordBase, type Recording } from "@/lib/domain";
 import { recognitionConstructor } from "@/lib/live-speech";
 import { downloadTranscript } from "@/lib/live-transcript";
@@ -13,6 +14,7 @@ import { Icon } from "./icons";
 import { Button } from "./ui/button";
 import { VisibilityField } from "./experience";
 import { StatusBadge, useDisabledReason } from "./common";
+import { useConfirm } from "./ConfirmDialog";
 import { SavedTranscript, type TranscriptPick } from "./SavedTranscript";
 import {
   RecordingProvider,
@@ -90,6 +92,8 @@ function probeAudioDuration(file: Blob): Promise<number> {
 interface RecordingPanelProps {
   researchId: string;
   meetingId: string;
+  /** `?src=transcript`로 진입했을 때 저장된 전사문을 바로 펼칩니다(REC-03). */
+  openTranscript?: boolean;
   onAppend?: (text: string) => void;
   /** 저장한 전사문에서 고른 글로 피드백·결정·질문을 만들 때 */
   onPick?: (pick: TranscriptPick) => void;
@@ -113,17 +117,34 @@ export function RecordingPanel(props: RecordingPanelProps) {
 function RecordingPanelView({
   researchId,
   meetingId,
+  openTranscript = false,
   onAppend,
   onPick,
 }: RecordingPanelProps) {
   const { data, user, mode, save } = useWorkspace();
   const recorder = useRecorder();
+  const [confirmDialog, confirm] = useConfirm();
   const [consent, setConsent] = useState(false),
     [agree, setAgree] = useState(false),
     [punctuating, setPunctuating] = useState(false),
     [uploadingAudio, setUploadingAudio] = useState(false),
+    [uploadError, setUploadError] = useState(""),
+    [failedUpload, setFailedUpload] = useState<{
+      file: File;
+      base: ReturnType<typeof recordBase>;
+      storagePath: string;
+      mimeType: string;
+      uploaded: boolean;
+    } | null>(null),
+    [togglingVisibilityId, setTogglingVisibilityId] = useState<string | null>(
+      null,
+    ),
+    [visibilityErrors, setVisibilityErrors] = useState<Record<string, string>>(
+      {},
+    ),
     [liveText, setLiveText] = useState(true);
   const playbackUrls = useRef(new Map<string, string>()),
+    activePunctuation = useRef<AbortController | null>(null),
     audioFileInput = useRef<HTMLInputElement>(null),
     panel = useRef<HTMLElement>(null);
   const mine = recorder.session?.meetingId === meetingId;
@@ -136,7 +157,7 @@ function RecordingPanelView({
   const downloadReason = useDisabledReason(
       state === "review" &&
         !transcript.trim() &&
-        t("전사문을 적으면 TXT로 내려받을 수 있어요."),
+        t("글을 적으면 TXT로 받을 수 있어요."),
     ),
     storeReason = useDisabledReason(
       state === "review" &&
@@ -150,12 +171,25 @@ function RecordingPanelView({
     ),
     speechNoticeId = useId();
 
+  function clearFailedUpload() {
+    setUploadError("");
+    setFailedUpload(null);
+  }
+
+  useNavigationGuard({
+    dirty: failedUpload?.uploaded === true,
+    busy: uploadingAudio,
+    label: t("등록하지 않은 녹음이 있어요."),
+    onDiscard: clearFailedUpload,
+  });
+
   useEffect(() => {
     const urls = playbackUrls.current;
     return () => urls.forEach((url) => URL.revokeObjectURL(url));
   }, []);
+  useEffect(() => () => activePunctuation.current?.abort(), [meetingId]);
 
-  // 이 패널이 화면에 보이는지 알려 줘요. 안 보이면 상단 미니 컨트롤이 나타나요.
+  // 패널이 화면 밖에 있으면 아래쪽 녹음 막대를 표시해요.
   const { setPanelVisible } = recorder;
   useEffect(() => {
     const el = panel.current;
@@ -177,45 +211,102 @@ function RecordingPanelView({
   }
 
   async function punctuateDraft() {
-    if (!transcript.trim() || punctuating) return;
+    if (!transcript.trim() || activePunctuation.current) return;
+    const request = new AbortController();
+    activePunctuation.current = request;
     setPunctuating(true);
     try {
-      const result = await executeAI({
-        mode: "punctuate_transcript",
-        model: "gemini-4-neon",
-        researchId,
-        clientRunId: crypto.randomUUID(),
-        sourceText: transcript,
-      });
+      const result = await executeAI(
+        {
+          mode: "punctuate_transcript",
+          model: "gemini-4-neon",
+          researchId,
+          clientRunId: crypto.randomUUID(),
+          sourceText: transcript,
+        },
+        request.signal,
+      );
+      if (request.signal.aborted) return;
       const text = result.answer?.trim();
-      if (!text) throw new Error(t("보정할 전사문 내용을 찾지 못했어요."));
+      if (!text) {
+        toast.error(t("AI가 다듬은 글을 받지 못했어요."));
+        return;
+      }
       recorder.setTranscript(text);
-      toast.success(t("AI가 전사문을 보정했어요."));
-    } catch (e) {
-      toast.error((e as Error).message);
+      toast.success(t("AI가 글을 다듬었어요."));
+    } catch {
+      if (!request.signal.aborted)
+        toast.error(t("AI로 다듬지 못했어요. 다시 시도해 주세요."));
     } finally {
+      activePunctuation.current = null;
       setPunctuating(false);
     }
   }
 
-  async function handleAudioUpload(file: File | undefined) {
-    if (!file || uploadingAudio) return;
-    const normalized = normalizeAudioUpload(file);
+  async function discardDraft() {
+    const linked = recorder.linked;
+    const ok = await confirm({
+      title: linked ? t("받아쓴 글을 버릴까요?") : t("녹음을 버릴까요?"),
+      description: linked
+        ? t("저장한 음성은 남고, 저장하지 않은 글은 사라져요.")
+        : t("저장하지 않은 음성과 글이 사라져요."),
+      confirmLabel: t("버리기"),
+      destructive: true,
+    });
+    if (ok) recorder.discard();
+  }
+
+  async function dismissUploadError() {
+    if (failedUpload?.uploaded) {
+      const ok = await confirm({
+        title: t("등록하지 않고 닫을까요?"),
+        description: t("이 화면에서 등록을 다시 시도할 수 없어요."),
+        confirmLabel: t("그냥 닫기"),
+        destructive: true,
+      });
+      if (!ok) return;
+    }
+    clearFailedUpload();
+  }
+
+  async function handleAudioUpload(
+    file: File | undefined,
+    retry?: {
+      base: ReturnType<typeof recordBase>;
+      storagePath: string;
+      mimeType: string;
+      uploaded: boolean;
+    },
+  ) {
+    if (!file || uploadingAudio || (failedUpload?.uploaded && !retry)) return;
+    const normalized = retry
+      ? { mimeType: retry.mimeType }
+      : normalizeAudioUpload(file);
     if (!normalized) {
-      toast.error(t("M4A·MP4·WEBM·OGG 음성 파일만 올릴 수 있어요."));
+      const msg = t("M4A·MP4·WEBM·OGG 음성 파일만 올릴 수 있어요.");
+      setUploadError(msg);
+      setFailedUpload(null);
+      toast.error(msg);
       return;
     }
+    const base = retry?.base ?? recordBase(researchId);
+    const storagePath =
+      retry?.storagePath ??
+      `${user.id}/${researchId}/${base.id}.${(normalized as { ext: string }).ext}`;
+    let uploaded = retry?.uploaded ?? false;
     setUploadingAudio(true);
+    setUploadError("");
     try {
       const duration = await probeAudioDuration(file);
-      const base = recordBase(researchId);
-      const storagePath = `${user.id}/${researchId}/${base.id}.${normalized.ext}`;
-      const uploadFile = new File([file], file.name, {
-        type: normalized.mimeType,
-      });
-      await uploadPrivate(uploadFile, storagePath, mode);
+      if (!uploaded) {
+        const uploadFile = new File([file], file.name, {
+          type: normalized.mimeType,
+        });
+        await uploadPrivate(uploadFile, storagePath, mode);
+        uploaded = true;
+      }
       const title =
-        file.name.replace(/\.[^.]+$/, "").trim() || t("업로드한 녹음");
+        file.name.replace(/\.[^.]+$/, "").trim() || t("올린 녹음");
       const nextRecording: Recording = {
         ...base,
         meetingId,
@@ -229,17 +320,79 @@ function RecordingPanelView({
         visibility: "private",
       };
       await save("recordings", nextRecording);
+      setFailedUpload(null);
+      setUploadError("");
       toast.success(
         file.size > 25 * 1024 * 1024
           ? t(
-              "음성 파일을 올렸어요. AI 정밀 전사는 25MB 이하 파일에서 쓸 수 있어요.",
+              "파일을 올렸어요. AI 받아쓰기는 25MB 이하 파일만 지원해요.",
             )
-          : t("음성 파일을 올렸어요. ‘AI 정밀 전사’로 전사문을 만들 수 있어요."),
+          : t("파일을 올렸어요. ‘AI 받아쓰기’를 눌러 받아쓸 수 있어요."),
       );
-    } catch (e) {
-      toast.error((e as Error).message);
+    } catch {
+      const msg = uploaded
+        ? t("음성은 올렸지만 녹음을 등록하지 못했어요.")
+        : t("음성 파일을 올리지 못했어요. 다시 시도해 주세요.");
+      setUploadError(msg);
+      setFailedUpload({
+        file,
+        base,
+        storagePath,
+        mimeType: normalized.mimeType,
+        uploaded,
+      });
+      toast.error(msg);
     } finally {
       setUploadingAudio(false);
+    }
+  }
+
+  async function toggleAudioVisibility(r: Recording, skipConfirm = false) {
+    if (togglingVisibilityId === r.id) return;
+    const nextVisibility: Recording["visibility"] =
+      r.visibility === "shared" ? "private" : "shared";
+    if (!skipConfirm) {
+      const ok = await confirm({
+        title:
+          nextVisibility === "shared"
+            ? t("음성을 공유할까요?")
+            : t("음성 공유를 중지할까요?"),
+        description:
+          nextVisibility === "shared"
+            ? t(
+                "공동연구자는 음성만 들을 수 있어요. 받아쓴 글은 나만 봐요.",
+              )
+            : t(
+                "공동연구자가 녹음을 들을 수 없게 돼요.",
+              ),
+        confirmLabel:
+          nextVisibility === "shared" ? t("음성 공유") : t("음성 공유 중지"),
+      });
+      if (!ok) return;
+    }
+    setTogglingVisibilityId(r.id);
+    setVisibilityErrors((prev) => {
+      if (!prev[r.id]) return prev;
+      const next = { ...prev };
+      delete next[r.id];
+      return next;
+    });
+    try {
+      await save("recordings", {
+        ...r,
+        visibility: nextVisibility,
+      });
+      toast.success(
+        nextVisibility === "shared"
+          ? t("음성을 공유했어요.")
+          : t("음성 공유를 중지했어요."),
+      );
+    } catch {
+      const msg = t("음성 공유 상태를 바꾸지 못했어요. 다시 시도해 주세요.");
+      setVisibilityErrors((prev) => ({ ...prev, [r.id]: msg }));
+      toast.error(msg);
+    } finally {
+      setTogglingVisibilityId((current) => (current === r.id ? null : current));
     }
   }
 
@@ -260,7 +413,7 @@ function RecordingPanelView({
     <section className="recording-panel" ref={panel}>
       <div className="section-heading">
         <h3>
-          <Icon name="mic" size={18} /> {t("미팅 녹음·전사")}
+          <Icon name="mic" size={18} /> {t("녹음과 받아쓴 글")}
         </h3>
         <StatusBadge tone={state === "recording" ? "red" : "neutral"}>
           {state === "recording"
@@ -284,11 +437,11 @@ function RecordingPanelView({
             <p>
               {otherMeeting
                 ? t(
-                    "‘{title}’ 미팅에서 녹음하고 있어요. 그 녹음을 마치고 저장하면 여기서 새로 녹음할 수 있어요.",
+                    "‘{title}’ 미팅에 진행 중인 녹음이 있어요. 저장하거나 버린 뒤 새로 시작해 주세요.",
                     { title: otherMeeting.title },
                   )
                 : t(
-                    "다른 미팅에서 녹음하고 있어요. 그 녹음을 마치고 저장하면 여기서 새로 녹음할 수 있어요.",
+                    "다른 미팅에 진행 중인 녹음이 있어요. 저장하거나 버린 뒤 새로 시작해 주세요.",
                   )}
             </p>
             {recorder.session && (
@@ -296,7 +449,7 @@ function RecordingPanelView({
                 <Link
                   to={`/r/${recorder.session.researchId}/meetings/${recorder.session.meetingId}?tab=record`}
                 >
-                  {t("녹음 중인 미팅으로")}
+                  {t("미팅으로")}
                   <Icon name="arrow-right" size={14} />
                 </Link>
               </Button>
@@ -306,13 +459,14 @@ function RecordingPanelView({
           <div className="recording-start">
             <p>
               {t(
-                "녹음하면서 말한 내용을 한국어로 받아 적거나, 녹음한 음성 파일을 올려 AI로 정밀 전사할 수 있어요.",
+                "녹음하며 한국어를 받아쓸 수 있어요. 음성 파일을 올려 AI 받아쓰기를 쓸 수도 있어요.",
               )}
             </p>
             <div className="recording-start-actions">
               <input
                 ref={audioFileInput}
                 type="file"
+                aria-label={t("음성 파일 선택")}
                 accept=".m4a,.mp4,.webm,.ogg,audio/mp4,audio/x-m4a,audio/webm,audio/ogg"
                 hidden
                 onChange={(e) => {
@@ -323,7 +477,7 @@ function RecordingPanelView({
               />
               <Button
                 variant="ghost"
-                disabled={uploadingAudio}
+                disabled={uploadingAudio || failedUpload?.uploaded}
                 onClick={() => audioFileInput.current?.click()}
               >
                 <Icon name="upload" size={16} />{" "}
@@ -331,7 +485,7 @@ function RecordingPanelView({
               </Button>
               <Button
                 variant="outline"
-                disabled={uploadingAudio}
+                disabled={uploadingAudio || failedUpload?.uploaded}
                 onClick={() => {
                   setAgree(false);
                   setConsent(true);
@@ -340,6 +494,33 @@ function RecordingPanelView({
                 <Icon name="mic" size={17} /> {t("녹음 시작")}
               </Button>
             </div>
+            {uploadError && (
+              <div className="transcript-notice" role="alert">
+                <p className="rms-error">{uploadError}</p>
+                <div className="button-row">
+                  {failedUpload && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={uploadingAudio}
+                      onClick={() =>
+                        void handleAudioUpload(failedUpload.file, failedUpload)
+                      }
+                    >
+                      {failedUpload.uploaded ? t("다시 등록") : t("다시 올리기")}
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={uploadingAudio}
+                    onClick={() => void dismissUploadError()}
+                  >
+                    {t("닫기")}
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         )
       ) : (
@@ -397,12 +578,12 @@ function RecordingPanelView({
               </div>
               <div className="live-transcript">
                 <div className="section-heading">
-                  <h4>{t("실시간 한국어 전사")}</h4>
+                  <h4>{t("실시간 받아쓰기")}</h4>
                   <span role="status">
                     {!recorder.recognitionOn
                       ? t("음성만 녹음")
                       : speech.state === "error"
-                        ? t("인식 중단")
+                        ? t("받아쓰기 중단")
                         : state === "paused"
                           ? t("일시정지")
                           : state === "finishing"
@@ -415,7 +596,7 @@ function RecordingPanelView({
                 <div
                   className="live-transcript-text"
                   role="log"
-                  aria-label={t("실시간 한국어 전사문")}
+                  aria-label={t("실시간으로 받아쓴 글")}
                   aria-live="off"
                 >
                   {speech.segments.length ? (
@@ -430,17 +611,17 @@ function RecordingPanelView({
                         >
                           <span
                             className={unsure ? "speech-uncertain" : undefined}
-                            title={unsure ? t("인식이 불확실해요") : undefined}
+                            title={unsure ? t("잘못 받아썼을 수 있어요") : undefined}
                           >
                             {part.text}
                           </span>
                           {unsure && (
                             <span className="sr-only">
                               {" "}
-                              ({t("인식이 불확실해요")})
+                              ({t("잘못 받아썼을 수 있어요")})
                             </span>
                           )}
-                          {!part.final && <small> {t("인식 중")}</small>}
+                          {!part.final && <small> {t("받아쓰는 중")}</small>}
                           <br />
                         </span>
                       );
@@ -450,7 +631,7 @@ function RecordingPanelView({
                       {recorder.recognitionOn
                         ? t("말을 시작하면 여기에 글자가 나타나요.")
                         : t(
-                            "실시간 전사 없이 음성만 녹음하고 있어요. 녹음을 마친 뒤 전사문을 직접 쓸 수 있어요.",
+                            "음성만 녹음하고 있어요. 끝난 뒤 직접 적을 수 있어요.",
                           )}
                     </p>
                   )}
@@ -481,7 +662,7 @@ function RecordingPanelView({
               <div className="transcript-field">
                 <div className="transcript-field-head">
                   <label htmlFor={`${speechNoticeId}-draft`}>
-                    {t("한국어 전사문")}
+                    {t("받아쓴 글")}
                   </label>
                   {mode === "connected" && (
                     <Button
@@ -495,7 +676,7 @@ function RecordingPanelView({
                       onClick={() => void punctuateDraft()}
                     >
                       <Icon name="sparkles" size={13} />
-                      {punctuating ? t("AI 보정 중") : t("AI 보정")}
+                      {punctuating ? t("AI로 다듬는 중") : t("AI 다듬기")}
                     </Button>
                   )}
                 </div>
@@ -505,35 +686,47 @@ function RecordingPanelView({
                   maxLength={100000}
                   value={transcript}
                   disabled={state === "uploading"}
-                  onChange={(e) => recorder.setTranscript(e.target.value)}
+                  readOnly={punctuating}
+                  aria-describedby={
+                    punctuating ? `${speechNoticeId}-punctuating` : undefined
+                  }
+                  onChange={(e) => {
+                    if (!activePunctuation.current)
+                      recorder.setTranscript(e.target.value);
+                  }}
                   placeholder={t(
-                    "인식한 문장이 없어요. 녹음을 들으며 직접 쓸 수 있어요.",
+                    "받아쓴 글이 없어요. 녹음을 들으며 직접 적어 보세요.",
                   )}
                 />
+                {punctuating && (
+                  <p id={`${speechNoticeId}-punctuating`} role="status">
+                    {t("AI로 다듬고 있어요. 끝나면 글을 고칠 수 있어요.")}
+                  </p>
+                )}
               </div>
               <p className="student-footnote">
                 {t(
-                  "잘못 인식한 말은 고쳐 주세요. 처음 인식한 내용도 따로 저장돼요.",
+                  "녹음을 듣고 틀린 말을 고쳐 주세요. 원문도 함께 저장돼요.",
                 )}
               </p>
               {speech.segments.some((p) => !p.final) && (
                 <p className="transcript-notice">
                   {t(
-                    "인식이 확정되지 않은 문장이 있어요. 녹음을 들으며 확인해 주세요.",
+                    "받아쓰기가 끝나지 않은 문장이 있어요. 녹음을 듣고 확인해 주세요.",
                   )}
                 </p>
               )}
               {speech.segments.some((p) => isUncertain(p.confidence)) && (
                 <p className="transcript-notice">
                   {t(
-                    "인식이 불확실한 문장이 있어요. 저장한 뒤 ‘처음 인식한 내용 보기’에서 점선 밑줄로 확인할 수 있어요.",
+                    "잘못 받아썼을 수 있는 곳은 저장 후 ‘원문 보기’에서 점선 밑줄로 확인할 수 있어요.",
                   )}
                 </p>
               )}
               {!!speech.warnings.length && (
                 <p className="transcript-notice">
                   {t(
-                    "인식이 끊긴 구간이 있을 수 있어요. 녹음을 들으며 빠진 말을 확인해 주세요.",
+                    "받아쓰기가 끊겼을 수 있어요. 녹음을 듣고 빠진 말을 확인해 주세요.",
                   )}
                 </p>
               )}
@@ -543,13 +736,13 @@ function RecordingPanelView({
               />
               <p className="student-footnote">
                 {t(
-                  "공개 범위는 음성 파일에만 적용돼요. 음성을 공유해도 전사문은 나만 볼 수 있어요.",
+                  "음성을 공유해도 받아쓴 글은 나만 봐요.",
                 )}
               </p>
               {recorder.progress !== null && state === "uploading" && (
                 <ProgressIndicator
                   percent={Math.min(100, Math.max(0, recorder.progress))}
-                  aria-label={t("파일 업로드 진행률")}
+                  aria-label={t("파일 올리기 진행률")}
                   sx={{ height: "4px", borderRadius: "999px" }}
                 />
               )}
@@ -557,11 +750,9 @@ function RecordingPanelView({
                 <Button
                   variant="ghost"
                   disabled={state === "uploading" || punctuating}
-                  onClick={recorder.discard}
+                  onClick={() => void discardDraft()}
                 >
-                  {recorder.linked
-                    ? t("전사문 버리고 닫기")
-                    : t("녹음·전사 버리기")}
+                  {t("버리기")}
                 </Button>
                 <Button
                   variant="outline"
@@ -569,10 +760,12 @@ function RecordingPanelView({
                   aria-describedby={downloadReason.describedBy}
                   onClick={() => downloadTranscript(transcript, t("미팅 녹음"))}
                 >
-                  {t("전사문 TXT 내려받기")}
+                  {t("TXT로 받기")}
                 </Button>
                 <Button
-                  disabled={state === "uploading" || !recorder.hasAudio}
+                  disabled={
+                    state === "uploading" || punctuating || !recorder.hasAudio
+                  }
                   aria-describedby={storeReason.describedBy}
                   onClick={() => void recorder.store()}
                 >
@@ -580,7 +773,7 @@ function RecordingPanelView({
                     ? t("저장 중")
                     : recorder.uploaded
                       ? t("저장 다시 시도")
-                      : t("녹음·전사 저장")}
+                      : t("녹음 저장")}
                 </Button>
               </div>
               {downloadReason.node}
@@ -614,25 +807,31 @@ function RecordingPanelView({
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={async () => {
-                        try {
-                          await save("recordings", {
-                            ...r,
-                            visibility:
-                              r.visibility === "shared" ? "private" : "shared",
-                          });
-                        } catch (e) {
-                          toast.error((e as Error).message);
-                        }
-                      }}
+                      disabled={togglingVisibilityId === r.id}
+                      onClick={() => void toggleAudioVisibility(r)}
                     >
-                      {r.visibility === "shared"
-                        ? t("음성 공유 중지")
-                        : t("음성 공유")}
+                      {togglingVisibilityId === r.id
+                        ? t("변경 중")
+                        : r.visibility === "shared"
+                          ? t("음성 공유 중지")
+                          : t("음성 공유")}
                     </Button>
                   </div>
                 )}
               </div>
+              {visibilityErrors[r.id] && (
+                <div className="transcript-notice" role="alert">
+                  <p className="rms-error">{visibilityErrors[r.id]}</p>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={togglingVisibilityId === r.id}
+                    onClick={() => void toggleAudioVisibility(r, true)}
+                  >
+                    {t("다시 시도")}
+                  </Button>
+                </div>
+              )}
               <RecordingAudioPlayer
                 audioId={`audio-${r.id}`}
                 initialDuration={r.duration}
@@ -644,6 +843,7 @@ function RecordingPanelView({
             {r.createdBy === user.id && (
               <SavedTranscript
                 recording={r}
+                defaultOpen={openTranscript}
                 memoShared={
                   data.meetings.find((m) => m.id === meetingId)?.visibility ===
                   "shared"
@@ -654,17 +854,28 @@ function RecordingPanelView({
             )}
           </div>
         ))}
+      {confirmDialog}
       <Dialog open={consent} onOpenChange={setConsent}>
         <DialogContent className="rms-dialog">
           <DialogHeader>
             <DialogTitle>{t("녹음을 시작할까요?")}</DialogTitle>
             <DialogDescription>
-              {t(
-                "녹음하기 전에 참석자에게 알리고 동의를 받아 주세요. 실시간 전사를 켜면 음성이 브라우저 제공자의 음성 인식 서버로 전송될 수 있고 인터넷 연결이 필요해요. 녹음은 한 번에 최대 2시간이고, 2시간이 되면 자동으로 멈춰요. 음성 파일이 500MB를 넘으면 저장할 수 없으니 긴 미팅은 나눠서 녹음해 주세요.",
-              )}
+              {t("녹음 전에 참석자에게 알리고 동의를 받아 주세요.")}
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
+            {speechSupported && (
+              <p className="student-footnote">
+                {t(
+                  "실시간 받아쓰기를 켜면 음성이 브라우저 제공업체의 음성 인식 서버로 전송될 수 있어요. 인터넷 연결이 필요해요.",
+                )}
+              </p>
+            )}
+            <p className="student-footnote">
+              {t(
+                "녹음은 2시간이 되면 자동으로 멈춰요. 파일이 500MB를 넘으면 저장할 수 없어요.",
+              )}
+            </p>
             <label className="student-choice-row">
               <Checkbox
                 checked={liveText && speechSupported}
@@ -672,12 +883,12 @@ function RecordingPanelView({
                 aria-describedby={speechSupported ? undefined : speechNoticeId}
                 onCheckedChange={(next) => setLiveText(next)}
               />
-              {t("실시간 한국어 전사 켜기")}
+              {t("실시간 받아쓰기 켜기")}
             </label>
             {!speechSupported && (
               <p id={speechNoticeId} className="transcript-notice">
                 {t(
-                  "이 브라우저는 실시간 전사를 지원하지 않아요. 음성만 녹음하거나 지원하는 브라우저에서 열어 주세요.",
+                  "이 브라우저에서는 음성만 녹음할 수 있어요.",
                 )}
               </p>
             )}
@@ -687,14 +898,14 @@ function RecordingPanelView({
                 onCheckedChange={(next) => setAgree(next)}
               />
               {liveText && speechSupported
-                ? t("참석자에게 녹음과 음성 인식을 알리고 동의를 받았어요.")
+                ? t("참석자에게 녹음과 받아쓰기를 알리고 동의를 받았어요.")
                 : t("참석자에게 녹음을 알리고 동의를 받았어요.")}
             </label>
             {agreeReason.node}
             {recorder.scope === "app" && (
               <p className="student-footnote">
                 {t(
-                  "녹음하는 동안 다른 화면으로 가도 녹음은 이어지고, 위쪽의 작은 녹음 막대에서 멈추거나 이 미팅으로 돌아올 수 있어요.",
+                  "다른 화면에서도 녹음은 이어져요. 화면 아래 녹음 막대에서 녹음을 마치거나 미팅으로 돌아올 수 있어요.",
                 )}
               </p>
             )}
@@ -708,9 +919,7 @@ function RecordingPanelView({
               aria-describedby={agreeReason.describedBy}
               onClick={start}
             >
-              {liveText && speechSupported
-                ? t("녹음·전사 시작")
-                : t("음성 녹음 시작")}
+              {t("녹음 시작")}
             </Button>
           </DialogFooter>
         </DialogContent>

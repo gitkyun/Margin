@@ -4,6 +4,21 @@ import { expect, test, type Page } from "@playwright/test";
 // 버튼 줄 위 24 이상, 버튼 줄 오른쪽 끝 = 본문 오른쪽 끝, 버튼 사이 8, 뷰포트 안, 버튼 줄 아래 글자 없음.
 const RESEARCH = "연구 도구 사용 경험";
 
+test("보관한 연구의 휴지통 이동을 되돌리면 보관함으로 돌아온다", async ({ page }) => {
+  await page.goto("/r");
+  const action = page.getByRole("button", { name: new RegExp(`${RESEARCH} 더보기`) });
+  await action.click();
+  await page.getByRole("menuitemradio", { name: "보관", exact: true }).click();
+  await page.goto("/r?view=archived");
+  await action.click();
+  await page.getByRole("menuitemradio", { name: "휴지통으로 옮기기" }).click();
+  const dialog = page.getByRole("dialog", { name: "연구를 휴지통으로 옮길까요?" });
+  await dialog.getByRole("button", { name: "휴지통으로 옮기기" }).click();
+  await expect(action).toHaveCount(0);
+  await page.getByRole("button", { name: "되돌리기", exact: true }).click();
+  await expect(action).toBeVisible();
+});
+
 async function openResearch(page: Page) {
   await page.goto("/r");
   await page

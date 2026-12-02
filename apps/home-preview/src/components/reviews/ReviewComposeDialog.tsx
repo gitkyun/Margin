@@ -148,7 +148,7 @@ export function ReviewComposeDialog({
     if (!title.trim()) return t("검토 요청 제목을 적어 주세요.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
       return t(
-        "이메일 형식이 맞지 않아요. 교수님 계정 이메일을 확인해 주세요.",
+        "교수님 계정의 이메일 주소를 확인해 주세요.",
       );
     if (email.trim().toLowerCase() === user.email.toLowerCase())
       return t(
@@ -246,7 +246,7 @@ export function ReviewComposeDialog({
           <DialogHeader>
             <DialogTitle>
               {step === "compose"
-                ? t("검토 요청 만들기")
+                ? t("교수님께 보내기")
                 : t("공유할 내용 확인")}
             </DialogTitle>
             <DialogDescription>
@@ -478,9 +478,9 @@ export function ReviewComposeDialog({
                   <Icon name="info" size={17} />
                   {picks.some((result) => !!result.versionId)
                     ? t(
-                        "볼 위치는 먼저 볼 곳을 알려 줄 뿐이에요. 교수님은 첨부한 PDF 전체를 보고 내려받을 수 있어요.",
+                        "교수님은 첨부한 PDF 전체를 열고 내려받을 수 있어요.",
                       )
-                    : t("첨부 파일 없이 위의 설명이 공개돼요.")}
+                    : t("첨부 파일 없이 위 내용을 공유해요.")}
                 </p>
                 {error && (
                   <p className="review-form-error" role="alert">
@@ -525,7 +525,7 @@ export function ReviewComposeDialog({
             <DialogTitle>{t("검토 요청 작성을 닫을까요?")}</DialogTitle>
             <DialogDescription>
               {t(
-                "입력한 제목과 교수 계정 이메일, 수정 결과 선택이 사라져요. 수정 결과는 그대로 남아요.",
+                "작성 중인 검토 요청이 사라져요.",
               )}
             </DialogDescription>
           </DialogHeader>

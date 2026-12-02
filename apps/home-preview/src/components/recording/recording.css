@@ -662,6 +662,15 @@
     line-height: var(--typography-label2-lineHeight);
   }
 
+  .clip-ruler {
+    container: clip-ruler / inline-size;
+  }
+  @container clip-ruler (max-width: 250px) {
+    .clip-ruler-label.is-dense {
+      display: none;
+    }
+  }
+
   /* 5단계 Clip Trimmer: 양끝 손잡이 + 선택 구간 + 재생선 */
   .clip-trimmer-track {
     position: relative;

@@ -228,7 +228,16 @@ export function useTextareaSelection(
       const h = host.current;
       setAnchor(picked() && h ? relative(h, e.clientX, e.clientY) : null);
     };
+    const onTouchEnd = () => {
+      window.setTimeout(() => {
+        const h = host.current;
+        if (!picked() || !h) return setAnchor(null);
+        const rect = el.getBoundingClientRect();
+        setAnchor(relative(h, rect.left + rect.width / 2, rect.top));
+      }, 0);
+    };
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.key === "Escape") return setAnchor(null);
       const h = host.current;
       if (!picked() || !h) return setAnchor(null);
@@ -242,11 +251,13 @@ export function useTextareaSelection(
     };
     const onInput = () => setAnchor(null);
     el.addEventListener("mouseup", onPointer);
+    el.addEventListener("touchend", onTouchEnd);
     el.addEventListener("keyup", onKey);
     el.addEventListener("blur", onBlur);
     el.addEventListener("input", onInput);
     return () => {
       el.removeEventListener("mouseup", onPointer);
+      el.removeEventListener("touchend", onTouchEnd);
       el.removeEventListener("keyup", onKey);
       el.removeEventListener("blur", onBlur);
       el.removeEventListener("input", onInput);
@@ -364,21 +375,27 @@ export function useDomSelection(
         clear();
     };
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.key === "Escape") clear();
       // Shift+↑/↓는 문장 단위로 고르기만 하고, 막대는 Enter로 엽니다(04 §5.1).
       else if (e.shiftKey && e.key !== "ArrowUp" && e.key !== "ArrowDown")
         show();
+    };
+    const onTouchEnd = () => {
+      window.setTimeout(show, 0);
     };
     const onScroll = () => {
       if (menuOpen.current && window.getSelection()?.isCollapsed === false)
         show();
     };
     el.addEventListener("mouseup", show);
+    el.addEventListener("touchend", onTouchEnd);
     el.addEventListener("keyup", onKey);
     document.addEventListener("selectionchange", onChange);
     window.addEventListener("scroll", onScroll, true);
     return () => {
       el.removeEventListener("mouseup", show);
+      el.removeEventListener("touchend", onTouchEnd);
       el.removeEventListener("keyup", onKey);
       document.removeEventListener("selectionchange", onChange);
       window.removeEventListener("scroll", onScroll, true);

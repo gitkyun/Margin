@@ -5,6 +5,8 @@ import { useTheme } from "@/lib/theme";
 import { formatDateTime } from "@/lib/domain";
 import {
   useEffect,
+  useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -18,6 +20,7 @@ import {
 } from "./margin-panel/PanelResizer";
 import { TopBar } from "./shell/TopBar";
 import { SideRail } from "./shell/SideRail";
+import { ProductFeedbackDialog } from "./shell/ProductFeedbackDialog";
 import { ItemDetail } from "./item-detail/ItemDetail";
 import { TasksPanel } from "./tasks/TasksPanel";
 import { LogPanel } from "./log/LogPanel";
@@ -33,6 +36,8 @@ import { ReviewCreateHost } from "./reviews/ReviewCreateHost";
 import { FeedbackCreateHost } from "./feedback/FeedbackCreateHost";
 import { PollCreateHost } from "./meetings/PollCreate";
 import { useDetailRef } from "@/lib/item-detail";
+import { usePrepareLeave } from "@/lib/navigation-guard";
+import { useConfirm } from "./ConfirmDialog";
 import {
   initialPanelTab,
   isLayerSegment,
@@ -77,7 +82,7 @@ import { useExperience } from "@/lib/experience";
 import { queryDown } from "@/design/responsive";
 import { AnimatedList, Segments } from "./experience";
 import {
-  unreadReviewNotifications,
+  reviewNotifications,
   notificationHref,
   activityEnabled,
 } from "@/lib/notifications";
@@ -106,15 +111,58 @@ const activityTitles: Record<string, string> = {
   // i18n-ignore: 서버에 저장된 알림 제목(자료)
   "시간 조율이 취소되었습니다": t("시간 조율을 취소했어요"),
 };
-function AccountMenu({ incomingOnly }: { incomingOnly: boolean }) {
+function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: boolean; researchId?: string; onFeedback(): void }) {
   const { user, mode, signOut } = useWorkspace();
   const navigate = useNavigate();
   const openSettings = useOpenSettings();
   const { theme, setTheme } = useTheme();
   const [attempt, setAttempt] = useState(0);
+  const menuId = useId();
+  const prepareLeave = usePrepareLeave();
+  const [confirmDialog, confirm] = useConfirm();
+  const signingOut = useRef(false);
+  useEffect(() => {
+    if (!attempt) return;
+    const frame = requestAnimationFrame(() => {
+      document
+        .getElementById(menuId)
+        ?.querySelector<HTMLButtonElement>(".kokonut-profile-trigger")
+        ?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [attempt, menuId]);
+  async function leave() {
+    if (signingOut.current) return;
+    signingOut.current = true;
+    try {
+      const draft = prepareLeave?.();
+      if (draft?.busy) {
+        toast.info(t("아직 저장하는 중이에요"));
+        return;
+      }
+      if (draft?.active && !(await confirm({
+        title: t("로그아웃할까요?"),
+        description: t("저장하지 않은 내용은 사라져요."),
+        confirmLabel: t("로그아웃"),
+        destructive: true,
+      })))
+        return;
+      if (mode === "connected") await signOut();
+      draft?.discard();
+      navigate("/login");
+    } catch (error) {
+      toast.error(friendlyError(error));
+    } finally {
+      signingOut.current = false;
+      setAttempt((value) => value + 1);
+    }
+  }
   return (
-    <ProfileDropdown
+    <>
+      {confirmDialog}
+      <ProfileDropdown
       key={attempt}
+      id={menuId}
       placement="bottom"
       accounts={[
         {
@@ -133,16 +181,43 @@ function AccountMenu({ incomingOnly }: { incomingOnly: boolean }) {
           icon: <Icon name="user" size={16} />,
           onSelect: () => openSettings("profile"),
         },
+        ...(!incomingOnly ? [
+          {
+            label: t("AI 기본 설정"),
+            icon: <Icon name="sparkles" size={16} />,
+            onSelect: () => openSettings("assistant"),
+          },
+          {
+            label: t("사용량·플랜"),
+            icon: <Icon name="chart" size={16} />,
+            value: "Free",
+            onSelect: () => openSettings("usage"),
+          },
+          {
+            label: t("모든 연구 보기"),
+            icon: <Icon name="grid" size={16} />,
+            onSelect: () => navigate("/r"),
+          },
+          {
+            label: t("휴지통"),
+            icon: <Icon name="trash" size={16} />,
+            onSelect: () => navigate("/r?view=trash"),
+          },
+        ] : []),
         {
-          label: t("AI 기본 설정"),
-          icon: <Icon name="sparkles" size={16} />,
-          onSelect: () => openSettings("assistant"),
+          label: t("화면 배치"),
+          icon: <Icon name="monitor" size={16} />,
+          onSelect: () => openSettings("display"),
         },
+        ...(researchId ? [{
+          label: t("홈 화면 둘러보기"),
+          icon: <Icon name="help" size={16} />,
+          onSelect: () => navigate("/r/" + researchId + "?tour=1"),
+        }] : []),
         {
-          label: t("사용량·플랜"),
-          icon: <Icon name="chart" size={16} />,
-          value: "Free",
-          onSelect: () => openSettings("usage"),
+          label: t("마진에 의견 보내기"),
+          icon: <Icon name="message" size={16} />,
+          onSelect: onFeedback,
         },
         {
           label: t("사용 안내"),
@@ -150,18 +225,9 @@ function AccountMenu({ incomingOnly }: { incomingOnly: boolean }) {
           onSelect: () => navigate("/guide"),
         },
       ]}
-      onSignOut={() =>
-        void (async () => {
-          try {
-            if (mode === "connected") await signOut();
-            navigate("/login");
-          } catch (error) {
-            toast.error(friendlyError(error));
-            setAttempt((value) => value + 1);
-          }
-        })()
-      }
-    />
+      onSignOut={() => void leave()}
+      />
+    </>
   );
 }
 /** 사이드 창이 본문을 미는 최소 폭. 이보다 좁으면 본문 위에 겹쳐 뜹니다(IA v2 02 §1.2). */
@@ -182,6 +248,7 @@ export function WorkspaceShell({
     location = useLocation();
   const navigate = useNavigate();
   const research = data.researches.find((r) => r.id === researchId);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [search, setSearch] = useState(false),
     [shortcutsOpen, setShortcutsOpen] = useState(false),
     [notifications, setNotifications] = useState(false),
@@ -189,12 +256,21 @@ export function WorkspaceShell({
   const overlayPanel = useMediaQuery(OVERLAY_PANEL_QUERY);
   const phone = useMediaQuery(PHONE_QUERY);
   const panelSide = usePanelSide();
-  const updates = unreadReviewNotifications(data, user, researchId);
+  const reviewEvents = reviewNotifications(data, user, researchId);
+  const updates = reviewEvents.filter((event) => !event.readAt);
   const widePanel = WIDE_PANEL_ROUTE.test(location.pathname);
   const [panelWidth, setPanelWidth] = usePanelWidth(
     widePanel ? DOCS_PANEL_WIDTH_KEY : PANEL_WIDTH_KEY,
   );
   const [notificationFilter, setNotificationFilter] = useState("unread");
+  const visibleReviewEvents = notificationFilter === "all" ? reviewEvents : updates;
+  useEffect(() => {
+    const query = new URLSearchParams(location.search);
+    if (query.get("notifications") !== "1") return;
+    setNotifications(true);
+    query.delete("notifications");
+    navigate({ pathname: location.pathname, search: query.toString(), hash: location.hash }, { replace: true });
+  }, [location.pathname, location.search, location.hash, navigate]);
   const events = data.events.filter(
     (e) =>
       (!researchId || e.researchId === researchId) &&
@@ -208,6 +284,20 @@ export function WorkspaceShell({
   useGoShortcuts(research ? researchId : undefined);
   // ?detail= 항목 상세(06 §6)는 사이드 창 자리에 덮여 뜹니다. 창이 닫혀 있어도 엽니다.
   const detail = useDetailRef();
+  const detailReturn = useRef<{ element: HTMLElement; pathname: string } | null>(null);
+  useLayoutEffect(() => {
+    if (detail) {
+      const element = document.activeElement;
+      if (!detailReturn.current && element instanceof HTMLElement &&
+          element !== document.body && !element.closest(".item-detail"))
+        detailReturn.current = { element, pathname: location.pathname };
+      return;
+    }
+    const previous = detailReturn.current;
+    detailReturn.current = null;
+    if (previous?.pathname === location.pathname && previous.element.isConnected)
+      previous.element.focus({ preventScroll: true });
+  }, [!!detail, location.pathname]);
   // 아이콘 줄의 탭(연구 도우미·할 일·결정·질문·자료). 한 번에 하나만 엽니다.
   const [railSelection, setRailSelection] = useState<{
     active: SidePanelTab | null;
@@ -266,13 +356,17 @@ export function WorkspaceShell({
     if (!overlayPanel) return;
     setRailTab(null);
   }, [location.pathname, overlayPanel]);
+  const onHomePage = /^\/r\/[^/]+\/?$/.test(location.pathname);
   // 할 일 화면에서 사이드 창도 '할 일'이면 같은 목록이 두 번 보여요. 할 일 화면에 들어올 때 결정·질문으로 바꿔 보여 줍니다
   // (들어온 뒤 사람이 다시 '할 일'을 고르면 그대로 둬요. 고른 탭 기억은 바꾸지 않아요).
   const onTasksPage = /^\/r\/[^/]+\/tasks\/?$/.test(location.pathname);
   useEffect(() => {
-    if (onTasksPage && railTab === "tasks") setRailTab("log");
+    if (railTab === "tasks") {
+      if (onHomePage) setRailTab("assistant");
+      else if (onTasksPage) setRailTab("log");
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onTasksPage]);
+  }, [onTasksPage, onHomePage]);
   // 주소의 ?panel=(예전 /assistant 주소, 홈·명령·단축키)로 사이드 창 탭을 엽니다(01 §3.3).
   // 겹쳐 뜬 창이 화면 이동으로 닫힌 뒤에 열도록 위 효과 다음에 둡니다. 연 뒤 주소에서 값을 지웁니다.
   const [assistantRequest, setAssistantRequest] =
@@ -388,7 +482,10 @@ export function WorkspaceShell({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
-  const current = location.pathname.endsWith("/assistant")
+  const trashView = location.pathname === "/r" && new URLSearchParams(location.search).get("view") === "trash";
+  const current = trashView
+    ? t("휴지통")
+    : location.pathname.endsWith("/assistant")
     ? t("연구 도우미")
     : location.pathname.includes("/tasks")
       ? t("할 일")
@@ -422,6 +519,13 @@ export function WorkspaceShell({
       </div>
     );
   const inResearch = !!research && !!researchId;
+  const canComposeReview = !!research && !research.archivedAt && (
+    research.ownerId === user.id ||
+    data.members.some((member) =>
+      member.researchId === research.id && member.userId === user.id &&
+      member.status === "active" && member.role === "editor",
+    )
+  );
   railRef.current = { railTab, inResearch };
   const detailOpen = inResearch && !!detail;
   const tasksOpen = inResearch && railTab === "tasks";
@@ -462,11 +566,12 @@ export function WorkspaceShell({
         researchId={inResearch ? researchId : undefined}
         researchName={research?.name}
         incomingOnly={incomingOnly}
+        canComposeReview={canComposeReview}
         hasReviewUpdates={updates.length > 0}
         totalUnread={totalUnread}
         onSearch={() => setSearch(true)}
         onNotifications={() => setNotifications(true)}
-        account={<AccountMenu incomingOnly={incomingOnly} />}
+        account={<AccountMenu incomingOnly={incomingOnly} researchId={researchId} onFeedback={() => setFeedbackOpen(true)} />}
       />
       <div className="ia-body workspace-body">
         <div className="main-shell">
@@ -610,6 +715,7 @@ export function WorkspaceShell({
             researchId={researchId}
             openTab={railTab}
             showTranslate={hasActivePdf}
+            onFeedback={() => setFeedbackOpen(true)}
             panelWidth={panelWidth}
             onResetPanelWidth={() => setPanelWidth(null)}
             panelOpen={railOpen}
@@ -630,6 +736,7 @@ export function WorkspaceShell({
           />
         )}
       </div>
+      {feedbackOpen && <ProductFeedbackDialog onClose={() => setFeedbackOpen(false)} />}
       <BottomDock>
         <MiniRecorder />
         {inResearch && !incomingOnly && (
@@ -726,8 +833,8 @@ export function WorkspaceShell({
                   </Link>
                 ))}
             </AnimatedList>
-            {updates.length ? (
-              updates.map((event) => (
+            {visibleReviewEvents.length ? (
+              visibleReviewEvents.map((event) => (
                 <Link
                   key={event.id}
                   to={notificationHref(event)}
@@ -753,6 +860,7 @@ export function WorkspaceShell({
                     <small>
                       {t("{round}차 검토", { round: event.roundNumber })} ·{" "}
                       {formatDateTime(event.createdAt)}
+                      {event.readAt ? ` · ${t("읽음")}` : ""}
                     </small>
                   </div>
                 </Link>

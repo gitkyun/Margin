@@ -35,6 +35,10 @@ export function researchModelLabel(model: { id: string; label: string }) {
     .replace(/\bflash\b/g, "Flash")
     .replace(/\blite\b/g, "Lite")
     .replace(/\bpro\b/g, "Pro")
+    .replace(/\bneon\b/g, "Neon")
+    .replace(/\bhydrogen\b/g, "Hydrogen")
+    .replace(/\bcarbon\b/g, "Carbon")
+    .replace(/\btranscribe\b/g, "Transcribe")
     .replace(/-/g, " ");
 }
 export function workingMascot(mode: AIInput["mode"] | string): MascotState {

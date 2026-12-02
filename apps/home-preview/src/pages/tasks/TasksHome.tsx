@@ -17,7 +17,7 @@ import { useTaskCompletion } from "@/lib/use-task-completion";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { seoulToday } from "@/lib/home-meeting";
 import { friendlyError } from "@/lib/supabase";
-import { doneToday, groupTasks, taskSource } from "@/lib/task-groups";
+import { doneToday, groupTasks, taskRecordId, taskSource } from "@/lib/task-groups";
 import {
   feedbackLabels,
   priorityLabels,
@@ -48,7 +48,10 @@ export function TasksHome() {
   const { researchId = "" } = useParams();
   const { data, user, save, remove } = useWorkspace();
   const [params, setParams] = useSearchParams();
-  const view = params.get("view") === "feedback" ? "feedback" : "tasks";
+  const requestedView = params.get("view");
+  const view = requestedView === "feedback" || requestedView === "tasks" || requestedView === "all"
+    ? requestedView
+    : params.has("status") ? "tasks" : "all";
   const research = data.researches.find((item) => item.id === researchId);
   const feedback = data.feedback.filter(
     (item) => item.researchId === researchId && !item.archivedAt,
@@ -68,7 +71,8 @@ export function TasksHome() {
     setAddFeedbackId(params.get("feedback"));
     setAdding(true);
     const next = new URLSearchParams(params);
-    for (const key of ["new", "feedback", "view"]) next.delete(key);
+    for (const key of ["new", "feedback"]) next.delete(key);
+    next.delete("view");
     setParams(next, { replace: true });
   }, [params.get("new")]);
 
@@ -111,10 +115,13 @@ export function TasksHome() {
       <PageHeader
         title={t("할 일")}
         actions={
-          view === "tasks" ? (
+          view !== "feedback" ? (
             <>
               <span className="page-action-wide">
-                <Button onClick={() => setAdding(true)}>
+                <Button onClick={() => {
+                    setParam("view", "tasks");
+                    setAdding(true);
+                  }}>
                   <Icon name="plus" size={17} />
                   {t("할 일 추가")}
                 </Button>
@@ -143,9 +150,10 @@ export function TasksHome() {
         label={t("할 일 보기")}
         value={view}
         onChange={(value) =>
-          setParam("view", value === "feedback" ? value : null)
+          setParam("view", value === "all" && !params.has("status") ? null : value)
         }
         options={[
+          { value: "all", label: t("모두"), count: openTasks.length + remainingFeedback(feedback).length },
           { value: "tasks", label: t("할 일"), count: openTasks.length },
           {
             value: "feedback",
@@ -154,23 +162,27 @@ export function TasksHome() {
           },
         ]}
       />
-      {view === "tasks" ? (
+      {view !== "feedback" ? (
         <TaskList
+          key={researchId}
           data={data}
           researchId={researchId}
           userId={user.id}
           ownerId={research.ownerId}
+          includeFeedback={view === "all"}
           adding={adding}
           addNote={
             addFeedback
-              ? t("‘{title}’ 피드백에 이어요.", { title: addFeedback.title })
+              ? t("‘{title}’ 피드백에 연결해요.", { title: addFeedback.title })
               : undefined
           }
+          addFeedbackId={addFeedback?.id}
           onCloseAdd={() => {
             setAdding(false);
             setAddFeedbackId(null);
           }}
           onAdd={addTask}
+          onStartAdd={() => setAdding(true)}
           params={params}
           setParam={setParam}
         />
@@ -192,10 +204,13 @@ function TaskList({
   researchId,
   userId,
   ownerId,
+  includeFeedback,
   adding,
   addNote,
+  addFeedbackId,
   onCloseAdd,
   onAdd,
+  onStartAdd,
   params,
   setParam,
 }: {
@@ -203,11 +218,14 @@ function TaskList({
   researchId: string;
   userId: string;
   ownerId: string;
+  includeFeedback: boolean;
   adding: boolean;
   /** 빠른 추가 줄 아래 한 줄 안내(이어 둘 피드백) */
   addNote?: string;
+  addFeedbackId?: string;
   onCloseAdd(): void;
   onAdd(title: string): Promise<void>;
+  onStartAdd(): void;
   params: URLSearchParams;
   setParam(key: string, value: string | null): void;
 }) {
@@ -229,11 +247,19 @@ function TaskList({
   const collaborative = members.some((member) => member.userId !== ownerId);
   const meetings = data.meetings.filter(
     (meeting) =>
-      meeting.researchId === researchId && meeting.status !== "cancelled",
+      meeting.researchId === researchId && !meeting.archivedAt && meeting.status !== "cancelled",
   );
   const feedback = data.feedback.filter(
-    (item) => item.researchId === researchId,
+    (item) => item.researchId === researchId && !item.archivedAt,
   );
+  const sharedQuery = query.trim().toLowerCase();
+  const visibleFeedback = includeFeedback && status === "active" && priority === "all" && scope === "all" && !day
+    ? remainingFeedback(feedback).filter((item) =>
+        !item.archivedAt &&
+        (meetingId === "all" || item.meetingId === meetingId) &&
+        (!sharedQuery || (item.title + " " + item.body).toLowerCase().includes(sharedQuery)),
+      )
+    : [];
   const dayMeeting = day
     ? meetings.some((meeting) => meeting.date === day)
     : false;
@@ -252,23 +278,17 @@ function TaskList({
           .includes(query.toLowerCase()),
     )
     .filter((task) => priority === "all" || task.priority === priority)
-    .filter(
-      (task) =>
-        meetingId === "all" ||
-        meetings
-          .find((meeting) => meeting.id === meetingId)
-          ?.taskIds.includes(task.id) ||
-        feedback.some(
-          (item) =>
-            item.meetingId === meetingId && task.feedbackIds.includes(item.id),
-        ),
-    )
+    .filter((task) => {
+      if (meetingId === "all") return true;
+      const recordId = taskRecordId(task, feedback, meetings);
+      if (meetingId === "direct") return !recordId;
+      return recordId === meetingId;
+    })
     .filter(
       (task) =>
         !collaborative ||
         scope === "all" ||
-        !task.assigneeId ||
-        task.assigneeId === userId,
+        (scope === "unassigned" ? !task.assigneeId : task.assigneeId === scope),
     )
     .filter((task) => !day || task.dueDate === day);
   // 체크한 줄은 되돌리기 시간 동안 자리에 남깁니다(지금 할 일 화면과 같음).
@@ -291,7 +311,14 @@ function TaskList({
     [feedback, meetings],
   );
   const filtering =
-    !!query || priority !== "all" || meetingId !== "all" || !!day;
+    !!query || priority !== "all" || meetingId !== "all" || scope !== "all" || !!day;
+  function clearFilters() {
+    setPriority("all");
+    setMeetingId("all");
+    setScope("all");
+    setDay(null);
+    setParam("q", null);
+  }
 
   return (
     <>
@@ -345,6 +372,7 @@ function TaskList({
             onChange={(event) => setMeetingId(event.target.value)}
           >
             <option value="all">{t("모든 기록")}</option>
+            <option value="direct">{t("직접 추가")}</option>
             {meetings.map((meeting) => (
               <option key={meeting.id} value={meeting.id}>
                 {meeting.title}
@@ -353,21 +381,22 @@ function TaskList({
           </SelectField>
         </label>
         {collaborative && (
-          <Segments
-            value={scope}
-            onChange={setScope}
-            label={t("누구의 할 일")}
-            size="small"
-            options={[
-              { value: "mine", label: t("내 할 일") },
-              { value: "all", label: t("모두") },
-            ]}
-          />
+          <label>
+            {t("담당자")}
+            <SelectField value={scope} className="native-select" onChange={(event) => setScope(event.target.value)}>
+              <option value="all">{t("전체")}</option>
+              <option value={userId}>{t("내 할 일")}</option>
+              <option value="unassigned">{t("담당자 없음")}</option>
+              {members.filter((member) => member.userId !== userId).map((member) => (
+                <option key={member.userId} value={member.userId}>{member.name || member.email}</option>
+              ))}
+            </SelectField>
+          </label>
         )}
       </div>
       {day && (
         <p className="tasks-day-filter" role="status">
-          {t("{month}월 {day}일 기한인 할 일만 보고 있어요.", {
+          {t("기한이 {month}월 {day}일인 할 일", {
             month: Number(day.slice(5, 7)),
             day: Number(day.slice(8, 10)),
           })}
@@ -378,9 +407,14 @@ function TaskList({
         </p>
       )}
       {adding && (
-        <QuickTaskInput onAdd={onAdd} onClose={onCloseAdd} note={addNote} />
+        <QuickTaskInput
+          onAdd={onAdd}
+          onClose={onCloseAdd}
+          note={addNote}
+          details={{ researchId, feedbackId: addFeedbackId }}
+        />
       )}
-      {groups.length ? (
+      {groups.length || visibleFeedback.length ? (
         <div className="tasks-groups" onKeyDown={handleListKeys}>
           {groups.map((group) => (
             <section
@@ -407,6 +441,12 @@ function TaskList({
               </AnimatePresence>
             </section>
           ))}
+          {visibleFeedback.length > 0 && (
+            <section className="tasks-group" aria-labelledby="work-feedback">
+              <h2 id="work-feedback">{t("피드백")}<span>{visibleFeedback.length}</span></h2>
+              {visibleFeedback.map((item) => <FeedbackLine key={item.id} data={data} feedback={item} />)}
+            </section>
+          )}
         </div>
       ) : (
         <EmptyState
@@ -417,6 +457,13 @@ function TaskList({
               : status === "archived"
                 ? t("보관한 할 일이 없어요.")
                 : t("남은 할 일이 없어요.")
+          }
+          action={
+            filtering ? (
+              <Button size="sm" variant="outline" onClick={clearFilters}>{t("필터 해제")}</Button>
+            ) : !adding && status !== "archived" ? (
+              <Button size="sm" variant="outline" onClick={onStartAdd}>{t("할 일 추가")}</Button>
+            ) : undefined
           }
         />
       )}

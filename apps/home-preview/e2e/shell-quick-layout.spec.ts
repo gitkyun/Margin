@@ -91,7 +91,7 @@ test("목록 위 찾기·고르기 칸은 화면마다 높이 40이다", async (
 test("우선순위가 있는 할 일도 제목 시작선이 같다", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openResearch(page, "/tasks");
-  const titles = page.locator("main .task-line-text strong");
+  const titles = page.locator("main .task-line:not(.task-line-feedback) .task-line-text strong");
   await expect(titles.nth(1)).toBeVisible();
   const starts = await titles.evaluateAll((els) =>
     els.map((el) => Math.round(el.getBoundingClientRect().left)),

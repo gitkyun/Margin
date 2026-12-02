@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import type { MaterialVersion } from "@/lib/domain";
 import { isImeComposing } from "@/lib/ime";
+import { formatPdfTextLines } from "@/lib/pdf-text-lines";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,11 @@ export interface PdfPin {
 
 type PdfModule = typeof import("pdfjs-dist");
 
+interface PageTextResult {
+  status: "ready" | "empty_scan" | "failed";
+  text: string;
+}
+
 interface PdfPageCanvasProps {
   doc: PDFDocumentProxy;
   pdfMod: PdfModule;
@@ -56,7 +62,7 @@ interface PdfPageCanvasProps {
   lazy: boolean;
   onDropPin?: (pin: { page: number; x: number; y: number }) => void;
   onSelectPin?: (id: string) => void;
-  onTextExtracted?: (page: number, text: string) => void;
+  onTextExtracted?: (page: number, result: PageTextResult) => void;
   onVisible?: (page: number, ratio: number) => void;
   registerPageEl?: (page: number, el: HTMLDivElement | null) => void;
 }
@@ -82,7 +88,7 @@ function PdfPageCanvas({
   const textLayerRef = useRef<HTMLDivElement>(null);
   const [shouldRender, setShouldRender] = useState(!lazy || pageNumber <= 2);
   const [rendering, setRendering] = useState(true);
-  const [pageHeight, setPageHeight] = useState<number>(Math.round(width * 1.38));
+  const [pageRatio, setPageRatio] = useState(1.42);
 
   const visibleRef = useRef(onVisible);
   visibleRef.current = onVisible;
@@ -142,7 +148,7 @@ function PdfPageCanvas({
       const initial = pdfPage.getViewport({ scale: 1 });
       const scale = Math.max(0.25, (width / initial.width) * zoom);
       const viewport = pdfPage.getViewport({ scale });
-      setPageHeight(Math.round(viewport.height));
+      setPageRatio(viewport.height / viewport.width);
 
       const target = canvasRef.current;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -163,28 +169,37 @@ function PdfPageCanvas({
       if (!active) return;
       setRendering(false);
 
-      const content = await pdfPage.getTextContent();
-      if (!active) return;
-      const plain = content.items
-        .map((item) => ("str" in item ? item.str : ""))
-        .join(" ")
-        .trim();
-      textRef.current?.(pageNumber, plain);
-
-      const layerEl = textLayerRef.current;
-      if (layerEl && typeof pdfMod.TextLayer === "function") {
-        layerEl.replaceChildren();
-        layerEl.style.width = `${viewport.width}px`;
-        layerEl.style.height = `${viewport.height}px`;
-        layerEl.style.setProperty("--scale-factor", String(viewport.scale));
-        layerEl.style.setProperty("--user-unit", String(viewport.userUnit || 1));
-        const layer = new pdfMod.TextLayer({
-          textContentSource: content,
-          container: layerEl,
-          viewport,
+      try {
+        const content = await pdfPage.getTextContent();
+        if (!active) return;
+        const plain = formatPdfTextLines(content.items);
+        textRef.current?.(pageNumber, {
+          status: plain ? "ready" : "empty_scan",
+          text: plain,
         });
-        textLayerTask = layer;
-        await layer.render().catch(() => undefined);
+
+        const layerEl = textLayerRef.current;
+        if (layerEl && typeof pdfMod.TextLayer === "function") {
+          layerEl.replaceChildren();
+          layerEl.style.width = `${viewport.width}px`;
+          layerEl.style.height = `${viewport.height}px`;
+          layerEl.style.setProperty("--scale-factor", String(viewport.scale));
+          layerEl.style.setProperty(
+            "--user-unit",
+            String(viewport.userUnit || 1),
+          );
+          const layer = new pdfMod.TextLayer({
+            textContentSource: content,
+            container: layerEl,
+            viewport,
+          });
+          textLayerTask = layer;
+          await layer.render().catch(() => undefined);
+        }
+      } catch {
+        if (active) {
+          textRef.current?.(pageNumber, { status: "failed", text: "" });
+        }
       }
     })().catch((e) => {
       if (active && e?.name !== "RenderingCancelledException") {
@@ -206,11 +221,10 @@ function PdfPageCanvas({
       ref={wrapRef}
       className={`pdf-canvas-stage${pinMode ? " is-pinning" : ""}`}
       data-page={pageNumber}
-      style={
-        !shouldRender
-          ? { minHeight: `${pageHeight}px`, width: `${Math.round(width * zoom)}px` }
-          : undefined
-      }
+      style={{
+        minHeight: `${Math.round(width * zoom * pageRatio)}px`,
+        width: shouldRender ? undefined : `${Math.round(width * zoom)}px`,
+      }}
       onClick={(e) => {
         if (!pinMode || !onDropPin || !canvasRef.current) return;
         const rect = canvasRef.current.getBoundingClientRect();
@@ -307,7 +321,9 @@ export function PdfViewer({
   const [loading, setLoading] = useState(true);
   const [width, setWidth] = useState(640);
   const [retry, setRetry] = useState(0);
-  const [pageTexts, setPageTexts] = useState<Record<number, string>>({});
+  const [pageTexts, setPageTexts] = useState<Record<number, PageTextResult>>(
+    {},
+  );
   const [selectionPick, setSelectionPick] = useState<{
     page: number;
     text: string;
@@ -326,7 +342,7 @@ export function PdfViewer({
   pageRef.current = page;
 
   const jumpToPage = useCallback(
-    (target: number) => {
+    (target: number, behavior: ScrollBehavior = "smooth") => {
       if (!Number.isFinite(target)) return;
       if (!doc) {
         pendingPage.current = target;
@@ -338,7 +354,7 @@ export function PdfViewer({
       if (viewMode === "scroll") {
         const el = pageEls.current.get(clamped);
         if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          el.scrollIntoView({ behavior, block: "start" });
           return;
         }
       }
@@ -356,10 +372,7 @@ export function PdfViewer({
       );
       const pdfPage = await doc.getPage(p);
       const content = await pdfPage.getTextContent();
-      return content.items
-        .map((item) => ("str" in item ? item.str : ""))
-        .join(" ")
-        .trim();
+      return formatPdfTextLines(content.items);
     },
     [doc],
   );
@@ -372,10 +385,7 @@ export function PdfViewer({
       for (let i = 1; i <= doc.numPages; i++) {
         const pdfPage = await doc.getPage(i);
         const content = await pdfPage.getTextContent();
-        const plain = content.items
-          .map((item) => ("str" in item ? item.str : ""))
-          .join(" ")
-          .trim();
+        const plain = formatPdfTextLines(content.items);
         if (!plain) continue;
         const block = `[${i}쪽]\n${plain}`; // i18n-ignore: page marker for AI
         if (total + block.length > maxChars) {
@@ -413,14 +423,16 @@ export function PdfViewer({
   pageListener.current = onPageChange;
   useEffect(() => {
     setPageInput(String(page));
-    if (doc) pageListener.current?.(page);
+    if (doc && pendingPage.current === null) pageListener.current?.(page);
   }, [doc, page]);
 
   useEffect(() => {
     if (!doc || pendingPage.current === null) return;
     const target = pendingPage.current;
     pendingPage.current = null;
-    jumpToPage(target);
+    jumpToPage(target, "instant");
+    if (Math.min(doc.numPages, Math.max(1, Math.round(target))) === pageRef.current)
+      pageListener.current?.(pageRef.current);
   }, [doc, jumpToPage]);
 
   useEffect(() => {
@@ -562,9 +574,16 @@ export function PdfViewer({
     }
   }, []);
 
-  const handleTextExtracted = useCallback((p: number, value: string) => {
-    setPageTexts((prev) => (prev[p] === value ? prev : { ...prev, [p]: value }));
-  }, []);
+  const handleTextExtracted = useCallback(
+    (p: number, value: PageTextResult) => {
+      setPageTexts((prev) =>
+        prev[p]?.status === value.status && prev[p]?.text === value.text
+          ? prev
+          : { ...prev, [p]: value },
+      );
+    },
+    [],
+  );
 
   const download = () => {
     if (!blob) return;
@@ -804,7 +823,11 @@ export function PdfViewer({
                 void navigator.clipboard
                   .writeText(selectionPick.text)
                   .then(() => toast.success(t("선택한 문장을 복사했어요.")))
-                  .catch(() => undefined);
+                  .catch(() =>
+                    toast.error(
+                      t("복사하지 못했어요. 본문을 직접 선택해 복사해 주세요."),
+                    ),
+                  );
                 window.getSelection()?.removeAllRanges();
                 setSelectionPick(null);
               }}
@@ -818,10 +841,38 @@ export function PdfViewer({
 
       {doc && (
         <Disclosure className="pdf-text" summary={t("이 페이지 텍스트 보기")}>
-          <p>
-            {pageTexts[page] ||
-              t("이 페이지에는 읽을 수 있는 텍스트가 없어요.")}
-          </p>
+          <div className="pdf-text-head">
+            <small>
+              {t(
+                "{page}쪽에서 읽은 글이에요. 표와 단 배치가 원문과 다를 수 있어요.",
+                { page },
+              )}
+            </small>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => jumpToPage(page)}
+            >
+              {t("원문 쪽으로")}
+            </Button>
+          </div>
+          {!pageTexts[page] ? (
+            <p>{t("텍스트를 읽고 있어요.")}</p>
+          ) : pageTexts[page].status === "failed" ? (
+            <p role="alert">
+              {t(
+                "이 쪽에서 글을 읽지 못했어요. PDF 원문을 확인해 주세요.",
+              )}
+            </p>
+          ) : pageTexts[page].status === "empty_scan" ? (
+            <p>
+              {t(
+                "선택할 수 있는 글이 없어요. PDF 원문을 확인해 주세요.",
+              )}
+            </p>
+          ) : (
+            <p style={{ whiteSpace: "pre-wrap" }}>{pageTexts[page].text}</p>
+          )}
         </Disclosure>
       )}
     </div>

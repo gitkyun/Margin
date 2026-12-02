@@ -103,6 +103,17 @@ export function HomeTour({
   }, [available.length, onDone, onUnavailable]);
 
   useLayoutEffect(() => {
+    returnFocus.current =
+      document.activeElement === document.body
+        ? document.querySelector(".kokonut-profile-trigger")
+        : document.activeElement;
+    return () => {
+      if (returnFocus.current instanceof HTMLElement)
+        returnFocus.current.focus({ preventScroll: true });
+    };
+  }, []);
+
+  useLayoutEffect(() => {
     if (!step) return;
     visibleTarget(step.selector)?.scrollIntoView?.({ block: "nearest" });
     measure();
@@ -117,14 +128,6 @@ export function HomeTour({
       window.removeEventListener("scroll", measure, true);
     };
   }, [measure]);
-
-  useEffect(() => {
-    returnFocus.current = document.activeElement;
-    return () => {
-      if (returnFocus.current instanceof HTMLElement)
-        returnFocus.current.focus();
-    };
-  }, []);
 
   if (!step) return null;
 

@@ -35,5 +35,5 @@ test("휴대폰: 글·자료 행을 왼쪽으로 밀면 보관, 할 일 행을 �
     page,
     page.locator(".task-line", { hasText: "인터뷰 질문지 보완" }).first(),
   );
-  await expect(page.getByText("내일로 미뤘어요.")).toBeVisible();
+  await expect(page.getByText("기한을 내일로 바꿨어요.")).toBeVisible();
 });
