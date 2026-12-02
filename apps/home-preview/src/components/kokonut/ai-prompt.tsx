@@ -1,4 +1,5 @@
 "use client";
+import "./kokonut-tokens.css";
 import { t } from "@/lib/i18n";
 
 /**
@@ -26,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import {
   DropdownMenu,
@@ -241,7 +243,6 @@ const getModelIcon = (model: string) =>
     <Bot aria-hidden="true" className="h-4 w-4 opacity-50" />
   );
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const DEMO_REPLY_MS = 2400;
 const WHITESPACE = /\s/;
 
@@ -293,17 +294,17 @@ function AttachmentChip({
   return (
     <motion.li
       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      className="flex h-11 max-w-52 items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--text)_3%,transparent)] py-1 pr-1.5 pl-1 ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)]  "
+      className="flex h-11 max-w-52 items-center gap-2 rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_3%,transparent)] py-1 pr-1.5 pl-1 ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)]  "
       exit={{
         opacity: 0,
         filter: "blur(2px)",
-        transition: { duration: 0.12, ease: EASE_OUT },
+        transition: { duration: MOTION_DURATION.micro, ease: EASE_STANDARD },
       }}
       initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
       layout="position"
-      transition={{ duration: 0.2, ease: EASE_OUT }}
+      transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[color-mix(in_srgb,var(--text)_5%,transparent)] text-[var(--text-tertiary)]  ">
+      <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-(--radius-10) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] text-[var(--text-tertiary)]  ">
         {previewUrl ? (
           // biome-ignore lint/performance/noImgElement: object URL preview, nothing to optimise
           <img
@@ -318,16 +319,16 @@ function AttachmentChip({
         )}
       </span>
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="block truncate text-[var(--text)] text-xs ">
+        <span className="block truncate text-[var(--text)] kn-caption1 ">
           {file.name}
         </span>
-        <span className="block text-[10px] text-[var(--text-tertiary)] tabular-nums ">
+        <span className="block kn-caption2 text-[var(--text-tertiary)] tabular-nums ">
           {formatSize(file.size)}
         </span>
       </span>
       <button
         aria-label={t("{name} 첨부 해제", { name: file.name })}
-        className="flex size-6 shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--brand)]   "
+        className="flex size-6 shrink-0 items-center justify-center rounded-(--radius-10) text-[var(--text-tertiary)] transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--brand)]   "
         onClick={onRemove}
         type="button"
       >
@@ -357,7 +358,7 @@ function MatchedLabel({ label, query }: { label: string; query: string }) {
 
 function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-4 min-w-4 items-center justify-center rounded bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-1 font-sans text-[10px] text-[var(--text-secondary)]  ">
+    <kbd className="inline-flex h-4 min-w-4 items-center justify-center rounded-(--radius-4) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-1 font-sans kn-caption2 text-[var(--text-secondary)]  ">
       {children}
     </kbd>
   );
@@ -383,10 +384,10 @@ function CommandMenu({
   return (
     <motion.div
       animate={{ opacity: 1 }}
-      className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-xl bg-[var(--surface-raised)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  "
-      exit={{ opacity: 0, transition: { duration: 0.08 } }}
+      className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  "
+      exit={{ opacity: 0, transition: { duration: MOTION_DURATION.micro } }}
       initial={{ opacity: 0 }}
-      transition={{ duration: 0.12, ease: EASE_OUT }}
+      transition={{ duration: MOTION_DURATION.micro, ease: EASE_STANDARD }}
     >
       {/* The highlight follows the keyboard instantly, without a transition. */}
       <div aria-label={t("요청 종류")} id={id} role="listbox">
@@ -395,7 +396,7 @@ function CommandMenu({
           <div
             aria-selected={i === activeIndex}
             className={cn(
-              "flex min-h-9 cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5",
+              "flex min-h-9 cursor-pointer items-start gap-2 rounded-(--radius-12) px-2 py-1.5",
               i === activeIndex &&
                 "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] ",
             )}
@@ -411,11 +412,11 @@ function CommandMenu({
               {command.icon ?? <Slash />}
             </span>
             <span className="flex min-w-0 flex-1 flex-col leading-snug">
-              <span className="text-[var(--text-secondary)] text-sm ">
+              <span className="text-[var(--text-secondary)] kn-label1 ">
                 <MatchedLabel label={command.label} query={query ?? ""} />
               </span>
               {command.description && (
-                <span className="break-keep text-[var(--text-tertiary)] text-xs ">
+                <span className="break-keep text-[var(--text-tertiary)] kn-caption1 ">
                   {command.description}
                 </span>
               )}
@@ -423,7 +424,7 @@ function CommandMenu({
           </div>
         ))}
       </div>
-      <div className="mt-1 flex items-center gap-3 border-[color-mix(in_srgb,var(--text)_5%,transparent)] border-t px-2 pt-1.5 pb-1 text-[11px] text-[var(--text-tertiary)]  ">
+      <div className="mt-1 flex items-center gap-3 border-[color-mix(in_srgb,var(--text)_5%,transparent)] border-t px-2 pt-1.5 pb-1 kn-caption2 text-[var(--text-tertiary)]  ">
         <span className="flex items-center gap-1">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd>
@@ -452,15 +453,15 @@ function CommandPill({
   return (
     <motion.li
       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      className="flex h-8 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] pr-1.5 pl-2.5 font-medium text-[var(--brand)] text-xs ring-1 ring-[color-mix(in_srgb,var(--brand)_20%,transparent)]"
+      className="flex h-8 items-center gap-1.5 rounded-(--radius-full) bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] pr-1.5 pl-2.5 font-medium text-[var(--brand)] kn-caption1 ring-1 ring-[color-mix(in_srgb,var(--brand)_20%,transparent)]"
       exit={{
         opacity: 0,
         filter: "blur(2px)",
-        transition: { duration: 0.12, ease: EASE_OUT },
+        transition: { duration: MOTION_DURATION.micro, ease: EASE_STANDARD },
       }}
       initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
       layout="position"
-      transition={{ duration: 0.2, ease: EASE_OUT }}
+      transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
     >
       {command.icon ? (
         <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center [&_svg]:size-3.5">
@@ -474,7 +475,7 @@ function CommandPill({
       <span className="truncate">{command.label}</span>
       <button
         aria-label={t("{label} 선택 해제", { label: command.label })}
-        className="flex size-5 items-center justify-center rounded-full transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--brand)]"
+        className="flex size-5 items-center justify-center rounded-(--radius-full) transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--brand)]"
         onClick={onRemove}
         type="button"
       >
@@ -498,14 +499,14 @@ function SendButton({
   // One button with two faces. The faces crossfade with a little blur, so
   // Send turning into Stop reads as the same control changing state.
   const face =
-    "absolute inset-0 flex items-center justify-center transition-[opacity,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]";
+    "absolute inset-0 flex items-center justify-center transition-[opacity,filter] duration-(--motion-duration-enter) ease-(--motion-ease-standard)";
   return (
     <button
       aria-label={responding ? t("답변 중단") : t("질문 보내기")}
       className={cn(
-        "relative size-8 shrink-0 rounded-full",
+        "relative size-8 shrink-0 rounded-(--radius-full)",
         "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_60%,transparent)]",
-        "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+        "transition-[background-color,color] duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
         // Fills in once there is something to send, so the button says
         // "ready" before it is pressed. Stop keeps the same fill.
         responding || canSend
@@ -532,7 +533,7 @@ function SendButton({
           responding ? "opacity-100 blur-0" : "opacity-0 blur-[2px]",
         )}
       >
-        <span className="size-2.5 rounded-[2px] bg-current" />
+        <span className="size-2.5 rounded-(--radius-4) bg-current" />
       </span>
     </button>
   );
@@ -555,7 +556,7 @@ export function PromoHeader({
   onAction: () => void;
 }) {
   return (
-    <div className="flex h-9 items-center gap-2 pr-1.5 pl-3 text-xs">
+    <div className="flex h-9 items-center gap-2 pr-1.5 pl-3 kn-caption1">
       <span className="flex size-3.5 shrink-0 items-center justify-center text-[var(--text)]  [&_svg]:size-3.5">
         {getModelIcon(model)}
       </span>
@@ -565,8 +566,8 @@ export function PromoHeader({
       {action && canSwitch && (
         <button
           className={cn(
-            "flex h-6 shrink-0 items-center gap-1 rounded-md px-2 font-medium",
-            "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+            "flex h-6 shrink-0 items-center gap-1 rounded-(--radius-10) px-2 font-medium",
+            "transition-[background-color,color] duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
             "focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--brand)]",
             inUse
               ? "text-[var(--text-tertiary)] "
@@ -597,7 +598,7 @@ function EffortBars({ count, level }: { count: number; level: number }) {
       {Array.from({ length: count }, (_, i) => (
         <span
           className={cn(
-            "w-[3px] rounded-[1px] transition-colors duration-200",
+            "w-[3px] rounded-(--radius-4) transition-colors duration-(--motion-duration-enter)",
             i <= level
               ? "bg-[color-mix(in_srgb,var(--text)_80%,transparent)] "
               : "bg-[color-mix(in_srgb,var(--text)_15%,transparent)] ",
@@ -612,15 +613,15 @@ function EffortBars({ count, level }: { count: number; level: number }) {
 }
 
 const ghostButton = cn(
-  "flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[var(--text-secondary)] text-xs ",
+  "flex h-8 items-center gap-1.5 rounded-(--radius-full) px-2.5 text-[var(--text-secondary)] kn-caption1 ",
   "hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)] data-[state=open]:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] data-[state=open]:text-[var(--text)]",
   "   ",
-  "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+  "transition-[background-color,color] duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_60%,transparent)]",
 );
 
 const menuPanel =
-  "origin-(--radix-dropdown-menu-content-transform-origin) rounded-xl border-[color-mix(in_srgb,var(--text)_10%,transparent)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)]  ";
+  "origin-(--radix-dropdown-menu-content-transform-origin) rounded-(--radius-16) border-[color-mix(in_srgb,var(--text)_10%,transparent)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)]  ";
 
 function ModelMenu({
   models,
@@ -648,7 +649,7 @@ function ModelMenu({
                 exit={{ opacity: 0, filter: "blur(2px)" }}
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 key={selected}
-                transition={{ duration: reduceMotion ? 0 : 0.15, ease: EASE_OUT }}
+                transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.exit, ease: EASE_STANDARD }}
               >
                 {selected}
               </motion.span>
@@ -656,7 +657,7 @@ function ModelMenu({
           </span>
           <ChevronDown
             aria-hidden="true"
-            className="size-3 opacity-50 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[state=open]:rotate-180"
+            className="size-3 opacity-50 transition-transform duration-(--motion-duration-enter) ease-(--motion-ease-standard) group-data-[state=open]:rotate-180"
           />
         </button>
       </DropdownMenuTrigger>
@@ -668,12 +669,12 @@ function ModelMenu({
         side="top"
         sideOffset={8}
       >
-        <DropdownMenuLabel className="px-2 pt-1.5 pb-1 font-normal text-[11px] text-[var(--text-tertiary)] ">
+        <DropdownMenuLabel className="px-2 pt-1.5 pb-1 font-normal kn-caption2 text-[var(--text-tertiary)] ">
           {t("모델")}
         </DropdownMenuLabel>
         {models.map((model) => (
           <DropdownMenuItem
-            className="flex items-center gap-2.5 rounded-lg px-2 py-1.5"
+            className="flex items-center gap-2.5 rounded-(--radius-12) px-2 py-1.5"
             key={model.name}
             onSelect={() => onSelect(model)}
           >
@@ -681,11 +682,11 @@ function ModelMenu({
               {getModelIcon(model.name)}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[var(--text)] text-xs ">
+              <span className="block text-[var(--text)] kn-caption1 ">
                 {model.name}
               </span>
               {model.description && (
-                <span className="glass-model-detail block truncate text-[11px] text-[var(--text-tertiary)] ">
+                <span className="glass-model-detail block truncate kn-caption2 text-[var(--text-tertiary)] ">
                   {model.description}
                 </span>
               )}
@@ -736,7 +737,7 @@ function EffortMenu({
         side="top"
         sideOffset={8}
       >
-        <DropdownMenuLabel className="px-2 pt-1.5 pb-1 font-normal text-[11px] text-[var(--text-tertiary)] ">
+        <DropdownMenuLabel className="px-2 pt-1.5 pb-1 font-normal kn-caption2 text-[var(--text-tertiary)] ">
           {t("답변 깊이")}
         </DropdownMenuLabel>
         {/* Highest first, so the list reads like the bars: up is more. */}
@@ -745,17 +746,17 @@ function EffortMenu({
             const index = efforts.indexOf(effort);
             return (
               <DropdownMenuRadioItem
-                className="flex items-center gap-2.5 rounded-lg py-1.5 pr-2 pl-2 [&>span:first-child]:hidden"
+                className="flex items-center gap-2.5 rounded-(--radius-12) py-1.5 pr-2 pl-2 [&>span:first-child]:hidden"
                 key={effort}
                 value={effort}
               >
                 <EffortBars count={efforts.length} level={index} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[var(--text)] text-xs ">
+                  <span className="block text-[var(--text)] kn-caption1 ">
                     {effort}
                   </span>
                   {EFFORT_HINTS[effort] && (
-                    <span className="block truncate text-[11px] text-[var(--text-tertiary)] ">
+                    <span className="block truncate kn-caption2 text-[var(--text-tertiary)] ">
                       {EFFORT_HINTS[effort]}
                     </span>
                   )}
@@ -1045,7 +1046,7 @@ export default function AI_Prompt({
 
   return (
     <div className={cn("w-full max-w-lg py-4", className)}>
-      <div className="rounded-[22px] bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 ">
+      <div className="rounded-(--radius-24) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 ">
         {header ??
           (headerText && (
             <PromoHeader
@@ -1066,9 +1067,9 @@ export default function AI_Prompt({
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: drop target for files; keyboard users have the attach button */}
         <div
           className={cn(
-            "relative flex flex-col rounded-[18px] bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
+            "relative flex flex-col rounded-(--radius-20) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
             "shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04),0_6px_20px_-10px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.12)]",
-            "transition-shadow duration-150 has-[textarea:focus-visible]:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
+            "transition-shadow duration-(--motion-duration-micro) has-[textarea:focus-visible]:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
             isDragging &&
               "ring-[color-mix(in_srgb,var(--brand)_60%,transparent)] ",
           )}
@@ -1100,8 +1101,8 @@ export default function AI_Prompt({
                 exit={{ height: 0, opacity: 0 }}
                 initial={{ height: 0, opacity: 0 }}
                 transition={{
-                  duration: shouldReduceMotion ? 0 : 0.2,
-                  ease: EASE_OUT,
+                  duration: shouldReduceMotion ? 0 : MOTION_DURATION.enter,
+                  ease: EASE_STANDARD,
                 }}
               >
                 <ul
@@ -1156,10 +1157,10 @@ export default function AI_Prompt({
             // No aria-expanded: a textbox does not support it. The menu is
             // announced through aria-controls and the active option.
             aria-controls={menuOpen ? menuId : undefined}
-            // shadow-none and md:text-[15px] beat the shadow-xs and
+            // shadow-none and md:text-(length:--typography-body2-fontSize) md:leading-(--typography-body2-lineHeight) beat the shadow-xs and
             // md:text-sm of the current shadcn Textarea. Touch screens get 16px so
             // iOS does not zoom into the field on focus.
-            className="min-h-[56px] w-full resize-none rounded-none border-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] text-[var(--text)] leading-relaxed shadow-none placeholder:text-[var(--text-tertiary)] focus-visible:ring-0 focus-visible:ring-offset-0 md:text-[15px] dark:bg-transparent   [@media(pointer:coarse)]:text-base"
+            className="min-h-[56px] w-full resize-none rounded-(--radius-0) border-none bg-transparent px-4 pt-3.5 pb-1 kn-fs-body2 text-[var(--text)] leading-relaxed shadow-none placeholder:text-[var(--text-tertiary)] focus-visible:ring-0 focus-visible:ring-offset-0 md:text-(length:--typography-body2-fontSize) md:leading-(--typography-body2-lineHeight) dark:bg-transparent   [@media(pointer:coarse)]:text-base"
             id={textareaId}
             disabled={disabled}
             maxLength={2000}
@@ -1192,10 +1193,10 @@ export default function AI_Prompt({
             {attachControl ?? (
               <label
                 className={cn(
-                  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)] ",
+                  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-(--radius-full) ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)] ",
                   "text-[var(--text-secondary)] hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)]   ",
                   "has-focus-visible:ring-2 has-focus-visible:ring-[color-mix(in_srgb,var(--brand)_60%,transparent)]",
-                  "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                  "transition-[background-color,color] duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
                 )}
                 title={t("파일을 첨부하거나 끌어 놓으세요")}
               >
@@ -1246,7 +1247,7 @@ export default function AI_Prompt({
           <div
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute inset-0 flex items-center justify-center rounded-[18px] border border-[color-mix(in_srgb,var(--brand)_50%,transparent)] border-dashed bg-[color-mix(in_srgb,var(--surface-raised)_85%,transparent)] text-[var(--brand)] text-xs transition-opacity duration-150  ",
+              "pointer-events-none absolute inset-0 flex items-center justify-center rounded-(--radius-20) border border-[color-mix(in_srgb,var(--brand)_50%,transparent)] border-dashed bg-[color-mix(in_srgb,var(--surface-raised)_85%,transparent)] text-[var(--brand)] kn-caption1 transition-opacity duration-(--motion-duration-micro)  ",
               isDragging ? "opacity-100" : "opacity-0",
             )}
           >

@@ -10,8 +10,10 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import {
   useCallback,
   useEffect,
@@ -50,7 +52,6 @@ interface AICitationsProps {
   onOpenSource?: (id: string) => void;
 }
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const CARD_WIDTH = 288;
 const OPEN_DELAY_MS = 120;
 const CLOSE_DELAY_MS = 90;
@@ -68,7 +69,7 @@ const DEMO_SOURCES: CitationSource[] = [
     url: "https://emilkowal.ski/ui/great-animations",
     site: "emilkowal.ski",
     snippet:
-      "UI motion should be fast, mostly under 300ms, with an ease-out curve so movement starts right away. Popovers scale from their trigger.",
+      "UI motion should be fast, mostly under 300ms, with an ease-(--motion-ease-standard) curve so movement starts right away. Popovers scale from their trigger.",
   },
   {
     id: "webdev",
@@ -99,7 +100,7 @@ const DEMO_SOURCES: CitationSource[] = [
 const DEMO_PARTS: AnswerPart[] = [
   { text: "Keep the dropdown quick. " },
   {
-    text: "Most UI motion should finish in under 300ms, and an ease-out curve feels faster than ease-in at the same duration.",
+    text: "Most UI motion should finish in under 300ms, and an ease-(--motion-ease-standard) curve feels faster than ease-(--motion-ease-exit) at the same duration.",
     cite: ["emil"],
   },
   { text: " " },
@@ -140,7 +141,7 @@ function Monogram({
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-[var(--hover-fill)] font-semibold text-[9px] text-[var(--text-secondary)] uppercase  ",
+        "flex size-4 shrink-0 items-center justify-center rounded-(--radius-4) bg-[var(--hover-fill)] font-semibold kn-caption2 text-[var(--text-secondary)] uppercase  ",
         className,
       )}
     >
@@ -322,7 +323,7 @@ export default function AICitations({
     const isLinked = partSources.some((source) => source.id === hoveredSource);
     // The claim a chip supports lights up while it's previewed.
     const claim = cn(
-      "rounded-[3px] decoration-1 underline-offset-4 transition-[background-color,text-decoration-color] duration-150",
+      "rounded-(--radius-4) decoration-1 underline-offset-4 transition-[background-color,text-decoration-color] duration-(--motion-duration-micro)",
       isActive || isLinked
         ? "bg-[color-mix(in_srgb,var(--selected-fill)_80%,transparent)] underline decoration-[var(--brand)]  dark:decoration-[var(--brand)]"
         : "bg-transparent underline decoration-transparent",
@@ -344,7 +345,7 @@ export default function AICitations({
               sources: partSources.map(siteOf).join(", "),
             })}
             className={cn(
-              "inline-flex h-5 translate-y-[-1px] items-center gap-1 rounded-full py-0 pr-1.5 pl-0.5 align-middle font-medium text-[11px] outline-hidden transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)]",
+              "inline-flex h-5 translate-y-[-1px] items-center gap-1 rounded-(--radius-full) py-0 pr-1.5 pl-0.5 align-middle font-medium kn-caption2 outline-hidden transition-colors duration-(--motion-duration-micro) focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)]",
               isActive || isLinked
                 ? "bg-[var(--text)] text-[var(--surface-raised)]  "
                 : "bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:bg-[var(--hover-fill)]   ",
@@ -367,7 +368,7 @@ export default function AICitations({
             }}
             type="button"
           >
-            <Monogram className="size-4 rounded-full" source={first} />
+            <Monogram className="size-4 rounded-(--radius-full)" source={first} />
             {siteOf(first)}
             {partSources.length > 1 && (
               <span className="opacity-60">+{partSources.length - 1}</span>
@@ -381,7 +382,7 @@ export default function AICitations({
   return (
     <MotionConfig reducedMotion="user">
       <div className={cn("relative w-full max-w-lg", className)} ref={rootRef}>
-        <div className="text-[15px] text-[var(--text)] leading-7 ">
+        <div className="kn-fs-body2 text-[var(--text)] leading-7 ">
           {renderAnswer
             ? renderAnswer(renderCitation)
             : parts.map((_, index) => renderCitation(index))}
@@ -414,15 +415,15 @@ export default function AICitations({
                 ),
               }}
               transition={{
-                opacity: { duration: 0.14, ease: EASE_OUT },
-                scale: { duration: 0.14, ease: EASE_OUT },
-                x: warm ? { duration: 0.22, ease: EASE_OUT } : { duration: 0 },
-                y: warm ? { duration: 0.22, ease: EASE_OUT } : { duration: 0 },
+                opacity: { duration: MOTION_DURATION.micro, ease: EASE_STANDARD },
+                scale: { duration: MOTION_DURATION.micro, ease: EASE_STANDARD },
+                x: warm ? { duration: MOTION_DURATION.enter, ease: EASE_STANDARD } : { duration: 0 },
+                y: warm ? { duration: MOTION_DURATION.enter, ease: EASE_STANDARD } : { duration: 0 },
               }}
             >
               <div
                 className={cn(
-                  "rounded-xl bg-[var(--surface-raised)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.2)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  ",
+                  "rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.2)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  ",
                   !preview.below && "-translate-y-full",
                 )}
                 ref={cardRef}
@@ -433,22 +434,22 @@ export default function AICitations({
                     exit={{ opacity: 0, filter: "blur(2px)" }}
                     initial={{ opacity: 0, filter: "blur(2px)" }}
                     key={preview.part}
-                    transition={{ duration: 0.16, ease: EASE_OUT }}
+                    transition={{ duration: MOTION_DURATION.exit, ease: EASE_STANDARD }}
                   >
                     {activeSources.map((source) => (
-                      <div className="rounded-lg p-2.5" key={source.id}>
-                        <div className="flex items-center gap-1.5 text-xs text-[var(--text-tertiary)] ">
+                      <div className="rounded-(--radius-12) p-2.5" key={source.id}>
+                        <div className="flex items-center gap-1.5 kn-caption1 text-[var(--text-tertiary)] ">
                           <Monogram source={source} />
                           <span className="truncate">{hostOf(source.url)}</span>
                           <span className="ml-auto shrink-0 tabular-nums">
                             {order.indexOf(source.id) + 1}
                           </span>
                         </div>
-                        <p className="mt-1.5 font-medium text-sm text-[var(--text)] leading-snug ">
+                        <p className="mt-1.5 font-medium kn-fs-label1 text-[var(--text)] leading-snug ">
                           {source.title}
                         </p>
                         {source.snippet && (
-                          <p className="mt-1 line-clamp-3 text-xs text-[var(--text-tertiary)] leading-relaxed ">
+                          <p className="mt-1 line-clamp-3 kn-fs-caption1 text-[var(--text-tertiary)] leading-relaxed ">
                             {source.snippet}
                           </p>
                         )}
@@ -466,14 +467,14 @@ export default function AICitations({
             <button
               aria-controls={listId}
               aria-expanded={listOpen}
-              className="group/sources flex items-center gap-2 rounded-full py-1 pr-2.5 pl-1 text-xs text-[var(--text-secondary)] outline-hidden transition-colors duration-150 hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)]  "
+              className="group/sources flex items-center gap-2 rounded-(--radius-full) py-1 pr-2.5 pl-1 kn-caption1 text-[var(--text-secondary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)]  "
               onClick={() => setListOpen((open) => !open)}
               type="button"
             >
               <span className="flex -space-x-1">
                 {cited.slice(0, 4).map((source) => (
                   <Monogram
-                    className="size-5 rounded-full ring-2 ring-[var(--line)] "
+                    className="size-5 rounded-(--radius-full) ring-2 ring-[var(--line)] "
                     key={source.id}
                     source={source}
                   />
@@ -483,7 +484,7 @@ export default function AICitations({
               <ChevronDown
                 aria-hidden="true"
                 className={cn(
-                  "size-3.5 text-[var(--text-tertiary)] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                  "size-3.5 text-[var(--text-tertiary)] transition-transform duration-(--motion-duration-enter) ease-(--motion-ease-standard)",
                   listOpen && "rotate-180",
                 )}
               />
@@ -496,12 +497,12 @@ export default function AICitations({
                   exit={{ height: 0, opacity: 0 }}
                   id={listId}
                   initial={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.22, ease: EASE_OUT }}
+                  transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
                 >
                   {cited.map((source, index) => (
                     <li className="pt-1 first:pt-2" key={source.id}>
                       <a
-                        className="group/source flex items-center gap-2.5 rounded-lg px-2 py-1.5 outline-hidden transition-colors duration-150 hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)] "
+                        className="group/source flex items-center gap-2.5 rounded-(--radius-12) px-2 py-1.5 outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)] "
                         href={source.url}
                         onClick={(event) => {
                           if (onOpenSource) {
@@ -516,19 +517,19 @@ export default function AICitations({
                         rel="noopener noreferrer"
                         target="_blank"
                       >
-                        <span className="w-3 shrink-0 text-right text-xs text-[var(--text-tertiary)] tabular-nums">
+                        <span className="w-3 shrink-0 text-right kn-caption1 text-[var(--text-tertiary)] tabular-nums">
                           {index + 1}
                         </span>
                         <Monogram source={source} />
-                        <span className="min-w-0 flex-1 truncate text-sm text-[var(--text)] ">
+                        <span className="min-w-0 flex-1 truncate kn-label1 text-[var(--text)] ">
                           {source.title}
                         </span>
-                        <span className="hidden shrink-0 text-xs text-[var(--text-tertiary)] sm:inline ">
+                        <span className="hidden shrink-0 kn-caption1 text-[var(--text-tertiary)] sm:inline ">
                           {hostOf(source.url)}
                         </span>
                         <ArrowUpRight
                           aria-hidden="true"
-                          className="size-3.5 shrink-0 text-[var(--text-tertiary)] transition-colors duration-150 group-hover/source:text-[var(--text-secondary)]  dark:group-hover/source:text-[var(--text-tertiary)]"
+                          className="size-3.5 shrink-0 text-[var(--text-tertiary)] transition-colors duration-(--motion-duration-micro) group-hover/source:text-[var(--text-secondary)]  dark:group-hover/source:text-[var(--text-tertiary)]"
                         />
                       </a>
                     </li>

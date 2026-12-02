@@ -1,0 +1,73 @@
+/*
+ * Kokonut 부품용 패딩 토큰 클래스 (패딩 토큰으로 흡수, W11).
+ *
+ * 글자 크기는 Montage 타이포 단계(--typography-*)만 씁니다. Tailwind의 text-[13px]·text-sm 대신
+ * 아래 클래스를 씁니다. 단계 대응: 11→caption2, 12→caption1, 13→label2, 14→label1, 15→body2, 16→body1.
+ *   .kn-<단계>    글자 크기 + 줄 높이 + 자간
+ *   .kn-fs-<단계> 글자 크기 + 자간만(줄 높이를 leading-*로 따로 정한 곳)
+ * 모서리는 `rounded-(--radius-N)`, 움직임은 `duration-(--motion-duration-*)`·`ease-(--motion-ease-*)`를 씁니다.
+ */
+@layer margin {
+  .kn-body1 {
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+  }
+  .kn-body2 {
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .kn-label1 {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  .kn-label2 {
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+  }
+  .kn-caption1 {
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+  }
+  .kn-caption2 {
+    font-size: var(--typography-caption2-fontSize);
+    line-height: var(--typography-caption2-lineHeight);
+    letter-spacing: var(--typography-caption2-letterSpacing);
+  }
+  .kn-fs-body1 {
+    font-size: var(--typography-body1-fontSize);
+    letter-spacing: var(--typography-body1-letterSpacing);
+  }
+  .kn-fs-body2 {
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .kn-fs-label1 {
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  .kn-fs-label2 {
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+  }
+  .kn-fs-caption1 {
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+  }
+  .kn-fs-caption2 {
+    font-size: var(--typography-caption2-fontSize);
+    letter-spacing: var(--typography-caption2-letterSpacing);
+  }
+
+  /* 동작 줄이기: 토큰 길이를 쓰는 CSS 전환은 바로 바뀝니다. */
+  @media (prefers-reduced-motion: reduce) {
+    [class*="--motion-duration"] {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
+}
