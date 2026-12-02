@@ -274,6 +274,8 @@ export function PublicFrame({
               <Link to="/guide">{t("사용 안내")}</Link>
               <Link to="/guide#questions">{t("자주 묻는 질문")}</Link>
               <Link to="/privacy">{t("자료와 개인정보")}</Link>
+              {/* 서비스 밖의 별도 페이지(디자인 시스템 문서)라 라우터 링크가 아닌 일반 링크 */}
+              <a href="/design-system.html">{t("디자인 시스템")}</a>
               <Link to="/signup">
                 {configured ? t("가입하기") : t("가입 과정 미리보기")}
               </Link>
