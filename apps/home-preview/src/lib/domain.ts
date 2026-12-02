@@ -2,6 +2,8 @@ import { dateLocale, t } from "@/lib/i18n";
 import { timeParts } from "./time-format";
 import type { MeetingCadence } from "./recurrence";
 import type { MarkKind } from "./mark-kinds";
+import type { WorkMeta } from "./scholar";
+export type { WorkMeta } from "./scholar";
 export type ID = string;
 export type RecordOrigin = "manual" | "ai";
 export interface BaseRecord {
@@ -168,6 +170,7 @@ export interface Material extends BaseRecord {
   type: "draft" | "reference" | "analysis" | "other";
   /** 사용자가 유형을 직접 골랐는지 여부. 미지정(false/undefined)이면 목록에서 '기타' 대신 '미분류'로 표시합니다. */
   typeExplicit?: boolean;
+  work?: WorkMeta;
   externalUrl?: string;
   folderId?: ID;
   /** 원고에서 검토용 PDF로 생성한 경우 원본 글 추적 */

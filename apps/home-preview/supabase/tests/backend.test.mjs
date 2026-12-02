@@ -940,3 +940,60 @@ test('review sender permissions follow the current recipient and preserve rounds
  assert.ok(!recipient.rounds.some(entry => entry.requestId === shared.id))
  await failure(() => inputCall('rms_respond', {roundId:secondRound.id, result:'confirmed'}), '42501')
 })
+
+test('scholar cache exposes only public metadata to signed-in users and accepts service writes', async () => {
+  await db.exec('reset role; set role service_role')
+  await db.query("insert into public.rms_work_cache(doi,csl_json,source) values('10.1234/test','{\"title\":\"Public title\"}','doi')")
+  await failure(() => db.query("insert into public.rms_work_cache(doi,csl_json,source) values('10.1234/UPPER','{}','doi')"), '23514')
+  for (const user of [ids.student, ids.professor, ids.stranger]) {
+    await as(user)
+    const { rows } = await db.query('select doi,csl_json from public.rms_work_cache')
+    assert.deepEqual(rows, [{ doi: '10.1234/test', csl_json: { title: 'Public title' } }])
+    await failure(() => db.query("update public.rms_work_cache set source='openalex'"), '42501')
+    await failure(() => db.query("insert into public.rms_work_cache(doi,csl_json,source) values('10.1234/other','{}','doi')"), '42501')
+  }
+  await as(null)
+  assert.equal((await db.query('select doi from public.rms_work_cache')).rows.length, 0)
+  await db.exec('reset role; set role anon')
+  await failure(() => db.query('select doi from public.rms_work_cache'), '42501')
+})
+
+test('scholar quota supports 30 reservations per user and prevents browser access', async () => {
+  await db.exec('reset role; set role service_role')
+  await Promise.all(Array.from({ length: 35 }, () => call('rms_take_scholar_search', [ids.student]))).then((results) => {
+    assert.equal(results.filter(Boolean).length, 30)
+    assert.equal(results.filter((result) => result === false).length, 5)
+  })
+  assert.equal(await call('rms_take_scholar_search', [ids.professor]), true)
+  await db.exec('reset role')
+  const { rows } = await db.query("select user_id,searches, day = (now() at time zone 'Asia/Seoul')::date as today from public.rms_scholar_usage order by user_id")
+  assert.deepEqual(rows, [{ user_id: ids.student, searches: 30, today: true }, { user_id: ids.professor, searches: 1, today: true }])
+  await db.query('update public.rms_scholar_usage set day = day - 1 where user_id = $1', [ids.student])
+  await db.exec('set role service_role')
+  assert.equal(await call('rms_take_scholar_search', [ids.student]), true)
+  for (const user of [ids.student, ids.professor, ids.stranger]) {
+    await as(user)
+    await failure(() => call('rms_take_scholar_search', [ids.student]), '42501')
+    await failure(() => db.query('select * from public.rms_scholar_usage'), '42501')
+    await failure(() => db.query('update public.rms_scholar_usage set searches = 1'), '42501')
+  }
+  await db.exec('reset role; set role anon')
+  await failure(() => call('rms_take_scholar_search', [ids.student]), '42501')
+})
+
+test('reference material preserves work metadata through save, update and bootstrap', async () => {
+  await as(ids.student)
+  const id = '15151515-1515-4515-8515-151515151515'
+  const work = {
+    doi: '10.1234/test', cacheDoi: '10.1234/test', cslJson: { title: 'Public title' },
+    oa: { url: 'https://example.test/paper', source: 'unpaywall', license: 'cc-by' },
+    verifiedAt: '2026-12-03T00:00:00Z',
+  }
+  const saved = await save('materials', { ...base(id), type: 'reference', title: 'Public title', work })
+  assert.equal(saved.visibility, 'private')
+  assert.deepEqual(saved.work, work)
+  await save('materials', { ...saved, title: 'Public title (edited)' })
+  assert.deepEqual((await call('rms_bootstrap')).materials.find((entry) => entry.id === id).work, work)
+  await as(ids.professor)
+  assert.equal((await call('rms_bootstrap')).materials.some((entry) => entry.id === id), false)
+})
