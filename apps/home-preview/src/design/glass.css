@@ -104,8 +104,7 @@
     var(--opacity-88)
   );
   --glass-control-blur: 10px;
-  --glass-control-shadow:
-    0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-5));
+  --glass-control-shadow: none;
 
   /* ── 움직이는 유리 렌즈(세그먼트·칩형 탭·스위치 손잡이·슬라이더 손잡이·액션 물방울) ── */
   --glass-lens-fill: rgba(
@@ -122,8 +121,7 @@
     inset 0 3px 7px -2px rgba(var(--semantic-static-white-rgb), var(--opacity-52)),
     inset 0 -1.5px 2px 0 rgba(var(--semantic-static-black-rgb), var(--opacity-8)),
     inset 0 0 0 1px rgba(var(--semantic-line-neutral-primary-rgb), var(--opacity-16));
-  --glass-lens-shadow:
-    0 1px 3px rgba(var(--semantic-static-black-rgb), var(--opacity-8));
+  --glass-lens-shadow: var(--shadow-s1);
   --glass-lens-magnify: 1.03;
 
   /* ── 액션 버튼 오른쪽 유리 물방울 ── */
@@ -152,8 +150,8 @@
 
   /* ── 그림자: Montage 높이 단계 ── */
   /* 12-02 사용자 피드백: 그림자가 과함 → 한 단계씩 낮춤(medium·large → small·medium) */
-  --glass-shadow: var(--semantic-elevation-shadow-normal-small);
-  --glass-shadow-raised: var(--semantic-elevation-shadow-normal-medium);
+  --glass-shadow: var(--shadow-s2);
+  --glass-shadow-raised: var(--shadow-s3);
 
   /*
    * 움직임: 원본 스프링(ω/ζ)을 CSS linear()로 옮긴 곡선(Chrome 113·Safari 17.2·Firefox 112 이상).
@@ -215,8 +213,7 @@
     var(--atomic-coolNeutral-30-rgb),
     var(--opacity-88)
   );
-  --glass-control-shadow:
-    0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-35));
+  --glass-control-shadow: none;
   --glass-lens-fill: rgba(
     var(--atomic-coolNeutral-30-rgb),
     var(--opacity-88)
@@ -230,8 +227,7 @@
     inset 0 3px 7px -2px rgba(var(--semantic-static-white-rgb), var(--opacity-16)),
     inset 0 -1.5px 2px 0 rgba(var(--semantic-static-black-rgb), var(--opacity-43)),
     inset 0 0 0 1px rgba(var(--semantic-static-white-rgb), var(--opacity-22));
-  --glass-lens-shadow:
-    0 1px 3px rgba(var(--semantic-static-black-rgb), var(--opacity-35));
+  --glass-lens-shadow: var(--shadow-s1);
   --glass-droplet-rim:
     inset 0 1.5px 0 0 rgba(var(--semantic-static-white-rgb), var(--opacity-52)),
     inset 0 3px 8px -2px rgba(var(--semantic-static-white-rgb), var(--opacity-22)),
@@ -245,10 +241,10 @@
   );
   --glass-shadow:
     0 0 0 1px rgba(var(--semantic-static-black-rgb), var(--opacity-35)),
-    var(--semantic-elevation-shadow-normal-small);
+    var(--shadow-s2);
   --glass-shadow-raised:
     0 0 0 1px rgba(var(--semantic-static-black-rgb), var(--opacity-35)),
-    var(--semantic-elevation-shadow-normal-medium);
+    var(--shadow-s3);
 }
 
 /* ── 투명도 줄이기를 켠 사용자: 유리 대신 불투명 면 ── */

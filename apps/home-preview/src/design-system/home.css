@@ -19,7 +19,7 @@
     position: relative;
     z-index: 10;
     height: 110dvh;
-    background: var(--atomic-coolNeutral-5);
+    background: var(--semantic-background-neutral-primary);
   }
 
   .pd-hero-sticky {
@@ -34,7 +34,11 @@
     --hero-p: 0;
     flex: 1;
     display: flex;
-    padding: calc(var(--hero-p) * 24px);
+    /* 다 줄면 아래 본문(.pd-section-inner: 최대 1320, 좌우 32)과 같은 폭이 돼요 */
+    padding-block: calc(var(--hero-p) * 24px);
+    padding-inline: calc(
+      var(--hero-p) * max(24px, (100vw - 1320px) / 2 + var(--spacing-32))
+    );
     background: var(--semantic-background-neutral-primary);
     transition: padding var(--motion-duration-micro) linear;
   }
@@ -44,7 +48,7 @@
     flex: 1;
     overflow: hidden;
     border-radius: calc(var(--hero-p) * 20px);
-    background: var(--atomic-coolNeutral-5);
+    background: var(--semantic-background-neutral-secondary);
   }
 
   .pd-hero-video {
@@ -102,7 +106,8 @@
     position: relative;
     z-index: 20;
     padding-block: var(--spacing-72) var(--spacing-80);
-    border-radius: var(--radius-20);
+    /* 위 모서리를 둥글게 두면 뒤에 고정된 파란 바닥글이 양 끝에 비쳐요 → 아래만 둥글게 */
+    border-radius: 0 0 var(--radius-20) var(--radius-20);
     background: var(--semantic-background-neutral-primary);
   }
 
@@ -616,8 +621,17 @@
     z-index: 25;
     margin-top: calc(var(--spacing-20) * -1);
     padding-block: var(--spacing-80) var(--spacing-80);
-    background: var(--atomic-coolNeutral-5);
-    color: var(--semantic-static-white);
+    /* 12-02: 라이트에서는 SEED처럼 밝은 바닥(layer-basement), 다크에서만 어두운 면 */
+    --cur-bg: var(--semantic-background-neutral-secondary);
+    --cur-card: var(--semantic-background-neutral-primary);
+    --cur-ink-rgb: var(--semantic-foreground-neutral-primary-rgb);
+    background: var(--cur-bg);
+    color: rgb(var(--cur-ink-rgb));
+  }
+  html[data-theme="dark"] .pd-dark-curtain {
+    --cur-bg: var(--atomic-coolNeutral-5);
+    --cur-card: var(--atomic-coolNeutral-15);
+    --cur-ink-rgb: var(--semantic-static-white-rgb);
   }
 
   .pd-manifesto {
@@ -626,7 +640,7 @@
     gap: var(--spacing-48);
     align-items: start;
     padding-block: var(--spacing-48) var(--spacing-72);
-    border-bottom: 1px solid rgba(var(--semantic-static-white-rgb), var(--opacity-12));
+    border-bottom: 1px solid rgba(var(--cur-ink-rgb), var(--opacity-12));
   }
 
   .pd-manifesto-headline {
@@ -640,12 +654,12 @@
   }
 
   .pd-manifesto-word {
-    color: rgba(var(--semantic-static-white-rgb), var(--opacity-22));
+    color: rgba(var(--cur-ink-rgb), var(--opacity-22));
     transition: color var(--motion-duration-page) var(--motion-ease-standard);
   }
 
   .pd-manifesto-word[data-lit] {
-    color: var(--semantic-static-white);
+    color: rgb(var(--cur-ink-rgb));
   }
 
   .pd-manifesto-side {
@@ -656,7 +670,7 @@
 
   .pd-manifesto-side p {
     margin: 0;
-    color: rgba(var(--semantic-static-white-rgb), var(--opacity-74));
+    color: rgba(var(--cur-ink-rgb), var(--opacity-74));
     font-size: var(--typography-body1-fontSize);
     line-height: var(--typography-body1Reading-lineHeight);
     word-break: keep-all;
@@ -699,7 +713,7 @@
 
   .pd-principles-sticky p {
     margin: 0;
-    color: rgba(var(--semantic-static-white-rgb), var(--opacity-74));
+    color: rgba(var(--cur-ink-rgb), var(--opacity-74));
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2Reading-lineHeight);
     word-break: keep-all;
@@ -715,8 +729,8 @@
     gap: var(--spacing-20);
     padding: var(--spacing-24);
     border-radius: var(--radius-20);
-    background: var(--atomic-coolNeutral-15);
-    box-shadow: inset 0 0 0 1px rgba(var(--semantic-static-white-rgb), var(--opacity-12));
+    background: var(--cur-card);
+    box-shadow: inset 0 0 0 1px rgba(var(--cur-ink-rgb), var(--opacity-12));
   }
 
   .pd-principle-head {
@@ -743,7 +757,7 @@
 
   .pd-principle-head p {
     margin: 0;
-    color: rgba(var(--semantic-static-white-rgb), var(--opacity-74));
+    color: rgba(var(--cur-ink-rgb), var(--opacity-74));
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1Reading-lineHeight);
     word-break: keep-all;
@@ -755,8 +769,8 @@
     padding-inline: var(--spacing-14);
     border: 0;
     border-radius: var(--radius-full);
-    background: rgba(var(--semantic-static-white-rgb), var(--opacity-12));
-    color: var(--semantic-static-white);
+    background: rgba(var(--cur-ink-rgb), var(--opacity-12));
+    color: rgb(var(--cur-ink-rgb));
     font: inherit;
     font-size: var(--typography-label2-fontSize);
     font-weight: var(--typography-label2-weight-bold);
@@ -908,7 +922,6 @@
     padding-block: var(--spacing-72) var(--spacing-80);
     border-radius: 0 0 var(--radius-20) var(--radius-20);
     background: var(--semantic-background-neutral-primary);
-    box-shadow: var(--semantic-elevation-shadow-normal-large);
   }
 
   .pd-marquee-head {

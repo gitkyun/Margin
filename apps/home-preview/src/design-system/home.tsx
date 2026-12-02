@@ -660,7 +660,7 @@ function ManifestoAndPrinciples() {
     <section
       ref={sectionRef}
       className="pd-dark-curtain"
-      data-topbar-tone="dark"
+      data-topbar-tone="light"
       aria-label="패딩 선언문과 세 가지 원칙"
     >
       <div className="pd-section-inner">
