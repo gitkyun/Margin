@@ -1,0 +1,472 @@
+@layer margin {
+  /* 패딩 첫 화면. 색은 마진 파랑(--brand)에서 섞어 만든 네 단계만 씁니다. */
+  .pd-home {
+    --pd-pale: color-mix(in srgb, var(--brand) 14%, var(--canvas));
+    --pd-light: color-mix(in srgb, var(--brand) 42%, #fff);
+    --pd-deep: color-mix(in srgb, var(--brand) 38%, #07122b);
+    --pd-ink: #0b1220;
+    /* 첫 화면 도형의 먹색. 다크에서는 바탕에 묻히지 않게 밝게 뒤집음 */
+    --pd-shape: var(--pd-ink);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-48);
+  }
+
+  /* ── 큰 도형 그래픽: 가운데 세 겹 기둥 + 가로 띠, 오른쪽 끝에 색 마개 ── */
+  .pd-hero {
+    position: relative;
+    height: 440px;
+    margin-inline: calc(50% - 50vw);
+    overflow: hidden;
+  }
+  .pd-hero-dot {
+    position: absolute;
+    left: 34%;
+    top: 40px;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    background: var(--pd-shape);
+    animation: pd-drop 900ms var(--motion-ease-spring) both;
+  }
+  .pd-hero-stack {
+    position: absolute;
+    left: 40%;
+    bottom: 160px;
+    width: 160px;
+    height: 250px;
+  }
+  .pd-hero-stack span {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    border-radius: 80px 80px 0 0;
+    animation: pd-rise 820ms var(--motion-ease-spring) both;
+  }
+  .pd-hero-stack .is-1 {
+    height: 250px;
+    background: var(--pd-light);
+  }
+  .pd-hero-stack .is-2 {
+    height: 170px;
+    background: var(--brand);
+    animation-delay: 80ms;
+  }
+  .pd-hero-stack .is-3 {
+    height: 96px;
+    background: var(--pd-shape);
+    animation-delay: 160ms;
+  }
+  .pd-hero-band {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 160px;
+    animation: pd-slide 900ms var(--motion-ease-slide) both;
+  }
+  /* 앞 띠의 오른쪽 끝이 반원으로 다음 색 위에 얹힘(SEED 첫 화면 띠) */
+  .pd-hero-band span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 0 80px 80px 0;
+  }
+  .pd-hero-band .is-ink {
+    width: 70%;
+    background: var(--pd-shape);
+  }
+  .pd-hero-band .is-deep {
+    width: 78%;
+    background: var(--pd-deep);
+  }
+  .pd-hero-band .is-brand {
+    width: 92%;
+    background: var(--brand);
+  }
+  .pd-hero-band .is-pale {
+    width: 100%;
+    border-radius: 0;
+    background: var(--pd-light);
+  }
+  @keyframes pd-rise {
+    from {
+      transform: translateY(60%);
+    }
+  }
+  @keyframes pd-slide {
+    from {
+      transform: translateX(-12%);
+    }
+  }
+  @keyframes pd-drop {
+    from {
+      transform: translateY(-40px);
+      opacity: 0;
+    }
+  }
+
+  [data-theme="dark"] .pd-home {
+    --pd-shape: #e9edf5;
+  }
+
+  /* ── 소개 글 ── */
+  .pd-intro {
+    display: grid;
+    gap: var(--spacing-16);
+    max-width: 720px;
+  }
+  .pd-intro h1 {
+    margin: 0;
+    word-break: keep-all;
+    color: var(--text);
+    font-size: var(--typography-display2-fontSize, 40px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+  }
+  .pd-intro p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body1-fontSize);
+    line-height: 1.6;
+  }
+  .pd-intro-actions {
+    display: flex;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-8);
+  }
+  .pd-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    height: 44px;
+    padding-inline: var(--spacing-20);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform var(--motion-duration-micro) var(--motion-ease-spring);
+  }
+  .pd-cta.is-primary {
+    background: var(--text);
+    color: var(--canvas);
+  }
+  .pd-cta:active {
+    transform: scale(var(--press-scale));
+  }
+  .pd-cta:focus-visible,
+  .pd-tile:focus-visible {
+    outline: 2px solid var(--semantic-line-brand-focus);
+    outline-offset: 3px;
+  }
+
+  /* ── 바둑판 진열 ── */
+  .pd-bento {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr 1.1fr;
+    grid-template-rows: 300px 300px 260px;
+    gap: var(--spacing-16);
+  }
+  .pd-tile {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-24, 24px);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform var(--motion-duration-spring) var(--motion-ease-spring);
+  }
+  button.pd-tile:hover {
+    transform: translateY(-3px);
+  }
+  div.pd-tile {
+    cursor: default;
+  }
+
+  /* 알약 진열 */
+  .pd-tile.is-chips {
+    grid-row: span 2;
+    background: var(--pd-deep);
+  }
+  .pd-chip {
+    position: absolute;
+    padding: var(--spacing-12) var(--spacing-28, 28px);
+    border-radius: var(--radius-full);
+    background: #fff;
+    color: var(--pd-ink);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  }
+  .pd-chip.is-a {
+    top: 26%;
+    left: 34%;
+    transform: rotate(24deg);
+    color: var(--brand);
+  }
+  .pd-chip.is-b {
+    top: 36%;
+    left: 6%;
+    transform: rotate(18deg);
+    background: var(--pd-light);
+  }
+  .pd-chip.is-c {
+    top: 55%;
+    left: 8%;
+    transform: rotate(-22deg);
+    background: var(--brand);
+    color: #fff;
+  }
+  .pd-chip.is-d {
+    top: 68%;
+    left: 24%;
+    transform: rotate(-14deg);
+    font-size: 24px;
+  }
+  .pd-chip-round {
+    position: absolute;
+    right: 8%;
+    bottom: 6%;
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: var(--radius-full);
+    background: var(--brand);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  /* 종이 + 유리 선택 막대 */
+  .pd-tile.is-paper {
+    grid-column: span 2;
+    background: var(--pd-pale);
+  }
+  .pd-paper {
+    position: absolute;
+    inset: 36px 36px auto 36px;
+    display: grid;
+    gap: var(--spacing-10);
+    padding: var(--spacing-24);
+    border-radius: var(--radius-16);
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+  .pd-paper-line {
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: 700;
+  }
+  .pd-paper-text {
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: 1.7;
+  }
+  .pd-paper mark {
+    padding: 1px 0;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--brand) 22%, transparent);
+    color: var(--text);
+  }
+  .pd-paper-bar {
+    justify-self: start;
+    margin-top: var(--spacing-4);
+  }
+  .pd-float-badge {
+    position: absolute;
+    right: 28px;
+    bottom: 28px;
+  }
+
+  /* 아이콘 격자 */
+  .pd-tile.is-icons {
+    grid-column: 4;
+    grid-row: 1 / span 3;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    place-items: center;
+    padding: var(--spacing-24);
+  }
+
+  /* 심볼 */
+  .pd-tile.is-mark {
+    display: grid;
+    place-items: center;
+    background: var(--pd-ink);
+    color: #fff;
+  }
+  .pd-mark-dot {
+    position: absolute;
+    top: 22%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: var(--radius-full);
+    background: #fff;
+  }
+
+  /* 그림 위 유리 메뉴 */
+  .pd-tile.is-menu {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--spacing-8);
+    background: var(--pd-ink);
+  }
+  .pd-menu-art {
+    position: absolute;
+    inset: 0;
+  }
+  .pd-menu-art span {
+    position: absolute;
+    border-radius: var(--radius-full);
+    filter: blur(2px);
+  }
+  .pd-menu-art .is-a {
+    width: 180px;
+    height: 180px;
+    left: -30px;
+    top: -20px;
+    background: var(--brand);
+  }
+  .pd-menu-art .is-b {
+    width: 140px;
+    height: 140px;
+    right: -20px;
+    bottom: 10px;
+    background: #8b5cf6;
+  }
+  .pd-menu-art .is-c {
+    width: 90px;
+    height: 90px;
+    left: 40%;
+    bottom: -30px;
+    background: var(--pd-light);
+  }
+  .pd-menu {
+    position: relative;
+    display: grid;
+    min-width: 168px;
+    padding: var(--spacing-6);
+    border-radius: var(--radius-16);
+  }
+  .pd-menu > span {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    padding: var(--spacing-8) var(--spacing-10);
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+  }
+  .pd-menu-close {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-full);
+    color: var(--text);
+  }
+
+  /* 브랜드 */
+  .pd-tile.is-brand {
+    grid-column: 1 / span 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: var(--spacing-32);
+    background: var(--brand);
+    color: #fff;
+  }
+  .pd-tile.is-brand .pd-brand-glyph {
+    color: #fff;
+  }
+
+  @media (max-width: 960px) {
+    .pd-bento {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: none;
+      grid-auto-rows: 260px;
+    }
+    .pd-tile.is-paper,
+    .pd-tile.is-brand {
+      grid-column: span 2;
+    }
+    .pd-tile.is-icons {
+      grid-column: auto;
+      grid-row: span 2;
+    }
+    .pd-hero {
+      height: 320px;
+    }
+  }
+  @media (max-width: 600px) {
+    .pd-hero {
+      height: 240px;
+    }
+    .pd-hero-stack {
+      left: 46%;
+      bottom: 90px;
+      width: 90px;
+      height: 140px;
+    }
+    .pd-hero-stack span {
+      border-radius: 45px 45px 0 0;
+    }
+    .pd-hero-stack .is-1 { height: 140px; }
+    .pd-hero-stack .is-2 { height: 96px; }
+    .pd-hero-stack .is-3 { height: 54px; }
+    .pd-hero-band {
+      height: 90px;
+    }
+    .pd-hero-band span {
+      border-radius: 0 45px 45px 0;
+    }
+    .pd-intro h1 {
+      font-size: 28px;
+    }
+    .pd-bento {
+      grid-template-columns: 1fr;
+      grid-auto-rows: 280px;
+    }
+    .pd-tile.is-paper,
+    .pd-tile.is-brand,
+    .pd-tile.is-icons,
+    .pd-tile.is-chips {
+      grid-column: auto;
+      grid-row: auto;
+    }
+    .pd-paper {
+      inset: 20px 20px auto 20px;
+    }
+    .pd-tile.is-brand .pd-brand-glyph {
+      width: 96px;
+      height: 96px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pd-hero *,
+    .pd-hero-band {
+      animation: none !important;
+    }
+    .pd-tile,
+    button.pd-tile:hover {
+      transform: none;
+      transition: none;
+    }
+  }
+}

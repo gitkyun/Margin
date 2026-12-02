@@ -180,7 +180,15 @@ export function PublicFrame({
   signedIn?: boolean;
 }) {
   const [menu, setMenu] = useState(false);
+  // 맨 위에서는 평평한 막대, 스크롤하면 가운데 떠 있는 유리 알약(디자인 시스템 '패딩'과 같은 방식)
+  const [floating, setFloating] = useState(false);
   const location = useLocation();
+  useEffect(() => {
+    const onScroll = () => setFloating(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useEffect(() => {
     if (!location.hash) return;
     const frame = requestAnimationFrame(() => {
@@ -197,7 +205,7 @@ export function PublicFrame({
       <a className="skip-link" href="#public-main">
         {t("본문으로 이동")}
       </a>
-      <header className="lp-header">
+      <header className="lp-header" data-floating={floating || undefined}>
         <div className="lp-nav-shell">
           <Link to="/" className="lp-brand" aria-label={t("마진(Margin) 홈")}>
             <ResearchMark small />
@@ -209,7 +217,6 @@ export function PublicFrame({
             onNavigate={() => setMenu(false)}
           />
           <div className="lp-nav-actions">
-            <LanguageMenu className="language-segments-in-header" />
             {!signedIn && (
               <Link className="lp-login" to="/login">
                 {t("로그인")}
@@ -275,7 +282,7 @@ export function PublicFrame({
               <Link to="/guide#questions">{t("자주 묻는 질문")}</Link>
               <Link to="/privacy">{t("자료와 개인정보")}</Link>
               {/* 서비스 밖의 별도 페이지(디자인 시스템 문서)라 라우터 링크가 아닌 일반 링크 */}
-              <a href="/design-system.html">{t("디자인 시스템")}</a>
+              <a href="/design-system.html">{t("패딩 디자인 시스템")}</a>
               <Link to="/signup">
                 {configured ? t("가입하기") : t("가입 과정 미리보기")}
               </Link>
@@ -286,7 +293,10 @@ export function PublicFrame({
               © {new Date().getFullYear()} {t("마진")}
             </span>
             <span>{t("흩어진 기록을 모아, 다음 연구가 되도록")}</span>
-            <FooterControls />
+            <div className="lp-footer-settings">
+              <LanguageMenu className="language-segments-in-footer" />
+              <FooterControls />
+            </div>
           </div>
         </div>
       </footer>

@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { BrandMark, BrandWordmark } from "@/components/brand/Brand";
-import { SegmentedControl } from "@/components/ui/segmented";
+import { BrandMark } from "@/components/brand/Brand";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/icons";
-import { useTheme, type ThemePreference } from "@/lib/theme";
+import { PaddingMark, PaddingWordmark } from "./PaddingMark";
+import { PaddingHome } from "./home";
+import { useTheme } from "@/lib/theme";
 import {
   ColorPage,
   ElevationPage,
@@ -171,54 +172,69 @@ function screenEntry(key: string): Entry {
   };
 }
 
-const GROUPS: { title: string; entries: Entry[] }[] = [
-  { title: "시작", entries: [{ route: "overview", title: "개요", render: (go) => <OverviewPage go={go} /> }] },
-  {
-    title: "기초",
-    entries: [
-      { route: "foundations/color", title: "Color", render: () => <ColorPage /> },
-      { route: "foundations/typography", title: "Typography", render: () => <TypographyPage /> },
-      { route: "foundations/layout", title: "Spacing & Radius", render: () => <LayoutPage /> },
-      { route: "foundations/elevation", title: "Elevation", render: () => <ElevationPage /> },
-      { route: "foundations/material", title: "Material", tag: "new", render: () => <MaterialPage /> },
-      { route: "foundations/motion", title: "Motion", tag: "renewed", render: () => <MotionPage /> },
-    ],
-  },
-  {
-    title: "컴포넌트",
-    entries: [
-      { route: "components/button", title: "Button", tag: "renewed", render: () => <ButtonPage /> },
-      { route: "components/action-button", title: "Action Button", tag: "new", render: () => <ActionButtonPage /> },
-      { route: "components/button-group", title: "Button Group", tag: "new", render: () => <ButtonGroupPage /> },
-      { route: "components/segmented", title: "Segmented Control", tag: "renewed", render: () => <SegmentedPage /> },
-      { route: "components/tabs", title: "Tabs", render: () => <TabsPage /> },
-      { route: "components/badge", title: "Badge", tag: "renewed", render: () => <BadgePage /> },
-      { route: "components/asset", title: "Asset", tag: "new", render: () => <AssetPage /> },
-      { route: "components/surface", title: "Glass Surface", tag: "new", render: () => <SurfacePage /> },
-      { route: "components/slide", title: "Slide to Confirm", tag: "renewed", render: () => <SlidePage /> },
-      { route: "components/accordion", title: "Accordion", tag: "new", render: () => <AccordionPage /> },
-      { route: "components/dialog", title: "Dialog", tag: "glass", render: () => <DialogPage /> },
-      { route: "components/menu", title: "Menu", tag: "glass", render: () => <MenuPage /> },
-      { route: "components/select", title: "Select", tag: "glass", render: () => <SelectPage /> },
-      { route: "components/controls", title: "Checkbox & Switch", render: () => <ControlsPage /> },
-      { route: "components/input", title: "Input & Field", render: () => <InputPage /> },
-      { route: "components/tooltip", title: "Tooltip", render: () => <TooltipPage /> },
-      { route: "components/feedback", title: "Empty & Toast", render: () => <FeedbackPage /> },
-    ],
-  },
-  {
-    title: "패턴",
-    entries: [
-      { route: "patterns/list", title: "Section & List row", tag: "new", render: () => <ListPatternPage /> },
-      { route: "patterns/stepper", title: "Stepper", tag: "new", render: () => <StepperPatternPage /> },
-      { route: "patterns/small", title: "Date · Meter · Kbd", tag: "new", render: () => <SmallPatternsPage /> },
-    ],
-  },
-  {
-    title: "화면 시안 · 페이즈 6",
-    entries: ["home", "meeting", "writing", "send", "professor"].map(screenEntry),
-  },
-];
+const GROUPS: { title: string; entries: Entry[] }[] = (() => {
+  const { IconographyPage } = import.meta.glob<typeof import("./pages/foundations")>(
+    "./pages/foundations.tsx", { eager: true },
+  )["./pages/foundations.tsx"];
+  const { CalloutPage, ChipPage, SkeletonPage, ProgressCirclePage, NotificationBadgePage } =
+    import.meta.glob<typeof import("./pages/components")>(
+      "./pages/components.tsx", { eager: true },
+    )["./pages/components.tsx"];
+  return [
+    { title: "시작", entries: [{ route: "overview", title: "개요", render: (go) => <OverviewPage go={go} /> }] },
+    {
+      title: "기초",
+      entries: [
+        { route: "foundations/color", title: "Color", render: () => <ColorPage /> },
+        { route: "foundations/typography", title: "Typography", render: () => <TypographyPage /> },
+        { route: "foundations/layout", title: "Spacing & Radius", render: () => <LayoutPage /> },
+        { route: "foundations/elevation", title: "Elevation", render: () => <ElevationPage /> },
+        { route: "foundations/material", title: "Material", tag: "new", render: () => <MaterialPage /> },
+        { route: "foundations/motion", title: "Motion", tag: "renewed", render: () => <MotionPage /> },
+        { route: "foundations/iconography", title: "Iconography", tag: "new", render: () => <IconographyPage /> },
+      ],
+    },
+    {
+      title: "컴포넌트",
+      entries: [
+        { route: "components/button", title: "Button", tag: "renewed", render: () => <ButtonPage /> },
+        { route: "components/action-button", title: "Action Button", tag: "new", render: () => <ActionButtonPage /> },
+        { route: "components/button-group", title: "Button Group", tag: "new", render: () => <ButtonGroupPage /> },
+        { route: "components/chip", title: "Chip", tag: "new", render: () => <ChipPage /> },
+        { route: "components/segmented", title: "Segmented Control", tag: "renewed", render: () => <SegmentedPage /> },
+        { route: "components/tabs", title: "Tabs", render: () => <TabsPage /> },
+        { route: "components/badge", title: "Badge", tag: "renewed", render: () => <BadgePage /> },
+        { route: "components/notification-badge", title: "Notification Badge", tag: "new", render: () => <NotificationBadgePage /> },
+        { route: "components/asset", title: "Asset", tag: "new", render: () => <AssetPage /> },
+        { route: "components/surface", title: "Glass Surface", tag: "new", render: () => <SurfacePage /> },
+        { route: "components/slide", title: "Slide to Confirm", tag: "renewed", render: () => <SlidePage /> },
+        { route: "components/accordion", title: "Accordion", tag: "new", render: () => <AccordionPage /> },
+        { route: "components/dialog", title: "Dialog", tag: "glass", render: () => <DialogPage /> },
+        { route: "components/menu", title: "Menu", tag: "glass", render: () => <MenuPage /> },
+        { route: "components/select", title: "Select", tag: "glass", render: () => <SelectPage /> },
+        { route: "components/controls", title: "Checkbox & Switch", render: () => <ControlsPage /> },
+        { route: "components/input", title: "Input & Field", render: () => <InputPage /> },
+        { route: "components/tooltip", title: "Tooltip", render: () => <TooltipPage /> },
+        { route: "components/callout", title: "Callout", tag: "new", render: () => <CalloutPage /> },
+        { route: "components/feedback", title: "Empty & Toast", render: () => <FeedbackPage /> },
+        { route: "components/skeleton", title: "Skeleton", tag: "new", render: () => <SkeletonPage /> },
+        { route: "components/progress-circle", title: "Progress Circle", tag: "new", render: () => <ProgressCirclePage /> },
+      ],
+    },
+    {
+      title: "패턴",
+      entries: [
+        { route: "patterns/list", title: "Section & List row", tag: "new", render: () => <ListPatternPage /> },
+        { route: "patterns/stepper", title: "Stepper", tag: "new", render: () => <StepperPatternPage /> },
+        { route: "patterns/small", title: "Date · Meter · Kbd", tag: "new", render: () => <SmallPatternsPage /> },
+      ],
+    },
+    {
+      title: "화면 시안 · 페이즈 6",
+      entries: ["home", "meeting", "writing", "send", "professor"].map(screenEntry),
+    },
+  ];
+})();
 
 const ALL = GROUPS.flatMap((g) => g.entries);
 
@@ -247,7 +263,18 @@ export function DesignSystemApp() {
 
 function Catalog() {
   const [route, setRoute] = useState(readRoute);
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [searching, setSearching] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearching(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   useEffect(() => {
     const onHash = () => setRoute(readRoute());
     window.addEventListener("hashchange", onHash);
@@ -259,38 +286,30 @@ function Catalog() {
   };
   const entry = ALL.find((e) => e.route === route) ?? ALL[0];
   useEffect(() => {
-    document.title = `${entry.title} · 마진 디자인 시스템`;
+    document.title = `${entry.title} · 패딩 디자인 시스템`;
   }, [entry]);
+  const group = GROUPS.find((g) => g.entries.includes(entry)) ?? GROUPS[0];
+  const isHome = entry.route === "overview";
   return (
-    <div className="dsx-app">
-      <header className="dsx-topbar">
-        <a className="dsx-brand" href="#/overview" onClick={(e) => { e.preventDefault(); go("overview"); }}>
-          <BrandMark />
-          <BrandWordmark />
-          <span className="dsx-brand-name">디자인 시스템</span>
-          <small>2026.12</small>
-        </a>
-        <div className="dsx-topbar-end">
-          <a className="dsx-home-link" href="/">
-            마진 홈
-            <Icon name="arrow-up-right" size={14} />
-          </a>
-          <SegmentedControl
-            size="small"
-            label="테마"
-            value={theme}
-            onValueChange={(v) => setTheme(v as ThemePreference)}
-            options={[
-              { value: "light", label: "라이트" },
-              { value: "dark", label: "다크" },
-              { value: "system", label: "시스템" },
-            ]}
-          />
-        </div>
-      </header>
+    <div className="dsx-app" data-home={isHome || undefined}>
+      <TopBar
+        current={group.title}
+        onTab={(g) => go(g.entries[0].route)}
+        onHome={() => go("overview")}
+        onSearch={() => setSearching(true)}
+        dark={resolvedTheme === "dark"}
+        onToggleTheme={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      />
+      {searching ? <SearchDialog onClose={() => setSearching(false)} onPick={(r) => { setSearching(false); go(r); }} /> : null}
+      {isHome ? (
+        <main className="dsx-home-main">
+          <PaddingHome go={go} />
+          {entry.render(go)}
+        </main>
+      ) : (
       <div className="dsx-shell">
-        <nav className="dsx-nav" aria-label="문서 목록">
-          {GROUPS.map((group) => (
+        <nav className="dsx-nav" aria-label={`${group.title} 문서`}>
+          {[group].map((group) => (
             <div key={group.title} className="dsx-nav-group">
               <p>{group.title}</p>
               {group.entries.map((e) => (
@@ -313,6 +332,125 @@ function Catalog() {
         <main className="dsx-main" data-wide={entry.wide || undefined} key={entry.route}>
           {entry.render(go)}
         </main>
+      </div>
+      )}
+    </div>
+  );
+}
+
+/** 상단 구역 탭 이름(GROUPS 제목 → 탭 글자) */
+const TAB_LABEL: Record<string, string> = { 시작: "시작하기" };
+const tabLabel = (title: string) => TAB_LABEL[title] ?? title.replace(/\s*·.*$/, "");
+
+/**
+ * SEED 첫 화면처럼 맨 위에서는 평평한 막대, 스크롤하면 가운데 떠 있는 유리 알약으로 바뀝니다.
+ */
+function TopBar({
+  current,
+  onTab,
+  onHome,
+  onSearch,
+  dark,
+  onToggleTheme,
+}: {
+  current: string;
+  onTab: (g: (typeof GROUPS)[number]) => void;
+  onHome: () => void;
+  onSearch: () => void;
+  dark: boolean;
+  onToggleTheme: () => void;
+}) {
+  const [floating, setFloating] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setFloating(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <header className="dsx-topbar" data-floating={floating || undefined}>
+      <div className="dsx-topbar-pill">
+        <a className="dsx-brand" href="#/overview" aria-label="패딩 첫 화면" onClick={(e) => { e.preventDefault(); onHome(); }}>
+          <PaddingMark />
+          <span className="dsx-brand-title"><PaddingWordmark height={22} /></span>
+        </a>
+        <nav className="dsx-tabs" aria-label="구역">
+          {GROUPS.map((g) => (
+            <a
+              key={g.title}
+              href={`#/${g.entries[0].route}`}
+              aria-current={g.title === current ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                onTab(g);
+              }}
+            >
+              {tabLabel(g.title)}
+            </a>
+          ))}
+        </nav>
+        <div className="dsx-topbar-end">
+          <button type="button" className="dsx-icon-btn" aria-label={dark ? "라이트 모드로" : "다크 모드로"} onClick={onToggleTheme}>
+            <Icon name={dark ? "sun" : "moon"} size={18} />
+          </button>
+          <button type="button" className="dsx-icon-btn" aria-label="문서 찾기 (⌘K)" onClick={onSearch}>
+            <Icon name="search" size={18} />
+          </button>
+          <a className="dsx-icon-btn" href="/" aria-label="마진 홈으로" title="마진 홈">
+            <BrandMark />
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function SearchDialog({ onClose, onPick }: { onClose: () => void; onPick: (route: string) => void }) {
+  const [q, setQ] = useState("");
+  const [active, setActive] = useState(0);
+  const results = ALL.filter((e) => e.title.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 12);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    return () => prev?.focus();
+  }, []);
+  return (
+    <div className="dsx-search-backdrop" onMouseDown={onClose}>
+      <div
+        className="dsx-search ds-glass"
+        data-material="thick"
+        role="dialog"
+        aria-modal="true"
+        aria-label="문서 찾기"
+        onMouseDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onClose();
+          if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)); }
+          if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+          if (e.key === "Enter" && results[active]) onPick(results[active].route);
+        }}
+      >
+        <label className="dsx-search-field">
+          <Icon name="search" size={18} />
+          <input
+            autoFocus
+            value={q}
+            onChange={(e) => { setQ(e.target.value); setActive(0); }}
+            placeholder="컴포넌트, 기초, 패턴 찾기"
+            aria-label="찾을 문서"
+          />
+          <kbd className="ds-kbd">esc</kbd>
+        </label>
+        <ul role="listbox" aria-label="찾은 문서">
+          {results.map((e, i) => (
+            <li key={e.route} role="option" aria-selected={i === active}>
+              <button type="button" onMouseEnter={() => setActive(i)} onClick={() => onPick(e.route)}>
+                {e.title}
+                <span>{tabLabel(GROUPS.find((g) => g.entries.includes(e))?.title ?? "")}</span>
+              </button>
+            </li>
+          ))}
+          {results.length === 0 ? <li className="dsx-search-empty">찾는 문서가 없어요.</li> : null}
+        </ul>
       </div>
     </div>
   );

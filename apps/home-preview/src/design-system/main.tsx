@@ -1,4 +1,4 @@
-// 마진 디자인 시스템 문서(개발 서버 전용 진입점: /design-system.html)
+// 패딩(Padding): 마진 디자인 시스템 문서 진입점(/design-system.html, 배포 빌드 포함)
 import "../design/layers.css";
 import React from "react";
 import { createRoot } from "react-dom/client";

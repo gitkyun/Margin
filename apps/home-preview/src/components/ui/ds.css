@@ -1136,3 +1136,211 @@
     background: var(--success);
   }
 }
+
+/* 안내 · 필터 · 불러오기 · 알림 */
+@layer margin {
+  .ds-callout {
+    --_callout-surface: var(--semantic-surface-neutral-secondary);
+    --_callout-icon: var(--text-secondary);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12);
+    border-radius: var(--radius-12);
+    background: var(--_callout-surface);
+    color: var(--text);
+  }
+  .ds-callout[data-tone="info"] {
+    --_callout-surface: var(--semantic-surface-brand-subtle);
+    --_callout-icon: var(--semantic-foreground-brand-primary);
+  }
+  .ds-callout[data-tone="positive"] {
+    --_callout-surface: var(--semantic-surface-positive-primary);
+    --_callout-icon: var(--semantic-foreground-positive-primary);
+  }
+  .ds-callout[data-tone="warning"] {
+    --_callout-surface: var(--semantic-surface-cautionary-primary);
+    --_callout-icon: var(--semantic-foreground-cautionary-primary);
+  }
+  .ds-callout[data-tone="danger"] {
+    --_callout-surface: var(--semantic-surface-negative-primary);
+    --_callout-icon: var(--semantic-foreground-negative-strong);
+  }
+  .ds-callout-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-block-size: var(--spacing-24);
+    color: var(--_callout-icon);
+  }
+  .ds-callout-body {
+    display: grid;
+    flex: 1;
+    gap: var(--spacing-4);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .ds-callout-close,
+  .ds-chip-remove {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-inline-size: var(--spacing-24);
+    min-block-size: var(--spacing-24);
+    border-radius: var(--radius-4);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .ds-callout-close:hover,
+  .ds-chip-remove:hover {
+    background: var(--semantic-surface-neutral-tertiary);
+    color: var(--text);
+  }
+
+  .ds-tag-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+  .ds-chip {
+    --_chip-height: var(--spacing-32);
+    --_chip-padding: var(--spacing-12);
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text);
+    box-shadow: inset 0 0 0 var(--spacing-2) transparent;
+  }
+  .ds-chip[data-size="sm"] {
+    --_chip-height: var(--spacing-24);
+    --_chip-padding: var(--spacing-8);
+  }
+  .ds-chip[data-selected] {
+    background: var(--semantic-surface-brand-subtle);
+    color: var(--semantic-foreground-brand-primary);
+    box-shadow: inset 0 0 0 var(--spacing-2) var(--semantic-line-brand-primary);
+  }
+  .ds-chip-content {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    min-inline-size: 0;
+    min-block-size: var(--_chip-height);
+    padding-inline: var(--_chip-padding);
+    border-radius: inherit;
+    text-align: start;
+  }
+  .ds-chip-content:has(+ .ds-chip-remove) {
+    padding-inline-end: var(--spacing-4);
+  }
+  .ds-chip-label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .ds-chip-icon {
+    flex: none;
+  }
+  button.ds-chip-content {
+    cursor: pointer;
+  }
+  button.ds-chip-content:hover {
+    background: var(--semantic-surface-neutral-tertiary);
+  }
+  .ds-chip-remove {
+    margin-inline-end: var(--spacing-2);
+    border-radius: var(--radius-full);
+  }
+  .ds-callout-close:focus-visible,
+  .ds-chip-content:focus-visible,
+  .ds-chip-remove:focus-visible {
+    outline: var(--spacing-2) solid var(--semantic-foreground-brand-primary);
+    outline-offset: calc(-1 * var(--spacing-2));
+  }
+
+  .ds-skeleton {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    height: var(--spacing-16);
+    border-radius: var(--radius-4);
+    background: var(--semantic-surface-neutral-tertiary);
+  }
+  .ds-skeleton[data-circle] {
+    width: var(--spacing-32);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+  }
+  .ds-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent, var(--semantic-surface-neutral-primary), transparent);
+    animation: ds-skeleton-shimmer calc(var(--motion-duration-page) * 5) linear infinite;
+  }
+  @keyframes ds-skeleton-shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+  .ds-skeleton-text {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+  .ds-skeleton-text > :last-child:not(:only-child) {
+    width: calc(100% * 2 / 3);
+  }
+
+  .ds-progress-circle {
+    display: inline-flex;
+    flex: none;
+    inline-size: var(--spacing-24);
+    aspect-ratio: 1;
+  }
+  .ds-progress-circle[data-size="16"] { inline-size: var(--spacing-16); }
+  .ds-progress-circle[data-size="20"] { inline-size: var(--spacing-20); }
+  .ds-progress-circle[data-size="32"] { inline-size: var(--spacing-32); }
+  .ds-progress-circle svg { width: 100%; height: 100%; }
+  .ds-progress-track { stroke: var(--semantic-line-neutral-primary); }
+  .ds-progress-value { stroke: var(--semantic-foreground-brand-primary); }
+  .ds-progress-circle[data-indeterminate] svg {
+    animation: ds-spin calc(var(--motion-duration-page) * 3) linear infinite;
+  }
+
+  .ds-notification-badge {
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+  }
+  .ds-notification-marker {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 100%;
+    translate: -50% -50%;
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--spacing-16);
+    min-block-size: var(--spacing-16);
+    padding-inline: var(--spacing-4);
+    border-radius: var(--radius-full);
+    background: var(--semantic-foreground-negative-primary);
+    color: var(--semantic-static-black);
+    font-size: var(--spacing-10);
+    font-weight: bold;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .ds-notification-marker[data-dot] {
+    min-inline-size: var(--spacing-8);
+    min-block-size: var(--spacing-8);
+    padding-inline: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-skeleton::after { content: none; }
+    .ds-progress-circle[data-indeterminate] svg { animation: none; }
+  }
+}
