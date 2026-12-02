@@ -96,11 +96,11 @@ test("원고가 저장되지 않았을 때 확인을 닫으면 로그아웃 요�
   const action = page.locator(".kokonut-profile-panel").getByRole("menuitem", { name: /로그아웃/ });
   await action.focus();
   await page.keyboard.down("Enter");
-  const confirmation = page.getByRole("dialog", { name: "로그아웃할까요?" });
+  const confirmation = page.getByRole("alertdialog", { name: "로그아웃할까요?" });
   await expect(confirmation).toBeVisible();
   await page.keyboard.up("Enter");
   expect(signOuts).toBe(0);
-  await confirmation.getByRole("button", { name: "닫기", exact: true }).last().click();
+  await confirmation.getByRole("button", { name: "취소", exact: true }).click();
   await expect(confirmation).toBeHidden();
   await expect(page.locator(".kokonut-profile-trigger")).toBeFocused();
   await expect(page.locator(".rms-document-editor")).toHaveText("저장 확인 전까지 원고에 남을 내용");

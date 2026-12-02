@@ -745,12 +745,10 @@ test("예전 연구 도우미 주소는 화면을 옮기지 않고 사이드 창
   await expect(page).toHaveURL(new RegExp(`/r/${RESEARCH_ID}$`));
   const panel = page.locator(".assistant-side-panel");
   await expect(panel).toBeVisible();
-  const views = panel.getByRole("tablist", { name: "연구 도우미 보기" });
-  // 예전 제안 탭(tab=overview)은 창의 제안 보기로 엽니다.
-  await expect(views.getByRole("tab", { name: "제안" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  // 예전 제안 탭(tab=overview)은 창의 제안 보기로 엽니다(12-02: 보기 탭 대신 '대화로 돌아가기').
+  await expect(
+    panel.getByRole("button", { name: "대화로 돌아가기" }),
+  ).toBeVisible();
   await expect(
     page
       .getByRole("toolbar", { name: "옆 창 열기" })
@@ -778,10 +776,10 @@ test("휴대폰 아래 탭의 연구 도우미는 화면을 옮기지 않고 창
   await expect(page).toHaveURL(new RegExp(`/r/${RESEARCH_ID}/tasks$`));
   await shot(page, "mobile-tab-assistant");
 
-  // 층(D16): 맨 위 세그먼트, 닫기(×)와 창 안 보기 줄은 없고 [⋯]가 대화 | 제안 | 실행 내역을 맡습니다.
+  // 층(D16): 맨 위 밑줄 탭(옆 창 보기). 닫기(×)·창 안 보기 줄·[⋯] 보기 메뉴는 없어요(12-02).
   const layer = page.locator(".ia-layer-head");
-  const segments = layer.getByRole("radiogroup", { name: "옆 창 보기" });
-  await expect(segments.getByRole("radio")).toHaveText([
+  const segments = layer.getByRole("tablist", { name: "옆 창 보기" });
+  await expect(segments.getByRole("tab")).toHaveText([
     "연구 도우미",
     "결정·질문",
     "자료",
@@ -790,14 +788,11 @@ test("휴대폰 아래 탭의 연구 도우미는 화면을 옮기지 않고 창
     panel.getByRole("button", { name: "연구 도우미 창 닫기" }),
   ).toBeHidden();
   await expect(
-    panel.getByRole("tablist", { name: "연구 도우미 보기" }),
-  ).toBeHidden();
-  await layer.getByRole("button", { name: /^연구 도우미 보기/ }).click();
-  await page.getByRole("menuitemradio", { name: "실행 내역" }).click();
-  await expect(panel.getByText("아직 실행 내역이 없어요.")).toBeVisible();
+    layer.getByRole("button", { name: /^연구 도우미 보기/ }),
+  ).toHaveCount(0);
 
   // 세그먼트를 바꾸고 뒤로 가기로 닫으면 화면은 그대로이고, 다시 열면 마지막 세그먼트로 열립니다.
-  await segments.getByRole("radio", { name: "결정·질문" }).click();
+  await segments.getByRole("tab", { name: "결정·질문" }).click();
   await expect(
     page.locator(".tasks-panel").filter({ hasText: "결정" }),
   ).toBeVisible();
@@ -806,8 +801,8 @@ test("휴대폰 아래 탭의 연구 도우미는 화면을 옮기지 않고 창
   await expect(page).toHaveURL(new RegExp(`/r/${RESEARCH_ID}/tasks$`));
   await tab.click();
   await expect(
-    segments.getByRole("radio", { name: "결정·질문" }),
-  ).toHaveAttribute("aria-checked", "true");
+    segments.getByRole("tab", { name: "결정·질문" }),
+  ).toHaveAttribute("aria-selected", "true");
 
   await tab.click();
   await expect(tab).toHaveAttribute("aria-pressed", "false");
@@ -815,7 +810,7 @@ test("휴대폰 아래 탭의 연구 도우미는 화면을 옮기지 않고 창
   expect(errors).toEqual([]);
 });
 
-test("사이드 창의 대화 | 제안 | 실행 내역을 오가고, 실행 줄을 누르면 그 답으로 간다(IA v2 06 §2.1·§2.8)", async ({
+test("대화 기록 아이콘으로 지난 대화를 열고, 쓰던 질문이 있으면 먼저 확인한다(12-02)", async ({
   page,
 }) => {
   const { server, errors } = await open(
@@ -898,45 +893,17 @@ test("사이드 창의 대화 | 제안 | 실행 내역을 오가고, 실행 줄�
   await expect(assistant).toBeVisible();
   if ((await assistant.getAttribute("aria-pressed")) !== "true") await assistant.click();
   const panel = page.locator(".assistant-side-panel");
-  const views = panel.getByRole("tablist", { name: "연구 도우미 보기" });
-  await expect(views.getByRole("tab")).toHaveText([
-    "대화",
-    "제안",
-    "실행 내역",
-  ]);
+  // 보기 탭(대화 | 제안 | 실행 내역)은 없어요.
+  await expect(panel.getByRole("tablist", { name: "연구 도우미 보기" })).toHaveCount(0);
   const panelInput = panel
     .locator("[data-kokonut-composer]")
     .getByRole("textbox", { name: "연구 도우미에게 질문" });
   await panelInput.fill("쓰던 질문");
 
-  // 제안·실행 내역을 보는 동안 입력창은 숨고, 돌아오면 쓰던 글이 그대로입니다.
-  await views.getByRole("tab", { name: "제안" }).click();
-  await expect(
-    panel.getByText("AI 제안이 나오면 여기에 표시돼요."),
-  ).toBeVisible();
-  await expect(panelInput).toBeHidden();
-  await views.getByRole("tab", { name: "실행 내역" }).click();
-  await expect(panel.locator(".run-row")).toHaveCount(2);
-  // 갈 곳이 있는 줄만 누를 수 있습니다.
-  await expect(panel.locator(".run-row-link")).toHaveCount(1);
-  await expect(panel.locator(".run-row-link")).toContainText("1,234크레딧");
-  await expect(
-    panel.locator(".run-row").filter({ hasText: "실패" }),
-  ).not.toContainText("크레딧");
-  await shot(page, "panel-views-runs");
-  await views.getByRole("tab", { name: "대화" }).click();
-  await expect(panelInput).toHaveValue("쓰던 질문");
-
-  // 실행 줄을 누르면 그 답이 남은 대화로 바뀌고 대화 보기로 돌아옵니다.
-  await views.getByRole("tab", { name: "실행 내역" }).click();
-  await panel.locator(".run-row-link").click();
-  // 쓰던 질문이 있으면 대화를 바꾸기 전에 확인합니다.
-  const discard = page.getByRole("dialog", { name: "작성 중인 질문을 버릴까요?" });
+  await panel.getByRole("button", { name: "대화 기록" }).click();
+  await page.getByRole("menuitem", { name: /지난 대화/ }).click();
+  const discard = page.getByRole("alertdialog", { name: "작성 중인 질문을 버릴까요?" });
   await discard.getByRole("button", { name: "질문 버리기" }).click();
-  await expect(views.getByRole("tab", { name: "대화" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
   await expect(panel.getByText("지난 답의 본문")).toBeVisible();
   expect(errors).toEqual([]);
 });

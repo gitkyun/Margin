@@ -319,9 +319,9 @@ describe("RecordingPanel upload error & retry (REC-01)", () => {
       expect(mockState.uploadPrivate).toHaveBeenCalledTimes(1);
 
       fireEvent.click(screen.getByRole("button", { name: "닫기" }));
-      const dismiss = await screen.findByRole("dialog", { name: "등록하지 않고 닫을까요?" });
-      fireEvent.click(within(dismiss).getByText("닫기"));
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      const dismiss = await screen.findByRole("alertdialog", { name: "등록하지 않고 닫을까요?" });
+      fireEvent.click(within(dismiss).getByText("취소"));
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
       expect(screen.getByRole("button", { name: "다시 등록" })).toBeTruthy();
 
       fireEvent.click(screen.getByRole("link", { name: "다음 화면" }));
@@ -466,7 +466,7 @@ describe("SavedTranscript AI replacement", () => {
     renderRecordingPanel(true);
 
     fireEvent.click(await screen.findByRole("button", { name: button }));
-    const dialog = await screen.findByRole("dialog", { name: title });
+    const dialog = await screen.findByRole("alertdialog", { name: title });
     expect(within(dialog).getByText("저장한 수정문을 AI 결과로 바꿔요. 원문은 남아요.")).toBeTruthy();
     expect(transcriptMocks.executeAI).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole("button", { name: button }));
