@@ -72,6 +72,7 @@ async function setup(page: Page) {
               author: [{ family: "Kim", given: "S." }],
               issued: { "date-parts": [[2021]] },
             },
+            source: "openalex",
             matches: { title: true, firstAuthor: true, year: false },
           },
         ],
@@ -236,4 +237,72 @@ test("390px 휴대폰 층에서 인용 탭과 결과를 열고 원고에서 해�
   await expect
     .poll(() => page.evaluate(() => window.getSelection()?.toString()))
     .toBe(second);
+});
+
+test("실패한 참고문헌만 다시 점검하고 기존 판정을 유지한다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const server = await setup(page);
+  let attempts = 0;
+  server.fn("scholar", async (body, route) => {
+    const query = body as { action: string; input?: string };
+    if (query.action === "match" && attempts++ === 0) {
+      await route.fulfill({
+        status: 429,
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
+        body: JSON.stringify({ code: "rate_limited" }),
+      });
+      return HANDLED;
+    }
+    if (query.action === "match")
+      return {
+        candidates: [
+          {
+            cslJson: {
+              title: "글쓰기 연구",
+              author: [{ family: "Kim", given: "S." }],
+              issued: { "date-parts": [[2020]] },
+            },
+            source: "openalex",
+            matches: { title: true, firstAuthor: true, year: true },
+          },
+        ],
+      };
+    return query.input === "10.1234/unknown"
+      ? {
+          work: {
+            doi: "10.1234/unknown",
+            source: "doi",
+            cslJson: { title: "A different study" },
+          },
+        }
+      : {
+          work: {
+            doi: "10.1234/reading",
+            source: "doi",
+            cslJson: { title: "Reading study" },
+          },
+        };
+  });
+  await page.goto(`${base}/docs/w/${doc.id}`);
+  const citations = rail(page).getByRole("button", {
+    name: "인용",
+    exact: true,
+  });
+  await expect(citations).toBeVisible();
+  if ((await citations.getAttribute("aria-pressed")) === "false")
+    await citations.click();
+  await panel(page).getByRole("button", { name: "서지 점검 시작" }).click();
+  const retry = panel(page).getByRole("button", { name: "실패한 항목만 다시" });
+  await expect(retry).toBeEnabled();
+  await expect(summary(page)).toContainText("검증하지 못함 1개");
+  await retry.click();
+  await expect(summary(page)).toContainText("검증하지 못함 0개");
+  await expect(summary(page)).toContainText("서지 일치 2개");
+  await expect(summary(page)).toContainText("참고문헌 정보 불일치 1개");
+  await expect(panel(page).getByText("OpenAlex 기준")).toBeVisible();
+  await expect(retry).toHaveCount(0);
+  expect(server.count("scholar")).toBe(4);
 });

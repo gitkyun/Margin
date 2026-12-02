@@ -159,22 +159,55 @@ test('scholar caps simultaneous Crossref requests at three', async () => {
   assert.equal(peak, 3)
 })
 
-test('scholar retries 429 once and reports persistent 429 or timeout', async () => {
+test('scholar retries Crossref twice, honoring Retry-After before returning a match', async () => {
   let attempts = 0
-  const retry = createScholarService({ retryDelayMs: 1, fetch: async () =>
-    ++attempts === 1 ? status(429) : Response.json({ message: { items: [crossrefRecord] } }),
+  const scholar = createScholarService({ retryDelayMs: 60000, fetch: async () =>
+    ++attempts < 3
+      ? new Response(null, { status: 429, headers: { 'Retry-After': '0' } })
+      : Response.json({ message: { items: [crossrefRecord] } }),
   })
-  assert.equal((await retry(match, 'user', makeStore())).candidates[0].cslJson.DOI, DOI)
-  assert.equal(attempts, 2)
+  assert.equal((await scholar(match, 'user', makeStore())).candidates[0].cslJson.DOI, DOI)
+  assert.equal(attempts, 3)
+})
 
-  attempts = 0
-  const limited = createScholarService({ retryDelayMs: 1, fetch: async () => {
-    attempts++
-    return status(429)
+test('scholar checks OpenAlex when Crossref is rate limited', async () => {
+  const calls = []
+  let openAlexResponse = () => Response.json({ results: [openAlexRecord] })
+  const scholar = createScholarService({ retryDelayMs: 1, fetch: async (url) => {
+    calls.push(url.hostname)
+    return url.hostname === 'api.crossref.org' ? status(429) : openAlexResponse()
   } })
-  await assert.rejects(limited(match, 'user', makeStore()), { code: 'rate_limited', status: 429 })
-  assert.equal(attempts, 2)
+  const { candidates } = await scholar(match, 'user', makeStore())
+  assert.equal(candidates[0].source, 'openalex')
+  assert.equal(candidates[0].cslJson.DOI, DOI)
+  assert.deepEqual(calls, Array(3).fill('api.crossref.org').concat('api.openalex.org'))
 
+  openAlexResponse = () => Response.json({ results: [] })
+  assert.deepEqual(await scholar(match, 'user', makeStore()), { candidates: [] })
+
+  openAlexResponse = () => status(429)
+  await assert.rejects(scholar(match, 'user', makeStore()), { code: 'rate_limited', status: 429 })
+})
+
+test('scholar preserves the conference name supplied by OpenAlex', async () => {
+  const scholar = createScholarService({ fetch: async (url) => {
+    if (url.hostname === 'api.crossref.org')
+      return new Response(null, { status: 429, headers: { 'Retry-After': '120' } })
+    return Response.json({ results: [{
+      ...openAlexRecord,
+      type: 'conference-paper',
+      primary_location: { source: {
+        id: 'https://openalex.org/S4363606243',
+        display_name: 'neural information processing systems',
+      } },
+    }] })
+  } })
+  const { candidates } = await scholar(match, 'user', makeStore())
+  assert.equal(candidates[0].cslJson.type, 'paper-conference')
+  assert.equal(candidates[0].cslJson['container-title'], 'neural information processing systems')
+})
+
+test('scholar reports timeout', async () => {
   const delayed = createScholarService({ timeoutMs: 4, fetch: async (_url, init) => {
     const keepAlive = setTimeout(() => {}, 50)
     try {

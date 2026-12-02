@@ -304,4 +304,38 @@ describe("본문 인용과 서지 대조", () => {
       year: "mismatch",
     });
   });
+
+  it.each([
+    ["Advances in Neural Information Processing Systems", "neural information processing systems"],
+    ["Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems", "CHI '21"],
+    ["Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)", "ACL"],
+    ["Proceedings of the 2024 12th Annual Conference on Digital Games Research", "Digital Games Research"],
+    ["Proceedings of the 2024 Annual Conference on Digital Games Research International", "Digital Games Research"],
+    ["J. Educ. Psychol.", "Journal of Educational Psychology"],
+    ["J Educ Psychol", "Journal of Educational Psychology"],
+    ["NeurIPS", "NIPS"],
+    ["ICML", "Proceedings of the 40th International Conference on Machine Learning"],
+    ["JNE", "Journal of Numerical Engineering"],
+    ["한국 교육 (공학) 학회지", "한국교육공학논문지"],
+  ])("recognizes %s and %s as venue variants in either order", (a, b) => {
+    const entered = { "container-title": a };
+    const found = { "container-title": b };
+    expect(compareBibFields(entered, found).journal).toBe("variant");
+    expect(compareBibFields(found, entered).journal).toBe("variant");
+  });
+
+  it.each([
+    ["Journal of Applied Psychology", "Journal of Educational Psychology"],
+    ["J. Educ. Psychol.", "Journal of Experimental Psychology"],
+    ["Journal of Applied Psychology", "Journal of Applied Psychology Research"],
+    ["J. E. P.", "Journal of Educational Psychology"],
+    ["ACL", "NAACL"],
+    ["ACL", "Applied Computing Letters"],
+    ["neural information processing systems", "Proceedings of the Neural Information Processing Systems Workshop"],
+    ["한국교육학회지", "한국환경교육논문지"],
+    ["Vision Research", "Revision Research"],
+  ])("keeps %s and %s distinct", (a, b) => {
+    expect(compareBibFields({ "container-title": a }, { "container-title": b }).journal)
+      .toBe("mismatch");
+  });
 });

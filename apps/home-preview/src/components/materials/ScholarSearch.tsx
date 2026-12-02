@@ -13,7 +13,8 @@ import { Choice } from "@/components/experience";
 import { PanelModeContext } from "@/components/margin-panel/PanelModeActions";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, SearchField } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented";
+import { CompactSelect } from "@/components/ui/compact-select";
+import { Icon } from "@/components/icons";
 import { SkeletonText } from "@/components/ui/skeleton";
 import type { Material } from "@/lib/domain";
 import { t } from "@/lib/i18n";
@@ -90,6 +91,10 @@ export function ScholarSearch({
   const heading = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const oaId = useId();
+  const filtersId = useId();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterCount =
+    Number(!!from || !!to) + Number(oa) + Number(type !== "all");
   const detailTrigger = useRef<HTMLElement | null>(null);
   const panel = useContext(PanelModeContext);
   const panelRef = useRef(panel);
@@ -124,7 +129,22 @@ export function ScholarSearch({
       setError(t("검색어는 250자 이하로 입력해 주세요."));
       return;
     }
+    if (
+      !resolve &&
+      [from, to].some(
+        (year) =>
+          year !== "" &&
+          (!Number.isInteger(Number(year)) ||
+            Number(year) < 1000 ||
+            Number(year) > 2200),
+      )
+    ) {
+      setFiltersOpen(true);
+      setError(t("연도는 1000부터 2200까지 입력해 주세요."));
+      return;
+    }
     if (!resolve && from && to && Number(from) > Number(to)) {
+      setFiltersOpen(true);
       setError(t("시작 연도는 끝 연도보다 늦을 수 없어요."));
       return;
     }
@@ -257,18 +277,20 @@ export function ScholarSearch({
         hidden={selected !== undefined}
         aria-busy={loading}
       >
-        <SegmentedControl
-          label={t("검색 방식")}
-          value={channel}
-          onValueChange={setChannel}
-          options={[
-            { value: "scholar", label: t("학술") },
-            { value: "web", label: t("웹") },
-          ]}
-          fill
-        />
+        <div className="reference-actions">
+          <CompactSelect
+            label={t("검색 방식")}
+            value={channel}
+            onChange={setChannel}
+            options={[
+              { value: "scholar", label: t("학술") },
+              { value: "web", label: t("웹") },
+            ]}
+          />
+        </div>
         <form
           className="reference-stack"
+          noValidate
           onSubmit={
             channel === "scholar"
               ? search
@@ -300,56 +322,6 @@ export function ScholarSearch({
             </div>
           ) : (
             <>
-              <div className="reference-years">
-                <FormField label={t("시작 연도")}>
-                  <Input
-                    fieldSize="medium"
-                    type="number"
-                    min={1000}
-                    max={2200}
-                    value={from}
-                    onChange={(event) => setFrom(event.target.value)}
-                  />
-                </FormField>
-                <FormField label={t("끝 연도")}>
-                  <Input
-                    fieldSize="medium"
-                    type="number"
-                    min={1000}
-                    max={2200}
-                    value={to}
-                    onChange={(event) => setTo(event.target.value)}
-                  />
-                </FormField>
-              </div>
-              <div className="reference-actions">
-                <Choice
-                  label={t("논문 유형")}
-                  compact
-                  value={type}
-                  onChange={(value) => setType(value as WorkType)}
-                  options={[
-                    { value: "all", label: t("모든 유형") },
-                    { value: "article", label: t("논문") },
-                    { value: "dissertation", label: t("학위논문") },
-                    { value: "preprint", label: t("프리프린트") },
-                  ]}
-                />
-                <label
-                  className="reference-actions reference-metadata"
-                  htmlFor={oaId}
-                >
-                  <Checkbox
-                    id={oaId}
-                    size="small"
-                    aria-label={t("공개 원문만")}
-                    checked={oa}
-                    onCheckedChange={setOa}
-                    icon={<DrawnCheck />}
-                  />
-                  <span>{t("공개 원문만")}</span>
-                </label>
-              </div>
               <div className="reference-actions">
                 <Button
                   type="submit"
@@ -358,6 +330,79 @@ export function ScholarSearch({
                 >
                   {t("검색")}
                 </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-expanded={filtersOpen}
+                  aria-controls={filtersId}
+                  onClick={() => setFiltersOpen(!filtersOpen)}
+                >
+                  {filterCount
+                    ? t("필터 {count}개", { count: filterCount })
+                    : t("필터")}
+                  <Icon
+                    name="chevron-down"
+                    size={14}
+                    style={{ rotate: filtersOpen ? "180deg" : undefined }}
+                  />
+                </Button>
+              </div>
+              <div
+                id={filtersId}
+                className="reference-stack"
+                hidden={!filtersOpen}
+              >
+                <div className="reference-years">
+                  <FormField label={t("시작 연도")}>
+                    <Input
+                      fieldSize="medium"
+                      type="number"
+                      min={1000}
+                      max={2200}
+                      value={from}
+                      onChange={(event) => setFrom(event.target.value)}
+                    />
+                  </FormField>
+                  <FormField label={t("끝 연도")}>
+                    <Input
+                      fieldSize="medium"
+                      type="number"
+                      min={1000}
+                      max={2200}
+                      value={to}
+                      onChange={(event) => setTo(event.target.value)}
+                    />
+                  </FormField>
+                </div>
+                <div className="reference-actions">
+                  <Choice
+                    label={t("논문 유형")}
+                    compact
+                    value={type}
+                    onChange={(value) => setType(value as WorkType)}
+                    options={[
+                      { value: "all", label: t("모든 유형") },
+                      { value: "article", label: t("논문") },
+                      { value: "dissertation", label: t("학위논문") },
+                      { value: "preprint", label: t("프리프린트") },
+                    ]}
+                  />
+                  <label
+                    className="reference-actions reference-metadata"
+                    htmlFor={oaId}
+                  >
+                    <Checkbox
+                      id={oaId}
+                      size="small"
+                      aria-label={t("공개 원문만")}
+                      checked={oa}
+                      onCheckedChange={setOa}
+                      icon={<DrawnCheck />}
+                    />
+                    <span>{t("공개 원문만")}</span>
+                  </label>
+                </div>
               </div>
             </>
           )}

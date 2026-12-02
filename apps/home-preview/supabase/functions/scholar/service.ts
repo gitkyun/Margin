@@ -105,6 +105,7 @@ const cslTypes: Record<string, string> = {
   article: "article-journal",
   "proceedings-article": "paper-conference",
   proceedings: "paper-conference",
+  "conference-paper": "paper-conference",
   "book-chapter": "chapter",
   dissertation: "thesis",
   "posted-content": "manuscript",
@@ -153,6 +154,7 @@ function toCsl(value: Json, doi?: string): CslItem {
 
 function openAlexCsl(value: Json, doi?: string): CslItem {
   const location = object(value.primary_location);
+  const venue = object(location.source);
   const biblio = object(value.biblio);
   const year = integer(value.publication_year);
   const pages = [
@@ -178,7 +180,7 @@ function openAlexCsl(value: Json, doi?: string): CslItem {
         return { literal: name, family };
       }),
       issued: year ? { "date-parts": [[year]] } : undefined,
-      "container-title": object(location.source).display_name,
+      "container-title": venue.display_name,
       volume: biblio.volume,
       issue: biblio.issue,
       page: pages,
@@ -458,7 +460,11 @@ export function createScholarService(options: Options = {}) {
     requestHeaders?: HeadersInit,
     negotiate = false,
   ): Promise<T | undefined> {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    const retryLimit =
+      negotiate || new URL(address).hostname === "api.crossref.org" ? 2 : 1;
+    // Long cooldowns should go to the fallback within the caller's lookup window.
+    const retryUntil = now().getTime() + (options.timeoutMs ?? 5000);
+    for (let attempt = 0; attempt <= retryLimit; attempt++) {
       const signal = AbortSignal.timeout(options.timeoutMs ?? 5000);
       try {
         let url = new URL(address);
@@ -496,10 +502,17 @@ export function createScholarService(options: Options = {}) {
         await response.body?.cancel();
         if ([404, 410].includes(response.status)) return;
         if (response.status === 429) {
-          if (attempt === 0) {
-            await new Promise((resolve) =>
-              setTimeout(resolve, (options.retryDelayMs ?? 350) * 2 ** attempt),
-            );
+          const retryAfter = response.headers.get("Retry-After")?.trim();
+          const currentTime = now().getTime();
+          let delay = (options.retryDelayMs ?? 350) * 2 ** attempt;
+          if (retryAfter) {
+            const retryMs = /^\d+$/.test(retryAfter)
+              ? Number(retryAfter) * 1000
+              : Date.parse(retryAfter) - currentTime;
+            if (!Number.isNaN(retryMs)) delay = Math.max(0, retryMs);
+          }
+          if (attempt < retryLimit && currentTime + delay <= retryUntil) {
+            await new Promise((resolve) => setTimeout(resolve, delay));
             continue;
           }
           throw new ScholarError(
@@ -704,10 +717,18 @@ export function createScholarService(options: Options = {}) {
     };
     if (year !== undefined)
       params.set("filter", `from-pub-date:${year - 1},until-pub-date:${year + 1}`);
-    let candidates = await crossrefCandidates();
-    if (year !== undefined && candidates.length === 0) {
-      params.delete("filter");
+    let candidates: MatchedWork[] = [];
+    let crossrefLimit: ScholarError | undefined;
+    try {
       candidates = await crossrefCandidates();
+      if (year !== undefined && candidates.length === 0) {
+        params.delete("filter");
+        candidates = await crossrefCandidates();
+      }
+    } catch (error) {
+      if (!(error instanceof ScholarError) || error.code !== "rate_limited")
+        throw error;
+      crossrefLimit = error;
     }
 
     const strongMatch = candidates.some(
@@ -717,13 +738,14 @@ export function createScholarService(options: Options = {}) {
       try {
         const params = new URLSearchParams({ search: title, per_page: "10" });
         const found = object(await openAlex(params));
+        if (crossrefLimit && !Array.isArray(found.results)) throw crossrefLimit;
         for (const value of list(found.results)) {
           const csl = openAlexCsl(object(value));
           candidates.push(...scoreCandidate(csl, "openalex", title, family, year));
         }
       } catch (error) {
-        // Additional candidates are optional when OpenAlex is unavailable.
         if (!(error instanceof ScholarError)) throw error;
+        if (crossrefLimit) throw crossrefLimit;
       }
     }
 

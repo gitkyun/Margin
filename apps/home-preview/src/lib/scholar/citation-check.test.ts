@@ -119,6 +119,21 @@ it("연도 차이의 양쪽 값과 서지 판정별 개수를 남긴다", () => 
   });
 });
 
+it("권과 쪽이 없는 학회 약칭을 읽고 이름만 다르면 서지 일치로 집계한다", () => {
+  const [{ item }] = readManuscript(
+    "참고문헌\nLee, J. (2023). Reading together. ACL.",
+  ).references;
+  expect(item["container-title"]).toBe("ACL.");
+  const journal = "Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics";
+  const found = { ...item, "container-title": journal };
+  const check = compareReference(item, found, "crossref");
+  expect(check).toMatchObject({
+    verdict: "match",
+    fields: [{ field: "journal", entered: "ACL.", found: journal, status: "variant" }],
+  });
+  expect(summarizeChecks([check])).toMatchObject({ match: 1, mismatch: 0 });
+});
+
 it("줄바꿈과 간격은 허용하고 항목 문장이 바뀌면 이전 결과를 무효화한다", () => {
   const first = readManuscript(
     "참고문헌\nLee, J. (2024). 읽기.\n   Journal, 2, 4-8.",
@@ -141,11 +156,15 @@ it("줄바꿈과 간격은 허용하고 항목 문장이 바뀌면 이전 결과
   ).toBe(false);
 });
 
-it("동시에 세 건까지 조회하고 중단하면 기다리던 항목을 보내지 않는다", async () => {
+it("DOI 없이 대조하는 항목은 한 건, DOI 조회는 두 건까지 보내고 중단하면 대기열을 비운다", async () => {
   const entries = readManuscript(
     "References\n" +
       [1, 2, 3, 4, 5]
-        .map((i) => `[${i}] Lee, J. (2024). 읽기. https://doi.org/10.1234/${i}`)
+        .map(
+          (i) =>
+            `[${i}] Lee, J. (2024). 읽기 ${i}.` +
+            (i <= 3 ? ` https://doi.org/10.1234/${i}` : ""),
+        )
         .join("\n"),
   ).references;
   const abort = new AbortController();
@@ -162,12 +181,14 @@ it("동시에 세 건까지 조회하고 중단하면 기다리던 항목을 보
   const onResult = vi.fn();
   const run = runCitationChecks(entries, "connected", abort.signal, onResult);
   expect(requestScholar).toHaveBeenCalledTimes(3);
-  expect(vi.mocked(requestScholar).mock.calls[0][1]).toEqual({
-    action: "resolve",
-    input: "10.1234/1",
-  });
+  const requests = vi
+    .mocked(requestScholar)
+    .mock.calls.map(([, request]) => request);
+  expect(requests.filter(({ action }) => action === "resolve")).toHaveLength(2);
+  expect(requests.filter(({ action }) => action === "match")).toHaveLength(1);
   abort.abort();
   await run;
   expect(onResult).not.toHaveBeenCalled();
+  expect(requestScholar).toHaveBeenCalledTimes(3);
   vi.mocked(requestScholar).mockReset();
 });

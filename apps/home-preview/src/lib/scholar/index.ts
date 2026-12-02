@@ -733,6 +733,119 @@ export function matchCitationsToReferences(
 
 export type FieldStatus = "match" | "variant" | "mismatch" | "missing";
 
+const venueAliases: readonly (readonly [string, string])[] = [
+  ["NeurIPS NIPS", "Neural Information Processing Systems"],
+  ["ICML", "International Conference on Machine Learning"],
+  ["ICLR", "International Conference on Learning Representations"],
+  ["CHI", "Human Factors in Computing Systems"],
+  ["CSCW", "Computer Supported Cooperative Work"],
+  ["UIST", "User Interface Software and Technology"],
+  ["ACL", "Association for Computational Linguistics"],
+  ["EMNLP", "Empirical Methods in Natural Language Processing"],
+  ["NAACL", "North American Chapter of the Association for Computational Linguistics"],
+  ["CVPR", "Computer Vision and Pattern Recognition"],
+  ["ICCV", "International Conference on Computer Vision"],
+  ["ECCV", "European Conference on Computer Vision"],
+  ["AAAI", "Association for the Advancement of Artificial Intelligence"],
+  ["IJCAI", "International Joint Conference on Artificial Intelligence"],
+  ["KDD", "Knowledge Discovery and Data Mining"],
+  ["WWW", "World Wide Web"],
+];
+
+const venueWords = (value: string) =>
+  (value.toLowerCase().match(/[\p{L}\p{M}\p{N}]+\.?/gu) ?? [])
+    .filter((word) => !/^(of|the|and|for|in|on)\.?$/u.test(word));
+
+function venueCore(value: string) {
+  return value
+    .replace(/\b(?:advances in|proceedings of)\s+/giu, "")
+    .replace(/\((?:vol(?:ume)?\.?\s+\d+[^)]*|\s*\d{4}\s*)\)\s*$/iu, "")
+    .replace(/\b(?:\d{4}|\d+(?:st|nd|rd|th)|annual)\b|['’]\d{2}\b/giu, " ")
+    .replace(/\b(?:meeting of|conference on)\s+/giu, " ")
+    .replace(/^\s*the\s+/iu, "")
+    .trim();
+}
+
+const venueKey = (value: string) => venueWords(value).join(" ").replace(/\./gu, "");
+
+const knownVenues = venueAliases.map(([aliases, name]) => ({
+  aliases: aliases.toLowerCase().split(" "),
+  key: venueKey(venueCore(name)),
+}));
+
+function venueAlias(key: string) {
+  return knownVenues.find(({ aliases, key: full }) =>
+    key === full || aliases.some((alias) =>
+      key === alias || key === alias + " " + full || key === full + " " + alias,
+    ),
+  );
+}
+
+function venueWordAbbreviation(short: string, full: string) {
+  const shortWords = venueWords(short);
+  const abbreviated = shortWords.map((word) => word.replace(/\.$/u, ""));
+  const expanded = venueWords(full).map((word) => word.replace(/\.$/u, ""));
+  if (abbreviated.length !== expanded.length ||
+      !abbreviated.every((word, index) => expanded[index].startsWith(word)))
+    return false;
+  const prefixes = abbreviated.filter((word, index) => word !== expanded[index]);
+  return prefixes.some((word) => word.length >= 3) &&
+    (prefixes.length >= 2 || shortWords.some((word, index) =>
+      word.endsWith(".") && abbreviated[index] !== expanded[index],
+    ));
+}
+
+function venueInitials(short: string, full: string) {
+  const acronym = venueCore(short).replace(/\.$/u, "");
+  return /^[A-Z]{2,12}$/u.test(acronym) &&
+    !venueAlias(acronym.toLowerCase()) &&
+    [full, venueCore(full)].some((form) => {
+      const words = venueWords(form);
+      return words.length >= 2 &&
+        words.map((word) => word[0]).join("") === acronym.toLowerCase();
+    });
+}
+
+function compareVenues(a?: string, b?: string): FieldStatus {
+  if (!a?.trim() || !b?.trim()) return "missing";
+  if (a === b) return "match";
+  const left = a.normalize("NFKC");
+  const right = b.normalize("NFKC");
+  if (venueKey(left) && venueKey(left) === venueKey(right)) return "variant";
+
+  const koreanCore = (value: string) =>
+    normalizedText(value).match(/^(\p{Script=Hangul}{2,}?)(?:학회지|논문지)?$/u)?.[1];
+  const korean = koreanCore(left);
+  if (korean && korean === koreanCore(right)) return "variant";
+
+  const leftCore = venueKey(venueCore(left));
+  const rightCore = venueKey(venueCore(right));
+  const known = venueAlias(leftCore);
+  if ((leftCore && leftCore === rightCore) || (known && known === venueAlias(rightCore)))
+    return "variant";
+  if (
+    venueWordAbbreviation(venueCore(left), venueCore(right)) ||
+    venueWordAbbreviation(venueCore(right), venueCore(left)) ||
+    venueInitials(left, right) ||
+    venueInitials(right, left)
+  ) return "variant";
+
+  // Allow a short core within a decorated name, while keeping distinct full names distinct.
+  const containsCore = (short: string, long: string, original: string) => {
+    if (short.split(" ").length < 3 || long === venueKey(original)) return false;
+    const padded = " " + long + " ";
+    const core = " " + short + " ";
+    if (!padded.includes(core)) return false;
+    return !/\b(?:workshops?|companion|symposium|posters?|findings|journal|transactions|review|bulletin|letters)\b/u.test(
+      padded.replace(core, " "),
+    );
+  };
+  return containsCore(leftCore, rightCore, right) ||
+    containsCore(rightCore, leftCore, left)
+    ? "variant"
+    : "mismatch";
+}
+
 export function compareBibFields(
   entered: CslItem,
   found: CslItem,
@@ -801,7 +914,7 @@ export function compareBibFields(
     title: compare(entered.title, found.title),
     authors,
     year,
-    journal: compare(entered["container-title"], found["container-title"]),
+    journal: compareVenues(entered["container-title"], found["container-title"]),
     pages: compare(entered.page, found.page, pageRange),
     doi: compare(entered.DOI, found.DOI, (value) => normalizeDoi(value) ?? ""),
   };

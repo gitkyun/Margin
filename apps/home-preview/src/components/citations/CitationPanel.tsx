@@ -219,12 +219,24 @@ export function CitationPanel({
       .map(({ bib }) => bib),
   );
 
-  async function start() {
-    if (controller.current || !manuscript.references.length) return;
+  const retryIndices = manuscript.references.flatMap((entry, index) => {
+    const matching = visibleResults.filter((row) =>
+      isCurrentCheck(row, [entry]),
+    );
+    const result =
+      matching.find((row) => row.entryIndex === index) ??
+      (matching.length === 1 ? matching[0] : undefined);
+    return result?.bib.verdict === "unverified" ? [index] : [];
+  });
+
+  async function start(
+    indices = manuscript.references.map((_, index) => index),
+  ) {
+    if (controller.current || !indices.length) return;
     const abort = new AbortController();
     controller.current = abort;
-    setProgress({ done: 0, total: manuscript.references.length });
-    setLocalResults([]);
+    const total = indices.length;
+    setProgress({ done: 0, total });
     setNotice("");
     setSaveFailed(false);
     const checkedAt = new Date().toISOString();
@@ -240,10 +252,11 @@ export function CitationPanel({
     let done = 0;
     try {
       await runCitationChecks(
-        manuscript.references,
+        indices.map((index) => manuscript.references[index]),
         mode,
         abort.signal,
-        async (entry, bib, entryIndex) => {
+        async (entry, bib, batchIndex) => {
+          const entryIndex = indices[batchIndex];
           const row: CitationCheck = {
             ...recordBase(document.researchId),
             documentId: document.id,
@@ -257,8 +270,15 @@ export function CitationPanel({
           };
           if (done++ === 0 && current.current.active)
             current.current.onResults();
-          setLocalResults((previous) => [...previous, row]);
-          setProgress({ done, total: manuscript.references.length });
+          setLocalResults((previous) => [
+            ...previous.filter(
+              (check) =>
+                check.entryIndex !== entryIndex ||
+                check.entryHash !== entry.hash,
+            ),
+            row,
+          ]);
+          setProgress({ done, total });
           try {
             await save("citationChecks", row, { skipRefresh: true });
           } catch {
@@ -341,6 +361,16 @@ export function CitationPanel({
           >
             {checked ? t("서지 다시 점검") : t("서지 점검 시작")}
           </Button>
+          {retryIndices.length > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!editor || !!progress}
+              onClick={() => void start(retryIndices)}
+            >
+              {t("실패한 항목만 다시")}
+            </Button>
+          )}
           {progress && (
             <Button
               size="sm"
@@ -461,9 +491,13 @@ export function CitationPanel({
                       )}
                       {!!row.bib.fields.length && (
                         <dl className="citation-fields">
-                          {row.bib.fields.map(({ field, entered, found }) => (
+                          {row.bib.fields.map(({ field, entered, found, status }) => (
                             <div key={field}>
-                              <dt>{fieldLabel(field)}</dt>
+                              <dt>
+                                {status === "variant"
+                                  ? t("학술지·학회 이름 표기 차이")
+                                  : fieldLabel(field)}
+                              </dt>
                               <dd>
                                 {entered} → {found}
                               </dd>

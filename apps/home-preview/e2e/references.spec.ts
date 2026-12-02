@@ -65,6 +65,23 @@ test("논문 검색 결과를 비공개 자료로 저장하고 기존 자료를 
   const { server, panel, materials } = await openMaterials(page);
   server.fn("scholar", () => ({ works: [work], cached: false }));
   await panel.getByRole("radio", { name: "논문 찾기" }).click();
+  const back = panel.getByRole("button", { name: "뒤로", exact: true });
+  await expect(back).toHaveCount(0);
+  const channel = panel.getByRole("combobox", { name: /검색 방식/ });
+  await channel.click();
+  await page.getByRole("option", { name: "웹", exact: true }).click();
+  await expect(
+    panel.getByRole("searchbox", { name: "웹 검색어" }),
+  ).toBeVisible();
+  await channel.click();
+  await page.getByRole("option", { name: "학술", exact: true }).click();
+  const filters = panel.getByRole("button", { name: /^필터/ });
+  await expect(filters).toHaveAttribute("aria-expanded", "false");
+  await filters.click();
+  await panel.getByRole("spinbutton", { name: "시작 연도" }).fill("2010");
+  await expect(filters).toHaveText("필터 1개");
+  await filters.click();
+  await expect(filters).toHaveAttribute("aria-expanded", "false");
   await panel
     .getByRole("searchbox", { name: "논문 검색어" })
     .fill("research supervision");
@@ -76,7 +93,8 @@ test("논문 검색 결과를 비공개 자료로 저장하고 기존 자료를 
   );
   await panel.getByRole("button", { name: title }).click();
   await expect(panel.getByRole("heading", { name: title })).toBeVisible();
-  await panel.getByRole("button", { name: "뒤로", exact: true }).click();
+  await back.click();
+  await expect(back).toHaveCount(0);
   await panel.getByRole("button", { name: "자료에 저장" }).click();
   await expect(panel.getByText("저장됨", { exact: true })).toBeVisible();
   expect(materials).toHaveLength(1);
@@ -91,6 +109,7 @@ test("논문 검색 결과를 비공개 자료로 저장하고 기존 자료를 
     action: "search",
     query: "research supervision",
     confirmed: true,
+    fromYear: 2010,
   });
   await panel.getByRole("button", { name: "자료에서 보기" }).click();
   await expect(

@@ -95,9 +95,14 @@ function entryFromText(text: string): ReferenceEntry {
     ? metadata.slice(quoted.index + quoted[0].length).replace(/^[.,\s]+/u, "")
     : afterAuthor.slice(title.length).replace(/^[.,\s]+/u, "");
   const pages = /\b(?:pp?\.\s*)?(\d+\s*[-–—]\s*\d+)/iu.exec(publication);
-  const journal = /^(.+?),\s*(?:vol\.\s*)?\d+(?:\b|\()/iu.exec(
+  const journalWithVolume = /^(.+?),\s*(?:vol\.\s*)?\d+(?:\b|\()/iu.exec(
     publication,
   )?.[1];
+  const bareJournal =
+    date && !quoted && !pages && /^\p{L}[^,]*$/u.test(publication)
+      ? publication
+      : undefined;
+  const journal = journalWithVolume ?? bareJournal;
   const explicitType = nonPaper.test(body);
   const web =
     !doi &&
@@ -212,7 +217,7 @@ export type BibVerdict =
 type BibField = keyof ReturnType<typeof compareBibFields>;
 export interface BibCheck {
   verdict: BibVerdict;
-  fields: { field: BibField; entered: string; found: string }[];
+  fields: { field: BibField; entered: string; found: string; status?: "variant" }[];
   source?: ResolvedWork["source"];
   reason?: string;
   doi?: string;
@@ -240,9 +245,12 @@ export function compareReference(
   const fields = (Object.keys(comparison) as BibField[])
     .filter((field) => comparison[field] === "mismatch")
     .map((field) => ({ field, entered: left[field], found: right[field] }));
+  const journalVariant = comparison.journal === "variant"
+    ? [{ field: "journal", entered: left.journal, found: right.journal, status: "variant" } as const]
+    : [];
   return {
     verdict: fields.length ? "mismatch" : "match",
-    fields,
+    fields: [...fields, ...journalVariant],
     source,
     doi: normalizeDoi(found.DOI ?? ""),
   };
@@ -313,29 +321,28 @@ async function checkReference(
     );
     const ranked = candidates
       .filter(({ matches }) => matches.title === true)
-      .map(({ cslJson, matches }) => ({
+      .map(({ cslJson, matches, source }) => ({
         cslJson,
+        source,
         score: (matches.firstAuthor ? 2 : 0) + (matches.year ? 1 : 0),
       }))
       .sort((a, b) => b.score - a.score);
-    if (!ranked.length)
-      return { verdict: "not-found", fields: [], source: "crossref" };
+    if (!ranked.length) return { verdict: "not-found", fields: [] };
     if (ranked[1]?.score === ranked[0].score)
       return {
         verdict: "unverified",
         fields: [],
-        source: "crossref",
         reason: "ambiguous",
       };
-    const found = ranked[0].cslJson;
+    const { cslJson: found, source } = ranked[0];
     if (["dataset", "software", "webpage"].includes(found.type ?? ""))
       return {
         verdict: "excluded",
         fields: [],
-        source: "crossref",
+        source,
         doi: found.DOI,
       };
-    return compareReference(item, found, "crossref");
+    return compareReference(item, found, source);
   } catch (error) {
     const code =
       error instanceof ScholarRequestError ? error.code : "unavailable";
@@ -345,10 +352,9 @@ async function checkReference(
   }
 }
 
-// Runs in different writing tabs share the same lookup limit.
-const LOOKUP_LIMIT = 3;
-let runningLookups = 0;
-const waitingLookups: (() => void)[] = [];
+// Separate queues keep titles sequential and permit two DOI lookups across writing tabs.
+const resolveQueue = { limit: 2, active: 0, waiters: [] as (() => void)[] };
+const matchQueue = { limit: 1, active: 0, waiters: [] as (() => void)[] };
 
 export async function runCitationChecks(
   entries: readonly ReferenceEntry[],
@@ -360,34 +366,45 @@ export async function runCitationChecks(
     index: number,
   ) => Promise<void>,
 ) {
-  let next = 0;
-  async function worker() {
-    while (next < entries.length && !signal.aborted) {
-      const index = next++;
-      const entry = entries[index];
-      if (runningLookups >= LOOKUP_LIMIT)
-        await new Promise<void>((resume) => waitingLookups.push(resume));
-      else runningLookups++;
+  const indexed = entries.map((entry, index) => ({ entry, index }));
+  async function worker(pending: typeof indexed, queue: typeof resolveQueue) {
+    for (const { entry, index } of pending) {
+      if (signal.aborted) return;
+      if (queue.active >= queue.limit)
+        await new Promise<void>((resume) => queue.waiters.push(resume));
+      else queue.active++;
       let result: BibCheck;
       try {
         if (signal.aborted) return;
         const requestSignal = AbortSignal.any([
           signal,
-          AbortSignal.timeout(15_000),
+          AbortSignal.timeout(40_000),
         ]);
         result = await checkReference(entry, mode, requestSignal);
         if (requestSignal.aborted)
           result = { verdict: "unverified", fields: [], reason: "timeout" };
       } finally {
-        const resume = waitingLookups.shift();
+        const resume = queue.waiters.shift();
         if (resume) resume();
-        else runningLookups--;
+        else queue.active--;
       }
       if (signal.aborted) return;
       await onResult(entry, result, index);
     }
   }
-  await Promise.all(
-    Array.from({ length: Math.min(LOOKUP_LIMIT, entries.length) }, worker),
-  );
+  const dois = indexed.filter(({ entry }) => entry.item.DOI && !entry.excluded);
+  await Promise.all([
+    worker(
+      dois.filter((_, index) => index % 2 === 0),
+      resolveQueue,
+    ),
+    worker(
+      dois.filter((_, index) => index % 2 === 1),
+      resolveQueue,
+    ),
+    worker(
+      indexed.filter(({ entry }) => !entry.item.DOI || entry.excluded),
+      matchQueue,
+    ),
+  ]);
 }

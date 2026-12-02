@@ -51,11 +51,12 @@ export function MaterialsPanel({
   onAsk(context?: AIContext): void;
 }) {
   const { data, user, mode, save } = useWorkspace();
-  const nav = usePanelNav<"search" | "doi" | "bibliography" | "import" | `work:${number}` | `material:${string}`>("materials");
+  const nav = usePanelNav<"doi" | "bibliography" | "import" | `work:${number}` | `material:${string}`>("materials");
   const pending = useRef<Material[]>([]);
   const failed = useRef(new WeakMap<WorkMeta["cslJson"], Material>());
-  const isSearch = nav.view === "search" || !!nav.view?.startsWith("work:");
+  const [tab, setTab] = useState("materials");
   const selectedWork = nav.view?.startsWith("work:") ? Number(nav.view.slice(5)) : undefined;
+  const isSearch = selectedWork !== undefined || (!nav.view && tab === "search");
   const selectedMaterial = nav.view?.startsWith("material:") ? nav.view.slice(9) : undefined;
   const materials = data.materials.filter((item) => item.researchId === researchId && !item.archivedAt);
   const currentMaterials = useRef(materials);
@@ -79,7 +80,7 @@ export function MaterialsPanel({
     (text, q) => koreanScore(text, q) > 0,
   ) : all;
   // 훑어보는 줄은 찾기 결과에서 빠져도 그대로 보여 줍니다.
-  const activeKey = selectedMaterial ? `material:${selectedMaterial}` : nav.view ? null : openKey;
+  const activeKey = selectedMaterial ? `material:${selectedMaterial}` : nav.view || isSearch ? null : openKey;
   const open = all.find((row) => `${row.kind}:${row.id}` === activeKey);
   const docsHref = `/r/${researchId}/docs`;
   const research = data.researches.find((r) => r.id === researchId);
@@ -117,20 +118,20 @@ export function MaterialsPanel({
     maxFiles: 20,
     noClick: true,
     noKeyboard: true,
-    disabled: !canUpload || !!nav.view,
+    disabled: !canUpload || !!nav.view || isSearch,
     onSelect: (file) => upload([file]),
     onSelectMultiple: upload,
     onError: (message) => { if (message) toast.error(message); },
   });
   useLayoutEffect(() => {
-    if (open || nav.view || !returnPosition.current) return;
+    if (open || nav.view || isSearch || !returnPosition.current) return;
     if (openKey) setOpenKey(null);
     const { scroll, top, trigger } = returnPosition.current;
     if (scroll) scroll.scrollTop = top;
     const focusTarget = trigger.isConnected ? trigger : search.current ?? heading.current;
     focusTarget?.focus({ preventScroll: true });
     returnPosition.current = null;
-  }, [openKey, !!open, nav.view]);
+  }, [openKey, !!open, nav.view, isSearch]);
 
   return (
     <section
@@ -173,8 +174,8 @@ export function MaterialsPanel({
           { value: "search", label: t("논문 찾기") },
         ]}
         onValueChange={(value) => {
-          if (value === "materials") nav.reset();
-          else nav.push("search");
+          setTab(value);
+          nav.reset();
         }}
         fill
       />
@@ -199,7 +200,7 @@ export function MaterialsPanel({
       )}
       {nav.view === "bibliography" && <ReferenceList researchId={researchId} />}
       {nav.view === "import" && canUpload && <ReferenceImport materials={materials} onSave={saveReference} />}
-      {!nav.view && !open && (
+      {!nav.view && !isSearch && !open && (
         <div className="reference-actions">
           <Button size="sm" variant="outline" onClick={() => nav.push("bibliography")}>{t("참고문헌 목록")}</Button>
           {canUpload && (
@@ -210,7 +211,7 @@ export function MaterialsPanel({
           )}
         </div>
       )}
-      {canUpload && !nav.view && (
+      {canUpload && !nav.view && !isSearch && (
         <FileDropzone
           label={drop.isDragActive ? t("놓으면 추가할 PDF를 확인해요") : t("PDF 올리기")}
           hint={t("PDF 파일 · 500MB 이하")}
@@ -219,7 +220,7 @@ export function MaterialsPanel({
           onPick={() => fileInput.current?.click()}
         />
       )}
-      <div ref={list} className="materials-panel-list" hidden={!!open || !!nav.view}>
+      <div ref={list} className="materials-panel-list" hidden={!!open || !!nav.view || isSearch}>
         {folders.length > 0 && (
           <Choice
             label={t("폴더")}
