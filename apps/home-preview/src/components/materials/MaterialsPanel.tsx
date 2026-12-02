@@ -1,3 +1,4 @@
+import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -117,6 +118,7 @@ export function MaterialsPanel({
       )}
       <header className="materials-panel-head">
         <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("글·자료")}</h2>
+        <PanelModeActions />
         <Button
           variant="ghost"
           size="icon-sm"

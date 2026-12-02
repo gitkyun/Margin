@@ -1,3 +1,5 @@
+import { usePanelNav } from "@/lib/use-panel-nav";
+import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { isImeComposing } from "@/lib/ime";
 import { Textarea } from "@/components/ui/textarea";
@@ -159,10 +161,12 @@ const candidateText = (x: AICandidate) =>
  * 다른 화면 위에 뜨므로 그 화면의 주소 값을 연구 도우미 설정으로 읽지 않습니다.
  */
 export function ResearchAssistant({
+  active = true,
   onClose,
   openView,
   onViewChange,
 }: {
+  active?: boolean;
   onClose?: () => void;
   /** 사이드 창의 보기(대화 | 제안 | 실행 내역)가 바뀔 때. 휴대폰 층의 [⋯] 메뉴가 지금 보기를 알게 합니다. */
   onViewChange?: (view: "chat" | AssistantPanelTab) => void;
@@ -180,17 +184,18 @@ export function ResearchAssistant({
     { data, user, save, runAI, mode, refresh } = w;
   // 계정 설정에서 고른 나만의 연구 도우미 이름. 고르지 않았으면 기본 마스코트.
   const agent = readAgentProfile(user.preferences);
-  // 사이드 창 안의 보기(06 §2.1): 대화 | 제안 | 실행 내역. 화면에서는 늘 대화이고 제안·실행 내역은 오른쪽 패널에 있습니다.
-  const [panelView, setPanelView] = useState<"chat" | AssistantPanelTab>(
-    "chat",
-  );
+  const panelNav = usePanelNav<"suggestions" | "history">("assistant");
+  const panelView = panelNav.stack.includes("suggestions") ? "suggestions" : "chat";
+  const historyOpen = panelNav.view === "history";
+  const [historyChoice, setHistoryChoice] = useState<AIConversation | null>(null);
   const [suggestionRunId, setSuggestionRunId] = useState<string | null>(null);
   const [confirmDialog, confirm] = useConfirm();
   useEffect(() => {
     if (!openView) return;
     setSuggestionRunId(null);
     // 실행 내역 보기는 12-02에 대화 기록으로 합쳤어요. 예전 링크(view=runs)는 대화로 열어요.
-    setPanelView(openView.view === "runs" ? "chat" : openView.view);
+    if (openView.view === "suggestions") panelNav.push("suggestions");
+    else panelNav.reset();
     // 자료 창의 [연구 도우미에게 묻기](06 §5): 그 글·자료를 근거 칩으로 놓습니다. 보내기는 사용자가 합니다.
     if (openView.context) void addContext(openView.context);
   }, [openView?.at]);
@@ -1417,12 +1422,19 @@ export function ResearchAssistant({
     setWebSearch(c.messages.at(-1)?.webSearch ?? false);
     setDrafting(lastAsked(c.messages)?.draft ?? false);
     setError("");
-    setPanelView("chat");
     return true;
   }
+  useEffect(() => {
+    if (historyOpen || !historyChoice) return;
+    // 기록 메뉴가 닫혀 머리로 초점이 돌아온 뒤에 질문을 버릴지 확인합니다.
+    setHistoryChoice(null);
+    void openConversation(historyChoice).then((opened) => {
+      if (opened) panelNav.reset();
+    });
+  }, [historyOpen, historyChoice]);
   async function startNew() {
     if (draft.trim() && !(await confirmDraftDiscard())) return;
-    setPanelView("chat");
+    panelNav.reset();
     setConversation(null);
     setWebSearch(false);
     setCalendar(false);
@@ -1639,7 +1651,14 @@ export function ResearchAssistant({
           <h2>{t("연구 도우미")}</h2>
           <span className="assistant-panel-actions">
             {conversations.length > 0 && (
-              <DropdownMenu value={conversation?.id}>
+              <DropdownMenu
+                value={conversation?.id}
+                open={active && historyOpen}
+                onOpenChange={(open) => {
+                  if (open) panelNav.push("history");
+                  else if (historyOpen) panelNav.back();
+                }}
+              >
                 <DropdownMenuTrigger>
                   <Button
                     variant="ghost"
@@ -1655,12 +1674,13 @@ export function ResearchAssistant({
                 <DropdownMenuContent
                   align="end"
                   className="assistant-history-menu"
+                  nonModal
                 >
                   {conversations.map((c) => (
                     <DropdownMenuItem
                       key={c.id}
                       value={c.id}
-                      onSelect={() => void openConversation(c)}
+                      onSelect={() => setHistoryChoice(c)}
                     >
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate">{c.title}</span>
@@ -1683,6 +1703,7 @@ export function ResearchAssistant({
             >
               <Icon name="plus" size={18} />
             </Button>
+            <PanelModeActions onBack={panelNav.canGoBack ? panelNav.back : undefined} />
             <Button
               variant="ghost"
               size="icon-sm"
@@ -1697,18 +1718,6 @@ export function ResearchAssistant({
       </header>
       {panelView === "suggestions" && (
         <div className="assistant-panel assistant-panel-view">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="assistant-view-back"
-            onClick={() => {
-              setSuggestionRunId(null);
-              setPanelView("chat");
-            }}
-          >
-            <Icon name="arrow-left" size={16} />
-            {t("대화로 돌아가기")}
-          </Button>
           <AssistantSuggestions
             key={suggestionRunId ?? "all"}
             pending={pending}
@@ -2000,7 +2009,7 @@ export function ResearchAssistant({
             className="assistant-pending-strip"
             onClick={() => {
               setSuggestionRunId(null);
-              setPanelView("suggestions");
+              panelNav.push("suggestions");
             }}
           >
             <Icon name="sparkles" size={16} />

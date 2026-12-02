@@ -1,3 +1,4 @@
+import type { ContextualRailItem, SidePanelTab } from "@/lib/side-panel";
 import {
   useLayoutEffect,
   useRef,
@@ -29,12 +30,7 @@ import {
 } from "../ui/dropdown-menu";
 
 
-export type RailTab =
-  | "assistant"
-  | "translate"
-  | "tasks"
-  | "log"
-  | "materials";
+export type RailTab = SidePanelTab;
 
 export interface SideRailProps {
   researchId?: string;
@@ -42,7 +38,7 @@ export interface SideRailProps {
   openTab?: RailTab | null;
   onTab?(tab: RailTab): void;
   /** PDF 자료를 열었을 때만 문맥형 '번역' 탭을 나타냅니다. */
-  showTranslate?: boolean;
+  contextualItems?: readonly ContextualRailItem[];
   /** 사람이 끌어서 바꾼 사이드 창 너비(없으면 기본 너비) */
   panelWidth?: number | null;
   onResetPanelWidth?(): void;
@@ -60,7 +56,7 @@ export function SideRail({
   researchId,
   openTab = null,
   onTab,
-  showTranslate = false,
+  contextualItems = [],
   panelWidth = null,
   onResetPanelWidth,
   panelOpen = false,
@@ -151,15 +147,16 @@ export function SideRail({
             pressed={openTab === "assistant"}
             onClick={() => onTab("assistant")}
           />
-          {showTranslate && (
+          {contextualItems.map(({ tab, icon, label, name }) => (
             <RailButton
-              icon="book"
-              label={t("번역")}
-              name={t("논문 번역·요약")}
-              pressed={openTab === "translate"}
-              onClick={() => onTab("translate")}
+              key={tab}
+              icon={icon}
+              label={label()}
+              name={name()}
+              pressed={openTab === tab}
+              onClick={() => onTab(tab)}
             />
-          )}
+          ))}
           <RailButton
             icon="tasks"
             label={t("할 일")}

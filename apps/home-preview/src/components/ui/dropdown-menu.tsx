@@ -28,11 +28,17 @@ const CloseContext = createContext<() => void>(() => {});
 export function DropdownMenu({
   value,
   children,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   value?: string;
   children?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = onOpenChange ?? setLocalOpen;
   return (
     <CloseContext.Provider value={() => setOpen(false)}>
       <Menu open={open} onOpenChange={setOpen} value={value ?? ""}>
@@ -54,16 +60,24 @@ export function DropdownMenuContent({
   align = "center",
   className,
   contentSx,
+  nonModal = false,
   children,
 }: {
   side?: Side;
   align?: Align;
   className?: string;
   contentSx?: ComponentProps<typeof MenuContent>["sx"];
+  nonModal?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <MenuContent position={`${side}-${align}`} offset={10} sx={contentSx}>
+    <MenuContent
+      position={`${side}-${align}`}
+      offset={10}
+      sx={contentSx}
+      trapped={nonModal ? false : undefined}
+      disableOutsidePointerEvents={nonModal ? false : undefined}
+    >
       <MenuList className={className}>{children}</MenuList>
     </MenuContent>
   );

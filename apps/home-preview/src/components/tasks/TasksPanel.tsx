@@ -1,3 +1,4 @@
+import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { t } from "@/lib/i18n";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -114,6 +115,7 @@ export function TasksPanel({
         >
           <Icon name="plus" size={18} />
         </Button>
+        <PanelModeActions />
         <Button
           variant="ghost"
           size="icon-sm"

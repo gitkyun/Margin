@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AIContext } from "@/lib/domain";
 
 /** 사이드 창 열림·마지막 탭 기억(IA v2 02 §4.5). 이 브라우저에만 둡니다. */
@@ -6,7 +7,9 @@ export type PermanentSidePanelTab =
   | "tasks"
   | "log"
   | "materials";
-export type SidePanelTab = PermanentSidePanelTab | "translate";
+export type SidePanelTab =
+  | PermanentSidePanelTab
+  | (typeof CONTEXTUAL_TABS)[number]["tab"];
 
 const OPEN_KEY = "margin-panel-open";
 const TAB_KEY = "margin-panel-tab";
@@ -16,7 +19,37 @@ const TABS: readonly PermanentSidePanelTab[] = [
   "log",
   "materials",
 ];
-const ALL_TABS: readonly SidePanelTab[] = [...TABS, "translate"];
+interface RailContext {
+  pathname: string;
+  pdf: boolean;
+}
+
+const CONTEXTUAL_TABS = [
+  { tab: "translate", when: ({ pdf }: RailContext) => pdf, icon: "book", label: () => t("번역"), name: () => t("논문 번역·요약") },
+] as const;
+
+const ALL_TABS: readonly SidePanelTab[] = [
+  ...TABS,
+  ...CONTEXTUAL_TABS.map(({ tab }) => tab),
+];
+
+export function contextualRailItems(context: RailContext) {
+  return CONTEXTUAL_TABS.filter((item) => item.when(context));
+}
+
+export type ContextualRailItem = ReturnType<typeof contextualRailItems>[number];
+
+/** 문맥이 바뀔 때만 자동 전환합니다. 선택한 상시 탭의 기억은 유지합니다. */
+export function contextualRailTab(
+  items: ReturnType<typeof contextualRailItems>,
+  active: SidePanelTab | null,
+  overlay: boolean,
+): SidePanelTab | null {
+  if (CONTEXTUAL_TABS.some(({ tab }) => tab === active) && !items.some(({ tab }) => tab === active))
+    return overlay ? null : lastPanelTab();
+  if (!overlay && active && active !== "assistant") return items[0]?.tab ?? active;
+  return active;
+}
 
 /** 창이 본문을 미는 폭. 그보다 좁으면 열림을 읽지도 쓰지도 않습니다(D15). */
 export const PUSH_MIN_WIDTH = 1200;
@@ -57,7 +90,7 @@ export function initialPanelTab(width: number): SidePanelTab | null {
 
 /** 1200px 이상에서만 열림과 마지막 상시 탭을 남깁니다(문맥형 translate 탭은 덮어쓰지 않음). */
 export function rememberPanel(width: number, tab: SidePanelTab | null): void {
-  if (tab && tab !== "translate") write(TAB_KEY, tab);
+  if (tab && !CONTEXTUAL_TABS.some((item) => item.tab === tab)) write(TAB_KEY, tab);
   if (width < PUSH_MIN_WIDTH) return;
   write(OPEN_KEY, tab ? "1" : "0");
 }
