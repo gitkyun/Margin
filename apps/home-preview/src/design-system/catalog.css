@@ -191,14 +191,28 @@
   .dsx-home-main {
     --dsx-gutter: var(--spacing-40);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-64, 64px);
     max-width: 1360px;
     margin: 0 auto;
     padding: 0 var(--dsx-gutter) var(--spacing-80);
   }
+  .dsx-home-main > * {
+    width: 100%;
+    min-width: 0;
+  }
   @media (max-width: 860px) {
     .dsx-tabs {
       display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .dsx-home-main {
+      --dsx-gutter: var(--spacing-20);
+      gap: var(--spacing-40);
+    }
+    .dsx-topbar {
+      padding: 0 var(--spacing-12);
     }
   }
   .dsx-shell {
@@ -282,6 +296,7 @@
   }
   .dsx-hero {
     position: relative;
+    overflow: hidden;
     display: grid;
     place-items: center;
     min-height: 280px;

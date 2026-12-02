@@ -135,7 +135,7 @@ function Bento({ go }: { go: (route: string) => void }) {
       </button>
 
       <div className="pd-tile is-brand" aria-hidden="true">
-        <PaddingMark size={168} className="pd-brand-glyph" />
+        <PaddingMark size={168} className="pd-brand-glyph" accent="#fff" />
         <PaddingWordmark height={72} />
       </div>
     </div>

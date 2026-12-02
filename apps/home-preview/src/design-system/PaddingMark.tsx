@@ -1,20 +1,36 @@
 /**
- * 패딩(Padding) 로고. 심볼: 먹색 선 틀 안에 마진 파랑 면이 사방 같은 여백(8/32)으로 앉은 모양.
- * 글자: 사용자가 준 padding.svg(2026-12-02)를 글자색(currentColor)으로 바꿔 라이트·다크를 따라가게 함.
+ * 패딩(Padding) 로고. 심볼(A안 '바람개비 틀', 2026-12-02 사용자 확정): 내용을 둘러싼 틀을 막대 네 개로 나누고
+ * 끝을 비껴 맞물려 도는 바람개비. 가운데 빈 곳이 여백, 파란 칸이 내용.
+ * 글자: 사용자가 준 padding.svg를 글자색(currentColor)으로 바꿔 라이트·다크를 따라가게 함.
  * 파비콘 원본: public/brand/padding-mark.svg
  */
-export function PaddingMark({ size = 28, className = "" }: { size?: number; className?: string }) {
+const BARS = [0, 90, 180, 270];
+
+export function PaddingMark({
+  size = 28,
+  className = "",
+  accent = "#0066FF",
+}: {
+  size?: number;
+  className?: string;
+  /** 가운데 내용 칸 색. 파란 바탕 위에서는 흰색 */
+  accent?: string;
+}) {
   return (
     <svg
       className={`dsx-padding-mark ${className}`.trim()}
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox="0 0 200 200"
       fill="none"
       aria-hidden="true"
     >
-      <rect x="1.5" y="1.5" width="29" height="29" rx="9" stroke="currentColor" strokeWidth="3" />
-      <rect x="9" y="9" width="14" height="14" rx="4" fill="#0066FF" />
+      <g fill="currentColor">
+        {BARS.map((r) => (
+          <rect key={r} x="28" y="28" width="92" height="30" rx="3" transform={`rotate(${r} 100 100)`} />
+        ))}
+      </g>
+      <rect x="80" y="80" width="40" height="40" rx="7" fill={accent} />
     </svg>
   );
 }
