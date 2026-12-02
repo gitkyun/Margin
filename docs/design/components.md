@@ -1,5 +1,7 @@
 # 컴포넌트 목록 (2026-12-02)
 
+이 디자인 시스템의 이름은 **패딩(Padding)**이다(2026-12-02 사용자 결정).
+
 살아 있는 문서는 개발 서버의 **디자인 시스템 화면**이다.
 
 ```bash
@@ -17,6 +19,7 @@ npm --prefix apps/home-preview run dev
 | Color · Typography · Spacing · Radius · Elevation | Montage 토큰 + `src/design/tokens.css` | 값을 새로 만들지 않음 |
 | Material | `src/design/glass.css` | 새로. [유리 재질 규칙](glass.md) |
 | Motion | `src/design/tokens.css`(기본 3단계) + `glass.css`(slide·spring·glide) | 원본 스프링을 `linear()`로 |
+| Iconography | `src/components/icons.tsx` | 아이콘 이름 검색·복사, 16·20·24px 미리보기 |
 
 ## 컴포넌트
 
@@ -39,6 +42,11 @@ npm --prefix apps/home-preview run dev
 | Input · Field | `components/ui/input.tsx`, `common.tsx` `Field` | 그대로 | |
 | Tooltip | `components/ui/hint.tsx` | 그대로 | |
 | Empty · Toast | `common.tsx` `EmptyState`, sonner | 그대로 | |
+| Callout | `components/ui/callout.tsx` | 새로 | 적용 후보: 검토 링크 범위·만료 안내 |
+| Chip · TagGroup | `components/ui/chip.tsx` | 새로 | 적용 후보: 할 일 필터·연구 키워드 |
+| Skeleton · SkeletonText | `components/ui/skeleton.tsx` | 새로 | 적용 후보: 미팅 요약·자료 목록 불러오기 |
+| Progress Circle | `components/ui/progress-circle.tsx` | 새로 | 적용 후보: 업로드·전사 진행 |
+| Notification Badge | `components/ui/notification-badge.tsx` | 새로 | 적용 후보: 알림 버튼·읽지 않은 피드백 |
 
 ## 패턴
 

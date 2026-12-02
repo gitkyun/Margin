@@ -39,6 +39,11 @@ import { SlideToConfirm } from "@/components/SlideToConfirm";
 import { Icon } from "@/components/icons";
 import { Asset, AssetAccCheck, AssetAccDot } from "@/components/ui/asset";
 import { ListRow } from "@/components/ui/patterns";
+import { Callout } from "@/components/ui/callout";
+import { Chip, TagGroup } from "@/components/ui/chip";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import { ProgressCircle } from "@/components/ui/progress-circle";
+import { NotificationBadge } from "@/components/ui/notification-badge";
 import {
   Anatomy,
   BackdropArt,
@@ -855,3 +860,321 @@ export function AssetPage() {
 }
 
 export type DocEntry = { route: string; title: string; render: () => ReactNode; isNew?: boolean };
+
+export function CalloutPage() {
+  const [open, setOpen] = useState(true);
+  const [showDeadline, setShowDeadline] = useState(false);
+  const tones = [
+    ["neutral", "이 기록은 나만 볼 수 있어요."],
+    ["info", "검토 링크를 만들면 직접 공유할 수 있어요."],
+    ["positive", "변경한 내용을 저장했어요."],
+    ["warning", "검토 링크가 내일 만료돼요."],
+    ["danger", "파일을 열 수 없어요."],
+  ] as const;
+  return (
+    <DocPage
+      eyebrow="컴포넌트 · 안내"
+      title="Callout"
+      description="읽고 있는 내용과 관련된 안내를 본문 안에서 보여 줍니다."
+      hero={<Callout tone="info" title="검토 범위">이 링크로는 지금 선택한 원고만 볼 수 있어요.</Callout>}
+    >
+      <DocSection title="구성">
+        <Anatomy
+          figure={open ? (
+            <Callout
+              tone="warning"
+              title="검토 기한"
+              action={<Button size="xs" variant="link" aria-expanded={showDeadline} onClick={() => setShowDeadline(!showDeadline)}>상세 기한</Button>}
+              onClose={() => setOpen(false)}
+            >
+              링크가 내일 만료돼요.
+              {showDeadline && <p>내일 오후 6시까지 열 수 있어요.</p>}
+            </Callout>
+          ) : (
+            <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>안내 다시 보기</Button>
+          )}
+          parts={["아이콘과 옅은 바탕", "제목과 안내 본문", "필요할 때만 행동과 닫기 버튼"]}
+        />
+      </DocSection>
+      <DocSection title="종류와 상태">
+        <Preview stack align="start">
+          {tones.map(([tone, message]) => <Callout key={tone} tone={tone}>{message}</Callout>)}
+        </Preview>
+        <SpecTable head={["옵션", "동작"]} rows={[
+          ["tone", "중립·정보·성공·주의·위험에 맞춰 아이콘과 바탕색을 바꿉니다."],
+          ["title / action", "본문 양에 맞춰 높이가 늘어납니다. 필요하면 제목과 다음 행동을 추가합니다."],
+          ["onClose", "닫기 버튼을 표시합니다. 호출부에서 안내 표시 여부를 관리합니다."],
+        ]} />
+      </DocSection>
+      <DocSection title="쓰는 법">
+        <DoDont
+          doContent={<Callout tone="warning">검토 링크가 내일 만료돼요.</Callout>}
+          doText="기한처럼 판단에 필요한 사실을 안내 위치에 적습니다."
+          dontContent={<Callout tone="danger">원고가 한 편 있어요.</Callout>}
+          dontText="평범한 정보에 위험색을 쓰면 실제 오류와 구분하기 어렵습니다."
+        />
+      </DocSection>
+      <DocSection title="비교">
+        <SpecTable head={["부품", "쓰는 때"]} rows={[
+          ["Callout", "본문을 읽을 때 계속 참고할 안내. 주의와 위험도 정적 안내로 읽힙니다."],
+          ["Toast", "복사처럼 방금 실행한 동작의 짧은 결과."],
+          ["Dialog", "계속 진행하기 전에 응답이나 확인을 받아야 할 때."],
+        ]} />
+      </DocSection>
+      <DocSection title="마진에서 쓰는 곳">
+        <UsedIn items={[{ where: "적용 후보 · 검토 요청의 링크 범위나 만료 안내", file: "components/ui/callout.tsx" }]} />
+      </DocSection>
+      <DocSection title="코드">
+        <Code>{`
+<Callout tone="warning" title="검토 기한" onClose={dismiss}>
+  검토 링크가 내일 만료돼요.
+</Callout>`}</Code>
+      </DocSection>
+    </DocPage>
+  );
+}
+
+export function ChipPage() {
+  const [selected, setSelected] = useState(true);
+  const [hasTag, setHasTag] = useState(true);
+  return (
+    <DocPage
+      eyebrow="컴포넌트 · 선택"
+      title="Chip"
+      description="필터를 켜고 끄거나 입력한 키워드를 한 항목씩 보여 줍니다. 태그 묶음(TagGroup)은 공간이 좁으면 다음 줄로 이어집니다."
+      hero={<TagGroup label="할 일 필터"><Chip icon={<Icon name="filter" size={16} />} selected={selected} onSelectedChange={setSelected}>미완료만</Chip></TagGroup>}
+    >
+      <DocSection title="구성">
+        <Anatomy
+          figure={hasTag ? (
+            <Chip icon={<Icon name="book" size={16} />} onRemove={() => setHasTag(false)}>문헌 검토</Chip>
+          ) : (
+            <Button size="xs" variant="secondary" onClick={() => setHasTag(true)}>키워드 다시 추가하기</Button>
+          )}
+          parts={["선택적 아이콘", "필터 또는 키워드 이름", "필요할 때만 별도로 두는 삭제 버튼"]}
+        />
+      </DocSection>
+      <DocSection title="종류·크기·상태">
+        <Preview>
+          <TagGroup label="크기 예시">
+            <Chip size="sm">작게</Chip>
+            <Chip size="md">기본</Chip>
+            <Chip selected>선택됨</Chip>
+            <Chip>선택 안 함</Chip>
+          </TagGroup>
+        </Preview>
+        <Preview>
+          <TagGroup label="연구 키워드">
+            <Chip>질적 연구</Chip>
+            <Chip>논문 지도</Chip>
+          </TagGroup>
+        </Preview>
+        <SpecTable head={["옵션", "동작"]} rows={[
+          ["sm / md", "기본 최소 높이 24 / 32px. 긴 이름은 필요한 만큼 줄바꿈합니다."],
+          ["selected / onSelectedChange", "호출부에서 선택을 관리합니다. 버튼의 눌림 상태를 스크린리더가 읽습니다."],
+          ["onRemove", "별도 삭제 버튼이 항목 이름을 설명으로 제공합니다."],
+        ]} />
+      </DocSection>
+      <DocSection title="쓰는 법">
+        <DoDont
+          doContent={<Chip selected={selected} onSelectedChange={setSelected}>미완료만</Chip>}
+          doText="필터를 켜거나 끌 때에도 같은 이름을 유지합니다."
+          dontContent={<Chip selected={selected} onSelectedChange={setSelected}>{selected ? "필터 해제" : "필터 적용"}</Chip>}
+          dontText="선택할 때 이름까지 바뀌면 어떤 조건을 선택했는지 알기 어렵습니다."
+        />
+      </DocSection>
+      <DocSection title="비교">
+        <SpecTable head={["부품", "쓰는 때"]} rows={[
+          ["Chip", "조건을 독립적으로 고르거나 개별 키워드를 삭제할 때."],
+          ["Badge", "사용자가 바꿀 수 없는 상태나 분류를 표시할 때."],
+          ["Segmented Control", "같은 구역에서 한 번에 한 화면 모드만 선택할 때."],
+        ]} />
+      </DocSection>
+      <DocSection title="마진에서 쓰는 곳">
+        <UsedIn items={[{ where: "적용 후보 · 할 일 필터와 연구 키워드 입력", file: "components/ui/chip.tsx" }]} />
+      </DocSection>
+      <DocSection title="코드">
+        <Code>{`
+<TagGroup label="자료 필터">
+  <Chip selected={selected} onSelectedChange={setSelected}>PDF</Chip>
+</TagGroup>`}</Code>
+      </DocSection>
+    </DocPage>
+  );
+}
+
+export function SkeletonPage() {
+  return (
+    <DocPage
+      eyebrow="컴포넌트 · 불러오기"
+      title="Skeleton"
+      description="내용을 기다리는 동안 제목과 본문이 들어갈 자리를 보여 줍니다."
+      hero={<div aria-busy="true" style={{ width: "min(100%, calc(var(--spacing-80) * 4))" }}><SkeletonText /></div>}
+    >
+      <DocSection title="구성">
+        <Anatomy
+          figure={<Skeleton width="var(--spacing-48)" circle />}
+          parts={["실제 내용이 들어갈 자리를 표시하는 틀", "동작 줄이기 설정에서 멈추는 흐르는 빛"]}
+        />
+      </DocSection>
+      <DocSection title="모양·크기·상태">
+        <Preview>
+          <Specimens items={[
+            { label: "텍스트 한 줄", node: <Skeleton width="var(--spacing-80)" /> },
+            { label: "원형", node: <Skeleton width="var(--spacing-40)" circle /> },
+            { label: "이미지 자리", node: <Skeleton width="var(--spacing-80)" height="var(--spacing-56)" radius="var(--radius-12)" /> },
+          ]} />
+        </Preview>
+        <SpecTable head={["옵션", "동작"]} rows={[
+          ["width / height / radius", "실제 콘텐츠의 너비·높이·모서리를 따릅니다."],
+          ["circle", "너비나 높이 중 하나를 지름으로 써서 원을 그립니다."],
+          ["SkeletonText lines", "기본 3줄. 여러 줄일 때 마지막 줄은 짧게 표시합니다."],
+          ["aria-busy", "불러오는 구역의 부모에 true를 설정하고 콘텐츠가 준비되면 false로 바꿉니다. 자리 표시 자체는 낭독에서 숨깁니다."],
+        ]} />
+      </DocSection>
+      <DocSection title="쓰는 법">
+        <DoDont
+          doContent={<div style={{ width: "100%" }}><SkeletonText lines={2} /></div>}
+          doText="기록 요약 두 줄을 불러오는 자리에는 두 줄을 둡니다."
+          dontContent={<Skeleton width="var(--spacing-56)" circle />}
+          dontText="기록 요약 자리에 원을 그리면 내용이 도착한 뒤 배치가 크게 바뀝니다."
+        />
+      </DocSection>
+      <DocSection title="비교">
+        <SpecTable head={["부품", "쓰는 때"]} rows={[
+          ["Skeleton", "아직 내용은 없지만 배치를 알고 있는 목록이나 본문."],
+          ["Progress Circle", "업로드처럼 실행 중인 작업의 진행 상황을 표시할 때."],
+          ["Empty State", "불러오기가 끝났고 실제로 표시할 내용이 없을 때."],
+        ]} />
+      </DocSection>
+      <DocSection title="마진에서 쓰는 곳">
+        <UsedIn items={[{ where: "적용 후보 · 홈의 미팅 요약이나 자료 목록을 불러오는 동안", file: "components/ui/skeleton.tsx" }]} />
+      </DocSection>
+      <DocSection title="코드">
+        <Code>{`
+<section aria-busy={loading} aria-label="미팅 요약">
+  {loading ? <SkeletonText lines={2} /> : <p>{summary}</p>}
+</section>`}</Code>
+      </DocSection>
+    </DocPage>
+  );
+}
+
+export function ProgressCirclePage() {
+  return (
+    <DocPage
+      eyebrow="컴포넌트 · 진행"
+      title="Progress Circle"
+      description="작은 자리에서 작업의 실행 여부나 진행률을 원으로 보여 줍니다."
+      hero={<ProgressCircle value={65} size={32} label="자료 업로드" />}
+    >
+      <DocSection title="구성">
+        <Anatomy
+          figure={<ProgressCircle value={65} size={32} label="자료 업로드" />}
+          parts={["전체 범위를 표시하는 원", "진행한 만큼 원을 채우는 호", "스크린리더에서 읽을 작업 이름"]}
+        />
+      </DocSection>
+      <DocSection title="크기와 상태">
+        <Preview>
+          <Specimens items={([16, 20, 24, 32] as const).map((size) => ({
+            label: `${size}px`, node: <ProgressCircle value={65} size={size} label="자료 업로드" />,
+          }))} />
+        </Preview>
+        <Preview>
+          <Specimens items={[
+            { label: "진행률을 모름", node: <ProgressCircle label="자료 불러오기" /> },
+            { label: "0%", node: <ProgressCircle label="자료 업로드" value={0} /> },
+            { label: "65%", node: <ProgressCircle label="자료 업로드" value={65} /> },
+            { label: "100%", node: <ProgressCircle label="자료 업로드" value={100} /> },
+          ]} />
+        </Preview>
+        <SpecTable head={["상태", "표시"]} rows={[
+          ["value 있음", "0~100 범위에서 호를 채우고 진행률을 전달합니다."],
+          ["value 생략", "진행 중임을 표시합니다. 동작 줄이기 설정에서는 호가 멈춥니다."],
+          ["label", "‘자료 업로드’처럼 어떤 작업인지 이름을 붙입니다."],
+        ]} />
+      </DocSection>
+      <DocSection title="쓰는 법">
+        <DoDont
+          doContent={<TagGroup label="작업"><ProgressCircle label="음성 전사" /> 음성을 전사하고 있어요.</TagGroup>}
+          doText="완료까지 얼마나 남았는지 알 수 없으면 실행 중임을 표시합니다."
+          dontContent={<TagGroup label="작업"><ProgressCircle label="음성 전사" value={65} /> 전사 65%</TagGroup>}
+          dontText="전사 진행률을 서버에서 받지 못했다면 임의의 수치를 보여 주지 않습니다."
+        />
+      </DocSection>
+      <DocSection title="비교">
+        <SpecTable head={["부품", "쓰는 때"]} rows={[
+          ["Progress Circle", "버튼이나 목록 행 옆 작은 공간에 진행 상태를 표시할 때."],
+          ["Progress Indicator", "업로드 화면처럼 가로로 진행량을 읽을 공간이 있을 때."],
+          ["Skeleton", "불러온 본문이 채워질 자리를 보여 줄 때."],
+        ]} />
+      </DocSection>
+      <DocSection title="마진에서 쓰는 곳">
+        <UsedIn items={[{ where: "적용 후보 · 자료 업로드 행이나 전사 실행 상태", file: "components/ui/progress-circle.tsx" }]} />
+      </DocSection>
+      <DocSection title="코드">
+        <Code>{`<ProgressCircle size={20} label="자료 업로드" value={uploadPercent} />`}</Code>
+      </DocSection>
+    </DocPage>
+  );
+}
+
+export function NotificationBadgePage() {
+  const bell = <Button variant="ghost" size="icon" aria-label="알림"><Icon name="bell" /></Button>;
+  return (
+    <DocPage
+      eyebrow="컴포넌트 · 표시"
+      title="Notification Badge"
+      description="새 소식이 있는 아이콘이나 버튼의 모서리에 점이나 개수를 붙입니다."
+      hero={<NotificationBadge count={3}>{bell}</NotificationBadge>}
+    >
+      <DocSection title="구성">
+        <Anatomy
+          figure={<NotificationBadge dot label="새 피드백이 있어요">{bell}</NotificationBadge>}
+          parts={["표시를 붙이는 아이콘이나 버튼", "오른쪽 위의 점 또는 숫자", "모양을 대신해 낭독하는 새 소식 문구"]}
+        />
+      </DocSection>
+      <DocSection title="종류·크기·상태">
+        <Preview>
+          <Specimens items={[
+            { label: "점", node: <NotificationBadge dot>{bell}</NotificationBadge> },
+            { label: "개수", node: <NotificationBadge count={3}>{bell}</NotificationBadge> },
+            { label: "상한 초과", node: <NotificationBadge count={104}>{bell}</NotificationBadge> },
+            { label: "0개", node: <NotificationBadge count={0}>{bell}</NotificationBadge> },
+          ]} />
+        </Preview>
+        <SpecTable head={["옵션", "동작"]} rows={[
+          ["dot", "개수가 중요하지 않을 때 작은 점으로 새 소식을 표시합니다."],
+          ["count / max", "개수가 있으면 숫자를 표시합니다. 기본 상한은 99이고 초과하면 99+로 보입니다."],
+          ["label", "표시의 낭독 문구를 지정합니다. 기본 문구는 실제 알림 개수를 읽습니다. 감싸는 버튼이 aria-describedby를 전달하는지 확인합니다."],
+        ]} />
+      </DocSection>
+      <DocSection title="쓰는 법">
+        <DoDont
+          doContent={<NotificationBadge count={3}>{bell}</NotificationBadge>}
+          doText="새 알림을 열 수 있는 버튼에 표시를 붙입니다."
+          dontContent={<NotificationBadge count={0} dot>{bell}</NotificationBadge>}
+          dontText="새 알림이 없으면 점을 켜 두지 않습니다."
+        />
+      </DocSection>
+      <DocSection title="비교">
+        <SpecTable head={["부품", "쓰는 때"]} rows={[
+          ["Notification Badge", "확인하지 않은 새 소식이 있을 때."],
+          ["Badge", "‘오늘’, ‘확인함’처럼 항목의 현재 상태를 본문에서 읽을 때."],
+          ["Asset", "사람이나 파일 아이콘을 같은 틀에서 보여 줄 때."],
+        ]} />
+      </DocSection>
+      <DocSection title="마진에서 쓰는 곳">
+        <UsedIn items={[{ where: "적용 후보 · 상단 알림 버튼과 읽지 않은 피드백", file: "components/ui/notification-badge.tsx" }]} />
+      </DocSection>
+      <DocSection title="코드">
+        <Code>{`
+<NotificationBadge count={unreadCount}>
+  <Button variant="ghost" size="icon" aria-label="알림">
+    <Icon name="bell" />
+  </Button>
+</NotificationBadge>`}</Code>
+      </DocSection>
+    </DocPage>
+  );
+}
