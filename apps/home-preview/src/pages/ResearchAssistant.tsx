@@ -1717,10 +1717,12 @@ export function ResearchAssistant({
         >
           {running && !messages.length ? null : !messages.length ? (
             <div className="assistant-welcome">
-              <AssistantMascot state="ready" size={64} eager />
-              <h2>{t("아직 대화가 없어요")}</h2>
+              {/* 12-02 재설계: 좁은 옆 창에 맞게 왼쪽 정렬 인사 + 목록형 예시 질문(assistant-ui·AI Elements 옆 창 구성). */}
+              <AssistantMascot state="ready" size={40} eager />
+              <h2>{agent.name ? t("{name}에게 물어보세요", { name: agent.name }) : t("무엇을 도와드릴까요?")}</h2>
+              <p>{t("이 연구의 미팅 기록·글·자료를 모두 읽고 답해요.")}</p>
               {!unavailable && (
-                <div className="assistant-prompts">
+                <div className="assistant-prompts" role="list">
                   {/* 지금 화면과 기록에 맞춰 해 볼 만한 것(06 §2.6). 없으면 늘 쓰는 예시 질문. */}
                   {(starters.length
                     ? starters
@@ -1733,13 +1735,16 @@ export function ResearchAssistant({
                     <button
                       key={starter.id}
                       type="button"
+                      role="listitem"
                       onClick={() => {
                         selectComposerCommand(starter.mode);
                         setDraft(starter.prompt);
                         composerRef.current?.focus();
                       }}
                     >
-                      {starter.label}
+                      <Icon name="sparkles" size={16} />
+                      <span>{starter.label}</span>
+                      <Icon name="arrow-up-right" size={16} />
                     </button>
                   ))}
                 </div>
