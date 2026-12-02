@@ -67,20 +67,20 @@ export function ListPatternPage() {
       <DocSection title="쓰는 법">
         <DoDont
           doContent={
-            <ul className="ds-list" style={{ width: "100%" }}>
+            <ul className="ds-list dsx-full-w">
               <li><ListRow title="2장 표에 빠진 출처 확인하기" meta="한글 파일" trail="미팅 전" /></li>
               <li><ListRow title="참여자 모집 문구 초안 쓰기" meta="제6차 미팅" trail="11월 24일" /></li>
             </ul>
           }
           doText="줄과 선만으로 목록을 만듭니다."
           dontContent={
-            <div style={{ display: "grid", gap: 8, width: "100%" }}>
+            <div className="dsx-stack-sm">
               {["2장 표에 빠진 출처", "참여자 모집 문구"].map((t) => (
-                <div key={t} style={{ display: "flex", gap: 10, alignItems: "center", padding: 12, borderRadius: 12, border: "1px solid var(--line)", background: "var(--surface)" }}>
-                  <span style={{ display: "grid", placeItems: "center", width: 28, height: 28, borderRadius: 8, background: "var(--brand-soft)", color: "var(--brand)" }}>
+                <div key={t} className="dsx-dont-list-card">
+                  <span className="dsx-dont-icon-box">
                     <Icon name="sparkles" size={16} />
                   </span>
-                  <span style={{ fontSize: 14 }}>{t}</span>
+                  <span>{t}</span>
                 </div>
               ))}
             </div>
@@ -130,7 +130,7 @@ export function SmallPatternsPage() {
       </DocSection>
       <DocSection title="단축키 · 사람">
         <Preview>
-          <span style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 14 }}>
+          <span className="dsx-kbd-sample">
             찾기 <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
           </span>

@@ -1,42 +1,123 @@
-import { useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { GlassSurface } from "@/components/ui/glass";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Icon, iconNames } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented";
-import { toast } from "sonner";
 import {
   BackdropArt,
+  CopyToken,
   DocPage,
   DocSection,
   DoDont,
   Preview,
+  RelatedDocs,
   SpecTable,
-  SubHead,
 } from "../doc";
+import {
+  ATOMIC_COLORS,
+  ATOMIC_HUE_LABEL,
+  BREAKPOINT_TOKENS,
+  DIMENSION_TOKENS,
+  ELEVATION_TOKENS,
+  GLASS_TOKEN_NAMES,
+  OPACITY_TOKENS,
+  RADIUS_TOKENS,
+  SEMANTIC_COLORS,
+  SEMANTIC_GROUP_LABEL,
+  SPACING_TOKENS,
+  TOKEN_SUMMARY_COUNTS,
+  TYPOGRAPHY_TOKENS,
+  useComputedTokens,
+  Z_INDEX_TOKEN_NAMES,
+} from "../tokens-data";
 
-export function OverviewPage({ go }: { go: (route: string) => void }) {
-  const links: [string, string, string][] = [
-    ["foundations/color", "기초", "색·글자·간격·모서리·높이·유리 재질·움직임. 값은 모두 Montage 4.2.0 토큰입니다."],
-    ["components/button", "컴포넌트", "버튼부터 아코디언까지 20개. 각 문서에 종류·크기·상태·쓰는 법·마진에서 쓰는 곳을 적었습니다."],
-    ["patterns/list", "패턴", "구역 머리, 목록 줄, 단계 표시처럼 화면마다 반복되던 조각입니다."],
-    ["screens/home", "화면 시안", "페이즈 6 기준 홈·미팅·원고·보내기·교수님 화면을 이 부품으로 다시 그린 시안입니다."],
+export { IconographyPage } from "./iconography";
+export {
+  AccessibilityPage,
+  MotionPage,
+  StatePage,
+  WritingPage,
+} from "./foundations-guide";
+
+export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }) {
+  const foundations: { route: string; title: string; description: string }[] = [
+    {
+      route: "foundations/tokens",
+      title: "디자인 토큰",
+      description: `시맨틱 ${TOKEN_SUMMARY_COUNTS.semanticTotalVars} · 팔레트 ${TOKEN_SUMMARY_COUNTS.atomicTotalVars} · 눈금 토큰 구조와 참조 규칙`,
+    },
+    {
+      route: "foundations/color",
+      title: "색 (Color)",
+      description: "역할(시맨틱 162)과 팔레트(원자 332) 탭. 라이트·다크 나란히 비교",
+    },
+    {
+      route: "foundations/typography",
+      title: "타이포그래피",
+      description: "Pretendard 19단계 크기·줄간격·굵기 변형과 마진 문장 예시",
+    },
+    {
+      route: "foundations/iconography",
+      title: "아이콘",
+      description: "@montage-ui/icon 361종 라이브러리와 line·fill 상태 사용 규칙",
+    },
+    {
+      route: "foundations/elevation",
+      title: "그림자·층위",
+      description: "Elevation 12단계(normal·drop·spread), Z-Index, 떠 있는 유리 층",
+    },
+    {
+      route: "foundations/layout",
+      title: "레이아웃·그리드",
+      description: "5단계 중단점(xs~xl), 12열 그리드, 크기(dimension) 13단계",
+    },
+    {
+      route: "foundations/spacing",
+      title: "간격 (Spacing)",
+      description: "4배수 기본 + 2px 미세 조정 19단계 간격 눈금과 여백 리듬",
+    },
+    {
+      route: "foundations/radius",
+      title: "모서리 (Radius)",
+      description: "0px~full 12단계 모서리 곡률과 중첩 모서리 계산 규칙",
+    },
+    {
+      route: "foundations/motion",
+      title: "움직임 (Motion)",
+      description: "실시간 --motion-* 토큰, 스프링 곡선, 동작 줄이기 대응",
+    },
+    {
+      route: "foundations/state",
+      title: "상태 (State)",
+      description: "현재 위치·고른 값·완료 구분과 불투명도 15단계",
+    },
+    {
+      route: "foundations/writing",
+      title: "문구 (UX Writing)",
+      description: "받아쓰기·받아쓴 글 등 마진 확정 용어, 해요체, 잡초 뽑기 규칙",
+    },
+    {
+      route: "foundations/accessibility",
+      title: "접근성",
+      description: "포커스 링, 32·40px 누름 영역, 대비, 스크린리더, 한글 IME 규칙",
+    },
   ];
+
   return (
     <DocPage
-      eyebrow="패딩(Padding) · 마진 디자인 시스템"
-      title="조용한 도구, 떠 있는 유리"
-      description="마진은 대학원생이 지도 미팅과 원고를 이어 가는 작업 도구입니다. 본문은 종이처럼 조용하게 두고, 그 위에 떠서 일을 돕는 층(메뉴·도구 막대·대화상자)만 유리로 만듭니다. 색·글자·간격은 Wanted Montage를 그대로 따르고, 유리 재질과 움직임은 Liquid Glass UI(v2.3.3)의 느낌을 CSS로 옮겼습니다."
+      eyebrow="파운데이션 · 개요"
+      title="조용한 본문, 떠 있는 유리"
+      description="패딩은 대학원생 연구 작업 도구 마진의 디자인 시스템입니다. Wanted Montage 4.2.0 원본 토큰 위에 마진의 유리 층, 아이콘, 문구 규칙을 하나로 정리했습니다."
       hero={
         <>
           <BackdropArt />
-          <div style={{ position: "relative", display: "grid", gap: 16, justifyItems: "center" }}>
-            <GlassSurface material="regular" radius={20} style={{ padding: "18px 22px", display: "flex", gap: 12, alignItems: "center" }}>
+          <div className="dsx-hero-overlay">
+            <GlassSurface material="regular" radius={20} className="dsx-hero-pill">
               <Badge tone="blue" live>
                 녹음 중 12:04
               </Badge>
-              <span style={{ fontWeight: 600 }}>제7차 논문 지도</span>
+              <strong className="dsx-hero-pill-title">제7차 논문 지도</strong>
               <Button variant="glass-primary" size="sm">
                 정리하기
               </Button>
@@ -45,66 +126,57 @@ export function OverviewPage({ go }: { go: (route: string) => void }) {
         </>
       }
     >
-      <DocSection title="원칙" description="모든 결정은 아래 다섯 가지에서 시작합니다. 충돌하면 위의 원칙이 이깁니다.">
+      <DocSection
+        id="sec-principles"
+        title="다섯 가지 원칙"
+        description="모든 화면 결정은 아래 기준에서 시작합니다. 기준이 부딪히면 위 항목이 먼저입니다."
+      >
         <ol className="dsx-principles">
           <li>
             <div>
               <strong>원문이 주인공</strong>
-              <span>원고·녹취·PDF 위에는 장식을 두지 않습니다. 본문은 흰 면과 글자 위계만으로 나눕니다. 카드 안에 카드를 겹치지 않습니다.</span>
+              <span>원고·받아쓴 글·PDF 위에는 장식을 두지 않습니다. 본문은 면과 글자 위계, 1px 선만으로 나눕니다.</span>
             </div>
           </li>
           <li>
             <div>
               <strong>유리는 떠 있는 층에만</strong>
-              <span>메뉴·팝오버·대화상자·선택 막대·움직이는 표시만 유리입니다. 한 화면에 유리 면은 많아야 두 개입니다.</span>
+              <span>상단 알약·메뉴·팝오버·대화상자·글 선택 막대처럼 본문 위에 떠서 돕는 층만 유리로 만듭니다.</span>
             </div>
           </li>
           <li>
             <div>
               <strong>색은 뜻이 있을 때만</strong>
-              <span>파랑은 주 행동과 지금 위치, 초록은 완료, 주황은 기한, 빨강은 지남·삭제에만 씁니다. 아이콘을 색 상자에 넣어 꾸미지 않습니다.</span>
+              <span>파랑은 주 행동과 선택, 초록은 완료, 주황은 기한, 빨강은 지남·삭제에만 씁니다.</span>
             </div>
           </li>
           <li>
             <div>
               <strong>숫자는 크게, 설명은 짧게</strong>
-              <span>날짜·남은 개수·단계처럼 판단에 쓰는 숫자는 크게 둡니다. 설명 문장은 한 줄로 끝냅니다.</span>
+              <span>D-2, 남은 개수, 녹음 시각처럼 판단에 쓰는 숫자는 크게 두고 설명은 한 줄로 끝냅니다.</span>
             </div>
           </li>
           <li>
             <div>
               <strong>움직임은 결과를 알릴 때</strong>
-              <span>눌렀다·옮겨 갔다·끝났다를 알리는 움직임만 씁니다. 동작 줄이기를 켜면 모든 움직임이 바로 끝납니다.</span>
+              <span>눌렀다·옮겨 갔다·끝났다를 알리는 전환만 쓰고, 동작 줄이기를 켜면 즉시 끝냅니다.</span>
             </div>
           </li>
         </ol>
       </DocSection>
-      <DocSection title="둘러보기">
-        <div className="dsx-grid-2">
-          {links.map(([route, title, text]) => (
-            <a
-              key={route}
-              className="dsx-card-link"
-              href={`#/${route}`}
-              onClick={(e) => {
-                e.preventDefault();
-                go(route);
-              }}
-            >
-              <strong>{title}</strong>
-              <span>{text}</span>
-            </a>
-          ))}
-        </div>
+
+      <DocSection id="sec-map" title="파운데이션 구성">
+        <RelatedDocs go={go} items={foundations} />
       </DocSection>
-      <DocSection title="출처">
+
+      <DocSection id="sec-sources" title="출처와 기준">
         <SpecTable
-          head={["축", "출처", "마진에서 바꾼 것"]}
+          head={["축", "원본 출처", "패딩 적용 방식"]}
           rows={[
-            ["색·글자·간격·모서리·그림자", "Wanted Montage 4.2.0 (@montage-ui/core)", "다크 표면 층위만 한 단계 밝게(design/tokens.css)"],
-            ["유리 재질·스프링", "Liquid Glass UI v2.3.3 (onemorethink)", "WebGL 굴절 대신 CSS blur·채도·안쪽 빛(design/glass.css)"],
-            ["기본 부품", "Montage Button·Select·Modal·Menu·Checkbox·Switch", "모양은 그대로, 마진 래퍼가 크기·위계만 정함"],
-            ["새 부품", "마진(components/ui)", "보기 전환·실행 버튼·배지·버튼 묶음·아코디언·패턴 7종"],
+            ["토큰(색·글자·간격·모서리·크기·그림자)", "Wanted Montage 4.2.0 (@montage-ui/core)", "theme.css 원본 변수를 그대로 읽고 다크 바탕도 원본 층위 기준"],
+            ["아이콘", "@montage-ui/icon 4.2.0 (361종)", "line·fill·thick·color 변형을 SEED 상태 규칙에 맞춰 적용"],
+            ["유리 재질·스프링", "Liquid Glass UI (CSS 구현)", "WebGL 없이 CSS blur·채도·안쪽 빛으로 떠 있는 층에만 제한"],
+            ["문서 구조·속성 표", "SEED Design · 토스 TDS", "3열 문서 셸, 미리보기·코드 탭, 토큰 클릭 복사"],
           ]}
         />
       </DocSection>
@@ -112,180 +184,360 @@ export function OverviewPage({ go }: { go: (route: string) => void }) {
   );
 }
 
-const COLOR_GROUPS: { title: string; note: string; tokens: [string, string][] }[] = [
-  {
-    title: "면",
-    note: "바탕 위에 작업 면, 그 위에 떠 있는 면. 세 층만 씁니다.",
-    tokens: [
-      ["바탕 canvas", "--canvas"],
-      ["작업 면 surface", "--surface"],
-      ["옅은 면", "--surface-muted"],
-      ["떠 있는 면", "--surface-raised"],
-      ["현재 위치 채움", "--navigation-selected-fill"],
-      ["고른 값 채움", "--selected-fill"],
-    ],
-  },
-  {
-    title: "글자",
-    note: "본문은 primary, 설명은 secondary, 날짜·출처 같은 보조 정보는 tertiary.",
-    tokens: [
-      ["primary", "--text"],
-      ["secondary", "--text-secondary"],
-      ["tertiary", "--text-tertiary"],
-      ["브랜드", "--brand"],
-    ],
-  },
-  {
-    title: "상태",
-    note: "뜻이 정해진 색. 같은 색을 꾸미는 데 쓰지 않습니다.",
-    tokens: [
-      ["진행·지금", "--semantic-foreground-brand-primary"],
-      ["완료", "--success"],
-      ["기한·주의", "--warning"],
-      ["지남·삭제", "--danger"],
-      ["형광펜", "--mark-fill"],
-    ],
-  },
-  {
-    title: "선",
-    note: "구역은 선 하나로 나눕니다. 진한 선은 입력 칸과 표 머리에만.",
-    tokens: [
-      ["기본 선", "--line"],
-      ["진한 선", "--line-strong"],
-      ["포커스", "--semantic-line-brand-focus"],
-    ],
-  },
-];
+export const OverviewPage = FoundationsOverviewPage;
 
-export function ColorPage() {
+export function DesignTokensPage({ go }: { go?: (route: string) => void }) {
+  const sampleVars = [
+    "--semantic-background-neutral-primary",
+    "--semantic-foreground-neutral-primary",
+    "--semantic-foreground-brand-primary",
+    "--typography-body2-fontSize",
+    "--spacing-16",
+    "--radius-12",
+    "--dimension-40",
+    "--opacity-74",
+  ] as const;
+  const computed = useComputedTokens(sampleVars);
+
   return (
     <DocPage
-      eyebrow="기초"
-      title="Color"
-      description="색은 Montage 시맨틱 토큰만 씁니다. 다크 모드는 Montage가 같은 이름의 값을 바꾸므로 화면 CSS에 다크 색을 따로 쓰지 않습니다. 오른쪽 위에서 테마를 바꿔 보세요."
+      eyebrow="파운데이션 · 디자인 토큰"
+      title="디자인 토큰 (Design Tokens)"
+      description="색·글자·간격·모서리·크기·그림자를 숫자로 직접 쓰지 않고 CSS 변수 이름으로 참조합니다. 모든 토큰은 @montage-ui/core/dist/theme.css 단일 출처에서 내려옵니다."
     >
-      {COLOR_GROUPS.map((group) => (
-        <DocSection key={group.title} title={group.title} description={group.note}>
-          <div className="dsx-swatches">
-            {group.tokens.map(([name, token]) => (
-              <div key={token} className="dsx-swatch">
-                <span className="dsx-swatch-chip" style={{ background: `var(${token})` }} />
-                <b>{name}</b>
-                <code>{token}</code>
-              </div>
-            ))}
+      <DocSection
+        id="sec-layers"
+        title="토큰 3계층 구조"
+        description="원시 숫자(Primitive) → 색 팔레트(Atomic) → 의미 역할(Semantic) 순서로 추상화합니다. 화면 CSS는 항상 Semantic 토큰을 우선 씁니다."
+      >
+        <div className="dsx-token-stat-grid">
+          <div className="dsx-token-stat">
+            <strong>{TOKEN_SUMMARY_COUNTS.semanticTotalVars}</strong>
+            <span>시맨틱 변수 (색 75×2 + 그림자 12)</span>
           </div>
-        </DocSection>
-      ))}
-      <DocSection title="쓰는 법">
+          <div className="dsx-token-stat">
+            <strong>{TOKEN_SUMMARY_COUNTS.atomicTotalVars}</strong>
+            <span>팔레트 변수 (14색 166×2)</span>
+          </div>
+          <div className="dsx-token-stat">
+            <strong>{TOKEN_SUMMARY_COUNTS.typographySteps}</strong>
+            <span>타이포그래피 단계</span>
+          </div>
+          <div className="dsx-token-stat">
+            <strong>{TOKEN_SUMMARY_COUNTS.spacingSteps}</strong>
+            <span>간격 눈금 (0~80px)</span>
+          </div>
+          <div className="dsx-token-stat">
+            <strong>{TOKEN_SUMMARY_COUNTS.radiusSteps}</strong>
+            <span>모서리 단계 (0~full)</span>
+          </div>
+          <div className="dsx-token-stat">
+            <strong>{TOKEN_SUMMARY_COUNTS.dimensionSteps}</strong>
+            <span>크기 치수 (12~64px)</span>
+          </div>
+          <div className="dsx-token-stat">
+            <strong>{TOKEN_SUMMARY_COUNTS.opacitySteps}</strong>
+            <span>불투명도 단계 (0~1)</span>
+          </div>
+          <div className="dsx-token-stat">
+            <strong>{TOKEN_SUMMARY_COUNTS.elevationSteps}</strong>
+            <span>그림자 단계</span>
+          </div>
+        </div>
+      </DocSection>
+
+      <DocSection
+        id="sec-live"
+        title="실시간 계산 토큰 확인"
+        description="현재 테마(라이트·다크)에서 브라우저가 실제로 계산한 값입니다. 오른쪽 위 테마 버튼으로 바꾸면 즉시 갱신됩니다."
+      >
+        <SpecTable
+          head={["CSS 변수 (클릭 복사)", "실시간 계산 값", "분류"]}
+          rows={sampleVars.map((name) => [
+            <CopyToken key={name} token={name} />,
+            <code key={`${name}-v`}>{computed[name] || "—"}</code>,
+            name.split("-")[2] ?? "token",
+          ])}
+        />
+      </DocSection>
+
+      <DocSection id="sec-rules" title="사용 규칙">
         <DoDont
           doContent={
-            <span style={{ display: "flex", gap: 8 }}>
+            <div className="dsx-token-code-sample">
+              <code>color: var(--semantic-foreground-neutral-primary);</code>
+              <code>padding: var(--spacing-12) var(--spacing-16);</code>
+              <code>border-radius: var(--radius-12);</code>
+            </div>
+          }
+          doText="시맨틱 토큰과 눈금 변수를 써서 라이트·다크 전환과 밀도 정렬이 자동으로 따라오게 합니다."
+          dontContent={
+            <div className="dsx-token-code-sample">
+              <code>color: #171719;</code>
+              <code>padding: 13px 17px;</code>
+              <code>border-radius: 9px;</code>
+            </div>
+          }
+          dontText="hex 색이나 눈금 밖 숫자(9px, 13px, 17px)를 화면 CSS에 직접 적지 않습니다."
+        />
+      </DocSection>
+
+      <DocSection id="sec-related" title="관련 문서">
+        <RelatedDocs
+          go={go}
+          items={[
+            { route: "foundations/color", title: "색 (Color)", description: "시맨틱 162 변수 · 팔레트 332 변수 전체 목록" },
+            { route: "foundations/typography", title: "타이포그래피", description: "19단계 글꼴 크기·줄간격·자간 토큰" },
+            { route: "foundations/spacing", title: "간격 (Spacing)", description: "19단계 간격 토큰" },
+            { route: "foundations/radius", title: "모서리 (Radius)", description: "12단계 모서리 토큰" },
+          ]}
+        />
+      </DocSection>
+    </DocPage>
+  );
+}
+
+export function ColorPage({ go }: { go?: (route: string) => void }) {
+  const [tab, setTab] = useState<"roles" | "palette">("roles");
+  const [query, setQuery] = useState("");
+  const normalized = query.trim().toLowerCase();
+
+  const semanticByGroup = useMemo(() => {
+    const map = new Map<string, typeof SEMANTIC_COLORS>();
+    for (const item of SEMANTIC_COLORS) {
+      if (
+        normalized &&
+        !item.cssVar.toLowerCase().includes(normalized) &&
+        !item.name.toLowerCase().includes(normalized) &&
+        !item.light.toLowerCase().includes(normalized) &&
+        !item.dark.toLowerCase().includes(normalized)
+      ) {
+        continue;
+      }
+      const list = map.get(item.group) ?? [];
+      list.push(item);
+      map.set(item.group, list);
+    }
+    return map;
+  }, [normalized]);
+
+  const atomicByHue = useMemo(() => {
+    const map = new Map<string, typeof ATOMIC_COLORS>();
+    for (const item of ATOMIC_COLORS) {
+      if (
+        normalized &&
+        !item.cssVar.toLowerCase().includes(normalized) &&
+        !item.hue.toLowerCase().includes(normalized) &&
+        !item.light.toLowerCase().includes(normalized) &&
+        !item.dark.toLowerCase().includes(normalized)
+      ) {
+        continue;
+      }
+      const list = map.get(item.hue) ?? [];
+      list.push(item);
+      map.set(item.hue, list);
+    }
+    return map;
+  }, [normalized]);
+
+  const semanticCount = Array.from(semanticByGroup.values()).reduce((sum, l) => sum + l.length, 0);
+  const atomicCount = Array.from(atomicByHue.values()).reduce((sum, l) => sum + l.length, 0);
+
+  return (
+    <DocPage
+      eyebrow="파운데이션 · 색"
+      title="색 (Color)"
+      description={`역할(시맨틱 ${TOKEN_SUMMARY_COUNTS.semanticTotalVars}변수: 색 역할 ${TOKEN_SUMMARY_COUNTS.semanticColorRoles} + -rgb ${TOKEN_SUMMARY_COUNTS.semanticColorRoles} + 그림자 ${TOKEN_SUMMARY_COUNTS.elevationSteps})과 팔레트(원자 ${TOKEN_SUMMARY_COUNTS.atomicTotalVars}변수: ${TOKEN_SUMMARY_COUNTS.atomicSteps}단계 + -rgb)를 탭으로 나눠 라이트·다크 원본 값을 나란히 보여 줍니다.`}
+    >
+      <DocSection
+        id="sec-browser"
+        title="색 토큰 브라우저"
+        description="화면에서는 항상 역할(시맨틱) 토큰을 먼저 씁니다. 토큰 이름을 누르면 CSS 변수가 복사됩니다."
+      >
+        <div className="dsx-filter-bar">
+          <SegmentedControl
+            size="small"
+            label="색 분류 탭"
+            value={tab}
+            onValueChange={(v) => setTab(v as "roles" | "palette")}
+            options={[
+              { value: "roles", label: `역할 · 시맨틱 (${TOKEN_SUMMARY_COUNTS.semanticTotalVars})` },
+              { value: "palette", label: `팔레트 · 원자 (${TOKEN_SUMMARY_COUNTS.atomicTotalVars})` },
+            ]}
+          />
+          <div className="dsx-filter-search">
+            <Input
+              fieldSize="medium"
+              type="search"
+              aria-label="색 토큰 검색"
+              placeholder="토큰 이름 또는 값 검색 (예: brand, neutral, blue-50)"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {tab === "roles" ? (
+          <>
+            <p className="dsx-icon-count" role="status">
+              색 역할 <strong>{semanticCount}개</strong> (+ 동일 이름 <code>-rgb</code> 변수 {semanticCount}개) · 라이트 / 다크 원본 값 나란히 표시
+            </p>
+            {Array.from(semanticByGroup.entries()).map(([groupKey, items]) => {
+              const info = SEMANTIC_GROUP_LABEL[groupKey];
+              return (
+                <div key={groupKey} className="dsx-color-group">
+                  <div className="dsx-color-group-head">
+                    <h3>{info?.title ?? groupKey}</h3>
+                    {info?.note ? <p>{info.note}</p> : null}
+                  </div>
+                  <div className="dsx-color-table-wrap">
+                    <table className="dsx-table dsx-color-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">토큰 (클릭 복사)</th>
+                          <th scope="col">라이트</th>
+                          <th scope="col">다크</th>
+                          <th scope="col">RGB 변수</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {items.map((item) => (
+                          <tr key={item.cssVar}>
+                            <td>
+                              <CopyToken token={item.cssVar} />
+                            </td>
+                            <td>
+                              <span className="dsx-color-cell">
+                                <span
+                                  className="dsx-color-dot"
+                                  style={{ "--dsx-dot": item.light } as CSSProperties}
+                                />
+                                <code>{item.light}</code>
+                              </span>
+                            </td>
+                            <td>
+                              <span className="dsx-color-cell is-dark-bg">
+                                <span
+                                  className="dsx-color-dot"
+                                  style={{ "--dsx-dot": item.dark } as CSSProperties}
+                                />
+                                <code>{item.dark}</code>
+                              </span>
+                            </td>
+                            <td>
+                              <CopyToken token={item.rgbVar} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })}
+            {semanticCount === 0 ? (
+              <p className="dsx-empty-note" role="status">
+                일치하는 시맨틱 색 토큰이 없어요.
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <p className="dsx-icon-count" role="status">
+              원자 팔레트 <strong>{atomicCount}단계</strong> (+ <code>-rgb</code> {atomicCount}개 = {atomicCount * 2}변수) · 각 단계의 라이트/다크 원본 값
+            </p>
+            {Array.from(atomicByHue.entries()).map(([hue, items]) => (
+              <div key={hue} className="dsx-color-group">
+                <div className="dsx-color-group-head">
+                  <h3>{ATOMIC_HUE_LABEL[hue] ?? hue}</h3>
+                  <p>{items.length}단계</p>
+                </div>
+                <div className="dsx-palette-grid">
+                  {items.map((item) => (
+                    <div key={item.cssVar} className="dsx-palette-card">
+                      <div className="dsx-palette-dual">
+                        <span
+                          className="dsx-palette-half"
+                          title={`Light: ${item.light}`}
+                          style={{ "--dsx-dot": item.light } as CSSProperties}
+                        >
+                          <small>L</small>
+                        </span>
+                        <span
+                          className="dsx-palette-half"
+                          title={`Dark: ${item.dark}`}
+                          style={{ "--dsx-dot": item.dark } as CSSProperties}
+                        >
+                          <small>D</small>
+                        </span>
+                      </div>
+                      <CopyToken token={item.cssVar} />
+                      <span className="dsx-palette-values">
+                        <span>{item.light}</span>
+                        <span>{item.dark}</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {atomicCount === 0 ? (
+              <p className="dsx-empty-note" role="status">
+                일치하는 팔레트 색이 없어요.
+              </p>
+            ) : null}
+          </>
+        )}
+      </DocSection>
+
+      <DocSection
+        id="sec-highlight"
+        title="마진 형광펜 3종"
+        description="원고와 받아쓴 글에서 문장을 표시할 때 쓰는 패딩 고유 의미 토큰입니다. 투명도(--opacity-35)를 써서 라이트·다크에서 모두 읽힙니다."
+      >
+        <Preview
+          backdrop="plain"
+          code={`background: var(--mark-fill);       /* 중요 (연두) */
+background: var(--mark-fill-check); /* 다시 확인 (하늘) */
+background: var(--mark-fill-cite);  /* 인용할 곳 (보라) */`}
+        >
+          <div className="dsx-highlight-samples">
+            <span className="dsx-mark-demo is-main">중요 · --mark-fill</span>
+            <span className="dsx-mark-demo is-check">다시 확인 · --mark-fill-check</span>
+            <span className="dsx-mark-demo is-cite">인용할 곳 · --mark-fill-cite</span>
+          </div>
+        </Preview>
+      </DocSection>
+
+      <DocSection id="sec-rules" title="사용 규칙">
+        <DoDont
+          doContent={
+            <div className="dsx-inline-row">
               <Badge tone="amber">오늘</Badge>
               <Badge tone="red">2일 지남</Badge>
-              <Badge tone="green">고쳤어요</Badge>
-            </span>
+              <Badge tone="green">반영 완료</Badge>
+            </div>
           }
-          doText="색은 상태의 뜻에만. 같은 색이 화면마다 같은 뜻을 가집니다."
+          doText="색은 상태의 뜻에만 씁니다. 같은 색이 화면마다 같은 뜻을 가집니다."
           dontContent={
-            <span style={{ display: "flex", gap: 8 }}>
+            <div className="dsx-inline-row">
               <Badge tone="violet">카톡</Badge>
               <Badge tone="blue">한글 파일</Badge>
               <Badge tone="green">미팅</Badge>
-            </span>
+            </div>
           }
-          dontText="출처·분류처럼 뜻 없는 구분에 색을 나눠 주지 않습니다. 회색 배지 하나로 충분합니다."
+          dontText="출처·분류처럼 뜻 없는 구분에 색을 나눠 주지 않습니다. 중립 배지 하나로 충분합니다."
         />
       </DocSection>
-    </DocPage>
-  );
-}
 
-const TYPE_SCALE: [string, string, string, number][] = [
-  ["title3", "--typography-title3-fontSize", "제7차 논문 지도", 700],
-  ["heading2", "--typography-heading2-fontSize", "다음 미팅까지 2일", 700],
-  ["headline2", "--typography-headline2-fontSize", "가져갈 것", 700],
-  ["body2", "--typography-body2-fontSize", "2장 선행연구 비교 기준을 교수님과 정해요.", 400],
-  ["label1", "--typography-label1-fontSize", "미팅 준비하기", 600],
-  ["label2", "--typography-label2-fontSize", "카카오톡 피드백 · 제6차 미팅", 500],
-  ["caption1", "--typography-caption1-fontSize", "11월 28일 토요일 오후 2시", 500],
-];
-
-export function TypographyPage() {
-  return (
-    <DocPage
-      eyebrow="기초"
-      title="Typography"
-      description="글꼴은 Pretendard 하나, 굵기는 400·500·600·700 네 가지입니다. 화면에서 가장 중요한 한 줄(미팅 이름, 장 제목)만 크게 두고 나머지는 label·caption으로 내립니다."
-    >
-      <DocSection title="크기 눈금" description="Montage 타이포 토큰입니다. 이 눈금 밖의 px를 쓰지 않습니다.">
-        {TYPE_SCALE.map(([name, token, sample, weight]) => (
-          <div key={name} className="dsx-type-row">
-            <span>{name}</span>
-            <span style={{ fontSize: `var(${token})`, fontWeight: weight, letterSpacing: "-0.01em" }}>
-              {sample}
-            </span>
-            <span>
-              <code className="dsx-inline-code">{token.replace("--typography-", "").replace("-fontSize", "")}</code> · {weight}
-            </span>
-          </div>
-        ))}
-      </DocSection>
-      <DocSection title="숫자" description="자릿수가 흔들리면 안 되는 곳(타이머, 개수, 표 숫자 열)에만 tabular-nums를 씁니다.">
-        <Preview backdrop="canvas">
-          <span style={{ fontSize: 40, fontWeight: 700, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
-            D-2
-          </span>
-          <span style={{ fontSize: 40, fontWeight: 700, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
-            12:04
-          </span>
-          <span style={{ fontSize: 40, fontWeight: 700, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em", color: "var(--text-tertiary)" }}>
-            2/3
-          </span>
-        </Preview>
-      </DocSection>
-    </DocPage>
-  );
-}
-
-export function LayoutPage() {
-  const spacing = [2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48, 64];
-  const radius = [4, 8, 10, 12, 14, 16, 20, 24];
-  return (
-    <DocPage
-      eyebrow="기초"
-      title="Spacing & Radius"
-      description="간격과 모서리는 Montage 눈금만 씁니다. 같은 무리 안은 8~12, 구역 사이는 24~32, 화면 바깥 여백은 32~48입니다."
-    >
-      <DocSection title="간격" description="--spacing-*">
-        <div className="dsx-scale">
-          {spacing.map((s) => (
-            <div key={s} className="dsx-scale-item">
-              <span style={{ width: s, height: 48, borderRadius: 2, background: "var(--semantic-surface-brand-primary)", opacity: 0.8 }} />
-              {s}
-            </div>
-          ))}
-        </div>
-      </DocSection>
-      <DocSection title="모서리" description="--radius-*. 작은 칩 8, 버튼 10, 입력·목록 12, 카드 16, 큰 면 20~24, 알약은 full.">
-        <div className="dsx-scale">
-          {radius.map((r) => (
-            <div key={r} className="dsx-scale-item">
-              <span style={{ width: 64, height: 64, borderRadius: r, background: "var(--semantic-surface-neutral-secondary)", boxShadow: "inset 0 0 0 1px var(--line-strong)" }} />
-              {r}
-            </div>
-          ))}
-        </div>
-      </DocSection>
-      <DocSection title="화면 너비" description="Montage breakpoint. 판단은 design/responsive.ts의 queryUp·queryDown으로만 합니다.">
-        <SpecTable
-          head={["이름", "시작", "마진 배치"]}
-          rows={[
-            ["xs", "0", "아래 탭 막대, 한 열"],
-            ["sm", "768", "본문 + 오른쪽 레일(사이드 창은 겹침)"],
-            ["md", "992", "본문 + 레일 + 사이드 창"],
-            ["lg", "1200", "본문 최대 폭 960"],
-            ["xl", "1600", "본문 가운데 정렬, 바깥 여백 증가"],
+      <DocSection id="sec-related" title="관련 문서">
+        <RelatedDocs
+          go={go}
+          items={[
+            { route: "foundations/tokens", title: "디자인 토큰", description: "원자 → 시맨틱 계층 구조" },
+            { route: "foundations/state", title: "상태 (State)", description: "호버·현재 위치·선택 채움과 불투명도 15단계" },
+            { route: "foundations/accessibility", title: "접근성", description: "WCAG AA 대비와 색 외 보조 신호 규칙" },
+            { route: "components/badge", title: "Badge", description: "상태 배지 색 매핑" },
           ]}
         />
       </DocSection>
@@ -293,106 +545,326 @@ export function LayoutPage() {
   );
 }
 
-export function ElevationPage() {
-  const levels: [string, string, string][] = [
-    ["xsmall", "--semantic-elevation-shadow-normal-xsmall", "화면에 붙은 면(쓰지 않아도 됨)"],
-    ["small", "--semantic-elevation-shadow-normal-small", "펼친 아코디언, 눌러지는 행"],
-    ["medium", "--semantic-elevation-shadow-normal-medium", "메뉴·팝오버·선택 막대"],
-    ["large", "--semantic-elevation-shadow-normal-large", "대화상자·떠 있는 녹음기"],
-  ];
+export function TypographyPage({ go }: { go?: (route: string) => void }) {
+  const [weightMode, setWeightMode] = useState<"regular" | "medium" | "bold">("bold");
+
   return (
     <DocPage
-      eyebrow="기초"
-      title="Elevation"
-      description="그림자는 ‘떠 있다’는 뜻입니다. 화면에 붙은 카드에는 그림자 대신 선이나 바탕 차이를 씁니다."
+      eyebrow="파운데이션 · 타이포그래피"
+      title="타이포그래피 (Typography)"
+      description={`글꼴은 Pretendard Variable 하나, 크기 눈금은 Montage 원본 ${TYPOGRAPHY_TOKENS.length}단계(Reading 변형 포함) 전부입니다. 굵기를 전환하며 각 단계의 마진 실제 문장을 확인하고 토큰을 복사하세요.`}
     >
-      <DocSection title="단계">
-        <Preview backdrop="canvas" minHeight={220}>
-          {levels.map(([name, token]) => (
-            <div
-              key={name}
-              style={{ display: "grid", placeItems: "center", width: 132, height: 96, borderRadius: 16, background: "var(--surface)", boxShadow: `var(${token})`, fontSize: 13, fontWeight: 600 }}
-            >
-              {name}
-            </div>
-          ))}
+      <DocSection
+        id="sec-scale"
+        title={`크기 눈금 (${TYPOGRAPHY_TOKENS.length}단계 전체)`}
+        description="화면에서 가장 중요한 한 줄만 크게 두고, 본문은 body2(15px)·label1(14px), 보조 정보만 caption(12·11px)을 씁니다."
+      >
+        <div className="dsx-filter-bar">
+          <SegmentedControl
+            size="small"
+            label="미리보기 글꼴 굵기"
+            value={weightMode}
+            onValueChange={(v) => setWeightMode(v as "regular" | "medium" | "bold")}
+            options={[
+              { value: "regular", label: "Regular (400)" },
+              { value: "medium", label: "Medium (500)" },
+              { value: "bold", label: "Bold (600 / 700)" },
+            ]}
+          />
+        </div>
+
+        <div className="dsx-type-list">
+          {TYPOGRAPHY_TOKENS.map((step) => {
+            const activeWeight = step.weights[weightMode];
+            const weightVar = `--typography-${step.name}-weight-${weightMode}`;
+            return (
+              <div key={step.name} className="dsx-type-card">
+                <div className="dsx-type-card-head">
+                  <div className="dsx-type-card-name">
+                    <strong>{step.name}</strong>
+                    <span className="dsx-type-usage">{step.usage}</span>
+                  </div>
+                  <div className="dsx-type-card-tokens">
+                    <CopyToken token={step.fontSizeVar} />
+                    <CopyToken token={weightVar} />
+                  </div>
+                </div>
+                <p
+                  className="dsx-type-sample"
+                  style={
+                    {
+                      "--dsx-t-size": `var(${step.fontSizeVar})`,
+                      "--dsx-t-lh": `var(${step.lineHeightVar})`,
+                      "--dsx-t-ls": `var(${step.letterSpacingVar})`,
+                      "--dsx-t-w": `var(${weightVar})`,
+                    } as CSSProperties
+                  }
+                >
+                  {step.sample}
+                </p>
+                <div className="dsx-type-meta">
+                  <span>크기 {step.fontSize}</span>
+                  <span>줄간격 {step.lineHeight}</span>
+                  <span>자간 {step.letterSpacing}</span>
+                  <span>
+                    굵기 R {step.weights.regular} · M {step.weights.medium} · B {step.weights.bold} (현재 {activeWeight})
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </DocSection>
+
+      <DocSection
+        id="sec-tabular"
+        title="숫자와 한글 줄바꿈"
+        description="자릿수가 흔들리면 안 되는 곳(D-Day, 녹음 타이머, 완료 비율, 표 숫자)에는 tabular-nums를 쓰고, 한국어 본문은 어절 단위 줄바꿈(keep-all)을 유지합니다."
+      >
+        <Preview
+          backdrop="canvas"
+          code={`font-size: var(--typography-display2-fontSize);
+font-weight: var(--typography-display2-weight-bold);
+font-variant-numeric: tabular-nums;
+word-break: var(--text-word-break, keep-all);`}
+        >
+          <div className="dsx-num-strip">
+            <span className="dsx-num-specimen">D-2</span>
+            <span className="dsx-num-specimen">12:04</span>
+            <span className="dsx-num-specimen is-muted">2/3</span>
+          </div>
         </Preview>
-        <SpecTable head={["단계", "토큰", "쓰는 곳"]} rows={levels.map(([a, b, c]) => [a, <code key={b}>{b}</code>, c])} />
+      </DocSection>
+
+      <DocSection id="sec-rules" title="사용 규칙">
+        <DoDont
+          doContent={
+            <div className="dsx-writing-card">
+              <strong className="dsx-do-title">다음 미팅까지 2일</strong>
+              <span className="dsx-do-body">2장 선행연구 표에 빠진 출처 두 곳을 먼저 확인해요.</span>
+              <span className="dsx-do-caption">11월 28일 (토) 14:00 · 제7차 논문 지도</span>
+            </div>
+          }
+          doText="제목(heading2) · 본문(body2) · 보조(caption1) 3단계로 시선을 명확히 나눕니다."
+          dontContent={
+            <div className="dsx-writing-card">
+              <span className="dsx-do-caption">다음 미팅까지 2일</span>
+              <span className="dsx-do-caption">2장 선행연구 표에 빠진 출처 두 곳을 먼저 확인해요.</span>
+              <span className="dsx-do-caption">11월 28일 (토) 14:00 · 제7차 논문 지도</span>
+            </div>
+          }
+          dontText="본문까지 12px(caption1)로 작게 몰아 위계를 지우거나, 눈금 밖 px을 임의로 섞지 않습니다."
+        />
+      </DocSection>
+
+      <DocSection id="sec-related" title="관련 문서">
+        <RelatedDocs
+          go={go}
+          items={[
+            { route: "foundations/writing", title: "문구 (UX Writing)", description: "제목·설명·버튼의 한국어 작성 규칙" },
+            { route: "foundations/tokens", title: "디자인 토큰", description: "CSS 변수 참조와 계산 규칙" },
+            { route: "foundations/spacing", title: "간격 (Spacing)", description: "줄과 문단 사이 여백 눈금" },
+            { route: "foundations/accessibility", title: "접근성", description: "가독성과 대비 기준" },
+          ]}
+        />
       </DocSection>
     </DocPage>
   );
 }
 
-export function MaterialPage() {
+export function ElevationPage({ go }: { go?: (route: string) => void }) {
+  const zValues = useComputedTokens(Z_INDEX_TOKEN_NAMES);
+  const glassValues = useComputedTokens(GLASS_TOKEN_NAMES);
+  const groups: { kind: "normal" | "drop" | "spread"; title: string; desc: string }[] = [
+    { kind: "normal", title: "Normal 그림자 (5단계)", desc: "카드·메뉴·팝오버·대화상자처럼 사각형 층위에 씁니다." },
+    { kind: "drop", title: "Drop 그림자 (5단계)", desc: "비정형 모양이나 툴팁 화살표·플로팅 핸들의 filter: drop-shadow에 씁니다." },
+    { kind: "spread", title: "Spread 그림자 (2단계)", desc: "사방으로 고르게 퍼지는 떠 있는 시트·카드에 씁니다." },
+  ];
+
   return (
     <DocPage
-      eyebrow="기초"
-      title="Material"
-      description="유리 재질은 Liquid Glass UI의 면 유리(흐림 10px, 채도 1.5, 위쪽 빛 테두리)를 CSS로 옮긴 것입니다. 실제 굴절(WebGL)은 쓰지 않습니다. 대신 흐림·채도·안쪽 빛 두 줄·비스듬한 반사광으로 ‘두께’를 만듭니다."
+      eyebrow="파운데이션 · 그림자·층위"
+      title="그림자·층위 (Elevation & Glass)"
+      description={`그림자는 ‘떠 있다’는 뜻입니다. Montage 원본 그림자 ${ELEVATION_TOKENS.length}단계와 Z-Index 층위, 그리고 떠 있는 층에만 제한하는 유리 재질을 함께 정의합니다.`}
+    >
+      <DocSection
+        id="sec-shadows"
+        title={`그림자 토큰 (${ELEVATION_TOKENS.length}단계 전부)`}
+        description="화면에 붙은 본문 카드에는 그림자 대신 1px 선(--semantic-line-neutral-secondary)이나 바탕 차이를 씁니다."
+      >
+        {groups.map((g) => {
+          const items = ELEVATION_TOKENS.filter((e) => e.kind === g.kind);
+          return (
+            <div key={g.kind} className="dsx-elev-group">
+              <h3>{g.title}</h3>
+              <p className="dsx-section-desc">{g.desc}</p>
+              <div className="dsx-elev-grid">
+                {items.map((item) => (
+                  <div key={item.cssVar} className="dsx-elev-card-wrap">
+                    <div
+                      className="dsx-elev-sample"
+                      data-kind={item.kind}
+                      style={{ "--dsx-elev-shadow": `var(${item.cssVar})` } as CSSProperties}
+                    >
+                      <strong>{item.step}</strong>
+                    </div>
+                    <CopyToken token={item.cssVar} />
+                    <span className="dsx-elev-usage">{item.usage}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </DocSection>
+
+      <DocSection
+        id="sec-glass"
+        title="떠 있는 층의 유리 재질"
+        description="유리는 본문 위에 떠서 작업을 돕는 층(상단 유리 알약·메뉴·선택 막대·대화상자)에만 씁니다. 한 화면에 유리 면은 많아야 두 개로 절제합니다."
+      >
+        <Preview backdrop="art" switchable minHeight={200}>
+          <div className="dsx-glass-trio">
+            {(["thin", "regular", "thick"] as const).map((m) => (
+              <GlassSurface key={m} material={m} radius={20} className="dsx-glass-card">
+                <strong>{m === "thin" ? "얇음 thin" : m === "regular" ? "보통 regular" : "두꺼움 thick"}</strong>
+                <span>
+                  흐림 {glassValues[m === "thin" ? "--glass-blur-thin" : m === "regular" ? "--glass-blur" : "--glass-blur-thick"] || "—"}
+                </span>
+              </GlassSurface>
+            ))}
+          </div>
+        </Preview>
+      </DocSection>
+
+      <DocSection
+        id="sec-zindex"
+        title="Z-Index 층위 순서"
+        description="앱 내부 층위(--z-*)는 모두 Montage 모달(--zIndex-modal) 아래에 순서대로 놓입니다."
+      >
+        <SpecTable
+          head={["토큰 (클릭 복사)", "계산된 값", "역할"]}
+          rows={Z_INDEX_TOKEN_NAMES.map((name) => [
+            <CopyToken key={name} token={name} />,
+            <code key={`${name}-v`}>{zValues[name] || "—"}</code>,
+            name === "--zIndex-modal"
+              ? "Montage 모달·알림 최상위 층"
+              : name === "--z-topbar"
+                ? "고정 상단 막대·유리 알약"
+                : name === "--z-toast"
+                  ? "토스트 알림"
+                  : name === "--z-sheet"
+                    ? "겹쳐 뜨는 시트·서랍"
+                    : "앱 레이아웃 층위",
+          ])}
+        />
+      </DocSection>
+
+      <DocSection id="sec-rules" title="사용 규칙">
+        <DoDont
+          doContent={
+            <div className="dsx-elev-dodont">
+              <BackdropArt />
+              <GlassSurface material="regular" radius={12} className="dsx-elev-float-bar">
+                형광펜 · 고칠 것 · AI
+              </GlassSurface>
+            </div>
+          }
+          doText="그림자와 유리는 본문 위에 잠시 떠서 돕는 메뉴·도구 막대·대화상자에만 씁니다."
+          dontContent={
+            <div className="dsx-stack-sm">
+              {[1, 2, 3].map((i) => (
+                <GlassSurface key={i} material="thin" radius={12} className="dsx-elev-dont-row">
+                  할 일 {i}
+                </GlassSurface>
+              ))}
+            </div>
+          }
+          dontText="목록 행이나 본문 카드에 유리나 큰 그림자를 깔지 않습니다."
+        />
+      </DocSection>
+
+      <DocSection id="sec-related" title="관련 문서">
+        <RelatedDocs
+          go={go}
+          items={[
+            { route: "foundations/material", title: "유리 재질 상세 (Material)", description: "유리 4겹 구성과 투명도 줄이기 대응" },
+            { route: "foundations/radius", title: "모서리 (Radius)", description: "떠 있는 층과 카드의 모서리 눈금" },
+            { route: "components/surface", title: "Glass Surface", description: "GlassSurface 컴포넌트 사용법" },
+            { route: "components/dialog", title: "Dialog", description: "두꺼운 유리 대화상자" },
+          ]}
+        />
+      </DocSection>
+    </DocPage>
+  );
+}
+
+export function MaterialPage({ go }: { go?: (route: string) => void }) {
+  const glassValues = useComputedTokens(GLASS_TOKEN_NAMES);
+  return (
+    <DocPage
+      eyebrow="파운데이션 · 유리 재질"
+      title="유리 재질 (Material)"
+      description="유리 재질은 흐림·채도·안쪽 빛 두 줄·반사광을 CSS 변수(design/glass.css)로 조합해 만듭니다. 상단 알약·메뉴·선택 막대·대화상자처럼 떠 있는 층에만 씁니다."
       hero={
         <>
           <BackdropArt />
-          <div style={{ position: "relative", display: "flex", gap: 20, flexWrap: "wrap", justifyContent: "center" }}>
+          <div className="dsx-glass-trio dsx-hero-overlay">
             {(["thin", "regular", "thick"] as const).map((m) => (
-              <GlassSurface key={m} material={m} radius={20} style={{ width: 168, height: 120, display: "grid", placeItems: "center", fontWeight: 600 }}>
-                {m === "thin" ? "얇음" : m === "regular" ? "보통" : "두꺼움"}
+              <GlassSurface key={m} material={m} radius={20} className="dsx-glass-card">
+                <strong>{m === "thin" ? "얇음" : m === "regular" ? "보통" : "두꺼움"}</strong>
+                <span>{m}</span>
               </GlassSurface>
             ))}
           </div>
         </>
       }
     >
-      <DocSection title="세 단계">
+      <DocSection id="sec-tiers" title="세 단계와 토큰">
         <SpecTable
-          head={["재질", "채움", "흐림", "쓰는 곳"]}
-          rows={[
-            ["얇음 thin", "배경 52%", "6px", "보기 전환 렌즈, 배지, 작은 칩"],
-            ["보통 regular", "배경 74%", "12px", "메뉴·팝오버·선택 막대·버튼 묶음·떠 있는 녹음기"],
-            ["두꺼움 thick", "배경 88%", "20px", "대화상자처럼 글이 많은 면"],
-          ]}
+          head={["토큰 (클릭 복사)", "실시간 계산 값", "쓰는 곳"]}
+          rows={GLASS_TOKEN_NAMES.map((token) => [
+            <CopyToken key={token} token={token} />,
+            <code key={`${token}-v`} className="dsx-code-ellipsis">
+              {glassValues[token] || "—"}
+            </code>,
+            token.includes("thin")
+              ? "보기 전환 렌즈, 작은 칩"
+              : token.includes("thick")
+                ? "대화상자, 검색 모달"
+                : "메뉴·선택 막대·상단 유리 알약",
+          ])}
         />
       </DocSection>
-      <DocSection title="구성" description="모든 유리 면은 네 겹입니다. 값은 design/glass.css 한 곳에 있습니다.">
-        <SpecTable
-          head={["겹", "토큰", "역할"]}
-          rows={[
-            ["1 반사광", <code key="1">--glass-sheen</code>, "왼쪽 위에서 들어오는 빛 한 줄기(160°)"],
-            ["2 채움", <code key="2">--glass-fill*</code>, "배경색에 투명도. 다크는 coolNeutral-22"],
-            ["3 흐림·채도", <code key="3">--glass-blur* · --glass-saturate</code>, "뒤 색이 번져 보이게"],
-            ["4 테두리 빛", <code key="4">--glass-rim</code>, "위 1px 빛, 아래 1px 그늘, 둘레 머리카락 선"],
-          ]}
-        />
-      </DocSection>
-      <DocSection title="절제 규칙">
+      <DocSection id="sec-rules" title="절제 규칙">
         <DoDont
           doContent={
-            <div style={{ position: "relative", width: "100%", height: 150, borderRadius: 12, overflow: "hidden" }}>
+            <div className="dsx-elev-dodont">
               <BackdropArt />
-              <GlassSurface material="regular" radius={12} style={{ position: "absolute", left: "50%", bottom: 16, translate: "-50% 0", padding: "8px 12px", fontSize: 13, fontWeight: 600 }}>
+              <GlassSurface material="regular" radius={12} className="dsx-elev-float-bar">
                 + 피드백 · + 할 일 · 형광펜
               </GlassSurface>
             </div>
           }
           doText="글 위에 잠깐 떠서 일을 돕는 층에만 씁니다."
           dontContent={
-            <div style={{ display: "grid", gap: 8, width: "100%" }}>
+            <div className="dsx-stack-sm">
               {[1, 2, 3].map((i) => (
-                <GlassSurface key={i} material="thin" radius={12} style={{ padding: 12, fontSize: 13 }}>
+                <GlassSurface key={i} material="thin" radius={12} className="dsx-elev-dont-row">
                   할 일 {i}
                 </GlassSurface>
               ))}
             </div>
           }
-          dontText="목록 행·본문 카드처럼 화면에 붙은 면을 유리로 만들지 않습니다. 뒤에 흐릴 것이 없으면 탁한 회색일 뿐입니다."
+          dontText="목록 행·본문 카드처럼 화면에 붙은 면을 유리로 만들지 않습니다."
         />
       </DocSection>
-      <DocSection title="접근성">
-        <SpecTable
-          head={["상황", "처리"]}
-          rows={[
-            ["투명도 줄이기(prefers-reduced-transparency)", "유리 대신 불투명한 떠 있는 면(--surface-raised)"],
-            ["글자 대비", "유리 위 글자는 primary·secondary만. tertiary는 쓰지 않습니다."],
-            ["다크", "채움을 coolNeutral-22로, 빛 테두리를 16%로 낮춥니다."],
+      <DocSection id="sec-related" title="관련 문서">
+        <RelatedDocs
+          go={go}
+          items={[
+            { route: "foundations/elevation", title: "그림자·층위", description: "Elevation 12단계와 Z-Index" },
+            { route: "foundations/accessibility", title: "접근성", description: "prefers-reduced-transparency 대응" },
           ]}
         />
       </DocSection>
@@ -400,53 +872,99 @@ export function MaterialPage() {
   );
 }
 
-export function MotionPage() {
-  const [on, setOn] = useState<Record<string, boolean>>({});
-  const curves: [string, string, string, string][] = [
-    ["micro", "120ms · standard", "--motion-ease-standard", "색·밑줄·호버"],
-    ["enter / exit", "200 / 160ms", "--motion-ease-standard", "나타남·사라짐"],
-    ["slide", "520ms · 넘침 2.8%", "--motion-ease-slide", "렌즈·손잡이가 옮겨 감"],
-    ["spring", "570ms · 넘침 9.5%", "--motion-ease-spring", "누름·부풂·합쳐짐"],
-    ["morph", "450ms · ease-in-out", "--motion-ease-glide", "알약이 카드로 펼쳐짐"],
-  ];
+export function LayoutPage({ go }: { go?: (route: string) => void }) {
   return (
     <DocPage
-      eyebrow="기초"
-      title="Motion"
-      description="원본의 스프링 수치(ω·ζ)를 CSS linear() 곡선으로 옮겼습니다. 눌러서 비교해 보세요. 동작 줄이기를 켜면 모든 이동이 바로 끝납니다."
+      eyebrow="파운데이션 · 레이아웃·그리드"
+      title="레이아웃·그리드 (Layout & Dimension)"
+      description={`Montage 5단계 중단점, 12열 그리드, 그리고 버튼·입력·아바타 높이를 통일하는 크기(dimension) ${DIMENSION_TOKENS.length}단계를 정의합니다.`}
     >
-      <DocSection title="곡선">
-        <div style={{ display: "grid", gap: 16, marginTop: 16 }}>
-          {curves.map(([name, time, token, use]) => {
-            const duration =
-              name === "slide" ? "var(--motion-duration-slide)" : name === "spring" ? "var(--motion-duration-spring)" : name === "morph" ? "var(--motion-duration-morph)" : name === "micro" ? "var(--motion-duration-micro)" : "var(--motion-duration-enter)";
-            return (
-              <div key={name} style={{ display: "grid", gridTemplateColumns: "160px minmax(0,1fr) 88px", gap: 16, alignItems: "center" }}>
-                <div>
-                  <div style={{ fontWeight: 700 }}>{name}</div>
-                  <div style={{ fontSize: 12, color: "var(--text-tertiary)" }}>
-                    {time} · {use}
-                  </div>
-                </div>
-                <div className="dsx-motion-track" data-on={on[name] || undefined}>
-                  <span className="dsx-motion-dot" style={{ transition: `left ${duration} var(${token})` } as CSSProperties} />
-                </div>
-                <Button size="sm" variant="outline" onClick={() => setOn((s) => ({ ...s, [name]: !s[name] }))}>
-                  움직이기
-                </Button>
-              </div>
-            );
-          })}
-        </div>
-      </DocSection>
-      <DocSection title="규칙">
+      <DocSection
+        id="sec-breakpoints"
+        title="화면 중단점 (Breakpoints)"
+        description="임의 폭(480px·639px 등) 대신 Montage 중단점 다섯 단계를 기준으로 배치합니다."
+      >
         <SpecTable
-          head={["언제", "무엇을"]}
-          rows={[
-            ["눌렀을 때", "0.97로 줄었다가 spring으로 돌아옴. 유리 렌즈는 반대로 부풂"],
-            ["값이 옮겨 갈 때", "slide. 옮기는 동안만 렌즈가 부풀고 맑아짐"],
-            ["결과가 나왔을 때", "실행 버튼의 물방울이 합쳐지고 체크로 바뀜"],
-            ["하지 않는 것", "들어올 때마다 튀는 카드, 끝없이 도는 장식, 스크롤에 붙은 시차 효과"],
+          head={["이름", "시작 너비", "마진 화면 배치"]}
+          rows={BREAKPOINT_TOKENS.map((bp) => [
+            <strong key={bp.name}>{bp.name}</strong>,
+            <code key={`${bp.name}-v`}>{bp.value}</code>,
+            bp.name === "xs"
+              ? "모바일 한 열, 하단 탭 막대, 좌우 여백 최소 16px"
+              : bp.name === "sm"
+                ? "태블릿 본문 + 오른쪽 레일(사이드 창은 겹침 서랍)"
+                : bp.name === "md"
+                  ? "본문 + 레일 + 나란한 사이드 창"
+                  : bp.name === "lg"
+                    ? "문서 3열(메뉴 · 본문 · 목차), 컨테이너 최대 1060px"
+                    : "와이드 화면 가운데 정렬, 컨테이너 최대 1400px",
+          ])}
+        />
+
+        <Preview backdrop="canvas" caption="12열 그리드와 16px 거터 예시. 좁은 화면에서는 4열로 자연스럽게 접힙니다.">
+          <div className="dsx-grid-demo" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, i) => (
+              <span key={i}>{i + 1}</span>
+            ))}
+          </div>
+        </Preview>
+      </DocSection>
+
+      <DocSection
+        id="sec-dimension"
+        title={`크기 토큰 · Dimension (${DIMENSION_TOKENS.length}단계)`}
+        description="아이콘, 버튼 높이, 입력칸 높이, 아바타 크기를 --dimension-* 눈금으로 맞춥니다. 클릭하면 변수가 복사됩니다."
+      >
+        <SpecTable
+          head={["토큰 (클릭 복사)", "값", "미리보기", "주 사용처"]}
+          rows={DIMENSION_TOKENS.map((item) => [
+            <CopyToken key={item.cssVar} token={item.cssVar} />,
+            <code key={`${item.cssVar}-v`}>{item.value}</code>,
+            <span
+              key={`${item.cssVar}-p`}
+              className="dsx-dim-box"
+              style={{ "--dsx-dim": `var(${item.cssVar})` } as CSSProperties}
+            />,
+            item.numeric <= 16
+              ? "작은 배지·보조 아이콘"
+              : item.numeric <= 24
+                ? "기본·탐색 아이콘"
+                : item.numeric <= 36
+                  ? "작은 버튼·칩·데스크톱 아이콘 버튼"
+                  : item.numeric <= 48
+                    ? "기본 입력칸(40)·대형 버튼·터치 영역(40~48)"
+                    : "아바타·에셋 카드(56~64)",
+          ])}
+        />
+      </DocSection>
+
+      <DocSection id="sec-rules" title="사용 규칙">
+        <DoDont
+          doContent={
+            <div className="dsx-layout-demo">
+              <span>본문 (최대 1060px)</span>
+              <span>사이드 창 (고정 폭)</span>
+            </div>
+          }
+          doText="컨테이너 최대 폭과 16px 이상 글로벌 거터를 유지하고, 좁은 화면에서는 1열 흐름으로 바꿉니다."
+          dontContent={
+            <div className="dsx-layout-demo is-cramped">
+              <span>폭 고정 620px</span>
+              <span>가로 넘침 유발</span>
+            </div>
+          }
+          dontText="고정 px 폭을 겹쳐 360·390px 모바일에서 가로 스크롤이 생기게 두지 않습니다."
+        />
+      </DocSection>
+
+      <DocSection id="sec-related" title="관련 문서">
+        <RelatedDocs
+          go={go}
+          items={[
+            { route: "foundations/spacing", title: "간격 (Spacing)", description: "거터·안쪽 여백 19단계" },
+            { route: "foundations/radius", title: "모서리 (Radius)", description: "컨테이너·카드 모서리 12단계" },
+            { route: "foundations/accessibility", title: "접근성", description: "40px 터치 영역 기준" },
+            { route: "screens/home", title: "홈 화면 시안", description: "실제 셸과 그리드 적용 예시" },
           ]}
         />
       </DocSection>
@@ -454,69 +972,172 @@ export function MotionPage() {
   );
 }
 
-export function IconographyPage() {
-  const [query, setQuery] = useState("");
-  const [size, setSize] = useState("20");
-  const sizes = ["16", "20", "24"];
-  const matches = iconNames.filter((name) => name.includes(query.trim().toLowerCase()));
-
-  async function copyName(name: string) {
-    try {
-      await navigator.clipboard.writeText(name);
-      toast.success("복사했어요");
-    } catch {
-      toast.error("아이콘 이름을 복사하지 못했어요.");
-    }
-  }
-
+export function SpacingPage({ go }: { go?: (route: string) => void }) {
   return (
-    <DocPage eyebrow="기초" title="Iconography" description="마진에서 쓰는 아이콘입니다. 이름을 검색하거나 아이콘을 눌러 코드에 넣을 이름을 복사할 수 있어요.">
-      <DocSection title="아이콘 찾아보기">
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--spacing-12)", marginBottom: "var(--spacing-16)" }}>
-          <Input
-            fieldSize="medium"
-            type="search"
-            aria-label="아이콘 이름 검색"
-            placeholder="이름으로 검색"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          <SegmentedControl
-            size="small"
-            label="아이콘 크기"
-            value={size}
-            onValueChange={setSize}
-            options={sizes.map((value) => ({ value, label: `${value}px` }))}
-          />
-        </div>
-        {matches.length > 0 ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, var(--spacing-80)), 1fr))", gap: "var(--spacing-8)" }}>
-            {matches.map((name) => (
-              <button
-                key={name}
-                type="button"
-                className="dsx-card-link"
-                aria-label={`${name} 아이콘 이름 복사`}
-                style={{ alignItems: "center", padding: "var(--spacing-8)", textAlign: "center", overflowWrap: "anywhere" }}
-                onClick={() => void copyName(name)}
-              >
-                <Icon name={name} size={Number(size)} />
-                <span>{name}</span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <p role="status">검색한 이름과 일치하는 아이콘이 없어요.</p>
-        )}
+    <DocPage
+      eyebrow="파운데이션 · 간격"
+      title="간격 (Spacing)"
+      description={`Montage 간격 눈금 ${SPACING_TOKENS.length}단계(0~80px, 4배수 기본 + 0.5/2px 미세 조정)입니다. 같은 무리 안은 좁게, 다른 구역 사이는 넓게 벌려 시선 흐름을 만듭니다.`}
+    >
+      <DocSection
+        id="sec-concept"
+        title="여백 리듬 기준"
+        description="홀수나 눈금 밖 숫자(5px, 11px, 18px 등)를 쓰지 않고 아래 네 구간으로 맞춥니다."
+      >
+        <SpecTable
+          head={["구간", "권장 토큰", "쓰는 곳"]}
+          rows={[
+            ["요소 안 미세 간격", "--spacing-2 · --spacing-4 · --spacing-6", "아이콘과 글자 사이, 배지 안쪽 여백"],
+            ["같은 무리 안", "--spacing-8 · --spacing-12 · --spacing-16", "버튼 묶음, 입력칸과 라벨, 목록 줄 간격"],
+            ["구역 사이", "--spacing-24 · --spacing-32", "카드 안쪽 여백, 페이지 섹션 구분"],
+            ["화면 바깥·대형 구분", "--spacing-40 · --spacing-48 · --spacing-64 · --spacing-80", "페이지 상하 패딩, 랜딩 섹션 간격"],
+          ]}
+        />
       </DocSection>
-      <DocSection title="사용 규칙">
-        <SpecTable head={["항목", "규칙"]} rows={[
-          ["크기", "16px은 보조 표시, 20px은 기본 동작, 24px은 주요 탐색에 씁니다."],
-          ["선 두께", "아이콘 세트의 기본 두께를 유지합니다. 같은 줄에서 임의로 두께를 섞지 않습니다."],
-          ["색", "currentColor로 주변 글자색이나 상태색을 따릅니다."],
-          ["의미", "동작이나 대상을 알아보는 데 필요한 아이콘만 둡니다. 문구와 함께 있으면 아이콘은 낭독에서 숨깁니다."],
-          ["아이콘만 있는 버튼", "aria-label에 ‘알림 열기’처럼 버튼을 누르면 일어날 일을 적습니다."],
-        ]} />
+
+      <DocSection
+        id="sec-tokens"
+        title={`간격 토큰 (${SPACING_TOKENS.length}단계 전체)`}
+        description="토큰을 누르면 var(--spacing-*)가 복사됩니다."
+      >
+        <SpecTable
+          head={["토큰 (클릭 복사)", "값", "미리보기"]}
+          rows={SPACING_TOKENS.map((item) => [
+            <CopyToken key={item.cssVar} token={item.cssVar} />,
+            <code key={`${item.cssVar}-v`}>{item.value}</code>,
+            <span key={`${item.cssVar}-bar`} className="dsx-spacing-bar-wrap">
+              <span
+                className="dsx-spacing-bar"
+                style={{ "--dsx-bar-w": `var(${item.cssVar})` } as CSSProperties}
+              />
+            </span>,
+          ])}
+        />
+      </DocSection>
+
+      <DocSection id="sec-rules" title="사용 규칙">
+        <DoDont
+          doContent={
+            <div className="dsx-spacing-dodont is-good">
+              <strong>미팅 제목</strong>
+              <span>11월 28일 (토) 14:00</span>
+              <p>선행연구 비교 기준 3가지를 확정해요.</p>
+            </div>
+          }
+          doText="제목과 날짜는 --spacing-4로 묶고, 본문과는 --spacing-16으로 떼어 무리를 드러냅니다."
+          dontContent={
+            <div className="dsx-spacing-dodont is-flat">
+              <strong>미팅 제목</strong>
+              <span>11월 28일 (토) 14:00</span>
+              <p>선행연구 비교 기준 3가지를 확정해요.</p>
+            </div>
+          }
+          dontText="모든 줄 사이를 똑같은 간격으로 두면 제목과 설명의 관계가 흐려집니다."
+        />
+      </DocSection>
+
+      <DocSection id="sec-related" title="관련 문서">
+        <RelatedDocs
+          go={go}
+          items={[
+            { route: "foundations/layout", title: "레이아웃·그리드", description: "중단점과 Dimension 13단계" },
+            { route: "foundations/radius", title: "모서리 (Radius)", description: "안쪽 여백과 맞물리는 모서리 계산" },
+            { route: "foundations/tokens", title: "디자인 토큰", description: "전체 토큰 수량과 참조 기준" },
+            { route: "patterns/list", title: "Section & List row", description: "목록 줄 높이와 패딩 적용 예" },
+          ]}
+        />
+      </DocSection>
+    </DocPage>
+  );
+}
+
+export function RadiusPage({ go }: { go?: (route: string) => void }) {
+  return (
+    <DocPage
+      eyebrow="파운데이션 · 모서리"
+      title="모서리 (Radius)"
+      description={`Montage 모서리 ${RADIUS_TOKENS.length}단계(--radius-0 ~ --radius-full)입니다. 요소의 크기와 중첩 깊이에 따라 곡률을 맞춥니다.`}
+    >
+      <DocSection
+        id="sec-tokens"
+        title={`모서리 토큰 (${RADIUS_TOKENS.length}단계 전체)`}
+        description="토큰을 누르면 var(--radius-*)가 복사됩니다."
+      >
+        <div className="dsx-radius-grid">
+          {RADIUS_TOKENS.map((item) => (
+            <div key={item.cssVar} className="dsx-radius-card">
+              <span
+                className="dsx-radius-preview"
+                style={{ "--dsx-rad": `var(${item.cssVar})` } as CSSProperties}
+              />
+              <CopyToken token={item.cssVar} />
+              <span className="dsx-token-val">{item.value}</span>
+            </div>
+          ))}
+        </div>
+      </DocSection>
+
+      <DocSection
+        id="sec-nesting"
+        title="중첩 모서리 규칙"
+        description="바깥 카드 안에 작은 카드나 버튼을 넣을 때는 ‘바깥 모서리 = 안쪽 모서리 + 패딩’에 맞추면 모서리 간격이 균일해집니다."
+      >
+        <Preview
+          backdrop="canvas"
+          code={`.outer-card {
+  padding: var(--spacing-8);
+  border-radius: var(--radius-20);
+}
+.inner-item {
+  border-radius: var(--radius-12); /* 20 - 8 = 12 */
+}`}
+        >
+          <div className="dsx-radius-nest-outer">
+            <div className="dsx-radius-nest-inner">
+              바깥 radius-20 · 패딩 8px → 안쪽 radius-12
+            </div>
+          </div>
+        </Preview>
+
+        <SpecTable
+          head={["요소", "권장 토큰", "예"]}
+          rows={[
+            ["인라인 코드·작은 태그", "--radius-4 · --radius-8", "키보드 배지(Kbd), 작은 칩"],
+            ["버튼·입력칸·메뉴 항목", "--radius-10 · --radius-12", "Button, TextField, Select, ListRow"],
+            ["카드·도구 막대·대화상자", "--radius-16 · --radius-20", "미리보기 틀, 유리 메뉴, 모달"],
+            ["대형 시트·벤토 타일", "--radius-24 · --radius-32", "첫 화면 벤토, 바텀 시트 상단"],
+            ["알약·원형 버튼", "--radius-full", "상단 유리 알약, 상태 배지, 아이콘 버튼"],
+          ]}
+        />
+      </DocSection>
+
+      <DocSection id="sec-rules" title="사용 규칙">
+        <DoDont
+          doContent={
+            <div className="dsx-radius-nest-outer">
+              <div className="dsx-radius-nest-inner">안쪽 radius-12</div>
+            </div>
+          }
+          doText="바깥(20)과 안쪽(12) 모서리가 패딩(8)만큼 동심원으로 맞물리게 합니다."
+          dontContent={
+            <div className="dsx-radius-nest-outer">
+              <div className="dsx-radius-nest-inner is-wrong">안쪽도 radius-20</div>
+            </div>
+          }
+          dontText="안쪽과 바깥에 똑같은 큰 반지름을 주면 모서리 틈이 두꺼워져 어색해집니다."
+        />
+      </DocSection>
+
+      <DocSection id="sec-related" title="관련 문서">
+        <RelatedDocs
+          go={go}
+          items={[
+            { route: "foundations/spacing", title: "간격 (Spacing)", description: "중첩 패딩 눈금" },
+            { route: "foundations/elevation", title: "그림자·층위", description: "떠 있는 유리 층 모서리" },
+            { route: "components/surface", title: "Glass Surface", description: "radius prop 옵션" },
+            { route: "components/button", title: "Button", description: "버튼 크기별 모서리" },
+          ]}
+        />
       </DocSection>
     </DocPage>
   );

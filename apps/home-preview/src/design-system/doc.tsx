@@ -1,9 +1,46 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { IconCheck, IconCopy } from "@montage-ui/icon";
 import { SegmentedControl } from "@/components/ui/segmented";
+import { toast } from "sonner";
+
+/** 한글·영문 제목을 안정적인 HTML id 슬러그로 바꿉니다(우측 목차 연동용). */
+export function slugifySection(title: string): string {
+  return (
+    "sec-" +
+    title
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9가-힣]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+  );
+}
+
+/** 클립보드 복사(비보안 환경 폴백 포함) */
+export async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.className = "sr-only";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(area);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
 
 /**
- * 디자인 시스템 문서 조각. Montage 문서(montage.wanted.co.kr/docs)의 구성을 따릅니다:
- * 제목 → 설명 → 대표 미리보기 → 구성(Anatomy) → 종류(Variants) → 크기 → 상태 → 쓰는 법(Do/Don't) → 마진에서 쓰는 곳 → 코드
+ * 디자인 시스템 문서 틀.
+ * 파운데이션(SEED 틀): 한두 줄 소개 → 개념 → 토큰 표(클릭 복사) → 사용 규칙(Do/Don't) → 예시 → 관련 문서
+ * 컴포넌트(Montage + TDS + SEED): 한 줄 정의 → 미리보기·코드 탭 → 구성 → 변형·크기·상태 → Do/Don't → 속성 표 → 쓰는 곳
  */
 export function DocPage({
   eyebrow,
@@ -42,8 +79,9 @@ export function DocSection({
   description?: ReactNode;
   children: ReactNode;
 }) {
+  const sectionId = id ?? slugifySection(title);
   return (
-    <section className="dsx-section" id={id}>
+    <section className="dsx-section" id={sectionId} data-toc-title={title}>
       <h2>{title}</h2>
       {description ? <p className="dsx-section-desc">{description}</p> : null}
       {children}
@@ -56,11 +94,13 @@ export function SubHead({ children }: { children: ReactNode }) {
 }
 
 type Backdrop = "plain" | "canvas" | "art";
+type PreviewTab = "preview" | "code";
 
-/** 미리보기 틀. 유리 부품은 뒤 배경을 바꿔 가며 볼 수 있게 합니다. */
+/** 미리보기 틀. 선택형 `code`가 있으면 미리보기/코드 탭과 복사 버튼을 함께 제공합니다. */
 export function Preview({
   children,
   caption,
+  code,
   backdrop: initial = "plain",
   switchable = false,
   align = "center",
@@ -69,6 +109,7 @@ export function Preview({
 }: {
   children: ReactNode;
   caption?: ReactNode;
+  code?: string;
   backdrop?: Backdrop;
   switchable?: boolean;
   align?: "center" | "start";
@@ -76,34 +117,107 @@ export function Preview({
   stack?: boolean;
 }) {
   const [backdrop, setBackdrop] = useState<Backdrop>(initial);
+  const [tab, setTab] = useState<PreviewTab>("preview");
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const trimmedCode = code?.trim() ?? "";
+  const showBar = switchable || Boolean(trimmedCode);
+
+  async function handleCopy() {
+    if (!trimmedCode) return;
+    const ok = await copyToClipboard(trimmedCode);
+    if (ok) {
+      setCopied(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
+    } else {
+      toast.error("코드를 복사하지 못했어요.");
+    }
+  }
+
   return (
     <figure className="dsx-preview">
-      {switchable ? (
+      {showBar ? (
         <div className="dsx-preview-bar">
-          <span>배경</span>
-          <SegmentedControl
-            size="small"
-            label="미리보기 배경"
-            value={backdrop}
-            onValueChange={(v) => setBackdrop(v as Backdrop)}
-            options={[
-              { value: "art", label: "그림" },
-              { value: "canvas", label: "바탕" },
-              { value: "plain", label: "흰 면" },
-            ]}
-          />
+          {trimmedCode ? (
+            <div className="dsx-preview-tabs" role="tablist" aria-label="미리보기 전환">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "preview"}
+                className="dsx-preview-tab"
+                onClick={() => setTab("preview")}
+              >
+                미리보기
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "code"}
+                className="dsx-preview-tab"
+                onClick={() => setTab("code")}
+              >
+                코드
+              </button>
+            </div>
+          ) : (
+            <span />
+          )}
+          <div className="dsx-preview-controls">
+            {switchable && tab === "preview" ? (
+              <div className="dsx-preview-bg-picker">
+                <span>배경</span>
+                <SegmentedControl
+                  size="small"
+                  label="미리보기 배경"
+                  value={backdrop}
+                  onValueChange={(v) => setBackdrop(v as Backdrop)}
+                  options={[
+                    { value: "art", label: "그림" },
+                    { value: "canvas", label: "바탕" },
+                    { value: "plain", label: "흰 면" },
+                  ]}
+                />
+              </div>
+            ) : null}
+            {trimmedCode ? (
+              <button
+                type="button"
+                className="dsx-copy-btn"
+                data-copied={copied || undefined}
+                onClick={() => void handleCopy()}
+              >
+                {copied ? <IconCheck width={14} height={14} aria-hidden="true" /> : <IconCopy width={14} height={14} aria-hidden="true" />}
+                <span>{copied ? "복사됨" : "복사"}</span>
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
-      <div
-        className="dsx-stage"
-        data-backdrop={backdrop}
-        data-align={align}
-        data-stack={stack || undefined}
-        style={{ minHeight }}
-      >
-        {backdrop === "art" ? <BackdropArt /> : null}
-        <div className="dsx-stage-content">{children}</div>
-      </div>
+
+      {tab === "code" && trimmedCode ? (
+        <pre className="dsx-preview-code">
+          <code>{trimmedCode}</code>
+        </pre>
+      ) : (
+        <div
+          className="dsx-stage"
+          data-backdrop={backdrop}
+          data-align={align}
+          data-stack={stack || undefined}
+          style={{ "--dsx-stage-min-h": `${minHeight}px` } as CSSProperties}
+        >
+          {backdrop === "art" ? <BackdropArt /> : null}
+          <div className="dsx-stage-content">{children}</div>
+        </div>
+      )}
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   );
@@ -123,6 +237,52 @@ export function BackdropArt() {
         살펴볼 수 있다.
       </p>
     </div>
+  );
+}
+
+/** 눌러서 CSS 변수 이름을 복사하는 토큰 버튼 */
+export function CopyToken({
+  token,
+  copyValue,
+}: {
+  token: string;
+  copyValue?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function onCopy() {
+    const value = copyValue ?? `var(${token})`;
+    const ok = await copyToClipboard(value);
+    if (ok) {
+      setCopied(true);
+      toast.success(`${value} 복사했어요`);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1600);
+    } else {
+      toast.error("토큰을 복사하지 못했어요.");
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className="dsx-token-copy"
+      data-copied={copied || undefined}
+      onClick={() => void onCopy()}
+      title={`클릭해서 ${copyValue ?? `var(${token})`} 복사`}
+    >
+      <code>{token}</code>
+      <span className="dsx-token-copy-state" aria-hidden="true">
+        {copied ? "복사됨" : <IconCopy width={12} height={12} />}
+      </span>
+    </button>
   );
 }
 
@@ -192,10 +352,39 @@ export function DoDont({
 }
 
 export function Code({ children }: { children: string }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const trimmed = children.trim();
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function onCopy() {
+    const ok = await copyToClipboard(trimmed);
+    if (ok) {
+      setCopied(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
+    }
+  }
+
   return (
-    <pre className="dsx-code">
-      <code>{children.trim()}</code>
-    </pre>
+    <div className="dsx-code-wrap">
+      <button
+        type="button"
+        className="dsx-code-copy"
+        data-copied={copied || undefined}
+        onClick={() => void onCopy()}
+      >
+        {copied ? "복사됨" : "복사"}
+      </button>
+      <pre className="dsx-code">
+        <code>{trimmed}</code>
+      </pre>
+    </div>
   );
 }
 
@@ -242,6 +431,35 @@ export function Specimens({ items }: { items: { label: string; node: ReactNode }
           <div className="dsx-specimen-node">{item.node}</div>
           <span>{item.label}</span>
         </div>
+      ))}
+    </div>
+  );
+}
+
+/** 문서 하단 관련 문서 카드 묶음 */
+export function RelatedDocs({
+  items,
+  go,
+}: {
+  items: { route: string; title: string; description: string }[];
+  go?: (route: string) => void;
+}) {
+  return (
+    <div className="dsx-grid-2">
+      {items.map((item) => (
+        <a
+          key={item.route}
+          className="dsx-card-link"
+          href={`#/${item.route}`}
+          onClick={(e) => {
+            if (!go) return;
+            e.preventDefault();
+            go(item.route);
+          }}
+        >
+          <strong>{item.title}</strong>
+          <span>{item.description}</span>
+        </a>
       ))}
     </div>
   );

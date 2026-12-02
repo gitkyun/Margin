@@ -1,5 +1,19 @@
-<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-<style>.b{fill:#0B1220}@media (prefers-color-scheme: dark){.b{fill:#fff}}</style>
-<rect class="b" x="28" y="28" width="92" height="30" rx="3" transform="rotate(0 100 100)"/><rect class="b" x="28" y="28" width="92" height="30" rx="3" transform="rotate(90 100 100)"/><rect class="b" x="28" y="28" width="92" height="30" rx="3" transform="rotate(180 100 100)"/><rect class="b" x="28" y="28" width="92" height="30" rx="3" transform="rotate(270 100 100)"/>
-<rect x="80" y="80" width="40" height="40" rx="7" fill="#0066FF"/>
+<svg width="128" height="128" viewBox="-64 -64 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .pd-mark { fill: #171719; }
+    @media (prefers-color-scheme: dark) {
+      .pd-mark { fill: #ffffff; }
+    }
+  </style>
+  <defs>
+    <mask id="pd-counter">
+      <rect x="-64" y="-64" width="128" height="128" fill="#ffffff" />
+      <ellipse cx="0" cy="0" rx="21.12" ry="21.72" fill="#000000" />
+    </mask>
+  </defs>
+  <g class="pd-mark" mask="url(#pd-counter)">
+    <ellipse cx="0" cy="0" rx="36.78" ry="36.54" />
+    <path d="M -36.78 0 H -20.58 V 53.64 H -36.78 Z" />
+    <path d="M 20.58 0 V -53.64 H 36.78 V 0 Z" />
+  </g>
 </svg>
