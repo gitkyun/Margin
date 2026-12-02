@@ -1,3 +1,4 @@
+import { MaterialBibliography } from "@/components/materials/WorkCard";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -500,7 +501,7 @@ export function DocsPage() {
                   { value: "all", label: t("모든 종류") },
                   ...MATERIAL_TYPES.map((value) => ({
                     value,
-                    label: materialTypeLabel(value),
+                    label: value === "reference" ? t("참고문헌") : materialTypeLabel(value),
                   })),
                 ]}
               />
@@ -700,7 +701,7 @@ export function DocsPage() {
           hasCollaborators={hasCollaborators}
           typeOptions={(
             ["draft", "reference", "analysis", "other"] as const
-          ).map((value) => ({ value, label: materialTypeLabel(value) }))}
+          ).map((value) => ({ value, label: value === "reference" ? t("참고문헌") : materialTypeLabel(value) }))}
           onSave={async (next) => {
             await save("materials", next);
             toast.success(t("자료 정보를 저장했어요."));
@@ -781,6 +782,7 @@ function RowBody({
     );
   }
   const m = row.material;
+  const kindLabel = m.type === "reference" ? t("참고문헌") : materialDisplayTypeLabel(m);
   const date = formatDate(kstDateKey(row.latest?.createdAt ?? m.createdAt));
   return (
     <>
@@ -806,21 +808,22 @@ function RowBody({
         <small>
           {m.externalUrl
             ? [
-                t("링크"),
+                kindLabel,
                 formatDate(kstDateKey(m.createdAt)),
                 domainOf(m.externalUrl),
               ]
                 .filter(Boolean)
                 .join(" · ")
             : [
-                materialDisplayTypeLabel(m),
+                kindLabel,
                 date,
                 row.latest ? `v${row.latest.number}` : t("파일 없음"),
               ].join(" · ")}
         </small>
+        <MaterialBibliography material={m} />
       </span>
       <RowCols
-        kindLabel={m.externalUrl ? t("링크") : materialDisplayTypeLabel(m)}
+        kindLabel={kindLabel}
         folderLabel={folderLabel}
         visibility={m.visibility}
         version={row.latest ? `v${row.latest.number}` : "—"}

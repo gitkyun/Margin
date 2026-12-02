@@ -1,3 +1,5 @@
+import { SegmentedControl } from "@/components/ui/segmented";
+import { usePanelNav } from "@/lib/use-panel-nav";
 import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
@@ -25,7 +27,12 @@ import {
   sinceLabel,
 } from "@/lib/docs-labels";
 import { takeAlongMeeting, withVersion } from "@/lib/materials-panel";
-import type { AIContext } from "@/lib/domain";
+import type { AIContext, Material, WorkMeta } from "@/lib/domain";
+import { ReferenceImport, ReferenceList } from "./ReferenceLibrary";
+import { PdfBibliography, ReferenceLookup } from "./ReferenceLookup";
+import { ScholarSearch } from "./ScholarSearch";
+import { MaterialBibliography } from "./WorkCard";
+import { findReference, newReference } from "./reference-data";
 import { DocReadOnly } from "./DocReadOnly";
 import "./materials-panel.css";
 
@@ -40,10 +47,19 @@ export function MaterialsPanel({
 }: {
   researchId: string;
   onClose(): void;
-  /** [연구 도우미에게 묻기]: 이 근거 칩을 놓고 연구 도우미 창을 엽니다. */
-  onAsk(context: AIContext): void;
+  /** 연구 도우미를 열고, 자료 훑어보기에서 넘어올 때는 근거 칩을 함께 놓습니다. */
+  onAsk(context?: AIContext): void;
 }) {
-  const { data, user } = useWorkspace();
+  const { data, user, mode, save } = useWorkspace();
+  const nav = usePanelNav<"search" | "doi" | "bibliography" | "import" | `work:${number}` | `material:${string}`>("materials");
+  const pending = useRef<Material[]>([]);
+  const failed = useRef(new WeakMap<WorkMeta["cslJson"], Material>());
+  const isSearch = nav.view === "search" || !!nav.view?.startsWith("work:");
+  const selectedWork = nav.view?.startsWith("work:") ? Number(nav.view.slice(5)) : undefined;
+  const selectedMaterial = nav.view?.startsWith("material:") ? nav.view.slice(9) : undefined;
+  const materials = data.materials.filter((item) => item.researchId === researchId && !item.archivedAt);
+  const currentMaterials = useRef(materials);
+  currentMaterials.current = materials;
   const uploadQueue = useUploadQueue();
   const fileInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -63,13 +79,32 @@ export function MaterialsPanel({
     (text, q) => koreanScore(text, q) > 0,
   ) : all;
   // 훑어보는 줄은 찾기 결과에서 빠져도 그대로 보여 줍니다.
-  const open = all.find((row) => `${row.kind}:${row.id}` === openKey);
+  const activeKey = selectedMaterial ? `material:${selectedMaterial}` : nav.view ? null : openKey;
+  const open = all.find((row) => `${row.kind}:${row.id}` === activeKey);
   const docsHref = `/r/${researchId}/docs`;
   const research = data.researches.find((r) => r.id === researchId);
   const canUpload = !!research && !research.archivedAt && (
     research.ownerId === user.id ||
     data.members.some((m) => m.researchId === researchId && m.userId === user.id && m.status === "active")
   );
+  async function saveReference(work: WorkMeta) {
+    if (!canUpload) return;
+    if (findReference([...currentMaterials.current, ...pending.current], work)) return;
+    const record = failed.current.get(work.cslJson) ?? newReference(
+      researchId, work.cslJson.title || t("제목 없음"), work, activeFolder || undefined,
+    );
+    pending.current.push(record);
+    try {
+      await save("materials", record);
+      failed.current.delete(work.cslJson);
+    } catch (cause) {
+      failed.current.set(work.cslJson, record);
+      throw cause;
+    } finally {
+      pending.current = pending.current.filter((item) => item !== record);
+    }
+  }
+
   function upload(files: File[]) {
     if (canUpload && files.length)
       uploadQueue.enqueueCapture(files, {
@@ -82,24 +117,25 @@ export function MaterialsPanel({
     maxFiles: 20,
     noClick: true,
     noKeyboard: true,
-    disabled: !canUpload,
+    disabled: !canUpload || !!nav.view,
     onSelect: (file) => upload([file]),
     onSelectMultiple: upload,
     onError: (message) => { if (message) toast.error(message); },
   });
   useLayoutEffect(() => {
-    if (open || !returnPosition.current) return;
+    if (open || nav.view || !returnPosition.current) return;
     if (openKey) setOpenKey(null);
     const { scroll, top, trigger } = returnPosition.current;
     if (scroll) scroll.scrollTop = top;
     const focusTarget = trigger.isConnected ? trigger : search.current ?? heading.current;
     focusTarget?.focus({ preventScroll: true });
     returnPosition.current = null;
-  }, [openKey, !!open]);
+  }, [openKey, !!open, nav.view]);
 
   return (
     <section
       {...drop.getRootProps({ className: "materials-panel" })}
+      aria-disabled={undefined}
       aria-labelledby="materials-panel-heading"
     >
       <input {...drop.getInputProps()} />
@@ -118,7 +154,7 @@ export function MaterialsPanel({
       )}
       <header className="materials-panel-head">
         <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("글·자료")}</h2>
-        <PanelModeActions />
+        <PanelModeActions onBack={nav.canGoBack ? nav.back : undefined} />
         <Button
           variant="ghost"
           size="icon-sm"
@@ -129,7 +165,52 @@ export function MaterialsPanel({
           <Icon name="close" size={18} />
         </Button>
       </header>
-      {canUpload && (
+      <SegmentedControl
+        value={isSearch ? "search" : "materials"}
+        label={t("자료 창 보기")}
+        options={[
+          { value: "materials", label: t("자료") },
+          { value: "search", label: t("논문 찾기") },
+        ]}
+        onValueChange={(value) => {
+          if (value === "materials") nav.reset();
+          else nav.push("search");
+        }}
+        fill
+      />
+      <div className="reference-stack" hidden={!isSearch}>
+        <ScholarSearch
+          active={isSearch}
+          mode={mode}
+          materials={materials}
+          selected={selectedWork}
+          onDetail={(index) => nav.push(`work:${index}`)}
+          onSave={saveReference}
+          onViewSaved={(id) => nav.push(`material:${id}`)}
+          canSave={canUpload}
+          onOpenAssistant={() => onAsk()}
+        />
+      </div>
+      {nav.view === "doi" && (
+        <div className="reference-stack">
+          <h3>{t("DOI로 추가")}</h3>
+          <ReferenceLookup materials={materials} onSave={saveReference} onViewSaved={(id) => nav.push(`material:${id}`)} />
+        </div>
+      )}
+      {nav.view === "bibliography" && <ReferenceList researchId={researchId} />}
+      {nav.view === "import" && canUpload && <ReferenceImport materials={materials} onSave={saveReference} />}
+      {!nav.view && !open && (
+        <div className="reference-actions">
+          <Button size="sm" variant="outline" onClick={() => nav.push("bibliography")}>{t("참고문헌 목록")}</Button>
+          {canUpload && (
+            <>
+              <Button size="sm" variant="outline" onClick={() => nav.push("doi")}>{t("DOI로 추가")}</Button>
+              <Button size="sm" variant="outline" onClick={() => nav.push("import")}>{t("참고문헌 가져오기")}</Button>
+            </>
+          )}
+        </div>
+      )}
+      {canUpload && !nav.view && (
         <FileDropzone
           label={drop.isDragActive ? t("놓으면 추가할 PDF를 확인해요") : t("PDF 올리기")}
           hint={t("PDF 파일 · 500MB 이하")}
@@ -138,7 +219,7 @@ export function MaterialsPanel({
           onPick={() => fileInput.current?.click()}
         />
       )}
-      <div ref={list} className="materials-panel-list" hidden={!!open}>
+      <div ref={list} className="materials-panel-list" hidden={!!open || !!nav.view}>
         {folders.length > 0 && (
           <Choice
             label={t("폴더")}
@@ -182,7 +263,12 @@ export function MaterialsPanel({
                   }}
                 >
                   <Icon name={rowIcon(row)} size={16} />
-                  <span className="materials-panel-row-title">{row.title}</span>
+                  {row.kind === "material" && row.material.type === "reference" && row.material.work ? (
+                    <span className="reference-panel-row-copy">
+                      <span className="materials-panel-row-title">{row.title}</span>
+                      <MaterialBibliography material={row.material} />
+                    </span>
+                  ) : <span className="materials-panel-row-title">{row.title}</span>}
                   <small>{sinceLabel(row.updatedAt)}</small>
                   <span className="sr-only">
                     {row.kind === "writing" ? t("글") : t("자료")}
@@ -210,10 +296,11 @@ export function MaterialsPanel({
       </div>
       {open && (
         <Peek
-          key={openKey}
+          key={activeKey}
           row={open}
           researchId={researchId}
-          onBack={() => setOpenKey(null)}
+          onBack={selectedMaterial ? nav.back : () => setOpenKey(null)}
+          onViewSaved={(id) => nav.push(`material:${id}`)}
           onAsk={onAsk}
         />
       )}
@@ -231,11 +318,13 @@ function Peek({
   row,
   researchId,
   onBack,
+  onViewSaved,
   onAsk,
 }: {
   row: DocRow;
   researchId: string;
   onBack(): void;
+  onViewSaved(id: string): void;
   onAsk(context: AIContext): void;
 }) {
   const { data, save, openFile } = useWorkspace();
@@ -313,7 +402,7 @@ function Peek({
       : link
         ? [t("링크"), domainOf(link)]
         : [
-            materialTypeLabel(row.material.type),
+            row.material.type === "reference" ? t("참고문헌") : materialTypeLabel(row.material.type),
             latest ? `v${latest.number}` : t("파일 없음"),
             sinceLabel(row.updatedAt),
           ];
@@ -332,6 +421,10 @@ function Peek({
       </Button>
       <h3 id="materials-peek-title">{row.title}</h3>
       <p className="materials-peek-meta">{meta.filter(Boolean).join(" · ")}</p>
+      {row.kind === "material" && <MaterialBibliography material={row.material} />}
+      {row.kind === "material" && latest && (
+        <PdfBibliography material={row.material} version={latest} onViewSaved={onViewSaved} />
+      )}
       <div className="materials-peek-actions">
         {link ? (
           <Button variant="outline" size="sm" asChild>

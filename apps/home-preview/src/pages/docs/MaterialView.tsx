@@ -1,3 +1,5 @@
+import { MaterialBibliography } from "@/components/materials/WorkCard";
+import { PdfBibliography } from "@/components/materials/ReferenceLookup";
 import { dateLocale, t } from "@/lib/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -74,7 +76,7 @@ export function MaterialHeader({
     <header className="material-head">
       <div className="material-head-main">
         <h1 className="material-head-title">{material.title}</h1>
-        <span className="material-badge">{typeLabel}</span>
+        <span className="material-badge">{material.type === "reference" ? t("참고문헌") : typeLabel}</span>
         {material.externalUrl && (
           <span className="material-badge">{t("링크")}</span>
         )}
@@ -93,6 +95,8 @@ export function MaterialHeader({
         {selected && versions.length === 1 && (
           <span className="material-head-version">v{selected.number}</span>
         )}
+        <MaterialBibliography material={material} />
+        {versions[0] && <PdfBibliography material={material} version={versions[0]} />}
       </div>
       <div className="material-head-actions">
         {/* 넓은 판에서는 정보가 오른쪽 열에 있어 이 버튼을 숨깁니다(05 §4). */}
