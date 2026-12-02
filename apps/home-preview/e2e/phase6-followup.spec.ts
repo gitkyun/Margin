@@ -140,7 +140,7 @@ test("자료 창에서 PDF를 여러 개 고르면 같은 업로드 확인 창�
   await expect(folder).toBeHidden();
   await panel.getByRole("button", { name: /^대응표 자료 \d+$/ }).click();
   const choosing = page.waitForEvent("filechooser");
-  await panel.getByRole("button", { name: "PDF 올리기" }).click();
+  await panel.getByRole("button", { name: "파일 고르기" }).click();
   const chooser = await choosing;
   expect(chooser.isMultiple()).toBe(true);
   const buffer = readFileSync(

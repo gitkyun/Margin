@@ -269,23 +269,20 @@ test("사이드 창을 전환하거나 닫아도 각 창에서 고른 보기가 
   });
   const log = rail.getByRole("button", { name: "결정·질문", exact: true });
   const panel = page.locator("#margin-panel");
-  // 미리보기에는 AI 모델이 없어 입력창이 꺼져 있으므로, 창 안에서 고른 탭으로 보존을 확인합니다.
-  if ((await assistant.getAttribute("aria-pressed")) !== "true")
-    await assistant.click();
-  const suggestions = panel.getByRole("tab", { name: "제안", exact: true });
-  await suggestions.click();
-  await expect(suggestions).toHaveAttribute("aria-selected", "true");
+  // 12-02: 연구 도우미 창의 보기 탭은 뺐어요. 결정·질문 창에서 고른 보기가 다른 창을 다녀와도 남는지 봅니다.
   await log.click();
   const questions = panel.getByRole("radio", { name: /^질문/ });
   await questions.click();
-  await assistant.click();
-  await expect(suggestions).toHaveAttribute("aria-selected", "true");
-  await assistant.click();
-  await expect(suggestions).toBeHidden();
-  await log.click();
   await expect(questions).toHaveAttribute("aria-checked", "true");
   await assistant.click();
-  await expect(suggestions).toHaveAttribute("aria-selected", "true");
+  await expect(panel.getByRole("heading", { name: "연구 도우미" })).toBeVisible();
+  await expect(questions).toBeHidden();
+  await log.click();
+  await expect(questions).toHaveAttribute("aria-checked", "true");
+  await log.click();
+  await expect(questions).toBeHidden();
+  await log.click();
+  await expect(questions).toHaveAttribute("aria-checked", "true");
 });
 
 test("글·자료 창에서 찾아 훑어보고, 준비 중인 미팅에 자료를 가져간다", async ({
@@ -349,9 +346,9 @@ test("휴대폰 홈의 바로가기 줄은 층을 그 세그먼트로 열고 뒤
     .getByRole("navigation", { name: "주요 메뉴" })
     .getByRole("button", { name: "연구 도우미" });
   await expect(tab).toHaveAttribute("aria-pressed", "true");
-  const segments = page.getByRole("radiogroup", { name: "옆 창 보기" });
-  await expect(segments.getByRole("radio", { name: "자료" })).toHaveAttribute(
-    "aria-checked",
+  const segments = page.getByRole("tablist", { name: "옆 창 보기" });
+  await expect(segments.getByRole("tab", { name: "자료" })).toHaveAttribute(
+    "aria-selected",
     "true",
   );
   await expect(page).not.toHaveURL(/panel=/);
@@ -606,7 +603,7 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await expect(body).toHaveText("비교 기준과 출처를 표에 함께 적었습니다.");
   await expect(saveStatus).toContainText("저장됨");
 
-  await page.getByRole("link", { name: "교수님께 보내기" }).click();
+  await page.goto(`${page.url()}${page.url().includes("?") ? "&" : "?"}new=review`);
   const send = page.getByRole("dialog", { name: "교수님께 보내기" });
   await send.getByRole("button", { name: "수정 결과 작성" }).click();
   const result = page.getByRole("dialog", { name: "수정 결과 작성" });

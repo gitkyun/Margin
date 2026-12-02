@@ -12,7 +12,7 @@ test("보관한 연구의 휴지통 이동을 되돌리면 보관함으로 돌�
   await page.goto("/r?view=archived");
   await action.click();
   await page.getByRole("menuitemradio", { name: "휴지통으로 옮기기" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "연구를 휴지통으로 옮길까요?" });
+  const dialog = page.getByRole("dialog", { name: "연구를 휴지통으로 옮길까요?" });
   await dialog.getByRole("button", { name: "휴지통으로 옮기기" }).click();
   await expect(action).toHaveCount(0);
   await page.getByRole("button", { name: "되돌리기", exact: true }).click();
@@ -123,7 +123,10 @@ for (const width of [390, 1440]) {
         const style = getComputedStyle(frame);
         const frameRect = frame.getBoundingClientRect();
         const contentRight = frameRect.right - parseFloat(style.paddingRight);
-        const buttons = [...footerNode.children].map((b) =>
+        // DialogFooter = Montage ActionArea. 버튼은 action-area-wrapper 안에 있어요.
+        const row =
+          footerNode.querySelector('[data-role="action-area-wrapper"]') ?? footerNode;
+        const buttons = [...row.children].map((b) =>
           b.getBoundingClientRect(),
         );
         const top = Math.min(...buttons.map((b) => b.top));

@@ -116,6 +116,12 @@ export function Tabs({
         data-overflow-start={overflow.start || undefined}
         data-overflow-end={overflow.end || undefined}
         onScroll={syncOverflow}
+        // 키보드(화살표·Home·End)로 옮긴 포커스는 선택을 바꾸지 않아서, 포커스 받은 탭도 보이게 끌어옵니다.
+        onFocus={(event) => {
+          const tab = event.target as HTMLElement;
+          if (tab.getAttribute("role") === "tab" && typeof tab.scrollIntoView === "function")
+            tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }}
       >
         <TabsList
           aria-label={label}
