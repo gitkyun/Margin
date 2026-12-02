@@ -40,3 +40,7 @@ verify_jwt = false
 [functions.file-copy-to-r2]
 # One-off, idempotent copy to R2 (copies only; never deletes originals).
 verify_jwt = false
+
+[functions.scholar]
+# The function authenticates callers with auth.getUser before dispatch.
+verify_jwt = false
