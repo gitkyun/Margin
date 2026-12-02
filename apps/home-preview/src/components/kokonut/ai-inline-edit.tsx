@@ -10,6 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import {
   ArrowUp,
   ChevronLeft,
@@ -24,6 +25,7 @@ import {
   motion,
   useReducedMotion,
 } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import {
   type ReactNode,
   type RefObject,
@@ -86,7 +88,6 @@ type Phase =
   | "discarding";
 type Action = "shorter" | "clearer" | "friendlier" | "grammar";
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const BAR_WIDTH = 384;
 const PAD = 16;
 const WORD = /\S+\s*/g;
@@ -792,7 +793,7 @@ export default function AIInlineEdit({
   const renderRegion = () => {
     if (!editing || phase === "thinking") {
       return (
-        <mark className="rounded-[3px] bg-[color-mix(in_srgb,var(--brand)_16%,transparent)] text-inherit [box-decoration-break:clone] ">
+        <mark className="rounded-(--radius-4) bg-[color-mix(in_srgb,var(--brand)_16%,transparent)] text-inherit [box-decoration-break:clone] ">
           {selected}
         </mark>
       );
@@ -817,7 +818,7 @@ export default function AIInlineEdit({
           {text.slice(0, flash.start)}
           <span
             className={cn(
-              "rounded-[3px] transition-colors duration-1000 [box-decoration-break:clone]",
+              "rounded-(--radius-4) transition-colors duration-1000 [box-decoration-break:clone]",
               flashOn
                 ? "bg-[color-mix(in_srgb,var(--success)_14%,transparent)] "
                 : "bg-transparent",
@@ -838,7 +839,7 @@ export default function AIInlineEdit({
     <MotionConfig reducedMotion="user">
       <div
         className={cn(
-          "w-full max-w-lg rounded-2xl bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
+          "w-full max-w-lg rounded-(--radius-16) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
           className,
         )}
         ref={rootRef}
@@ -848,17 +849,17 @@ export default function AIInlineEdit({
             aria-hidden="true"
             className="size-3.5 text-[var(--text-tertiary)] "
           />
-          <h2 className="min-w-0 flex-1 truncate font-medium text-[13px] text-[var(--text)] ">
+          <h2 className="min-w-0 flex-1 truncate font-medium kn-label2 text-[var(--text)] ">
             {title}
           </h2>
-          <span className="text-[12px] text-[var(--text-tertiary)] ">
+          <span className="kn-caption1 text-[var(--text-tertiary)] ">
             {t("초안")}
           </span>
         </header>
 
         <div
           className={cn(
-            "relative px-5 pt-4 transition-[padding] duration-200",
+            "relative px-5 pt-4 transition-[padding] duration-(--motion-duration-enter)",
             editing && "select-none",
           )}
           onPointerDown={() => {
@@ -878,7 +879,7 @@ export default function AIInlineEdit({
         >
           {doc.map((text, p) => (
             <p
-              className="mb-3 cursor-text text-[15px] text-[var(--text-secondary)] leading-7 selection:bg-[color-mix(in_srgb,var(--brand)_16%,transparent)] last:mb-0  "
+              className="mb-3 cursor-text kn-fs-body2 text-[var(--text-secondary)] leading-7 selection:bg-[color-mix(in_srgb,var(--brand)_16%,transparent)] last:mb-0  "
               data-para={p}
               // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs never reorder
               key={p}
@@ -892,18 +893,18 @@ export default function AIInlineEdit({
               <motion.div
                 animate={{ opacity: 1, scale: 1, x: bar.x, y: bar.y }}
                 aria-label={t("AI로 고쳐 쓰기")}
-                className="absolute top-0 left-0 z-20 origin-top-left overflow-hidden rounded-xl bg-[var(--surface-raised)] shadow-[0_12px_32px_-12px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.25)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  dark:shadow-[0_12px_32px_-12px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.7)] "
+                className="absolute top-0 left-0 z-20 origin-top-left overflow-hidden rounded-(--radius-16) bg-[var(--surface-raised)] shadow-[0_12px_32px_-12px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.25)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  dark:shadow-[0_12px_32px_-12px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.7)] "
                 exit={{
                   opacity: 0,
                   scale: 0.98,
-                  transition: { duration: 0.12, ease: EASE_OUT },
+                  transition: { duration: MOTION_DURATION.micro, ease: EASE_STANDARD },
                 }}
                 initial={{ opacity: 0, scale: 0.97, x: bar.x, y: bar.y - 4 }}
                 key="bar"
                 ref={barRef}
                 role="group"
                 style={{ width: bar.width }}
-                transition={{ duration: 0.2, ease: EASE_OUT }}
+                transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
               >
                 <BarBody phase={barPhase(phase)}>
                   {phase === "prompt" && (
@@ -918,7 +919,7 @@ export default function AIInlineEdit({
                   {(phase === "streaming" || phase === "thinking") && (
                     <div className="flex h-11 items-center gap-2 pr-1.5 pl-3">
                       <Dots />
-                      <p className="min-w-0 flex-1 truncate text-[13px] text-[var(--text-secondary)] ">
+                      <p className="min-w-0 flex-1 truncate kn-label2 text-[var(--text-secondary)] ">
                         {t("문장을 고쳐 쓰는 중")}
                         <span className="text-[var(--text-tertiary)] ">
                           {" "}
@@ -926,7 +927,7 @@ export default function AIInlineEdit({
                         </span>
                       </p>
                       <button
-                        className="flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12px] text-[var(--text-secondary)] transition-colors duration-100 hover:bg-[var(--surface-muted)] hover:text-[var(--text)]   "
+                        className="flex h-7 items-center gap-1.5 rounded-(--radius-12) px-2 kn-caption1 text-[var(--text-secondary)] transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] hover:text-[var(--text)]   "
                         onClick={() => {
                           if (phase === "thinking") {
                             stop();
@@ -972,7 +973,7 @@ export default function AIInlineEdit({
         </div>
 
         <footer className="flex h-10 items-center border-[color-mix(in_srgb,var(--text)_6%,transparent)] border-t px-5 ">
-          <p className="text-[12px] text-[var(--text-tertiary)] ">
+          <p className="kn-caption1 text-[var(--text-tertiary)] ">
             {t("고칠 문장을 선택해 주세요")}
           </p>
         </footer>
@@ -1020,7 +1021,7 @@ export function PromptBar({
       >
         <input
           aria-label={t("선택한 문장을 어떻게 고칠지 알려 주세요")}
-          className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--text)] outline-hidden placeholder:text-[var(--text-tertiary)]   [@media(pointer:coarse)]:text-base"
+          className="min-w-0 flex-1 bg-transparent kn-label2 text-[var(--text)] outline-hidden placeholder:text-[var(--text-tertiary)]   [@media(pointer:coarse)]:text-base"
           onChange={(event) => onInstruction(event.target.value)}
           placeholder={t("어떻게 고칠까요?")}
           ref={inputRef}
@@ -1028,7 +1029,7 @@ export function PromptBar({
         />
         <button
           aria-label={t("고쳐 쓰기")}
-          className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--text)] text-[var(--surface-raised)] transition-[background-color,opacity] duration-150 hover:bg-[var(--hover-fill)] active:bg-[var(--hover-fill)] disabled:opacity-30    "
+          className="flex size-7 shrink-0 items-center justify-center rounded-(--radius-12) bg-[var(--text)] text-[var(--surface-raised)] transition-[background-color,opacity] duration-(--motion-duration-micro) hover:bg-[var(--hover-fill)] active:bg-[var(--hover-fill)] disabled:opacity-30    "
           disabled={!instruction.trim()}
           type="submit"
         >
@@ -1036,14 +1037,14 @@ export function PromptBar({
         </button>
       </form>
       {error ? (
-        <p className="px-3 pb-2 text-[12px] text-[var(--danger)] " role="alert">
+        <p className="px-3 pb-2 kn-caption1 text-[var(--danger)] " role="alert">
           {error}
         </p>
       ) : null}
       <div className="flex flex-wrap gap-1 border-[color-mix(in_srgb,var(--text)_6%,transparent)] border-t p-1.5 ">
         {ACTIONS.map((action) => (
           <button
-            className="h-7 rounded-lg px-2.5 text-[12px] text-[var(--text-secondary)] outline-hidden transition-colors duration-100 hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:bg-[var(--surface-muted)]    "
+            className="h-7 rounded-(--radius-12) px-2.5 kn-caption1 text-[var(--text-secondary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:bg-[var(--surface-muted)]    "
             key={action.id}
             onClick={() => onRun(action.label)}
             type="button"
@@ -1082,11 +1083,11 @@ export function ReviewBar({
   onAccept: () => void;
 }) {
   const ghost =
-    "flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12px] text-[var(--text-secondary)] outline-hidden transition-colors duration-100 hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_15%,transparent)] disabled:pointer-events-none disabled:opacity-40    ";
+    "flex h-7 items-center gap-1.5 rounded-(--radius-12) px-2 kn-caption1 text-[var(--text-secondary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_15%,transparent)] disabled:pointer-events-none disabled:opacity-40    ";
   return (
     <div className="flex h-11 items-center gap-1 pr-1.5 pl-2">
       {count > 1 && (
-        <div className="flex shrink-0 items-center text-[12px] text-[var(--text-tertiary)] tabular-nums ">
+        <div className="flex shrink-0 items-center kn-caption1 text-[var(--text-tertiary)] tabular-nums ">
           <button
             aria-label={t("이전 제안")}
             className={cn(ghost, "px-1")}
@@ -1110,7 +1111,7 @@ export function ReviewBar({
       )}
       <p
         className={cn(
-          "min-w-0 truncate text-[12px] text-[var(--text-tertiary)] ",
+          "min-w-0 truncate kn-caption1 text-[var(--text-tertiary)] ",
           count > 1 ? "pl-0.5" : "pl-1",
         )}
       >
@@ -1135,14 +1136,14 @@ export function ReviewBar({
           {t("버리기")}
         </button>
         <button
-          className="flex h-7 items-center gap-1.5 rounded-lg bg-[var(--text)] px-2.5 font-medium text-[12px] text-[var(--surface-raised)] outline-hidden transition-colors duration-150 hover:bg-[var(--hover-fill)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_30%,transparent)] focus-visible:ring-offset-1 active:bg-[var(--hover-fill)]      "
+          className="flex h-7 items-center gap-1.5 rounded-(--radius-12) bg-[var(--text)] px-2.5 font-medium kn-caption1 text-[var(--surface-raised)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--hover-fill)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_30%,transparent)] focus-visible:ring-offset-1 active:bg-[var(--hover-fill)]      "
           disabled={unchanged}
           onClick={onAccept}
           ref={acceptRef}
           type="button"
         >
           {t("반영")}
-          <kbd className="font-sans text-[11px] opacity-60">{mod}↵</kbd>
+          <kbd className="font-sans kn-caption2 opacity-60">{mod}↵</kbd>
         </button>
       </div>
     </div>
@@ -1181,14 +1182,14 @@ function DiffRun({
     return (
       <span
         className={cn(
-          "transition-opacity duration-150",
+          "transition-opacity duration-(--motion-duration-micro)",
           settling && "opacity-0",
         )}
       >
         {done.length > 0 && (
           <del
             className={cn(
-              "transition-[color,text-decoration-color] duration-150",
+              "transition-[color,text-decoration-color] duration-(--motion-duration-micro)",
               discarding
                 ? "text-inherit no-underline decoration-transparent"
                 : "text-[var(--text-tertiary)] decoration-red-500/60  ",
@@ -1211,8 +1212,8 @@ function DiffRun({
     <span>
       <ins
         className={cn(
-          "rounded-[3px] no-underline transition-[background-color,color,opacity] duration-300 [box-decoration-break:clone]",
-          discarding && "opacity-0 duration-150",
+          "rounded-(--radius-4) no-underline transition-[background-color,color,opacity] duration-(--motion-duration-page) [box-decoration-break:clone]",
+          discarding && "opacity-0 duration-(--motion-duration-micro)",
           settling
             ? "bg-transparent"
             : "bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-[var(--success)]  ",
@@ -1223,7 +1224,7 @@ function DiffRun({
             animate={{ opacity: 1, filter: "blur(0px)" }}
             initial={{ opacity: 0, filter: "blur(3px)" }}
             key={r.op.key}
-            transition={{ duration: 0.24, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
           >
             {r.op.word}
             {k < done.length - 1 ? r.op.gap : ""}
@@ -1255,7 +1256,7 @@ function BarBody({ phase, children }: { phase: Phase; children: ReactNode }) {
     <motion.div
       animate={{ height }}
       initial={false}
-      transition={{ duration: 0.2, ease: EASE_OUT }}
+      transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
     >
       <div ref={innerRef}>
         <AnimatePresence initial={false} mode="popLayout">
@@ -1264,7 +1265,7 @@ function BarBody({ phase, children }: { phase: Phase; children: ReactNode }) {
             exit={{ opacity: 0, filter: "blur(2px)" }}
             initial={{ opacity: 0, filter: "blur(2px)" }}
             key={phase}
-            transition={{ duration: 0.15, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.exit, ease: EASE_STANDARD }}
           >
             {children}
           </motion.div>
@@ -1278,7 +1279,7 @@ function Caret() {
   return (
     <span
       aria-hidden="true"
-      className="ml-px inline-block h-[1.05em] w-[2px] translate-y-[3px] rounded-full bg-[var(--text)] "
+      className="ml-px inline-block h-[1.05em] w-[2px] translate-y-[3px] rounded-(--radius-full) bg-[var(--text)] "
     />
   );
 }
@@ -1289,7 +1290,7 @@ function Dots() {
       {[0, 1, 2].map((i) => (
         <motion.span
           animate={{ opacity: [0.25, 1, 0.25] }}
-          className="size-1 rounded-full bg-[var(--hover-fill)] "
+          className="size-1 rounded-(--radius-full) bg-[var(--hover-fill)] "
           key={i}
           transition={{
             duration: 1,
@@ -1326,7 +1327,7 @@ export function InlineDiffPreview({
     return () => clearTimeout(timer);
   }, [head, ops, reduceMotion]);
   return (
-    <p className="px-5 py-4 text-[15px] text-[var(--text-secondary)] leading-7">
+    <p className="px-5 py-4 kn-fs-body2 text-[var(--text-secondary)] leading-7">
       {runs(ops).map((run) => (
         <DiffRun
           head={reduceMotion ? ops.length : head}
@@ -1405,11 +1406,11 @@ export function InlineEditBar({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         aria-keyshortcuts={!focusPrompt ? "Meta+/ Control+/" : undefined}
         aria-label={t("AI로 고쳐 쓰기")}
-        className="fixed z-[100] origin-top-left overflow-hidden rounded-xl bg-[var(--surface-raised)] shadow-[0_12px_32px_-12px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.25)] ring-1 ring-[var(--line)]"
+        className="fixed z-[100] origin-top-left overflow-hidden rounded-(--radius-16) bg-[var(--surface-raised)] shadow-[0_12px_32px_-12px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.25)] ring-1 ring-[var(--line)]"
         exit={{
           opacity: 0,
           scale: 0.98,
-          transition: { duration: 0.12, ease: EASE_OUT },
+          transition: { duration: MOTION_DURATION.micro, ease: EASE_STANDARD },
         }}
         initial={{ opacity: 0, scale: 0.97, y: -4 }}
         role="group"
@@ -1418,7 +1419,7 @@ export function InlineEditBar({
           top: position.y,
           width: position.width,
         }}
-        transition={{ duration: 0.2, ease: EASE_OUT }}
+        transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
           if (event.key === "Escape") {
@@ -1447,11 +1448,11 @@ export function InlineEditBar({
           {phase === "thinking" && (
             <div className="flex h-11 items-center gap-2 pr-1.5 pl-3">
               <Dots />
-              <p className="min-w-0 flex-1 truncate text-[13px] text-[var(--text-secondary)]">
+              <p className="min-w-0 flex-1 truncate kn-label2 text-[var(--text-secondary)]">
                 {t("문장을 고쳐 쓰는 중")}
               </p>
               <button
-                className="flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
+                className="flex h-7 items-center gap-1.5 rounded-(--radius-12) px-2 kn-caption1 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
                 onClick={onStop}
                 type="button"
               >

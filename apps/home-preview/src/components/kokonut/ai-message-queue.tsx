@@ -1,4 +1,5 @@
 "use client";
+import "./kokonut-tokens.css";
 import { t } from "@/lib/i18n";
 
 /**
@@ -29,6 +30,7 @@ import {
   Reorder,
   useDragControls,
 } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import {
   type KeyboardEvent,
   useCallback,
@@ -104,7 +106,6 @@ interface AgentEntry {
 
 type Entry = UserEntry | AgentEntry;
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const APPLE = /Mac|iPhone|iPad/;
 
 const DEMO: Record<string, AgentResponse> = {
@@ -463,18 +464,18 @@ export default function AIMessageQueue({
     <MotionConfig reducedMotion="user">
       <div
         className={cn(
-          "flex w-full max-w-md flex-col rounded-2xl bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
+          "flex w-full max-w-md flex-col rounded-(--radius-16) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
           className,
         )}
         data-state={running ? "running" : "idle"}
       >
         <header className="flex items-center gap-2 border-[color-mix(in_srgb,var(--text)_6%,transparent)] border-b px-4 py-3 ">
-          <h2 className="min-w-0 flex-1 truncate font-medium text-[13px] text-[var(--text)] ">
+          <h2 className="min-w-0 flex-1 truncate font-medium kn-label2 text-[var(--text)] ">
             {title}
           </h2>
           <span
             className={cn(
-              "text-[12px] tabular-nums",
+              "kn-caption1 tabular-nums",
               running
                 ? "text-[var(--text-secondary)] "
                 : "text-[var(--text-tertiary)] ",
@@ -495,11 +496,11 @@ export default function AIMessageQueue({
                   animate={{ opacity: 1, y: 0 }}
                   initial={{ opacity: 0, y: 10 }}
                   key={entry.id}
-                  transition={{ duration: 0.3, ease: EASE_OUT }}
+                  transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD }}
                 >
                   {entry.role === "user" ? (
                     <div className="flex justify-end">
-                      <p className="max-w-[85%] rounded-2xl rounded-br-md bg-[var(--surface-muted)] px-3.5 py-2 text-[13px] text-[var(--text)] leading-snug  ">
+                      <p className="max-w-[85%] rounded-(--radius-16) rounded-br-(--radius-10) bg-[var(--surface-muted)] px-3.5 py-2 kn-fs-label2 text-[var(--text)] leading-snug  ">
                         {entry.text}
                       </p>
                     </div>
@@ -513,7 +514,7 @@ export default function AIMessageQueue({
         </div>
 
         <div className="p-2 pt-0">
-          <div className="rounded-xl bg-[var(--surface-muted)] ring-1 ring-[color-mix(in_srgb,var(--text)_7%,transparent)]  ">
+          <div className="rounded-(--radius-16) bg-[var(--surface-muted)] ring-1 ring-[color-mix(in_srgb,var(--text)_7%,transparent)]  ">
             <QueueList
               onClear={() => {
                 setQueue([]);
@@ -552,7 +553,7 @@ export default function AIMessageQueue({
             <div className="flex items-end gap-2 p-2">
               <textarea
                 aria-label={t("연구 도우미에게 질문")}
-                className="max-h-28 min-h-8 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-[13px] text-[var(--text)] leading-5 outline-hidden placeholder:text-[var(--text-tertiary)]   [@media(pointer:coarse)]:text-base"
+                className="max-h-28 min-h-8 flex-1 resize-none bg-transparent px-1.5 py-1.5 kn-fs-label2 text-[var(--text)] leading-5 outline-hidden placeholder:text-[var(--text-tertiary)]   [@media(pointer:coarse)]:text-base"
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={onKeyDown}
                 placeholder={
@@ -575,7 +576,7 @@ export default function AIMessageQueue({
               />
             </div>
           </div>
-          <p className="flex h-7 items-center gap-1 px-2 text-[11px] text-[var(--text-tertiary)] ">
+          <p className="flex h-7 items-center gap-1 px-2 kn-caption2 text-[var(--text-tertiary)] ">
             {running ? (
               <>
                 <CornerDownLeft aria-hidden="true" className="size-3" />
@@ -603,7 +604,7 @@ function AgentBlock({ entry }: { entry: AgentEntry }) {
     entry.status === "done" || (entry.live === true && entry.reply !== "");
   return (
     <div className="space-y-1.5">
-      <div className="flex h-5 items-center gap-2 text-[12px] text-[var(--text-tertiary)] ">
+      <div className="flex h-5 items-center gap-2 kn-caption1 text-[var(--text-tertiary)] ">
         {working ? (
           <>
             <Pulse />
@@ -615,7 +616,7 @@ function AgentBlock({ entry }: { entry: AgentEntry }) {
                   exit={{ y: -10, opacity: 0, filter: "blur(2px)" }}
                   initial={{ y: 10, opacity: 0, filter: "blur(2px)" }}
                   key={entry.step}
-                  transition={{ duration: 0.25, ease: EASE_OUT }}
+                  transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
                 >
                   {current}
                 </motion.span>
@@ -642,9 +643,9 @@ function AgentBlock({ entry }: { entry: AgentEntry }) {
         {showReply && (
           <motion.p
             animate={{ opacity: 1, filter: "blur(0px)" }}
-            className="text-[13px] text-[var(--text)] leading-relaxed "
+            className="kn-fs-label2 text-[var(--text)] leading-relaxed "
             initial={{ opacity: 0, filter: "blur(3px)" }}
-            transition={{ duration: 0.35, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD }}
           >
             {entry.reply}
           </motion.p>
@@ -691,7 +692,7 @@ function ComposerAction({
     initial: { opacity: 0, filter: "blur(2px)" },
     animate: { opacity: 1, filter: "blur(0px)" },
     exit: { opacity: 0, filter: "blur(2px)" },
-    transition: { duration: 0.14, ease: EASE_OUT },
+    transition: { duration: MOTION_DURATION.micro, ease: EASE_STANDARD },
   };
   // The wrapper fades, so the button's own disabled opacity still shows.
   return (
@@ -700,7 +701,7 @@ function ComposerAction({
         {mode === "stop" ? (
           <button
             aria-label={t("답변 중단")}
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--hover-fill)] text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--hover-fill)] active:bg-[color-mix(in_srgb,var(--hover-fill)_70%,transparent)]    "
+            className="flex size-8 shrink-0 items-center justify-center rounded-(--radius-12) bg-[var(--hover-fill)] text-[var(--text-secondary)] transition-colors duration-(--motion-duration-micro) hover:bg-[var(--hover-fill)] active:bg-[color-mix(in_srgb,var(--hover-fill)_70%,transparent)]    "
             onClick={onStop}
             type="button"
           >
@@ -709,7 +710,7 @@ function ComposerAction({
         ) : (
           <button
             aria-label={mode === "queue" ? t("대기 줄에 추가") : t("보내기")}
-            className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--text)] px-2.5 font-medium text-[12px] text-[var(--surface-raised)] transition-[background-color,opacity] duration-150 hover:bg-[var(--hover-fill)] active:bg-[var(--hover-fill)] disabled:opacity-30    "
+            className="flex h-8 shrink-0 items-center gap-1.5 rounded-(--radius-12) bg-[var(--text)] px-2.5 font-medium kn-caption1 text-[var(--surface-raised)] transition-[background-color,opacity] duration-(--motion-duration-micro) hover:bg-[var(--hover-fill)] active:bg-[var(--hover-fill)] disabled:opacity-30    "
             disabled={!draft.trim()}
             onClick={onSend}
             type="button"
@@ -773,17 +774,17 @@ export function QueueList({
           className="overflow-hidden"
           exit={{ height: 0, opacity: 0 }}
           initial={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.25, ease: EASE_OUT }}
+          transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
         >
           <div className="border-[color-mix(in_srgb,var(--text)_6%,transparent)] border-b px-1.5 pt-1.5 pb-1 ">
-            <div className="flex h-6 items-center gap-2 px-1.5 text-[11px] text-[var(--text-tertiary)] ">
+            <div className="flex h-6 items-center gap-2 px-1.5 kn-caption2 text-[var(--text-tertiary)] ">
               <span>
                 {paused ? t("대기 줄 일시 중지") : t("대기 중")}
                 <span className="ml-1 tabular-nums">{queue.length}</span>
               </span>
               {paused && (
                 <button
-                  className="flex items-center gap-1 rounded px-1 font-medium text-[var(--text)] transition-colors duration-100 hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]  "
+                  className="flex items-center gap-1 rounded-(--radius-4) px-1 font-medium text-[var(--text)] transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]  "
                   onClick={onResume}
                   type="button"
                 >
@@ -792,7 +793,7 @@ export function QueueList({
                 </button>
               )}
               <button
-                className="ml-auto rounded px-1 transition-colors duration-100 hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)]  "
+                className="ml-auto rounded-(--radius-4) px-1 transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)]  "
                 onClick={onClear}
                 type="button"
               >
@@ -882,17 +883,17 @@ function QueueRow({
   };
 
   const icon =
-    "flex size-6 shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] outline-hidden transition-colors duration-100 hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)] focus-visible:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] active:bg-[color-mix(in_srgb,var(--text)_10%,transparent)]  focus-visible:text-[var(--text)]     ";
+    "flex size-6 shrink-0 items-center justify-center rounded-(--radius-10) text-[var(--text-tertiary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)] focus-visible:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] active:bg-[color-mix(in_srgb,var(--text)_10%,transparent)]  focus-visible:text-[var(--text)]     ";
 
   return (
     <Reorder.Item
       animate={{ opacity: 1, y: 0 }}
-      className="group/row relative flex h-8 items-center gap-1 overflow-hidden rounded-lg bg-[var(--surface-raised)] pr-1 pl-0.5 ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)]  "
+      className="group/row relative flex h-8 items-center gap-1 overflow-hidden rounded-(--radius-12) bg-[var(--surface-raised)] pr-1 pl-0.5 ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)]  "
       dragControls={controls}
       dragListener={false}
-      exit={{ opacity: 0, y: -6, transition: { duration: 0.15 } }}
+      exit={{ opacity: 0, y: -6, transition: { duration: MOTION_DURATION.exit } }}
       initial={{ opacity: 0, y: 8 }}
-      transition={{ duration: 0.22, ease: EASE_OUT }}
+      transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
       value={message}
       whileDrag={{
         boxShadow: "0 8px 20px -8px rgb(0 0 0 / 0.25)",
@@ -921,16 +922,16 @@ function QueueRow({
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-[color-mix(in_srgb,var(--text)_25%,transparent)] "
           initial={false}
-          transition={{ duration: 0.4, ease: EASE_OUT }}
+          transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD }}
         />
       )}
-      <span className="w-3.5 shrink-0 text-center text-[11px] text-[var(--text-tertiary)] tabular-nums ">
+      <span className="w-3.5 shrink-0 text-center kn-caption2 text-[var(--text-tertiary)] tabular-nums ">
         {index + 1}
       </span>
       {editing ? (
         <input
           aria-label={t("대기 중인 질문 편집")}
-          className="h-6 min-w-0 flex-1 rounded-md bg-[var(--surface-muted)] px-1.5 text-[12px] text-[var(--text)] outline-hidden   [@media(pointer:coarse)]:text-base"
+          className="h-6 min-w-0 flex-1 rounded-(--radius-10) bg-[var(--surface-muted)] px-1.5 kn-caption1 text-[var(--text)] outline-hidden   [@media(pointer:coarse)]:text-base"
           onBlur={() => finish(true, false)}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={(event) => {
@@ -949,11 +950,11 @@ function QueueRow({
           value={value}
         />
       ) : (
-        <p className="min-w-0 flex-1 truncate px-1.5 text-[12px] text-[var(--text-secondary)] ">
+        <p className="min-w-0 flex-1 truncate px-1.5 kn-caption1 text-[var(--text-secondary)] ">
           {message.text}
         </p>
       )}
-      <div className="flex shrink-0 items-center opacity-100 transition-opacity duration-150 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-within:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100">
+      <div className="flex shrink-0 items-center opacity-100 transition-opacity duration-(--motion-duration-micro) [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-within:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100">
         <button
           aria-label={t("편집")}
           className={icon}
@@ -993,7 +994,7 @@ function Pulse() {
     >
       <motion.span
         animate={{ opacity: [0.35, 1, 0.35] }}
-        className="size-1.5 rounded-full bg-[var(--text)] "
+        className="size-1.5 rounded-(--radius-full) bg-[var(--text)] "
         transition={{
           duration: 1.2,
           repeat: Number.POSITIVE_INFINITY,

@@ -1,4 +1,5 @@
 "use client";
+import "./kokonut-tokens.css";
 import { t } from "@/lib/i18n";
 
 /**
@@ -27,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import {
   type ReactNode,
   useEffect,
@@ -46,8 +48,7 @@ import { Textarea } from "@/components/kokonut/primitives/textarea";
 import { useAutoResizeTextarea } from "@/components/kokonut/primitives/use-auto-resize-textarea";
 import { cn } from "@/lib/utils";
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const EASE_OUT_CSS = "ease-[cubic-bezier(0.23,1,0.32,1)]";
+const EASE_OUT_CSS = "ease-(--motion-ease-standard)";
 const WWW = /^www\./;
 
 export interface SearchTool {
@@ -158,8 +159,8 @@ function SourceAvatar({
     <span
       aria-hidden="true"
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-[var(--surface-raised)] [&_img]:size-full [&_svg]:size-3",
-        size === "md" ? "size-6 text-[11px]" : "size-5 text-[10px]",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-(--radius-full) font-semibold text-[var(--surface-raised)] [&_img]:size-full [&_svg]:size-3",
+        size === "md" ? "size-6 kn-caption2" : "size-5 kn-caption2",
         ring
           ? "ring-2 ring-[var(--line)] "
           : "ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)] ",
@@ -179,7 +180,7 @@ function SourceStack({ sources }: { sources: SearchSource[] }) {
   const shown = sources.slice(-STACK_MAX);
   if (shown.length === 0) {
     return (
-      <span className="size-5 shrink-0 rounded-full border border-[color-mix(in_srgb,var(--text)_15%,transparent)] border-dashed " />
+      <span className="size-5 shrink-0 rounded-(--radius-full) border border-[color-mix(in_srgb,var(--text)_15%,transparent)] border-dashed " />
     );
   }
   // Sites stack up as they are read; the newest lands at the end.
@@ -190,11 +191,11 @@ function SourceStack({ sources }: { sources: SearchSource[] }) {
           <motion.span
             animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
             className={cn(i > 0 && "-ml-1")}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
+            exit={{ opacity: 0, transition: { duration: MOTION_DURATION.micro } }}
             initial={{ opacity: 0, x: -6, filter: "blur(2px)" }}
             key={source.key ?? source.domain}
             layout="position"
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
           >
             <SourceAvatar ring source={source} />
           </motion.span>
@@ -209,8 +210,8 @@ function SourceStack({ sources }: { sources: SearchSource[] }) {
  * (Change, Sources) share it so the bands read as one piece.
  */
 const frameKey = cn(
-  "flex h-6 shrink-0 items-center gap-1.5 rounded-md bg-[var(--surface-raised)] px-2 font-medium text-[11px] text-[var(--text)] shadow-[0_1px_1px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] outline-hidden ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]",
-  "transition-[background-color,box-shadow] duration-150",
+  "flex h-6 shrink-0 items-center gap-1.5 rounded-(--radius-10) bg-[var(--surface-raised)] px-2 font-medium kn-caption2 text-[var(--text)] shadow-[0_1px_1px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] outline-hidden ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]",
+  "transition-[background-color,box-shadow] duration-(--motion-duration-micro)",
   EASE_OUT_CSS,
   "hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_20%,transparent)]",
   "  dark:shadow-none   ",
@@ -225,15 +226,15 @@ function SourceList({ id, sources }: { id: string; sources: SearchSource[] }) {
       exit={{ height: 0, opacity: 0 }}
       id={id}
       initial={{ height: 0, opacity: 0 }}
-      transition={{ duration: 0.25, ease: EASE_OUT }}
+      transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
     >
-      <ol className="max-h-60 overflow-y-auto rounded-[18px] bg-[var(--surface-raised)] py-1 shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ">
+      <ol className="max-h-60 overflow-y-auto rounded-(--radius-20) bg-[var(--surface-raised)] py-1 shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ">
         {sources.map((source, i) => (
           <motion.li
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             className={cn(
-              "mx-1 flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-xs",
-              "transition-colors duration-150",
+              "mx-1 flex h-9 items-center gap-2.5 rounded-(--radius-16) px-2.5 kn-caption1",
+              "transition-colors duration-(--motion-duration-micro)",
               EASE_OUT_CSS,
               "hover:bg-[color-mix(in_srgb,var(--text)_3%,transparent)] ",
             )}
@@ -241,8 +242,8 @@ function SourceList({ id, sources }: { id: string; sources: SearchSource[] }) {
             key={source.key ?? source.domain}
             // A short cascade, capped so a long list doesn't drag.
             transition={{
-              duration: 0.2,
-              ease: EASE_OUT,
+              duration: MOTION_DURATION.enter,
+              ease: EASE_STANDARD,
               delay: Math.min(i, 8) * 0.03,
             }}
           >
@@ -253,7 +254,7 @@ function SourceList({ id, sources }: { id: string; sources: SearchSource[] }) {
             <span className="hidden shrink-0 text-[var(--text-tertiary)] sm:block ">
               {source.domain}
             </span>
-            <span className="w-5 shrink-0 text-right text-[11px] text-[var(--text-tertiary)] tabular-nums ">
+            <span className="w-5 shrink-0 text-right kn-caption2 text-[var(--text-tertiary)] tabular-nums ">
               {i + 1}
             </span>
           </motion.li>
@@ -321,12 +322,12 @@ function Trace({
   return (
     <div>
       {/* A band on the frame, the twin of the header above the card. */}
-      <div className="flex h-9 items-center gap-2.5 pr-1.5 pl-3 text-xs">
+      <div className="flex h-9 items-center gap-2.5 pr-1.5 pl-3 kn-caption1">
         {tool?.readsSources || !ToolIcon ? (
           <SourceStack sources={sources} />
         ) : (
           <span
-            className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--surface-raised)] text-(--tool) ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  "
+            className="flex size-5 shrink-0 items-center justify-center rounded-(--radius-full) bg-[var(--surface-raised)] text-(--tool) ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  "
             style={
               { "--tool": tool?.color ?? "currentColor" } as React.CSSProperties
             }
@@ -347,7 +348,7 @@ function Trace({
               exit={{ opacity: 0, filter: "blur(2px)", y: -6 }}
               initial={{ opacity: 0, filter: "blur(2px)", y: 6 }}
               key={label}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
+              transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
             >
               {label}
               {phase === "working" && sources.length > 0 && (
@@ -371,14 +372,14 @@ function Trace({
               className={frameKey}
               initial={{ opacity: 0, filter: "blur(2px)" }}
               onClick={onToggle}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
+              transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
               type="button"
             >
               {expanded ? t("근거 접기") : t("근거 보기")}
               <ChevronDown
                 aria-hidden="true"
                 className={cn(
-                  "size-3 opacity-50 transition-transform duration-200",
+                  "size-3 opacity-50 transition-transform duration-(--motion-duration-enter)",
                   EASE_OUT_CSS,
                   expanded && "rotate-180",
                 )}
@@ -396,8 +397,8 @@ function Trace({
 }
 
 const ghostButton = cn(
-  "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[var(--text-secondary)] text-xs outline-hidden ",
-  "transition-[background-color,color] duration-150",
+  "flex h-8 shrink-0 items-center gap-1.5 rounded-(--radius-full) px-2.5 text-[var(--text-secondary)] kn-caption1 outline-hidden ",
+  "transition-[background-color,color] duration-(--motion-duration-micro)",
   EASE_OUT_CSS,
   "hover:bg-[color-mix(in_srgb,var(--text)_4%,transparent)] hover:text-[var(--text)]  ",
   "data-[state=open]:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] data-[state=open]:text-[var(--text)]  ",
@@ -405,7 +406,7 @@ const ghostButton = cn(
 );
 
 const menuPanel =
-  "origin-(--radix-dropdown-menu-content-transform-origin) rounded-xl border-[color-mix(in_srgb,var(--text)_10%,transparent)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)]  ";
+  "origin-(--radix-dropdown-menu-content-transform-origin) rounded-(--radius-16) border-[color-mix(in_srgb,var(--text)_10%,transparent)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)]  ";
 
 /**
  * Width of what an element holds, so its wrapper can animate to it rather
@@ -442,7 +443,7 @@ function RunsLeft({ left, limit }: { left: number; limit: number }) {
       {Array.from({ length: limit }, (_, i) => (
         <span
           className={cn(
-            "size-1.5 rounded-full",
+            "size-1.5 rounded-(--radius-full)",
             i < left
               ? "bg-(--tool)"
               : "bg-[color-mix(in_srgb,var(--text)_10%,transparent)] ",
@@ -500,9 +501,9 @@ function ToolPill({
   return (
     <motion.div
       animate={{ width }}
-      className="h-8 min-w-0 shrink-0 overflow-hidden rounded-full"
+      className="h-8 min-w-0 shrink-0 overflow-hidden rounded-(--radius-full)"
       style={{ "--tool": tool?.color ?? "currentColor" } as React.CSSProperties}
-      transition={{ duration: 0.25, ease: EASE_OUT }}
+      transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
     >
       <span className="flex h-full w-max items-center" ref={innerRef}>
         <DropdownMenu modal={false} onOpenChange={onOpenChange} open={open}>
@@ -516,8 +517,8 @@ function ToolPill({
               className={cn(
                 // A plain ghost control, like the model picker: no outline,
                 // just the tool's coloured icon and its name.
-                "group flex h-8 items-center gap-1.5 rounded-full pr-2 pl-2.5 text-xs outline-hidden",
-                "transition-[background-color,color] duration-150",
+                "group flex h-8 items-center gap-1.5 rounded-(--radius-full) pr-2 pl-2.5 kn-caption1 outline-hidden",
+                "transition-[background-color,color] duration-(--motion-duration-micro)",
                 EASE_OUT_CSS,
                 "focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_15%,transparent)] ",
                 "hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)] data-[state=open]:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] data-[state=open]:text-[var(--text)]    ",
@@ -535,7 +536,7 @@ function ToolPill({
                     exit={{ opacity: 0, filter: "blur(2px)", rotate: 30 }}
                     initial={{ opacity: 0, filter: "blur(2px)", rotate: -30 }}
                     key={tool?.id ?? "tools"}
-                    transition={{ duration: 0.18, ease: EASE_OUT }}
+                    transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
                   >
                     <Icon aria-hidden="true" className="size-4" />
                   </motion.span>
@@ -549,7 +550,7 @@ function ToolPill({
                     exit={{ opacity: 0, filter: "blur(2px)", y: -4 }}
                     initial={{ opacity: 0, filter: "blur(2px)", y: 4 }}
                     key={label}
-                    transition={{ duration: 0.18, ease: EASE_OUT }}
+                    transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
                   >
                     {label}
                   </motion.span>
@@ -558,7 +559,7 @@ function ToolPill({
               <ChevronDown
                 aria-hidden="true"
                 className={cn(
-                  "size-3 shrink-0 opacity-50 transition-transform duration-200 group-data-[state=open]:rotate-180",
+                  "size-3 shrink-0 opacity-50 transition-transform duration-(--motion-duration-enter) group-data-[state=open]:rotate-180",
                   EASE_OUT_CSS,
                 )}
               />
@@ -574,7 +575,7 @@ function ToolPill({
             side="bottom"
             sideOffset={8}
           >
-            <div className="flex items-center justify-between px-2 pt-1.5 pb-1 text-[11px] text-[var(--text-tertiary)] ">
+            <div className="flex items-center justify-between px-2 pt-1.5 pb-1 kn-caption2 text-[var(--text-tertiary)] ">
               <span>{t("요청 종류")}</span>
               <span>
                 {t("숫자 1~{count}로 골라요", { count: tools.length })}
@@ -589,7 +590,7 @@ function ToolPill({
                 <DropdownMenuCheckboxItem
                   checked={isSelected}
                   className={cn(
-                    "group/item flex items-center gap-2.5 rounded-lg px-2 py-1.5 [&>span:first-child]:hidden",
+                    "group/item flex items-center gap-2.5 rounded-(--radius-12) px-2 py-1.5 [&>span:first-child]:hidden",
                     "focus:bg-[color-mix(in_srgb,var(--text)_4%,transparent)] ",
                   )}
                   disabled={spent}
@@ -611,7 +612,7 @@ function ToolPill({
                     <span className="flex items-center gap-2">
                       <span
                         className={cn(
-                          "truncate text-xs",
+                          "truncate kn-caption1",
                           isSelected
                             ? "text-[var(--text)] "
                             : "text-[var(--text-secondary)] ",
@@ -624,7 +625,7 @@ function ToolPill({
                       )}
                     </span>
                     {item.hint && (
-                      <span className="block truncate text-[11px] text-[var(--text-tertiary)] ">
+                      <span className="block truncate kn-caption2 text-[var(--text-tertiary)] ">
                         {spent ? t("오늘은 다 썼어요") : item.hint}
                       </span>
                     )}
@@ -636,7 +637,7 @@ function ToolPill({
                       strokeWidth={2.25}
                     />
                   ) : (
-                    <kbd className="w-3.5 shrink-0 text-center font-sans text-[11px] text-[var(--text-tertiary)] tabular-nums ">
+                    <kbd className="w-3.5 shrink-0 text-center font-sans kn-caption2 text-[var(--text-tertiary)] tabular-nums ">
                       {i + 1}
                     </kbd>
                   )}
@@ -651,8 +652,8 @@ function ToolPill({
               animate={{ opacity: 1, filter: "blur(0px)" }}
               aria-label={t("{label} 선택 해제", { label: tool.label })}
               className={cn(
-                "flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--text-tertiary)] outline-hidden ",
-                "transition-[background-color,color] duration-150",
+                "flex size-6 shrink-0 items-center justify-center rounded-(--radius-full) text-[var(--text-tertiary)] outline-hidden ",
+                "transition-[background-color,color] duration-(--motion-duration-micro)",
                 EASE_OUT_CSS,
                 "hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)]  ",
                 "focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_15%,transparent)] ",
@@ -660,11 +661,11 @@ function ToolPill({
               exit={{
                 opacity: 0,
                 filter: "blur(2px)",
-                transition: { duration: 0.1 },
+                transition: { duration: MOTION_DURATION.micro },
               }}
               initial={{ opacity: 0, filter: "blur(2px)" }}
               onClick={() => onSelect(null)}
-              transition={{ duration: 0.18, ease: EASE_OUT }}
+              transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
               type="button"
             >
               <X aria-hidden="true" className="size-3.5" />
@@ -705,7 +706,7 @@ function ModelMenu({
                 exit={{ opacity: 0, filter: "blur(2px)" }}
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 key={selected}
-                transition={{ duration: reduceMotion ? 0 : 0.15, ease: EASE_OUT }}
+                transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.exit, ease: EASE_STANDARD }}
               >
                 {/* Phones get the family name only, to leave room for the chip. */}
                 <span className="sm:hidden">{selected.split(" ")[0]}</span>
@@ -716,7 +717,7 @@ function ModelMenu({
           <ChevronDown
             aria-hidden="true"
             className={cn(
-              "size-3.5 opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180",
+              "size-3.5 opacity-60 transition-transform duration-(--motion-duration-enter) group-data-[state=open]:rotate-180",
               EASE_OUT_CSS,
             )}
           />
@@ -732,7 +733,7 @@ function ModelMenu({
         {models.map((model) => (
           <DropdownMenuItem
             className={cn(
-              "flex h-8 items-center gap-2 rounded-lg px-2 text-xs",
+              "flex h-8 items-center gap-2 rounded-(--radius-12) px-2 kn-caption1",
               model === selected
                 ? "text-[var(--text)] "
                 : "text-[var(--text-tertiary)] ",
@@ -759,17 +760,17 @@ function FileChip({ file, onRemove }: { file: File; onRemove: () => void }) {
   return (
     <motion.li
       animate={{ opacity: 1, filter: "blur(0px)" }}
-      className="flex h-8 max-w-48 items-center gap-1.5 rounded-lg bg-[color-mix(in_srgb,var(--text)_4%,transparent)] pr-1 pl-2 text-[var(--text-secondary)] text-xs  "
-      exit={{ opacity: 0, filter: "blur(2px)", transition: { duration: 0.1 } }}
+      className="flex h-8 max-w-48 items-center gap-1.5 rounded-(--radius-12) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] pr-1 pl-2 text-[var(--text-secondary)] kn-caption1  "
+      exit={{ opacity: 0, filter: "blur(2px)", transition: { duration: MOTION_DURATION.micro } }}
       initial={{ opacity: 0, filter: "blur(2px)" }}
       layout="position"
-      transition={{ duration: 0.18, ease: EASE_OUT }}
+      transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
     >
       <FileText aria-hidden="true" className="size-3.5 shrink-0" />
       <span className="truncate">{file.name}</span>
       <button
         aria-label={t("{name} 첨부 해제", { name: file.name })}
-        className="flex size-6 shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] outline-hidden transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_15%,transparent)]    "
+        className="flex size-6 shrink-0 items-center justify-center rounded-(--radius-10) text-[var(--text-tertiary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_15%,transparent)]    "
         onClick={onRemove}
         type="button"
       >
@@ -800,11 +801,11 @@ function ToolHeader({
     animate: { opacity: 1, filter: "blur(0px)", y: 0 },
     exit: { opacity: 0, filter: "blur(2px)", y: -6 },
     initial: { opacity: 0, filter: "blur(2px)", y: 6 },
-    transition: { duration: 0.2, ease: EASE_OUT },
+    transition: { duration: MOTION_DURATION.enter, ease: EASE_STANDARD },
   };
   return (
     <div
-      className="flex h-9 items-center gap-2 overflow-hidden pr-1.5 pl-3 text-xs"
+      className="flex h-9 items-center gap-2 overflow-hidden pr-1.5 pl-3 kn-caption1"
       style={{ "--tool": tool?.color ?? "currentColor" } as React.CSSProperties}
     >
       <span className="relative min-w-0 flex-1">
@@ -842,7 +843,7 @@ function ToolHeader({
         type="button"
       >
         {tool ? t("바꾸기") : t("요청 종류 고르기")}
-        <kbd className="flex size-4 items-center justify-center rounded-[4px] bg-[color-mix(in_srgb,var(--text)_5%,transparent)] font-normal font-sans text-[10px] text-[var(--text-tertiary)]  ">
+        <kbd className="flex size-4 items-center justify-center rounded-(--radius-4) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] font-normal font-sans kn-caption2 text-[var(--text-tertiary)]  ">
           /
         </kbd>
       </button>
@@ -872,8 +873,8 @@ function SendStopButton({
       animate={{ width }}
       aria-label={running ? t("중단") : t("질문 보내기")}
       className={cn(
-        "h-8 shrink-0 overflow-hidden rounded-[10px]",
-        "transition-[background-color,color,box-shadow] duration-150",
+        "h-8 shrink-0 overflow-hidden rounded-(--radius-10)",
+        "transition-[background-color,color,box-shadow] duration-(--motion-duration-micro)",
         EASE_OUT_CSS,
         "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
         live
@@ -882,28 +883,28 @@ function SendStopButton({
       )}
       disabled={!live}
       onClick={running ? onStop : onSubmit}
-      transition={{ duration: 0.2, ease: EASE_OUT }}
+      transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
       type="button"
     >
       <span className="flex h-full w-max items-center" ref={innerRef}>
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
             animate={{ opacity: 1, filter: "blur(0px)" }}
-            className="flex h-8 items-center gap-1.5 px-2 font-medium text-xs sm:pr-2 sm:pl-3"
+            className="flex h-8 items-center gap-1.5 px-2 font-medium kn-caption1 sm:pr-2 sm:pl-3"
             exit={{
               opacity: 0,
               filter: "blur(2px)",
-              transition: { duration: 0.08 },
+              transition: { duration: MOTION_DURATION.micro },
             }}
             initial={{ opacity: 0, filter: "blur(2px)" }}
             key={face}
-            transition={{ duration: 0.16, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.exit, ease: EASE_STANDARD }}
           >
             {face === "stop" ? (
               <>
                 <span className="max-sm:hidden">{t("중단")}</span>
                 <span className="flex size-4 items-center justify-center">
-                  <span className="size-2 rounded-[2px] bg-current" />
+                  <span className="size-2 rounded-(--radius-4) bg-current" />
                 </span>
               </>
             ) : (
@@ -1103,7 +1104,7 @@ export default function AI_Input_Search({
       <div className={cn("mx-auto w-full max-w-lg py-4", className)}>
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents lint/a11y/noNoninteractiveElementInteractions: pointer-only shortcut; the textarea and buttons inside are keyboard reachable */}
         <div
-          className="relative w-full cursor-text rounded-[22px] bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 text-left "
+          className="relative w-full cursor-text rounded-(--radius-24) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 text-left "
           onClick={(e) => handleContainerClick(e.target)}
         >
           <ToolHeader
@@ -1114,9 +1115,9 @@ export default function AI_Input_Search({
           {/* Card on a soft frame, as in AI Prompt; the trace opens in the frame. */}
           <div
             className={cn(
-              "flex flex-col rounded-[18px] bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
+              "flex flex-col rounded-(--radius-20) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
               "shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04),0_6px_20px_-10px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.12)]",
-              "transition-shadow duration-150 has-[textarea:focus-visible]:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
+              "transition-shadow duration-(--motion-duration-micro) has-[textarea:focus-visible]:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
             )}
           >
             <AnimatePresence initial={false}>
@@ -1126,7 +1127,7 @@ export default function AI_Input_Search({
                   className="overflow-hidden"
                   exit={{ height: 0, opacity: 0 }}
                   initial={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2, ease: EASE_OUT }}
+                  transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
                 >
                   <ul
                     aria-label={t("첨부한 파일")}
@@ -1174,10 +1175,10 @@ export default function AI_Input_Search({
                   setFiles((current) => [...current, ...picked]);
                 }
               }}
-              // shadow-none and md:text-[15px] beat the shadow-xs and
+              // shadow-none and md:text-(length:--typography-body2-fontSize) md:leading-(--typography-body2-lineHeight) beat the shadow-xs and
               // md:text-sm of the current shadcn Textarea. Touch screens get 16px so
               // iOS does not zoom into the field on focus.
-              className="min-h-[56px] w-full resize-none rounded-none border-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] text-[var(--text)] leading-relaxed shadow-none placeholder:text-[var(--text-tertiary)] focus-visible:ring-0 focus-visible:ring-offset-0 md:text-[15px] dark:bg-transparent   [@media(pointer:coarse)]:text-base"
+              className="min-h-[56px] w-full resize-none rounded-(--radius-0) border-none bg-transparent px-4 pt-3.5 pb-1 kn-fs-body2 text-[var(--text)] leading-relaxed shadow-none placeholder:text-[var(--text-tertiary)] focus-visible:ring-0 focus-visible:ring-offset-0 md:text-(length:--typography-body2-fontSize) md:leading-(--typography-body2-lineHeight) dark:bg-transparent   [@media(pointer:coarse)]:text-base"
               onChange={(e) => {
                 setValue(e.target.value);
                 adjustHeight();
@@ -1218,8 +1219,8 @@ export default function AI_Input_Search({
                 <button
                   aria-label={t("파일 첨부")}
                   className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] outline-hidden ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  ",
-                    "transition-[background-color,color] duration-150",
+                    "flex size-8 shrink-0 items-center justify-center rounded-(--radius-full) text-[var(--text-secondary)] outline-hidden ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  ",
+                    "transition-[background-color,color] duration-(--motion-duration-micro)",
                     EASE_OUT_CSS,
                     "hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)]  ",
                     "focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
@@ -1292,7 +1293,7 @@ export default function AI_Input_Search({
                 className="overflow-hidden"
                 exit={{ height: 0, opacity: 0 }}
                 initial={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2, ease: EASE_OUT }}
+                transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
               >
                 <div>
                   <Trace

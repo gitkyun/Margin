@@ -10,8 +10,10 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import { Globe, Video } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import { type ReactNode, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -71,7 +73,6 @@ export interface AIScheduleProps {
 
 type Status = "pick" | "booking" | "booked";
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 /** The day strip runs from 8:00 to 18:00. */
 const DAY_START = 8;
 const DAY_HOURS = 10;
@@ -214,18 +215,18 @@ export default function AISchedule({
         data-state={error ? "error" : status}
       >
         {shown.prompt ? (
-          <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[var(--surface-muted)] px-3.5 py-2 text-[14px] text-[var(--text)] leading-snug  ">
+          <p className="max-w-[85%] self-end rounded-(--radius-16) rounded-br-(--radius-10) bg-[var(--surface-muted)] px-3.5 py-2 kn-fs-label1 text-[var(--text)] leading-snug  ">
             {shown.prompt}
           </p>
         ) : null}
         {shown.message ? (
-          <p className="text-[15px] text-[var(--text)] leading-7 ">
+          <p className="kn-fs-body2 text-[var(--text)] leading-7 ">
             {shown.message}
           </p>
         ) : null}
 
-        <div className="rounded-[22px] bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 ">
-          <div className="flex h-8 items-center justify-between px-3 text-[12px] text-[var(--text-tertiary)] ">
+        <div className="rounded-(--radius-24) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 ">
+          <div className="flex h-8 items-center justify-between px-3 kn-caption1 text-[var(--text-tertiary)] ">
             <span className="truncate">
               <span className="font-medium text-[var(--text-secondary)] ">
                 {duration}
@@ -239,7 +240,7 @@ export default function AISchedule({
           </div>
 
           <fieldset
-            className="min-w-0 rounded-[18px] bg-[var(--surface-raised)] p-1 shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] ring-1 ring-[color-mix(in_srgb,var(--text)_6%,transparent)]  "
+            className="min-w-0 rounded-(--radius-20) bg-[var(--surface-raised)] p-1 shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] ring-1 ring-[color-mix(in_srgb,var(--text)_6%,transparent)]  "
             disabled={status !== "pick" || availability?.disabled}
           >
             <legend className="sr-only">{t("가능한 시간 선택")}</legend>
@@ -251,7 +252,7 @@ export default function AISchedule({
                   exit={{ height: 0, opacity: 0 }}
                   initial={{ height: 0, opacity: 0 }}
                   key={s.id}
-                  transition={{ duration: 0.35, ease: EASE_OUT }}
+                  transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD }}
                 >
                   <SlotRow
                     booked={status === "booked"}
@@ -284,10 +285,10 @@ export default function AISchedule({
               {status === "booked" ? (
                 <motion.span
                   animate={{ opacity: 1, filter: "blur(0px)" }}
-                  className="flex min-w-0 flex-1 items-center gap-2.5 text-[12.5px] text-[var(--text-secondary)] "
+                  className="flex min-w-0 flex-1 items-center gap-2.5 kn-caption1 text-[var(--text-secondary)] "
                   initial={{ opacity: 0, filter: "blur(3px)" }}
                   key="sent"
-                  transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.2 }}
+                  transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD, delay: 0.2 }}
                 >
                   <span className="flex gap-0.5">
                     <Avatar person={me} tone="you" />
@@ -316,9 +317,9 @@ export default function AISchedule({
           {status === "booked" && shown.confirmation ? (
             <motion.p
               animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-              className="text-[15px] text-[var(--text)] leading-7 "
+              className="kn-fs-body2 text-[var(--text)] leading-7 "
               initial={{ opacity: 0, filter: "blur(4px)", y: 4 }}
-              transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.45 }}
+              transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD, delay: 0.45 }}
             >
               {shown.confirmation(slot)}
             </motion.p>
@@ -339,13 +340,13 @@ function Footnote({ error }: { error?: string }) {
     return (
       <motion.span
         animate={{ opacity: 1 }}
-        className="min-w-0 flex-1 truncate text-[12px] text-[var(--danger)] "
+        className="min-w-0 flex-1 truncate kn-caption1 text-[var(--danger)] "
         exit={{ opacity: 0 }}
         initial={{ opacity: 0 }}
         key="error"
         role="alert"
         title={error}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: MOTION_DURATION.enter }}
       >
         {error}
       </motion.span>
@@ -353,10 +354,10 @@ function Footnote({ error }: { error?: string }) {
   }
   return (
     <motion.span
-      className="flex min-w-0 flex-1 items-center gap-3 text-[11.5px] text-[var(--text-tertiary)] "
+      className="flex min-w-0 flex-1 items-center gap-3 kn-caption1 text-[var(--text-tertiary)] "
       exit={{ opacity: 0, filter: "blur(3px)" }}
       key="legend"
-      transition={{ duration: 0.2 }}
+      transition={{ duration: MOTION_DURATION.enter }}
     >
       <Key className="bg-[var(--hover-fill)] " label={t("선택 안 함")} />
       <Key className="bg-[var(--brand)]" label={t("후보 시간")} />
@@ -386,7 +387,7 @@ function SlotRow({
   return (
     <label
       className={cn(
-        "relative block rounded-[14px] p-2.5 transition-colors duration-150 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-[color-mix(in_srgb,var(--brand)_40%,transparent)]",
+        "relative block rounded-(--radius-14) p-2.5 transition-colors duration-(--motion-duration-micro) has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-[color-mix(in_srgb,var(--brand)_40%,transparent)]",
         booked ? "cursor-default" : "cursor-pointer",
         !booked &&
           checked &&
@@ -403,11 +404,11 @@ function SlotRow({
           type={multiple ? "checkbox" : "radio"}
           value={slot.id}
         />
-        <span className="flex w-10 shrink-0 flex-col overflow-hidden rounded-[9px] bg-[var(--surface-raised)] text-center ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ">
-          <span className="bg-[var(--danger)] py-px font-semibold text-[8.5px] text-[var(--surface-raised)] uppercase tracking-wider">
+        <span className="flex w-10 shrink-0 flex-col overflow-hidden rounded-(--radius-8) bg-[var(--surface-raised)] text-center ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ">
+          <span className="bg-[var(--danger)] py-px font-semibold kn-caption2 text-[var(--surface-raised)] uppercase tracking-wider">
             {slot.month}
           </span>
-          <span className="py-0.5 font-semibold text-[15px] text-[var(--text)] leading-5 ">
+          <span className="py-0.5 font-semibold kn-fs-body2 text-[var(--text)] leading-5 ">
             {slot.day}
           </span>
         </span>
@@ -416,16 +417,16 @@ function SlotRow({
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              className="block truncate font-medium text-[13.5px] text-[var(--text)] "
+              className="block truncate font-medium kn-label2 text-[var(--text)] "
               exit={{ opacity: 0, y: -4, filter: "blur(2px)" }}
               initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
               key={booked ? "title" : "time"}
-              transition={{ duration: 0.25, ease: EASE_OUT }}
+              transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
             >
               {booked ? title : `${slot.weekday} · ${slot.time}`}
             </motion.span>
           </AnimatePresence>
-          <span className="mt-0.5 block truncate text-[12px] text-[var(--text-tertiary)] ">
+          <span className="mt-0.5 block truncate kn-caption1 text-[var(--text-tertiary)] ">
             {booked
               ? `${slot.weekday} · ${slot.time}`
               : (slot.note ?? t("참여자가 고른 시간이에요"))}
@@ -436,10 +437,10 @@ function SlotRow({
           {booked ? (
             <motion.span
               animate={{ opacity: 1, x: 0 }}
-              className="flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-[var(--selected-fill)] px-2.5 font-medium text-[11.5px] text-[var(--brand)]  "
+              className="flex h-6 shrink-0 items-center gap-1.5 rounded-(--radius-full) bg-[var(--selected-fill)] px-2.5 font-medium kn-caption1 text-[var(--brand)]  "
               initial={{ opacity: 0, x: 6 }}
               key="call"
-              transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.15 }}
+              transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD, delay: 0.15 }}
             >
               <Video aria-hidden="true" className="size-3" />
               {t("확정된 시간")}
@@ -448,20 +449,20 @@ function SlotRow({
             <motion.span
               aria-hidden="true"
               className={cn(
-                "flex size-4 shrink-0 items-center justify-center rounded-full ring-1 transition-colors duration-150",
+                "flex size-4 shrink-0 items-center justify-center rounded-(--radius-full) ring-1 transition-colors duration-(--motion-duration-micro)",
                 checked
                   ? "bg-[var(--text)] ring-[var(--line-strong)]  "
                   : "ring-[var(--line-strong)] ",
               )}
               exit={{ opacity: 0 }}
               key="radio"
-              transition={{ duration: 0.15 }}
+              transition={{ duration: MOTION_DURATION.exit }}
             >
               <motion.span
                 animate={{ scale: checked ? 1 : 0.5, opacity: checked ? 1 : 0 }}
-                className="size-1.5 rounded-full bg-[var(--surface-raised)] "
+                className="size-1.5 rounded-(--radius-full) bg-[var(--surface-raised)] "
                 initial={false}
-                transition={{ duration: 0.15, ease: EASE_OUT }}
+                transition={{ duration: MOTION_DURATION.exit, ease: EASE_STANDARD }}
               />
             </motion.span>
           )}
@@ -474,7 +475,7 @@ function SlotRow({
             className="block overflow-hidden"
             exit={{ height: 0, opacity: 0 }}
             initial={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
           >
             <DayLanes guest={guest} slot={slot} />
           </motion.span>
@@ -493,13 +494,13 @@ function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
   const width = (a: number, b: number) => `${((b - a) / dayHours) * 100}%`;
   const lane = (label: string, spans: Span[]) => (
     <span className="flex h-3 items-center gap-2">
-      <span className="w-10 shrink-0 truncate text-[10.5px] text-[var(--text-tertiary)] ">
+      <span className="w-10 shrink-0 truncate kn-caption2 text-[var(--text-tertiary)] ">
         {label}
       </span>
-      <span className="relative h-1.5 flex-1 rounded-full bg-[var(--surface-muted)] ">
+      <span className="relative h-1.5 flex-1 rounded-(--radius-full) bg-[var(--surface-muted)] ">
         {spans.map(([a, b]) => (
           <span
-            className="absolute inset-y-0 rounded-full bg-[var(--hover-fill)] "
+            className="absolute inset-y-0 rounded-(--radius-full) bg-[var(--hover-fill)] "
             key={a}
             style={{ left: pct(a), width: width(a, b) }}
           />
@@ -516,14 +517,14 @@ function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
         <span className="pointer-events-none absolute inset-y-0 right-0 left-12">
           <motion.span
             animate={{ opacity: 1, scaleY: 1 }}
-            className="absolute -inset-y-0.5 min-w-1 rounded-[3px] bg-[var(--brand)]"
+            className="absolute -inset-y-0.5 min-w-1 rounded-(--radius-4) bg-[var(--brand)]"
             initial={{ opacity: 0, scaleY: 0.4 }}
             style={{ left: pct(slot.at[0]), width: width(...slot.at) }}
-            transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.15 }}
+            transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD, delay: 0.15 }}
           />
         </span>
       </span>
-      <span className="relative ml-12 h-3 text-[10px] text-[var(--text-tertiary)] tabular-nums leading-3 ">
+      <span className="relative ml-12 h-3 kn-fs-caption2 text-[var(--text-tertiary)] tabular-nums leading-3 ">
         {[dayStart + 1, dayStart + dayHours / 2, dayStart + dayHours - 1].map(
           (h) => (
             <span
@@ -543,7 +544,7 @@ function DayLanes({ slot, guest }: { slot: ScheduleSlot; guest: string }) {
 function Key({ className, label }: { className: string; label: string }) {
   return (
     <span className="flex items-center gap-1.5 whitespace-nowrap">
-      <span className={cn("h-1 w-2.5 rounded-full", className)} />
+      <span className={cn("h-1 w-2.5 rounded-(--radius-full)", className)} />
       {label}
     </span>
   );
@@ -559,7 +560,7 @@ function Avatar({
   return (
     <span
       className={cn(
-        "flex size-6 items-center justify-center rounded-full font-semibold text-[9.5px]",
+        "flex size-6 items-center justify-center rounded-(--radius-full) font-semibold kn-caption2",
         tone === "you"
           ? "bg-[var(--text)] text-[var(--surface-raised)]  "
           : "bg-[color-mix(in_srgb,var(--warning)_15%,transparent)] text-[var(--warning)]",
@@ -587,7 +588,7 @@ function DrawnCheck() {
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="2"
-        transition={{ duration: 0.35, ease: EASE_OUT, delay: 0.45 }}
+        transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD, delay: 0.45 }}
       />
     </svg>
   );
@@ -604,7 +605,7 @@ function BookButton({
 }) {
   return (
     <button
-      className="flex h-9 min-w-[96px] items-center justify-center rounded-full bg-[var(--text)] px-4 font-medium text-[13px] text-[var(--surface-raised)] outline-hidden transition-colors duration-150 hover:bg-[var(--text)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)] focus-visible:ring-offset-2 active:bg-[var(--hover-fill)] disabled:cursor-default    dark:focus-visible:ring-offset-zinc-900 "
+      className="flex h-9 min-w-[96px] items-center justify-center rounded-(--radius-full) bg-[var(--text)] px-4 font-medium kn-label2 text-[var(--surface-raised)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--text)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)] focus-visible:ring-offset-2 active:bg-[var(--hover-fill)] disabled:cursor-default    dark:focus-visible:ring-offset-zinc-900 "
       disabled={busy}
       onClick={onClick}
       type="button"
@@ -616,7 +617,7 @@ function BookButton({
           exit={{ opacity: 0, y: -6, filter: "blur(2px)" }}
           initial={{ opacity: 0, y: 6, filter: "blur(2px)" }}
           key={busy ? "busy" : label}
-          transition={{ duration: 0.18, ease: EASE_OUT }}
+          transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
         >
           {busy ? <Spinner /> : label}
         </motion.span>
@@ -633,7 +634,7 @@ function Spinner() {
       className="size-4"
       fill="none"
       transition={{
-        duration: 0.6,
+        duration: MOTION_DURATION.page,
         ease: "linear",
         repeat: Number.POSITIVE_INFINITY,
       }}

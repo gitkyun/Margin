@@ -10,8 +10,10 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import { Check, Mail } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import {
   type ReactNode,
   type Ref,
@@ -59,8 +61,6 @@ export interface AISendProps {
 
 type Status = "draft" | "pending" | "sending" | "sent";
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
 const RING = 2 * Math.PI * 8;
 
 const DEMO_DRAFT: DraftEmail = {
@@ -149,17 +149,17 @@ export default function AISend({
         data-state={writing ? "writing" : status}
       >
         {shownPrompt ? (
-          <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[var(--surface-muted)] px-3.5 py-2 text-[14px] text-[var(--text)] leading-snug  ">
+          <p className="max-w-[85%] self-end rounded-(--radius-16) rounded-br-(--radius-10) bg-[var(--surface-muted)] px-3.5 py-2 kn-fs-label1 text-[var(--text)] leading-snug  ">
             {shownPrompt}
           </p>
         ) : null}
         {shownMessage ? (
-          <p className="text-[15px] text-[var(--text)] leading-7 ">
+          <p className="kn-fs-body2 text-[var(--text)] leading-7 ">
             {shownMessage}
           </p>
         ) : null}
 
-        <AutoHeight className="rounded-2xl bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ">
+        <AutoHeight className="rounded-(--radius-16) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ">
           <AnimatePresence initial={false} mode="popLayout">
             {status === "sent" ? (
               <motion.div
@@ -167,11 +167,11 @@ export default function AISend({
                 className="flex items-center gap-3 px-4 py-3"
                 initial={{ opacity: 0, filter: "blur(3px)" }}
                 key="sent"
-                transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.08 }}
+                transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD, delay: 0.08 }}
               >
                 <motion.span
                   animate={{ scale: 1 }}
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-[var(--surface-raised)] "
+                  className="flex size-7 shrink-0 items-center justify-center rounded-(--radius-full) bg-[var(--brand)] text-[var(--surface-raised)] "
                   initial={{ scale: 0.6 }}
                   transition={{
                     type: "spring",
@@ -187,7 +187,7 @@ export default function AISend({
                   />
                 </motion.span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13.5px] text-[var(--text)] ">
+                  <p className="truncate kn-label2 text-[var(--text)] ">
                     <span className="font-medium">
                       {t("{name}에게 메일 발송을 요청했어요", {
                         name: draft.toName,
@@ -198,7 +198,7 @@ export default function AISend({
                       · {t("방금")}
                     </span>
                   </p>
-                  <p className="mt-0.5 truncate text-[12px] text-[var(--text-tertiary)] ">
+                  <p className="mt-0.5 truncate kn-caption1 text-[var(--text-tertiary)] ">
                     {draft.subject}
                   </p>
                 </div>
@@ -207,9 +207,9 @@ export default function AISend({
               <motion.div
                 exit={{ opacity: 0, filter: "blur(3px)" }}
                 key="draft"
-                transition={{ duration: 0.2 }}
+                transition={{ duration: MOTION_DURATION.enter }}
               >
-                <dl className="divide-y divide-[color-mix(in_srgb,var(--text)_6%,transparent)] px-4 text-[13px] ">
+                <dl className="divide-y divide-[color-mix(in_srgb,var(--text)_6%,transparent)] px-4 kn-label2 ">
                   <Field label={t("받는 사람")}>
                     <span className="text-[var(--text)] ">{draft.toName}</span>{" "}
                     <span className="text-[var(--text-tertiary)] ">
@@ -225,7 +225,7 @@ export default function AISend({
                 </label>
                 <textarea
                   className={cn(
-                    "field-sizing-content block w-full resize-none border-[color-mix(in_srgb,var(--text)_6%,transparent)] border-t bg-transparent px-4 pt-3 pb-4 text-[14px] text-[var(--text)] leading-6 outline-hidden transition-opacity duration-200  ",
+                    "field-sizing-content block w-full resize-none border-[color-mix(in_srgb,var(--text)_6%,transparent)] border-t bg-transparent px-4 pt-3 pb-4 kn-fs-label1 text-[var(--text)] leading-6 outline-hidden transition-opacity duration-(--motion-duration-enter)  ",
                     status !== "draft" && "opacity-50",
                   )}
                   id={id}
@@ -235,7 +235,7 @@ export default function AISend({
                   value={body}
                 />
                 <div className="flex items-center gap-2 border-[color-mix(in_srgb,var(--text)_6%,transparent)] border-t px-3 py-2.5 ">
-                  <span className="flex items-center gap-1.5 pl-1 text-[12px] text-[var(--text-tertiary)] ">
+                  <span className="flex items-center gap-1.5 pl-1 kn-caption1 text-[var(--text-tertiary)] ">
                     <Mail aria-hidden="true" className="size-3.5" />
                     {draft.from}
                   </span>
@@ -244,11 +244,11 @@ export default function AISend({
                       {status === "pending" && (
                         <motion.button
                           animate={{ opacity: 1, x: 0 }}
-                          className="h-8 rounded-lg px-3 font-medium text-[13px] text-[var(--text)] outline-hidden transition-colors duration-100 hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_40%,transparent)] active:bg-[var(--hover-fill)]   "
+                          className="h-8 rounded-(--radius-12) px-3 font-medium kn-label2 text-[var(--text)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_40%,transparent)] active:bg-[var(--hover-fill)]   "
                           exit={{ opacity: 0, x: 6 }}
                           initial={{ opacity: 0, x: 6 }}
                           onClick={undo}
-                          transition={{ duration: 0.18, ease: EASE_OUT }}
+                          transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
                           type="button"
                         >
                           {t("되돌리기")}
@@ -268,7 +268,7 @@ export default function AISend({
                 </div>
                 {error && status === "draft" ? (
                   <p
-                    className="px-4 pb-3 text-[12.5px] text-[var(--danger)] "
+                    className="px-4 pb-3 kn-caption1 text-[var(--danger)] "
                     role="alert"
                   >
                     {error}
@@ -319,7 +319,7 @@ function SendButton({
   return (
     <button
       className={cn(
-        "flex h-8 min-w-[76px] items-center justify-center gap-2 rounded-lg px-3 font-medium text-[13px] outline-hidden transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900",
+        "flex h-8 min-w-[76px] items-center justify-center gap-2 rounded-(--radius-12) px-3 font-medium kn-label2 outline-hidden transition-colors duration-(--motion-duration-enter) focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900",
         disabled && !pending && "opacity-50",
         pending
           ? "bg-[var(--surface-muted)] text-[var(--text-secondary)]  "
@@ -338,7 +338,7 @@ function SendButton({
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             key="pending"
-            transition={{ duration: 0.15 }}
+            transition={{ duration: MOTION_DURATION.exit }}
           >
             <span className="relative flex size-5 items-center justify-center">
               <svg
@@ -368,7 +368,7 @@ function SendButton({
                   transition={{ duration: total, ease: "linear" }}
                 />
               </svg>
-              <span className="relative overflow-hidden font-mono text-[10.5px] tabular-nums">
+              <span className="relative overflow-hidden font-mono kn-caption2 tabular-nums">
                 <AnimatePresence initial={false} mode="popLayout">
                   <motion.span
                     animate={{ y: 0, opacity: 1 }}
@@ -376,7 +376,7 @@ function SendButton({
                     exit={{ y: -6, opacity: 0 }}
                     initial={{ y: 6, opacity: 0 }}
                     key={left}
-                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
                   >
                     {left > 0 ? left : ""}
                   </motion.span>
@@ -391,7 +391,7 @@ function SendButton({
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             key="send"
-            transition={{ duration: 0.15 }}
+            transition={{ duration: MOTION_DURATION.exit }}
           >
             {label}
           </motion.span>
@@ -427,7 +427,7 @@ function AutoHeight({
       animate={{ height }}
       className={cn("overflow-hidden", className)}
       initial={false}
-      transition={{ duration: 0.3, ease: EASE_DRAWER }}
+      transition={{ duration: MOTION_DURATION.page, ease: EASE_STANDARD }}
     >
       <div ref={innerRef}>{children}</div>
     </motion.div>

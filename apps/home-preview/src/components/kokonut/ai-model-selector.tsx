@@ -10,8 +10,10 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import { Check, ChevronDown } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -52,7 +54,6 @@ interface AIModelSelectorProps {
   placement?: "top" | "bottom";
 }
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 const LOW: EffortLevel = {
   id: "low",
@@ -144,7 +145,7 @@ function EffortGlyph({ count, level }: { count: number; level: number }) {
       {Array.from({ length: count }, (_, i) => (
         <span
           className={cn(
-            "w-[3px] rounded-[1px] transition-colors duration-200",
+            "w-[3px] rounded-(--radius-4) transition-colors duration-(--motion-duration-enter)",
             i <= level
               ? "bg-[var(--text-secondary)] "
               : "bg-[var(--hover-fill)] ",
@@ -208,7 +209,7 @@ function EffortTrack({
       aria-valuemin={0}
       aria-valuenow={value}
       aria-valuetext={levels[value]?.label}
-      className="h-8 cursor-pointer touch-none select-none rounded-lg bg-[var(--surface-muted)] p-0.5 outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)] "
+      className="h-8 cursor-pointer touch-none select-none rounded-(--radius-12) bg-[var(--surface-muted)] p-0.5 outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)] "
       onKeyDown={onKeyDown}
       onLostPointerCapture={() => setDragging(false)}
       onPointerDown={(event) => {
@@ -237,8 +238,8 @@ function EffortTrack({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-y-0 left-0 rounded-md bg-[var(--surface-raised)] shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.08)] ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)] transition-[translate,width] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none  ",
-            dragging && "duration-150",
+            "absolute inset-y-0 left-0 rounded-(--radius-10) bg-[var(--surface-raised)] shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.08)] ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)] transition-[translate,width] duration-(--motion-duration-enter) ease-(--motion-ease-standard) motion-reduce:transition-none  ",
+            dragging && "duration-(--motion-duration-micro)",
           )}
           // Moved with translate, which skips layout, rather than left.
           style={{
@@ -250,7 +251,7 @@ function EffortTrack({
           <span
             aria-hidden="true"
             className={cn(
-              "relative flex flex-1 items-center justify-center text-xs transition-colors duration-150",
+              "relative flex flex-1 items-center justify-center kn-caption1 transition-colors duration-(--motion-duration-micro)",
               index === value
                 ? "font-medium text-[var(--text)] "
                 : "text-[var(--text-tertiary)] ",
@@ -359,14 +360,14 @@ export default function AIModelSelector({
   return (
     <MotionConfig reducedMotion="user">
       <div className={cn("w-full max-w-sm", className)} ref={rootRef}>
-        <div className="relative flex h-11 items-center rounded-xl bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-1.5 ">
+        <div className="relative flex h-11 items-center rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-1.5 ">
           <button
             disabled={disabled}
             aria-controls={panelId}
             aria-expanded={open}
             aria-label={t("AI 모델 · {model}", { model: model.name })}
             className={cn(
-              "flex h-8 items-center gap-2 rounded-lg px-2 text-xs text-[var(--text-secondary)] outline-hidden transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)]  ",
+              "flex h-8 items-center gap-2 rounded-(--radius-12) px-2 kn-caption1 text-[var(--text-secondary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)]  ",
               open && "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] ",
             )}
             onClick={() => setOpen((current) => !current)}
@@ -381,7 +382,7 @@ export default function AIModelSelector({
             <ChevronDown
               aria-hidden="true"
               className={cn(
-                "size-3 text-[var(--text-tertiary)] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                "size-3 text-[var(--text-tertiary)] transition-transform duration-(--motion-duration-enter) ease-(--motion-ease-standard)",
                 open && "rotate-180",
               )}
             />
@@ -392,11 +393,11 @@ export default function AIModelSelector({
             {open && (
               <motion.div
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                className={`absolute ${below ? "top-full mt-2 origin-top-left" : "bottom-full mb-2 origin-bottom-left"} left-0 z-10 w-72 rounded-xl bg-[var(--surface-raised)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]`}
+                className={`absolute ${below ? "top-full mt-2 origin-top-left" : "bottom-full mb-2 origin-bottom-left"} left-0 z-10 w-72 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]`}
                 exit={{ opacity: 0, scale: 0.97, y: below ? -4 : 4 }}
                 id={panelId}
                 initial={{ opacity: 0, scale: 0.97, y: below ? -4 : 4 }}
-                transition={{ duration: 0.16, ease: EASE_OUT }}
+                transition={{ duration: MOTION_DURATION.exit, ease: EASE_STANDARD }}
               >
                 <div aria-label={t("AI 모델")} role="radiogroup">
                   {models.map((option, index) => {
@@ -406,7 +407,7 @@ export default function AIModelSelector({
                       <button
                         disabled={option.disabled}
                         aria-checked={selected}
-                        className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left outline-hidden transition-colors duration-150 hover:bg-[var(--surface-muted)] focus-visible:bg-[var(--surface-muted)]  "
+                        className="flex w-full items-center gap-3 rounded-(--radius-12) px-2.5 py-2 text-left outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] focus-visible:bg-[var(--surface-muted)]  "
                         key={option.id}
                         onClick={() => pickModel(option)}
                         onKeyDown={(event) => onOptionKey(event, index)}
@@ -418,11 +419,11 @@ export default function AIModelSelector({
                         type="button"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block text-sm text-[var(--text)] ">
+                          <span className="block kn-label1 text-[var(--text)] ">
                             {option.name}
                           </span>
                           {option.description && (
-                            <span className="block truncate text-xs text-[var(--text-tertiary)] ">
+                            <span className="block truncate kn-caption1 text-[var(--text-tertiary)] ">
                               {option.description}
                             </span>
                           )}
@@ -446,12 +447,12 @@ export default function AIModelSelector({
                   <div className="px-1.5 pt-1.5 pb-2">
                     <div className="mb-2 flex items-baseline justify-between">
                       <p
-                        className="font-medium text-xs text-[var(--text)] "
+                        className="font-medium kn-caption1 text-[var(--text)] "
                         id={effortLabelId}
                       >
                         {t("답변 깊이")}
                       </p>
-                      <p className="text-[11px] text-[var(--text-tertiary)]  [@media(hover:none)]:hidden">
+                      <p className="kn-caption2 text-[var(--text-tertiary)]  [@media(hover:none)]:hidden">
                         {t("← →로 조절")}
                       </p>
                     </div>
@@ -471,11 +472,11 @@ export default function AIModelSelector({
                       <AnimatePresence initial={false} mode="popLayout">
                         <motion.p
                           animate={{ opacity: 1, filter: "blur(0px)" }}
-                          className="absolute inset-x-0 top-0 text-xs text-[var(--text-tertiary)] leading-4 "
+                          className="absolute inset-x-0 top-0 kn-fs-caption1 text-[var(--text-tertiary)] leading-4 "
                           exit={{ opacity: 0, filter: "blur(2px)" }}
                           initial={{ opacity: 0, filter: "blur(2px)" }}
                           key={`${model.id}-${effort?.id}`}
-                          transition={{ duration: 0.15, ease: EASE_OUT }}
+                          transition={{ duration: MOTION_DURATION.exit, ease: EASE_STANDARD }}
                         >
                           {effort?.hint}
                         </motion.p>

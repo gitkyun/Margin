@@ -10,6 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import {
   Check,
   ChevronLeft,
@@ -32,6 +33,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import {
   type HTMLAttributes,
   type KeyboardEvent,
@@ -132,14 +134,13 @@ const AVATAR_TONES = [
 const WHITESPACE = /\s+/;
 const PANEL_W = 288;
 const RADIUS = 16;
-const SPRING: Transition = { type: "spring", duration: 0.3, bounce: 0 };
+const SPRING: Transition = { type: "spring", duration: MOTION_DURATION.page, bounce: 0 };
 const INDICATOR_SPRING: Transition = {
   type: "spring",
-  duration: 0.25,
+  duration: MOTION_DURATION.enter,
   bounce: 0,
 };
 const INSTANT: Transition = { duration: 0 };
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const NAV_KEYS = new Set([
   "ArrowDown",
   "ArrowUp",
@@ -150,7 +151,7 @@ const NAV_KEYS = new Set([
 ]);
 
 const ITEM_CLASS =
-  "flex w-full cursor-default items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm text-[var(--text-secondary)] outline-none transition-colors duration-100 focus:bg-[var(--surface-muted)] focus:text-[var(--text)]   ";
+  "flex w-full cursor-default items-center gap-2.5 rounded-(--radius-10) px-2.5 py-2 text-left kn-label1 text-[var(--text-secondary)] outline-none transition-colors duration-(--motion-duration-micro) focus:bg-[var(--surface-muted)] focus:text-[var(--text)]   ";
 
 type Phase = "closed" | "open" | "closing";
 type Page = "main" | "accounts";
@@ -251,7 +252,7 @@ function Avatar({
     <span
       aria-hidden="true"
       className={cn(
-        "relative grid shrink-0 select-none place-items-center rounded-full font-medium text-[11px] tracking-wide",
+        "relative grid shrink-0 select-none place-items-center rounded-(--radius-full) font-medium kn-caption2 tracking-wide",
         AVATAR_TONES[tone % AVATAR_TONES.length],
         className,
       )}
@@ -260,7 +261,7 @@ function Avatar({
       {dot ? (
         <span
           className={cn(
-            "absolute right-0 bottom-0 size-2.5 rounded-full ring-2 ring-[var(--line)] transition-colors duration-200 ",
+            "absolute right-0 bottom-0 size-2.5 rounded-(--radius-full) ring-2 ring-[var(--line)] transition-colors duration-(--motion-duration-enter) ",
             dot,
           )}
         />
@@ -318,7 +319,7 @@ function Identity({
       >
         <motion.span
           className={cn(
-            "relative z-20 block truncate font-medium text-sm text-[var(--text)] leading-5 ",
+            "relative z-20 block truncate font-medium kn-fs-label1 text-[var(--text)] leading-5 ",
             hidden,
           )}
           key={shared ? "name-shared" : "name-static"}
@@ -329,7 +330,7 @@ function Identity({
         </motion.span>
         <motion.span
           className={cn(
-            "relative z-20 block truncate text-xs text-[var(--text-tertiary)] leading-4 ",
+            "relative z-20 block truncate kn-fs-caption1 text-[var(--text-tertiary)] leading-4 ",
             hidden,
           )}
           key={shared ? "email-shared" : "email-static"}
@@ -400,7 +401,7 @@ function HoldSignOut({
     <>
       <LogOut className="size-4" />
       <span className="flex-1">{t("로그아웃")}</span>
-      <span className="text-xs opacity-60">
+      <span className="kn-caption1 opacity-60">
         {nudge ? t("계속 누르면 실행돼요") : t("길게 누르기")}
       </span>
     </>
@@ -446,7 +447,7 @@ function HoldSignOut({
       {/* The fill: an inverted copy of the row, revealed left to right. */}
       <span
         aria-hidden="true"
-        className="absolute inset-0 flex items-center gap-2.5 rounded-[10px] bg-[var(--text)] px-2.5 text-[var(--surface-raised)]  "
+        className="absolute inset-0 flex items-center gap-2.5 rounded-(--radius-10) bg-[var(--text)] px-2.5 text-[var(--surface-raised)]  "
         style={{
           clipPath:
             holding || done
@@ -475,7 +476,7 @@ function StatusRow({
       aria-label="Status"
       className="m-0 flex min-w-0 items-center justify-between border-0 py-1 pr-1 pl-2.5"
     >
-      <span className="text-sm text-[var(--text-tertiary)] ">Status</span>
+      <span className="kn-label1 text-[var(--text-tertiary)] ">Status</span>
       <span className="flex">
         {STATUSES.map((entry) => {
           const checked = entry.id === status;
@@ -483,7 +484,7 @@ function StatusRow({
             <button
               aria-checked={checked}
               aria-label={entry.name}
-              className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-[var(--text-tertiary)] outline-none transition-colors duration-100 focus:bg-[var(--surface-muted)] aria-checked:text-[var(--text)]   "
+              className="flex items-center gap-1.5 rounded-(--radius-12) px-2 py-1.5 kn-caption1 text-[var(--text-tertiary)] outline-none transition-colors duration-(--motion-duration-micro) focus:bg-[var(--surface-muted)] aria-checked:text-[var(--text)]   "
               data-menu-item=""
               data-row="status"
               key={entry.id}
@@ -494,7 +495,7 @@ function StatusRow({
             >
               <span
                 className={cn(
-                  "size-2 rounded-full transition-colors duration-200",
+                  "size-2 rounded-(--radius-full) transition-colors duration-(--motion-duration-enter)",
                   checked ? entry.dot : "bg-[var(--hover-fill)] ",
                 )}
               />
@@ -526,17 +527,17 @@ export function ProfileThemeRow({
       role={menu ? undefined : "radiogroup"}
       className="m-0 flex min-w-0 items-center justify-between border-0 py-1 pr-1 pl-2.5"
     >
-      <span className="text-sm text-[var(--text-tertiary)] ">
+      <span className="kn-label1 text-[var(--text-tertiary)] ">
         {t("화면 테마")}
       </span>
-      <span className="flex rounded-[10px] bg-[var(--surface-muted)] p-0.5 ">
+      <span className="flex rounded-(--radius-10) bg-[var(--surface-muted)] p-0.5 ">
         {THEMES.map(({ id, label, Icon }) => {
           const checked = id === theme;
           return (
             <button
               aria-checked={checked}
               aria-label={label}
-              className="relative grid h-7 w-9 place-items-center rounded-lg text-[var(--text-tertiary)] outline-none transition-colors duration-150 hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--line-strong)] aria-checked:text-[var(--text)]   "
+              className="relative grid h-7 w-9 place-items-center rounded-(--radius-12) text-[var(--text-tertiary)] outline-none transition-colors duration-(--motion-duration-micro) hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--line-strong)] aria-checked:text-[var(--text)]   "
               data-menu-item=""
               data-row="theme"
               key={id}
@@ -564,7 +565,7 @@ export function ProfileThemeRow({
             >
               {checked ? (
                 <motion.span
-                  className="absolute inset-0 rounded-lg bg-[var(--surface-raised)] shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.08)] "
+                  className="absolute inset-0 rounded-(--radius-12) bg-[var(--surface-raised)] shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.08)] "
                   layoutId={`${uid}-theme`}
                   transition={reduced ? INSTANT : INDICATOR_SPRING}
                 />
@@ -592,7 +593,7 @@ function LinkItem({
       <span className="text-[var(--text-tertiary)] ">{item.icon}</span>
       <span className="flex-1">{item.label}</span>
       {item.value ? (
-        <span className="text-xs text-[var(--text-tertiary)] ">
+        <span className="kn-caption1 text-[var(--text-tertiary)] ">
           {item.value}
         </span>
       ) : null}
@@ -760,7 +761,7 @@ export default function ProfileDropdown({
     setInstant(false);
     setPhase("closing");
     const seq = ++closeSeq.current;
-    animate(bodyOpacity, 0, { duration: 0.12, ease: EASE_OUT });
+    animate(bodyOpacity, 0, { duration: MOTION_DURATION.micro, ease: EASE_STANDARD });
     animate(w, trigger.offsetWidth, SPRING);
     animate(h, trigger.offsetHeight, SPRING).then(() => {
       if (closeSeq.current === seq) {
@@ -802,7 +803,7 @@ export default function ProfileDropdown({
       }
       animate(w, PANEL_W, SPRING);
       animate(h, targetH.current, SPRING);
-      animate(bodyOpacity, 1, { duration: 0.2, delay: 0.05, ease: EASE_OUT });
+      animate(bodyOpacity, 1, { duration: MOTION_DURATION.enter, delay: 0.05, ease: EASE_STANDARD });
     }
     const list = menuItems(main);
     const targets = {
@@ -949,7 +950,7 @@ export default function ProfileDropdown({
           name: account.name,
           email: account.email,
         })}
-        className="kokonut-profile-trigger flex w-full items-center gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-raised)] p-2 pr-3 text-left outline-none transition-colors duration-150 hover:border-[var(--line-strong)] hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--line-strong)] focus-visible:ring-offset-2 focus-visible:ring-offset-white    dark:focus-visible:ring-offset-zinc-950  "
+        className="kokonut-profile-trigger flex w-full items-center gap-2.5 rounded-(--radius-16) border border-[var(--line)] bg-[var(--surface-raised)] p-2 pr-3 text-left outline-none transition-colors duration-(--motion-duration-micro) hover:border-[var(--line-strong)] hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--line-strong)] focus-visible:ring-offset-2 focus-visible:ring-offset-white    dark:focus-visible:ring-offset-zinc-950  "
         onClick={(event) => {
           const via = viaOf(event);
           openMenu(via, via === "keyboard" ? "first" : "menu");
@@ -977,7 +978,7 @@ export default function ProfileDropdown({
         <ChevronsUpDown
           aria-hidden="true"
           className={cn(
-            "size-4 shrink-0 text-[var(--text-tertiary)] transition-opacity duration-150 ",
+            "size-4 shrink-0 text-[var(--text-tertiary)] transition-opacity duration-(--motion-duration-micro) ",
             phase !== "closed" && "opacity-0",
           )}
         />
@@ -1025,7 +1026,7 @@ export default function ProfileDropdown({
                 >
                   <div
                     className={cn(
-                      "shrink-0 p-1.5 transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                      "shrink-0 p-1.5 transition-opacity duration-(--motion-duration-page) ease-(--motion-ease-standard)",
                       page !== "main" && "opacity-0",
                     )}
                     inert={page !== "main"}
@@ -1044,7 +1045,7 @@ export default function ProfileDropdown({
                       />
                       {account.plan ? (
                         <motion.span
-                          className="shrink-0 pt-0.5 text-xs text-[var(--text-tertiary)] "
+                          className="shrink-0 pt-0.5 kn-caption1 text-[var(--text-tertiary)] "
                           style={{ opacity: bodyOpacity }}
                         >
                           {account.plan}
@@ -1091,7 +1092,7 @@ export default function ProfileDropdown({
                             {others.slice(0, 2).map((entry) => (
                               <Avatar
                                 account={entry}
-                                className="size-5 text-[7px] tracking-normal ring-2 ring-[var(--line)] "
+                                className="size-5 kn-caption2 tracking-normal ring-2 ring-[var(--line)] "
                                 key={entry.id}
                                 tone={accounts.indexOf(entry)}
                               />
@@ -1114,7 +1115,7 @@ export default function ProfileDropdown({
 
                   <div
                     className={cn(
-                      "shrink-0 p-1.5 transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                      "shrink-0 p-1.5 transition-opacity duration-(--motion-duration-page) ease-(--motion-ease-standard)",
                       page !== "accounts" && "opacity-0",
                     )}
                     inert={page !== "accounts"}
@@ -1172,7 +1173,7 @@ export default function ProfileDropdown({
                               <span className="truncate text-[var(--text)] ">
                                 {entry.name}
                               </span>
-                              <span className="truncate text-xs text-[var(--text-tertiary)] ">
+                              <span className="truncate kn-caption1 text-[var(--text-tertiary)] ">
                                 {entry.email}
                               </span>
                             </span>
@@ -1192,7 +1193,7 @@ export default function ProfileDropdown({
                         tabIndex={-1}
                         type="button"
                       >
-                        <span className="grid size-7 place-items-center rounded-full border border-[var(--line-strong)] border-dashed text-[var(--text-tertiary)]  ">
+                        <span className="grid size-7 place-items-center rounded-(--radius-full) border border-[var(--line-strong)] border-dashed text-[var(--text-tertiary)]  ">
                           <Plus className="size-3.5" />
                         </span>
                         {t("계정 추가")}

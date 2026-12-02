@@ -1,4 +1,5 @@
 "use client";
+import "./kokonut-tokens.css";
 import { t } from "@/lib/i18n";
 
 /**
@@ -12,6 +13,7 @@ import { t } from "@/lib/i18n";
  */
 
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +43,6 @@ interface AIContextMeterProps {
   className?: string;
 }
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const FALLBACK_COLORS = [
   "bg-[var(--hover-fill)] ",
   "bg-[var(--hover-fill)] ",
@@ -241,10 +242,10 @@ function Breakdown({
   return (
     <div className="w-72 p-3">
       <div className="mb-2.5 flex items-baseline justify-between">
-        <p className="font-medium text-sm text-[var(--text)] ">
+        <p className="font-medium kn-label1 text-[var(--text)] ">
           {t("보내는 내용")}
         </p>
-        <p className="text-xs text-[var(--text-tertiary)] tabular-nums ">
+        <p className="kn-caption1 text-[var(--text-tertiary)] tabular-nums ">
           {formatTokens(shownUsed)} of {formatTokens(limit)}
         </p>
       </div>
@@ -252,11 +253,11 @@ function Breakdown({
       {/* One bar for the whole window, a segment per source. The tick marks
           where the conversation compacts. */}
       <div className="relative" onPointerLeave={() => setActive(null)}>
-        <div className="flex h-2 overflow-hidden rounded-full bg-[var(--surface-muted)] ">
+        <div className="flex h-2 overflow-hidden rounded-(--radius-full) bg-[var(--surface-muted)] ">
           {segments.map((segment, index) => (
             <span
               className={cn(
-                "h-full transition-[width,opacity] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                "h-full transition-[width,opacity] duration-(--motion-duration-page) ease-(--motion-ease-standard) motion-reduce:transition-none",
                 index > 0 && segment.tokens > 0 && "ml-px",
                 colors[index],
                 active && active !== segment.id && "opacity-30",
@@ -273,7 +274,7 @@ function Breakdown({
           style={{ left: `${compactAt * 100}%` }}
         />
       </div>
-      <p className="mt-1.5 text-right text-[11px] text-[var(--text-tertiary)] ">
+      <p className="mt-1.5 text-right kn-caption2 text-[var(--text-tertiary)] ">
         Compacts at {Math.round(compactAt * 100)}%
       </p>
 
@@ -282,14 +283,14 @@ function Breakdown({
           segment.tokens > 0 ? (
             <li
               className={cn(
-                "flex items-center gap-2 rounded-md px-1.5 py-1 text-xs transition-colors duration-150",
+                "flex items-center gap-2 rounded-(--radius-10) px-1.5 py-1 kn-caption1 transition-colors duration-(--motion-duration-micro)",
                 active === segment.id && "bg-[var(--surface-muted)] ",
               )}
               key={segment.id}
               onPointerEnter={() => setActive(segment.id)}
               onPointerLeave={() => setActive(null)}
             >
-              <span className={cn("size-2 rounded-[3px]", colors[index])} />
+              <span className={cn("size-2 rounded-(--radius-4)", colors[index])} />
               <span className="text-[var(--text-secondary)] ">
                 {segment.label}
               </span>
@@ -302,8 +303,8 @@ function Breakdown({
             </li>
           ) : null,
         )}
-        <li className="flex items-center gap-2 px-1.5 py-1 text-xs">
-          <span className="size-2 rounded-[3px] ring-1 ring-[var(--line-strong)] ring-inset " />
+        <li className="flex items-center gap-2 px-1.5 py-1 kn-caption1">
+          <span className="size-2 rounded-(--radius-4) ring-1 ring-[var(--line-strong)] ring-inset " />
           <span className="text-[var(--text-tertiary)] ">Free</span>
           <span className="ml-auto text-[var(--text-tertiary)] tabular-nums ">
             {formatTokens(free)}
@@ -316,11 +317,11 @@ function Breakdown({
 
       {onCompact && (
         <div className="mt-3 flex items-center justify-between border-[var(--line)] border-t pt-3 ">
-          <p className="text-xs text-[var(--text-tertiary)] ">
+          <p className="kn-caption1 text-[var(--text-tertiary)] ">
             {t("새 대화에서 시작해요")}
           </p>
           <button
-            className="h-7 rounded-md bg-[var(--text)] px-2.5 font-medium text-[var(--surface-raised)] text-xs outline-hidden transition-colors duration-150 hover:bg-[var(--hover-fill)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_60%,transparent)] disabled:bg-[var(--hover-fill)] disabled:text-[var(--text-tertiary)]     "
+            className="h-7 rounded-(--radius-10) bg-[var(--text)] px-2.5 font-medium text-[var(--surface-raised)] kn-caption1 outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--hover-fill)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_60%,transparent)] disabled:bg-[var(--hover-fill)] disabled:text-[var(--text-tertiary)]     "
             disabled={used / limit < 0.4}
             onClick={onCompact}
             type="button"
@@ -400,8 +401,8 @@ export default function AIContextMeter({
   return (
     <MotionConfig reducedMotion="user">
       <div className={cn("w-full max-w-sm", className)} ref={rootRef}>
-        <div className="relative flex h-11 items-center justify-between rounded-xl bg-[color-mix(in_srgb,var(--text)_5%,transparent)] pr-1.5 pl-3 ">
-          <span className="text-xs text-[var(--text-secondary)] ">{model}</span>
+        <div className="relative flex h-11 items-center justify-between rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] pr-1.5 pl-3 ">
+          <span className="kn-caption1 text-[var(--text-secondary)] ">{model}</span>
           <button
             aria-controls={panelId}
             aria-expanded={open}
@@ -409,7 +410,7 @@ export default function AIContextMeter({
               percent: Math.round(share * 100),
             })}
             className={cn(
-              "flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs outline-hidden transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)] ",
+              "flex h-8 items-center gap-1.5 rounded-(--radius-12) px-2 kn-caption1 outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)] ",
               open && "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] ",
               levelColor(share, compactAt),
             )}
@@ -428,11 +429,11 @@ export default function AIContextMeter({
             {open && (
               <motion.div
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                className="absolute right-0 bottom-full z-10 mb-2 origin-bottom-right rounded-xl bg-[var(--surface-raised)] shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  "
+                className="absolute right-0 bottom-full z-10 mb-2 origin-bottom-right rounded-(--radius-16) bg-[var(--surface-raised)] shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  "
                 exit={{ opacity: 0, scale: 0.97, y: 4 }}
                 id={panelId}
                 initial={{ opacity: 0, scale: 0.97, y: 4 }}
-                transition={{ duration: 0.16, ease: EASE_OUT }}
+                transition={{ duration: MOTION_DURATION.exit, ease: EASE_STANDARD }}
               >
                 <Breakdown
                   colors={colors}

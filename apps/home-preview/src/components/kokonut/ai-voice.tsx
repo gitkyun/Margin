@@ -10,8 +10,10 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import "./kokonut-tokens.css";
 import { ArrowUp, Mic, Pause, Play, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -31,7 +33,7 @@ const REST_LEVEL = 0.12;
 const STILL_LEVELS = BAR_IDS.map(
   (_, i) => 0.25 + 0.5 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)),
 );
-const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+const EASE_CSS = "var(--motion-ease-standard)";
 const EDGE_MASK =
   "linear-gradient(to right, transparent, black 18%, black 92%, transparent)";
 
@@ -120,7 +122,7 @@ const timerText = (
 };
 
 const FACE_CLASS =
-  "absolute transition-[opacity,filter,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity";
+  "absolute transition-[opacity,filter,scale] duration-(--motion-duration-enter) ease-(--motion-ease-standard) motion-reduce:transition-opacity";
 const faceState = (visible: boolean) =>
   visible ? "scale-100 opacity-100 blur-0" : "scale-50 opacity-0 blur-[3px]";
 
@@ -140,7 +142,7 @@ function ButtonFaces({ visible }: { visible: Record<Face, boolean> }) {
         aria-hidden="true"
         className={cn(
           FACE_CLASS,
-          "h-5 w-5 rounded-[5px] bg-[var(--text)] ",
+          "h-5 w-5 rounded-(--radius-4) bg-[var(--text)] ",
           faceState(visible.stop),
         )}
       />
@@ -182,11 +184,11 @@ function ReviewActions({
       className="flex items-center gap-1"
       exit={{ opacity: 0, filter: "blur(2px)" }}
       initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
-      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+      transition={{ duration: MOTION_DURATION.enter, ease: [0.23, 1, 0.32, 1] }}
     >
       <button
         className={cn(
-          "flex h-7 items-center gap-1 rounded-lg px-2 text-[var(--text-secondary)] text-xs transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)]   ",
+          "flex h-7 items-center gap-1 rounded-(--radius-12) px-2 text-[var(--text-secondary)] kn-caption1 transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)]   ",
           ACTION_FOCUS,
         )}
         onClick={onDiscard}
@@ -197,7 +199,7 @@ function ReviewActions({
       </button>
       <button
         className={cn(
-          "flex h-7 items-center gap-1 rounded-lg bg-[var(--text)] px-2.5 text-[var(--surface-raised)] text-xs transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--text)_80%,transparent)]   ",
+          "flex h-7 items-center gap-1 rounded-(--radius-12) bg-[var(--text)] px-2.5 text-[var(--surface-raised)] kn-caption1 transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_80%,transparent)]   ",
           ACTION_FOCUS,
         )}
         onClick={onSend}
@@ -575,7 +577,7 @@ export default function AI_Voice({
           {/* Swells with the voice while recording. */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-xl bg-[color-mix(in_srgb,var(--text)_5%,transparent)] opacity-0 "
+            className="pointer-events-none absolute inset-0 rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] opacity-0 "
             ref={ringRef}
           />
           <button
@@ -583,7 +585,7 @@ export default function AI_Voice({
             disabled={reviewing && !playback}
             aria-pressed={recording && announce}
             className={cn(
-              "relative flex h-16 w-16 items-center justify-center rounded-xl transition-colors duration-150 ease-out",
+              "relative flex h-16 w-16 items-center justify-center rounded-(--radius-16) transition-colors duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
               "outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
               mode === "idle"
                 ? "hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] "
@@ -599,7 +601,7 @@ export default function AI_Voice({
 
         <span
           className={cn(
-            "relative font-mono text-sm tabular-nums transition-colors duration-300",
+            "relative font-mono kn-label1 tabular-nums transition-colors duration-(--motion-duration-page)",
             mode === "idle"
               ? "text-[var(--text-tertiary)] "
               : "text-[var(--text-secondary)] ",
@@ -610,7 +612,7 @@ export default function AI_Voice({
           <span
             aria-hidden="true"
             className={cn(
-              "absolute top-1/2 right-full mr-2 size-1.5 -translate-y-1/2 rounded-full bg-[var(--danger)] transition-opacity duration-150",
+              "absolute top-1/2 right-full mr-2 size-1.5 -translate-y-1/2 rounded-(--radius-full) bg-[var(--danger)] transition-opacity duration-(--motion-duration-micro)",
               recording ? "opacity-100" : "opacity-0",
             )}
           />
@@ -632,10 +634,10 @@ export default function AI_Voice({
             {BAR_IDS.map((id, i) => (
               <span
                 className={cn(
-                  "h-full w-[3px] shrink-0 rounded-full",
+                  "h-full w-[3px] shrink-0 rounded-(--radius-full)",
                   recording
                     ? "bg-[color-mix(in_srgb,var(--text)_60%,transparent)] "
-                    : "bg-[color-mix(in_srgb,var(--text)_15%,transparent)] transition-transform duration-500 motion-reduce:transition-none ",
+                    : "bg-[color-mix(in_srgb,var(--text)_15%,transparent)] transition-transform duration-(--motion-duration-page) motion-reduce:transition-none ",
                 )}
                 key={id}
                 ref={(el) => {
@@ -647,14 +649,14 @@ export default function AI_Voice({
                   transitionDelay: recording
                     ? undefined
                     : `${(BAR_COUNT - i) * 6}ms`,
-                  transitionTimingFunction: EASE_OUT,
+                  transitionTimingFunction: EASE_CSS,
                 }}
               />
             ))}
           </div>
           <div
             className={cn(
-              "absolute inset-0 flex items-center gap-[2px] transition-opacity duration-200",
+              "absolute inset-0 flex items-center gap-[2px] transition-opacity duration-(--motion-duration-enter)",
               reviewing ? "opacity-100" : "opacity-0",
             )}
             ref={playedRef}
@@ -662,7 +664,7 @@ export default function AI_Voice({
           >
             {BAR_IDS.map((id, i) => (
               <span
-                className="h-full w-[3px] shrink-0 rounded-full bg-[color-mix(in_srgb,var(--text)_70%,transparent)] "
+                className="h-full w-[3px] shrink-0 rounded-(--radius-full) bg-[color-mix(in_srgb,var(--text)_70%,transparent)] "
                 key={id}
                 ref={(el) => {
                   playedBarRefs.current[i] = el;
@@ -684,11 +686,11 @@ export default function AI_Voice({
             ) : (
               <motion.span
                 animate={{ opacity: 1, filter: "blur(0px)" }}
-                className="text-[var(--text-secondary)] text-xs "
+                className="text-[var(--text-secondary)] kn-caption1 "
                 exit={{ opacity: 0, filter: "blur(2px)" }}
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 key="caption"
-                transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                transition={{ duration: MOTION_DURATION.enter, ease: [0.23, 1, 0.32, 1] }}
               >
                 {recording ? t("듣고 있어요") : t("눌러서 말해 주세요")}
               </motion.span>
