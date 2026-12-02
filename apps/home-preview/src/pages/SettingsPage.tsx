@@ -505,6 +505,7 @@ function PreferenceSettings({ kind }: { kind: "notifications" | "ai" }) {
                 <label key={id}>
                   <span>{label}</span>
                   <Switch
+                    data-glass-control="switch"
                     checked={prefs[id] !== false}
                     disabled={busy}
                     onCheckedChange={async (next) => {

@@ -37,9 +37,10 @@ export type ActionButtonProps = Omit<
 
 /**
  * 한 번 실행하고 결과를 버튼에 보여 주는 버튼.
- * Liquid Glass UI GlassActionButton의 동작(물방울 → 본체로 합쳐짐 → 완료)을
- * Montage 색으로 옮겼습니다. 초대 링크 복사, 보내기, AI 정리처럼
- * 결과가 바로 나오는 행동에 씁니다. 저장 폼의 제출은 일반 Button을 씁니다.
+ * Liquid Glass UI GlassActionButton의 동작(유리 물방울 → 본체로 합쳐짐 → 진행·완료 → 실패 시 분리)을
+ * CSS 리퀴드 글라스와 Montage 색으로 옮겼습니다.
+ * 초대 링크 복사, 보내기, AI 정리처럼 결과가 바로 나오는 행동에 쓰며, **한 화면에 하나만** 둡니다.
+ * 저장 폼의 제출은 일반 Button을 씁니다.
  *
  * - 실행 중에는 다시 누를 수 없고(aria-busy), 상태 문구를 화면 낭독기에 알려요.
  * - 끝나면 resetAfter 뒤에 처음 상태로 돌아가요.
