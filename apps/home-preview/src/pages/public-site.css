@@ -2422,27 +2422,29 @@
   .lp-header {
     transition:
       background var(--motion-duration-morph) var(--motion-ease-glide),
-      border-color var(--motion-duration-morph) var(--motion-ease-glide);
+      border-color var(--motion-duration-morph) var(--motion-ease-glide),
+      padding var(--motion-duration-morph) var(--motion-ease-glide);
   }
   .lp-nav-shell {
     transition:
       max-width var(--motion-duration-morph) var(--motion-ease-glide),
       padding var(--motion-duration-morph) var(--motion-ease-glide),
-      margin var(--motion-duration-morph) var(--motion-ease-glide),
+      border-radius var(--motion-duration-morph) var(--motion-ease-glide),
       background var(--motion-duration-morph) var(--motion-ease-glide),
       box-shadow var(--motion-duration-morph) var(--motion-ease-glide);
   }
   @media (min-width: 768px) {
     .lp-header[data-floating] {
+      padding: var(--spacing-16) var(--spacing-16) 0;
       background: transparent;
       border-bottom-color: transparent;
       pointer-events: none;
     }
     .lp-header[data-floating] .lp-nav-shell {
       max-width: 980px;
-      min-height: 56px;
-      margin-top: var(--spacing-10);
-      padding: var(--spacing-6) var(--spacing-8) var(--spacing-6) var(--spacing-16);
+      min-height: 52px;
+      margin: 0 auto;
+      padding: var(--spacing-6);
       border-radius: var(--radius-full);
       background: var(--glass-sheen), var(--glass-fill);
       -webkit-backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
@@ -2450,8 +2452,15 @@
       box-shadow: var(--glass-rim), var(--glass-shadow-raised);
       pointer-events: auto;
     }
-    .lp-header[data-floating] .lp-brand > :not(:first-child) {
-      display: none;
+    .lp-header[data-floating] .lp-brand {
+      padding-left: var(--spacing-8);
+      gap: var(--spacing-6);
+    }
+    .lp-header[data-floating] nav a {
+      padding-block: var(--spacing-8);
+    }
+    .lp-header[data-floating] .lp-nav-actions {
+      gap: var(--spacing-12);
     }
   }
   .lp-footer-settings {
@@ -2464,6 +2473,13 @@
     .lp-nav-shell {
       transition: none;
     }
+  }
+}
+
+/* 떠 있는 유리 알약(border-radius: 9999px) 안의 Montage CTA 버튼도 완전 둥근 모서리로 맞춥니다. */
+@media (min-width: 768px) {
+  .lp-header[data-floating] .lp-nav-actions [data-slot="button"] {
+    border-radius: var(--radius-full);
   }
 }
 

@@ -1649,61 +1649,65 @@ export function ResearchAssistant({
     <div className="assistant-experience" data-variant="panel">
       {confirmDialog}
       <header className="assistant-panel-head">
-        <h2>{t("연구 도우미")}</h2>
-        <span className="assistant-panel-actions">
-          {conversations.length > 0 && (
-            <DropdownMenu value={conversation?.id}>
-              <DropdownMenuTrigger>
-                <Button
-                  variant="outline"
-                  disabled={running || !conversations.length}
-                >
-                  <Icon name="chat" size={16} />
-                  {t("대화 기록")}
-                  <Icon name="chevron-down" size={15} />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="assistant-history-menu"
-              >
-                {conversations.map((c) => (
-                  <DropdownMenuItem
-                    key={c.id}
-                    value={c.id}
-                    onSelect={() => void openConversation(c)}
+        <div className="assistant-panel-head-row">
+          <h2>{t("연구 도우미")}</h2>
+          <span className="assistant-panel-actions">
+            {conversations.length > 0 && (
+              <DropdownMenu value={conversation?.id}>
+                <DropdownMenuTrigger>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="assistant-history-trigger"
+                    disabled={running || !conversations.length}
                   >
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate">{c.title}</span>
-                      <small className="text-[11px] text-[var(--text-tertiary)]">
-                        {formatDateTime(c.updatedAt)}
-                      </small>
-                    </span>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("새 대화")}
-            title={t("새 대화")}
-            disabled={running}
-            onClick={() => void startNew()}
-          >
-            <Icon name="plus" size={18} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="ia-panel-close"
-            aria-label={t("연구 도우미 창 닫기")}
-            onClick={onClose}
-          >
-            <Icon name="close" size={18} />
-          </Button>
-        </span>
+                    <Icon name="chat" size={16} />
+                    {t("대화 기록")}
+                    <Icon name="chevron-down" size={15} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="assistant-history-menu"
+                >
+                  {conversations.map((c) => (
+                    <DropdownMenuItem
+                      key={c.id}
+                      value={c.id}
+                      onSelect={() => void openConversation(c)}
+                    >
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate">{c.title}</span>
+                        <small className="text-[11px] text-[var(--text-tertiary)]">
+                          {formatDateTime(c.updatedAt)}
+                        </small>
+                      </span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("새 대화")}
+              title={t("새 대화")}
+              disabled={running}
+              onClick={() => void startNew()}
+            >
+              <Icon name="plus" size={18} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="ia-panel-close"
+              aria-label={t("연구 도우미 창 닫기")}
+              onClick={onClose}
+            >
+              <Icon name="close" size={18} />
+            </Button>
+          </span>
+        </div>
         <Tabs
           className="assistant-panel-views"
           label={t("연구 도우미 보기")}
@@ -2119,9 +2123,7 @@ export function ResearchAssistant({
               placeholder={
                 webSearch
                   ? t("웹에서 확인할 내용을 적어 주세요")
-                  : t(
-                      "질문을 적어 주세요 · / 를 치면 요청 종류를 고를 수 있어요",
-                    )
+                  : t("질문을 적거나 / 로 요청 고르기")
               }
               models={models.filter(isAIModelAvailable).map((model) => ({
                 name: researchModelLabel(model),

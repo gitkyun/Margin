@@ -1179,7 +1179,7 @@ export default function AI_Prompt({
             }}
             placeholder={
               responding
-                ? t("답변 중 · Esc로 중단하거나 다음 질문을 적어 주세요")
+                ? t("답변 중 · Esc 중단 또는 다음 질문")
                 : placeholder
             }
             ref={textareaRef}

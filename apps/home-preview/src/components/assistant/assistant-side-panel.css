@@ -28,36 +28,52 @@
   /* 사이드 창 머리는 할 일·결정·질문 창(tasks.css .tasks-panel-head)과 같은 높이·글자입니다. */
   .assistant-panel-head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
     gap: var(--spacing-4);
-  }
-  /* 머리가 탭 줄로 감겨도 첫 줄은 36 높이로 다른 창 머리와 같게 */
-  .assistant-panel-head h2 {
-    display: flex;
-    flex: 1;
-    align-items: center;
     min-width: 0;
-    min-height: 36px;
+  }
+  .assistant-panel-head-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    min-width: 0;
+  }
+  /* 첫 줄은 36 높이로 다른 창 머리와 같게, 좁은 창에서도 두 줄로 꺾이지 않게 유지 */
+  .assistant-panel-head h2 {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
     margin: 0;
+    overflow: hidden;
     color: var(--text);
     font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
+    line-height: 36px;
     letter-spacing: var(--typography-label1-letterSpacing);
     font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .assistant-panel-actions {
     display: inline-flex;
-    flex-wrap: wrap;
+    flex: none;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: var(--spacing-2);
+    gap: var(--spacing-4);
+  }
+  .assistant-history-trigger {
+    flex: none;
+    white-space: nowrap;
   }
   /* 대화 | 제안 | 실행 내역(06 §2.1): 머리 아래 한 줄을 다 씁니다. */
   .assistant-panel-head > .margin-tabs {
-    flex-basis: 100%;
+    width: 100%;
+    min-width: 0;
   }
   .assistant-panel-head .margin-tabs .margin-tabs-list .margin-tabs-tab {
     padding-inline: var(--spacing-8);
+    white-space: nowrap;
   }
   /* 제안·실행 내역 보기: 창 높이 안에서 이 보기만 스크롤합니다. */
   .assistant-panel-view {

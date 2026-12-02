@@ -762,22 +762,24 @@ function HomeLists({
           }))}
         />
         {tab === "tasks" && (
-          <Link className="hm-more" to={`${base}/tasks`}>
-            {t("할 일 전체 보기")}
-            <Icon name="chevron-right" size={14} />
-          </Link>
-        )}
-        {tab === "tasks" && isCollaborative && (
-          <Segments
-            label={t("할 일 범위")}
-            size="small"
-            value={scope}
-            onChange={setScope}
-            options={[
-              { value: "mine", label: t("내 할 일") },
-              { value: "all", label: t("모두") },
-            ]}
-          />
+          <div className="hm-lists-actions">
+            {isCollaborative && (
+              <Segments
+                label={t("할 일 범위")}
+                size="small"
+                value={scope}
+                onChange={setScope}
+                options={[
+                  { value: "mine", label: t("내 할 일") },
+                  { value: "all", label: t("모두") },
+                ]}
+              />
+            )}
+            <Link className="hm-more" to={`${base}/tasks`}>
+              {t("할 일 전체 보기")}
+              <Icon name="chevron-right" size={14} />
+            </Link>
+          </div>
         )}
       </div>
       {tab === "tasks" && (
@@ -977,7 +979,7 @@ function HomeLists({
               </Button>
             </div>
           )}
-          <div className="button-row">
+          <div className="hm-more-row">
             <Link className="hm-more" to={`${base}/docs?kind=writing`}>
               {t("원고 목록 보기")}
               <Icon name="chevron-right" size={14} />
