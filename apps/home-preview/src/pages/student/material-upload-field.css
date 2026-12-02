@@ -93,10 +93,10 @@
     letter-spacing: var(--typography-label1-letterSpacing);
   }
   .mu-dropzone-hint {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
     color: var(--text-secondary);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .mu-dropzone.has-file .mu-file-stack {
     width: 48px;
@@ -142,10 +142,10 @@
   }
   .mu-file-info > strong {
     display: block;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .mu-file-info > div {
     display: flex;
@@ -154,8 +154,9 @@
     gap: 8px;
     margin-top: 4px;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .mu-transfer {
     display: grid;
@@ -214,7 +215,7 @@
     height: 14px;
     border: 1.5px solid currentColor;
     border-right-color: transparent;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     animation: mu-spin 700ms linear infinite;
   }
   @keyframes mu-spin {
@@ -232,8 +233,9 @@
       padding: 12px;
     }
     .mu-file-info > strong {
-      font-size: var(--typography-label2-fontSize);
-      letter-spacing: var(--typography-label2-letterSpacing);
+      font-size: var(--typography-label1-fontSize);
+      line-height: var(--typography-label1-lineHeight);
+      letter-spacing: var(--typography-label1-letterSpacing);
     }
   }
   @media (prefers-reduced-motion: reduce) {

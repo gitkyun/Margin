@@ -92,7 +92,7 @@
     margin: 0;
     padding: var(--spacing-8) var(--spacing-12);
     border-left: 3px solid var(--selected-line);
-    border-radius: 0 var(--radius-8) var(--radius-8) 0;
+    border-radius: var(--radius-0) var(--radius-8) var(--radius-8) var(--radius-0);
     background: var(--surface-muted);
     display: grid;
     gap: var(--spacing-4);
@@ -104,8 +104,9 @@
   }
   .paper-translate-quote > p {
     margin: 0;
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text);
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -132,7 +133,9 @@
     align-items: center;
     gap: var(--spacing-8);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .paper-translate-status-row p {
     margin: 0;
@@ -151,7 +154,8 @@
   .paper-translate-empty p {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
     line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
@@ -196,7 +200,9 @@
     padding: 1px var(--spacing-4);
     border-radius: var(--radius-4);
     background: var(--surface-muted);
-    font-size: 0.92em;
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .paper-translate-footer {
     display: flex;

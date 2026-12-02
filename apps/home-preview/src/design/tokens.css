@@ -2,14 +2,9 @@
  * 마진 토큰 별칭 — 이 파일이 앱 색·그림자 변수의 유일한 출처입니다.
  *
  * 값은 모두 Montage 4.2.0 공식 CSS 변수(@montage-ui/core/theme.css)를 가리킵니다.
- * Montage가 html[data-theme='dark']에서 시맨틱 변수를 바꾸므로 다크 모드용
- * 블록을 따로 두지 않습니다. 새 화면은 별칭 대신 --semantic-* 변수나
- * Montage 컴포넌트를 바로 씁니다. 별칭 목록과 제거 계획은
- * docs/design/migration.md에 있습니다.
- *
- * 다크 표면 층위만 예외로 이 파일의 [data-theme="dark"] 블록에서 정합니다.
- * Montage 기본 다크(바탕 #0F0F10)는 마진 화면에서 너무 어두워, 같은 Montage
- * coolNeutral 단계 중 한 칸 밝은 값을 고릅니다(2026-11-09 결정, migration.md).
+ * Montage가 html[data-theme='dark']에서 시맨틱 변수를 바꿉니다.
+ * 새 화면은 별칭 대신 --semantic-* 변수나 Montage 컴포넌트를 바로 씁니다.
+ * 별칭 목록과 제거 계획은 docs/design/migration.md에 있습니다.
  *
  * 금지: hex 색상표 만들기, 다른 파일에 다크 전용 색 블록 추가하기.
  */
@@ -85,18 +80,24 @@
   --field-radius-toolbar: var(--radius-12);
   --rail-width: 238px;
   --shell-gap: var(--spacing-14);
+  /* 국소 겹침 → 고정 탐색 → 앱 알림 → 포털 → 테마 전환 */
+  --z-behind: -1;
+  --z-raised: 1;
+  --z-sticky: 5;
+  --z-pdf-toolbar: 10;
+  --z-topbar: 20;
+  --z-sidebar: 30;
+  --z-sheet: 40;
+  --z-toast: 60;
+  --z-skip: 100;
+  --z-control-popup: 100;
+  --z-tour: 200;
+  --z-context-menu: 1000;
+  /* Montage 대화상자(1300)는 원본 토큰을 사용합니다. */
+  --z-theme-transition: 9999;
 }
 
-/*
- * 다크 표면 층위: 바탕 < 작업 면 < 떠 있는 면.
- * 바탕 coolNeutral-15, 카드·사이드바 17, 메뉴·선택 표시 22.
- */
 [data-theme="dark"] {
-  --canvas: var(--atomic-coolNeutral-15);
-  --surface: var(--atomic-coolNeutral-17);
-  --sidebar: var(--atomic-coolNeutral-17);
-  --surface-raised: var(--atomic-coolNeutral-22);
-  --topbar: rgba(var(--atomic-coolNeutral-17-rgb), var(--opacity-88));
   --selected-fill: rgba(
     var(--semantic-surface-brand-primary-rgb),
     var(--opacity-16)
@@ -110,8 +111,10 @@
 :root[lang="ja"] {
   --text-word-break: normal;
   line-break: strict;
-  /* Pretendard에는 가나·한자가 없어 일본어 글꼴로 이어 줍니다(영문·숫자는 Pretendard 그대로). */
   --font-sans:
-    Pretendard, -apple-system, BlinkMacSystemFont, "Hiragino Sans",
-    "Yu Gothic UI", "Noto Sans JP", sans-serif;
+    "Pretendard JP Variable", "Pretendard Variable", "Pretendard JP", Pretendard,
+    -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue",
+    "Segoe UI", "Hiragino Sans", "Apple SD Gothic Neo", Meiryo, "Noto Sans JP",
+    "Noto Sans KR", "Malgun Gothic", Osaka, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", sans-serif;
 }

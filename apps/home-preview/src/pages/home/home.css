@@ -37,7 +37,9 @@
     margin: var(--spacing-4) 0 0;
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -61,10 +63,12 @@
     min-height: 32px;
     padding: 0 var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--surface);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
     white-space: nowrap;
   }
@@ -144,7 +148,9 @@
   .hm-meeting-goal {
     margin: var(--spacing-4) 0;
     color: var(--text);
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
   }
   .hm-meeting-goal strong {
@@ -172,7 +178,7 @@
     position: absolute;
     inset: 0 0 auto;
     height: 3px;
-    border-radius: 3px;
+    border-radius: var(--radius-4);
     background: var(--line);
   }
   .hm-flow .rh-phase-track .rh-phase-current::after,
@@ -222,13 +228,17 @@
     flex: 1 1 240px;
     margin: 0;
     color: var(--text);
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
   .hm-when {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
   }
   .hm-meeting-title {
     margin: 0;
@@ -245,7 +255,9 @@
   .hm-summary {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .hm-actions {
     display: flex;
@@ -258,7 +270,9 @@
   .hm-text-links {
     display: inline-flex;
     gap: var(--spacing-6);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .hm-text-links a,
   .hm-more {
@@ -266,7 +280,9 @@
     align-items: center;
     gap: var(--spacing-2);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
   }
   .hm-more-end {
@@ -295,7 +311,9 @@
     padding-top: var(--spacing-8);
     border-top: 1px solid var(--line);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
   }
   /* 탭 넷이 좁은 판에 다 들어가지 않으면 탭 줄만 가로로 넘깁니다(페이지는 넘치지 않게). */
@@ -357,20 +375,24 @@
   }
   .hm-row-main strong {
     overflow: hidden;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .hm-row-main small {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .hm-dot {
     flex: none;
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
   .hm-row.is-unread .hm-dot {
     background: var(--brand);
@@ -385,7 +407,9 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
   }
   .hm-add:disabled {
@@ -396,7 +420,9 @@
     margin: 0;
     padding: var(--spacing-12) 0;
     color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .hm-empty-block {
     display: flex;

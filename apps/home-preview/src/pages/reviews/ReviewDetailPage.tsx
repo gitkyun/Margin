@@ -111,7 +111,7 @@ const pinBadgeStyle: CSSProperties = {
   borderRadius: 10,
   background: "var(--brand)",
   color: "var(--semantic-static-white)",
-  fontSize: "var(--typography-caption2-fontSize, 11px)",
+  fontSize: "var(--typography-caption2-fontSize)",
   fontWeight: 700,
   verticalAlign: "1px",
 };

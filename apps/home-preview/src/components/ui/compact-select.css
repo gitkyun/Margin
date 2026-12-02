@@ -14,8 +14,9 @@
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-align: left;
     cursor: pointer;
     transition:
@@ -112,8 +113,9 @@
     padding: var(--spacing-4) var(--spacing-8);
     border-radius: var(--radius-8);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
     user-select: none;
     outline: none;
@@ -157,8 +159,9 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     outline: none;
   }
   .compact-combobox-search input::placeholder {
@@ -167,7 +170,9 @@
   .compact-combobox-empty {
     padding: var(--spacing-12) var(--spacing-8);
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     text-align: center;
   }
 }

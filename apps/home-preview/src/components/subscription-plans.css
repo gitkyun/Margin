@@ -54,11 +54,11 @@
   }
   .subscription-card .subscription-line {
     margin: 0;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
     min-height: 44px;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .subscription-price {
     min-height: 76px;
@@ -76,9 +76,10 @@
     letter-spacing: var(--typography-title2-letterSpacing);
   }
   .subscription-price span {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .subscription-card ul {
     padding: var(--spacing-20) 0 0;
@@ -92,9 +93,9 @@
     display: flex;
     gap: var(--spacing-10);
     align-items: flex-start;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .subscription-card li svg,
   .subscription-detail-list svg {

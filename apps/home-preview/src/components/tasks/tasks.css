@@ -13,7 +13,7 @@
     padding: 0 0 var(--spacing-12);
     border: 0;
     border-bottom: 1px solid var(--line);
-    border-radius: 0;
+    border-radius: var(--radius-0);
   }
   .tasks-home .rh-week-day {
     min-height: 56px;
@@ -67,7 +67,9 @@
     align-items: center;
     gap: var(--spacing-8);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     white-space: nowrap;
   }
   .tasks-filters label > * {
@@ -133,7 +135,10 @@
   }
   .task-line-text small {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    overflow-wrap: anywhere;
   }
   .task-line.is-complete .task-line-text strong {
     color: var(--text-tertiary);
@@ -164,15 +169,17 @@
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .task-quick-add-note {
     display: block;
     margin-top: var(--spacing-6);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .tasks-finished-toggle {
     display: inline-flex;
@@ -183,13 +190,17 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
   }
   .tasks-day-filter {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .feedback-status-chips {
     display: flex;
@@ -200,11 +211,13 @@
     min-height: 32px;
     padding: 0 var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--surface);
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
     cursor: pointer;
   }
   .feedback-status-chip[aria-pressed="true"] {

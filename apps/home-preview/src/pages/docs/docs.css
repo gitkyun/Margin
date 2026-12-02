@@ -57,7 +57,9 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-align: left;
     cursor: pointer;
   }
@@ -74,7 +76,9 @@
   }
   .docs-side-item small {
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .docs-main {
     display: flex;
@@ -120,7 +124,9 @@
     background-color: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .docs-search {
     flex: 1;
@@ -199,7 +205,9 @@
   .docs-row-copy small {
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -216,7 +224,9 @@
   .docs-empty {
     margin: 0;
     color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .docs-preview {
     position: sticky;
@@ -248,7 +258,9 @@
   .docs-preview-outline {
     margin: 0;
     padding-left: var(--spacing-20);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .docs-preview-versions {
     padding-left: var(--spacing-16);
@@ -258,7 +270,9 @@
     margin: 0;
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     white-space: pre-wrap;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 10;
@@ -268,7 +282,7 @@
     margin-block: var(--spacing-8);
     padding: 0;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--radius-0);
     background: transparent;
   }
   .docs-side .folder-tree .section-heading {
@@ -317,7 +331,8 @@
     overflow: hidden;
     background: var(--surface-muted);
     color: var(--text-secondary);
-    font-size: 10px;
+    font-size: var(--typography-caption2-fontSize);
+    letter-spacing: var(--typography-caption2-letterSpacing);
     line-height: 1;
   }
   .docs-row .material-preview-badge .preview-fallback svg {
@@ -359,9 +374,11 @@
     align-items: center;
     gap: var(--spacing-4);
     padding: 0 var(--spacing-8);
-    border-radius: var(--radius-8) var(--radius-8) 0 0;
+    border-radius: var(--radius-8) var(--radius-8) var(--radius-0) var(--radius-0);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
   }
   .doc-tabs-list:hover,
@@ -392,7 +409,7 @@
     align-items: center;
     min-width: 96px;
     max-width: 220px;
-    border-radius: var(--radius-8) var(--radius-8) 0 0;
+    border-radius: var(--radius-8) var(--radius-8) var(--radius-0) var(--radius-0);
     color: var(--text-secondary);
   }
   .doc-tab:hover {
@@ -410,7 +427,9 @@
     min-width: 0;
     padding: 0 var(--spacing-4) 0 var(--spacing-10);
     color: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
   }
   .doc-tab-link svg {

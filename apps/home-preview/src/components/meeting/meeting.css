@@ -120,7 +120,9 @@
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition:

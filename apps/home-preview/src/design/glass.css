@@ -81,20 +81,23 @@
 }
 
 [data-theme="dark"] {
-  --glass-fill-thin: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-52));
+  --glass-fill-thin: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-61));
   --glass-fill: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-74));
   --glass-fill-thick: rgba(var(--atomic-coolNeutral-22-rgb), var(--opacity-88));
-  --glass-rim-light: rgba(var(--semantic-static-white-rgb), var(--opacity-16));
-  --glass-rim-shade: rgba(var(--semantic-static-black-rgb), var(--opacity-28));
-  --glass-hairline: rgba(var(--semantic-static-white-rgb), var(--opacity-8));
+  --glass-rim-light: rgba(var(--semantic-static-white-rgb), var(--opacity-22));
+  --glass-rim-shade: rgba(var(--semantic-static-black-rgb), var(--opacity-35));
+  --glass-hairline: rgba(var(--semantic-static-white-rgb), var(--opacity-16));
   --glass-sheen: linear-gradient(
     160deg,
     rgba(var(--semantic-static-white-rgb), var(--opacity-8)) 0%,
     rgba(var(--semantic-static-white-rgb), 0) 42%
   );
   --glass-shadow:
-    0 0 0 1px rgba(var(--semantic-static-black-rgb), var(--opacity-22)),
+    0 0 0 1px rgba(var(--semantic-static-black-rgb), var(--opacity-35)),
     var(--semantic-elevation-shadow-normal-medium);
+  --glass-shadow-raised:
+    0 0 0 1px rgba(var(--semantic-static-black-rgb), var(--opacity-35)),
+    var(--semantic-elevation-shadow-normal-large);
 }
 
 /* 투명도 줄이기를 켠 사용자: 유리 대신 불투명 면 */

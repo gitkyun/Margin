@@ -18,7 +18,7 @@
     width: 44px;
     height: 44px;
     border: 1px solid var(--semantic-line-brand-primary);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--surface);
     color: var(--brand);
     box-shadow: var(--semantic-elevation-shadow-normal-small);
@@ -82,8 +82,9 @@
   .version-compare-hint {
     margin: var(--spacing-8) 0 0;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
 }
 

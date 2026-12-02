@@ -60,7 +60,7 @@
     place-items: center;
     width: 36px;
     height: 36px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     font-size: var(--typography-headline2-fontSize);
     font-weight: 600;
     letter-spacing: var(--typography-headline2-letterSpacing);
@@ -86,7 +86,7 @@
   .rh-week-item i {
     width: 5px;
     height: 5px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--semantic-foreground-brand-primary);
   }
   .rh-week-dots i.is-task,
@@ -150,15 +150,17 @@
   .rh-week-item small {
     flex: none;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .rh-week-empty {
     margin: 0;
     padding: var(--spacing-8) 0 var(--spacing-4);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
 
   /* 옆 열 300~320px(992~1599)와 휴대폰: 날짜 칸(32~35px)보다 숫자 원이 크지 않게. */

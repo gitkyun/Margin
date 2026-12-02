@@ -88,10 +88,10 @@
   .lp-nav-feature-link small {
     display: block;
     margin-top: 5px;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
     color: var(--text-secondary);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .lp-nav-feature-link > svg {
     margin-left: auto;
@@ -114,9 +114,10 @@
     padding: var(--spacing-14) var(--spacing-16);
     border-top: 1px solid var(--line);
     color: var(--primary);
-    font-size: var(--typography-label2-fontSize);
-    border-radius: 0 0 var(--radius-10) var(--radius-10);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    border-radius: var(--radius-0) var(--radius-0) var(--radius-10) var(--radius-10);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .lp-header .lp-nav-help-panel {
     width: 240px;
@@ -129,8 +130,9 @@
     gap: var(--spacing-12);
     padding: 15px var(--spacing-12);
     border-radius: var(--radius-10);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .lp-nav-help-panel svg {
     color: var(--primary);

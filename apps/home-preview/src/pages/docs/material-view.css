@@ -44,7 +44,9 @@
   }
   .material-head-version {
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
     font-weight: 600;
   }
   .material-head-actions {
@@ -118,7 +120,9 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-align: left;
     cursor: pointer;
   }
@@ -140,7 +144,9 @@
     padding: var(--spacing-6) var(--spacing-8);
     border-radius: var(--radius-8);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -150,14 +156,17 @@
   }
   .material-info-row small {
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .material-info-note {
     margin: 0;
     padding: 0 var(--spacing-8);
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
   .material-info-older {
@@ -226,12 +235,16 @@
   .material-link-card p {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
   .material-link-url {
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
   }
   .material-link-actions {

@@ -145,8 +145,9 @@
 }
 .margin-menu-label :is(small, span) {
   color: var(--semantic-foreground-neutral-secondary);
-  font-size: var(--typography-caption1-fontSize);
-  line-height: var(--typography-caption1-lineHeight);
+  font-size: var(--typography-label2-fontSize);
+  letter-spacing: var(--typography-label2-letterSpacing);
+  line-height: var(--typography-label2-lineHeight);
   font-weight: 400;
 }
 .margin-menu-divider.margin-menu-divider {
@@ -263,7 +264,7 @@
   height: 28px;
   margin: 0;
   padding: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -371,10 +372,13 @@
   -webkit-backdrop-filter: blur(var(--glass-blur-thick))
     saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
+}
+/* Montage가 열린 대화상자의 그림자를 없애므로 유리 테두리와 그림자를 다시 지정합니다. */
+[data-slot="dialog-content"][role="dialog"][data-status="open"]:not([data-snap="peek"]) {
   box-shadow:
     var(--glass-rim),
     0 28px 70px rgba(var(--semantic-static-black-rgb), var(--opacity-16)),
-    var(--semantic-elevation-shadow-normal-large);
+    var(--glass-shadow-raised);
 }
 /* 메뉴·선택 목록: popper(data-placement) 안의 role=dialog 면 */
 [data-placement] > [role="dialog"][data-status] {
@@ -385,7 +389,7 @@
   box-shadow:
     var(--glass-rim),
     0 20px 48px rgba(var(--semantic-static-black-rgb), var(--opacity-12)),
-    0 3px 10px rgba(var(--semantic-static-black-rgb), var(--opacity-5));
+    var(--glass-shadow);
 }
 [data-placement] > [role="dialog"][data-status] > div {
   background: transparent;

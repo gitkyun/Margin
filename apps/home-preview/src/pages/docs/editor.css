@@ -29,8 +29,9 @@
     gap: var(--spacing-8);
     min-height: 32px;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .editor-type-badge {
     padding: 0 var(--spacing-6);
@@ -103,8 +104,9 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
     text-align: left;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -127,8 +129,9 @@
   .editor-outline-empty {
     margin: 0 var(--spacing-8);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
   .editor-outline-popover {
@@ -209,7 +212,8 @@
     border-radius: var(--radius-full);
     background: var(--brand);
     color: var(--surface);
-    font-size: 11px;
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
@@ -258,7 +262,9 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-align: left;
     cursor: pointer;
   }
@@ -275,7 +281,9 @@
   .editor-feedback-popover small {
     flex: none;
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .editor-feedback-popover small[data-handled] {
     color: var(--text-secondary);
@@ -284,8 +292,9 @@
     margin: 0 0 var(--spacing-6);
     padding: var(--spacing-4) var(--spacing-8);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
   .editor-body .writing-paper {
@@ -327,7 +336,9 @@
   .compare-view-note {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
   /* 정보 보기(05 §3.8): 여백 자리의 300px 열 */
@@ -386,7 +397,9 @@
     padding: var(--spacing-6) var(--spacing-8);
     border-radius: var(--radius-8);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -397,7 +410,9 @@
   }
   .editor-info small {
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .editor-info-task {
     display: flex;
@@ -422,7 +437,9 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-align: left;
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -448,7 +465,9 @@
   .editor-info-empty {
     margin: 0;
     color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
   /* 본문 안 수정 제안(05 §3.6): 색만이 아니라 취소선·밑줄로도 구분합니다. */
@@ -490,8 +509,9 @@
   .suggest-card p {
     margin: 0;
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
@@ -508,7 +528,9 @@
   .suggest-bar-count {
     margin-right: var(--spacing-4);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
     font-weight: 600;
   }
   .suggest-request-feedback {
@@ -526,20 +548,25 @@
     border-radius: var(--radius-8);
     background: var(--surface-muted);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     word-break: keep-all;
   }
   .suggest-request-feedback legend {
     margin-bottom: var(--spacing-6);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .suggest-request-feedback label {
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
   }
   /* 연구 도우미 초안 띠(05 §3.9): 사람이 고치면 사라집니다. */
@@ -553,7 +580,9 @@
     border-radius: var(--radius-12);
     background: var(--brand-soft);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
   .editor-draft-banner > svg {
@@ -582,8 +611,9 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-12);
     background: var(--surface-muted);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
   }
   .compare-view-meta > div {
     display: flex;

@@ -58,11 +58,11 @@
     letter-spacing: var(--typography-label1-letterSpacing);
   }
   .document-tile-paper p {
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
     margin: 0;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .document-tile > div:last-child {
     display: flex;
@@ -82,9 +82,10 @@
     letter-spacing: var(--typography-label1-letterSpacing);
   }
   .document-tile > div:last-child small {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
 
   /* ── 편집 화면 ─────────────────────────────────────────── */
@@ -421,9 +422,9 @@
     border-radius: var(--radius-10);
     background: var(--brand-soft);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
     word-break: var(--text-word-break, keep-all);
   }
   .writing-review-scope > svg {
@@ -443,14 +444,17 @@
   .writing-apply-method summary,
   .writing-apply-method .disclosure-trigger {
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
   }
   .writing-apply-method p {
     margin-top: var(--spacing-8);
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     white-space: pre-wrap;
     word-break: var(--text-word-break, keep-all);
     overflow-wrap: anywhere;

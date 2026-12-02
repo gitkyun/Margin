@@ -15,7 +15,9 @@
     margin: 0;
     padding: var(--spacing-16);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .assistant-experience[data-variant="panel"] {
     display: flex;

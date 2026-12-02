@@ -66,7 +66,9 @@
   .account-menu-plan-value {
     margin-left: auto;
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     font-weight: 500;
   }
   .account-menu-header .menu-email {
@@ -90,7 +92,7 @@
     width: 9px;
     height: 9px;
     border: 2px solid var(--sidebar);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--success);
   }
   .profile-status-dot.is-preview {
@@ -135,7 +137,9 @@
   }
   .theme-switch-label {
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
   }
   .theme-switch-pills {
@@ -178,7 +182,9 @@
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
   }
   .account-menu-hold-wrap {
@@ -222,12 +228,14 @@
   .account-menu-hold-logout > span:not(.account-menu-hold-fill),
   .account-menu-hold-logout > small {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-raised);
   }
   .account-menu-hold-hint {
     margin-left: auto;
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     font-weight: 400;
   }
 }

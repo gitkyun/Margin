@@ -11,8 +11,9 @@
     gap: var(--spacing-6);
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: 1.45;
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .visibility-control-hint svg {
     flex: none;
@@ -55,7 +56,9 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -116,7 +119,9 @@
     flex: 1;
     overflow: hidden;
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -133,8 +138,9 @@
   .upload-item-error {
     margin: 0;
     color: var(--danger);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: 1.4;
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .upload-item-track {
     height: 4px;

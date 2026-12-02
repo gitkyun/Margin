@@ -33,7 +33,9 @@
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .record-list-filter {
     display: flex;
@@ -94,7 +96,9 @@
   }
   .record-line-copy strong {
     overflow: hidden;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -102,7 +106,9 @@
   .record-line-copy small {
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -115,7 +121,7 @@
     flex: none;
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--danger);
   }
   .record-line-dot {
@@ -153,7 +159,9 @@
     background: none;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     cursor: pointer;
   }
@@ -173,7 +181,9 @@
   .record-list-empty {
     margin: 0;
     color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .record-list-empty-box {
     display: flex;
@@ -218,7 +228,9 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: underline;
     cursor: pointer;
   }
@@ -227,7 +239,9 @@
     align-items: center;
     gap: var(--spacing-6);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   /* 미팅 화면 틀: 목록 220 + 기록. 판 864px 미만은 한 열(목록 또는 기록 하나). */
   .meetings-frame {
@@ -258,11 +272,19 @@
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
   }
-  .meetings-next-when,
+  .meetings-next-when {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
+  }
   .meetings-next-summary {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .meetings-next-title {
     margin: 0;
@@ -273,8 +295,9 @@
   .meetings-next-goal {
     margin: 0;
     color: var(--text);
-    font-size: var(--typography-label1-fontSize);
-    line-height: 1.5;
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
@@ -301,7 +324,9 @@
     border-radius: var(--radius-8);
     background: var(--surface);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .meetings-next-poll a {
     margin-left: auto;
@@ -329,7 +354,9 @@
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     text-align: left;
     cursor: pointer;

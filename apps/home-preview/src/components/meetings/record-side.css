@@ -40,7 +40,9 @@
   .record-side-group h4 {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
   }
   .record-side-head {
@@ -80,7 +82,7 @@
     width: 20px;
     height: 20px;
     border: 2px solid var(--line-strong);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--surface);
     color: var(--semantic-static-white);
   }
@@ -131,7 +133,9 @@
   .record-side-line strong {
     display: flex;
     gap: var(--spacing-6);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -140,11 +144,19 @@
     color: var(--text-tertiary);
     text-decoration: line-through;
   }
-  .record-side-line small,
+  .record-side-line small {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+  }
   .record-side-note {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .record-side-num,
   .memo-anchor-num button {
@@ -158,7 +170,8 @@
     border-radius: var(--radius-full);
     background: var(--brand);
     color: var(--surface);
-    font-size: 11px;
+    font-size: var(--typography-caption2-fontSize);
+    letter-spacing: var(--typography-caption2-letterSpacing);
     font-weight: 700;
     line-height: 1;
   }
@@ -200,7 +213,9 @@
   .record-side-empty {
     margin: 0;
     color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .record-side-actions {
     display: flex;
@@ -227,7 +242,9 @@
     margin: 0;
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     white-space: pre-wrap;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
@@ -250,7 +267,7 @@
   }
   .memo-marked .meeting-memo {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-raised);
     scrollbar-gutter: stable;
   }
   /* 원문 번호 배지가 있을 때만 글 칸과 뒤 그림의 줄 높이를 함께 넓혀 배지가 앞·뒤 줄 글자를 덮지 않게 합니다. */
@@ -316,12 +333,14 @@
     height: 15px;
     padding: 0 3px;
     border: 0;
-    font-size: 10px;
+    font-size: var(--typography-caption2-fontSize);
+    letter-spacing: var(--typography-caption2-letterSpacing);
+    line-height: var(--typography-caption2-lineHeight);
     cursor: pointer;
     pointer-events: auto;
   }
   .memo-overlay {
-    z-index: 2;
+    z-index: calc(var(--z-raised) + 1);
   }
   .memo-overlay .memo-anchor {
     text-decoration: none;
@@ -351,8 +370,9 @@
   .organize-text {
     margin: 0;
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-body1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     white-space: pre-wrap;
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -370,7 +390,9 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     text-decoration: underline;
     cursor: pointer;
   }
@@ -385,7 +407,9 @@
     gap: var(--spacing-6);
   }
   .organize-suggestion strong {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -394,7 +418,9 @@
     display: -webkit-box;
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 1;
   }

@@ -365,7 +365,7 @@
   }
   .ds-segmented-lens {
     position: absolute;
-    z-index: -1;
+    z-index: var(--z-behind);
     top: 3px;
     left: 0;
     height: calc(100% - 6px);
@@ -478,7 +478,9 @@
     height: 26px;
     padding: 0 var(--spacing-10);
     border-radius: var(--radius-8);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
   }
   .ds-badge[data-tone="blue"] {
     --_c: var(--semantic-foreground-brand-primary);
@@ -601,9 +603,10 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
     cursor: pointer;
     transition:
       background-color var(--motion-duration-micro) var(--motion-ease-standard),
@@ -650,7 +653,9 @@
     );
     color: var(--text-tertiary);
     font: inherit;
-    font-size: var(--typography-caption2-fontSize, 11px);
+    font-size: var(--typography-caption1-fontSize);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
     font-weight: 500;
   }
   .ds-button-group-separator {
@@ -723,7 +728,7 @@
     left: 50%;
     width: 10px;
     height: 1.5px;
-    border-radius: 1px;
+    border-radius: var(--radius-0);
     background: var(--text-secondary);
     transform: translate(-50%, -50%);
     transition: transform var(--motion-duration-morph) var(--motion-ease-spring);
@@ -795,7 +800,9 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
@@ -881,7 +888,9 @@
   .ds-row-meta {
     overflow: hidden;
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -927,7 +936,9 @@
     gap: var(--spacing-6);
     overflow: hidden;
     color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
     white-space: nowrap;
   }
@@ -974,10 +985,10 @@
   }
   .ds-date-day {
     color: var(--text);
-    font-size: 1.75rem;
+    font-size: var(--typography-title2-fontSize);
     font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    line-height: var(--typography-title2-lineHeight);
+    letter-spacing: var(--typography-title2-letterSpacing);
   }
   .ds-date-week {
     color: var(--text-tertiary);
@@ -1137,7 +1148,7 @@
   .ds-asset[data-overlap]::before {
     content: "";
     position: absolute;
-    z-index: -1;
+    z-index: var(--z-behind);
     inset: 0;
     border-radius: 30%;
     background: var(--_bg);
@@ -1393,7 +1404,8 @@
     border-radius: var(--radius-full);
     background: var(--semantic-foreground-negative-primary);
     color: var(--semantic-static-black);
-    font-size: var(--spacing-10);
+    font-size: var(--typography-caption2-fontSize);
+    letter-spacing: var(--typography-caption2-letterSpacing);
     font-weight: bold;
     line-height: 1;
     font-variant-numeric: tabular-nums;

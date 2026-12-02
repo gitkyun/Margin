@@ -86,8 +86,9 @@
   .ob-error {
     margin-top: calc(var(--spacing-8) * -1);
     color: var(--danger);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
 
   /*
@@ -385,7 +386,9 @@
     flex: none;
     white-space: nowrap;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .ob-answers button:hover:not(:disabled) {
     border-color: var(--hover-line);
@@ -439,7 +442,7 @@
     place-items: center;
     width: 24px;
     height: 24px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--surface-muted);
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
@@ -506,8 +509,9 @@
   }
   .ob-preview-note {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
     text-align: center;
   }
   /* ── 소개 장면(오른쪽). 실제 화면을 줄인 창 모양이고, 한 번만 움직입니다. ── */
@@ -921,9 +925,10 @@
     min-width: 0;
   }
   .ob-title {
-    font-size: 16px;
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--typography-body1-letterSpacing);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -947,7 +952,7 @@
     gap: var(--spacing-4);
     padding: var(--spacing-2) var(--spacing-8);
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     color: var(--text-secondary);
     white-space: nowrap;
   }
@@ -1052,7 +1057,9 @@
     font-weight: 600;
   }
   .ob-meeting-copy strong {
-    font-size: 13px;
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .ob-empty {
     color: var(--text-secondary);
@@ -1083,7 +1090,7 @@
   .ob-skel-chip {
     width: 72px;
     height: 18px;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
   .ob-skel-row {
     width: 100%;
@@ -1171,7 +1178,7 @@
   }
   html.ob-growing .app-shell {
     transform: none;
-    border-radius: 0;
+    border-radius: var(--radius-0);
     box-shadow: 0 0 0 0 var(--brand-soft);
   }
 
@@ -1262,7 +1269,7 @@
     .ob-actions {
       position: sticky;
       bottom: 0;
-      z-index: 1;
+      z-index: var(--z-raised);
       margin-top: var(--spacing-24);
       padding: var(--spacing-12) 0
         calc(var(--spacing-12) + env(safe-area-inset-bottom));

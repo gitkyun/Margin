@@ -109,7 +109,7 @@
       var(--opacity-52)
     );
     border: 2px solid var(--surface);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
   .lp-header nav {
     display: flex;
@@ -187,7 +187,7 @@
     height: 40px;
     place-items: center;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-8);
     background: transparent;
   }
   .lp-hero {
@@ -227,7 +227,11 @@
   }
   .lp-hero h1 {
     margin: 0;
-    font-size: clamp(52px, 6.2vw, 86px);
+    font-size: clamp(
+      var(--typography-display2-fontSize),
+      6.2vw,
+      calc(var(--typography-display1-fontSize) * 1.5)
+    );
     font-weight: 600;
     line-height: 1.12;
     letter-spacing: -0.04em;
@@ -303,12 +307,13 @@
     border: 0;
     border-radius: var(--radius-10);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     transition:
       background var(--motion-duration-micro),
       color var(--motion-duration-micro),
       box-shadow var(--motion-duration-micro);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .lp-demo-tabs button:hover {
     background: var(--surface-muted);
@@ -346,7 +351,7 @@
   .lp-window-dots i {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--line-strong);
   }
   .lp-window-example {
@@ -415,10 +420,11 @@
     gap: 6px;
     color: var(--text-secondary);
     background: var(--brand-soft);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     padding: 7px 10px;
     border-radius: var(--radius-8);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .lp-hero-caption {
     position: absolute;
@@ -434,13 +440,16 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .lp-assistant-name small {
     display: block;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     font-weight: 400;
     color: var(--text-secondary);
     margin-top: 3px;
@@ -466,7 +475,9 @@
     gap: 5px;
     align-items: center;
     margin-top: 8px;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--success);
   }
   .lp-method-alt {
@@ -475,9 +486,10 @@
     margin: 0;
   }
   .lp-method-alt h4 {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .lp-model-meta {
     display: flex;
@@ -547,8 +559,9 @@
     border-radius: var(--radius-10);
     padding: 12px;
     margin-top: 18px;
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .lp-review-file svg {
     color: var(--text-tertiary);
@@ -556,7 +569,9 @@
   .lp-review-file small {
     display: block;
     margin-top: 4px;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     color: var(--text-secondary);
   }
   .lp-reviewed {
@@ -586,7 +601,11 @@
   .lp-section-heading h2,
   .lp-faq h2 {
     margin: 0;
-    font-size: clamp(29px, 3.3vw, 43px);
+    font-size: clamp(
+      var(--typography-title2-fontSize),
+      3.3vw,
+      var(--typography-display2-fontSize)
+    );
     line-height: 1.35;
     font-weight: 600;
     letter-spacing: -1.5px;
@@ -698,10 +717,10 @@
   }
   .lp-feature-copy p {
     margin: 0;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lp-cute-chat {
     position: relative;
@@ -713,14 +732,15 @@
     width: 90%;
   }
   .lp-chat-bubble {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text);
     background: var(--surface-muted);
     padding: 12px;
     border-radius: var(--radius-10);
     margin-top: 15px;
     margin-left: 30px;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lp-chat-bubble span {
     display: block;
@@ -729,13 +749,14 @@
     margin-top: 6px;
   }
   .lp-chat-response {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     display: flex;
     align-items: center;
     gap: 7px;
     margin: 19px 0;
     color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lp-chat-composer {
     display: flex;
@@ -749,7 +770,9 @@
   }
   .lp-chat-composer > span:first-child {
     width: 100%;
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
     margin-bottom: 4px;
   }
@@ -786,10 +809,11 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-12);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     box-shadow: var(--semantic-elevation-shadow-normal-small);
     transition: transform var(--motion-duration-enter);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .lp-review-stack > div:first-child {
     transform: rotate(-3deg);
@@ -822,7 +846,7 @@
     place-items: center;
     width: 32px;
     height: 32px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--brand-soft);
     color: var(--brand);
     flex-shrink: 0;
@@ -885,12 +909,12 @@
     opacity: 1;
   }
   .lp-workflow-select > p {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
     color: var(--text-secondary);
-    line-height: var(--typography-label2-lineHeight);
+    line-height: var(--typography-body2-lineHeight);
     margin: 28px 0 0;
     padding-left: 18px;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lp-workflow-preview {
     display: flex;
@@ -919,11 +943,11 @@
     margin: 0 0 13px;
   }
   .lp-workflow-preview > div > p {
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
     margin: 0 0 30px;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lp-workflow-preview .lp-window-content {
     padding: 22px;
@@ -944,7 +968,7 @@
     overflow: visible;
     align-items: start;
     gap: var(--spacing-24);
-    border-radius: 0;
+    border-radius: var(--radius-0);
     padding-inline: 32px;
   }
   .lp-workflow-stack .lp-workflow-select {
@@ -986,7 +1010,7 @@
     width: 24px;
     height: 24px;
     flex: 0 0 24px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--semantic-surface-neutral-secondary);
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
@@ -1055,8 +1079,9 @@
   .lp-stack-card > p {
     margin: 0 0 28px;
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: 1.75;
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   .lp-stack-preview {
     min-height: 0;
@@ -1146,11 +1171,11 @@
     letter-spacing: var(--typography-headline2-letterSpacing);
   }
   .lp-capability p {
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     margin: 0;
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lp-capability-arrow {
     position: absolute;
@@ -1244,11 +1269,11 @@
   }
   .lp-faq-list details > p,
   .lp-faq-list .disclosure-panel > p {
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
     margin: 0 24px 24px 0;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lp-close {
     max-width: 1216px;
@@ -1270,17 +1295,22 @@
     overflow: hidden;
   }
   .lp-close h2 {
-    font-size: clamp(35px, 4vw, 51px);
+    font-size: clamp(
+      var(--typography-display3-fontSize),
+      4vw,
+      var(--typography-display1-fontSize)
+    );
     line-height: 1.25;
     letter-spacing: -1.8px;
     font-weight: 600;
     margin: 18px 0;
   }
   .lp-close p {
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: rgba(var(--semantic-static-white-rgb), var(--opacity-97));
     margin: 0 0 25px;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lp-close > .lp-mark {
     background: var(--semantic-static-white);
@@ -1510,7 +1540,7 @@
       gap: 20px;
     }
     .lp-hero h1 {
-      font-size: 72px;
+      font-size: var(--typography-display1-fontSize);
     }
     .lp-section {
       padding-block: 80px;
@@ -1645,13 +1675,18 @@
     .lp-hero h1 {
       /* Two lines on phones: "흩어진 기록을 모아," / "다음 연구가 되도록".
        11.6vw keeps the longer line inside a 360px screen (bold glyphs). */
-      font-size: clamp(34px, 11.6vw, 52px);
+      font-size: clamp(
+        var(--typography-title1-fontSize),
+        11.6vw,
+        var(--typography-display1-fontSize)
+      );
       letter-spacing: -0.04em;
     }
     .lp-hero-intro {
-      font-size: var(--typography-caption1-fontSize);
+      font-size: var(--typography-label2-fontSize);
+      line-height: var(--typography-label2-lineHeight);
       margin-bottom: 17px;
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      letter-spacing: var(--typography-label2-letterSpacing);
     }
     .lp-hero-copy > p {
       font-size: var(--typography-label1-fontSize);
@@ -1684,7 +1719,9 @@
     .lp-demo-tabs button {
       flex: 1;
       justify-content: center;
-      font-size: var(--typography-caption1-fontSize);
+      font-size: var(--typography-label1-fontSize);
+      letter-spacing: var(--typography-label1-letterSpacing);
+      line-height: var(--typography-label1-lineHeight);
       padding: 7px 6px;
       gap: 4px;
       min-height: 34px;
@@ -1712,8 +1749,9 @@
       letter-spacing: var(--typography-headline1-letterSpacing);
     }
     .lp-window-content p {
-      font-size: var(--typography-label1-fontSize);
-      letter-spacing: var(--typography-label1-letterSpacing);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .lp-note-candidates {
       gap: 6px;
@@ -1721,7 +1759,9 @@
     }
     .lp-note-candidates > span {
       padding: 6px 7px;
-      font-size: var(--typography-caption1-fontSize);
+      font-size: var(--typography-label1-fontSize);
+      letter-spacing: var(--typography-label1-letterSpacing);
+      line-height: var(--typography-label1-lineHeight);
     }
     .lp-hero-caption {
       font-size: var(--typography-caption1-fontSize);
@@ -1739,9 +1779,10 @@
       letter-spacing: var(--typography-title2-letterSpacing);
     }
     .lp-section-heading > p {
-      font-size: var(--typography-label2-fontSize);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
       margin-top: 17px;
-      letter-spacing: var(--typography-label2-letterSpacing);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .lp-bento {
       grid-template-columns: 1fr;
@@ -1758,8 +1799,9 @@
       letter-spacing: var(--typography-heading2-letterSpacing);
     }
     .lp-feature-copy p {
-      font-size: var(--typography-label2-fontSize);
-      letter-spacing: var(--typography-label2-letterSpacing);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .lp-feature-icon {
       margin-bottom: 8px;
@@ -1807,8 +1849,9 @@
       letter-spacing: var(--typography-heading1-letterSpacing);
     }
     .lp-workflow-preview > div > p {
-      font-size: var(--typography-label2-fontSize);
-      letter-spacing: var(--typography-label2-letterSpacing);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .lp-workflow-preview .lp-window-content {
       padding: 20px;
@@ -1827,8 +1870,9 @@
       letter-spacing: var(--typography-body2-letterSpacing);
     }
     .lp-capability p {
-      font-size: var(--typography-caption1-fontSize);
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .lp-capability-link > svg {
       width: 24px;
@@ -1851,8 +1895,9 @@
     }
     .lp-faq-list details > p,
     .lp-faq-list .disclosure-panel > p {
-      font-size: var(--typography-label2-fontSize);
-      letter-spacing: var(--typography-label2-letterSpacing);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .lp-close {
       margin: 0 14px 25px;
@@ -1864,9 +1909,9 @@
       letter-spacing: var(--typography-display3-letterSpacing);
     }
     .lp-close p {
-      font-size: var(--typography-caption1-fontSize);
-      line-height: var(--typography-caption1-lineHeight);
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .lp-footer {
       min-height: 0;
@@ -1881,9 +1926,10 @@
       display: block;
     }
     .lp-footer-intro p {
-      font-size: var(--typography-label1-fontSize);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
       margin: 18px 0;
-      letter-spacing: var(--typography-label1-letterSpacing);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .lp-footer-start {
       margin-top: 0;
@@ -1946,7 +1992,11 @@
   }
   .lp-destination-heading h1 {
     max-width: 23ch;
-    font-size: clamp(32px, 4.2vw, 52px);
+    font-size: clamp(
+      var(--typography-title1-fontSize),
+      4.2vw,
+      var(--typography-display1-fontSize)
+    );
     line-height: 1.3;
     font-weight: 600;
     letter-spacing: -0.035em;
@@ -2018,9 +2068,10 @@
     padding: 22px 18px;
     margin-top: 12px;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     border-top: 1px solid var(--line);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lp-tour-preview {
     border-radius: var(--radius-24);
@@ -2128,8 +2179,9 @@
       text-align: center;
       padding: 13px 6px;
       gap: 8px;
-      font-size: var(--typography-caption1-fontSize);
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      font-size: var(--typography-label1-fontSize);
+      line-height: var(--typography-label1-lineHeight);
+      letter-spacing: var(--typography-label1-letterSpacing);
     }
     .lp-tour-index button > svg:last-child,
     .lp-tour-guide {
@@ -2244,7 +2296,7 @@
   .lp-hero-demo .lp-product-window,
   .lp-workflow-preview .lp-product-window {
     border-bottom: 0;
-    border-radius: var(--radius-16) var(--radius-16) 0 0;
+    border-radius: var(--radius-16) var(--radius-16) var(--radius-0) var(--radius-0);
     -webkit-mask-image: linear-gradient(
       180deg,
       #000 calc(100% - 150px),
@@ -2312,10 +2364,18 @@
     font-weight: 500;
     letter-spacing: var(--typography-label1-letterSpacing);
   }
+  .lp-note-candidates > span {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  .lp-assistant-name small {
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+  }
   .lp-window-top,
   .lp-preview-tag,
-  .lp-note-candidates > span,
-  .lp-assistant-name small,
   .lp-example-selected,
   .lp-version-top,
   .lp-version-bottom,
@@ -2332,8 +2392,9 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .lp-method p {
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
 
   @media (max-width: 767px) {

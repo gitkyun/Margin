@@ -5,11 +5,19 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("/fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 @custom-variant dark (&:is([data-theme="dark"] *));
 @theme inline {
   --font-sans:
-    Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
-    sans-serif;
+    "Pretendard Variable", "Pretendard JP Variable", Pretendard, "Pretendard JP",
+    -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue",
+    "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic",
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
   --color-background: var(--surface);
   --color-foreground: var(--text);
   --color-card: var(--surface);
@@ -29,10 +37,10 @@
   --color-border: var(--line);
   --color-input: var(--line-strong);
   --color-ring: var(--brand);
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-sm: var(--radius-8);
+  --radius-md: var(--radius-10);
+  --radius-lg: var(--radius-12);
+  --radius-xl: var(--radius-16);
 }
 
 /* 기본 테두리색은 base 레이어에 둡니다. margin 레이어에 두면 Tailwind의
@@ -48,29 +56,6 @@
   :root {
     font-family: var(--font-sans);
     color-scheme: light;
-    /*
-     * z-index 층 표 (아래 → 위). 화면 CSS는 숫자 대신 이 변수만 씁니다.
-     * 사이 값이 필요하면 calc(var(--z-…) ± 1)로 씁니다.
-     *   --z-behind   -1  꾸밈 배경(빛, 격자, 구름)을 내용 뒤로
-     *   --z-raised    1  꾸밈 위에 올리는 내용(부품 안 국소 층)
-     *   --z-sticky    5  창 안에서 붙어 있는 머리·도구 막대
-     *   --z-topbar   20  앱 상단 줄
-     *   --z-sidebar  30  사이드바와 서랍 뒤 어둡게(+1: 떠 있는 사이드바)
-     *   --z-sheet    40  오른쪽 패널 시트(-1: 시트 뒤 어둡게), 공개 헤더
-     *   --z-toast    60  새로고침 알림, 접힌 메뉴 이름 표시
-     *   --z-skip     100 본문 바로가기 링크
-     *   --z-tour     200 첫 사용 안내
-     * 창·메뉴·알림창 같은 Montage 부품의 층은 Montage가 정합니다.
-     */
-    --z-behind: -1;
-    --z-raised: 1;
-    --z-sticky: 5;
-    --z-topbar: 20;
-    --z-sidebar: 30;
-    --z-sheet: 40;
-    --z-toast: 60;
-    --z-skip: 100;
-    --z-tour: 200;
   }
   [data-theme="dark"] {
     color-scheme: dark;
@@ -257,13 +242,14 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .workspace-switch strong {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .workspace-switch > svg {
     color: var(--text-secondary);
@@ -334,10 +320,11 @@
     flex: 1;
   }
   .profile-button strong {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     display: block;
     font-weight: 600;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .profile-button small {
     display: block;
@@ -352,7 +339,7 @@
   .avatar {
     width: 34px;
     height: 34px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--surface-muted);
     color: var(--text-secondary);
     display: inline-grid;
@@ -437,7 +424,7 @@
     height: 5px;
     right: 6px;
     top: 5px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--brand);
     outline: 2px solid var(--surface);
   }
@@ -466,10 +453,11 @@
     gap: 8px;
     padding: 8px 36px;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     border-bottom: 1px solid var(--line);
     background: var(--surface);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .preview-banner > a {
     margin-left: auto;
@@ -505,7 +493,9 @@
     margin: var(--spacing-4) 0 var(--spacing-12);
     padding: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     list-style: none;
     text-align: left;
   }
@@ -546,8 +536,9 @@
     color: var(--text-secondary);
   }
   .small {
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .meta {
     font-size: var(--typography-caption1-fontSize);
@@ -583,9 +574,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-8);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .field-label {
     display: flex;
@@ -607,9 +599,9 @@
     margin: 0;
     font-weight: 500;
     color: var(--danger);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
     word-break: var(--text-word-break, keep-all);
     overflow-wrap: anywhere;
   }
@@ -618,18 +610,18 @@
     margin: 4px 0 0;
     font-weight: 400;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
     word-break: var(--text-word-break, keep-all);
     overflow-wrap: anywhere;
   }
   .field-hint {
     font-weight: 400;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .form-error,
   .error-notice {
@@ -637,10 +629,10 @@
     border: 1px solid var(--danger-line);
     background: var(--danger-soft);
     color: var(--danger);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
     border-radius: var(--radius-10);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .error-notice {
     display: flex;
@@ -677,7 +669,7 @@
     position: absolute;
     top: var(--margin-dialog-pad);
     right: var(--margin-dialog-pad);
-    z-index: 1;
+    z-index: var(--z-raised);
     display: inline-flex;
     /* 버튼(24px)을 제목 첫 줄(28px) 가운데에 맞춥니다. */
     margin-top: var(--spacing-2);
@@ -867,19 +859,20 @@
     letter-spacing: var(--typography-label1-letterSpacing);
   }
   .notification-item p {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
     margin-top: 6px;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .notification-item blockquote {
     margin: 12px 0;
     padding: 10px 12px;
     border-radius: var(--radius-8);
     background: var(--surface-muted);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .notification-item small {
     display: block;
@@ -898,7 +891,7 @@
   .pdf-toolbar {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: var(--z-pdf-toolbar);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -909,7 +902,8 @@
     background: var(--surface);
   }
   .pdf-file-name {
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     display: flex;
     align-items: center;
     gap: 7px;
@@ -917,7 +911,7 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
   }
   .pdf-controls {
     display: flex;
@@ -941,10 +935,12 @@
     height: 28px;
     padding: 0 var(--spacing-6);
     border: 1px solid var(--line);
-    border-radius: var(--radius-6);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
     color: var(--text);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
@@ -968,10 +964,12 @@
     height: 28px;
     padding: 0 var(--spacing-6);
     border: 0;
-    border-radius: var(--radius-6);
+    border-radius: var(--radius-8);
     background: transparent;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
@@ -1015,7 +1013,9 @@
     gap: var(--spacing-8);
     padding: var(--spacing-40) 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
   }
   /* pdfjs-dist v6 TextLayer 정밀 좌표·글꼴 비례 정렬 */
   .pdf-text-layer {
@@ -1102,7 +1102,7 @@
     display: inline-grid;
     place-items: center;
     border: 2px solid var(--semantic-static-white);
-    border-radius: 50% 50% 50% var(--radius-4);
+    border-radius: var(--radius-12) var(--radius-12) var(--radius-12) var(--radius-4);
     background: var(--brand);
     color: var(--semantic-static-white);
     font-size: var(--typography-caption2-fontSize, 11px);
@@ -1125,16 +1125,18 @@
     align-items: center;
     gap: 8px;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .pdf-text {
     border-top: 1px solid var(--line);
     padding: 10px 15px;
     background: var(--surface);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .pdf-text summary,
   .pdf-text .disclosure-trigger {
@@ -1142,16 +1144,16 @@
   }
   .pdf-text p {
     padding: 14px 0;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .spinner {
     height: 15px;
     width: 15px;
     border: 1.5px solid var(--line);
     border-top-color: var(--brand);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     display: inline-block;
     animation: spin 0.8s linear infinite;
   }
@@ -1169,7 +1171,7 @@
     color: var(--brand);
   }
   .dot-status i {
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     width: 3px;
     height: 3px;
     background: currentColor;
@@ -1301,12 +1303,12 @@
     letter-spacing: var(--typography-headline1-letterSpacing);
   }
   .research-card p {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-body2-fontSize);
     color: var(--text-secondary);
-    line-height: var(--typography-label2-lineHeight);
+    line-height: var(--typography-body2-lineHeight);
     margin: 10px 0 28px;
     min-height: 46px;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .research-card .meta {
     font-size: var(--typography-caption1-fontSize);
@@ -1330,20 +1332,20 @@
   .connection-error > p,
   .not-found > p {
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
     margin-bottom: 25px;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .connection-error .error-notice {
     text-align: left;
     margin-bottom: 20px;
   }
   .not-found > span {
-    font-size: 100px;
+    font-size: var(--typography-display1-fontSize);
     font-weight: 700;
-    letter-spacing: -7px;
-    line-height: 1;
+    letter-spacing: var(--typography-display1-letterSpacing);
+    line-height: var(--typography-display1-lineHeight);
     color: var(--text);
   }
   @media (min-width: 1600px) {
@@ -1439,8 +1441,9 @@
     .preview-banner {
       padding: 8px 18px;
       gap: 6px;
-      font-size: var(--typography-caption1-fontSize);
-      letter-spacing: var(--typography-caption1-letterSpacing);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+      letter-spacing: var(--typography-body2-letterSpacing);
     }
     .preview-banner > span {
       line-height: 1.6;
@@ -1571,9 +1574,12 @@
       opacity: 0.7;
     }
   }
-  .preview-banner,
-  .workspace-switch small,
-  .profile-button small {
+  .preview-banner {
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .workspace-switch small, .profile-button small {
     font-size: var(--typography-caption1-fontSize);
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
@@ -1608,8 +1614,9 @@
   }
   .workspace-refresh-notice p {
     margin: 4px 0 0;
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   @media (max-width: 767px) {
     .workspace-refresh-notice {
@@ -1666,6 +1673,7 @@
     margin-top: 6px;
     color: var(--text-secondary);
     font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
     letter-spacing: var(--typography-label2-letterSpacing);
   }
   @media (max-width: 767px) {
@@ -1789,9 +1797,10 @@
     width: fit-content;
     min-height: 24px;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
     white-space: nowrap;
     text-decoration: none;
     transition: color var(--motion-duration-micro) ease;
@@ -1820,7 +1829,7 @@
   .password-strength-bars i {
     width: 24px;
     height: 4px;
-    border-radius: 2px;
+    border-radius: var(--radius-4);
     background: var(--line);
     transition: background var(--motion-duration-enter)
       var(--motion-ease-standard);
@@ -1869,7 +1878,7 @@
     width: 8px;
     height: 8px;
     border: 2px solid var(--sidebar);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--brand);
     box-sizing: content-box;
     animation: text-swap-in var(--motion-duration-enter)
@@ -1951,7 +1960,7 @@
     width: 24px;
     height: 24px;
     border: 0;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: transparent;
     color: inherit;
   }
@@ -1970,7 +1979,7 @@
   mix-blend-mode: normal;
 }
 ::view-transition-new(root) {
-  z-index: 9999;
+  z-index: var(--z-theme-transition);
 }
 @layer margin {
   .theme-switch-group {
@@ -1992,9 +2001,10 @@
     border-radius: var(--radius-10);
     background: transparent;
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
     font-weight: 500;
-    letter-spacing: var(--typography-label2-letterSpacing);
+    letter-spacing: var(--typography-label1-letterSpacing);
     white-space: nowrap;
     cursor: pointer;
     transition:
@@ -2098,7 +2108,9 @@
     gap: 2px;
   }
   .writing-inline-edit-head strong {
-    font-size: var(--typography-label2-fontSize);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
   .writing-inline-edit-head small {
     color: var(--text-secondary);
