@@ -136,7 +136,7 @@ describe("bodyEntries", () => {
       "body:meetings:m1",
     ]);
     const [comment, feedback, meeting] = entries;
-    expect(comment.action.to).toBe("/reviews/q1?round=rd1&item=i1");
+    expect(comment.action.to).toBe("/reviews/q1?round=rd1&item=i1&comment=c1");
     expect(comment.hint).toContain("김교수");
     expect(feedback.action.to).toBe(`/r/${R}/feedback/f1`);
     expect(meeting.action.to).toBe(`/r/${R}/meetings/m1?tab=record`);

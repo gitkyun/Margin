@@ -57,7 +57,7 @@ export function UsageMeters() {
         )}
         <p className="settings-note">
           {t(
-            "지금 열 수 있는 연구에서 실행한 요청만 세요. 월간 한도는 없고, 최근 24시간 한도만 있어요.",
+            "지금 열 수 있는 연구에서 실행한 요청만 세요. 실행은 월 크레딧과 분당 한도 안에서 할 수 있어요.",
           )}
         </p>
       </section>

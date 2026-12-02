@@ -178,10 +178,31 @@ export function MaterialInfo({
     month: "long",
     day: "numeric",
   });
+  const latestVersion = versions[0];
+  const viewingOlder =
+    !!latestVersion && !!selected && selected.id !== latestVersion.id;
   return (
     <div className="material-info">
       <section>
         <h2>{t("버전")}</h2>
+        {viewingOlder && latestVersion && (
+          <div className="material-info-older" role="note">
+            <p>
+              {t("이전 버전(v{number})을 보고 있어요.", {
+                number: selected.number,
+              })}
+            </p>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => onVersion(latestVersion.id)}
+            >
+              {t("최신 버전(v{number}) 보기", {
+                number: latestVersion.number,
+              })}
+            </Button>
+          </div>
+        )}
         {versions.length ? (
           <ul className="material-info-versions">
             {versions.map((version) => (
@@ -292,9 +313,13 @@ export function MoveFolderDialog({
   const NONE = "none";
   const [choice, setChoice] = useState(value ?? NONE);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   useEffect(() => {
-    if (open) setChoice(value ?? NONE);
-  }, [open]);
+    if (open) {
+      setChoice(value ?? NONE);
+      setError("");
+    }
+  }, [open, value]);
   const options = folders
     .map((f) => ({ value: f.id, label: folderPath(folders, f.id) }))
     .sort((a, b) => a.label.localeCompare(b.label, "ko"));
@@ -309,7 +334,7 @@ export function MoveFolderDialog({
         <DialogHeader>
           <DialogTitle>{t("폴더로 옮기기")}</DialogTitle>
           <DialogDescription>
-            {t("폴더를 바꿔도 파일과 버전은 그대로예요.")}
+            {t("옮길 폴더를 골라 주세요.")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -317,8 +342,16 @@ export function MoveFolderDialog({
             e.preventDefault();
             if (busy) return;
             setBusy(true);
+            setError("");
             onMove(choice === NONE ? undefined : choice)
               .then(() => onOpenChange(false))
+              .catch((err: unknown) =>
+                setError(
+                  err instanceof Error
+                    ? err.message
+                    : t("폴더를 옮기지 못했어요. 다시 시도해 주세요."),
+                ),
+              )
               .finally(() => setBusy(false));
           }}
         >
@@ -332,6 +365,11 @@ export function MoveFolderDialog({
                 options={[{ value: NONE, label: t("폴더 없음") }, ...options]}
               />
             </label>
+            {error && (
+              <p className="rms-error" role="alert">
+                {error}
+              </p>
+            )}
           </DialogBody>
           <DialogFooter>
             <Button
@@ -389,7 +427,7 @@ export function MaterialInfoDialog({
         <DialogHeader>
           <DialogTitle>{t("자료 정보 편집")}</DialogTitle>
           <DialogDescription>
-            {t("이름과 종류를 바꿔도 올린 파일과 버전은 그대로예요.")}
+            {t("자료 이름과 종류를 고칠 수 있어요.")}
           </DialogDescription>
         </DialogHeader>
         <form

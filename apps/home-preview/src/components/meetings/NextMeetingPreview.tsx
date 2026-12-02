@@ -5,6 +5,7 @@ import { formatClock } from "@/lib/time-format";
 import { selectNextMeeting, seoulToday } from "@/lib/home-meeting";
 import { useWorkspace } from "@/lib/workspace";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/icons";
 
 function when(meeting: Meeting): string {
   if (!meeting.date) return t("날짜 미정");
@@ -17,48 +18,126 @@ function when(meeting: Meeting): string {
     .join(" · ");
 }
 
+function goalFirstLine(goal: string | undefined): string {
+  const first = (goal ?? "").trim().split(/\r?\n/)[0]?.trim() ?? "";
+  return first;
+}
+
 /**
- * 미팅 화면에서 아무 기록도 고르지 않았을 때 오른쪽에 보여 주는 다음 미팅 미리보기.
- * 빈 안내 대신 바로 준비로 이어지게 해요. 다음 미팅이 없으면 짧은 안내만.
+ * 미팅 화면에서 아무 기록도 고르지 않았을 때 보여 주는 다음 미팅 카드(MTG-04, MTG-13).
+ * 홈의 다음 미팅 카드와 목표 첫 줄·준비물 숫자·선정 규칙을 공유합니다.
+ * 다음 미팅이 없거나 첫 연구일 때는 미팅 만들기와 시간 조율 진입을 제공합니다.
  */
 export function NextMeetingPreview({ researchId }: { researchId: string }) {
   const { data } = useWorkspace();
   const research = data.researches.find((r) => r.id === researchId);
-  const meetings = data.meetings.filter(
-    (m) =>
-      m.researchId === researchId && !m.archivedAt && m.status !== "cancelled",
+  const allMeetings = data.meetings.filter(
+    (m) => m.researchId === researchId && !m.archivedAt,
   );
+  const meetings = allMeetings.filter((m) => m.status !== "cancelled");
   const next = selectNextMeeting(meetings, research?.nextMeetingId);
+  const openPolls = data.polls.filter(
+    (poll) => poll.researchId === researchId && poll.status === "open",
+  );
+  const activePoll = openPolls[0];
   const base = `/r/${researchId}`;
-  if (!next)
+
+  if (!next) {
+    const hasRecords = allMeetings.length > 0;
     return (
-      <p className="meetings-placeholder">
-        {t("왼쪽 목록에서 기록을 고르거나 새 기록을 추가해 주세요.")}
-      </p>
+      <section className="meetings-next" aria-labelledby="meetings-next-heading">
+        <h2 id="meetings-next-heading">{t("다음 미팅")}</h2>
+        <p className="meetings-next-title">
+          {hasRecords
+            ? t("다음 미팅이 아직 없어요")
+            : t("아직 미팅 기록이 없어요")}
+        </p>
+        <p className="meetings-next-summary">
+          {hasRecords
+            ? t("새 미팅을 잡거나 지난 기록을 열어 보세요.")
+            : t("미팅을 준비하거나 녹음과 서면 피드백을 남길 수 있어요.")}
+        </p>
+        <div className="meetings-next-actions">
+          <Button asChild>
+            <Link to={`${base}/meetings?new=1`}>{t("미팅 만들기")}</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to={`${base}/meetings?type=poll&new=poll`}>
+              <Icon name="clock" size={15} />
+              {t("시간 조율")}
+            </Link>
+          </Button>
+          {!hasRecords && (
+            <>
+              <Button variant="ghost" asChild>
+                <Link to={`${base}/meetings?new=1&intent=record`}>
+                  <Icon name="mic" size={15} />
+                  {t("녹음 시작")}
+                </Link>
+              </Button>
+              <Button variant="ghost" asChild>
+                <Link to={`${base}/meetings?new=written`}>
+                  <Icon name="file" size={15} />
+                  {t("서면 피드백 붙여넣기")}
+                </Link>
+              </Button>
+            </>
+          )}
+        </div>
+        {activePoll && (
+          <div className="meetings-next-poll">
+            <Icon name="clock" size={15} />
+            <span>
+              {t("진행 중인 시간 조율: {title}", { title: activePoll.title })}
+            </span>
+            <Link to={`/schedule/${activePoll.id}`}>{t("응답 보기")}</Link>
+          </div>
+        )}
+      </section>
     );
+  }
+
   const tasks = data.tasks.filter(
-    (task) => next.taskIds.includes(task.id) && !task.archivedAt,
+    (task) =>
+      task.researchId === researchId &&
+      next.taskIds.includes(task.id) &&
+      !task.archivedAt,
   );
   const done = tasks.filter((task) => task.status === "done").length;
+  const versions = data.versions.filter(
+    (version) =>
+      version.researchId === researchId &&
+      next.versionIds.includes(version.id) &&
+      !version.archivedAt,
+  ).length;
   const questions = data.questions.filter(
     (q) => next.questionIds.includes(q.id) && !q.archivedAt,
   ).length;
+  const goalLine = goalFirstLine(next.goal);
   const summary = [
     tasks.length
       ? t("가져갈 할 일 {done}/{total} 끝냄", { done, total: tasks.length })
       : "",
-    next.versionIds.length
-      ? t("보여 줄 글·자료 {count}개", { count: next.versionIds.length })
-      : "",
+    versions ? t("보여 줄 글·자료 {count}개", { count: versions }) : "",
     questions ? t("질문 {count}개", { count: questions }) : "",
   ].filter(Boolean);
+
   return (
     <section className="meetings-next" aria-labelledby="meetings-next-heading">
       <h2 id="meetings-next-heading">{t("다음 미팅")}</h2>
       <p className="meetings-next-when">{when(next)}</p>
       <p className="meetings-next-title">{next.title}</p>
+      {goalLine && (
+        <p className="meetings-next-goal">
+          <strong>{t("미팅 목표")}</strong> {goalLine}
+        </p>
+      )}
       <p className="meetings-next-summary">
-        {summary.length ? summary.join(" · ") : t("아직 준비한 내용이 없어요.")}
+        {summary.length
+          ? summary.join(" · ")
+          : goalLine
+            ? t("가져갈 준비물이 없어요.")
+            : t("아직 준비한 내용이 없어요.")}
       </p>
       <div className="meetings-next-actions">
         <Button asChild>
@@ -70,6 +149,15 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
           <Link to={`${base}/meetings/${next.id}`}>{t("기록 열기")}</Link>
         </Button>
       </div>
+      {activePoll && (
+        <div className="meetings-next-poll">
+          <Icon name="clock" size={15} />
+          <span>
+            {t("진행 중인 시간 조율: {title}", { title: activePoll.title })}
+          </span>
+          <Link to={`/schedule/${activePoll.id}`}>{t("응답 보기")}</Link>
+        </div>
+      )}
     </section>
   );
 }

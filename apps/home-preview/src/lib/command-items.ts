@@ -216,7 +216,7 @@ export function bodyEntries(
     const excerpt = bodyExcerpt(c.body ?? "", query);
     if (!excerpt) return [];
     const review = reviews.get(round.requestId)!;
-    const params = new URLSearchParams({ round: round.id, item: round.itemId });
+    const params = new URLSearchParams({ round: round.id, item: round.itemId, comment: c.id });
     return [
       bodyEntry({
         id: `body:comments:${c.id}`,

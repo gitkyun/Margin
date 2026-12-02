@@ -579,7 +579,8 @@
   .ob-window-canvas[data-zoomed] :is(.ob-topbar, .ob-card-list),
   .ob-window-canvas:is([data-zoomed="name"], [data-zoomed="phase"])
     .ob-card-meeting,
-  .ob-window-canvas[data-zoomed="name"] .ob-chips,
+  .ob-window-canvas[data-zoomed="name"] .ob-card-flow,
+  .ob-window-canvas[data-zoomed="meeting"] .ob-card-flow,
   .ob-window-canvas[data-zoomed="phase"] .ob-head-copy,
   .ob-window-canvas[data-zoomed="meeting"] .ob-card-meeting > :not([data-part]),
   .ob-window-canvas[data-zoomed="meeting"] .ob-head {
@@ -972,6 +973,20 @@
     align-items: center;
     gap: var(--spacing-4);
     font-weight: 600;
+  }
+  .ob-card-flow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .ob-card-flow .ob-chips {
+    max-width: none;
+  }
+  .ob-topbar-review {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    color: var(--brand);
+    white-space: nowrap;
   }
   /* 다음 미팅 카드: 왼쪽 내용, 오른쪽 주 버튼(03 §1) */
   .ob-card-meeting {

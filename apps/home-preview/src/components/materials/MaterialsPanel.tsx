@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,13 @@ import { PdfViewer } from "@/components/PdfViewer";
 import { useWorkspace } from "@/lib/workspace";
 import { koreanScore } from "@/lib/hangul-search";
 import { friendlyError } from "@/lib/supabase";
+import { useFileDrop } from "@/lib/use-file-drop";
+import { useUploadQueue } from "@/lib/upload-queue";
 import { readPDFPage } from "@/lib/pdf-text";
-import { docRows, type DocRow } from "@/lib/docs-list";
+import { docRows, folderPath, type DocRow } from "@/lib/docs-list";
+import { Choice } from "@/components/experience";
+import { MaterialFolders } from "@/components/MaterialFolders";
+import { Disclosure } from "@/components/ui/disclosure";
 import {
   documentTypeLabel,
   domainOf,
@@ -35,29 +40,86 @@ export function MaterialsPanel({
   /** [연구 도우미에게 묻기]: 이 근거 칩을 놓고 연구 도우미 창을 엽니다. */
   onAsk(context: AIContext): void;
 }) {
-  const { data } = useWorkspace();
+  const { data, user } = useWorkspace();
+  const uploadQueue = useUploadQueue();
+  const fileInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [openKey, setOpenKey] = useState<string | null>(null);
-  const rows = docRows(
+  const [folder, setFolder] = useState("");
+  const folders = data.folders.filter((f) => f.researchId === researchId && !f.archivedAt);
+  const activeFolder = folders.some((f) => f.id === folder) ? folder : "";
+  const list = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const returnPosition = useRef<{ scroll: HTMLElement | null; top: number; trigger: HTMLElement } | null>(null);
+  const all = docRows(data, researchId, { kind: "all", folder: "", sort: "recent" });
+  const rows = query || activeFolder ? docRows(
     data,
     researchId,
-    { kind: "all", folder: "", query, sort: "recent" },
+    { kind: "all", folder: activeFolder, query, sort: "recent" },
     (text, q) => koreanScore(text, q) > 0,
-  );
-  const all = query
-    ? docRows(data, researchId, { kind: "all", folder: "", sort: "recent" })
-    : rows;
+  ) : all;
   // 훑어보는 줄은 찾기 결과에서 빠져도 그대로 보여 줍니다.
   const open = all.find((row) => `${row.kind}:${row.id}` === openKey);
   const docsHref = `/r/${researchId}/docs`;
+  const research = data.researches.find((r) => r.id === researchId);
+  const canUpload = !!research && !research.archivedAt && (
+    research.ownerId === user.id ||
+    data.members.some((m) => m.researchId === researchId && m.userId === user.id && m.status === "active")
+  );
+  function upload(files: File[]) {
+    if (canUpload && files.length)
+      uploadQueue.enqueueCapture(files, {
+        researchId,
+        folderId: activeFolder || undefined,
+        forceReview: true,
+      });
+  }
+  const drop = useFileDrop({
+    maxFiles: 20,
+    noClick: true,
+    noKeyboard: true,
+    disabled: !canUpload,
+    onSelect: (file) => upload([file]),
+    onSelectMultiple: upload,
+    onError: (message) => { if (message) toast.error(message); },
+  });
+  useLayoutEffect(() => {
+    if (open || !returnPosition.current) return;
+    if (openKey) setOpenKey(null);
+    const { scroll, top, trigger } = returnPosition.current;
+    if (scroll) scroll.scrollTop = top;
+    const focusTarget = trigger.isConnected ? trigger : search.current ?? heading.current;
+    focusTarget?.focus({ preventScroll: true });
+    returnPosition.current = null;
+  }, [openKey, !!open]);
 
   return (
     <section
-      className="materials-panel"
+      {...drop.getRootProps({ className: "materials-panel" })}
       aria-labelledby="materials-panel-heading"
     >
+      <input {...drop.getInputProps()} />
+      {canUpload && (
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".pdf,application/pdf"
+          multiple
+          hidden
+          onChange={(event) => {
+            upload(Array.from(event.target.files ?? []));
+            event.target.value = "";
+          }}
+        />
+      )}
       <header className="materials-panel-head">
-        <h2 id="materials-panel-heading">{t("글·자료")}</h2>
+        <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("글·자료")}</h2>
+        {canUpload && (
+          <Button variant="ghost" size="icon-sm" aria-label={t("PDF 올리기")} onClick={() => fileInput.current?.click()}>
+            <Icon name="upload" size={17} />
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon-sm"
@@ -68,9 +130,28 @@ export function MaterialsPanel({
           <Icon name="close" size={18} />
         </Button>
       </header>
-      <div className="materials-panel-list" hidden={!!open}>
+      {drop.isDragActive && <p className="item-detail-empty">{t("놓으면 추가할 PDF를 확인해요")}</p>}
+      <div ref={list} className="materials-panel-list" hidden={!!open}>
+        {folders.length > 0 && (
+          <Choice
+            label={t("폴더")}
+            value={activeFolder}
+            onChange={setFolder}
+            size="medium"
+            options={[
+              { value: "", label: t("모든 폴더") },
+              ...folders.map((f) => ({ value: f.id, label: folderPath(folders, f.id) })),
+            ]}
+          />
+        )}
+        {canUpload && (
+          <Disclosure summary={t("폴더 관리")}>
+            <MaterialFolders researchId={researchId} value={activeFolder} onChange={setFolder} embedded />
+          </Disclosure>
+        )}
         {all.length > 0 && (
           <input
+            ref={search}
             className="materials-panel-search"
             type="search"
             value={query}
@@ -86,7 +167,12 @@ export function MaterialsPanel({
                 <button
                   type="button"
                   className="materials-panel-row"
-                  onClick={() => setOpenKey(`${row.kind}:${row.id}`)}
+                  onClick={(event) => {
+                    const scroll = list.current?.closest<HTMLElement>(".ia-panel-tab, .margin-panel") ?? null;
+                    returnPosition.current = { scroll, top: scroll?.scrollTop ?? 0, trigger: event.currentTarget };
+                    if (scroll) scroll.scrollTop = 0;
+                    setOpenKey(`${row.kind}:${row.id}`);
+                  }}
                 >
                   <Icon name={rowIcon(row)} size={16} />
                   <span className="materials-panel-row-title">{row.title}</span>
@@ -101,7 +187,7 @@ export function MaterialsPanel({
         )}
         {all.length > 0 && !rows.length && (
           <p className="item-detail-empty">
-            {t("조건에 맞는 글이나 자료가 없어요.")}
+            {t("검색 결과가 없어요.")}
           </p>
         )}
         {!all.length && (
@@ -150,6 +236,8 @@ function Peek({
   const [page, setPage] = useState(1);
   const [asking, setAsking] = useState(false);
   const [taking, setTaking] = useState(false);
+  const back = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => back.current?.focus({ preventScroll: true }), []);
   const base = `/r/${researchId}/docs`;
   const href =
     row.kind === "writing" ? `${base}/w/${row.id}` : `${base}/m/${row.id}`;
@@ -229,6 +317,7 @@ function Peek({
         variant="ghost"
         size="sm"
         className="materials-peek-back"
+        ref={back}
         onClick={onBack}
       >
         <Icon name="arrow-left" size={16} />

@@ -27,7 +27,7 @@ export function MobileTabBar({
         return (
           <Link
             key={menu.key}
-            to={`/r/${researchId}${menu.path ? "/" + menu.path : ""}`}
+            to={`/r/${researchId}${menu.path ? "/" + menu.path : ""}${menu.search ?? ""}`}
             className={`ia-tab ${active ? "active" : ""}`}
             aria-current={active ? "page" : undefined}
             aria-label={menu.tabLabel === menu.label ? undefined : menu.label}

@@ -9,7 +9,7 @@ import { useOptionalRecorder } from "./RecordingProvider";
 import "./recording.css";
 
 /**
- * 상단 줄의 미니 녹음 컨트롤. 녹음 중이거나 저장 전인 녹음이 있고,
+ * 화면 아래의 녹음 막대. 녹음 중이거나 저장 전인 녹음이 있고,
  * 그 녹음 패널이 화면에 보이지 않을 때만 나타나요(파형·경과 시간·일시정지·마치기·미팅으로).
  * RecordingProvider(scope="app") 밖이면 아무것도 그리지 않아요.
  */
@@ -42,7 +42,7 @@ export function MiniRecorder() {
       data-state={state}
       data-alert={recorder.alert ?? undefined}
       role="group"
-      aria-label={t("미니 녹음 컨트롤")}
+      aria-label={t("녹음 막대")}
     >
       {/* 녹음 중에는 파형이, 그 밖에는 상태 글자가 지금 상태를 알려요. */}
       {capturing && state !== "starting" ? (
@@ -67,7 +67,7 @@ export function MiniRecorder() {
       </span>
       {recorder.alert && (
         <span className="sr-only" role="status">
-          {t("녹음 경고가 있어요. 미팅으로 돌아가 확인해 주세요.")}
+          {t("미팅으로 돌아가 녹음 상태를 확인해 주세요.")}
         </span>
       )}
       {capturing && (

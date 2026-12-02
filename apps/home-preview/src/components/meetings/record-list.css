@@ -165,6 +165,12 @@
     color: var(--text-tertiary);
     font-size: var(--typography-label2-fontSize);
   }
+  .record-list-empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+  }
   /* 줄 메뉴는 올리거나 초점이 갈 때 보입니다(04 §2.2). 터치 기기는 늘 보입니다. */
   .record-line-row {
     position: relative;
@@ -254,11 +260,76 @@
     font-size: var(--typography-heading2-fontSize, 20px);
     font-weight: 700;
   }
+  .meetings-next-goal {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .meetings-next-goal strong {
+    margin-right: var(--spacing-6);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+  }
   .meetings-next-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-8);
     margin-top: var(--spacing-12);
+  }
+  .meetings-next-poll {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-12);
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+  }
+  .meetings-next-poll a {
+    margin-left: auto;
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .meetings-next-poll a:hover {
+    text-decoration: underline;
+  }
+  .meeting-onepage-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+  }
+  .meeting-prepare-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    width: 100%;
+    padding: var(--spacing-10) var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .meeting-prepare-toggle:hover {
+    background: var(--hover-fill);
+  }
+  .meeting-prepare-toggle small {
+    color: var(--text-secondary);
+    font-weight: 400;
   }
   .meetings-placeholder {
     padding: var(--spacing-40) 0;

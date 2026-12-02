@@ -26,6 +26,7 @@ export interface TopBarProps {
   researchId?: string;
   researchName?: string;
   incomingOnly: boolean;
+  canComposeReview?: boolean;
   /** 안 읽은 교수 응답·검토 댓글이 있으면 '미팅' 메뉴에 점을 찍습니다(IA v2 02 §3.4). */
   hasReviewUpdates: boolean;
   totalUnread: number;
@@ -40,6 +41,7 @@ export function TopBar({
   researchId,
   researchName,
   incomingOnly,
+  canComposeReview,
   hasReviewUpdates,
   totalUnread,
   onSearch,
@@ -53,13 +55,16 @@ export function TopBar({
     : incomingOnly
       ? t("검토 요청 찾기")
       : t("연구 찾기");
+  const reviewParams = new URLSearchParams(location.search);
+  reviewParams.set("new", "review");
+  reviewParams.delete("result");
   return (
     <header className="ia-topbar">
       <Link
         to={inResearch ? `/r/${researchId}` : "/r"}
         className="brand"
         aria-label={
-          incomingOnly ? t("마진(Margin) 받은 검토 요청") : t("마진(Margin) 홈")
+          incomingOnly ? t("마진 받은 검토 요청") : t("마진 홈")
         }
       >
         <BrandMark />
@@ -74,7 +79,7 @@ export function TopBar({
       )}
       {inResearch && !incomingOnly && (
         <nav className="ia-nav" aria-label={t("주요 메뉴")} data-tour="flow">
-          {SHELL_MENUS.map((menu) => {
+          {SHELL_MENUS.filter((menu) => menu.key !== "tasks").map((menu) => {
             const preview = navPreview(
               menu.previewPath,
               menu.label,
@@ -91,7 +96,7 @@ export function TopBar({
               >
                 <NavLink
                   end={!menu.path}
-                  to={`/r/${researchId}${menu.path ? "/" + menu.path : ""}`}
+                  to={`/r/${researchId}${menu.path ? "/" + menu.path : ""}${menu.search ?? ""}`}
                   className={`ia-nav-item ${active ? "active" : ""}`}
                   aria-current={active ? "page" : undefined}
                 >
@@ -119,7 +124,24 @@ export function TopBar({
         <kbd>⌘ K</kbd>
       </button>
       <div className="ia-topbar-actions">
-        {inResearch && !incomingOnly && <CreateMenu researchId={researchId} />}
+        {inResearch && !incomingOnly && canComposeReview && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="ia-review-compose"
+            aria-label={t("교수님께 보내기")}
+            title={t("교수님께 보내기")}
+            asChild
+          >
+            <Link to={{ search: reviewParams.toString(), hash: location.hash }}>
+              <span className="ia-review-compose-content">
+                <Icon name="send" size={16} />
+                <span className="ia-review-compose-label">{t("교수님께 보내기")}</span>
+              </span>
+            </Link>
+          </Button>
+        )}
+        {inResearch && !incomingOnly && canComposeReview !== false && <CreateMenu researchId={researchId} />}
         <Hint
           label={t("알림")}
           detail={
@@ -175,18 +197,20 @@ function ResearchSwitcher({
               onSelect={() => navigate(`/r/${r.id}`)}
             >
               <Icon name="book" size={17} />
-              {r.name}
+              <span className="research-switch-name" title={r.name}>{r.name}</span>
             </DropdownMenuItem>
           ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => navigate("/r")}>
-          <Icon name="grid" size={17} />
-          {t("모든 연구 보기")}
-        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate("/r/new")}>
           <Icon name="plus" size={17} />
           {t("새 연구 만들기")}
         </DropdownMenuItem>
+        <div className="research-switch-footer" role="presentation">
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => navigate("/r")}>
+            <Icon name="grid" size={17} />
+            {t("모든 연구 보기")}
+          </DropdownMenuItem>
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -194,11 +218,12 @@ function ResearchSwitcher({
 
 function CreateMenu({ researchId }: { researchId: string }) {
   const navigate = useNavigate();
+  const globalEntries = new Set(["create:feedback", "create:result", "create:research"]);
   return (
     <DropdownMenu>
       <Hint
         label={t("만들기")}
-        detail={t("미팅·할 일·문서 등을 새로 만들어요.")}
+        detail={t("피드백, 수정 결과, 연구를 만들어요.")}
       >
         <DropdownMenuTrigger>
           <Button
@@ -213,7 +238,7 @@ function CreateMenu({ researchId }: { researchId: string }) {
       </Hint>
       <DropdownMenuContent align="end" className="create-menu">
         <DropdownMenuLabel>{t("새로 만들기")}</DropdownMenuLabel>
-        {createEntries(researchId).map((entry) => (
+        {createEntries(researchId).filter((entry) => globalEntries.has(entry.id)).map((entry) => (
           <DropdownMenuItem
             key={entry.id}
             onSelect={() => navigate(entry.action.to)}

@@ -69,6 +69,7 @@ import { readPDFText } from "@/lib/pdf-text";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import { useFileDrop, ASSISTANT_ACCEPT } from "@/lib/use-file-drop";
 import {
+  formatDateTime,
   recordBase,
   now,
   uid,
@@ -96,6 +97,7 @@ import {
   AssistantSuggestions,
   MAX_SOURCES,
   type AssistantPanelTab,
+  type BatchCandidateResult,
 } from "./assistant/AssistantPanel";
 const EXTRACT_PENDING_MARKER = "[AI 문서 분석 중]"; // i18n-ignore
 import { pendingSuggestions, runTarget } from "@/lib/assistant-runs";
@@ -193,8 +195,11 @@ export function ResearchAssistant({
   const [panelView, setPanelView] = useState<"chat" | AssistantPanelTab>(
     "chat",
   );
+  const [suggestionRunId, setSuggestionRunId] = useState<string | null>(null);
+  const [confirmDialog, confirm] = useConfirm();
   useEffect(() => {
     if (!openView) return;
+    setSuggestionRunId(null);
     setPanelView(openView.view);
     // 자료 창의 [연구 도우미에게 묻기](06 §5): 그 글·자료를 근거 칩으로 놓습니다. 보내기는 사용자가 합니다.
     if (openView.context) void addContext(openView.context);
@@ -1209,79 +1214,88 @@ export function ResearchAssistant({
     setCandidateTitle(c.title);
     setCandidateBody(c.candidate.body ?? c.candidate.method ?? "");
   }
-  async function saveCandidate() {
-    if (!adopting) return;
-    setSaveBusy(true);
-    try {
-      const c = adopting.candidate,
-        meeting = adopting.contexts?.find((x) => x.kind === "meetings"),
-        feedback = adopting.contexts?.find((x) => x.kind === "feedback");
-      let targetKind = "tasks";
-      let targetValue: Record<string, unknown> = {};
-      if (adopting.mode === "organize_meeting" && meeting) {
-        if (c.category === "decision") {
-          targetKind = "decisions";
-          targetValue = {
-            ...recordBase(researchId),
-            meetingId: meeting.id,
-            text: candidateBody,
-            origin: "ai",
-            visibility: "private",
-          };
-        } else if (c.category === "question") {
-          targetKind = "questions";
-          targetValue = {
-            ...recordBase(researchId),
-            meetingId: meeting.id,
-            text: candidateBody,
-            status: "open",
-            origin: "ai",
-            visibility: "private",
-          };
-        } else {
-          targetKind = "feedback";
-          targetValue = {
-            ...recordBase(researchId),
-            title: candidateTitle,
-            body: candidateBody,
-            meetingId: meeting.id,
-            sourceQuote: c.sourceQuote,
-            sourceMemoRevision: meeting.revision,
-            status: "unprocessed",
-            notes: "",
-            origin: "ai",
-            visibility: "private",
-          };
-        }
-      } else if (adopting.mode === "suggest_revisions" && feedback) {
-        targetKind = "plans";
+  function buildCandidatePayload(
+    item: SavedAICandidate,
+    title: string,
+    body: string,
+  ) {
+    const c = item.candidate,
+      meeting = item.contexts?.find((x) => x.kind === "meetings"),
+      feedback = item.contexts?.find((x) => x.kind === "feedback");
+    let targetKind = "tasks";
+    let targetValue: Record<string, unknown> = {};
+    if (item.mode === "organize_meeting" && meeting) {
+      if (c.category === "decision") {
+        targetKind = "decisions";
         targetValue = {
           ...recordBase(researchId),
-          feedbackId: feedback.id,
-          title: candidateTitle,
-          method: candidateBody,
-          expectedResult: c.expectedResult ?? "",
-          assumptions: c.assumptions ?? "",
-          requiredMaterials: c.requiredMaterials ?? "",
-          suggestedTasks: c.suggestedTasks ?? [],
-          status: "saved",
+          meetingId: meeting.id,
+          text: body,
+          origin: "ai",
+          visibility: "private",
+        };
+      } else if (c.category === "question") {
+        targetKind = "questions";
+        targetValue = {
+          ...recordBase(researchId),
+          meetingId: meeting.id,
+          text: body,
+          status: "open",
           origin: "ai",
           visibility: "private",
         };
       } else {
-        targetKind = "tasks";
+        targetKind = "feedback";
         targetValue = {
           ...recordBase(researchId),
-          title: candidateTitle,
-          description: candidateBody,
-          status: "todo",
-          priority: "normal",
-          dueDate: null,
-          feedbackIds: feedback ? [feedback.id] : [],
+          title,
+          body,
+          meetingId: meeting.id,
+          sourceQuote: c.sourceQuote,
+          sourceMemoRevision: meeting.revision,
+          status: "unprocessed",
+          notes: "",
           origin: "ai",
           visibility: "private",
         };
       }
+    } else if (item.mode === "suggest_revisions" && feedback) {
+      targetKind = "plans";
+      targetValue = {
+        ...recordBase(researchId),
+        feedbackId: feedback.id,
+        title,
+        method: body,
+        expectedResult: c.expectedResult ?? "",
+        assumptions: c.assumptions ?? "",
+        requiredMaterials: c.requiredMaterials ?? "",
+        suggestedTasks: c.suggestedTasks ?? [],
+        status: "saved",
+        origin: "ai",
+        visibility: "private",
+      };
+    } else {
+      targetKind = "tasks";
+      targetValue = {
+        ...recordBase(researchId),
+        title,
+        description: body,
+        status: "todo",
+        priority: "normal",
+        dueDate: null,
+        feedbackIds: feedback ? [feedback.id] : [],
+        origin: "ai",
+        visibility: "private",
+      };
+    }
+    return { targetKind, targetValue, meeting, feedback };
+  }
+  async function saveCandidate() {
+    if (!adopting) return;
+    setSaveBusy(true);
+    try {
+      const { targetKind, targetValue, meeting, feedback } =
+        buildCandidatePayload(adopting, candidateTitle, candidateBody);
       const saved = await w.action<{ id?: string } | null>(
         "rms_adopt_candidate",
         {
@@ -1314,6 +1328,68 @@ export function ResearchAssistant({
       setSaveBusy(false);
     }
   }
+  async function batchAdoptCandidates(
+    items: SavedAICandidate[],
+  ): Promise<BatchCandidateResult> {
+    const succeededIds: string[] = [];
+    const failed: { id: string; title: string; error: string }[] = [];
+    for (const item of items) {
+      try {
+        const body = item.candidate.body ?? item.candidate.method ?? "";
+        const { targetKind, targetValue } = buildCandidatePayload(
+          item,
+          item.title,
+          body,
+        );
+        await w.action<{ id?: string } | null>("rms_adopt_candidate", {
+          candidateId: item.id,
+          kind: targetKind,
+          value: targetValue,
+        });
+        succeededIds.push(item.id);
+      } catch (e) {
+        failed.push({
+          id: item.id,
+          title: item.title,
+          error: (e as Error).message,
+        });
+      }
+    }
+    if (succeededIds.length > 0 && failed.length === 0) {
+      toast.success(
+        t("선택한 {count}개 제안을 나만 볼 수 있는 기록으로 저장했어요.", {
+          count: succeededIds.length,
+        }),
+      );
+    } else if (succeededIds.length > 0 && failed.length > 0) {
+      toast.info(
+        t("{ok}개는 저장했고, {fail}개는 실패했어요.", {
+          ok: succeededIds.length,
+          fail: failed.length,
+        }),
+      );
+    }
+    return { succeededIds, failed };
+  }
+  async function batchDismissCandidates(
+    items: SavedAICandidate[],
+  ): Promise<BatchCandidateResult> {
+    const succeededIds: string[] = [];
+    const failed: { id: string; title: string; error: string }[] = [];
+    for (const item of items) {
+      try {
+        await save("aiCandidates", { ...item, status: "dismissed" });
+        succeededIds.push(item.id);
+      } catch (e) {
+        failed.push({
+          id: item.id,
+          title: item.title,
+          error: (e as Error).message,
+        });
+      }
+    }
+    return { succeededIds, failed };
+  }
   async function dismiss(c: SavedAICandidate) {
     try {
       await save("aiCandidates", { ...c, status: "dismissed" });
@@ -1321,7 +1397,19 @@ export function ResearchAssistant({
       toast.error((e as Error).message);
     }
   }
-  function openConversation(c: AIConversation) {
+  function confirmDraftDiscard() {
+    return confirm({
+      title: t("작성 중인 질문을 버릴까요?"),
+      description: t("대화를 바꾸면 이 질문은 사라져요."),
+      confirmLabel: t("질문 버리기"),
+      destructive: true,
+    });
+  }
+  async function openConversation(c: AIConversation) {
+    if (c.id !== conversation?.id && draft.trim()) {
+      if (!(await confirmDraftDiscard())) return false;
+      setDraft("");
+    }
     setConversation(c);
     setContexts([]);
     setCalendar(c.messages.at(-1)?.calendar ?? false);
@@ -1329,21 +1417,31 @@ export function ResearchAssistant({
     setDrafting(lastAsked(c.messages)?.draft ?? false);
     setError("");
     setPanelView("chat");
+    return true;
   }
   /** 실행 내역 줄의 갈 곳(06 §2.8): 그 답이 남은 대화, 없으면 그 실행의 제안. 진행 중에는 대화를 바꾸지 않습니다. */
   function runLink(id: string): (() => void) | undefined {
     const target = runTarget(id, conversations, pending);
     if (!target) return undefined;
-    if (target.kind === "suggestions") return () => setPanelView("suggestions");
+    if (target.kind === "suggestions") {
+      return () => {
+        setSuggestionRunId(id);
+        setPanelView("suggestions");
+      };
+    }
     const found = conversations.find((c) => c.id === target.conversationId);
     if (!found || (running && found.id !== conversation?.id)) return undefined;
-    return () => {
-      if (found.id !== conversation?.id) openConversation(found);
-      else setPanelView("chat");
+    return async () => {
+      if (found.id !== conversation?.id) {
+        if (!(await openConversation(found))) return;
+      } else {
+        setPanelView("chat");
+      }
       setJumpToRun(id);
     };
   }
-  function startNew() {
+  async function startNew() {
+    if (draft.trim() && !(await confirmDraftDiscard())) return;
     setPanelView("chat");
     setConversation(null);
     setWebSearch(false);
@@ -1387,7 +1485,6 @@ export function ResearchAssistant({
   const [tasksOpenAt, setTasksOpenAt] = useState<string | null>(null);
   const [taskBusy, setTaskBusy] = useState<string | null>(null);
   const openDetail = useOpenDetail();
-  const [confirmDialog, confirm] = useConfirm();
   const [summaryBusy, setSummaryBusy] = useState(false);
   /** 답 아래 [요약 저장](06 §2.4): 기록 화면의 [요약 저장](04 §5.4 ①)과 같은 동작입니다. */
   async function saveSummary(
@@ -1407,8 +1504,8 @@ export function ResearchAssistant({
             ? meeting.summary
               ? t("공동연구자도 이 요약을 볼 수 있어요.") +
                 " " +
-                t("전사문에만 있던 내용이 담길 수 있어요.")
-              : t("전사문에만 있던 내용이 담길 수 있어요.")
+                t("받아쓴 글에만 있던 내용이 담길 수 있어요.")
+              : t("받아쓴 글에만 있던 내용이 담길 수 있어요.")
             : "",
         ]
           .filter(Boolean)
@@ -1510,7 +1607,29 @@ export function ResearchAssistant({
     },
     onError: (err) => setError(err),
   });
+  // 연구가 바뀌면 이전 연구의 대화·입력·근거 칩이 남지 않도록 초기화합니다.
+  const prevResearchIdRef = useRef(researchId);
+  useEffect(() => {
+    if (prevResearchIdRef.current === researchId) return;
+    prevResearchIdRef.current = researchId;
+    setSuggestionRunId(null);
+    setConversation(null);
+    setDraft("");
+    setContexts([]);
+    setQueue([]);
+    setError("");
+    setWebSearch(false);
+    setCalendar(false);
+    setDrafting(false);
+  }, [researchId]);
+
   const models = caps.data?.models ?? [];
+  const selectedModelInfo = models.find((item) => item.id === selection.model);
+  const retiredModelFallback =
+    !!model &&
+    models.length > 0 &&
+    !models.some((item) => item.id === model && isAIModelAvailable(item)) &&
+    !!selectedModelInfo;
   const recommendedModel = models.find(
     (item) => item.recommended && isAIModelAvailable(item),
   );
@@ -1552,9 +1671,14 @@ export function ResearchAssistant({
                   <DropdownMenuItem
                     key={c.id}
                     value={c.id}
-                    onSelect={() => openConversation(c)}
+                    onSelect={() => void openConversation(c)}
                   >
-                    {c.title}
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate">{c.title}</span>
+                      <small className="text-[11px] text-[var(--text-tertiary)]">
+                        {formatDateTime(c.updatedAt)}
+                      </small>
+                    </span>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -1566,7 +1690,7 @@ export function ResearchAssistant({
             aria-label={t("새 대화")}
             title={t("새 대화")}
             disabled={running}
-            onClick={startNew}
+            onClick={() => void startNew()}
           >
             <Icon name="plus" size={18} />
           </Button>
@@ -1584,9 +1708,10 @@ export function ResearchAssistant({
           className="assistant-panel-views"
           label={t("연구 도우미 보기")}
           value={panelView}
-          onChange={(value) =>
-            setPanelView(value as "chat" | AssistantPanelTab)
-          }
+          onChange={(value) => {
+            setSuggestionRunId(null);
+            setPanelView(value as "chat" | AssistantPanelTab);
+          }}
           options={[
             { value: "chat", label: t("대화") },
             {
@@ -1601,9 +1726,14 @@ export function ResearchAssistant({
       {panelView === "suggestions" && (
         <div className="assistant-panel assistant-panel-view">
           <AssistantSuggestions
+            key={suggestionRunId ?? "all"}
             pending={pending}
+            runId={suggestionRunId}
+            onShowAll={() => setSuggestionRunId(null)}
             onAdopt={adopt}
             onDismiss={(c) => void dismiss(c)}
+            onBatchAdopt={batchAdoptCandidates}
+            onBatchDismiss={batchDismissCandidates}
           />
         </div>
       )}
@@ -1647,7 +1777,7 @@ export function ResearchAssistant({
                       key={starter.id}
                       type="button"
                       onClick={() => {
-                        if (starter.mode) selectComposerCommand(starter.mode);
+                        selectComposerCommand(starter.mode);
                         setDraft(starter.prompt);
                         composerRef.current?.focus();
                       }}
@@ -1929,7 +2059,7 @@ export function ResearchAssistant({
                   models={models}
                   model={selection.model}
                   thinking={selection.thinking}
-                  loading={caps.isPending}
+                  loading={!unavailable && caps.isPending}
                   failed={caps.isError}
                   disabled={unavailable || uploading || working}
                   onChange={(next) => {
@@ -2168,21 +2298,25 @@ export function ResearchAssistant({
             )}
           {webSearch && (
             <p className="assistant-web-scope">
-              {t(
-                "웹 검색에는 질문만 보내요. 선택한 연구 기록과 이전 대화는 보내지 않아요.",
-              )}
+              {t("웹 검색에는 질문만 보내요. 선택한 연구 기록과 이전 대화는 보내지 않아요.")}
             </p>
           )}
           {calendar && (
             <p className="assistant-web-scope">
-              {t(
-                "일정 확인에는 이 연구의 일정만 사용해요. 선택한 파일은 보내지 않아요.",
-              )}
+              {t("일정 확인에는 이 연구의 일정만 사용해요. 선택한 파일은 보내지 않아요.")}
             </p>
           )}
           {webSearch && (
             <p className="assistant-web-scope">
               {t("웹 검색은 실제 검색어마다 14크레딧이 추가돼요.")}
+            </p>
+          )}
+          {retiredModelFallback && selectedModelInfo && (
+            <p className="assistant-web-scope" role="status">
+              {t(
+                "이전에 저장한 모델은 더 이상 제공되지 않아 기본 모델({model})로 바뀌었어요.",
+                { model: researchModelLabel(selectedModelInfo) },
+              )}
             </p>
           )}
           {!unavailable && (

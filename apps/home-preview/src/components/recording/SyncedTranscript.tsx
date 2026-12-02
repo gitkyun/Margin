@@ -31,7 +31,7 @@ export function SyncedTranscript({
     <div
       className="synced-transcript"
       role="region"
-      aria-label={t("재생 동기화 전사문")}
+      aria-label={t("재생과 함께 보는 받아쓴 글")}
     >
       {segments.map((seg, idx) => {
         const active =

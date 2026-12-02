@@ -41,6 +41,17 @@ describe("research card actions", () => {
     expect(ids("archived", true)).not.toContain("complete");
   });
 
+  it("distinguishes unarchive label for active vs completed archived researches", () => {
+    const activeArchived = researchCardActions("archived", true, false).find(
+      (a) => a.id === "unarchive",
+    );
+    const completedArchived = researchCardActions("archived", true, true).find(
+      (a) => a.id === "unarchive",
+    );
+    expect(activeArchived?.label).toBe("진행 중으로 복원");
+    expect(completedArchived?.label).toBe("완료된 연구로 복원");
+  });
+
   it("offers only restore in the trash, and nothing to non-owners", () => {
     expect(ids("trash", true)).toEqual(["restore"]);
     expect(ids("trash", false)).toEqual([]);

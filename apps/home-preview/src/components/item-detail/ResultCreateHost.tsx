@@ -7,12 +7,12 @@ import { ResultEditorDialog } from "@/pages/student/ResultEditorDialog";
 import { newResultDraft } from "@/pages/student/result-draft";
 
 /** 수정 결과 작성 창을 여는 주소 값(01 §3.3의 `new=result`)과 함께 지울 값 */
-const NEW_RESULT_KEYS = ["new", "feedback", "task", "version"] as const;
+const NEW_RESULT_KEYS = ["new", "feedback", "task", "version", "continue"] as const;
 
 /** `?new=result&feedback=&task=&version=` → 미리 채울 것. 아니면 null */
 export function newResultRequest(
   search: string,
-): { feedback?: string; task?: string; version?: string } | null {
+): { feedback?: string; task?: string; version?: string; continueToReview?: true } | null {
   const params = new URLSearchParams(search);
   if (params.get("new") !== "result") return null;
   const pick = (key: string) => params.get(key) || undefined;
@@ -20,6 +20,7 @@ export function newResultRequest(
     feedback: pick("feedback"),
     task: pick("task"),
     version: pick("version"),
+    ...(pick("continue") === "review" ? { continueToReview: true as const } : {}),
   };
 }
 
@@ -40,10 +41,12 @@ export function ResultCreateHost({ researchId }: { researchId: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const openDetail = useOpenDetail();
+  const [continueToReview, setContinueToReview] = useState(false);
   const [draft, setDraft] = useState<RevisionResult | null>(null);
   useEffect(() => {
     const request = newResultRequest(location.search);
     if (!request) return;
+    setContinueToReview(!!request.continueToReview);
     const mine = <T extends { id: string; researchId: string }>(
       items: T[],
       id?: string,
@@ -69,7 +72,16 @@ export function ResultCreateHost({ researchId }: { researchId: string }) {
       researchId={researchId}
       draft={draft}
       setDraft={setDraft}
-      onSaved={(result) => openDetail({ kind: "result", id: result.id })}
+      onSaved={(result) => {
+        if (!continueToReview) {
+          openDetail({ kind: "result", id: result.id });
+          return;
+        }
+        const next = new URLSearchParams(location.search);
+        next.set("new", "review");
+        next.set("result", result.id);
+        navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash });
+      }}
     />
   );
 }

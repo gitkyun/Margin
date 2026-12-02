@@ -121,7 +121,7 @@ function PanelGuard({ value }: { value: RecorderValue }) {
       value.state === "starting" ||
       value.state === "finishing" ||
       value.state === "uploading",
-    label: t("녹음과 전사문"),
+    label: t("녹음과 받아쓴 글"),
     onDiscard: value.discard,
   });
   return null;
@@ -434,7 +434,7 @@ export function RecordingProvider({
       m.onerror = () => {
         setError(
           t(
-            "녹음이 중간에 멈췄어요. 멈추기 전까지의 음성과 전사문을 확인하고 저장해 주세요.",
+            "녹음이 중간에 멈췄어요. 남은 음성과 받아쓴 글을 확인하고 저장해 주세요.",
           ),
         );
         stop();
@@ -581,11 +581,11 @@ export function RecordingProvider({
       setSession(null);
       clearMoments();
       toast.success(
-        hadText ? t("녹음과 전사문을 저장했어요") : t("녹음을 저장했어요"),
+        hadText ? t("녹음과 받아쓴 글을 저장했어요") : t("녹음을 저장했어요"),
       );
     } catch (e) {
       setError(
-        `${friendlyError(e)} ${uploaded.current ? t("음성 파일은 이미 올라갔고, 이 화면의 내용도 그대로 있어요. ‘저장 다시 시도’를 누르면 파일은 다시 올리지 않고 나머지만 저장해요.") : t("녹음과 전사문은 이 화면에 그대로 있어요.")}`,
+        `${friendlyError(e)} ${uploaded.current ? t("음성 파일은 이미 올라갔고, 이 화면의 내용도 그대로 있어요. ‘저장 다시 시도’를 누르면 파일은 다시 올리지 않고 나머지만 저장해요.") : t("녹음과 받아쓴 글은 이 화면에 그대로 있어요.")}`,
       );
       setState("review");
     }

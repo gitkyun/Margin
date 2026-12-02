@@ -114,8 +114,8 @@ export const modeLabels: Record<string, string> = {
   ask_research: t("연구 대화"),
   propose_roadmap: t("투고일 계획 제안"),
   check_feedback: t("피드백 반영 점검"),
-  transcribe_recording: t("AI 정밀 전사"),
+  transcribe_recording: t("AI 받아쓰기"),
   extract_document: t("문서·이미지 읽기"),
-  punctuate_transcript: t("AI 전사 보정"),
+  punctuate_transcript: t("AI 다듬기"),
   translate_paper: t("논문 번역·요약"),
 };

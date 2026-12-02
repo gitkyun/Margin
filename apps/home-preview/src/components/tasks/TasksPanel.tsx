@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { useTaskCompletion } from "@/lib/use-task-completion";
 import { seoulToday } from "@/lib/home-meeting";
 import { friendlyError } from "@/lib/supabase";
 import { groupTasks, taskSource } from "@/lib/task-groups";
+import { documentTasks } from "@/lib/doc-margin";
 import { recordBase, type Task } from "@/lib/domain";
 import { QuickTaskInput, TaskRow } from "./TaskRow";
 import "./tasks.css";
@@ -27,6 +28,7 @@ export function TasksPanel({
   onClose(): void;
 }) {
   const { data, save, remove } = useWorkspace();
+  const { pathname, search } = useLocation();
   const completion = useTaskCompletion(save);
   const rowMotion = useTaskRowMotion();
   const [adding, setAdding] = useState(false);
@@ -46,7 +48,15 @@ export function TasksPanel({
         completion.held.has(task.id) ||
         completion.recent.has(task.id)),
   );
-  const groups = groupTasks(open, today);
+  const documentId = pathname.match(/\/docs\/w\/([^/]+)\/?$/)?.[1];
+  const activeDocument = data.documents.find(
+    (doc) => doc.researchId === researchId && doc.id === documentId && !doc.archivedAt,
+  );
+  const local = activeDocument ? documentTasks(open, activeDocument.id) : [];
+  const feedbackQuery = new URLSearchParams(search);
+  feedbackQuery.set("new", "feedback");
+  const localIds = new Set(local.map((task) => task.id));
+  const groups = groupTasks(open.filter((task) => !localIds.has(task.id)), today);
   const near = groups.filter((group) =>
     ["overdue", "today", "week"].includes(group.key),
   );
@@ -66,6 +76,7 @@ export function TasksPanel({
         priority: "normal",
         visibility: "private",
         feedbackIds: [],
+        documentId: activeDocument?.id,
       } as Task);
       toast.success(t("할 일을 추가했어요."), {
         duration: 6000,
@@ -118,7 +129,24 @@ export function TasksPanel({
         <Icon name="chevron-right" size={14} />
       </Link>
       {adding && (
-        <QuickTaskInput onAdd={add} onClose={() => setAdding(false)} />
+        <QuickTaskInput onAdd={add} onClose={() => setAdding(false)} details={{ researchId, documentId: activeDocument?.id }} />
+      )}
+      {activeDocument && (
+        <section className="tasks-group">
+          <h3 className="tasks-panel-group">
+            {t("이 원고의 할 일")}
+            <span>{local.length}</span>
+          </h3>
+          <Link className="item-detail-link" to={`?${feedbackQuery}`}>
+            {t("피드백 가져오기")}
+            <Icon name="chevron-right" size={14} />
+          </Link>
+          {local.length ? (
+            <AnimatePresence initial={false}>{local.map(row)}</AnimatePresence>
+          ) : (
+            <p className="item-detail-empty">{t("이 원고에 연결된 할 일이 없어요.")}</p>
+          )}
+        </section>
       )}
       {near.map((group) => (
         <section key={group.key} className="tasks-group">

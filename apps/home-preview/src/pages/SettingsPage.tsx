@@ -14,12 +14,13 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { toast } from "sonner";
+import { moveResearchToTrash } from "@/lib/research-card-actions";
 import { Icon } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import { assertConnected, friendlyError } from "@/lib/supabase";
 import { changeAccountPassword } from "@/lib/password-change";
-import { useAIUsage, MONTHLY_AI_CREDITS, formatCredits } from "@/lib/ai-usage";
+import { useAIUsage, formatCredits, remainingCreditLabel } from "@/lib/ai-usage";
 import { AIModelSelector } from "@/components/ai/AIModelSelector";
 import { useExperience } from "@/lib/experience";
 import { useAICapabilities, resolveAISelection } from "@/lib/ai-capabilities";
@@ -48,6 +49,7 @@ import {
 } from "@/lib/research-profile";
 import {
   PURPOSE_MAX,
+  planExcerpt,
   parseQuestions,
   questionsText,
 } from "@/lib/research-direction";
@@ -104,15 +106,21 @@ export function UsageDetails() {
     <section className="settings-section">
       <h2>{t("내 AI 크레딧")}</h2>
       <p>
-        {t("개인 계정에 매월 20,000크레딧을 지급해요. 1크레딧은 $0.001이에요.")}
+        {credits ? remainingCreditLabel(credits) : t("크레딧은 매월 지급해요.")}
       </p>
       <div className="usage-summary">
         <div>
-          <span>{t("남은 크레딧")}</span>
+          <span>{t("지금 쓸 수 있는 크레딧")}</span>
           <strong>{amount(credits?.balance)}</strong>
         </div>
+        {credits?.grant !== undefined && (
+          <div>
+            <span>{t("추가 지급 잔액")}</span>
+            <strong>{amount(credits.grant)}</strong>
+          </div>
+        )}
         <div>
-          <span>{t("이번 달 실제 사용")}</span>
+          <span>{t("월 기본분 사용")}</span>
           <strong>{amount(credits?.used)}</strong>
         </div>
         <div>
@@ -120,21 +128,20 @@ export function UsageDetails() {
           <strong>{amount(credits?.reserved)}</strong>
         </div>
       </div>
-      {credits && (
+      {credits && credits.allowance > 0 && (
         <ProgressIndicator
           className="usage-progress"
-          percent={
-            credits.allowance > 0
-              ? Math.min(100, Math.max(0, (credits.used / credits.allowance) * 100))
-              : 0
-          }
-          aria-label={t("이번 달 크레딧 사용량")}
+          percent={Math.min(
+            100,
+            Math.max(0, (credits.used / credits.allowance) * 100),
+          )}
+          aria-label={t("월 기본분 사용 비율")}
           sx={{ height: "4px", borderRadius: "999px", marginTop: "10px" }}
         />
       )}
       <p className="settings-note">
         {t(
-          "실제 입력·출력 토큰과 모델 단가로 서버에서 정산해요. 사용 예약은 확정 사용량이 아니에요.",
+          "월 기본분 비율과 추가 지급 잔액은 정산 기준이에요. 지금 쓸 수 있는 크레딧에서는 예약분을 빼요.",
         )}
       </p>
       {mode === "preview" ? (
@@ -159,7 +166,7 @@ export function UsageDetails() {
         <div>
           <span>{t("월 지급 크레딧")}</span>
           <strong>
-            {formatCredits(credits?.allowance ?? MONTHLY_AI_CREDITS)}
+            {amount(credits?.allowance)}
           </strong>
         </div>
         <div>
@@ -168,7 +175,7 @@ export function UsageDetails() {
         </div>
         <div>
           <span>{t("사용 범위")}</span>
-          <strong>{t("선택한 기록과 질문만")}</strong>
+          <strong>{t("내가 볼 수 있는 이 연구 기록")}</strong>
         </div>
       </div>
       <Disclosure summary={t("크레딧 이력")}>
@@ -265,7 +272,7 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
               <section className="settings-section">
                 <h2>{t("화면 설정")}</h2>
                 <p>
-                  {t("선택한 테마는 바로 적용되고, 이 브라우저에만 저장돼요.")}
+                  {t("테마는 바로 바뀌고 이 브라우저에만 저장돼요.")}
                 </p>
                 <div className="appearance-preview" aria-hidden="true">
                   <div />
@@ -275,7 +282,7 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
                     <span />
                   </div>
                 </div>
-                <ThemeSwitch />
+                <ThemeSwitch compact />
                 <p className="settings-note">
                   {t(
                     "‘시스템’을 고르면 기기의 라이트·다크 설정을 따라요. 기기에서 ‘동작 줄이기’를 켜면 장식 애니메이션도 줄어요.",
@@ -286,13 +293,13 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
                 <h2>{t("언어")}</h2>
                 <p>
                   {t(
-                    "화면에 보이는 말을 바꿔요. 이 브라우저에만 저장되고, 고르면 화면을 새로 불러와요.",
+                    "언어를 고르면 화면을 다시 불러와요. 설정은 이 브라우저에만 저장돼요.",
                   )}
                 </p>
                 <LanguageSwitch />
                 <p className="settings-note">
                   {t(
-                    "적어 둔 기록과 교수님 응답은 번역하지 않고 쓴 그대로 보여 줘요.",
+                    "기록과 교수님 응답은 원문으로 보여요.",
                   )}
                 </p>
               </section>
@@ -422,10 +429,10 @@ function PreferenceSettings({ kind }: { kind: "notifications" | "ai" }) {
         <p>
           {kind === "ai"
             ? t(
-                "AI를 실행할 때마다 사용할 기록을 확인해요. 기본값을 바꿔도 AI가 자동으로 실행되지 않아요.",
+                "내가 볼 수 있는 이 연구 기록을 바탕으로 답해요. 선택하지 않은 AI 제안과 개인 대화는 다른 사람이나 후속 요청에 보내지 않아요. 기본값을 바꿔도 AI가 자동으로 실행되지 않아요.",
               )
             : t(
-                "마진 안에서 받을 알림을 선택하세요. 이메일이나 브라우저 알림은 보내지 않아요. 스위치를 바꾸면 바로 저장돼요.",
+                "알림은 마진 화면에서만 받아요. 설정은 바로 저장돼요.",
               )}
         </p>
         <form
@@ -462,14 +469,29 @@ function PreferenceSettings({ kind }: { kind: "notifications" | "ai" }) {
                   onChange={(next) => setPrefs({ ...prefs, ...next })}
                 />
               </div>
+              {mode === "preview" && (
+                <p className="inline-notice">
+                  {t(
+                    "미리보기에서는 서버에 연결되지 않아 모델을 불러오거나 저장할 수 없어요.",
+                  )}
+                </p>
+              )}
               {caps.isError && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => void caps.refetch()}
-                >
-                  {t("모델 다시 불러오기")}
-                </Button>
+                <div className="inline-notice" role="alert">
+                  <span>
+                    {caps.error instanceof Error && caps.error.message
+                      ? caps.error.message
+                      : t("AI 모델 정보를 불러오지 못했어요.")}
+                  </span>{" "}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void caps.refetch()}
+                  >
+                    {t("모델 다시 불러오기")}
+                  </Button>
+                </div>
               )}
             </>
           ) : (
@@ -490,7 +512,11 @@ function PreferenceSettings({ kind }: { kind: "notifications" | "ai" }) {
                       const updated = { ...prefs, [id]: next };
                       setPrefs(updated);
                       // 저장에 실패하면 스위치를 원래 자리로 돌려요.
-                      if (!(await persist(updated))) setPrefs(before);
+                      if (await persist(updated)) {
+                        toast.success(t("설정을 저장했어요."));
+                      } else {
+                        setPrefs(before);
+                      }
                     }}
                   />
                 </label>
@@ -750,6 +776,20 @@ export function ResearchSettingsPage({
                       )}
                     />
                   </label>
+                  {!purpose.trim() && planExcerpt(data.documents, research.id) && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => {
+                        const excerpt = planExcerpt(data.documents, research.id);
+                        if (excerpt) setPurpose(excerpt);
+                      }}
+                    >
+                      {t("계획서에서 가져오기")}
+                    </Button>
+                  )}
                   <label className="field">
                     <span className="field-label">
                       {t("연구 질문")}{" "}
@@ -1106,20 +1146,22 @@ export function ResearchSettingsPage({
             </Button>
             <Button
               variant={confirmAction === "trash" ? "destructive" : "default"}
-              disabled={busy}
-              onClick={() =>
+              disabled={busy || !owner}
+              onClick={() => {
+                if (!owner) return;
                 void perform(async () => {
-                  await saveResearch({
-                    ...research,
-                    archivedAt:
-                      confirmAction === "archive"
-                        ? new Date().toISOString()
-                        : undefined,
-                    deletedAt:
-                      confirmAction === "trash"
-                        ? new Date().toISOString()
-                        : undefined,
-                  });
+                  if (confirmAction === "trash") {
+                    await moveResearchToTrash(research, saveResearch);
+                  } else {
+                    await saveResearch({
+                      ...research,
+                      archivedAt:
+                        confirmAction === "archive"
+                          ? new Date().toISOString()
+                          : undefined,
+                    });
+                  }
+                  setConfirmAction(null);
                   guard.clear();
                   navigate(
                     confirmAction === "trash"
@@ -1128,8 +1170,8 @@ export function ResearchSettingsPage({
                         ? "/r?view=archived"
                         : "/r",
                   );
-                })
-              }
+                });
+              }}
             >
               {confirmAction === "trash"
                 ? busy
@@ -1152,17 +1194,70 @@ export function ResearchSettingsPage({
 
 function PasswordSettings() {
   const { user, mode } = useWorkspace();
+  const [authSupport, setAuthSupport] = useState<
+    "checking" | "email" | "social" | "preview"
+  >(mode === "connected" ? "checking" : "preview");
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    if (mode !== "connected") {
+      setAuthSupport("preview");
+      return;
+    }
+    let alive = true;
+    void assertConnected()
+      .auth.getUser()
+      .then(({ data }) => {
+        if (!alive) return;
+        const authUser = data.user;
+        const providers = Array.isArray(authUser?.app_metadata?.providers)
+          ? (authUser.app_metadata.providers as string[])
+          : [];
+        const hasEmailIdentity =
+          providers.includes("email") ||
+          authUser?.app_metadata?.provider === "email" ||
+          (authUser?.identities ?? []).some((i) => i.provider === "email");
+        setAuthSupport(hasEmailIdentity ? "email" : "social");
+      })
+      .catch(() => {
+        if (alive) setAuthSupport("email");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [mode, user.id]);
+
   const passwordReason = useDisabledReason(
     !busy &&
       (!current || !next || !confirmation) &&
       t("세 칸을 모두 입력하면 비밀번호를 바꿀 수 있어요."),
   );
+  if (authSupport === "checking") return null;
+  if (authSupport === "preview") {
+    return (
+      <section className="password-settings">
+        <h3>{t("비밀번호 변경")}</h3>
+        <p className="settings-note">
+          {t("미리보기에서는 비밀번호를 바꿀 수 없어요.")}
+        </p>
+      </section>
+    );
+  }
+  if (authSupport === "social") {
+    return (
+      <section className="password-settings">
+        <h3>{t("비밀번호 변경")}</h3>
+        <p className="settings-note">
+          {t("소셜 로그인 계정은 여기서 비밀번호를 바꾸지 않아요.")}
+        </p>
+      </section>
+    );
+  }
   return (
     <section className="password-settings">
       <h3>{t("비밀번호 변경")}</h3>

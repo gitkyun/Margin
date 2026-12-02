@@ -20,10 +20,21 @@ export interface ReviewNotification {
   excerpt?: string;
   tone: "amber" | "green" | "blue";
   createdAt: string;
+  readAt?: string;
 }
 
 /** Uses only the caller's authorized workspace records; reads never imply review. */
 export function unreadReviewNotifications(
+  data: WorkspaceData,
+  user: AppUser,
+  researchId?: string,
+): ReviewNotification[] {
+  return reviewNotifications(data, user, researchId).filter(
+    (event) => !event.readAt,
+  );
+}
+
+export function reviewNotifications(
   data: WorkspaceData,
   user: AppUser,
   researchId?: string,
@@ -38,6 +49,7 @@ export function unreadReviewNotifications(
     const owner = data.researches.some(
       (r) =>
         r.id === request.researchId &&
+        !r.deletedAt &&
         (r.ownerId === user.id ||
           data.members.some(
             (m) =>
@@ -46,11 +58,9 @@ export function unreadReviewNotifications(
               m.status === "active",
           )),
     );
-    if (
-      owner ||
-      (request.professorId === user.id && request.status === "shared")
-    )
-      permitted.set(request.id, { request, owner });
+    const recipient = request.professorId === user.id;
+    if (recipient ? request.status === "shared" : owner)
+      permitted.set(request.id, { request, owner: owner && !recipient });
   }
   const notifications: ReviewNotification[] = [];
   const add = (
@@ -66,8 +76,7 @@ export function unreadReviewNotifications(
       (read) => read.roundId === round.id && read.userId === user.id,
     )?.lastSeenAt;
     const time = Date.parse(details.createdAt);
-    if (!Number.isFinite(time) || (lastSeen && Date.parse(lastSeen) >= time))
-      return;
+    if (!Number.isFinite(time)) return;
     notifications.push({
       ...details,
       requestId: round.requestId,
@@ -76,6 +85,7 @@ export function unreadReviewNotifications(
       itemId: round.itemId,
       roundNumber: round.number,
       title: round.title,
+      ...(lastSeen && Date.parse(lastSeen) >= time ? { readAt: lastSeen } : {}),
     });
   };
   for (const round of data.rounds) {
@@ -109,7 +119,7 @@ export function unreadReviewNotifications(
         });
     }
     for (const comment of data.comments.filter(
-      (c) => c.roundId === round.id && c.userId !== user.id,
+      (c) => c.roundId === round.id && c.userId !== user.id && !c.deletedAt,
     ))
       add(round, {
         id: `comment:${comment.id}`,

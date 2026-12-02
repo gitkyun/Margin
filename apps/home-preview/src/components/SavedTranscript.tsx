@@ -57,7 +57,7 @@ import {
 
 /** 전사문에서 고른 글로 만들 항목과 그 글의 녹음 위치 */
 export interface TranscriptPick {
-  kind: "feedback" | "decision" | "question";
+  kind: "feedback" | "task" | "decision" | "question";
   text: string;
   /** 녹음 위치를 찾지 못하면 없어요(직접 고친 문장 등). */
   source?: AudioSource;
@@ -65,11 +65,14 @@ export interface TranscriptPick {
 
 export function SavedTranscript({
   recording,
+  defaultOpen = false,
   memoShared,
   onAppend,
   onPick,
 }: {
   recording: Recording;
+  /** `?src=transcript` 진입 시 자동으로 펼칩니다(REC-03). */
+  defaultOpen?: boolean;
   memoShared: boolean;
   onAppend?: (text: string) => void;
   onPick?: (pick: TranscriptPick) => void;
@@ -90,7 +93,12 @@ export function SavedTranscript({
     [punctuating, setPunctuating] = useState(false),
     [error, setError] = useState(""),
     [append, setAppend] = useState(false),
-    [transcriptOpen, setTranscriptOpen] = useState(false);
+    [transcriptOpen, setTranscriptOpen] = useState(defaultOpen);
+  useEffect(() => {
+    if (defaultOpen) {
+      setTranscriptOpen(true);
+    }
+  }, [defaultOpen]);
   useEffect(() => {
     if (draft !== null) {
       setTranscriptOpen(true);
@@ -173,7 +181,7 @@ export function SavedTranscript({
   useNavigationGuard({
     dirty,
     busy: saving,
-    label: t("수정 중인 전사문"),
+    label: t("수정 중인 받아쓴 글"),
     onDiscard: () => {
       setDraft(null);
       base.current = null;
@@ -196,7 +204,7 @@ export function SavedTranscript({
       );
       setDraft(null);
       base.current = null;
-      toast.success(t("전사문을 저장했어요"));
+      toast.success(t("받아쓴 글을 저장했어요."));
     } catch (e) {
       setError((e as Error).message);
       if ((e as Error & { code?: string }).code === "PT409")
@@ -217,6 +225,12 @@ export function SavedTranscript({
   }
   async function punctuateWithAI(existing: LiveTranscript) {
     if (!existing.edited_text.trim() || punctuating) return;
+    const ok = await confirm({
+      title: t("AI로 다듬을까요?"),
+      description: t("저장한 수정문을 AI 결과로 바꿔요. 원문은 남아요."),
+      confirmLabel: t("AI 다듬기"),
+    });
+    if (!ok) return;
     setPunctuating(true);
     setError("");
     try {
@@ -230,7 +244,7 @@ export function SavedTranscript({
       });
       const text = result.answer?.trim();
       if (!text) {
-        throw new Error(t("보정할 전사문 내용을 찾지 못했어요."));
+        throw new Error(t("AI가 다듬은 글을 받지 못했어요."));
       }
       const saved = await saveLiveTranscript(
         {
@@ -250,7 +264,7 @@ export function SavedTranscript({
         saved,
       );
       setTranscriptOpen(true);
-      toast.success(t("AI가 음성과 전사문을 대조해 보정했어요."));
+      toast.success(t("AI가 글을 다듬었어요."));
     } catch (e) {
       setError((e as Error).message);
       if ((e as Error & { code?: string }).code === "PT409")
@@ -260,13 +274,13 @@ export function SavedTranscript({
     }
   }
   async function transcribeWithAI(existing: LiveTranscript | null) {
-    if (existing?.edited_text.trim()) {
+    if (existing) {
       const ok = await confirm({
-        title: t("AI 정밀 전사로 덮어쓸까요?"),
+        title: t("다시 받아쓸까요?"),
         description: t(
-          "지금 저장된 전사문을 AI 정밀 전사 결과로 덮어쓸까요? 수정한 내용이 바뀔 수 있어요.",
+          "저장한 수정문을 AI 결과로 바꿔요. 원문은 남아요.",
         ),
-        confirmLabel: t("AI 정밀 전사"),
+        confirmLabel: t("다시 받아쓰기"),
       });
       if (!ok) return;
     }
@@ -283,7 +297,7 @@ export function SavedTranscript({
       });
       const text = result.answer?.trim();
       if (!text) {
-        throw new Error(t("녹음에서 전사할 내용을 찾지 못했어요."));
+        throw new Error(t("녹음에서 받아쓸 말을 찾지 못했어요."));
       }
       const saved = await saveLiveTranscript(
         existing
@@ -316,7 +330,7 @@ export function SavedTranscript({
       setDraft(null);
       base.current = null;
       setTranscriptOpen(true);
-      toast.success(t("AI 정밀 전사를 마쳤어요."));
+      toast.success(t("AI 받아쓰기를 마쳤어요."));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -326,13 +340,13 @@ export function SavedTranscript({
   if (query.isPending)
     return (
       <p className="student-footnote" role="status">
-        {t("전사문 불러오는 중")}
+        {t("받아쓴 글 불러오는 중")}
       </p>
     );
   if (query.isError)
     return (
       <div className="transcript-notice" role="alert">
-        {t("전사문을 불러오지 못했어요.")}{" "}
+        {t("받아쓴 글을 불러오지 못했어요.")}{" "}
         <Button
           size="sm"
           variant="outline"
@@ -348,7 +362,7 @@ export function SavedTranscript({
       <div className="saved-transcript">
         <div className="saved-transcript-empty">
           <span className="student-footnote">
-            {t("녹음 파일에서 화자와 시간표를 구분해 전사문을 만들어요.")}
+            {t("누가 언제 한 말인지 표시해요.")}
           </span>
           <Button
             size="sm"
@@ -356,7 +370,7 @@ export function SavedTranscript({
             disabled={transcribing}
             onClick={() => void transcribeWithAI(null)}
           >
-            {transcribing ? t("AI 전사 중") : t("AI 정밀 전사")}
+            {transcribing ? t("AI 받아쓰는 중") : t("AI 받아쓰기")}
           </Button>
         </div>
         {error && (
@@ -441,6 +455,12 @@ export function SavedTranscript({
           onSelect: pick("feedback"),
         },
         {
+          key: "task",
+          icon: "plus",
+          label: t("할 일"),
+          onSelect: pick("task"),
+        },
+        {
           key: "decision",
           icon: "plus",
           label: t("결정"),
@@ -517,9 +537,9 @@ export function SavedTranscript({
     !!onAppend &&
     !saving &&
     (dirty
-      ? t("수정한 전사문을 저장하면 메모에 추가할 수 있어요.")
+      ? t("수정문을 저장하면 메모에 추가할 수 있어요.")
       : !current.edited_text.trim() &&
-        t("전사문이 비어 있어 메모에 추가할 수 없어요."));
+        t("받아쓴 글이 비어 있어요."));
   return (
     <Disclosure
       className="saved-transcript"
@@ -527,7 +547,7 @@ export function SavedTranscript({
       onOpenChange={setTranscriptOpen}
       summary={
         <>
-          {t("한국어 전사문")}{" "}
+          {t("받아쓴 글")}{" "}
           <StatusBadge tone="neutral">{t("나만 보기")}</StatusBadge>
           <span>
             {t("{count}자", {
@@ -540,13 +560,13 @@ export function SavedTranscript({
       <div className="transcript-content">
         <p className="student-footnote">
           {t(
-            "자동으로 인식한 문장은 틀릴 수 있어요. 녹음을 들으며 전문용어와 빠진 말을 확인해 주세요. 음성을 공유해도 이 전사문은 나만 볼 수 있어요.",
+            "녹음을 듣고 전문용어와 빠진 말을 확인해 주세요.",
           )}
         </p>
         {current.warnings.length > 0 && (
           <div className="transcript-notice">
             {t(
-              "일부 구간은 인식이 끊겼거나 확정되지 않았을 수 있어요. 녹음과 비교해 주세요.",
+              "받아쓰기가 끊긴 구간이 있는지 녹음을 듣고 확인해 주세요.",
             )}
           </div>
         )}
@@ -557,7 +577,7 @@ export function SavedTranscript({
               ref={textBox}
               tabIndex={value ? 0 : undefined}
               role={value ? "document" : undefined}
-              aria-label={value ? t("한국어 전사문") : undefined}
+              aria-label={value ? t("받아쓴 글") : undefined}
               aria-describedby={value ? readingHintId : undefined}
               onKeyDown={value ? onReadingKey : undefined}
               onMouseDown={() => {
@@ -582,7 +602,7 @@ export function SavedTranscript({
                       piece.text
                     ),
                   )
-                : t("인식한 문장이 없어요. 녹음을 들으며 직접 쓸 수 있어요.")}
+                : t("받아쓴 글이 없어요. 녹음을 들으며 직접 적어 보세요.")}
             </div>
             <span className="sr-only" aria-live="polite">
               {spoken}
@@ -591,12 +611,12 @@ export function SavedTranscript({
               anchor={selection.anchor}
               actions={pickActions}
               onDismiss={dismissToolbar}
-              label={t("고른 전사문으로 만들기")}
+              label={t("고른 글로 만들기")}
             />
           </div>
         ) : (
           <label className="transcript-field">
-            {t("전사문 수정")}
+            {t("글 수정")}
             <textarea
               value={value}
               maxLength={100000}
@@ -610,14 +630,14 @@ export function SavedTranscript({
           <p className="transcript-mark-hint" id={readingHintId}>
             {onPick
               ? t(
-                  "문장을 드래그해 고르면 형광펜을 칠하거나 피드백·결정·질문으로 만들 수 있어요. 형광펜은 전사문 글자를 바꾸지 않아요.",
+                  "글을 골라 형광펜을 칠하거나 피드백·결정·질문을 만들 수 있어요.",
                 )
               : t(
-                  "문장을 드래그해 고르면 형광펜을 칠할 수 있어요. 형광펜은 전사문 글자를 바꾸지 않아요.",
+                  "글을 고르면 형광펜을 칠할 수 있어요.",
                 )}
             {` ${t("키보드로는 위아래 화살표로 문장을 고르고, Shift를 함께 눌러 넓힌 뒤 Enter로 메뉴를 열어요. H를 누르면 형광펜을 칠해요.")}`}
             {lostMarks &&
-              ` ${t("전사문을 고쳐서 일부 형광펜 표시가 사라졌어요.")}`}
+              ` ${t("글을 고쳐 일부 형광펜 표시가 사라졌어요.")}`}
           </p>
         )}
         {error && (
@@ -627,7 +647,7 @@ export function SavedTranscript({
         )}
         {conflict && (
           <div className="transcript-notice">
-            <strong>{t("다른 창에서 저장한 전사문이 있어요.")}</strong>
+            <strong>{t("다른 창에서 이 글을 저장했어요.")}</strong>
             <Disclosure summary={t("최신 저장본과 비교하기")}>
               <p className="transcript-text">{current.edited_text}</p>
             </Disclosure>
@@ -643,14 +663,14 @@ export function SavedTranscript({
             </Button>
             <p className="student-footnote">
               {t(
-                "최신 저장본과 비교한 뒤 눌러 주세요. 그다음 ‘전사문 저장’을 누르면 최신 저장본이 내 작성 내용으로 바뀌어요.",
+                "최신 저장본과 비교해 주세요. ‘글 저장’을 누르면 내 글로 바뀌어요.",
               )}
             </p>
           </div>
         )}
         <Disclosure
           className="transcript-original"
-          summary={t("처음 인식한 내용 보기")}
+          summary={t("원문 보기")}
         >
           {timedSegments?.length ? (
             <SyncedTranscript
@@ -670,18 +690,18 @@ export function SavedTranscript({
                   )}{" "}
                   <span
                     className={unsure ? "speech-uncertain" : undefined}
-                    title={unsure ? t("인식이 불확실해요") : undefined}
+                    title={unsure ? t("잘못 받아썼을 수 있어요") : undefined}
                   >
                     {part.text}
                   </span>
                   {unsure && (
-                    <span className="sr-only"> ({t("인식이 불확실해요")})</span>
+                    <span className="sr-only"> ({t("잘못 받아썼을 수 있어요")})</span>
                   )}
                 </p>
               );
             })
           ) : (
-            <p>{t("자동으로 인식한 문장이 없어요.")}</p>
+            <p>{t("받아쓰기 원문이 없어요.")}</p>
           )}
         </Disclosure>
         <div className="button-row">
@@ -690,13 +710,13 @@ export function SavedTranscript({
               <Button
                 size="sm"
                 variant="outline"
-                disabled={transcribing}
+                disabled={transcribing || punctuating}
                 onClick={() => {
                   base.current = current;
                   setDraft(current.edited_text);
                 }}
               >
-                {t("전사문 수정")}
+                {t("글 수정")}
               </Button>
               {mode === "connected" && (
                 <>
@@ -707,11 +727,11 @@ export function SavedTranscript({
                       transcribing || punctuating || !current.edited_text.trim()
                     }
                     title={t(
-                      "녹음 파일과 전사문을 함께 보내 용어·화자·문장부호를 다시 구성해요.",
+                      "AI가 용어·화자·문장부호를 다듬어요.",
                     )}
                     onClick={() => void punctuateWithAI(current)}
                   >
-                    {punctuating ? t("AI 보정 중") : t("AI 보정")}
+                    {punctuating ? t("AI로 다듬는 중") : t("AI 다듬기")}
                   </Button>
                   <Button
                     size="sm"
@@ -719,7 +739,7 @@ export function SavedTranscript({
                     disabled={transcribing || punctuating}
                     onClick={() => void transcribeWithAI(current)}
                   >
-                    {transcribing ? t("전사 중") : t("다시 전사")}
+                    {transcribing ? t("받아쓰는 중") : t("다시 받아쓰기")}
                   </Button>
                 </>
               )}
@@ -744,7 +764,7 @@ export function SavedTranscript({
                 aria-describedby={saveReason ? saveReasonId : undefined}
                 onClick={() => void store()}
               >
-                {saving ? t("저장 중") : t("전사문 저장")}
+                {saving ? t("저장 중") : t("글 저장")}
               </Button>
             </>
           )}
@@ -769,6 +789,13 @@ export function SavedTranscript({
         </div>
         <DisabledReason id={saveReasonId} reason={saveReason} />
         <DisabledReason id={appendReasonId} reason={appendReason} />
+        {mode === "connected" && (
+          <p className="student-footnote">
+            {t(
+              "AI 받아쓰기는 음성을 보내요. AI 다듬기는 글을 보내고, 음성도 함께 보낼 수 있어요.",
+            )}
+          </p>
+        )}
         <small className="student-footnote">
           {t("수정본 v{revision} · {date}", {
             revision: current.revision,
@@ -779,14 +806,14 @@ export function SavedTranscript({
       <Dialog open={append} onOpenChange={setAppend}>
         <DialogContent className="rms-dialog">
           <DialogHeader>
-            <DialogTitle>{t("전사문을 미팅 메모에 추가할까요?")}</DialogTitle>
+            <DialogTitle>{t("받아쓴 글을 메모에 추가할까요?")}</DialogTitle>
             <DialogDescription>
               {memoShared
                 ? t(
-                    "이 미팅 메모는 공동연구자에게 공개돼 있어요. 전사문을 추가하면 나만 보던 내용도 공동연구자가 볼 수 있어요.",
+                    "메모에 넣으면 공동연구자도 이 글을 볼 수 있어요.",
                   )
                 : t(
-                    "저장한 전사문을 지금 메모 끝에 붙여요. 기존 메모는 지워지지 않아요.",
+                    "메모 끝에 받아쓴 글을 붙여요.",
                   )}
             </DialogDescription>
           </DialogHeader>
@@ -798,7 +825,7 @@ export function SavedTranscript({
               onClick={() => {
                 try {
                   onAppend?.(
-                    `\n\n${t("‘{title}’ 녹음 전사문", { title: recording.title })}\n${current.edited_text}`,
+                    `\n\n${t("‘{title}’에서 받아쓴 글", { title: recording.title })}\n${current.edited_text}`,
                   );
                   setAppend(false);
                   toast.success(

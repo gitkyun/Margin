@@ -12,6 +12,34 @@ export const UNDO_MS = 6000;
 
 type SaveTask = (kind: "tasks", value: Task) => Promise<Task>;
 
+// 같은 탭에서 새로고침해도 직전 상태를 기억합니다. 이후 갱신된 기록에는 적용하지 않습니다.
+const completedInSession = new Map<string, string>();
+const completionKey = (id: string) => `margin-task-before-done:${id}`;
+const savingTasks = new Set<string>();
+
+function rememberCompletion(task: Task, previous?: Task["status"]) {
+  const entry = previous ? `${previous}:${task.updatedAt}` : "";
+  if (entry) completedInSession.set(task.id, entry);
+  else completedInSession.delete(task.id);
+  try {
+    if (entry) sessionStorage.setItem(completionKey(task.id), entry);
+    else sessionStorage.removeItem(completionKey(task.id));
+  } catch {
+    // 브라우저 저장소를 쓸 수 없어도 현재 화면 사이에서는 되돌릴 수 있어요.
+  }
+}
+
+function previousStatus(task: Task): Task["status"] | undefined {
+  let entry = completedInSession.get(task.id);
+  if (!entry) {
+    try {
+      entry = sessionStorage.getItem(completionKey(task.id)) ?? undefined;
+    } catch {}
+  }
+  if (entry === `todo:${task.updatedAt}`) return "todo";
+  if (entry === `doing:${task.updatedAt}`) return "doing";
+}
+
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return (
@@ -87,56 +115,83 @@ export function useTaskCompletion(save: SaveTask) {
 
   const offerUndo = useCallback(
     (saved: Task, previous: Task["status"]) => {
-      let toastId: string | number = "";
+      let toastId: string | number;
+      let expiry: number;
       const undo = async () => {
-        if (undoers.current.get(saved.id) !== undo) return;
-        if (pendingUndo.current === undo) pendingUndo.current = null;
-        forget(saved.id);
-        toast.dismiss(toastId);
+        if (undoers.current.get(saved.id) !== undo || savingTasks.has(saved.id))
+          return;
+        savingTasks.add(saved.id);
+        setBusy((set) => withId(set, saved.id, true));
+        window.clearTimeout(expiry);
         try {
           await save("tasks", { ...saved, status: previous });
+          rememberCompletion(saved);
+          if (pendingUndo.current === undo) pendingUndo.current = null;
+          forget(saved.id);
+          toast.dismiss(toastId);
         } catch (error) {
-          toast.error(
-            error instanceof Error
-              ? error.message
-              : t("되돌리지 못했어요. 다시 시도해 주세요."),
-          );
+          toast.dismiss(toastId);
+          showOffer(true, error instanceof Error ? error.message : saved.title);
+        } finally {
+          savingTasks.delete(saved.id);
+          setBusy((set) => withId(set, saved.id, false));
         }
       };
-      const clear = () => {
-        if (pendingUndo.current === undo) pendingUndo.current = null;
+      const showOffer = (retry: boolean, description: string) => {
+        setRecent((map) => new Map(map).set(saved.id, Date.now()));
+        expiry = window.setTimeout(() => {
+          if (undoers.current.get(saved.id) !== undo) return;
+          if (pendingUndo.current === undo) pendingUndo.current = null;
+          forget(saved.id);
+        }, UNDO_MS);
+        timers.current.push(expiry);
+        const id = toast(
+          retry ? t("되돌리지 못했어요.") : t("할 일을 완료했어요"),
+          {
+            description,
+            duration: UNDO_MS,
+            action: {
+              label: retry ? t("다시 시도") : t("되돌리기"),
+              onClick: (event) => {
+                event.preventDefault();
+                void undo();
+              },
+            },
+            onDismiss: () => {
+              if (toastId === id && pendingUndo.current === undo)
+                pendingUndo.current = null;
+            },
+          },
+        );
+        toastId = id;
       };
       pendingUndo.current = undo;
       undoers.current.set(saved.id, undo);
-      setRecent((map) => new Map(map).set(saved.id, Date.now()));
-      timers.current.push(
-        window.setTimeout(() => {
-          if (undoers.current.get(saved.id) === undo) forget(saved.id);
-        }, UNDO_MS),
-      );
-      toastId = toast(t("할 일을 완료했어요"), {
-        description: saved.title,
-        duration: UNDO_MS,
-        action: { label: t("되돌리기"), onClick: () => void undo() },
-        onAutoClose: clear,
-        onDismiss: clear,
-      });
+      showOffer(false, saved.title);
     },
     [save, forget],
   );
 
   const toggle = useCallback(
-    async (task: Task) => {
-      const next = toggleDone(task.status);
-      // 되돌리기 시간 안에 직접 완료를 풀면 그 되돌리기는 더 쓰지 않아요.
-      if (next !== "done") forget(task.id);
+    async (task: Task, status?: Task["status"]) => {
+      if (savingTasks.has(task.id)) return;
+      const next =
+        status ??
+        (task.status === "done" ? previousStatus(task) : undefined) ??
+        toggleDone(task.status);
+      if (next === task.status || task.archivedAt) return;
+      savingTasks.add(task.id);
       setBusy((set) => withId(set, task.id, true));
       try {
         const saved = await save("tasks", { ...task, status: next });
         if (next === "done") {
+          rememberCompletion(saved, task.status);
           playCue("task-done");
           hold(task.id);
           offerUndo(saved, task.status);
+        } else {
+          forget(task.id);
+          rememberCompletion(task);
         }
       } catch (error) {
         toast.error(
@@ -145,6 +200,7 @@ export function useTaskCompletion(save: SaveTask) {
             : t("할 일 상태를 저장하지 못했어요. 다시 시도해 주세요."),
         );
       } finally {
+        savingTasks.delete(task.id);
         setBusy((set) => withId(set, task.id, false));
       }
     },

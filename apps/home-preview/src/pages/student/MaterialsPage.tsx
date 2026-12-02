@@ -1,7 +1,4 @@
-import { DialogBody } from "@/components/ui/dialog";
 import { t } from "@/lib/i18n";
-import { useMoveMaterial } from "@/components/MaterialFolders";
-import { SelectField } from "@/components/experience";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -14,6 +11,7 @@ import {
   LinkCard,
   MaterialHeader,
   MaterialInfo,
+  MaterialInfoDialog,
   MoveFolderDialog,
 } from "@/pages/docs/MaterialView";
 import {
@@ -23,19 +21,13 @@ import {
 import { useActivePdf } from "@/lib/active-pdf";
 import { useWorkspace } from "@/lib/workspace";
 import { safeUrl, type Material } from "@/lib/domain";
-import {
-  BackLink,
-  ErrorNotice,
-  FormDialog,
-  LabeledInput,
-  SaveActions,
-  useSaving,
-} from "./shared";
+import { BackLink } from "./shared";
+import { docsListHref } from "@/lib/open-tabs";
 
 const materialTypes = MATERIAL_TYPE_LABELS;
 export function MaterialsPage() {
   const { researchId = "", materialId } = useParams();
-  const { data, save, remove } = useWorkspace();
+  const { data, user, save, remove } = useWorkspace();
   const {
     setActivePdf,
     isTranslateOpen,
@@ -47,11 +39,13 @@ export function MaterialsPage() {
   const [params, setParams] = useSearchParams();
   const uploader = useMaterialUpload(researchId);
   const [editing, setEditing] = useState<Material | null>(null);
-  const editForm = useSaving();
-  const moveMaterial = useMoveMaterial();
   const activeFolders = data.folders.filter(
     (f) => f.researchId === researchId && !f.archivedAt,
   );
+  const hasCollaborators =
+    data.members.filter(
+      (m) => m.researchId === researchId && m.status === "active",
+    ).length > 1;
   const current = data.materials.find(
     (item) => item.id === materialId && item.researchId === researchId,
   );
@@ -65,9 +59,8 @@ export function MaterialsPage() {
   // 자료 보기(W3, 05 §4): 주소에 ?ver=(예전 ?version=)와 ?page=가 남습니다.
   const viewer = useRef<PdfViewerHandle>(null);
   const [moving, setMoving] = useState(false);
-  const [currentPage, setCurrentPage] = useState(
-    Math.max(1, Number(params.get("page")) || 1),
-  );
+  const [currentPage, setCurrentPage] = useState(1);
+  const previousVersion = useRef<string | undefined>(undefined);
   function pickVersion(id: string) {
     const next = new URLSearchParams(params);
     next.delete("version");
@@ -78,6 +71,7 @@ export function MaterialsPage() {
   }
   function rememberPage(page: number) {
     setCurrentPage(page);
+    if ((params.get("page") ?? "") === (page > 1 ? String(page) : "")) return;
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -88,10 +82,16 @@ export function MaterialsPage() {
       { replace: true },
     );
   }
-  const initialPage = Number(params.get("page"));
+  const rawPage = Number(params.get("page"));
+  const initialPage = Number.isFinite(rawPage) ? Math.max(1, Math.round(rawPage)) : 1;
+  // URL changes from history or a deep link also apply when the PDF stays mounted.
   useEffect(() => {
-    if (initialPage > 1) viewer.current?.goToPage(initialPage);
-  }, [selected?.id]);
+    const versionChanged = selected?.id !== previousVersion.current;
+    previousVersion.current = selected?.id;
+    if (versionChanged) setCurrentPage(initialPage);
+    if (selected && (versionChanged ? initialPage > 1 : currentPage !== initialPage))
+      viewer.current?.goToPage(initialPage);
+  }, [selected?.id, initialPage]);
 
   // 열린 PDF를 전역 사이드바의 문맥형 '번역' 탭과 동기화합니다.
   useEffect(() => {
@@ -123,7 +123,7 @@ export function MaterialsPage() {
       }
       return;
     }
-    navigate(`/r/${researchId}/docs`);
+    navigate(docsListHref(researchId, user.id));
     try {
       await remove("materials", material.id);
     } catch (e) {
@@ -152,7 +152,9 @@ export function MaterialsPage() {
   if (materialId && !current)
     return (
       <>
-        <BackLink to={`/r/${researchId}/materials`}>{t("자료 목록")}</BackLink>
+        <BackLink to={`/r/${researchId}/docs?kind=material`}>
+          {t("자료 목록")}
+        </BackLink>
         <EmptyState
           title={t("자료를 열 수 없어요")}
           description={t("이 연구의 자료 목록에서 다시 선택해 주세요.")}
@@ -165,7 +167,7 @@ export function MaterialsPage() {
         <div className="material-view">
           {/* 휴대폰 폭에서는 열어 둔 탭 줄이 없어 뒤로 가기로 목록에 갑니다(05 §3.1). */}
           <span className="material-view-back">
-            <BackLink to={`/r/${researchId}/docs`}>{t("글·자료")}</BackLink>
+            <BackLink to={docsListHref(researchId, user.id)}>{t("글·자료")}</BackLink>
           </span>
           <MaterialHeader
             material={current}
@@ -175,10 +177,7 @@ export function MaterialsPage() {
             onVersion={pickVersion}
             onUpload={() => uploader.start({ material: current })}
             onDownload={() => viewer.current?.download()}
-            onEdit={() => {
-              setEditing({ ...current });
-              editForm.setError(null);
-            }}
+            onEdit={() => setEditing({ ...current })}
             onMove={() => setMoving(true)}
             archived={!!current.archivedAt}
             onArchive={() => void archiveCurrent(current)}
@@ -274,12 +273,24 @@ export function MaterialsPage() {
             onOpenChange={setMoving}
             folders={activeFolders}
             value={current.folderId}
-            onMove={(folderId) => moveMaterial(current, folderId)}
+            onMove={async (folderId) => {
+              if ((current.folderId ?? undefined) === folderId) return;
+              await save("materials", { ...current, folderId });
+              const folder = activeFolders.find((f) => f.id === folderId);
+              toast.success(
+                folder
+                  ? t("‘{title}’을 ‘{folder}’ 폴더로 옮겼어요.", {
+                      title: current.title,
+                      folder: folder.title,
+                    })
+                  : t("‘{title}’을 폴더에서 뺐어요.", { title: current.title }),
+              );
+            }}
           />
         </div>
       ) : (
         <>
-          <BackLink to={`/r/${researchId}/docs`}>{t("글·자료")}</BackLink>
+          <BackLink to={docsListHref(researchId, user.id)}>{t("글·자료")}</BackLink>
           <EmptyState
             title={t("자료를 열 수 없어요")}
             description={t("이 연구의 자료 목록에서 다시 선택해 주세요.")}
@@ -287,87 +298,26 @@ export function MaterialsPage() {
         </>
       )}
       {uploader.node}
-      <FormDialog
-        busy={editForm.saving}
-        open={editing !== null}
-        onOpenChange={(open) => {
-          if (!open) setEditing(null);
-        }}
-        title={t("자료 정보 편집")}
-      >
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!editing || !editing.title.trim()) return;
-            void editForm.perform(async () => {
-              if (editing.externalUrl && !safeUrl(editing.externalUrl))
-                throw new Error(
-                  t("http 또는 https로 시작하는 링크를 적어 주세요."),
-                );
-              await save("materials", {
-                ...editing,
-                title: editing.title.trim(),
-              });
-              setEditing(null);
-              toast.success(t("자료 정보를 저장했어요"));
-            });
+      {editing && (
+        <MaterialInfoDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setEditing(null);
           }}
-        >
-          <DialogBody>
-            {editing && (
-              <>
-                <LabeledInput
-                  label={t("자료 이름")}
-                  required
-                  value={editing.title}
-                  onChange={(title) =>
-                    setEditing((v) => (v ? { ...v, title } : v))
-                  }
-                />
-                <label className="field">
-                  <span className="field-name">{t("자료 유형")}</span>
-                  <SelectField
-                    className="native-select"
-                    value={editing.type}
-                    onChange={(event) =>
-                      setEditing((v) =>
-                        v
-                          ? {
-                              ...v,
-                              type: event.target.value as Material["type"],
-                            }
-                          : v,
-                      )
-                    }
-                  >
-                    {Object.entries(materialTypes).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </SelectField>
-                </label>
-                {editing.externalUrl !== undefined && (
-                  <LabeledInput
-                    label={t("링크")}
-                    type="url"
-                    required
-                    value={editing.externalUrl}
-                    onChange={(externalUrl) =>
-                      setEditing((v) => (v ? { ...v, externalUrl } : v))
-                    }
-                  />
-                )}
-              </>
-            )}
-            <ErrorNotice error={editForm.error} />
-          </DialogBody>
-          <SaveActions
-            saving={editForm.saving}
-            onCancel={() => setEditing(null)}
-          />
-        </form>
-      </FormDialog>
+          material={editing}
+          canEditVisibility={
+            !editing.createdBy || editing.createdBy === user.id
+          }
+          hasCollaborators={hasCollaborators}
+          typeOptions={(
+            ["draft", "reference", "analysis", "other"] as const
+          ).map((value) => ({ value, label: materialTypes[value] }))}
+          onSave={async (next) => {
+            await save("materials", next);
+            toast.success(t("자료 정보를 저장했어요."));
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { AnimatePresence } from "motion/react";
+import { Checkbox } from "@montage-ui/core";
 import { useWorkspace } from "@/lib/workspace";
 import {
   formatDate,
@@ -19,6 +20,7 @@ import {
 import {
   unreadReviewNotifications,
   notificationHref,
+  activityEnabled,
   type ReviewNotification,
 } from "@/lib/notifications";
 import { reviewDecision } from "@/lib/home-inbox";
@@ -42,9 +44,7 @@ import {
 } from "@/components/home/StartChecklist";
 import { HomeTour } from "@/components/home/HomeTour";
 import { clearTourRequest, isTourRequested, shouldShowTour } from "@/lib/tour";
-import { ResearchDirection } from "@/components/home/ResearchDirection";
 import { SubmissionCountdown } from "@/components/home/SubmissionCountdown";
-import { planExcerpt } from "@/lib/research-direction";
 import { friendlyError } from "@/lib/supabase";
 import { useTaskCompletion } from "@/lib/use-task-completion";
 import { useTaskRowMotion } from "@/components/task-row-motion";
@@ -69,13 +69,11 @@ const LIST_MAX = 8;
 
 /**
  * 연구 홈(IA v2 H1, 03). 지금 무엇을 하면 되는지 한 번에 보여 주고 한 번 눌러 시작하게 합니다.
- * 머리 → (알림 줄) → 다음 미팅 카드 → 목록 탭 넷, 오른쪽 열(시작하기·연구 흐름·연구 방향).
- * 판이 864px 아래면 한 열로 바뀝니다(home.css 컨테이너 쿼리).
+ * 연구 흐름을 먼저 보고 미팅 준비와 할 일로 이어집니다.
  */
 export function HomePage() {
   const { researchId = "" } = useParams();
-  const { data, user, save, saveResearch } = useWorkspace();
-  const [importing, setImporting] = useState(false);
+  const { data, user } = useWorkspace();
   // 방금 닫은 연구를 기억합니다. 다른 연구로 바꾸면 그 연구의 저장된 상태를 다시 봅니다.
   const [hiddenFor, setHiddenFor] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
@@ -150,8 +148,11 @@ export function HomePage() {
   const checklist = startChecklist(data, researchId);
   // 마지막 항목을 막 끝냈으면 완료 문구를 한 번 보여 주고 접히도록 그때도 냅니다.
   const showChecklist =
+    user.id === research.ownerId &&
+    !research.archivedAt &&
     !checklistHidden &&
-    (checklist.some((item) => !item.done) ||
+    ((!meetings.length &&
+      !data.documents.some((doc) => doc.researchId === researchId && !doc.archivedAt)) ||
       shouldCelebrateStartChecklist(researchId, checklist));
   const milestone = data.milestones
     .filter(
@@ -179,7 +180,7 @@ export function HomePage() {
         </div>
         <div className="hm-chips">
           <Link
-            className="hm-chip"
+            className="hm-chip hm-stage-chip"
             to={`${base}/flow${current ? `?phase=${current.id}` : ""}`}
           >
             {current
@@ -199,6 +200,86 @@ export function HomePage() {
           )}
         </div>
       </header>
+      <section
+        className="hm-card hm-flow"
+        aria-labelledby="hm-flow-heading"
+      >
+        <div className="hm-card-head">
+          <h2 id="hm-flow-heading">{t("연구 흐름")}</h2>
+          <Link className="hm-more" to={`${base}/flow`}>
+            {t("열기")}
+            <Icon name="chevron-right" size={14} />
+          </Link>
+        </div>
+        {phases.length ? (
+          <ol className="rh-phase-track hm-phase-track">
+            {phases.map((phase, index) => (
+              <li
+                key={phase.id}
+                className={
+                  phase.id === current?.id
+                    ? "rh-phase-current"
+                    : phase.status === "done"
+                      ? "rh-phase-done"
+                      : ""
+                }
+              >
+                <Link
+                  to={`${base}/flow?phase=${phase.id}`}
+                  aria-current={
+                    phase.id === current?.id ? "step" : undefined
+                  }
+                >
+                  <span className="rh-phase-number" aria-hidden="true">
+                    {phase.status === "done" ? (
+                      <Icon name="check" size={13} />
+                    ) : (
+                      String(index + 1).padStart(2, "0")
+                    )}
+                  </span>
+                  <span>{phase.title}</span>
+                  {phase.id === current?.id && (
+                    <span className="rh-sr-only">{t("현재 단계")}</span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <Link className="hm-more" to={`${base}/flow`}>
+            <Icon name="flag" size={16} />
+            {t("단계와 주요 목표 정하기")}
+          </Link>
+        )}
+        {milestone && (
+          <p className="hm-milestone">
+            {t("다음 목표 · {title} · {date}", {
+              title: milestone.title,
+              date: formatDate(milestone.dueDate),
+            })}
+          </p>
+        )}
+      </section>
+      {action.kind === "return_to_recording" && action.notice && (
+        <LeadNotice action={action} disabled={archived} />
+      )}
+      <NextMeetingCard
+        base={base}
+        next={next}
+        action={action}
+        disabled={archived}
+        hasRecords={meetings.length > 0}
+      />
+      {action.kind !== "return_to_recording" && action.notice && (
+        <LeadNotice action={action} disabled={archived} primary={!next} />
+      )}
+      <HomeLists
+        researchId={researchId}
+        isCollaborative={isCollaborative}
+        archived={archived}
+        updates={updates}
+        nextMeeting={next}
+      />
       {/* 휴대폰 바로가기 줄(03 §1): 결정·질문과 글·자료 창을 휴대폰 층으로 엽니다. 할 일은 아래 탭에 있습니다. */}
       <nav className="hm-shortcuts" aria-label={t("바로가기")}>
         <Link className="hm-shortcut" to="?panel=log">
@@ -210,116 +291,16 @@ export function HomePage() {
           {t("자료")}
         </Link>
       </nav>
-      <div className="hm-grid">
-        <div className="hm-main">
-          {action.notice && <LeadNotice action={action} disabled={archived} />}
-          <NextMeetingCard
-            base={base}
-            next={next}
-            action={action}
-            disabled={archived}
-            hasRecords={meetings.length > 0}
-          />
-          <HomeLists
+      {showChecklist && (
+        <div className="hm-start">
+          <StartChecklist
             researchId={researchId}
-            isCollaborative={isCollaborative}
-            archived={archived}
-            updates={updates}
-            nextMeeting={next}
+            items={checklist}
+            onHide={() => setHiddenFor(researchId)}
+            onFinish={() => setHiddenFor(researchId)}
           />
         </div>
-        <aside className="hm-side" aria-label={t("시작하기와 연구 흐름")}>
-          {showChecklist && (
-            <div className="hm-start">
-              <StartChecklist
-                researchId={researchId}
-                items={checklist}
-                onHide={() => setHiddenFor(researchId)}
-                onFinish={() => setHiddenFor(researchId)}
-              />
-            </div>
-          )}
-          <section
-            className="hm-card hm-flow"
-            aria-labelledby="hm-flow-heading"
-          >
-            <div className="hm-card-head">
-              <h2 id="hm-flow-heading">{t("연구 흐름")}</h2>
-              <Link className="hm-more" to={`${base}/flow`}>
-                {t("열기")}
-                <Icon name="chevron-right" size={14} />
-              </Link>
-            </div>
-            {phases.length ? (
-              <ol className="rh-phase-track hm-phase-track">
-                {phases.map((phase, index) => (
-                  <li
-                    key={phase.id}
-                    className={
-                      phase.id === current?.id
-                        ? "rh-phase-current"
-                        : phase.status === "done"
-                          ? "rh-phase-done"
-                          : ""
-                    }
-                  >
-                    <Link
-                      to={`${base}/flow?phase=${phase.id}`}
-                      aria-current={
-                        phase.id === current?.id ? "step" : undefined
-                      }
-                    >
-                      <span className="rh-phase-number" aria-hidden="true">
-                        {phase.status === "done" ? (
-                          <Icon name="check" size={13} />
-                        ) : (
-                          String(index + 1).padStart(2, "0")
-                        )}
-                      </span>
-                      <span>{phase.title}</span>
-                      {phase.id === current?.id && (
-                        <span className="rh-sr-only">{t("현재 단계")}</span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <Link className="hm-more" to={`${base}/flow`}>
-                <Icon name="flag" size={16} />
-                {t("단계와 주요 목표 정하기")}
-              </Link>
-            )}
-            {milestone && (
-              <p className="hm-milestone">
-                {t("다음 목표 · {title} · {date}", {
-                  title: milestone.title,
-                  date: formatDate(milestone.dueDate),
-                })}
-              </p>
-            )}
-          </section>
-          <section className="hm-card hm-direction" aria-label={t("연구 방향")}>
-            <ResearchDirection
-              research={research}
-              settingsHref={`${base}?settings=research`}
-              planExcerpt={planExcerpt(data.documents, researchId)}
-              busy={importing}
-              onImport={(purpose) => {
-                setImporting(true);
-                saveResearch({ ...research, purpose })
-                  .then(() =>
-                    toast.success(
-                      t("계획서 첫 문단을 연구 목적으로 가져왔어요."),
-                    ),
-                  )
-                  .catch((error) => toast.error(friendlyError(error)))
-                  .finally(() => setImporting(false));
-              }}
-            />
-          </section>
-        </aside>
-      </div>
+      )}
     </div>
   );
 }
@@ -356,14 +337,22 @@ function LeadButton({
 function LeadNotice({
   action,
   disabled,
+  primary = true,
 }: {
   action: HomeAction;
   disabled: boolean;
+  primary?: boolean;
 }) {
   return (
     <div className="hm-notice" role="status">
       <p>{action.notice}</p>
-      <LeadButton action={action} disabled={disabled} />
+      {primary || disabled ? (
+        <LeadButton action={action} disabled={disabled} />
+      ) : (
+        <Button variant="outline" size="sm" asChild>
+          <Link to={action.href}>{action.label}<Icon name={action.icon} size={16} /></Link>
+        </Button>
+      )}
     </div>
   );
 }
@@ -392,7 +381,8 @@ function NextMeetingCard({
   disabled: boolean;
   hasRecords: boolean;
 }) {
-  const { data } = useWorkspace();
+  const { data, save } = useWorkspace();
+  const completion = useTaskCompletion(save);
   // 알림 줄이 있으면 파란 버튼은 그쪽에 있고, 카드의 버튼은 테두리 버튼입니다.
   const cardHasLead = !action.notice;
   const researchId = base.slice(3);
@@ -452,10 +442,12 @@ function NextMeetingCard({
       </section>
     );
   const tasks = data.tasks.filter(
-    (task) => next.taskIds.includes(task.id) && !task.archivedAt,
+    (task) => task.researchId === researchId && next.taskIds.includes(task.id) && !task.archivedAt,
   );
   const done = tasks.filter((task) => task.status === "done").length;
-  const versions = next.versionIds.length;
+  const versions = data.versions.filter((version) =>
+    version.researchId === researchId && next.versionIds.includes(version.id) && !version.archivedAt,
+  ).length;
   const questions = data.questions.filter(
     (question) =>
       next.questionIds.includes(question.id) && !question.archivedAt,
@@ -464,23 +456,50 @@ function NextMeetingCard({
     tasks.length
       ? t("가져갈 할 일 {done}/{total} 끝냄", { done, total: tasks.length })
       : "",
-    versions ? t("보여 줄 글·자료 {count}개", { count: versions }) : "",
+    versions ? t("글·자료 {count}개", { count: versions }) : "",
     questions ? t("질문 {count}개", { count: questions }) : "",
   ].filter(Boolean);
   return (
     <section className="hm-card hm-meeting" aria-labelledby="hm-next-heading">
-      <h2 id="hm-next-heading" className="hm-label">
-        {t("다음 미팅")}
-      </h2>
-      <p className="hm-when">{meetingWhen(next)}</p>
-      <p className="hm-meeting-title">
-        <Link to={`${base}/meetings/${next.id}?tab=prepare`} title={next.title}>
-          {next.title}
-        </Link>
-      </p>
-      <p className="hm-summary">
-        {summary.length ? summary.join(" · ") : t("아직 준비한 내용이 없어요.")}
-      </p>
+      <div className="hm-meeting-head">
+        {next.date && (
+          <div className="hm-date-tile" aria-hidden="true">
+            <span>{formatDate(next.date, { month: "short" })}</span>
+            <strong>{next.date.slice(-2).replace(/^0/, "")}</strong>
+          </div>
+        )}
+        <div>
+          <h2 id="hm-next-heading" className="hm-label">{t("다음 미팅")}</h2>
+          <p className="hm-meeting-title">
+            <Link to={`${base}/meetings/${next.id}?tab=prepare`} title={next.title}>{next.title}</Link>
+          </p>
+          <p className="hm-when">{meetingWhen(next)}</p>
+        </div>
+      </div>
+      {next.goal?.trim() && (
+        <p className="hm-meeting-goal">
+          <strong>{t("미팅 목표")}</strong> {next.goal}
+        </p>
+      )}
+      {summary.length > 0 && <p className="hm-summary">{summary.join(" · ")}</p>}
+      {tasks.length > 0 && (
+        <ul className="hm-prep-tasks">
+          {tasks.slice(0, 3).map((task) => (
+            <li key={task.id}>
+              <Checkbox
+                checked={task.status === "done"}
+                disabled={disabled || completion.busy.has(task.id)}
+                aria-label={t("{title} 완료", { title: task.title })}
+                onCheckedChange={() => void completion.toggle(task)}
+              />
+              <span>{task.title}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!next.goal?.trim() && !summary.length && (
+        <p className="hm-summary">{t("아직 준비한 내용이 없어요.")}</p>
+      )}
       <div className="hm-actions">
         <Button variant="outline" asChild>
           <Link to={`${base}/meetings/${next.id}`}>{t("기록 열기")}</Link>
@@ -488,7 +507,7 @@ function NextMeetingCard({
         {cardHasLead ? (
           <LeadButton action={action} disabled={disabled} />
         ) : (
-          <Button variant="outline" asChild>
+          <Button variant={action.kind === "return_to_recording" ? "outline" : "default"} asChild>
             <Link to={`${base}/meetings/${next.id}?tab=prepare`}>
               {t("미팅 준비하기")}
             </Link>
@@ -580,7 +599,7 @@ function HomeLists({
       candidate.mode !== "suggest_edits",
   );
   const events = data.events
-    .filter((event) => event.researchId === researchId)
+    .filter((event) => event.researchId === researchId && activityEnabled(event, user, data))
     .sort(
       (a, b) =>
         Number(!!a.readAt) - Number(!!b.readAt) ||
@@ -671,7 +690,7 @@ function HomeLists({
         feedbackIds: [],
       } as Task);
       toast.success(
-        t("할 일로 만들었어요. 알림은 확인할 때까지 여기에 남아요."),
+        t("할 일로 추가했어요."),
       );
     } catch (error) {
       toast.error(friendlyError(error));
@@ -681,6 +700,10 @@ function HomeLists({
   }
 
   const openTasks = ordered.first.length + ordered.rest.length;
+  const openFeedback = feedback.filter((item) =>
+    !item.archivedAt &&
+    (item.status === "unprocessed" || item.status === "in_progress"),
+  );
   const alertCount = updates.length + unreadEvents;
   const row = (task: Task) => (
     <TaskRow
@@ -732,12 +755,18 @@ function HomeLists({
             }[key],
             count:
               key === "tasks"
-                ? openTasks
+                ? openTasks + openFeedback.length
                 : key === "alerts"
                   ? alertCount
                   : undefined,
           }))}
         />
+        {tab === "tasks" && (
+          <Link className="hm-more" to={`${base}/tasks`}>
+            {t("할 일 전체 보기")}
+            <Icon name="chevron-right" size={14} />
+          </Link>
+        )}
         {tab === "tasks" && isCollaborative && (
           <Segments
             label={t("할 일 범위")}
@@ -762,11 +791,30 @@ function HomeLists({
           <AnimatePresence initial={false}>
             {restShown.map(row)}
           </AnimatePresence>
-          {!openTasks && (
+          {openFeedback.slice(0, Math.min(3, LIST_MAX - firstShown.length - restShown.length)).map((item) => {
+            const query = new URLSearchParams(params);
+            query.set("detail", "feedback:" + item.id);
+            return (
+              <Link
+                key={item.id}
+                className="hm-row"
+                to={{ search: query.toString() }}
+                state={{ layer: "detail", depth: 1 }}
+                onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
+              >
+                <Icon name="message" size={16} />
+                <span className="hm-row-main">
+                  <strong>{item.title}</strong>
+                  <small>{t("피드백")}</small>
+                </span>
+              </Link>
+            );
+          })}
+          {!openTasks && !openFeedback.length && (
             <p className="hm-empty">{t("남은 할 일이 없어요.")}</p>
           )}
           {adding ? (
-            <QuickTaskInput onAdd={addTask} onClose={() => setAdding(false)} />
+            <QuickTaskInput onAdd={addTask} onClose={() => setAdding(false)} details={{ researchId }} />
           ) : (
             <button
               type="button"
@@ -783,10 +831,7 @@ function HomeLists({
               {t("할 일 추가")}
             </button>
           )}
-          <Link className="hm-more hm-more-end" to={`${base}/tasks`}>
-            {t("할 일 전체 보기")}
-            <Icon name="chevron-right" size={14} />
-          </Link>
+
         </div>
       )}
       {tab === "alerts" && (
@@ -842,13 +887,26 @@ function HomeLists({
               </Link>
             ))}
           {!pending.length && !updates.length && !events.length && (
-            <p className="hm-empty">{t("확인할 새 알림이 없어요.")}</p>
+            <p className="hm-empty">{t("새 알림이 없어요.")}</p>
           )}
+          <Link className="hm-more hm-more-end" to="?tab=alerts&notifications=1">
+            {t("알림 전체 보기")}
+            <Icon name="chevron-right" size={14} />
+          </Link>
         </div>
       )}
       {tab === "meetings" && (
         <div className="hm-list">
           {recentMeetings.map((meeting) => {
+            const isPast =
+              meeting.status === "recorded" ||
+              (meeting.date !== null &&
+                (meeting.date < today ||
+                  (meeting.date === today &&
+                    !!meeting.time &&
+                    meeting.time <= seoulNowTime())));
+            const recordTab =
+              isPast && meeting.recordType !== "written" ? "?tab=record" : "";
             const left = data.tasks.filter(
               (task) =>
                 meeting.taskIds.includes(task.id) &&
@@ -859,7 +917,7 @@ function HomeLists({
               <Link
                 key={meeting.id}
                 className="hm-row"
-                to={`${base}/meetings/${meeting.id}`}
+                to={`${base}/meetings/${meeting.id}${recordTab}`}
               >
                 <Icon name="calendar" size={16} />
                 <span className="hm-row-main">
@@ -915,14 +973,20 @@ function HomeLists({
             <div className="hm-empty-block">
               <p className="hm-empty">{t("아직 글이나 자료가 없어요.")}</p>
               <Button variant="outline" size="sm" asChild>
-                <Link to={`${base}/docs?new=1`}>{t("글 만들기")}</Link>
+                <Link to={`${base}/docs?new=doc`}>{t("글 만들기")}</Link>
               </Button>
             </div>
           )}
-          <Link className="hm-more hm-more-end" to={`${base}/docs`}>
-            {t("글·자료 전체 보기")}
-            <Icon name="chevron-right" size={14} />
-          </Link>
+          <div className="button-row">
+            <Link className="hm-more" to={`${base}/docs?kind=writing`}>
+              {t("원고 목록 보기")}
+              <Icon name="chevron-right" size={14} />
+            </Link>
+            <Link className="hm-more" to="?tab=docs&panel=materials">
+              {t("자료 창 열기")}
+              <Icon name="chevron-right" size={14} />
+            </Link>
+          </div>
         </div>
       )}
     </section>

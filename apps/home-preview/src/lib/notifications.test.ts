@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { emptyWorkspace, type AppUser, type WorkspaceData } from "./domain";
-import { notificationHref, unreadReviewNotifications } from "./notifications";
+import {
+  notificationHref,
+  reviewNotifications,
+  unreadReviewNotifications,
+} from "./notifications";
 const student: AppUser = {
   id: "student",
   email: "student@example.test",
@@ -123,5 +127,28 @@ describe("새 검토 소식과 계정별 읽음", () => {
     expect(
       unreadReviewNotifications(data, student, "another-research"),
     ).toEqual([]);
+  });
+  it("전체에 이미 읽은 차수도 남기되 삭제된 댓글은 제외한다", () => {
+    const data = fixture();
+    data.comments[0].deletedAt = time;
+    data.reads.push({ userId: student.id, roundId: "round", lastSeenAt: time });
+    expect(unreadReviewNotifications(data, student)).toEqual([]);
+    expect(reviewNotifications(data, student)).toMatchObject([
+      { id: "response:response", readAt: time },
+    ]);
+  });
+  it("공동편집을 겸한 지정 교수에게도 받은 차수로 표시한다", () => {
+    const data = fixture();
+    data.members.push({
+      researchId: "research",
+      userId: professor.id,
+      status: "active",
+      role: "editor",
+      name: professor.name,
+      email: professor.email,
+    });
+    expect(
+      unreadReviewNotifications(data, professor).map((event) => event.id),
+    ).toContain("round:round");
   });
 });

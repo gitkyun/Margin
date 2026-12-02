@@ -28,7 +28,6 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 
-const FEEDBACK_MAIL = "mailto:admin@margin.com";
 
 export type RailTab =
   | "assistant"
@@ -50,6 +49,7 @@ export interface SideRailProps {
   /** 맨 위 밀기 버튼: 사이드 창이 열려 있는지와 접기·펼치기 */
   panelOpen?: boolean;
   onTogglePanel?(): void;
+  onFeedback?(): void;
 }
 
 /**
@@ -65,6 +65,7 @@ export function SideRail({
   onResetPanelWidth,
   panelOpen = false,
   onTogglePanel,
+  onFeedback,
 }: SideRailProps) {
   const side = usePanelSide();
   const location = useLocation();
@@ -181,13 +182,24 @@ export function SideRail({
         </>
       )}
       <span className="ia-rail-spacer" />
-      <a
-        className="ia-rail-item"
-        href={FEEDBACK_MAIL}
-        aria-label={t("의견 보내기")}
-      >
-        <RailFace icon="message" label={t("의견")} />
-      </a>
+      {onFeedback ? (
+        <button
+          type="button"
+          className="ia-rail-item"
+          aria-label={t("의견 보내기")}
+          onClick={onFeedback}
+        >
+          <RailFace icon="message" label={t("의견")} />
+        </button>
+      ) : (
+        <a
+          className="ia-rail-item"
+          href="mailto:admin@margin.com"
+          aria-label={t("의견 보내기")}
+        >
+          <RailFace icon="message" label={t("의견")} />
+        </a>
+      )}
       <div className="ia-rail-squares">
         <LayoutMenu
           panelWidth={panelWidth}
@@ -312,7 +324,7 @@ function LayoutMenu({
         {panelWidth !== null && onResetPanelWidth && (
           <DropdownMenuItem onSelect={onResetPanelWidth}>
             <Icon name="refresh" size={16} />
-            {t("사이드 창 너비 기본으로")}
+            {t("기본 너비로")}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onSelect={() => openSettings("display")}>

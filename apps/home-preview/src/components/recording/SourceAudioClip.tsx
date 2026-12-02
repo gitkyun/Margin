@@ -1,9 +1,11 @@
 import { t } from "@/lib/i18n";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Link, useInRouterContext } from "react-router-dom";
 import { useWorkspace } from "@/lib/workspace";
 import { privateBlob } from "@/lib/experience";
 import type { AudioSource, Recording } from "@/lib/domain";
 import ClipTrimmer, { type ClipRange } from "@/components/kokonut/clip-trimmer";
+import { Button } from "@/components/ui/button";
 import "./recording.css";
 
 /**
@@ -38,6 +40,7 @@ export function findSourceRecording(
  */
 export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
   const { data, mode } = useWorkspace();
+  const inRouter = useInRouterContext();
   const recording = findSourceRecording(data.recordings, source);
   const audio = useRef<HTMLAudioElement>(null);
   const url = useRef("");
@@ -89,10 +92,15 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
       const next = URL.createObjectURL(blob);
       await new Promise<void>((resolve, reject) => {
         el.onloadedmetadata = () => resolve();
-        el.onerror = () =>
+        el.onerror = () => {
+          if (el.error?.code === MediaError.MEDIA_ERR_ABORTED) {
+            resolve();
+            return;
+          }
           reject(
-            new Error(t("녹음 파일을 열지 못했어요. 다시 시도해 주세요.")),
+            new Error(t("이 브라우저에서 재생할 수 없는 음성 형식이에요.")),
           );
+        };
         el.src = next;
         el.load();
       });
@@ -101,8 +109,32 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
       url.current = next;
       return el;
     } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") {
+        return null;
+      }
       setError((e as Error).message);
       return null;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function downloadFallback() {
+    if (!recording) return;
+    setLoading(true);
+    try {
+      let href = url.current;
+      if (!href) {
+        const blob = await privateBlob(recording, mode);
+        href = URL.createObjectURL(blob);
+        url.current = href;
+      }
+      const anchor = document.createElement("a");
+      anchor.href = href;
+      anchor.download = recording.fileName || `${recording.title || "recording"}.webm`;
+      anchor.click();
+    } catch (e) {
+      setError((e as Error).message || t("녹음 파일을 내려받지 못했어요."));
     } finally {
       setLoading(false);
     }
@@ -116,7 +148,17 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
       await el.play();
       setPlaying(true);
     } catch (e) {
-      setError((e as Error).message);
+      if (e instanceof DOMException && e.name === "AbortError") {
+        setPlaying(false);
+        return;
+      }
+      if (e instanceof DOMException && e.name === "NotSupportedError") {
+        setPlaying(false);
+        setError(t("이 브라우저에서 재생할 수 없는 음성 형식이에요."));
+        return;
+      }
+      setPlaying(false);
+      setError((e as Error).message || t("음성을 재생하지 못했어요."));
     }
   }
 
@@ -156,7 +198,7 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
 
   const name = label ?? t("녹음 구간");
   const reason = !recording
-    ? t("이 미팅에 저장한 녹음이 없거나 볼 수 없어서 재생할 수 없어요.")
+    ? t("재생할 수 있는 녹음이 없어요.")
     : "";
 
   return (
@@ -182,15 +224,35 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
             audio.current.currentTime = from / 1000;
         }}
       />
-      <button
-        type="button"
-        className="mt-2 h-8 rounded-full px-3 text-xs text-[var(--text-secondary)] hover:bg-[var(--hover-fill)] disabled:opacity-50"
-        disabled={!recording}
-        aria-pressed={loop}
-        onClick={() => setLoop((value) => !value)}
-      >
-        {t("반복 재생")}
-      </button>
+      <div className="button-row">
+        <Button
+          type="button"
+          variant={loop ? "default" : "outline"}
+          size="sm"
+          className="mt-2"
+          disabled={!recording}
+          aria-pressed={loop}
+          onClick={() => setLoop((value) => !value)}
+        >
+          {t("반복 재생")}
+        </Button>
+        {recording?.researchId &&
+          (inRouter ? (
+            <Link
+              className="mt-2 inline-flex h-8 items-center rounded-full px-3 text-xs text-[var(--brand)] hover:bg-[var(--hover-fill)]"
+              to={`/r/${recording.researchId}/meetings/${recording.meetingId}?mode=record&src=transcript#audio-${recording.id}`}
+            >
+              {t("전체 녹음으로 이동")}
+            </Link>
+          ) : (
+            <a
+              className="mt-2 inline-flex h-8 items-center rounded-full px-3 text-xs text-[var(--brand)] hover:bg-[var(--hover-fill)]"
+              href={`/r/${recording.researchId}/meetings/${recording.meetingId}?mode=record&src=transcript#audio-${recording.id}`}
+            >
+              {t("전체 녹음으로 이동")}
+            </a>
+          ))}
+      </div>
       <audio
         ref={audio}
         preload="none"
@@ -222,9 +284,19 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
         </p>
       )}
       {error && (
-        <p className="source-audio-note" role="alert">
-          {error}
-        </p>
+        <div className="recording-player-error-row" role="alert">
+          <p className="source-audio-note">{error}</p>
+          {recording && (
+            <button
+              type="button"
+              className="recording-player-download"
+              disabled={loading}
+              onClick={() => void downloadFallback()}
+            >
+              {t("음성 내려받기")}
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

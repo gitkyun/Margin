@@ -23,7 +23,7 @@
   .upload-tray {
     position: fixed;
     right: 76px;
-    bottom: var(--spacing-16);
+    bottom: calc(var(--spacing-16) + var(--dock-height, 0px));
     z-index: var(--z-sticky);
     width: 348px;
     max-width: calc(100vw - 32px);
@@ -204,7 +204,7 @@
   @keyframes margin-tray-enter {
     from {
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(6px);
     }
     to {
       opacity: 1;

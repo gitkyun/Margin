@@ -72,9 +72,13 @@ export function EditorHeader({
   onRetry,
   visibility,
   onVisibility,
+  visibilityStatus,
   outline,
   onOutline,
+  outlineOpen,
+  onOutlineOpenChange,
   versions,
+  versionAuthors,
   onKeepVersion,
   onOpenVersion,
   review,
@@ -91,9 +95,17 @@ export function EditorHeader({
   onRetry: () => void;
   visibility: "private" | "shared";
   onVisibility: (value: "private" | "shared") => void;
+  visibilityStatus?: {
+    state: "idle" | "saving" | "failed";
+    saved: "private" | "shared";
+    onRetry: () => void;
+  };
   outline: OutlineEntry[];
   onOutline: (index: number) => void;
+  outlineOpen?: boolean;
+  onOutlineOpenChange?: (open: boolean) => void;
   versions: DocumentVersion[];
+  versionAuthors?: Record<string, string>;
   onKeepVersion: () => void;
   onOpenVersion: (id: string) => void;
   review: {
@@ -108,6 +120,8 @@ export function EditorHeader({
   onArchive: () => void;
   busy: boolean;
 }) {
+  const savedVisibilityLabel =
+    visibilityStatus?.saved === "shared" ? t("함께 보기") : t("나만 보기");
   return (
     <header className="editor-head">
       <div className="editor-head-main">
@@ -137,12 +151,32 @@ export function EditorHeader({
             </Button>
           )}
           <VisibilityField compact value={visibility} onChange={onVisibility} />
+          {visibilityStatus?.state === "saving" && (
+            <span className="editor-vis-status" role="status">
+              {t("공개 범위 저장 중")}
+            </span>
+          )}
+          {visibilityStatus?.state === "failed" && (
+            <span className="editor-vis-status is-failed" role="alert">
+              <Icon name="warning" size={14} />
+              {t("공개 범위 저장 실패 · 현재 {saved}", {
+                saved: savedVisibilityLabel,
+              })}
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={visibilityStatus.onRetry}
+              >
+                {t("다시 시도")}
+              </Button>
+            </span>
+          )}
         </div>
       </div>
       <div className="editor-head-actions">
         {/* 넓은 판에서는 목차가 왼쪽 열에 있어 이 버튼을 숨깁니다(05 §3.1). */}
         <span className="editor-outline-trigger">
-          <Popover.Root>
+          <Popover.Root open={outlineOpen} onOpenChange={onOutlineOpenChange}>
             <Popover.Trigger asChild>
               <Button variant="outline">
                 <Icon name="list" size={16} />
@@ -158,7 +192,10 @@ export function EditorHeader({
               >
                 <Outline
                   entries={outline}
-                  onPick={(index) => onOutline(index)}
+                  onPick={(index) => {
+                    onOutline(index);
+                    onOutlineOpenChange?.(false);
+                  }}
                 />
               </Popover.Content>
             </Popover.Portal>
@@ -180,22 +217,33 @@ export function EditorHeader({
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel>
-                  {t("지금 내용과 비교할 버전")}
+                  {t("비교할 버전")}
                 </DropdownMenuLabel>
                 {[...versions]
                   .reverse()
                   .slice(0, 12)
-                  .map((v) => (
-                    <DropdownMenuItem
-                      key={v.id}
-                      onSelect={() => onOpenVersion(v.id)}
-                    >
-                      {t("v{number} · {date}", {
-                        number: v.number,
-                        date: formatDateTime(v.createdAt),
-                      })}
-                    </DropdownMenuItem>
-                  ))}
+                  .map((v) => {
+                    const author = v.createdBy
+                      ? versionAuthors?.[v.createdBy]
+                      : undefined;
+                    return (
+                      <DropdownMenuItem
+                        key={v.id}
+                        onSelect={() => onOpenVersion(v.id)}
+                      >
+                        {author
+                          ? t("v{number} · {date} · {author}", {
+                              number: v.number,
+                              date: formatDateTime(v.createdAt),
+                              author,
+                            })
+                          : t("v{number} · {date}", {
+                              number: v.number,
+                              date: formatDateTime(v.createdAt),
+                            })}
+                      </DropdownMenuItem>
+                    );
+                  })}
               </>
             )}
           </DropdownMenuContent>
@@ -210,7 +258,7 @@ export function EditorHeader({
               onClick={review.onStart}
             >
               <Icon name="sparkles" size={16} />
-              {review.selection ? t("고른 부분 문장 점검") : t("문장 점검")}
+              {review.selection ? t("선택 문장 점검") : t("문장 점검")}
             </Button>
           </span>
         </Hint>

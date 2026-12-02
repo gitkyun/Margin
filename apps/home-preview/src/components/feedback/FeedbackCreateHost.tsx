@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { DialogBody } from "@/components/ui/dialog";
 import { useWorkspace } from "@/lib/workspace";
 import { useOpenDetail } from "@/lib/item-detail";
 import { recordBase, type BaseRecord } from "@/lib/domain";
 import { t } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/experience";
 import {
   ErrorNotice,
   FormDialog,
@@ -34,13 +36,15 @@ export function withoutNewFeedback(search: string): string {
  * 저장하면 지금 화면 위에 그 피드백의 항목 상세를 엽니다. 미팅 기록에서 고른 문장으로 만드는 창은 미팅 화면에 따로 있습니다.
  */
 export function FeedbackCreateHost({ researchId }: { researchId: string }) {
-  const { save } = useWorkspace();
+  const { data, save } = useWorkspace();
   const location = useLocation();
   const navigate = useNavigate();
   const openDetail = useOpenDetail();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [meetingId, setMeetingId] = useState("");
+  const meetings = data.meetings.filter((m) => m.researchId === researchId && !m.archivedAt && m.status !== "cancelled");
   const form = useSaving();
   // 같은 창에서 다시 저장해도(네트워크 오류 뒤 재시도) 한 건만 생기도록 id를 창마다 한 번 정합니다.
   const base = useRef<BaseRecord | null>(null);
@@ -50,6 +54,7 @@ export function FeedbackCreateHost({ researchId }: { researchId: string }) {
     base.current = recordBase(researchId);
     setTitle("");
     setBody("");
+    setMeetingId("");
     form.setError(null);
     setOpen(true);
     navigate(
@@ -87,6 +92,7 @@ export function FeedbackCreateHost({ researchId }: { researchId: string }) {
               body: body.trim(),
               notes: "",
               status: "unprocessed",
+              ...(meetings.some((m) => m.id === meetingId) ? { meetingId } : {}),
             });
             setOpen(false);
             openDetail({ kind: "feedback", id: item.id });
@@ -107,6 +113,23 @@ export function FeedbackCreateHost({ researchId }: { researchId: string }) {
             value={body}
             onChange={setBody}
           />
+          {meetings.length > 0 && (
+            <label className="field">
+              <span>{t("출처 기록")}</span>
+              <Choice label={t("출처 기록")} value={meetingId} onChange={setMeetingId}
+                options={[
+                  { value: "", label: t("고르지 않음") },
+                  ...meetings.map((m) => ({ value: m.id, label: m.title })),
+                ]} />
+            </label>
+          )}
+          {!title && !body && !form.saving && (
+            <Button size="sm" variant="ghost" asChild>
+              <Link to={`/r/${researchId}/meetings?new=written`} onClick={() => setOpen(false)}>
+                {t("서면 피드백 붙여넣기")}
+              </Link>
+            </Button>
+          )}
           <ErrorNotice error={form.error} />
         </DialogBody>
         <SaveActions saving={form.saving} onCancel={() => setOpen(false)} />

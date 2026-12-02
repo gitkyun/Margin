@@ -163,7 +163,7 @@ test("아이콘 줄의 연구 도우미는 사이드 창 안에서 묻고 답한
   const { errors } = await open(page, 1440, 900, 0, `/r/${RESEARCH_ID}`);
   const rail = page.getByRole("toolbar", { name: "옆 창 열기" });
   const button = rail.getByRole("button", { name: "연구 도우미" });
-  await button.click();
+  if ((await button.getAttribute("aria-pressed")) !== "true") await button.click();
   await expect(button).toHaveAttribute("aria-pressed", "true");
   const panel = page.locator(".assistant-side-panel");
   await expect(panel).toBeVisible();
@@ -235,7 +235,7 @@ test("대기 질문이 원본 대기 줄에 쌓여 순서대로 전송된다", a
   await expect(
     composer(page).getByRole("button", { name: "대기 줄에서 삭제" }),
   ).toHaveCount(0);
-  await expect(composer(page)).toContainText("내 잔액");
+  await expect(composer(page)).toContainText("월 기본분 · 99% 남음");
   await expect(
     composer(page).getByRole("button", { name: "사용 내역" }),
   ).toBeVisible();
@@ -892,10 +892,11 @@ test("사이드 창의 대화 | 제안 | 실행 내역을 오가고, 실행 줄�
     },
   }));
   await page.reload();
-  await page
+  const assistant = page
     .getByRole("toolbar", { name: "옆 창 열기" })
-    .getByRole("button", { name: "연구 도우미" })
-    .click();
+    .getByRole("button", { name: "연구 도우미" });
+  await expect(assistant).toBeVisible();
+  if ((await assistant.getAttribute("aria-pressed")) !== "true") await assistant.click();
   const panel = page.locator(".assistant-side-panel");
   const views = panel.getByRole("tablist", { name: "연구 도우미 보기" });
   await expect(views.getByRole("tab")).toHaveText([

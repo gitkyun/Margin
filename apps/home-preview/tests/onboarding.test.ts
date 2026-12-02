@@ -1,10 +1,94 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { createElement as h } from "react";
+import { ThemeProvider } from "@montage-ui/core";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { phaseTitles, type BaseRecord } from "../src/lib/domain";
+import { OnboardingPage } from "../src/pages/OnboardingPage";
 import {
   onboardingLeadLabel,
   onboardingMeeting,
   startChecklist,
   type ChecklistData,
 } from "../src/lib/onboarding";
+
+const mocks = vi.hoisted(() => ({
+  save: vi.fn(),
+  saveResearch: vi.fn(),
+  error: vi.fn(),
+}));
+vi.mock("@/lib/workspace", () => ({
+  useWorkspace: () => ({
+    data: { researches: [] },
+    user: { id: "onboarding-user" },
+    save: mocks.save,
+    saveResearch: mocks.saveResearch,
+  }),
+}));
+vi.mock("sonner", () => ({ toast: { error: mocks.error } }));
+vi.mock("@/lib/expand-home", () => ({
+  expandIntoHome: (navigate: () => void) => navigate(),
+}));
+vi.mock("@/components/onboarding/HomePreview", () => ({
+  HomePreview: () => null,
+}));
+vi.mock("@/components/StartGlow", () => ({
+  StartGlow: ({ children }: { children: unknown }) => children,
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+it("retries the same phase and first meeting when their save responses are lost", async () => {
+  const persisted = new Map<string, BaseRecord>();
+  const failedKinds = new Set(["phases", "meetings"]);
+  mocks.saveResearch.mockImplementation(async (research) => research);
+  mocks.save.mockImplementation(async (kind: string, value: BaseRecord) => {
+    persisted.set(value.id, value);
+    if (failedKinds.delete(kind)) throw new Error("저장 응답 끊김");
+    return value;
+  });
+
+  render(
+    h(ThemeProvider, null,
+      h(MemoryRouter, { initialEntries: ["/r/new"] },
+        h(Routes, null,
+          h(Route, { path: "/r/new", element: h(OnboardingPage) }),
+          h(Route, { path: "/r/:id", element: h("div", null, "연구 홈") }),
+        ),
+      ),
+    ),
+  );
+  const next = () => fireEvent.click(screen.getByRole("button", { name: "계속" }));
+  fireEvent.change(screen.getByRole("textbox", { name: /연구 이름/ }), {
+    target: { value: "다시 시도하는 연구" },
+  });
+  next();
+  fireEvent.click(screen.getByRole("radio", { name: new RegExp(phaseTitles[0]) }));
+  next();
+  fireEvent.click(screen.getByRole("radio", { name: "방금 미팅을 마쳤어요" }));
+  next();
+  next();
+  const finish = () => fireEvent.click(screen.getByRole("button", { name: "내 연구 홈으로" }));
+  finish();
+  await waitFor(() => expect(mocks.error).toHaveBeenCalledTimes(1));
+  finish();
+  await waitFor(() => expect(mocks.error).toHaveBeenCalledTimes(2));
+  finish();
+  await screen.findByText("연구 홈");
+
+  const phases = mocks.save.mock.calls.filter(([kind]) => kind === "phases");
+  const meetings = mocks.save.mock.calls.filter(([kind]) => kind === "meetings");
+  expect(phases).toHaveLength(phaseTitles.length + 1);
+  expect(phases[0][1]).toEqual(phases[1][1]);
+  expect(meetings).toHaveLength(2);
+  expect(meetings[0][1]).toEqual(meetings[1][1]);
+  expect(persisted.size).toBe(phaseTitles.length + 1);
+  expect(mocks.saveResearch).toHaveBeenCalledTimes(1);
+});
 
 const TODAY = "2026-11-10";
 const empty: ChecklistData = {

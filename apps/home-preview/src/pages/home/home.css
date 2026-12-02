@@ -1,5 +1,5 @@
 @layer margin {
-  /* 연구 홈(IA v2 H1, 03). 판 폭 864px 이상은 목록 + 오른쪽 열 320, 그 아래는 한 열. */
+  /* 연구 흐름, 다음 미팅, 할 일을 본문 한 열에서 이어 봅니다. */
   .hm-home {
     container-type: inline-size;
     display: flex;
@@ -93,60 +93,98 @@
   .hm-shortcut > svg {
     color: var(--text-secondary);
   }
-  .hm-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    align-items: start;
-    gap: var(--spacing-20);
-  }
-  .hm-main,
-  .hm-side {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-16);
-    min-width: 0;
-  }
-  @container (max-width: 863px) {
-    .hm-grid {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-    }
-    .hm-main,
-    .hm-side {
-      display: contents;
-    }
-    /* 한 열 순서: 알림 줄 → 다음 미팅 → 시작하기 → 목록 → 연구 흐름 → 연구 방향(03 §1) */
-    .hm-notice {
-      order: 1;
-    }
-    .hm-meeting {
-      order: 2;
-    }
-    .hm-start {
-      order: 3;
-    }
-    .hm-lists {
-      order: 4;
-    }
-    .hm-flow {
-      order: 5;
-    }
-    .hm-direction {
-      order: 6;
-    }
-  }
-  /* 구역은 상자 대신 여백과 아래 선으로 나눠요(테두리는 의미 있는 알림 줄에만). */
   .hm-card {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-8);
     min-width: 0;
-    padding: var(--spacing-4) 0 var(--spacing-20);
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-    background: transparent;
+    padding: var(--spacing-16) var(--spacing-20);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+  }
+  .hm-meeting {
+    background: color-mix(in srgb, var(--brand) 7%, var(--surface));
+    border-color: var(--selected-line);
+  }
+  .hm-meeting-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+  }
+  .hm-meeting-head > div:last-child {
+    min-width: 0;
+  }
+  .hm-date-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 64px;
+    min-height: 68px;
+    padding: var(--spacing-4);
+    border: 1px solid var(--selected-line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+    color: var(--brand);
+    font-size: var(--typography-caption1-fontSize);
+  }
+  .hm-date-tile strong {
+    font-size: var(--typography-heading2-fontSize, 24px);
+    line-height: 1.1;
+  }
+  .hm-meeting-goal {
+    margin: var(--spacing-4) 0;
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    overflow-wrap: anywhere;
+  }
+  .hm-meeting-goal strong {
+    margin-inline-end: var(--spacing-4);
+    color: var(--brand);
+  }
+  .hm-prep-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: var(--spacing-8) 0 0;
+    border-top: 1px solid var(--selected-line);
+    list-style: none;
+  }
+  .hm-prep-tasks li {
+    display: flex;
+    gap: var(--spacing-8);
+    align-items: center;
+    min-height: 32px;
+    overflow-wrap: anywhere;
+  }
+  .hm-flow .rh-phase-track li::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--line);
+  }
+  .hm-flow .rh-phase-track .rh-phase-current::after,
+  .hm-flow .rh-phase-track .rh-phase-done::after {
+    background: var(--brand);
+  }
+  .hm-flow .rh-phase-track a {
+    margin-top: var(--spacing-8);
+  }
+  @media (max-width: 767px) {
+    .hm-home {
+      gap: var(--spacing-12);
+    }
+    .hm-head-copy p,
+    .hm-stage-chip {
+      display: none;
+    }
+    .hm-card {
+      padding: var(--spacing-12);
+    }
   }
   .hm-card-head {
     display: flex;
@@ -169,7 +207,6 @@
     gap: var(--spacing-12);
     padding: var(--spacing-12) var(--spacing-16);
     border: 1px solid var(--line);
-    border-left: 3px solid var(--brand);
     border-radius: var(--radius-12);
     background: var(--surface);
   }
@@ -188,9 +225,10 @@
   .hm-meeting-title {
     margin: 0;
     color: var(--text);
-    font-size: var(--typography-headline2-fontSize);
+    font-size: var(--typography-heading2-fontSize, 24px);
     font-weight: 700;
     word-break: keep-all;
+    overflow-wrap: anywhere;
   }
   .hm-meeting-title a {
     color: inherit;

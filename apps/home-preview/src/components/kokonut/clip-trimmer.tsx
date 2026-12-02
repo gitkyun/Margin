@@ -88,10 +88,11 @@ const PANORAMA =
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
-const formatClock = (s: number) => {
+const formatClock = (s: number, showTenths = true) => {
   const tenths = Math.round(s * 10);
   const whole = Math.floor(tenths / 10);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}.${tenths % 10}`;
+  const clock = `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+  return showTenths ? `${clock}.${tenths % 10}` : clock;
 };
 
 export default function ClipTrimmer({
@@ -304,8 +305,7 @@ export default function ClipTrimmer({
     { length: Math.floor(duration / tickStep) + 1 },
     (_, i) => i * tickStep,
   );
-  // A longer, labelled tick every five seconds, like a tape ruler.
-  const labelEvery = tickStep * 5;
+  const labelEvery = tickStep * 10;
 
   return (
     <div
@@ -461,7 +461,7 @@ export default function ClipTrimmer({
         </div>
 
         {/* Ruler: whole seconds, the one a handle snapped to lights up. */}
-        <div aria-hidden className="relative mt-2 h-5">
+        <div aria-hidden className="clip-ruler relative mt-2 h-5">
           {ticks.map((s) => (
             <span
               className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
@@ -480,13 +480,14 @@ export default function ClipTrimmer({
               {s % labelEvery === 0 && (
                 <span
                   className={cn(
-                    "mt-0.5 text-[10px] tabular-nums transition-colors duration-150 ease-out",
+                    "clip-ruler-label mt-0.5 text-[10px] tabular-nums transition-colors duration-150 ease-out",
+                    s % (labelEvery * 2) !== 0 && "is-dense",
                     snapped === s
                       ? "text-[var(--brand)] "
                       : "text-[var(--text-tertiary)] ",
                   )}
                 >
-                  {s}s
+                  {formatClock(s, false)}
                 </span>
               )}
             </span>
@@ -497,9 +498,9 @@ export default function ClipTrimmer({
       <div className="mt-3 flex items-center justify-between gap-3 px-1 text-sm">
         <p className="text-[var(--text-tertiary)] tabular-nums ">
           <span className="font-medium text-[var(--text)] ">
-            {kept.toFixed(1)}s
+            {formatClock(kept)}
           </span>{" "}
-          / {duration.toFixed(1)}s
+          / {formatClock(duration)}
         </p>
         <button
           className="rounded-full px-3 py-1 text-xs text-[var(--text-tertiary)] outline-none transition-colors duration-150 ease-out hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--line-strong)] disabled:pointer-events-none disabled:opacity-40   "

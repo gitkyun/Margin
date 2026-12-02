@@ -1,5 +1,6 @@
 import { dateLocale, t } from "@/lib/i18n";
 import type { CSSProperties } from "react";
+import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/domain";
 import {
   isDateKey,
@@ -25,6 +26,8 @@ interface RoadmapTimelineProps {
   label: string;
   bars: TimelineBar[];
   markers?: TimelineMarker[];
+  onOpenBar?(id: string): void;
+  onOpenMarker?(id: string): void;
 }
 
 const percent = (value: number) => `${(value * 100).toFixed(3)}%`;
@@ -37,6 +40,8 @@ export function RoadmapTimeline({
   label,
   bars,
   markers = [],
+  onOpenBar,
+  onOpenMarker,
 }: RoadmapTimelineProps) {
   const valid = bars.filter(
     (bar) =>
@@ -45,7 +50,7 @@ export function RoadmapTimeline({
       bar.startDate <= bar.endDate,
   );
   const points = markers.filter((marker) => isDateKey(marker.date));
-  if (!valid.length) return null;
+  if (!valid.length && !points.length) return null;
   const dates = [
     ...valid.flatMap((bar) => [bar.startDate, bar.endDate]),
     ...points.map((marker) => marker.date),
@@ -105,7 +110,13 @@ export function RoadmapTimeline({
             return (
               <li key={bar.id}>
                 <p className="roadmap-chart-label">
-                  <strong>{bar.title}</strong>
+                  {onOpenBar ? (
+                    <Button variant="ghost" size="xs" onClick={() => onOpenBar(bar.id)}>
+                      {bar.title}
+                    </Button>
+                  ) : (
+                    <strong>{bar.title}</strong>
+                  )}
                   <span>
                     {t("{start} ~ {end}", {
                       start: formatDate(bar.startDate),
@@ -136,10 +147,13 @@ export function RoadmapTimeline({
             )}
             {points.map((marker) => (
               <li key={marker.id} data-kind="marker">
-                {t("{label} · {date}", {
-                  label: marker.label,
-                  date: formatDate(marker.date),
-                })}
+                {onOpenMarker ? (
+                  <Button variant="ghost" size="xs" onClick={() => onOpenMarker(marker.id)}>
+                    {t("{label} · {date}", { label: marker.label, date: formatDate(marker.date) })}
+                  </Button>
+                ) : (
+                  t("{label} · {date}", { label: marker.label, date: formatDate(marker.date) })
+                )}
               </li>
             ))}
           </ul>

@@ -67,6 +67,14 @@ export function PaperTranslateSidePanel({
   const versionId = activePdf?.version.id ?? "";
   const currentPage = activePdf?.currentPage ?? 1;
 
+  // 다른 PDF나 버전으로 바꾸면 이전 요청을 중단하고 오류 상태를 비웁니다(MAT-01).
+  useEffect(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setRunningKey(null);
+    setError("");
+  }, [versionId]);
+
   const hasSelection =
     !!selectedSnippet && selectedSnippet.versionId === versionId;
 

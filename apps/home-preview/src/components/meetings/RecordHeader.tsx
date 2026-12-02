@@ -54,6 +54,7 @@ export function RecordHeader({
 }) {
   const { data, save, saveResearch, remove } = useWorkspace();
   const [confirmDialog, confirm] = useConfirm();
+  const [busy, setBusy] = useState(false);
   const research = data.researches.find(
     (item) => item.id === meeting.researchId,
   );
@@ -66,14 +67,20 @@ export function RecordHeader({
   const written = meeting.recordType === "written";
 
   async function update(patch: Partial<Meeting>, done?: string) {
+    if (busy) return;
+    setBusy(true);
     try {
       await save("meetings", { ...meeting, ...patch });
       if (done) toast.success(done);
     } catch (error) {
       toast.error(friendlyError(error));
+    } finally {
+      setBusy(false);
     }
   }
   async function archive() {
+    if (busy) return;
+    setBusy(true);
     try {
       await remove("meetings", meeting.id);
       toast.success(t("보관했어요."), {
@@ -85,9 +92,12 @@ export function RecordHeader({
       });
     } catch (error) {
       toast.error(friendlyError(error));
+    } finally {
+      setBusy(false);
     }
   }
   async function cancelMeeting() {
+    if (busy) return;
     const ok = await confirm({
       title: t("미팅을 취소할까요?"),
       description: t("기록과 준비한 내용은 그대로 남아요."),

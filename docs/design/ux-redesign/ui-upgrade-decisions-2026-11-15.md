@@ -12,7 +12,7 @@
 ## 0. 인계 AI가 반드시 지켜야 할 구현 원칙
 
 1. **디자인 시스템 충돌 금지**: 선택한 외부 라이브러리(beUI, Arc UI, Bencho, BoardUI, affectUI, Kobra, Watermelon UI, Transitions.dev, Libraries.dev)의 컴포넌트를 가져오더라도 **색상·간격·반경·타이포그래피는 반드시 `Wanted Montage 4.2.0` 토큰(`src/design/tokens.css`, `montage.css`)으로 매핑**한다. 자체 hex 색상표·`.dark` 블록·`*-refinements.css`를 추가하지 않는다.
-2. **로그인 후 시각 제한**: 로그인 후 화면에서는 **구름 셰이더(`CloudShader`), 유리(backdrop-blur) 및 광학 굴절 효과를 금지**한다. (단, 패널 크로스 블러 전환 등 모션 스니펫은 불투명 표면과 reduced-motion 가드를 준수해 적용)
+2. **로그인 후 시각 제한**: 로그인 후 화면에서는 **구름 셰이더(`CloudShader`), 유리(backdrop-blur) 및 광학 굴절 효과를 금지**한다. (당시 결정. 유리·광학 굴절 제한의 현재 기준은 [디자인 기준](../README.md)을 따른다.)
 3. **상태 분리 원칙 유지**: `작업 완료 ≠ 학생 반영 기록 ≠ 교수 결과 ≠ 댓글 해결 ≠ 읽음` 상태를 절대 합치지 않는다.
 4. **다국어(`t()`) 및 접근성**: 새로 추가되는 모든 한국어 UI 문구는 `t("한국어 원문")`으로 감싸고 `apps/home-preview/src/i18n/ja` 사전을 함께 갱신한다. `prefers-reduced-motion`을 반드시 지원한다.
 

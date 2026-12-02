@@ -112,7 +112,7 @@ test("RQA-001 데스크톱 1440: 토스트는 Dock 없이 우하단 24px 간격�
   await page.setViewportSize({ width: 1440, height: 900 });
   await openResearch(page);
   await page.locator('button[aria-label$=" 완료"]').first().click().catch(async () => {
-    await page.getByRole("link", { name: "할 일" }).first().click();
+    await page.getByRole("link", { name: "할 일 전체 보기", exact: true }).click();
     await page.locator('button[aria-label$=" 완료"]').first().click();
   });
   const toast = page.locator("[data-sonner-toast]").first();

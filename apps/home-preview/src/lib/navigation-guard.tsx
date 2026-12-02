@@ -33,6 +33,7 @@ interface GuardEntry {
 interface GuardContextValue {
   register(id: string, entry: GuardEntry): () => void;
   changed(): void;
+  prepareLeave(): { busy: boolean; active: boolean; discard(): void };
 }
 const GuardContext = createContext<GuardContextValue | null>(null);
 
@@ -63,6 +64,19 @@ export function NavigationGuardProvider({ children }: { children: ReactNode }) {
   );
   const currentGuards = () =>
     [...entries.current.values()].map((entry) => entry.current);
+  function prepareLeave() {
+    const captured = [...entries.current.values()];
+    return {
+      ...navigationGuardSummary(captured.map((entry) => entry.current)),
+      discard() {
+        for (const entry of captured) {
+          if (entry.current.dirty) entry.current.onDiscard?.();
+          entry.current = { ...entry.current, dirty: false, busy: false };
+        }
+        changed();
+      },
+    };
+  }
   const blocker = useBlocker(({ currentLocation, nextLocation }) => {
     const targetChanges =
       currentLocation.pathname !== nextLocation.pathname ||
@@ -100,25 +114,19 @@ export function NavigationGuardProvider({ children }: { children: ReactNode }) {
     )
       return;
     try {
-      for (const entry of entries.current.values()) {
-        if (entry.current.dirty) entry.current.onDiscard?.();
-      }
-      for (const entry of entries.current.values()) {
-        entry.current = { ...entry.current, dirty: false, busy: false };
-      }
-      changed();
+      prepareLeave().discard();
       blocker.proceed();
     } catch {
       setDiscardError(
         t(
-          "작성한 내용을 버리지 못했어요. 내용은 그대로 있으니 다시 시도해 주세요.",
+          "작성한 내용이 남아 있어요. 다시 시도해 주세요.",
         ),
       );
     }
   }
 
   return (
-    <GuardContext.Provider value={{ register, changed }}>
+    <GuardContext.Provider value={{ register, changed, prepareLeave }}>
       {children}
       <Dialog
         open={blocker.state === "blocked"}
@@ -173,6 +181,10 @@ export function NavigationGuardProvider({ children }: { children: ReactNode }) {
       </Dialog>
     </GuardContext.Provider>
   );
+}
+
+export function usePrepareLeave() {
+  return useContext(GuardContext)?.prepareLeave;
 }
 
 export function useNavigationGuard(options: NavigationGuardState) {
