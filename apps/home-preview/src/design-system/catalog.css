@@ -3300,6 +3300,13 @@
       position: sticky;
     }
 
+    /* 모바일은 두 줄(로고·메뉴) 막대라 투명하면 본문이 비쳐 겹쳐 보여요 → 항상 면을 깔아요 */
+    .dsx-topbar[data-home],
+    .dsx-topbar[data-floating] {
+      background: var(--semantic-background-neutral-primary);
+      box-shadow: inset 0 -1px 0 var(--line);
+    }
+
     .dsx-topbar[data-over-light] {
       color: var(--text);
     }
