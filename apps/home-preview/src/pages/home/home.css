@@ -444,3 +444,34 @@
     color: var(--text);
   }
 }
+
+/* ── 목록 시작선 통일(W7m B): 할 일 행과 피드백·알림 행의 앞 요소를 같은 24px 칸에,
+   글자 시작선도 같게(4 + 24 + 12 = 40px), 구분선도 같은 규칙으로. ── */
+@layer margin {
+  .hm-list .task-line {
+    min-height: 56px;
+    padding-inline: var(--spacing-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .hm-list .hm-row {
+    gap: var(--spacing-12);
+    min-height: 56px;
+  }
+  .hm-list .hm-row > svg:first-child {
+    box-sizing: content-box;
+    flex: none;
+    padding: var(--spacing-4);
+  }
+  @media (max-width: 767px) {
+    /* 탭 줄 아래로 꺾인 '전체 보기'는 오른쪽에 혼자 떠 있지 않게 왼쪽 시작선에 맞춘다. */
+    .hm-lists-actions {
+      margin-inline-start: var(--spacing-4);
+    }
+    .hm-card {
+      padding: var(--spacing-16);
+    }
+    .hm-notice {
+      padding: var(--spacing-16);
+    }
+  }
+}

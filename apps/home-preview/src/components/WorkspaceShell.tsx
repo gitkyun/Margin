@@ -224,6 +224,17 @@ function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: b
           icon: <Icon name="help" size={16} />,
           onSelect: () => navigate("/guide"),
         },
+        // 휴대폰에서는 앱 바닥글을 숨기므로 문의·개인정보 안내를 여기서도 엽니다.
+        {
+          label: t("문의 admin@margin.com"),
+          icon: <Icon name="message" size={16} />,
+          href: "mailto:admin@margin.com",
+        },
+        {
+          label: t("자료·개인정보 안내"),
+          icon: <Icon name="help" size={16} />,
+          onSelect: () => navigate("/privacy"),
+        },
       ]}
       onSignOut={() => void leave()}
       />
@@ -941,7 +952,7 @@ function ShellBanners({
       {preview && !archived && (
         <div className="preview-banner">
           <Icon name="info" size={15} />
-          <span>{t("미리보기 · 가상 기록은 이 브라우저에만 저장돼요.")}</span>
+          <span>{t("미리보기 · 이 브라우저에만 저장돼요.")}</span>
           <Link to="/login">
             {t("로그인 화면으로")}
             <Icon name="arrow-up-right" size={14} />

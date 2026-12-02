@@ -53,22 +53,59 @@ export function SegmentedControl({
   const [lens, setLens] = useState<{ x: number; w: number } | null>(null);
   const [ready, setReady] = useState(false);
   const [traveling, setTraveling] = useState(false);
+  const [overflow, setOverflow] = useState<{ start: boolean; end: boolean }>({
+    start: false,
+    end: false,
+  });
   const previous = useRef(value);
 
   useEffect(() => {
     ensureGlassRefractFilter();
   }, []);
 
+  const syncOverflow = useCallback(() => {
+    const host = root.current;
+    if (!host) return;
+    const start = host.scrollLeft > 2;
+    const end = host.scrollLeft + host.clientWidth < host.scrollWidth - 2;
+    setOverflow((prev) =>
+      prev.start === start && prev.end === end ? prev : { start, end },
+    );
+  }, []);
+
   const measure = useCallback(() => {
     const host = root.current;
     const active = host?.querySelector<HTMLElement>('[aria-checked="true"]');
-    if (!host || !active) return setLens(null);
+    if (!host || !active) {
+      setLens(null);
+      syncOverflow();
+      return;
+    }
     setLens({ x: active.offsetLeft, w: active.offsetWidth });
-  }, []);
+    syncOverflow();
+  }, [syncOverflow]);
 
   useLayoutEffect(() => {
     measure();
   }, [measure, value, options.length]);
+
+  // 선택 칸이 가로 스크롤 밖에 있으면 보이도록 부드럽게 이동합니다.
+  useEffect(() => {
+    const host = root.current;
+    const active = host?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (!host || !active || host.scrollWidth <= host.clientWidth + 1) return;
+    if (typeof active.scrollIntoView === "function") {
+      const reduced =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      active.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: reduced ? "auto" : "smooth",
+      });
+    }
+  }, [value]);
 
   // 값이 바뀌면 렌즈가 옮겨 가는 동안만 부풀어요(길게 누르기 효과는 두지 않음).
   useEffect(() => {
@@ -123,6 +160,9 @@ export function SegmentedControl({
       data-fill={fill || undefined}
       data-ready={ready || undefined}
       data-traveling={traveling || undefined}
+      data-overflow-start={overflow.start || undefined}
+      data-overflow-end={overflow.end || undefined}
+      onScroll={syncOverflow}
       onKeyDown={keyDown}
       style={
         lens
@@ -148,7 +188,7 @@ export function SegmentedControl({
           >
             <span className="ds-segmented-item-content">
               {option.icon}
-              {option.label}
+              <span className="ds-segmented-item-label">{option.label}</span>
               {option.count !== undefined && (
                 <small className="segment-count">{option.count}</small>
               )}

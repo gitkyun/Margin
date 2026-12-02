@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/utils";
 import {
   Tabs as TabsRoot,
@@ -39,14 +46,60 @@ export function Tabs({
   variant?: "underline" | "chip";
   className?: string;
 }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const [traveling, setTraveling] = useState(false);
+  const [overflow, setOverflow] = useState<{ start: boolean; end: boolean }>({
+    start: false,
+    end: false,
+  });
   const previous = useRef(value);
+
+  const syncOverflow = useCallback(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const start = scroller.scrollLeft > 2;
+    const end =
+      scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 2;
+    setOverflow((prev) =>
+      prev.start === start && prev.end === end ? prev : { start, end },
+    );
+  }, []);
+
   useEffect(() => {
     if (previous.current === value) return;
     previous.current = value;
     setTraveling(true);
     const timer = window.setTimeout(() => setTraveling(false), 300);
     return () => window.clearTimeout(timer);
+  }, [value]);
+
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    syncOverflow();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(syncOverflow);
+    observer.observe(scroller);
+    if (scroller.firstElementChild) observer.observe(scroller.firstElementChild);
+    return () => observer.disconnect();
+  }, [syncOverflow, options.length]);
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const active = scroller?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!scroller || !active || scroller.scrollWidth <= scroller.clientWidth + 1)
+      return;
+    if (typeof active.scrollIntoView === "function") {
+      const reduced =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      active.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: reduced ? "auto" : "smooth",
+      });
+    }
   }, [value]);
 
   return (
@@ -57,34 +110,42 @@ export function Tabs({
       data-variant={variant}
       data-traveling={traveling || undefined}
     >
-      <TabsList
-        aria-label={label}
-        variant={variant === "chip" ? "default" : "underline"}
-        size={SIZES[size]}
-        className={cn(
-          "margin-tabs-list",
-          variant === "chip" && "ds-tabs-chip-list",
-          className,
-        )}
+      <div
+        ref={scrollerRef}
+        className="margin-tabs-scroll"
+        data-overflow-start={overflow.start || undefined}
+        data-overflow-end={overflow.end || undefined}
+        onScroll={syncOverflow}
       >
-        {options.map((option) => (
-          <TabsTab
-            key={option.value}
-            value={option.value}
-            className={cn(
-              "margin-tabs-tab",
-              variant === "chip" && "ds-tabs-chip-tab",
-            )}
-          >
-            <span className="ds-tab-label">
-              {option.label}
-              {option.count ? (
-                <span className="margin-tab-count">{option.count}</span>
-              ) : null}
-            </span>
-          </TabsTab>
-        ))}
-      </TabsList>
+        <TabsList
+          aria-label={label}
+          variant={variant === "chip" ? "default" : "underline"}
+          size={SIZES[size]}
+          className={cn(
+            "margin-tabs-list",
+            variant === "chip" && "ds-tabs-chip-list",
+            className,
+          )}
+        >
+          {options.map((option) => (
+            <TabsTab
+              key={option.value}
+              value={option.value}
+              className={cn(
+                "margin-tabs-tab",
+                variant === "chip" && "ds-tabs-chip-tab",
+              )}
+            >
+              <span className="ds-tab-label">
+                {option.label}
+                {option.count ? (
+                  <span className="margin-tab-count">{option.count}</span>
+                ) : null}
+              </span>
+            </TabsTab>
+          ))}
+        </TabsList>
+      </div>
     </TabsRoot>
   );
 }

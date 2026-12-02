@@ -525,3 +525,66 @@
     }
   }
 }
+
+/* 휴대폰·좁은 판(664 미만): 왼쪽 분류 메뉴를 세로로 쌓지 않고 가로 칩 줄로(W7m G).
+   전체·글·자료 · 폴더(+ 만들기, 폴더 칩) · 보관함 순서 그대로, 넘치면 가로 스크롤. */
+@layer margin {
+  @container (max-width: 663px) {
+    .docs-side {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: var(--spacing-8);
+      margin-inline: calc(-1 * var(--spacing-20));
+      padding: var(--spacing-2) var(--spacing-20);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .docs-side::-webkit-scrollbar {
+      display: none;
+    }
+    .docs-side-item,
+    .docs-side .folder-tree-row .folder-select,
+    .docs-side .folder-all {
+      flex: none;
+      gap: var(--spacing-6);
+      min-height: 36px;
+      padding: 0 var(--spacing-14);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+    .docs-side-item span {
+      flex: none;
+    }
+    .docs-side-item[aria-pressed="true"] {
+      border-color: var(--semantic-foreground-neutral-primary);
+      background: var(--semantic-foreground-neutral-primary);
+      color: var(--semantic-foreground-neutral-inverse);
+    }
+    .docs-side-item[aria-pressed="true"] small {
+      color: inherit;
+      opacity: 0.72;
+    }
+    .docs-side .folder-tree,
+    .docs-side .folder-tree > *:not(.section-heading) {
+      display: contents;
+    }
+    .docs-side .folder-tree .section-heading {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-2);
+      min-height: 36px;
+      margin: 0;
+      padding: 0 var(--spacing-4) 0 var(--spacing-14);
+      border: 1px dashed var(--line-strong, var(--line));
+      border-radius: var(--radius-full);
+    }
+    .docs-side .folder-tree h2 {
+      color: var(--text-secondary);
+      font-size: var(--typography-label1-fontSize);
+      font-weight: 500;
+    }
+  }
+}

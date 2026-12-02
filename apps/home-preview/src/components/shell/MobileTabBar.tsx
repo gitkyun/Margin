@@ -23,7 +23,8 @@ export function MobileTabBar({
   return (
     <nav className="ia-tabbar" aria-label={t("주요 메뉴")}>
       {SHELL_MENUS.map((menu) => {
-        const active = isMenuActive(menu, researchId, pathname);
+        // 도우미 층이 열려 있으면 선택 표시는 도우미 칸 하나만(Montage: 선택 탭은 하나).
+        const active = !assistantOpen && isMenuActive(menu, researchId, pathname);
         return (
           <Link
             key={menu.key}
@@ -32,7 +33,7 @@ export function MobileTabBar({
             aria-current={active ? "page" : undefined}
             aria-label={menu.tabLabel === menu.label ? undefined : menu.label}
           >
-            <Icon name={menu.icon} size={20} active={active} />
+            <Icon name={menu.icon} size={24} active={active} />
             <span>{menu.tabLabel}</span>
           </Link>
         );
@@ -46,7 +47,7 @@ export function MobileTabBar({
         }
         onClick={onAssistant}
       >
-        <Icon name="sparkles" size={20} active={assistantOpen} />
+        <Icon name="sparkles" size={24} active={assistantOpen} />
         <span>{assistantShort}</span>
       </button>
     </nav>

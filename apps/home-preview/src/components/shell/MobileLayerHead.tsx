@@ -1,7 +1,7 @@
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Icon } from "../icons";
-import { Segments } from "../experience";
+import { Tabs } from "../ui/tabs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,14 +35,12 @@ export function MobileLayerHead({
 }) {
   return (
     <div className="ia-layer-head">
-      {/* 세그먼트는 폭을 채우므로 남는 폭만 쓰도록 감쌉니다([⋯] 자리를 남김). */}
+      {/* 서로 다른 창으로 옮기므로 밑줄 탭(같은 목록의 보기 전환만 세그먼트). 남는 폭만 쓰고 넘치면 가로 스크롤([⋯] 자리를 남김). */}
       <div className="ia-layer-segments">
-        <Segments
+        <Tabs
           value={segment}
           onChange={(value) => onSegment(value as LayerSegment)}
           label={t("옆 창 보기")}
-          size="small"
-          fill
           options={[
             ...(showTranslate
               ? [{ value: "translate", label: t("번역") }]
