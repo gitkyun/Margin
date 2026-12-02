@@ -199,56 +199,66 @@ export function RecordList({
       onKeyDown={handleListKeys}
     >
       <div className="record-list-top">
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <Button variant="outline" size="sm" className="record-list-add">
-              <Icon name="plus" size={16} />
-              {t("기록 추가")}
-              <Icon name="chevron-down" size={14} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem
-              onSelect={() => navigate(`${base}/meetings?new=1&intent=record`)}
-            >
-              <Icon name="mic" size={16} />
-              {t("녹음 시작")}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => navigate(`${base}/meetings?new=written`)}
-            >
-              <Icon name="file" size={16} />
-              {t("서면 피드백 붙여넣기")}
-            </DropdownMenuItem>
-            {onImport && (
-              <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
-                <Icon name="upload" size={16} />
-                {t("파일에서 가져오기")}
+        <div className="record-list-actions">
+          <DropdownMenu>
+            <DropdownMenuTrigger>
+              <Button variant="outline" size="sm" className="record-list-add">
+                <Icon name="plus" size={16} />
+                {t("기록 추가")}
+                <Icon name="chevron-down" size={14} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem
+                onSelect={() => navigate(`${base}/meetings?new=1&intent=record`)}
+              >
+                <Icon name="mic" size={16} />
+                {t("녹음 시작")}
               </DropdownMenuItem>
-            )}
-            <DropdownMenuItem
-              onSelect={() => navigate(`${base}/meetings?new=1`)}
+              <DropdownMenuItem
+                onSelect={() => navigate(`${base}/meetings?new=written`)}
+              >
+                <Icon name="file" size={16} />
+                {t("서면 피드백 붙여넣기")}
+              </DropdownMenuItem>
+              {onImport && (
+                <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
+                  <Icon name="upload" size={16} />
+                  {t("파일에서 가져오기")}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem
+                onSelect={() => navigate(`${base}/meetings?new=1`)}
+              >
+                <Icon name="calendar" size={16} />
+                {t("다음 미팅 잡기")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => navigate("?type=review&new=review")}
+              >
+                <Icon name="send" size={16} />
+                {t("교수님께 검토 요청")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => navigate("?type=poll&new=poll")}>
+                <Icon name="clock" size={16} />
+                {t("시간 조율")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="record-list-calendar"
+            asChild
+          >
+            <Link
+              to={`${base}/flow?tab=calendar`}
+              aria-label={t("연구 달력 보기")}
             >
               <Icon name="calendar" size={16} />
-              {t("다음 미팅 잡기")}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => navigate("?type=review&new=review")}
-            >
-              <Icon name="send" size={16} />
-              {t("교수님께 검토 요청")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => navigate("?type=poll&new=poll")}>
-              <Icon name="clock" size={16} />
-              {t("시간 조율")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <Button variant="ghost" size="icon-sm" asChild>
-          <Link to={`${base}/flow?tab=calendar`} aria-label={t("연구 달력 보기")}>
-            <Icon name="calendar" size={16} />
-          </Link>
-        </Button>
+            </Link>
+          </Button>
+        </div>
         <input
           ref={fileInput}
           type="file"

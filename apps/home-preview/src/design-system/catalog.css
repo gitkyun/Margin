@@ -202,17 +202,55 @@
     min-width: 0;
   }
   @media (max-width: 860px) {
+    .dsx-topbar {
+      flex-direction: column;
+      align-items: stretch;
+      height: auto;
+      padding: 0;
+    }
+    .dsx-topbar-pill {
+      grid-template-columns: 1fr auto;
+      grid-template-rows: 56px auto;
+      height: auto;
+      padding: 0;
+      border-radius: 0;
+    }
+    .dsx-topbar[data-floating] .dsx-topbar-pill {
+      width: 100%;
+      border-radius: 0;
+    }
+    .dsx-brand {
+      grid-column: 1;
+      grid-row: 1;
+      padding-inline-start: var(--spacing-16);
+    }
+    .dsx-topbar-end {
+      grid-column: 2;
+      grid-row: 1;
+      padding-inline-end: var(--spacing-12);
+    }
     .dsx-tabs {
+      display: flex;
+      grid-column: 1 / -1;
+      grid-row: 2;
+      width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: var(--spacing-6) var(--spacing-16) var(--spacing-10);
+      border-top: 1px solid var(--line);
+    }
+    .dsx-tabs::-webkit-scrollbar {
       display: none;
+    }
+    .dsx-tabs a {
+      flex: none;
     }
   }
   @media (max-width: 600px) {
     .dsx-home-main {
       --dsx-gutter: var(--spacing-20);
       gap: var(--spacing-40);
-    }
-    .dsx-topbar {
-      padding: 0 var(--spacing-12);
     }
   }
   .dsx-shell {

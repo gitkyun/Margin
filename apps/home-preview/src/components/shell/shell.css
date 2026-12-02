@@ -386,10 +386,11 @@
     width: 100%;
     height: var(--ia-topbar-height);
   }
-  .ia-shell .ia-rail-push-button {
+  .ia-shell .ia-rail-item.ia-rail-push-button {
     display: grid;
     place-items: center;
     width: 32px;
+    min-width: 32px;
     height: 32px;
     padding: 0;
     border-radius: var(--radius-8);

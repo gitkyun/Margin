@@ -285,6 +285,14 @@
     --_fill: var(--semantic-surface-disable-primary);
     --_ink: var(--semantic-foreground-disable-primary);
   }
+  /* 다크 모드 비활성 버튼: Montage 기본 --semantic-foreground-disable-primary(#989BA229)는
+     어두운 버튼 바탕(#2E2F33)에서 거의 보이지 않아 보조 글자 토큰으로 올립니다. */
+  [data-theme="dark"] [data-slot="button"]:is(:disabled, [aria-disabled="true"]),
+  [data-theme="dark"] .ds-action:disabled {
+    --semantic-foreground-disable-primary: var(
+      --semantic-foreground-neutral-tertiary
+    );
+  }
   .ds-action[aria-busy="true"] {
     cursor: progress;
   }

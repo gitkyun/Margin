@@ -482,6 +482,13 @@ function FeedbackGroup({
         <Button
           size="icon-xs"
           variant="ghost"
+          style={{
+            minWidth: 28,
+            minHeight: 28,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
           aria-label={t("{title}에 할 일 추가", { title: feedback.title })}
           onClick={onAdd}
         >
@@ -511,7 +518,7 @@ function QuestionLine({
     <div className="log-question">
       <button
         type="button"
-        className="log-circle"
+        className="log-circle record-side-circle"
         aria-pressed={resolved}
         aria-label={
           resolved
@@ -525,7 +532,9 @@ function QuestionLine({
           }).catch((error) => toast.error(friendlyError(error)))
         }
       >
-        {resolved && <Icon name="check" size={12} />}
+        <span className="record-side-circle-dot" aria-hidden="true">
+          {resolved && <Icon name="check" size={12} />}
+        </span>
       </button>
       <Link
         className="record-side-line"

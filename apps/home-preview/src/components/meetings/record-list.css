@@ -11,8 +11,18 @@
     flex-direction: column;
     gap: var(--spacing-8);
   }
-  .record-list-add {
-    align-self: flex-start;
+  .record-list-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+  .record-list-calendar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
   }
   .record-list-search {
     width: 100%;

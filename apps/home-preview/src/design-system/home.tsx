@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/badge";
 import { Asset } from "@/components/ui/asset";
-import { ButtonGroup, ButtonGroupItem, ButtonGroupSeparator } from "@/components/ui/button-group";
 import { Icon } from "@/components/icons";
 import { PaddingMark, PaddingWordmark } from "./PaddingMark";
 import "./home.css";
@@ -73,13 +72,21 @@ function Bento({ go }: { go: (route: string) => void }) {
           <span className="pd-paper-text">
             서로 다른 연구가 참여자의 경험을 어떻게 기록했는지 <mark>비교하기 위해 세 가지 기준</mark>을 세웠다.
           </span>
-          <span className="pd-paper-bar">
-            <ButtonGroup label="고른 글로 할 일">
-              <ButtonGroupItem icon={<Icon name="edit" size={16} />}>형광펜</ButtonGroupItem>
-              <ButtonGroupItem icon={<Icon name="chat" size={16} />}>고칠 것</ButtonGroupItem>
-              <ButtonGroupSeparator />
-              <ButtonGroupItem icon={<Icon name="sparkles" size={16} />} aria-label="도우미에게 묻기" />
-            </ButtonGroup>
+          <span className="pd-paper-bar" aria-hidden="true">
+            <span className="ds-button-group ds-glass" data-material="regular">
+              <span className="ds-button-group-item">
+                <Icon name="edit" size={16} />
+                형광펜
+              </span>
+              <span className="ds-button-group-item">
+                <Icon name="chat" size={16} />
+                고칠 것
+              </span>
+              <span className="ds-button-group-separator" />
+              <span className="ds-button-group-item" data-icon-only="">
+                <Icon name="sparkles" size={16} />
+              </span>
+            </span>
           </span>
         </span>
         <span className="pd-float-badge">

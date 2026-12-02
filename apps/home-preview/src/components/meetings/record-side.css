@@ -48,7 +48,8 @@
     align-items: center;
     gap: var(--spacing-6);
     width: 100%;
-    padding: 0;
+    min-height: 28px;
+    padding: var(--spacing-2) 0;
     border: 0;
     background: transparent;
     color: var(--text);
@@ -57,6 +58,35 @@
     font-weight: 700;
     text-align: left;
     cursor: pointer;
+  }
+  .record-side [data-slot="button"] {
+    min-width: 24px;
+    min-height: 28px;
+  }
+  .record-side .record-side-circle {
+    width: 28px;
+    height: 28px;
+    margin: calc(var(--spacing-10) - 4px) -4px -4px -4px;
+    border: 0;
+    background: transparent;
+  }
+  .record-side .record-side-circle[aria-pressed="true"] {
+    border-color: transparent;
+    background: transparent;
+  }
+  .record-side .record-side-circle-dot {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--semantic-static-white);
+  }
+  .record-side .record-side-circle[aria-pressed="true"] .record-side-circle-dot {
+    border-color: var(--brand);
+    background: var(--brand);
   }
   .record-side-count {
     margin-left: auto;

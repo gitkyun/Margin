@@ -280,6 +280,22 @@
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hm-lists-head > :first-child::-webkit-scrollbar {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .hm-lists-head .margin-tabs-list {
+      gap: var(--spacing-2);
+    }
+    .hm-lists-head .margin-tabs .margin-tabs-list .margin-tabs-tab {
+      padding-inline: var(--spacing-8);
+    }
+    .hm-lists-head .margin-tab-count {
+      margin-left: var(--spacing-4);
+      padding-inline: var(--spacing-4);
+    }
   }
   .hm-lists-head {
     display: flex;
