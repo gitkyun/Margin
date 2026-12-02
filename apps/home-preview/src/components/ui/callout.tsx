@@ -1,55 +1,94 @@
-import type { ReactNode } from "react";
+import { IconButton, SectionMessage } from "@montage-ui/core";
+import {
+  IconCircleCheckFill,
+  IconCircleCloseFill,
+  IconCircleInfoFill,
+  IconTriangleExclamationFill,
+} from "@montage-ui/icon";
+import { useId, type ReactNode } from "react";
 import { Icon } from "../icons";
 import { t } from "@/lib/i18n";
-import "./ds.css";
+import "./callout.css";
 
-const toneIcons = {
-  neutral: "info",
+const toneVariants = {
+  neutral: "custom",
   info: "info",
-  positive: "check-circle",
-  warning: "warning",
-  danger: "warning",
+  positive: "positive",
+  warning: "cautionary",
+  danger: "negative",
 } as const;
 
+const toneIcons = {
+  neutral: <Icon name="info" size={20} />,
+  info: <IconCircleInfoFill />,
+  positive: <IconCircleCheckFill />,
+  warning: <IconTriangleExclamationFill />,
+  danger: <IconCircleCloseFill />,
+};
+
 export type CalloutProps = {
-  tone?: keyof typeof toneIcons;
+  tone?: keyof typeof toneVariants;
   title?: ReactNode;
   children: ReactNode;
   icon?: ReactNode;
   action?: ReactNode;
   onClose?: () => void;
+  className?: string;
+  role?: "group" | "alert";
 };
 
 export function Callout({
   tone = "neutral",
   title,
   children,
-  icon = <Icon name={toneIcons[tone]} size={20} />,
+  icon = toneIcons[tone],
   action,
   onClose,
+  className,
+  role = "group",
 }: CalloutProps) {
+  const descriptionId = useId();
+  const hasTitle = Boolean(title) || title === 0;
+  const text = typeof children === "string" || typeof children === "number";
+  const richBody = !text && children != null && typeof children !== "boolean";
   return (
-    <div className="ds-callout" data-tone={tone}>
-      {icon && (
-        <span className="ds-callout-icon" aria-hidden="true">
-          {icon}
-        </span>
-      )}
-      <div className="ds-callout-body">
-        {title && <strong>{title}</strong>}
-        <div>{children}</div>
-        {action && <div>{action}</div>}
-      </div>
-      {onClose && (
-        <button
-          className="ds-callout-close"
-          type="button"
-          onClick={onClose}
-          aria-label={t("안내 닫기")}
-        >
-          <Icon name="close" size={16} />
-        </button>
-      )}
-    </div>
+    <SectionMessage
+      className={["ds-callout", className].filter(Boolean).join(" ")}
+      variant={toneVariants[tone]}
+      role={role}
+      leadingContent={icon ? <span aria-hidden="true">{icon}</span> : null}
+      {...(!hasTitle && !text ? { "aria-labelledby": undefined } : {})}
+      sx={{ border: "none", background: "transparent" }}
+      description={hasTitle && text ? children : undefined}
+      {...(!hasTitle || !text
+        ? {
+            "aria-describedby": richBody ? descriptionId : undefined,
+          }
+        : {})}
+      bottomButton={
+        richBody ? (
+          <div>
+            <div id={descriptionId}>{children}</div>
+            {action}
+          </div>
+        ) : (
+          action
+        )
+      }
+      trailingButton={
+        onClose && (
+          <IconButton
+            type="button"
+            size="large"
+            aria-label={t("안내 닫기")}
+            onClick={onClose}
+          >
+            <Icon name="close" size={16} />
+          </IconButton>
+        )
+      }
+    >
+      {hasTitle ? title : text ? children : null}
+    </SectionMessage>
   );
 }

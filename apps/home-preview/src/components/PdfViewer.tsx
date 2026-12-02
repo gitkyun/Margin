@@ -1,3 +1,4 @@
+import { Spinner } from "./ui/spinner";
 import { t } from "@/lib/i18n";
 import {
   useCallback,
@@ -271,7 +272,7 @@ function PdfPageCanvas({
       ))}
       {rendering && (
         <div className="pdf-loading-label" role="status">
-          <span className="spinner" />
+          <Spinner size={15} />
           {t("PDF 불러오는 중")}
         </div>
       )}
@@ -747,7 +748,7 @@ export function PdfViewer({
           <ErrorNotice message={error} retry={() => setRetry((n) => n + 1)} />
         ) : loading || !doc || !pdfMod ? (
           <div className="pdf-loading-state" role="status">
-            <span className="spinner" />
+            <Spinner size={15} />
             {t("PDF 불러오는 중")}
           </div>
         ) : (

@@ -1,3 +1,4 @@
+import { Spinner } from "./ui/spinner";
 import {
   useEffect,
   useId,
@@ -198,7 +199,7 @@ export function SlideToConfirm({
         onBlur={() => stopHold(false)}
       >
         {running ? (
-          <span className="spinner" aria-hidden="true" />
+          <Spinner size={15} />
         ) : (
           <Icon name="arrow-right" variant="thick" size={18} />
         )}

@@ -1,0 +1,42 @@
+@layer margin {
+  .ds-progress-circle {
+    display: inline-flex;
+    flex: none;
+    inline-size: var(--spacing-24);
+    aspect-ratio: 1;
+  }
+  .ds-progress-circle[data-size="16"] {
+    inline-size: var(--spacing-16);
+  }
+  .ds-progress-circle[data-size="20"] {
+    inline-size: var(--spacing-20);
+  }
+  .ds-progress-circle[data-size="32"] {
+    inline-size: var(--spacing-32);
+  }
+  .ds-progress-circle svg {
+    width: 100%;
+    height: 100%;
+  }
+  .ds-progress-track {
+    stroke: var(--semantic-line-neutral-primary);
+  }
+  .ds-progress-value {
+    stroke: var(--semantic-foreground-brand-primary);
+  }
+  .ds-progress-circle[data-indeterminate] svg {
+    animation: ds-progress-spin calc(var(--motion-duration-page) * 3) linear
+      infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-progress-circle[data-indeterminate] svg {
+      animation: none;
+    }
+  }
+  @keyframes ds-progress-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

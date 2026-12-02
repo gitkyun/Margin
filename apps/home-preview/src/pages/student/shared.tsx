@@ -10,6 +10,7 @@ import {
   type Ref,
 } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ErrorNotice as CommonErrorNotice } from "@/components/common";
 import { Tabs } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -462,12 +463,7 @@ export function BackLink({
   );
 }
 export function ErrorNotice({ error }: { error: string | null }) {
-  return error ? (
-    <div className="student-error" role="alert">
-      <Icon name="warning" size={17} />
-      <span>{error}</span>
-    </div>
-  ) : null;
+  return error ? <CommonErrorNotice message={error} /> : null;
 }
 export function useSaving() {
   const [saving, setSaving] = useState(false);

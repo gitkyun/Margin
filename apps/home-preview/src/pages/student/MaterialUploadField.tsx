@@ -1,3 +1,4 @@
+import { Spinner } from "@/components/ui/spinner";
 import { t } from "@/lib/i18n";
 import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -207,7 +208,7 @@ export function MaterialSubmitLabel({
           transition={{ duration: 0.12 }}
         >
           {busy ? (
-            <span className="mu-spinner" aria-hidden="true" />
+            <Spinner size={14} />
           ) : (
             <Icon name="check" size={16} />
           )}

@@ -1,3 +1,4 @@
+import { ProgressIndicator } from "@montage-ui/core";
 import { t } from "@/lib/i18n";
 import { useMemo } from "react";
 import { useWorkspace } from "@/lib/workspace";
@@ -74,28 +75,31 @@ export function UsageMeters() {
               <strong>{formatBytes(storage.bytes)}</strong>
               <small>{t("파일 {count}개", { count: storage.files })}</small>
             </p>
-            <div
-              className="storage-meter-track"
-              role="meter"
-              aria-label={t("저장 공간 사용량")}
-              aria-valuemin={0}
-              aria-valuemax={scale.max}
-              aria-valuenow={storage.bytes}
-              aria-valuetext={t("{used} 사용, 눈금 {max}", {
-                used: formatBytes(storage.bytes),
-                max: formatBytes(scale.max),
-              })}
-            >
-              <span
-                className="storage-meter-fill"
-                style={{
-                  width: `${Math.min(100, (storage.bytes / scale.max) * 100)}%`,
+            <div className="storage-meter-track">
+              <ProgressIndicator
+                percent={Math.min(100, (storage.bytes / scale.max) * 100)}
+                role="meter"
+                aria-label={t("저장 공간 사용량")}
+                aria-valuemin={0}
+                aria-valuemax={scale.max}
+                aria-valuenow={storage.bytes}
+                aria-valuetext={t("{used} 사용, 눈금 {max}", {
+                  used: formatBytes(storage.bytes),
+                  max: formatBytes(scale.max),
+                })}
+                sx={{
+                  height: "100%",
+                  borderRadius: "inherit",
+                  "&::after": {
+                    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                  },
                 }}
               />
               {scale.ticks.slice(0, -1).map((tick) => (
                 <i
                   key={tick}
                   className="storage-meter-tick"
+                  aria-hidden="true"
                   style={{ left: `${(tick / scale.max) * 100}%` }}
                 />
               ))}
