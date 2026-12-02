@@ -930,6 +930,9 @@ test("사이드 창의 대화 | 제안 | 실행 내역을 오가고, 실행 줄�
   // 실행 줄을 누르면 그 답이 남은 대화로 바뀌고 대화 보기로 돌아옵니다.
   await views.getByRole("tab", { name: "실행 내역" }).click();
   await panel.locator(".run-row-link").click();
+  // 쓰던 질문이 있으면 대화를 바꾸기 전에 확인합니다.
+  const discard = page.getByRole("dialog", { name: "작성 중인 질문을 버릴까요?" });
+  await discard.getByRole("button", { name: "질문 버리기" }).click();
   await expect(views.getByRole("tab", { name: "대화" })).toHaveAttribute(
     "aria-selected",
     "true",
