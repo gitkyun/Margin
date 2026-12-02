@@ -38,7 +38,8 @@ interface Responses {
   format: { entries: FormattedReference[] };
 }
 
-function errorMessage(code: unknown) {
+export function scholarErrorMessage(code: string) {
+  if (code === "offline") return t("서지 조회는 온라인에서만 돼요");
   switch (code) {
     case "bad_request":
       return t("서지 조회에 필요한 입력을 확인해 주세요.");
@@ -76,7 +77,7 @@ export async function requestScholar<Action extends keyof Requests>(
   if (mode === "preview" || !supabase) {
     throw new ScholarRequestError(
       "offline",
-      t("서지 조회는 온라인에서만 돼요"),
+      scholarErrorMessage("offline"),
     );
   }
   const { data, error } = await supabase.functions.invoke<Responses[Action]>(
@@ -84,14 +85,14 @@ export async function requestScholar<Action extends keyof Requests>(
     { body: request, signal },
   );
   if (error || !data) {
-    let code = "unavailable";
+    let code = error?.context?.status === 401 ? "unauthorized" : "unavailable";
     try {
       const value = (await error?.context?.json())?.code;
       if (typeof value === "string") code = value;
     } catch {
-      if (error?.context?.status === 401) code = "unauthorized";
+      // Keep the HTTP fallback when the response has no JSON body.
     }
-    throw new ScholarRequestError(code, errorMessage(code));
+    throw new ScholarRequestError(code, scholarErrorMessage(code));
   }
   return data;
 }

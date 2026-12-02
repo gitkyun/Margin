@@ -997,3 +997,24 @@ test('reference material preserves work metadata through save, update and bootst
   await as(ids.professor)
   assert.equal((await call('rms_bootstrap')).materials.some((entry) => entry.id === id), false)
 })
+
+test('citation checks require a readable document and stay private to their author', async () => {
+  await as(ids.student)
+  const documentId = '4a3cb7d6-4677-4956-9bd1-5821be195c58'
+  const versionId = '2e65dd72-1a58-45c8-84c5-d1852a3c86c2'
+  const checkId = 'a0347480-62e3-4b8e-942a-c4d95a09aa23'
+  const text = 'References\nLee, J. (2024). Citation study.'
+  const content = {type: 'doc', content: []}
+  await save('documents', {...base(documentId), title: 'Citation manuscript', type: 'manuscript', visibility: 'shared', content, text})
+  await save('documentVersions', {...base(versionId), documentId, title: 'Citation manuscript', content, text})
+  const value = {...base(checkId), documentId, versionId, entryText: 'Lee, J. (2024). Citation study.', entryHash: '7a90cae8', entryIndex: 0, checkedAt: '2026-12-03T00:00:00Z', bib: {verdict: 'match', fields: [], source: 'crossref'}}
+  await failure(() => save('citationChecks', {...value, documentId: ids.material}), '22023')
+  const saved = await save('citationChecks', {...value, visibility: 'shared'})
+  assert.equal(saved.visibility, 'private')
+  assert.equal((await call('rms_bootstrap')).citationChecks.find(row => row.id === checkId).versionId, versionId)
+  for (const id of [ids.professor, ids.stranger, null]) {
+    await as(id)
+    if (id) assert.equal((await call('rms_bootstrap')).citationChecks.some(row => row.id === checkId), false)
+    await failure(() => save('citationChecks', value), '42501')
+  }
+})

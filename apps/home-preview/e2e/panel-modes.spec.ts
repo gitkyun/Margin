@@ -75,6 +75,7 @@ test("1440px에서 기본 → 넓게 → 집중 → Esc 두 번 뒤 원고의 �
 
   await action(page, "넓게 보기").click();
   await expectPanelWidth(page, 560);
+  await expect(action(page, "원래 크기로").locator("svg")).toHaveClass(/lucide-fold-horizontal/);
   await expect
     .poll(async () => (await main(page).boundingBox())?.width)
     .toBeGreaterThanOrEqual(640);
@@ -82,6 +83,12 @@ test("1440px에서 기본 → 넓게 → 집중 → Esc 두 번 뒤 원고의 �
   await expect(main(page)).toHaveAttribute("inert", "");
   await expect(main(page)).toBeHidden();
   await expectPanelWidth(page, 1380);
+  const topbar = page.locator(".ia-topbar");
+  await expect(topbar).toBeVisible();
+  await topbar.getByRole("link", { name: "홈", exact: true }).click({ trial: true });
+  await expect(action(page, "돌아가기").locator("svg")).toHaveClass(/lucide-minimize/);
+  expect((await panel(page).boundingBox())!.y).toBeGreaterThanOrEqual((await topbar.boundingBox())!.height);
+  expect((await panel(page).locator(".ia-panel-tab:visible").boundingBox())!.width).toBe(960);
   await page.keyboard.press("Escape");
   await expect(shell(page)).toHaveAttribute("data-panel-mode", "wide");
   await expectPanelWidth(page, 560);
@@ -134,6 +141,12 @@ test("1100px에서는 넓게 창이 본문을 밀지 않고 화면 안에 겹친
   const bounds = (await panel(page).boundingBox())!;
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(1100);
+  await action(page, "크게 보기").click();
+  await expectPanelWidth(page, 1040);
+  const topbar = page.locator(".ia-topbar");
+  await topbar.getByRole("link", { name: "홈", exact: true }).click({ trial: true });
+  expect((await panel(page).boundingBox())!.y).toBeGreaterThanOrEqual((await topbar.boundingBox())!.height);
+  expect((await panel(page).locator(".ia-panel-tab:visible").boundingBox())!.width).toBe(960);
 });
 
 test("왼쪽 창의 집중 보기는 레일 옆에 펼쳐지고 탭을 바꾸면 기본으로 돌아간다", async ({

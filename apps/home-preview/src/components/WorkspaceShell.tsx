@@ -1,3 +1,5 @@
+import { CitationEditorContext, type CitationEditor } from "@/lib/citation-editor";
+import { CitationPanel } from "./citations/CitationPanel";
 import { t } from "@/lib/i18n";
 import { MiniRecorder } from "@/components/recording/MiniRecorder";
 import { AccountMenuPanel } from "@/components/AccountMenuPanel";
@@ -62,6 +64,7 @@ import {
   lastPanelTab,
   rememberPanel,
   withoutPanelRequest,
+  writingDocumentId,
   type AssistantOpen,
   type SidePanelTab,
 } from "@/lib/side-panel";
@@ -238,6 +241,11 @@ export function WorkspaceShell({
   const { data, user, mode, markEvent } = useExperience(),
     location = useLocation();
   const navigate = useNavigate();
+  const [citationEditor, setCitationEditor] = useState<CitationEditor | null>(null);
+  const writingId = writingDocumentId(location.pathname);
+  const writingDocument = writingId ? data.documents.find(
+    (doc) => doc.id === writingId && doc.researchId === researchId && !doc.archivedAt,
+  ) : undefined;
   const research = data.researches.find((r) => r.id === researchId);
   const inResearch = !!research && !!researchId;
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -302,7 +310,8 @@ export function WorkspaceShell({
     active: SidePanelTab | null;
     closing: SidePanelTab | null;
     mode: PanelMode;
-  }>(() => ({ active: initialPanelTab(window.innerWidth), closing: null, mode: "default" }));
+    beforeCitations: SidePanelTab | null;
+  }>(() => ({ active: initialPanelTab(window.innerWidth), closing: null, mode: "default", beforeCitations: null }));
   const railTab = railSelection.active;
   // 열어 본 탭은 같은 연구 안에서 보존해 작성 내용·필터·스크롤을 이어 씁니다.
   const [visitedPanels, setVisitedPanels] = useState<{
@@ -317,6 +326,18 @@ export function WorkspaceShell({
       return { researchId, tabs: [...previous.tabs, railTab] };
     });
   }, [researchId, railTab]);
+  const [visitedCitationIds, setVisitedCitationIds] = useState<string[]>([]);
+  useEffect(() => {
+    if (railTab === "citations" && writingDocument) {
+      setVisitedCitationIds((previous) =>
+        previous.includes(writingDocument.id) ? previous : [...previous, writingDocument.id],
+      );
+    }
+  }, [railTab, writingDocument?.id]);
+  const citationDocuments = data.documents.filter((doc) =>
+    doc.researchId === researchId && !doc.archivedAt &&
+    (visitedCitationIds.includes(doc.id) || (railTab === "citations" && doc.id === writingId)),
+  );
   const hasVisited = (tab: SidePanelTab) =>
     railTab === tab ||
     (visitedPanels.researchId === researchId &&
@@ -329,6 +350,9 @@ export function WorkspaceShell({
         : {
             active: tab,
             closing: tab ? null : previous.active,
+            beforeCitations: tab === "citations"
+              ? (previous.active && previous.active !== "translate" ? previous.active : lastPanelTab())
+              : previous.beforeCitations,
             mode: tab && previous.mode === "wide" ? "wide" : "default",
           },
     );
@@ -395,7 +419,9 @@ export function WorkspaceShell({
   // 겹쳐 뜬 사이드 창(1199px 이하)은 다른 화면으로 가면 닫힙니다(D15).
   useEffect(() => {
     if (!overlayPanel) return;
-    setRailTab(null);
+    if (!phone && railTab === "citations" && !writingId) {
+      setRailTab(railSelection.beforeCitations ?? lastPanelTab());
+    } else setRailTab(null);
   }, [location.pathname, overlayPanel]);
   const onHomePage = /^\/r\/[^/]+\/?$/.test(location.pathname);
   // 할 일 화면에서 사이드 창도 '할 일'이면 같은 목록이 두 번 보여요. 할 일 화면에 들어올 때 결정·질문으로 바꿔 보여 줍니다
@@ -423,10 +449,15 @@ export function WorkspaceShell({
     },
   });
   const hasActivePdf = !!pdfContext.activePdf;
-  const railContext = contextualRailItems({ pathname: location.pathname, pdf: hasActivePdf });
+  const railContext = contextualRailItems({
+    pathname: writingDocument ? location.pathname : "",
+    pdf: hasActivePdf,
+  });
   const railContextKey = railContext.map(({ tab }) => tab).join(",");
   useEffect(() => {
-    const next = contextualRailTab(railContext, railTab, overlayPanel);
+    const next = railTab === "citations" && !writingId
+      ? (phone ? null : railSelection.beforeCitations ?? lastPanelTab())
+      : contextualRailTab(railContext, railTab, overlayPanel);
     if (next !== railTab) setRailTab(next);
     // 상시 탭을 직접 고를 때는 자동 전환을 다시 실행하지 않습니다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -475,12 +506,13 @@ export function WorkspaceShell({
     const request = panelRequest(location.search);
     if (!request || !research) return;
     // 링크·명령·단축키로 연 것도 사람이 연 것이라 열림과 탭을 기억합니다(새로 고쳐도 같은 창).
-    setRailTab(request.tab, true);
+    const available = request.tab !== "citations" || !!writingDocument;
+    if (available) setRailTab(request.tab, true);
     if (request.tab === "assistant")
       setAssistantRequest({ view: request.view, at: Date.now() });
     // 휴대폰에서 층의 세그먼트를 연 주소(홈 바로가기 줄 등)는 그 주소 자리를 층 자리로 바꿔
     // 아래 탭으로 연 것처럼 뒤로 가기로 닫힙니다(02 §6, D16).
-    const asLayer = phone && isLayerSegment(request.tab);
+    const asLayer = available && phone && isLayerSegment(request.tab);
     if (asLayer) layerPushed.current = true;
     navigate(
       {
@@ -574,7 +606,7 @@ export function WorkspaceShell({
   const materialsOpen = inResearch && railTab === "materials";
   const translateOpen = inResearch && railTab === "translate";
   const railOpen =
-    tasksOpen || logOpen || assistantOpen || materialsOpen || translateOpen;
+    tasksOpen || logOpen || assistantOpen || materialsOpen || translateOpen || (inResearch && railTab === "citations" && !!writingDocument);
   // 휴대폰에서 세그먼트(연구 도우미·결정·질문·자료) 중 하나가 열려 있으면 층입니다.
   const layerSegment =
     phone && inResearch && isLayerSegment(railTab) ? railTab : null;
@@ -628,7 +660,9 @@ export function WorkspaceShell({
           />
           <main id="main-content" className="workspace-content">
             <Suspense fallback={<LoadingState />}>
-              {children ?? <Outlet />}
+              <CitationEditorContext.Provider value={setCitationEditor}>
+                {children ?? <Outlet />}
+              </CitationEditorContext.Provider>
             </Suspense>
           </main>
           <footer className="workspace-footer">
@@ -671,14 +705,13 @@ export function WorkspaceShell({
             >
               <PanelModeContext.Provider value={phone || detailOpen ? null : {
                 mode: panelMode,
-                side: panelSide,
                 toggleFocus,
                 toggleWide: () => setPanelMode(wideMode ? "default" : "wide"),
               }}>
                 {layerSegment && !detailOpen && (
                   <MobileLayerHead
                     segment={layerSegment}
-                    showTranslate={hasActivePdf}
+                    contextualItems={railContext}
                     onSegment={(segment) => setRailTab(segment)}
                     assistantView={assistantView}
                     pending={
@@ -694,6 +727,34 @@ export function WorkspaceShell({
                   />
                 )}
                 {/* 각 탭이 자기 스크롤과 입력 상태를 유지합니다(02 §4.2). */}
+                {research && citationDocuments.map((doc) => (
+                  <div
+                    key={doc.id + "-citations"}
+                    className="ia-panel-tab"
+                    hidden={detailOpen || visibleRailTab !== "citations" || doc.id !== writingId}
+                  >
+                    <CitationPanel
+                      document={doc}
+                      citationStyle={research.citationStyle}
+                      editor={citationEditor?.documentId === doc.id && doc.id === writingId ? citationEditor.editor : null}
+                      active={railTab === "citations" && doc.id === writingId && !detailOpen}
+                      onClose={() => phone ? closeLayer() : setRailTab(null, true)}
+                      onRevealEditor={() => {
+                        if (phone) closeLayer();
+                        else if (overlapsMain) setRailTab(null);
+                        else if (focusPanel) setPanelMode(focusReturnMode.current);
+                      }}
+                      onResults={() => {
+                        if (phone || panelWidth !== null) return;
+                        setRailSelection((previous) =>
+                          previous.active === "citations" && previous.mode === "default"
+                            ? { ...previous, mode: "wide" }
+                            : previous,
+                        );
+                      }}
+                    />
+                  </div>
+                ))}
                 {researchId && hasVisited("translate") && (
                   <div
                     key={researchId + "-translate"}

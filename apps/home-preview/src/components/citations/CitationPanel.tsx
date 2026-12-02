@@ -1,0 +1,556 @@
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type { Editor } from "@tiptap/react";
+import { getText, getTextSerializersFromSchema } from "@tiptap/core";
+import { Link } from "react-router-dom";
+import { Icon } from "@/components/icons";
+import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { TaskCreateDialog } from "@/components/tasks/TaskCreateDialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Disclosure } from "@/components/ui/disclosure";
+import { SegmentedControl } from "@/components/ui/segmented";
+import {
+  type CitationCheck,
+  type DocumentRecord,
+  recordBase,
+} from "@/lib/domain";
+import { textMap } from "@/lib/edit-suggestions";
+import { t } from "@/lib/i18n";
+import { normalizeDoi } from "@/lib/scholar";
+import { scholarErrorMessage } from "@/lib/scholar/client";
+import {
+  isCurrentCheck,
+  readManuscript,
+  runCitationChecks,
+  summarizeChecks,
+  type BibCheck,
+} from "@/lib/scholar/citation-check";
+import { useWorkspace } from "@/lib/workspace";
+import { findQuoteRange } from "@/pages/writing/ai-review";
+import "./citation-panel.css";
+
+function verdictLabel(verdict: BibCheck["verdict"]) {
+  return {
+    match: t("서지 일치"),
+    mismatch: t("참고문헌 정보 불일치"),
+    "not-found": t("찾지 못함"),
+    excluded: t("점검 대상 아님"),
+    unverified: t("검증하지 못함"),
+  }[verdict];
+}
+
+function sourceLabel(source: NonNullable<BibCheck["source"]>) {
+  return {
+    doi: t("DOI 기준"),
+    crossref: t("Crossref 기준"),
+    openalex: t("OpenAlex 기준"),
+  }[source];
+}
+
+function reasonLabel(reason: string) {
+  switch (reason) {
+    case "title":
+      return t("목록 항목에서 조회할 제목을 찾지 못했어요.");
+    case "ambiguous":
+      return t(
+        "제목이 같은 서지가 여러 건이라 어느 자료인지 확인하지 못했어요.",
+      );
+    default:
+      return scholarErrorMessage(reason);
+  }
+}
+
+function fieldLabel(field: BibCheck["fields"][number]["field"]) {
+  return {
+    title: t("제목"),
+    authors: t("저자"),
+    year: t("연도"),
+    journal: t("학술지"),
+    pages: t("쪽"),
+    doi: "DOI",
+  }[field];
+}
+
+function referenceLocation(
+  editor: Editor,
+  quote: string,
+  sectionOffset: number,
+) {
+  const doc = editor.state.doc;
+  const map = textMap(doc, getTextSerializersFromSchema(editor.schema));
+  let after =
+    map.pos.slice(sectionOffset).find((position) => position >= 0) ??
+    doc.content.size;
+  const fromAfter = after;
+  let from: number | undefined;
+  for (const line of quote.split("\n")) {
+    const range = findQuoteRange(doc, line, {
+      from: after,
+      to: doc.content.size,
+    });
+    if (!range) return null;
+    from ??= range.from;
+    after = range.to;
+  }
+  if (from === undefined) return null;
+  let heading: string | undefined;
+  doc.nodesBetween(0, fromAfter, (node) => {
+    if (node.type.name === "heading") heading = node.textContent;
+  });
+  return { from, to: after, heading };
+}
+
+export function CitationPanel({
+  document,
+  citationStyle,
+  editor,
+  active,
+  onClose,
+  onRevealEditor,
+  onResults,
+}: {
+  document: DocumentRecord;
+  citationStyle?: string;
+  editor: Editor | null;
+  active: boolean;
+  onClose(): void;
+  onRevealEditor(): void;
+  onResults(): void;
+}) {
+  const { data, mode, save, refresh } = useWorkspace();
+  const id = useId();
+  const subscribe = useCallback(
+    (notify: () => void) => {
+      editor?.on("transaction", notify);
+      return () => {
+        editor?.off("transaction", notify);
+      };
+    },
+    [editor],
+  );
+  const savedText = document.text;
+  const liveDoc = useSyncExternalStore(
+    subscribe,
+    () => editor?.state.doc ?? null,
+  );
+  const text = useMemo(
+    () =>
+      liveDoc
+        ? getText(liveDoc, {
+            textSerializers: getTextSerializersFromSchema(liveDoc.type.schema),
+          })
+        : savedText,
+    [liveDoc, savedText],
+  );
+  const manuscript = useMemo(
+    () => readManuscript(text, citationStyle),
+    [text, citationStyle],
+  );
+  const [filter, setFilter] = useState("all");
+  const [progress, setProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const [localResults, setLocalResults] = useState<CitationCheck[]>([]);
+  const [notice, setNotice] = useState("");
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [task, setTask] = useState<{ text: string; heading?: string } | null>(
+    null,
+  );
+  const controller = useRef<AbortController | null>(null);
+  const current = useRef({ active, onResults });
+  current.current = { active, onResults };
+
+  const saved = data.citationChecks.filter(
+    (check) => check.documentId === document.id && !check.archivedAt,
+  );
+  const newestByEntry = new Map<string, CitationCheck>();
+  for (const check of [...localResults, ...saved]) {
+    const key = `${check.entryIndex}:${check.entryHash}`;
+    if (
+      !newestByEntry.has(key) ||
+      newestByEntry.get(key)!.checkedAt < check.checkedAt
+    )
+      newestByEntry.set(key, check);
+  }
+  const latest = [...newestByEntry.values()];
+  const latestRun = latest.reduce(
+    (at, check) => (at < check.checkedAt ? check.checkedAt : at),
+    "",
+  );
+  const results = latest
+    .filter(
+      (check) =>
+        check.checkedAt === latestRun ||
+        isCurrentCheck(check, manuscript.references),
+    )
+    .sort(
+      (a, b) =>
+        a.entryIndex - b.entryIndex || b.checkedAt.localeCompare(a.checkedAt),
+    );
+  // 순서만 바뀐 항목은 최신 점검을 한 번만 표시합니다.
+  const visibleResults = results.filter((check) => {
+    const matches = manuscript.references.filter(
+      (entry) => entry.hash === check.entryHash,
+    );
+    return (
+      matches.length > 1 ||
+      !results.some(
+        (other) =>
+          other.entryHash === check.entryHash &&
+          other.entryText === check.entryText &&
+          other.checkedAt > check.checkedAt,
+      )
+    );
+  });
+  const checked = visibleResults.some((result) =>
+    isCurrentCheck(result, manuscript.references),
+  );
+  const counts = summarizeChecks(
+    visibleResults
+      .filter((result) => isCurrentCheck(result, manuscript.references))
+      .map(({ bib }) => bib),
+  );
+
+  async function start() {
+    if (controller.current || !manuscript.references.length) return;
+    const abort = new AbortController();
+    controller.current = abort;
+    setProgress({ done: 0, total: manuscript.references.length });
+    setLocalResults([]);
+    setNotice("");
+    setSaveFailed(false);
+    const checkedAt = new Date().toISOString();
+    const versionId =
+      data.documentVersions
+        .filter(
+          (version) =>
+            version.documentId === document.id &&
+            version.text === text &&
+            !version.archivedAt,
+        )
+        .sort((a, b) => b.number - a.number)[0]?.id ?? null;
+    let done = 0;
+    try {
+      await runCitationChecks(
+        manuscript.references,
+        mode,
+        abort.signal,
+        async (entry, bib, entryIndex) => {
+          const row: CitationCheck = {
+            ...recordBase(document.researchId),
+            documentId: document.id,
+            versionId,
+            visibility: "private",
+            entryText: entry.text,
+            entryHash: entry.hash,
+            entryIndex,
+            bib,
+            checkedAt,
+          };
+          if (done++ === 0 && current.current.active)
+            current.current.onResults();
+          setLocalResults((previous) => [...previous, row]);
+          setProgress({ done, total: manuscript.references.length });
+          try {
+            await save("citationChecks", row, { skipRefresh: true });
+          } catch {
+            setSaveFailed(true);
+          }
+        },
+      );
+      if (abort.signal.aborted) setNotice(t("서지 점검을 중단했어요."));
+      if (mode === "connected" && done) await refresh();
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      controller.current = null;
+      setProgress(null);
+    }
+  }
+
+  function locate(quote: string) {
+    if (!editor || editor.isDestroyed) return null;
+    return referenceLocation(editor, quote, manuscript.sectionOffset);
+  }
+
+  function reveal(quote: string) {
+    const range = locate(quote);
+    if (!editor || !range) {
+      setNotice(t("원고에서 해당 항목을 찾지 못했어요."));
+      return;
+    }
+    onRevealEditor();
+    requestAnimationFrame(() => {
+      if (!editor.isDestroyed)
+        editor.chain().setTextSelection(range).focus().scrollIntoView().run();
+    });
+  }
+
+  return (
+    <section className="citation-panel" aria-labelledby={id}>
+      <header className="citation-panel-head">
+        <h2 id={id}>{t("인용")}</h2>
+        <PanelModeActions />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t("닫기")}
+          className="ia-panel-close"
+          onClick={onClose}
+        >
+          <Icon name="close" size={18} />
+        </Button>
+      </header>
+      <div className="citation-panel-body">
+        <p>
+          {t(
+            "본문 인용과 참고문헌 목록의 짝을 찾고, 참고문헌 정보를 서지 서비스와 비교해요.",
+          )}
+        </p>
+        <p>
+          {t("본문 인용 {citations}개 · 참고문헌 {references}개", {
+            citations: manuscript.citations.length,
+            references: manuscript.references.length,
+          })}
+        </p>
+        <p className="citation-secondary">
+          {t("근거 점검은 아직 준비 중이에요.")}
+        </p>
+        {!manuscript.hasHeading ? (
+          <p>
+            {t(
+              "참고문헌 제목을 찾지 못했어요. 목록 앞에 ‘참고문헌’ 또는 ‘References’를 적어 주세요.",
+            )}
+          </p>
+        ) : !manuscript.references.length ? (
+          <p>{t("참고문헌 제목 아래에 목록을 적어 주세요.")}</p>
+        ) : null}
+        <div className="citation-actions">
+          <Button
+            size="sm"
+            disabled={!editor || !manuscript.references.length || !!progress}
+            onClick={() => void start()}
+          >
+            {checked ? t("서지 다시 점검") : t("서지 점검 시작")}
+          </Button>
+          {progress && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => controller.current?.abort()}
+            >
+              {t("중단")}
+            </Button>
+          )}
+        </div>
+        {progress && (
+          <p role="status">{t("서지 점검 중 {done}/{total}", progress)}</p>
+        )}
+        {notice && <p role="status">{notice}</p>}
+        {saveFailed && (
+          <p role="status">
+            {t(
+              "일부 결과를 저장하지 못했어요. 이 화면에서는 결과를 확인할 수 있어요.",
+            )}
+          </p>
+        )}
+        {(visibleResults.length > 0 ||
+          manuscript.citations.length > 0 ||
+          manuscript.references.length > 0) && (
+          <>
+            <ul className="citation-summary" aria-label={t("인용 점검 요약")}>
+              {visibleResults.length > 0 &&
+                (Object.keys(counts) as BibCheck["verdict"][]).map(
+                  (verdict) => (
+                    <li key={verdict}>
+                      {t("{label} {count}개", {
+                        label: verdictLabel(verdict),
+                        count: counts[verdict],
+                      })}
+                    </li>
+                  ),
+                )}
+              <li>
+                {t("짝 없는 본문 인용 {count}개", {
+                  count: manuscript.unmatchedCitations.length,
+                })}
+              </li>
+              <li>
+                {t("인용되지 않은 목록 항목 {count}개", {
+                  count: manuscript.uncitedReferences.length,
+                })}
+              </li>
+            </ul>
+            {visibleResults.length > 0 && (
+              <SegmentedControl
+                label={t("인용 점검 결과 보기")}
+                size="small"
+                value={filter}
+                onValueChange={setFilter}
+                options={[
+                  { value: "all", label: t("전체") },
+                  { value: "review", label: t("확인 필요만") },
+                ]}
+              />
+            )}
+            <ul className="citation-results">
+              {visibleResults.map((row) => {
+                const stale = !isCurrentCheck(row, manuscript.references);
+                if (
+                  filter === "review" &&
+                  !stale &&
+                  (row.bib.verdict === "match" ||
+                    row.bib.verdict === "excluded")
+                )
+                  return null;
+                const entry = manuscript.references.find(
+                  ({ hash }) => hash === row.entryHash,
+                );
+                const doi = row.bib.doi ?? entry?.item.DOI;
+                const material =
+                  doi &&
+                  data.materials.find(
+                    (item) =>
+                      item.researchId === document.researchId &&
+                      !item.archivedAt &&
+                      normalizeDoi(
+                        item.work?.doi ?? item.work?.cslJson.DOI ?? "",
+                      ) === doi,
+                  );
+                return (
+                  <li key={row.id} className="citation-result">
+                    <div data-stale={stale ? "" : undefined}>
+                      <p className="citation-entry">{row.entryText}</p>
+                      <div className="citation-badges">
+                        <Badge
+                          tone={
+                            !stale &&
+                            (row.bib.verdict === "mismatch" ||
+                              row.bib.verdict === "not-found")
+                              ? "amber"
+                              : "neutral"
+                          }
+                        >
+                          {verdictLabel(row.bib.verdict)}
+                        </Badge>
+                        {row.bib.source && (
+                          <Badge variant="outline">
+                            {sourceLabel(row.bib.source)}
+                          </Badge>
+                        )}
+                        {material && (
+                          <Link
+                            to={`/r/${document.researchId}/docs/m/${material.id}`}
+                          >
+                            <Badge variant="outline">{t("자료에 있음")}</Badge>
+                          </Link>
+                        )}
+                      </div>
+                      {row.bib.reason && (
+                        <p className="citation-secondary">
+                          {reasonLabel(row.bib.reason)}
+                        </p>
+                      )}
+                      {!!row.bib.fields.length && (
+                        <dl className="citation-fields">
+                          {row.bib.fields.map(({ field, entered, found }) => (
+                            <div key={field}>
+                              <dt>{fieldLabel(field)}</dt>
+                              <dd>
+                                {entered} → {found}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                    </div>
+                    {stale && <p>{t("원고가 바뀌어 다시 확인 필요")}</p>}
+                    <div className="citation-actions">
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        disabled={stale || !editor}
+                        onClick={() => reveal(entry?.text ?? row.entryText)}
+                      >
+                        {t("원고에서 보기")}
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        disabled={stale || !editor}
+                        onClick={() => {
+                          const quote = entry?.text ?? row.entryText;
+                          setTask({
+                            text: quote,
+                            heading: locate(quote)?.heading,
+                          });
+                        }}
+                      >
+                        {t("할 일로")}
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            {!!manuscript.unmatchedCitations.length && (
+              <Disclosure
+                summary={t("짝 없는 본문 인용 {count}개", {
+                  count: manuscript.unmatchedCitations.length,
+                })}
+              >
+                <ul>
+                  {manuscript.unmatchedCitations.map((citation, index) => (
+                    <li key={index}>
+                      {citation.text}
+                      {citation.kind === "number" &&
+                      citation.text !== `[${citation.number}]`
+                        ? ` · ${citation.number}`
+                        : ""}
+                    </li>
+                  ))}
+                </ul>
+              </Disclosure>
+            )}
+            {!!manuscript.uncitedReferences.length && (
+              <Disclosure
+                summary={t("인용되지 않은 목록 항목 {count}개", {
+                  count: manuscript.uncitedReferences.length,
+                })}
+              >
+                <ul>
+                  {manuscript.uncitedReferences.map((entry, index) => (
+                    <li key={index}>{entry.text}</li>
+                  ))}
+                </ul>
+              </Disclosure>
+            )}
+          </>
+        )}
+      </div>
+      {task && (
+        <TaskCreateDialog
+          context={{
+            researchId: document.researchId,
+            documentId: document.id,
+            documentQuote: task.text,
+            sectionAnchor: task.heading,
+          }}
+          initialTitle={t("인용 확인: {entry}", {
+            entry: [...task.text.replace(/\s+/gu, " ")].slice(0, 40).join(""),
+          })}
+          onClose={() => setTask(null)}
+          onSaved={() => setTask(null)}
+        />
+      )}
+    </section>
+  );
+}

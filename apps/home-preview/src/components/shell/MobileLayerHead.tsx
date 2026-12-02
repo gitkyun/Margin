@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n";
 import { Tabs } from "../ui/tabs";
-import type { LayerSegment } from "@/lib/side-panel";
+import type { ContextualRailItem, LayerSegment } from "@/lib/side-panel";
 
 export type AssistantView = "chat" | "suggestions" | "runs";
 
@@ -12,11 +12,11 @@ export type AssistantView = "chat" | "suggestions" | "runs";
 export function MobileLayerHead({
   segment,
   onSegment,
-  showTranslate = false,
+  contextualItems,
 }: {
   segment: LayerSegment;
   onSegment(segment: LayerSegment): void;
-  showTranslate?: boolean;
+  contextualItems: readonly ContextualRailItem[];
   assistantView: AssistantView;
   /** 확인할 AI 제안 수. 있으면 [⋯]에 점을 붙입니다. */
   pending: number;
@@ -31,9 +31,7 @@ export function MobileLayerHead({
           onChange={(value) => onSegment(value as LayerSegment)}
           label={t("옆 창 보기")}
           options={[
-            ...(showTranslate
-              ? [{ value: "translate", label: t("번역") }]
-              : []),
+            ...contextualItems.map(({ tab, label }) => ({ value: tab, label: label() })),
             { value: "assistant", label: t("연구 도우미") },
             { value: "log", label: t("결정·질문") },
             { value: "materials", label: t("자료") },
