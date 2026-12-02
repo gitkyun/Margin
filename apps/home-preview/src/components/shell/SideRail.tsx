@@ -217,7 +217,7 @@ export function SideRail({
               aria-pressed={settingsOpen}
               onClick={() => openSettings("research")}
             >
-              <Icon name="gear" size={18} />
+              <Icon name="gear" size={18} active={settingsOpen} />
             </button>
           </Hint>
         )}
@@ -226,11 +226,19 @@ export function SideRail({
   );
 }
 
-function RailFace({ icon, label }: { icon: string; label: string }): ReactNode {
+function RailFace({
+  icon,
+  label,
+  active,
+}: {
+  icon: string;
+  label: string;
+  active?: boolean;
+}): ReactNode {
   return (
     <>
       <span className="ia-rail-icon">
-        <Icon name={icon} size={18} />
+        <Icon name={icon} size={18} active={active} />
       </span>
       <span className="ia-rail-label">{label}</span>
     </>
@@ -264,7 +272,7 @@ function RailButton({
       aria-controls={controls ?? undefined}
       onClick={onClick}
     >
-      <RailFace icon={icon} label={label} />
+      <RailFace icon={icon} label={label} active={pressed} />
     </button>
   );
 }

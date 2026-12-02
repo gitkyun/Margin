@@ -225,7 +225,7 @@ export function PublicFrame({
             <Button asChild>
               <Link to={signedIn ? "/r" : "/signup"}>
                 {signedIn ? t("내 연구 열기") : t("시작하기")}
-                <Icon name="arrow-right" size={16} />
+                <Icon name="arrow-right" variant="thick" size={16} />
               </Link>
             </Button>
             <button
@@ -255,7 +255,7 @@ export function PublicFrame({
             </p>
             <Link className="lp-footer-start" to={signedIn ? "/r" : "/signup"}>
               {signedIn ? t("내 연구 열기") : t("시작하기")}
-              <Icon name="arrow-right" size={18} />
+              <Icon name="arrow-right" variant="thick" size={18} />
             </Link>
           </div>
           <div className="lp-footer-columns">
@@ -492,7 +492,7 @@ export function LandingPage({ signedIn = false }: { signedIn?: boolean }) {
               <Button asChild size="lg">
                 <Link to={signedIn ? "/r" : "/signup"}>
                   {signedIn ? t("내 연구 열기") : t("시작하기")}
-                  <Icon name="arrow-right" size={19} />
+                  <Icon name="arrow-right" variant="thick" size={19} />
                 </Link>
               </Button>
             </StartGlow>
@@ -786,7 +786,7 @@ export function LandingPage({ signedIn = false }: { signedIn?: boolean }) {
             to={signedIn ? "/r" : "/signup"}
           >
             {signedIn ? t("내 연구 열기") : t("시작하기")}
-            <Icon name="arrow-right" size={20} />
+            <Icon name="arrow-right" variant="thick" size={20} />
           </Link>
         </StartGlow>
       </section>
@@ -930,7 +930,7 @@ export function FeatureTourPage({ signedIn = false }: { signedIn?: boolean }) {
           <Button asChild size="lg">
             <Link to={signedIn ? "/r" : "/login"}>
               {signedIn ? t("내 연구 열기") : t("로그인")}
-              <Icon name="arrow-right" size={18} />
+              <Icon name="arrow-right" variant="thick" size={18} />
             </Link>
           </Button>
         </div>
@@ -1105,7 +1105,7 @@ export function SignupPage() {
                 </fieldset>
                 <Button fullWidth size="lg" type="submit">
                   {t("가입 미리보기 마치기")}
-                  <Icon name="arrow-right" size={18} />
+                  <Icon name="arrow-right" variant="thick" size={18} />
                 </Button>
               </form>
               <p className="auth-switch">
@@ -1135,7 +1135,7 @@ export function SignupPage() {
               </p>
               <Link className="rms-action primary full" to="/login">
                 {t("발급받은 계정으로 로그인")}
-                <Icon name="arrow-right" size={18} />
+                <Icon name="arrow-right" variant="thick" size={18} />
               </Link>
               <Button
                 variant="outline"
@@ -1260,7 +1260,7 @@ export function InfoPage({
         )}
         <Link className="rms-action primary" to={signedIn ? "/r" : "/signup"}>
           {signedIn ? t("내 연구 열기") : t("시작하기")}
-          <Icon name="arrow-right" size={17} />
+          <Icon name="arrow-right" variant="thick" size={17} />
         </Link>
       </article>
     </PublicFrame>

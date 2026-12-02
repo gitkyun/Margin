@@ -795,7 +795,7 @@ export function PdfViewer({
                   setSelectionPick(null);
                 }}
               >
-                <Icon name="book" size={14} />
+                <Icon name="book" variant="fill" size={14} />
                 {t("번역·해설")}
               </Button>
             )}
@@ -812,7 +812,7 @@ export function PdfViewer({
                   setSelectionPick(null);
                 }}
               >
-                <Icon name="sparkles" size={14} />
+                <Icon name="sparkles" variant="fill" size={14} />
                 {t("도우미 질문")}
               </Button>
             )}

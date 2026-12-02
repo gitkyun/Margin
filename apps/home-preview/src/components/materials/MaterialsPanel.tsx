@@ -340,7 +340,7 @@ function Peek({
         {row.kind === "material" && latest && (
           <Button variant="outline" size="sm" asChild>
             <Link to={`${href}?panel=translate`}>
-              <Icon name="book" size={15} />
+              <Icon name="book" variant="fill" size={15} />
               {t("번역·요약")}
             </Link>
           </Button>
@@ -352,7 +352,7 @@ function Peek({
             disabled={asking}
             onClick={() => void ask()}
           >
-            <Icon name="sparkles" size={16} />
+            <Icon name="sparkles" variant="fill" size={16} />
             {asking ? t("읽는 중") : t("연구 도우미에게 묻기")}
           </Button>
         )}

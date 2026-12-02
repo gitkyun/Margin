@@ -63,7 +63,7 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
           </Button>
           <Button variant="outline" asChild>
             <Link to={`${base}/meetings?type=poll&new=poll`}>
-              <Icon name="clock" size={15} />
+              <Icon name="clock" variant="fill" size={15} />
               {t("시간 조율")}
             </Link>
           </Button>
@@ -71,13 +71,13 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
             <>
               <Button variant="ghost" asChild>
                 <Link to={`${base}/meetings?new=1&intent=record`}>
-                  <Icon name="mic" size={15} />
+                  <Icon name="mic" variant="fill" size={15} />
                   {t("녹음 시작")}
                 </Link>
               </Button>
               <Button variant="ghost" asChild>
                 <Link to={`${base}/meetings?new=written`}>
-                  <Icon name="file" size={15} />
+                  <Icon name="file" variant="fill" size={15} />
                   {t("서면 피드백 붙여넣기")}
                 </Link>
               </Button>

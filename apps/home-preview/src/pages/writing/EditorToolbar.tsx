@@ -1,17 +1,6 @@
 import { t } from "@/lib/i18n";
 import type { ReactNode } from "react";
 import type { Editor } from "@tiptap/react";
-import {
-  Bold,
-  Italic,
-  List,
-  ListOrdered,
-  Quote,
-  Redo2,
-  RemoveFormatting,
-  Strikethrough,
-  Undo2,
-} from "lucide-react";
 import { Icon } from "@/components/icons";
 import { Choice } from "@/components/experience";
 import { Hint } from "@/components/ui/hint";
@@ -77,19 +66,19 @@ export function EditorToolbar({ editor }: { editor: Editor | null }) {
     {
       type: "bold",
       label: t("굵게"),
-      glyph: Bold,
+      icon: "bold",
       run: () => chain()?.toggleBold().run(),
     },
     {
       type: "italic",
       label: t("기울임"),
-      glyph: Italic,
+      icon: "italic",
       run: () => chain()?.toggleItalic().run(),
     },
     {
       type: "strike",
       label: t("취소선"),
-      glyph: Strikethrough,
+      icon: "strikethrough",
       run: () => chain()?.toggleStrike().run(),
     },
   ];
@@ -97,19 +86,19 @@ export function EditorToolbar({ editor }: { editor: Editor | null }) {
     {
       type: "bulletList",
       label: t("글머리 목록"),
-      glyph: List,
+      icon: "list",
       run: () => chain()?.toggleBulletList().run(),
     },
     {
       type: "orderedList",
       label: t("번호 목록"),
-      glyph: ListOrdered,
+      icon: "ordered-list",
       run: () => chain()?.toggleOrderedList().run(),
     },
     {
       type: "blockquote",
       label: t("인용문"),
-      glyph: Quote,
+      icon: "quote",
       run: () => chain()?.toggleBlockquote().run(),
     },
   ];
@@ -120,14 +109,14 @@ export function EditorToolbar({ editor }: { editor: Editor | null }) {
         disabled={!editor?.can().undo()}
         onClick={() => chain()?.undo().run()}
       >
-        <Undo2 size={ICON} />
+        <Icon name="undo" size={ICON} />
       </Tool>
       <Tool
         label={t("다시 실행")}
         disabled={!editor?.can().redo()}
         onClick={() => chain()?.redo().run()}
       >
-        <Redo2 size={ICON} />
+        <Icon name="undo" size={ICON} className="-scale-x-100" />
       </Tool>
       <i aria-hidden="true" />
       <Choice
@@ -145,25 +134,25 @@ export function EditorToolbar({ editor }: { editor: Editor | null }) {
         }}
       />
       <i aria-hidden="true" />
-      {marks.map(({ type, label, glyph: Glyph, run }) => (
+      {marks.map(({ type, label, icon, run }) => (
         <Tool
           key={type}
           label={label}
           active={editor?.isActive(type)}
           onClick={run}
         >
-          <Glyph size={ICON} />
+          <Icon name={icon} size={ICON} active={editor?.isActive(type)} />
         </Tool>
       ))}
       <i aria-hidden="true" />
-      {blocks.map(({ type, label, glyph: Glyph, run }) => (
+      {blocks.map(({ type, label, icon, run }) => (
         <Tool
           key={type}
           label={label}
           active={editor?.isActive(type)}
           onClick={run}
         >
-          <Glyph size={ICON} />
+          <Icon name={icon} size={ICON} active={editor?.isActive(type)} />
         </Tool>
       ))}
       <i aria-hidden="true" />
@@ -173,7 +162,7 @@ export function EditorToolbar({ editor }: { editor: Editor | null }) {
           chain()?.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
         }
       >
-        <Icon name="grid" size={ICON} />
+        <Icon name="table" size={ICON} />
       </Tool>
       {editor?.isActive("table") && (
         <Tool label={t("행 추가")} onClick={() => chain()?.addRowAfter().run()}>
@@ -184,7 +173,7 @@ export function EditorToolbar({ editor }: { editor: Editor | null }) {
         label={t("서식 지우기")}
         onClick={() => chain()?.unsetAllMarks().clearNodes().run()}
       >
-        <RemoveFormatting size={ICON} />
+        <Icon name="clear-format" size={ICON} />
       </Tool>
     </div>
   );

@@ -284,7 +284,7 @@ export function WritingAutocomplete({
             }
             onClick={() => void requestSuggestion()}
           >
-            <Icon name="sparkles" size={14} />
+            <Icon name="sparkles" variant="fill" size={14} />
             {busy ? t("문장 생성 중") : t("AI 이어쓰기")}
           </Button>
         </div>

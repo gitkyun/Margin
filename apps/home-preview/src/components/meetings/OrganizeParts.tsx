@@ -223,7 +223,7 @@ export function SummaryBody({
       disabled={!!organize.blocked || !canRun || organize.running}
       onClick={() => void organize.run()}
     >
-      <Icon name="sparkles" size={15} />
+      <Icon name="sparkles" variant="fill" size={15} />
       {label}
     </Button>
   );

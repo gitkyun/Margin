@@ -151,7 +151,7 @@ export function ComposerCommandPill({
 }) {
   return (
     <span className="composer-command-pill">
-      <Icon name={command.icon} size={13} />
+      <Icon name={command.icon} size={13} variant="fill" />
       <span>{command.label}</span>
       <button
         type="button"

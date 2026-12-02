@@ -232,7 +232,7 @@ export function MaterialsPage() {
                           aria-pressed={isTranslateOpen}
                           onClick={toggleTranslate}
                         >
-                          <Icon name="book" size={14} />
+                          <Icon name="book" variant="fill" size={14} />
                           {t("번역·요약")}
                         </Button>
                       </>

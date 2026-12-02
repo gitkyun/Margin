@@ -32,7 +32,7 @@ export function MobileTabBar({
             aria-current={active ? "page" : undefined}
             aria-label={menu.tabLabel === menu.label ? undefined : menu.label}
           >
-            <Icon name={menu.icon} size={20} />
+            <Icon name={menu.icon} size={20} active={active} />
             <span>{menu.tabLabel}</span>
           </Link>
         );
@@ -46,7 +46,7 @@ export function MobileTabBar({
         }
         onClick={onAssistant}
       >
-        <Icon name="sparkles" size={20} />
+        <Icon name="sparkles" size={20} active={assistantOpen} />
         <span>{assistantShort}</span>
       </button>
     </nav>

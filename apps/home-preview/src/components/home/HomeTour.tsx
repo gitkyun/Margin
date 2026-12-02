@@ -213,7 +213,7 @@ export function HomeTour({
             onClick={last ? onDone : () => setIndex(index + 1)}
           >
             {last ? t("안내 마치기") : t("다음")}
-            {!last && <Icon name="arrow-right" size={16} />}
+            {!last && <Icon name="arrow-right" variant="thick" size={16} />}
           </Button>
         </div>
       </div>

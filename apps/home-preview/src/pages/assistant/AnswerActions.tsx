@@ -120,13 +120,13 @@ export function AnswerActions({
       )}
       {onSaveDraft && text.length >= DRAFT_MIN_LENGTH && (
         <Button type="button" variant="ghost" size="sm" onClick={onSaveDraft}>
-          <Icon name="file" size={15} />
+          <Icon name="file" variant="fill" size={15} />
           {t("글로 저장")}
         </Button>
       )}
       {onInsert && (
         <Button type="button" variant="ghost" size="sm" onClick={onInsert}>
-          <Icon name="edit" size={15} />
+          <Icon name="edit" variant="fill" size={15} />
           {t("이 글에 넣기")}
         </Button>
       )}

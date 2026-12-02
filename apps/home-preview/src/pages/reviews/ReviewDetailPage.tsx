@@ -447,7 +447,7 @@ function ProfessorProgress({
   if (!pending.length)
     return (
       <div className="review-progress is-done" role="status">
-        <Icon name="check-circle" size={16} />
+        <Icon name="check-circle" variant="fill" size={16} />
         <p>
           {t(
             "이 요청의 모든 항목에 결과를 남겼어요. 학생에게 알림으로 보여요.",
@@ -1609,7 +1609,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       disabled={!!busy}
                       onClick={loadHistory}
                     >
-                      <Icon name="clock" size={14} />
+                      <Icon name="clock" variant="fill" size={14} />
                       {busy === "history"
                         ? t("이력 불러오는 중")
                         : historyOpen
@@ -1717,7 +1717,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                               if (!pinMode) setMobilePanel("document");
                             }}
                           >
-                            <Icon name="flag" size={14} />
+                            <Icon name="flag" variant="fill" size={14} />
                             {pinMode
                               ? t("PDF에서 위치를 누르세요")
                               : t("PDF 위치 핀 찍기")}
@@ -1786,7 +1786,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           : replyTo[round.id]
                             ? t("답글 남기기")
                             : t("댓글 남기기")}
-                        <Icon name="send" size={15} />
+                        <Icon name="send" variant="fill" size={15} />
                       </Button>
                     </form>
                   )}

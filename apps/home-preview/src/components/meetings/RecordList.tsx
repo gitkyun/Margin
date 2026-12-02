@@ -255,7 +255,7 @@ export function RecordList({
               to={`${base}/flow?tab=calendar`}
               aria-label={t("연구 달력 보기")}
             >
-              <Icon name="calendar" size={16} />
+              <Icon name="calendar" variant="fill" size={16} />
             </Link>
           </Button>
         </div>
@@ -355,7 +355,7 @@ export function RecordList({
             <div className="record-results-actions">
               <Button variant="outline" size="sm" asChild>
                 <Link to="?type=poll&new=poll">
-                  <Icon name="clock" size={15} />
+                  <Icon name="clock" variant="fill" size={15} />
                   {t("시간 조율 시작")}
                 </Link>
               </Button>
@@ -516,7 +516,7 @@ function RecordLine({
             });
     return (
       <Link className="record-line" to={`/reviews/${row.review.id}`}>
-        <Icon name="check-circle" size={16} />
+        <Icon name="check-circle" variant="fill" size={16} />
         <span className="record-line-copy">
           <strong>{row.review.title}</strong>
           <small>

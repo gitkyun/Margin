@@ -74,7 +74,7 @@ function InviteLinkForm({
       )}
       <Button fullWidth size="lg" type="submit">
         {submitLabel}
-        <Icon name="arrow-right" size={18} />
+        <Icon name="arrow-right" variant="thick" size={18} />
       </Button>
     </form>
   );
@@ -166,7 +166,7 @@ export function InviteSignupPage() {
           </p>
           <Link className="rms-action primary full" to="/login">
             {t("로그인")}
-            <Icon name="arrow-right" size={18} />
+            <Icon name="arrow-right" variant="thick" size={18} />
           </Link>
         </div>
       </AuthLayout>
@@ -268,7 +268,7 @@ export function InviteSignupPage() {
         )}
         <Button fullWidth size="lg" type="submit" disabled={pending}>
           {pending ? t("가입하는 중") : t("가입하기")}
-          <Icon name="arrow-right" size={18} />
+          <Icon name="arrow-right" variant="thick" size={18} />
         </Button>
       </form>
       <KakaoLoginButton
