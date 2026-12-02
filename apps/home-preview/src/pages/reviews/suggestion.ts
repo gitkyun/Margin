@@ -52,6 +52,7 @@ export function serializeSuggestion(s: Suggestion, pinTag = ""): string {
   const oneLine = (text: string) => text.replace(/\s+/g, " ");
   return [
     `${pinTag}${SUGGEST_TAG}`,
+    // i18n-ignore: 서버에 저장되는 사람이 읽는 한 줄(자료). 화면 문구가 아니에요.
     `수정 제안: ${oneLine(payload.quote)} → ${oneLine(payload.replacement)}`,
     JSON.stringify(payload),
   ].join("\n");

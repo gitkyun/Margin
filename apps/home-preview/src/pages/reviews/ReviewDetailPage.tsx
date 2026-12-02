@@ -17,13 +17,22 @@ import {
   type ReactNode,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { BackLink, useBackState } from "@/pages/student/shared";
 import { useBusyKey } from "@/lib/use-busy-key";
 import { numberPins, parsePin } from "./pdf-pin";
+import {
+  countOccurrences,
+  currentStatus,
+  parseStatus,
+  parseSuggestion,
+  serializeStatus,
+  serializeSuggestion,
+} from "./suggestion";
+import { SuggestionCard, SuggestionComposer } from "./SuggestionCard";
 import { Checkbox, RadioGroup, RadioGroupItem } from "@montage-ui/core";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -325,9 +334,12 @@ function CommentThread({
   onDelete,
   onPage,
   userId,
+  renderSuggestion,
 }: {
   comment: ReviewComment;
   replies: ReviewComment[];
+  /** 수정 제안 댓글이면 카드를 돌려줘요. 아니면 null. */
+  renderSuggestion?: (comment: ReviewComment, replies: ReviewComment[]) => ReactNode;
   canWrite: boolean;
   busy: boolean;
   onReply: (comment: ReviewComment) => void;
@@ -339,6 +351,14 @@ function CommentThread({
   userId: string;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  // 수정 제안이면 카드로 보이고, 학생의 처리 답글([suggest-status:…])은 카드 안 상태 문장으로 바뀌어요.
+  const suggestionCard =
+    !comment.deletedAt && editingId !== comment.id
+      ? (renderSuggestion?.(comment, replies) ?? null)
+      : null;
+  const visibleReplies = suggestionCard
+    ? replies.filter((reply) => !parseStatus(reply.body))
+    : replies;
   // 작성자 · 시간 · (수정됨)을 한 줄에 맞춰요. 답글도 같은 줄 구조를 써요.
   const authorLine = (value: ReviewComment, reply = false) => (
     <div className="review-comment-author">
@@ -394,7 +414,7 @@ function CommentThread({
       className={`review-comment-thread ${comment.resolved ? "is-resolved" : ""}`}
     >
       {authorLine(comment)}
-      {bodyOf(comment)}
+      {suggestionCard ?? bodyOf(comment)}
       <div className="review-comment-actions">
         {comment.resolved && !comment.deletedAt && (
           <StatusBadge tone="neutral">{t("해결됨")}</StatusBadge>
@@ -418,7 +438,7 @@ function CommentThread({
           </>
         )}
       </div>
-      {replies.map((reply) => (
+      {visibleReplies.map((reply) => (
         <div
           className="review-comment-reply"
           key={reply.id}
@@ -554,6 +574,15 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const [replyTo, setReplyTo] = useState<
     Record<string, ReviewComment | undefined>
   >({});
+  // 교수 수정 제안(S2): PDF에서 고른 문장. 있으면 의견 칸 위에 작성 카드가 열려요.
+  const [suggestDraft, setSuggestDraft] = useState<{
+    roundId: string;
+    page: number;
+    x: number;
+    y: number;
+    quote: string;
+  } | null>(null);
+  const navigate = useNavigate();
   const { busy, run: runBusy } = useBusyKey();
   const [error, setError] = useState("");
   // 칸 하나에 대한 오류는 그 칸 바로 아래에 보여 줍니다(QA D-016).
@@ -577,6 +606,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     .filter((r) => r.roundId === round?.id)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const pinNumbers = numberPins(comments);
+  const suggestionCount = comments.filter(
+    (c) => !c.deletedAt && !c.parentId && !!parseSuggestion(c.body),
+  ).length;
   const ownResponse = response?.userId === user.id ? response : undefined;
   const draft = round
     ? (responseDrafts[round.id] ?? {
@@ -718,6 +750,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     <CommentThread
       key={record.id}
       comment={record}
+      renderSuggestion={renderSuggestion}
       replies={comments.filter(
         (reply) => reply.parentId === record.id && !reply.deletedAt,
       )}
@@ -831,6 +864,94 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       setCommentDrafts((current) => ({ ...current, [round.id]: "" }));
       setReplyTo((current) => ({ ...current, [round.id]: undefined }));
     }
+  };
+  const submitSuggestion = async (value: { replacement: string; reason: string }) => {
+    if (!round || !suggestDraft || !canWrite) return;
+    const body = serializeSuggestion(
+      { quote: suggestDraft.quote, replacement: value.replacement, reason: value.reason },
+      `[p.${suggestDraft.page} @ ${suggestDraft.x}%,${suggestDraft.y}%]`,
+    );
+    const saved = await doAction(
+      "suggest",
+      () => sendComment({ roundId: round.id, body }),
+      t("수정 제안을 남겼어요."),
+    );
+    if (saved) setSuggestDraft(null);
+  };
+  const markSuggestion = (
+    target: ReviewComment,
+    status: "applied" | "declined",
+    reason = "",
+  ) => {
+    if (!round || !canWrite) return;
+    void doAction(
+      `suggest-${target.id}`,
+      () =>
+        sendComment({
+          roundId: round.id,
+          body: serializeStatus(status, reason),
+          parentId: target.id,
+        }),
+      status === "applied" ? t("반영함으로 표시했어요.") : t("반영 안 함으로 표시했어요."),
+    );
+  };
+  // 이 연구의 마진 원고에서 원문이 정확히 한 번 나오는 글(규칙 4). 0개·2개 이상이면 없음.
+  const manuscriptMatch = (quote: string) => {
+    const researchId = request?.researchId;
+    if (!researchId) return null;
+    let hit: string | null = null;
+    let total = 0;
+    for (const doc of data.documents) {
+      if (doc.researchId !== researchId) continue;
+      const count = countOccurrences(doc.text ?? "", quote);
+      if (count) hit = doc.id;
+      total += count;
+      if (total > 1) return null;
+    }
+    return total === 1 ? hit : null;
+  };
+  const suggestionViewer: "student" | "professor" | "reader" = isProfessor
+    ? "professor"
+    : canWrite
+      ? "student"
+      : "reader";
+  const renderSuggestion = (record: ReviewComment, replies: ReviewComment[]) => {
+    const suggestion = parseSuggestion(record.body);
+    if (!suggestion) return null;
+    const state = currentStatus(record, replies);
+    const statusReply = [...replies].reverse().find((reply) => parseStatus(reply.body));
+    const docId = suggestionViewer === "student" ? manuscriptMatch(suggestion.quote) : null;
+    return (
+      <SuggestionCard
+        suggestion={suggestion}
+        page={parsePin(record.body)?.page}
+        status={state.status}
+        statusReason={state.reason}
+        studentName={statusReply?.authorName || t("학생")}
+        viewer={suggestionViewer}
+        busy={!!busy}
+        canReplace={!!docId}
+        onCopy={() => {
+          void navigator.clipboard
+            .writeText(suggestion.replacement)
+            .then(() => toast.success(t("제안 문장을 복사했어요.")))
+            .catch(() => toast.error(t("복사하지 못했어요. 직접 선택해 복사해 주세요.")));
+        }}
+        onApply={() => markSuggestion(record, "applied")}
+        onDecline={(reason) => markSuggestion(record, "declined", reason)}
+        onReplace={() => {
+          if (!docId || !request?.researchId) return;
+          navigate(`/r/${request.researchId}/docs/w/${docId}`, {
+            state: {
+              professorSuggestion: {
+                quote: suggestion.quote,
+                replacement: suggestion.replacement,
+              },
+            },
+          });
+        }}
+      />
+    );
   };
   const copyLink = async () => {
     if (!canManageSending) return;
@@ -1355,6 +1476,20 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           ];
                         })}
                         pinMode={pinMode && canWrite}
+                        onSuggestSelection={
+                          isProfessor && canWrite
+                            ? (pick) => {
+                                setSuggestDraft({
+                                  roundId: round.id,
+                                  page: pick.page,
+                                  x: pick.x,
+                                  y: pick.y,
+                                  quote: pick.text,
+                                });
+                                setMobilePanel("response");
+                              }
+                            : undefined
+                        }
                         onDropPin={(pin) => {
                           const marker = `[p.${pin.page} @ ${pin.x}%,${pin.y}%] `;
                           setCommentDrafts((current) => ({
@@ -1417,6 +1552,11 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       <ResponseStatus response={response} />
                     </span>
                   </div>
+                  {suggestionCount > 0 && (
+                    <p className="review-suggestion-count">
+                      {t("수정 제안 {count}개", { count: suggestionCount })}
+                    </p>
+                  )}
                   {response && (
                     <div className="review-saved-response">
                       <span className="meta">
@@ -1700,6 +1840,16 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       </motion.div>
                     )}
                   </AnimatePresence>
+                  {canWrite && suggestDraft?.roundId === round.id && (
+                    <SuggestionComposer
+                      key={`${suggestDraft.page}-${suggestDraft.quote}`}
+                      quote={suggestDraft.quote}
+                      page={suggestDraft.page}
+                      busy={busy === "suggest"}
+                      onCancel={() => setSuggestDraft(null)}
+                      onSubmit={(value) => void submitSuggestion(value)}
+                    />
+                  )}
                   {canWrite && (
                     <form
                       className="review-comment-form"
