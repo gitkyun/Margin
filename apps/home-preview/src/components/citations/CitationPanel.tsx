@@ -35,6 +35,7 @@ import {
 } from "@/lib/scholar/citation-check";
 import { useWorkspace } from "@/lib/workspace";
 import { findQuoteRange } from "@/pages/writing/ai-review";
+import { useEvidencePdf } from "./EvidencePdf";
 import { SupportSection } from "./SupportSection";
 import "./citation-panel.css";
 
@@ -128,6 +129,11 @@ export function CitationPanel({
 }) {
   const { data, mode, save, refresh } = useWorkspace();
   const id = useId();
+  const evidencePdf = useEvidencePdf(
+    !!editor,
+    data.versions,
+    document.researchId,
+  );
   const subscribe = useCallback(
     (notify: () => void) => {
       editor?.on("transaction", notify);
@@ -588,6 +594,8 @@ export function CitationPanel({
                             ].map(({ text }) => text)
                           : []
                       }
+                      onOpenEvidence={evidencePdf.open}
+                      phone={evidencePdf.phone}
                       onChecked={(support) => saveSupport(row, support)}
                     />
                   </li>
@@ -629,6 +637,7 @@ export function CitationPanel({
           </>
         )}
       </div>
+      {evidencePdf.content}
       {task && (
         <TaskCreateDialog
           context={{

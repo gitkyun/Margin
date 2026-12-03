@@ -1,0 +1,132 @@
+@layer margin {
+  .app-shell.floating-workspace.ia-shell
+    .main-shell:has(> .citation-pdf-split) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+  }
+
+  .main-shell:has(> .citation-pdf-split) > :not(main, .citation-pdf-split) {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  .main-shell:has(> .citation-pdf-split) > .workspace-footer {
+    grid-row: 3;
+  }
+
+  .main-shell:has(> .citation-pdf-split) > main {
+    grid-area: 2 / 1;
+    overflow-anchor: none;
+    min-width: 0;
+    padding-inline: var(--spacing-16);
+    padding-block-start: 0;
+  }
+
+  .main-shell:has(> .citation-pdf-split) .editor-body .writing-paper {
+    padding-inline: var(--spacing-24);
+  }
+
+  .citation-pdf-split {
+    position: relative;
+    grid-area: 2 / 2;
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .app-shell.floating-workspace.ia-shell[data-panel-side="left"]
+    .main-shell:has(> .citation-pdf-split) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ia-shell[data-panel-side="left"]
+    .main-shell:has(> .citation-pdf-split)
+    > main {
+    grid-column: 2;
+  }
+
+  .ia-shell[data-panel-side="left"] .citation-pdf-split {
+    grid-column: 1;
+    border-inline-start: 0;
+    border-inline-end: 1px solid var(--line);
+  }
+
+  .ia-shell[data-panel-side="left"]
+    .citation-pdf-split
+    > .margin-panel-resizer {
+    left: auto;
+    right: calc(-1 * var(--spacing-4));
+  }
+
+  .citation-pdf-view {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--surface);
+  }
+
+  .citation-pdf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-12);
+    min-height: var(--spacing-48);
+  }
+
+  .citation-pdf-head h2 {
+    margin: 0;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+
+  .citation-pdf-view .pdf-viewer {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    border: 0;
+    border-block-start: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  .citation-pdf-view .pdf-toolbar {
+    padding: var(--spacing-4) var(--spacing-8);
+  }
+
+  .citation-pdf-view .pdf-canvas-host {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    padding: var(--spacing-12);
+    overscroll-behavior: contain;
+  }
+
+  .citation-pdf-view .pdf-text pre {
+    max-height: 24dvh;
+    overflow: auto;
+  }
+
+  .rms-evidence-sheet .citation-pdf-view {
+    height: 86dvh;
+    max-height: 100%;
+  }
+
+  @media (max-width: 767px) {
+    .rms-evidence-sheet .citation-pdf-view {
+      height: 92dvh;
+    }
+  }
+
+  .pdf-passage-notice {
+    margin: 0;
+    padding: var(--spacing-8) var(--spacing-12);
+    font-size: var(--typography-caption1-fontSize);
+    color: var(--text-secondary);
+    background: var(--surface);
+  }
+
+  .pdf-passage-highlight {
+    position: absolute;
+    background: var(--mark-fill);
+    pointer-events: none;
+  }
+}

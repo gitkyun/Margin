@@ -269,6 +269,7 @@
 
   .citation-evidence-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-8);
     color: var(--text-secondary);
@@ -276,14 +277,4 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .citation-evidence-meta a {
-    color: var(--brand);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .citation-evidence-meta a:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
 }

@@ -1,3 +1,4 @@
+import { loadPdfJs } from "@/lib/pdf-js";
 import { Spinner } from "./ui/spinner";
 import { t } from "@/lib/i18n";
 import {
@@ -13,6 +14,7 @@ import { toast } from "sonner";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import type { MaterialVersion } from "@/lib/domain";
 import { isImeComposing } from "@/lib/ime";
+import { findPdfPassage } from "@/lib/pdf-passage";
 import { formatPdfTextLines } from "@/lib/pdf-text-lines";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
@@ -46,6 +48,16 @@ export interface PdfPin {
 
 type PdfModule = typeof import("pdfjs-dist");
 
+export interface PdfPassage {
+  page: number;
+  text: string;
+}
+
+export interface PdfReadingPosition {
+  page: number;
+  zoom: number;
+}
+
 interface PageTextResult {
   status: "ready" | "empty_scan" | "failed";
   text: string;
@@ -65,6 +77,8 @@ interface PdfPageCanvasProps {
   onSelectPin?: (id: string) => void;
   onTextExtracted?: (page: number, result: PageTextResult) => void;
   onVisible?: (page: number, ratio: number) => void;
+  passage?: PdfPassage;
+  onPassageMatch?: (passage: PdfPassage, found: boolean) => void;
   registerPageEl?: (page: number, el: HTMLDivElement | null) => void;
 }
 
@@ -83,6 +97,8 @@ function PdfPageCanvas({
   onTextExtracted,
   onVisible,
   registerPageEl,
+  passage,
+  onPassageMatch,
 }: PdfPageCanvasProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -90,6 +106,8 @@ function PdfPageCanvas({
   const [shouldRender, setShouldRender] = useState(!lazy || pageNumber <= 2);
   const [rendering, setRendering] = useState(true);
   const [pageRatio, setPageRatio] = useState(1.42);
+  const [textLayer, setTextLayer] = useState<InstanceType<PdfModule["TextLayer"]> | null>();
+  const revealed = useRef<PdfPassage>(null);
 
   const visibleRef = useRef(onVisible);
   visibleRef.current = onVisible;
@@ -142,6 +160,7 @@ function PdfPageCanvas({
     let renderTask: RenderTask | undefined;
     let textLayerTask: { cancel(): void } | undefined;
     setRendering(true);
+    if (onPassageMatch) setTextLayer(undefined);
 
     (async () => {
       const pdfPage = await doc.getPage(pageNumber);
@@ -195,16 +214,21 @@ function PdfPageCanvas({
             viewport,
           });
           textLayerTask = layer;
-          await layer.render().catch(() => undefined);
+          const rendered = await layer.render().then(() => true, () => false);
+          if (active && onPassageMatch) setTextLayer(rendered ? layer : null);
+        } else if (onPassageMatch) {
+          setTextLayer(null);
         }
       } catch {
         if (active) {
+          if (onPassageMatch) setTextLayer(null);
           textRef.current?.(pageNumber, { status: "failed", text: "" });
         }
       }
     })().catch((e) => {
       if (active && e?.name !== "RenderingCancelledException") {
         setRendering(false);
+        if (onPassageMatch) setTextLayer(null);
       }
     });
 
@@ -213,7 +237,51 @@ function PdfPageCanvas({
       renderTask?.cancel();
       textLayerTask?.cancel();
     };
-  }, [doc, pdfMod, pageNumber, width, zoom, shouldRender]);
+  }, [doc, pdfMod, pageNumber, width, zoom, shouldRender, onPassageMatch]);
+
+  useEffect(() => {
+    const layer = textLayerRef.current;
+    if (!layer || !passage || textLayer === undefined) return;
+    const match = textLayer && findPdfPassage(textLayer.textContentItemsStr, passage.text);
+    if (!textLayer || !match) {
+      onPassageMatch?.(passage, false);
+      return;
+    }
+
+    const { start, end } = match;
+    const bounds = layer.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const rects: DOMRect[] = [];
+    for (let item = start.item; item <= end.item; item++) {
+      const node = textLayer.textDivs[item]?.firstChild;
+      if (!(node instanceof Text)) continue;
+      const range = document.createRange();
+      range.setStart(node, item === start.item ? start.offset : 0);
+      range.setEnd(node, item === end.item ? end.offset : node.length);
+      rects.push(...Array.from(range.getClientRects()).filter((rect) => rect.width && rect.height));
+    }
+    const marks = rects.map((rect) => {
+      const mark = document.createElement("div");
+      mark.className = "pdf-passage-highlight";
+      mark.setAttribute("aria-hidden", "true");
+      mark.style.left = `${(rect.left - bounds.left) / bounds.width * 100}%`;
+      mark.style.top = `${(rect.top - bounds.top) / bounds.height * 100}%`;
+      mark.style.width = `${rect.width / bounds.width * 100}%`;
+      mark.style.height = `${rect.height / bounds.height * 100}%`;
+      return mark;
+    });
+    layer.append(...marks);
+    onPassageMatch?.(passage, marks.length > 0);
+    const host = layer.closest(".pdf-canvas-host");
+    if (rects[0] && host && revealed.current !== passage) {
+      revealed.current = passage;
+      const top = rects[0].top - host.getBoundingClientRect().top;
+      if (top < 0 || top + rects[0].height > host.clientHeight) {
+        host.scrollTop += top - host.clientHeight / 3;
+      }
+    }
+    return () => marks.forEach((mark) => mark.remove());
+  }, [passage, textLayer, onPassageMatch]);
 
   const pagePins = pins.filter((pin) => pin.page === pageNumber);
 
@@ -293,6 +361,9 @@ export function PdfViewer({
   onAskSelection,
   onSuggestSelection,
   toolbarEnd,
+  initialReadingPosition,
+  onZoomChange,
+  passage,
 }: {
   version: MaterialVersion;
   ref?: Ref<PdfViewerHandle>;
@@ -317,6 +388,9 @@ export function PdfViewer({
   }) => void;
   /** 도구 막대 오른쪽 끝에 붙일 버튼(예: 번역·요약 토글) */
   toolbarEnd?: ReactNode;
+  initialReadingPosition?: PdfReadingPosition;
+  onZoomChange?: (zoom: number) => void;
+  passage?: PdfPassage;
 }) {
   const { openFile } = useWorkspace();
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
@@ -324,8 +398,14 @@ export function PdfViewer({
   const [blob, setBlob] = useState<Blob | null>(null);
   const [page, setPage] = useState(1);
   const [pageInput, setPageInput] = useState("1");
-  const [viewMode, setViewMode] = useState<"scroll" | "single">("scroll");
-  const [zoom, setZoom] = useState(1);
+  const embedded = !!initialReadingPosition;
+  const [viewMode, setViewMode] = useState<"scroll" | "single">(embedded ? "single" : "scroll");
+  const [zoom, setZoom] = useState(initialReadingPosition?.zoom ?? 1);
+  const [passageMatch, setPassageMatch] = useState<{ passage: PdfPassage; found: boolean }>();
+  const handlePassageMatch = useCallback((target: PdfPassage, found: boolean) => {
+    setPassageMatch({ passage: target, found });
+  }, []);
+  useEffect(() => onZoomChange?.(zoom), [onZoomChange, zoom]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [width, setWidth] = useState(640);
@@ -348,7 +428,7 @@ export function PdfViewer({
   const prevButton = useRef<HTMLButtonElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
   const refocus = useRef<"prev" | "next" | null>(null);
-  const pendingPage = useRef<number | null>(null);
+  const pendingPage = useRef<number | null>(initialReadingPosition?.page ?? null);
   const pageRef = useRef(page);
   pageRef.current = page;
 
@@ -365,13 +445,22 @@ export function PdfViewer({
       if (viewMode === "scroll") {
         const el = pageEls.current.get(clamped);
         if (el) {
-          el.scrollIntoView({ behavior, block: "start" });
+          if (embedded && host.current) {
+            const container = host.current;
+            container.scrollTop += el.getBoundingClientRect().top - container.getBoundingClientRect().top;
+          } else {
+            el.scrollIntoView({ behavior, block: "start" });
+          }
           return;
         }
       }
-      host.current?.scrollIntoView({ block: "nearest" });
+      if (embedded) {
+        if (host.current) host.current.scrollTop = 0;
+      } else {
+        host.current?.scrollIntoView({ block: "nearest" });
+      }
     },
-    [doc, viewMode],
+    [doc, viewMode, embedded],
   );
 
   const extractPageText = useCallback(
@@ -457,6 +546,7 @@ export function PdfViewer({
     let loaded: PDFDocumentProxy | null = null;
     setLoading(true);
     setError("");
+    if (embedded) pendingPage.current ??= pageRef.current;
     setPage(1);
     setPageInput("1");
     setDoc(null);
@@ -466,9 +556,7 @@ export function PdfViewer({
     visibleRatios.current.clear();
 
     (async () => {
-      const pdf = await import("pdfjs-dist");
-      const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
-      pdf.GlobalWorkerOptions.workerSrc = worker.default;
+      const pdf = await loadPdfJs();
       const file = await openFile(version);
       if (!active) return;
       setBlob(file);
@@ -502,15 +590,16 @@ export function PdfViewer({
   useEffect(() => {
     if (!host.current) return;
     const observer = new ResizeObserver((entries) => {
+      const horizontalInset = embedded ? 0 : 40;
       const next = Math.min(
         980,
-        Math.max(240, Math.floor(entries[0].contentRect.width - 40)),
+        Math.max(240, Math.floor(entries[0].contentRect.width - horizontalInset)),
       );
       setWidth(next);
     });
     observer.observe(host.current);
     return () => observer.disconnect();
-  }, []);
+  }, [embedded]);
 
   // PDF 텍스트 레이어 드래그 선택 감지(번역·해설 / 도우미 질문 플로팅 바)
   useEffect(() => {
@@ -703,9 +792,10 @@ export function PdfViewer({
             variant="ghost"
             size="xs"
             disabled={!doc}
-            onClick={() =>
-              setViewMode((m) => (m === "scroll" ? "single" : "scroll"))
-            }
+            onClick={() => {
+              if (embedded) pendingPage.current = page;
+              setViewMode((m) => m === "scroll" ? "single" : "scroll");
+            }}
           >
             {viewMode === "scroll" ? t("연속 보기") : t("한 쪽씩")}
           </Button>
@@ -765,6 +855,11 @@ export function PdfViewer({
         </div>
       </div>
 
+      {passage && passageMatch?.passage === passage && !passageMatch.found && page === passage.page && (
+        <p className="pdf-passage-notice" role="status">
+          {t("이 쪽에서 문장 위치를 찾지 못했어요.")}
+        </p>
+      )}
       <div className="pdf-canvas-host" ref={host}>
         {error ? (
           <ErrorNotice message={error} retry={() => setRetry((n) => n + 1)} />
@@ -792,6 +887,8 @@ export function PdfViewer({
                 onTextExtracted={handleTextExtracted}
                 onVisible={viewMode === "scroll" ? handleVisible : undefined}
                 registerPageEl={registerPageEl}
+                passage={pageNum === passage?.page ? passage : undefined}
+                onPassageMatch={embedded ? handlePassageMatch : undefined}
               />
             ))}
           </div>

@@ -566,24 +566,42 @@ export function useWritingReview({
     window.visualViewport?.addEventListener("resize", schedule, {
       passive: true,
     });
+    const main = document.getElementById("main-content");
+    const shell = main?.closest(".ia-shell");
+    const resize = new ResizeObserver(schedule);
+    const side = new MutationObserver(schedule);
+    if (main) resize.observe(main);
+    if (shell) side.observe(shell, { attributeFilter: ["data-panel-side"] });
     return () => {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
+      resize.disconnect();
+      side.disconnect();
     };
   }, [barVisible]);
   let toolbarPosition = { x: 16, y: 80, width: 420 };
+  let selectionInView = true;
   if (editor && !editor.isDestroyed) {
     const range = inlineEdit?.range ?? editor.state.selection;
     try {
       const point = editor.view.coordsAtPos(
         Math.min(range.to, editor.state.doc.content.size),
       );
-      const width = Math.min(460, window.innerWidth - 32);
+      const main = document.getElementById("main-content");
+      const splitBounds = main?.parentElement?.querySelector(
+        ":scope > .citation-pdf-split",
+      ) ? main.getBoundingClientRect() : null;
+      const left = splitBounds?.left ?? 0;
+      const right = splitBounds?.right ?? window.innerWidth;
+      const top = splitBounds?.top ?? 0;
+      const bottom = splitBounds?.bottom ?? window.innerHeight;
+      const width = Math.min(460, right - left - 32);
+      selectionInView = !splitBounds || (point.bottom >= top && point.top <= bottom);
       toolbarPosition = {
-        x: Math.max(16, Math.min(point.left, window.innerWidth - width - 16)),
-        y: Math.max(16, Math.min(point.bottom + 8, window.innerHeight - 100)),
+        x: Math.max(left + 16, Math.min(point.left, right - width - 16)),
+        y: Math.max(top + 16, Math.min(point.bottom + 8, bottom - 100)),
         width,
       };
     } catch {
@@ -600,7 +618,7 @@ export function useWritingReview({
     typeof document !== "undefined"
       ? createPortal(
           <AnimatePresence>
-            {(inlineEdit || (selectedText && !inlineDisabled)) && (
+            {barVisible && (inlineEdit || selectionInView) && (
               <div key="kokonut-inline-edit">
                 {inlineEdit && !inlineEdit.busy && (
                   <div

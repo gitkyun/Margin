@@ -9,6 +9,10 @@ for (const folder of ["cmaps", "standard_fonts", "wasm"])
     { recursive: true },
   );
 await cp(
+  new URL("../node_modules/pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url),
+  new URL("pdf.worker.min.mjs", target),
+);
+await cp(
   new URL("../node_modules/pdfjs-dist/LICENSE", import.meta.url),
   new URL("LICENSE", target),
 );
