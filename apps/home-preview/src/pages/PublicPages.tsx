@@ -5,7 +5,7 @@ import {
   BrandMark,
   BrandWordmark,
 } from "@/components/brand/Brand";
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useTheme } from "@/lib/theme";
 import { Link, useSearchParams, useLocation } from "react-router-dom";
 import { Icon } from "@/components/icons";
@@ -17,6 +17,7 @@ import { CoverText, RevealLine } from "@/components/marketing/TextEffects";
 import { FooterControls } from "@/components/marketing/FooterControls";
 import { FooterGlyphField } from "@/components/marketing/FooterGlyphField";
 import { PublicNavigation } from "@/components/marketing/PublicNavigation";
+import { TranscriptionDemo } from "@/components/marketing/TranscriptionDemo";
 import { LanguageMenu } from "@/components/LanguageMenu";
 import {
   DEMO_STEPS,
@@ -27,10 +28,7 @@ import {
   ReviewRoles,
   type DemoScene,
 } from "@/components/marketing/IntroDemo";
-import {
-  SpotlightCard,
-  StartGlow,
-} from "@/components/marketing/MarketingEffects";
+import { StartGlow } from "@/components/marketing/MarketingEffects";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@montage-ui/core";
 import { configured } from "@/lib/supabase";
@@ -127,9 +125,14 @@ export function PublicFrame({
   signedIn?: boolean;
 }) {
   const [menu, setMenu] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   // 맨 위에서는 평평한 막대, 스크롤하면 가운데 떠 있는 유리 알약(디자인 시스템 '패딩'과 같은 방식)
   const [floating, setFloating] = useState(false);
   const location = useLocation();
+  useEffect(() => {
+    if (menu) header.current?.querySelector<HTMLButtonElement>(".lp-nav-trigger")?.focus();
+  }, [menu]);
   useEffect(() => {
     const onScroll = () => setFloating(window.scrollY > 24);
     onScroll();
@@ -152,7 +155,17 @@ export function PublicFrame({
       <a className="skip-link" href="#public-main">
         {t("본문으로 이동")}
       </a>
-      <header className="lp-header" data-floating={floating || undefined}>
+      <header
+        ref={header}
+        className="lp-header"
+        data-floating={floating || undefined}
+        onKeyDown={(event) => {
+          if (!menu || event.key !== "Escape" || event.defaultPrevented) return;
+          event.preventDefault();
+          setMenu(false);
+          menuButton.current?.focus();
+        }}
+      >
         <div className="lp-nav-shell">
           <Link to="/" className="lp-brand" aria-label={t("마진(Margin) 홈")}>
             <ResearchMark small />
@@ -176,10 +189,13 @@ export function PublicFrame({
               </Link>
             </Button>
             <button
+              ref={menuButton}
+              type="button"
               className="lp-menu-toggle"
               aria-label={t("메뉴")}
+              aria-controls="public-navigation"
               aria-expanded={menu}
-              onClick={() => setMenu(!menu)}
+              onClick={() => setMenu((open) => !open)}
             >
               <Icon name={menu ? "close" : "menu"} size={22} />
             </button>
@@ -271,7 +287,7 @@ function Landing({ signedIn }: { signedIn: boolean }) {
         <div className="lp-hero-copy">
           <p className="lp-hero-intro">
             <ResearchMark small />
-            {t("대학원생과 지도교수를 위한 연구 협업")}
+            {t("논문 지도를 위한 연구 공간")}
           </p>
           <h1>
             <RevealLine>{t("흩어진 기록을 모아,")}</RevealLine>
@@ -280,11 +296,7 @@ function Landing({ signedIn }: { signedIn: boolean }) {
               <CoverText>{t("다음 연구가 되도록")}</CoverText>
             </RevealLine>
           </h1>
-          <p>
-            {t("미팅의 피드백을 할 일과 원고 수정으로 이어가세요.")}
-            <br />
-            {t("고친 내용의 검토를 요청하고, 교수님의 응답까지 함께 남겨요.")}
-          </p>
+          <p>{t("교수님이 남긴 피드백을 할 일로 정리하고, 원고를 어디서 왜 고쳤는지 남겨요.")}</p>
           <div className="lp-hero-actions">
             <Button size="lg" onClick={showDemo}>
               {t("예시로 둘러보기")}
@@ -311,11 +323,9 @@ function Landing({ signedIn }: { signedIn: boolean }) {
             sunIntensity={0}
           />
           <IntroDemo />
-          <span className="lp-hero-caption">
-            {t("피드백을 하나 고르면 수정 방법, 할 일, 원고, 교수 검토까지 같은 선택이 이어져요.")}
-          </span>
         </div>
       </section>
+      <TranscriptionDemo />
       <section className="lp-section lp-evidence-section" id="evidence">
         <div className="lp-section-heading">
           <h2>
@@ -343,62 +353,6 @@ function Landing({ signedIn }: { signedIn: boolean }) {
         <Link className="lp-section-link" to="/features?view=review">
           {t("교수 검토 자세히 보기")} <Icon name="arrow-right" size={15} />
         </Link>
-      </section>
-      <section className="lp-section lp-capabilities" id="ai-work">
-        <div className="lp-section-heading">
-          <h2>
-            {t("녹음부터 일정 조율까지,")}
-            <br />
-            {t("연구를 이어주는 도구")}
-          </h2>
-          <p>{t("AI 없이도 기록, 자료, 일정 기능을 모두 쓸 수 있어요.")}</p>
-        </div>
-        <div className="lp-capability-row">
-          {[
-            {
-              icon: "mic",
-              view: "meeting",
-              title: t("녹음과 받아쓰기"),
-              body: t("녹음하며 한국어로 받아쓴 글을 남겨요."),
-              sample: t("02:14 · 비교 기준을 더 분명히 해볼까요?"),
-            },
-            {
-              icon: "calendar",
-              view: "meeting",
-              title: t("미팅 준비"),
-              body: t("교수님께 보여 드릴 파일과 질문을 모아 둬요."),
-              sample: t("12월 9일 · 질문 1개, 파일 1개"),
-            },
-            {
-              icon: "folder",
-              view: "writing",
-              title: t("자료"),
-              body: t("파일 버전과 그 파일을 쓴 기록을 확인해요."),
-              sample: t("연구계획서 v2 · 미팅 2회에서 사용"),
-            },
-            {
-              icon: "users",
-              view: "review",
-              title: t("공동연구자"),
-              body: t("동료와 기록을 공유하고 미팅 시간을 맞춰요."),
-              sample: t("공동 기록 · 개인 메모는 비공개"),
-            },
-          ].map((c) => (
-            <SpotlightCard key={c.title} className="lp-capability">
-              <Link className="lp-capability-link" to={`/features?view=${c.view}`}>
-                <Icon name={c.icon} size={27} />
-                <div>
-                  <h3>{c.title}</h3>
-                  <p>{c.body}</p>
-                  <span className="lp-capability-sample">{c.sample}</span>
-                </div>
-                <span className="lp-capability-arrow">
-                  <Icon name="arrow-right" size={20} />
-                </span>
-              </Link>
-            </SpotlightCard>
-          ))}
-        </div>
       </section>
       <section className="lp-section lp-trust" id="privacy-ai">
         <div className="lp-section-heading">
@@ -439,44 +393,37 @@ function Landing({ signedIn }: { signedIn: boolean }) {
           </div>
         </dl>
       </section>
-      <section className="lp-section lp-pricing" id="plans">
-        <div className="lp-section-heading lp-heading-centered">
-          <h2>{t("연구 규모에 맞는 플랜")}</h2>
-          <p>{t("지금은 Free 플랜만 제공해요.")}</p>
-        </div>
-        <SubscriptionPlans publicView signedIn={signedIn} />
-      </section>
       <section className="lp-section lp-faq" id="faq">
         <div>
           <h2>
-            {t("궁금한 점이")}
-            <br />
-            {t("남아 있나요?")}
+            {t("자주 묻는 질문")}
           </h2>
-          <Link to="/guide">
-            {t("사용 안내 보기")}
-            <Icon name="arrow-right" size={17} />
-          </Link>
+          <div className="lp-faq-links">
+            <Link to="/guide">{t("사용 안내 보기")} <Icon name="arrow-right" size={16} /></Link>
+            <Link to="/pricing" id="plans">{t("플랜 보기")} <Icon name="arrow-right" size={16} /></Link>
+          </div>
         </div>
-        <FaqList items={[...INTRO_FAQ, ...GUIDE_FAQ.slice(2)]} />
+        <FaqList items={INTRO_FAQ} />
       </section>
-      <section className="lp-close">
-        <BrandMark inverse />
-        <h2>{t("다음 미팅의 기록부터 마진에 남겨보세요.")}</h2>
-        <div className="lp-close-actions">
-          <StartGlow tone="on-brand">
-            <Link
-              className="lp-button lp-button-on-brand"
-              to={signedIn ? "/r" : "/signup"}
-            >
+      <section className="lp-close" aria-labelledby="lp-close-title">
+        <div className="lp-close-copy">
+          <h2 id="lp-close-title">{t("다음 미팅을 마진에서 준비해요")}</h2>
+          <Button asChild size="lg">
+            <Link to={signedIn ? "/r" : "/signup"}>
               {signedIn ? t("내 연구 열기") : t("시작하기")}
-              <Icon name="arrow-right" variant="thick" size={20} />
+              <Icon name="arrow-right" variant="thick" size={18} />
             </Link>
-          </StartGlow>
-          <button type="button" className="lp-close-demo" onClick={showDemo}>
-            {t("예시 다시 보기")}
-          </button>
+          </Button>
         </div>
+        <img
+          className="lp-close-image"
+          src="/brand/margin-glyph-field.webp"
+          alt=""
+          width={1536}
+          height={1024}
+          loading="lazy"
+          decoding="async"
+        />
       </section>
     </PublicFrame>
   );
@@ -486,9 +433,9 @@ const tourViews = ["meeting", "ai", "writing", "review"] as const;
 /** 기능 상세 네 쪽(설계안 7절): 쪽마다 다른 질문, 제목, 구성, 대표 조작 */
 const tourPages = [
   {
-    question: t("교수님이 정확히 뭐라고 하셨는지, 다음 미팅 전에 다시 찾을 수 있나요?"),
-    title: t("미팅의 피드백을 원문과 함께 남겨요."),
-    action: t("피드백을 눌러 원래 발화 구간을 확인해 보세요."),
+    title: t("교수님이 하신 말을 다시 찾아요"),
+    description: t("피드백을 남기면 미팅에서 그 말을 한 시각도 함께 남아요."),
+    action: t("피드백을 눌러 받아쓴 글에서 해당 부분을 찾아보세요."),
     steps: [
       t("녹음하며 한국어로 받아쓴 글이 시각과 함께 남아요."),
       t("원문을 보며 피드백, 결정 사항, 질문을 정리해요. 직접 쓰거나 AI 제안 중 필요한 항목만 골라요."),
@@ -499,9 +446,9 @@ const tourPages = [
     note: t("예시의 받아쓴 글은 준비된 문장이에요. 실제 받아쓰기 품질을 보장하는 예시가 아니에요."),
   },
   {
-    question: t("AI가 무엇을 근거로 어떤 방법을 제안하고, 나는 어디까지 결정하나요?"),
-    title: t("제안과 가정을 확인하고, 수정 방법을 골라요."),
-    action: t("두 방법을 번갈아 골라 할 일 초안이 어떻게 바뀌는지 보세요."),
+    title: t("내 원고에 맞는 수정 방법을 골라요"),
+    description: t("연구 도우미가 제안한 방법과 확인할 가정을 함께 살펴봐요."),
+    action: t("방법을 바꿔 보고, 할 일 초안이 어떻게 달라지는지 확인하세요."),
     steps: [
       t("고른 피드백과 이 연구의 기록을 바탕으로 연구 도우미가 방법을 제안해요."),
       t("방법마다 설명, 확인할 가정, 할 일 초안이 따로 나와요."),
@@ -512,9 +459,9 @@ const tourPages = [
     note: t("피드백을 고르는 것은 집중할 대상을 정하는 일이에요. 연구 도우미가 읽는 범위를 그 하나로 줄이는 뜻은 아니에요."),
   },
   {
-    question: t("무엇을 왜 고쳤고, 어느 시점과 비교하는지 남길 수 있나요?"),
-    title: t("바뀐 문장과 고친 이유를 함께 확인해요."),
-    action: t("가운데 손잡이를 움직여 두 버전의 같은 문단을 비교해 보세요."),
+    title: t("어떤 문장을 왜 고쳤는지 남겨요"),
+    description: t("이전에 남긴 버전과 비교하고, 바뀐 문장을 원래 피드백과 함께 확인해요."),
+    action: t("같은 문단의 이전 버전과 수정 버전을 비교해 보세요."),
     steps: [
       t("고칠 문단과 연결된 피드백을 함께 열어 둬요."),
       t("저장만으로는 버전이 생기지 않아요. 비교하고 싶은 시점에 ‘지금 버전 남기기’로 직접 남겨요."),
@@ -525,9 +472,9 @@ const tourPages = [
     note: t("예시의 수정 문단은 준비된 예시예요. AI가 원고를 자동으로 써 주는 기능이 아니에요."),
   },
   {
-    question: t("교수님께 무엇이 보이고, 다시 고치면 이전 응답은 어떻게 남나요?"),
-    title: t("고친 내용을 보내고, 항목마다 응답을 받아요."),
-    action: t("교수 화면으로 바꾸고 ‘추가 수정 필요’를 골라 보세요."),
+    title: t("고친 항목마다 교수님 답을 받아요"),
+    description: t("수정 설명과 파일을 묶어 보내고, 어떤 항목을 더 고쳐야 하는지 확인해요."),
+    action: t("교수 화면에서 ‘추가 수정 필요’를 선택해 보세요."),
     steps: [
       t("검토 항목마다 수정 설명과 보낼 파일, 볼 위치를 적어요."),
       t("볼 위치는 확인할 곳을 안내할 뿐이에요. 보낸 파일 전체가 공유돼요."),
@@ -578,8 +525,8 @@ export function FeatureTourPage({ signedIn = false }: { signedIn?: boolean }) {
           </div>
           <div className="lp-tour-main">
             <div className="lp-destination-heading">
-              <p className="lp-tour-question">{page.question}</p>
               <h1>{page.title}</h1>
+              <p className="lp-tour-description">{page.description}</p>
             </div>
             <IntroDemoProvider key={selected} initialScene={selected} standalone>
               <div className="lp-tour-stage">

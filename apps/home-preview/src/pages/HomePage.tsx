@@ -69,7 +69,7 @@ const LIST_MAX = 8;
 
 /**
  * 연구 홈(IA v2 H1, 03). 지금 무엇을 하면 되는지 한 번에 보여 주고 한 번 눌러 시작하게 합니다.
- * 연구 흐름을 먼저 보고 미팅 준비와 할 일로 이어집니다.
+ * 다음 미팅과 할 일을 먼저 보여 주고 연구 단계는 이어서 볼 수 있습니다.
  */
 export function HomePage() {
   const { researchId = "" } = useParams();
@@ -200,66 +200,6 @@ export function HomePage() {
           )}
         </div>
       </header>
-      <section
-        className="hm-card hm-flow"
-        aria-labelledby="hm-flow-heading"
-      >
-        <div className="hm-card-head">
-          <h2 id="hm-flow-heading">{t("연구 흐름")}</h2>
-          <Link className="hm-more" to={`${base}/flow`}>
-            {t("열기")}
-            <Icon name="chevron-right" size={14} />
-          </Link>
-        </div>
-        {phases.length ? (
-          <ol className="rh-phase-track hm-phase-track">
-            {phases.map((phase, index) => (
-              <li
-                key={phase.id}
-                className={
-                  phase.id === current?.id
-                    ? "rh-phase-current"
-                    : phase.status === "done"
-                      ? "rh-phase-done"
-                      : ""
-                }
-              >
-                <Link
-                  to={`${base}/flow?phase=${phase.id}`}
-                  aria-current={
-                    phase.id === current?.id ? "step" : undefined
-                  }
-                >
-                  <span className="rh-phase-number" aria-hidden="true">
-                    {phase.status === "done" ? (
-                      <Icon name="check" size={13} />
-                    ) : (
-                      String(index + 1).padStart(2, "0")
-                    )}
-                  </span>
-                  <span>{phase.title}</span>
-                  {phase.id === current?.id && (
-                    <span className="rh-sr-only">{t("현재 단계")}</span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <Link className="hm-more" to={`${base}/flow`}>
-            <Icon name="flag" size={16} />
-            {t("단계와 주요 목표 정하기")}
-          </Link>
-        )}
-        {milestone && (
-          <p className="hm-milestone">
-            {t("다음 목표 · {title} · {date}", {
-              title: milestone.title,
-              date: formatDate(milestone.dueDate),
-            })}
-          </p>
-        )}
-      </section>
       {action.kind === "return_to_recording" && action.notice && (
         <LeadNotice action={action} disabled={archived} />
       )}
@@ -273,13 +213,87 @@ export function HomePage() {
       {action.kind !== "return_to_recording" && action.notice && (
         <LeadNotice action={action} disabled={archived} primary={!next} />
       )}
-      <HomeLists
-        researchId={researchId}
-        isCollaborative={isCollaborative}
-        archived={archived}
-        updates={updates}
-        nextMeeting={next}
-      />
+      <div className="hm-workspace">
+        <HomeLists
+          researchId={researchId}
+          isCollaborative={isCollaborative}
+          archived={archived}
+          updates={updates}
+          nextMeeting={next}
+        />
+        <div className="hm-context">
+          <section
+            className="hm-card hm-flow"
+            aria-labelledby="hm-flow-heading"
+          >
+            <div className="hm-card-head">
+              <h2 id="hm-flow-heading">{t("연구 흐름")}</h2>
+              <Link className="hm-more" to={`${base}/flow`}>
+                {t("열기")}
+                <Icon name="chevron-right" size={14} />
+              </Link>
+            </div>
+            {phases.length ? (
+              <ol className="rh-phase-track hm-phase-track">
+                {phases.map((phase, index) => (
+                  <li
+                    key={phase.id}
+                    className={
+                      phase.id === current?.id
+                        ? "rh-phase-current"
+                        : phase.status === "done"
+                          ? "rh-phase-done"
+                          : ""
+                    }
+                  >
+                    <Link
+                      to={`${base}/flow?phase=${phase.id}`}
+                      aria-current={
+                        phase.id === current?.id ? "step" : undefined
+                      }
+                    >
+                      <span className="rh-phase-number" aria-hidden="true">
+                        {phase.status === "done" ? (
+                          <Icon name="check" size={13} />
+                        ) : (
+                          String(index + 1).padStart(2, "0")
+                        )}
+                      </span>
+                      <span>{phase.title}</span>
+                      {phase.id === current?.id && (
+                        <span className="rh-sr-only">{t("현재 단계")}</span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <Link className="hm-more" to={`${base}/flow`}>
+                <Icon name="flag" size={16} />
+                {t("단계와 주요 목표 정하기")}
+              </Link>
+            )}
+            {milestone && (
+              <p className="hm-milestone">
+                {t("다음 목표 · {title} · {date}", {
+                  title: milestone.title,
+                  date: formatDate(milestone.dueDate),
+                })}
+              </p>
+            )}
+          </section>
+          {showChecklist && (
+            <div className="hm-start">
+              <StartChecklist
+                researchId={researchId}
+                items={checklist}
+                onHide={() => setHiddenFor(researchId)}
+                onFinish={() => setHiddenFor(researchId)}
+              />
+            </div>
+          )}
+        </div>
+      </div>
       {/* 휴대폰 바로가기 줄(03 §1): 결정·질문과 글·자료 창을 휴대폰 층으로 엽니다. 할 일은 아래 탭에 있습니다. */}
       <nav className="hm-shortcuts" aria-label={t("바로가기")}>
         <Link className="hm-shortcut" to="?panel=log">
@@ -291,16 +305,6 @@ export function HomePage() {
           {t("자료")}
         </Link>
       </nav>
-      {showChecklist && (
-        <div className="hm-start">
-          <StartChecklist
-            researchId={researchId}
-            items={checklist}
-            onHide={() => setHiddenFor(researchId)}
-            onFinish={() => setHiddenFor(researchId)}
-          />
-        </div>
-      )}
     </div>
   );
 }

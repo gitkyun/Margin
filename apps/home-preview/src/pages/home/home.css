@@ -1,5 +1,5 @@
 @layer margin {
-  /* 연구 흐름, 다음 미팅, 할 일을 본문 한 열에서 이어 봅니다. */
+  /* 본문 너비에 맞춰 할 일과 연구 흐름을 배치합니다. */
   .hm-home {
     container-type: inline-size;
     display: flex;
@@ -15,6 +15,19 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-12) var(--spacing-24);
+  }
+  .hm-workspace,
+  .hm-context {
+    display: grid;
+    align-items: start;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+  @container (min-width: 880px) {
+    .hm-workspace {
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      gap: var(--spacing-20);
+    }
   }
   .hm-head-copy {
     min-width: 0;

@@ -23,6 +23,9 @@
   .lp-site .lp-hero-demo .lp-window-content {
     overflow-y: auto;
   }
+  .lp-demo-tabs button {
+    scroll-margin-top: 104px;
+  }
   .lp-demo-tabs button[aria-selected="true"] {
     background: var(--surface);
     color: var(--brand);
@@ -165,10 +168,16 @@
   }
   button.lp-pick {
     cursor: pointer;
-    transition: border-color var(--motion-duration-micro), background var(--motion-duration-micro);
+    transition:
+      border-color var(--motion-duration-micro),
+      background var(--motion-duration-micro),
+      transform var(--motion-duration-micro) var(--motion-ease-spring);
   }
   button.lp-pick:hover {
-    border-color: var(--line-strong);
+    border-color: var(--semantic-line-brand-primary);
+  }
+  button.lp-pick:active {
+    transform: scale(var(--press-scale));
   }
   button.lp-pick[aria-pressed="true"] {
     border-color: var(--brand);
@@ -190,6 +199,16 @@
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
+  }
+  button.lp-pick .lp-pick-text {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+  button.lp-pick .lp-pick-text svg {
+    flex: none;
+    color: var(--brand);
   }
   .lp-pick-static .lp-pick-text {
     color: var(--text-secondary);
@@ -578,17 +597,7 @@
     font-weight: 600;
   }
 
-  /* ── 홈: 도구 카드의 짧은 사례, 공개 범위·AI */
-  .lp-capability-sample {
-    display: inline-block;
-    margin-top: var(--spacing-10);
-    padding: var(--spacing-2) var(--spacing-8);
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-  }
+  /* ── 홈: 공개 범위·AI */
   .lp-trust-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -617,29 +626,6 @@
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2Reading-lineHeight, 1.7);
   }
-  .lp-close-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-12);
-  }
-  .lp-close-demo {
-    min-height: 44px;
-    padding: var(--spacing-10) var(--spacing-16);
-    border: 1px solid rgba(var(--semantic-static-white-rgb), var(--opacity-52, 0.52));
-    border-radius: var(--radius-14);
-    background: transparent;
-    color: var(--semantic-static-white);
-    font: inherit;
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .lp-close-demo:hover {
-    background: rgba(var(--semantic-static-white-rgb), var(--opacity-12));
-  }
-
   /* ── 기능 상세 */
   .lp-tour-main {
     display: grid;
@@ -652,12 +638,11 @@
   .lp-tour-main .lp-destination-heading h1 {
     margin-bottom: 0;
   }
-  .lp-tour-question {
-    margin: 0 0 var(--spacing-12);
-    color: var(--brand);
+  .lp-tour-main .lp-tour-description {
+    margin: var(--spacing-12) 0 0;
+    color: var(--text-secondary);
     font-size: var(--typography-body1-fontSize);
     line-height: var(--typography-body1-lineHeight);
-    font-weight: 600;
   }
   .lp-tour-stage {
     display: grid;
@@ -725,7 +710,47 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  @media (min-width: 1200px) {
+    .lp-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
+      align-items: center;
+      gap: var(--spacing-32);
+    }
+    .lp-hero .lp-hero-copy {
+      padding-bottom: 0;
+      text-align: left;
+    }
+    .lp-hero .lp-hero-copy > p {
+      margin-inline: 0;
+      max-width: 30ch;
+    }
+    .lp-hero .lp-hero-actions {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+    .lp-hero .lp-hero-copy h1 {
+      font-size: clamp(42px, 4.1vw, 58px);
+    }
+    .lp-site .lp-hero-stage {
+      min-width: 0;
+      height: 512px;
+      padding: var(--spacing-24);
+    }
+    .lp-site .lp-hero-demo .lp-window-content {
+      padding: var(--spacing-24);
+    }
+    .lp-hero-demo .lp-scene {
+      gap: var(--spacing-20);
+    }
+  }
   @media (max-width: 767px) {
+    .lp-hero .lp-hero-copy h1 {
+      font-size: clamp(32px, 9.5vw, 46px);
+    }
+    .lp-site .lp-demo-tabs button {
+      min-height: 44px;
+    }
     .lp-scene {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--spacing-20);
@@ -734,8 +759,14 @@
       display: none;
     }
     .lp-site .lp-hero-stage {
-      height: 700px;
-      padding-bottom: var(--spacing-64);
+      height: auto;
+      padding-block: var(--spacing-16);
+    }
+    .lp-site .lp-hero-demo .lp-window-content {
+      overflow: visible;
+    }
+    .lp-hero-demo .lp-transcript li:not([data-source]) {
+      display: none;
     }
     .lp-window-content {
       padding: var(--spacing-20) var(--spacing-16);
@@ -758,8 +789,10 @@
       padding: var(--spacing-12);
       border-radius: var(--radius-20);
     }
-    .lp-hero-caption {
-      bottom: var(--spacing-12);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button.lp-pick:active {
+      transform: none;
     }
   }
 }

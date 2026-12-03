@@ -1,0 +1,208 @@
+@layer margin {
+  .lp-voice {
+    padding-block: var(--spacing-56) var(--spacing-24);
+  }
+
+  .lp-voice-stage {
+    display: grid;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--spacing-32);
+    min-height: 300px;
+    padding: clamp(var(--spacing-24), 5vw, var(--spacing-64));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-28);
+    background:
+      radial-gradient(ellipse at 86% 80%, color-mix(in srgb, var(--brand) 35%, var(--surface)), transparent 62%),
+      radial-gradient(ellipse at 100% 0%, var(--brand-soft), transparent 75%),
+      var(--surface-muted);
+  }
+
+  .lp-voice-stage::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle, var(--surface) 1px, transparent 1px);
+    background-size: 8px 8px;
+    mask-image: linear-gradient(135deg, transparent 48%, black);
+    opacity: var(--opacity-52);
+    pointer-events: none;
+    content: "";
+  }
+
+  .lp-voice-copy h2 {
+    margin: 0;
+    max-width: 12ch;
+    color: var(--text);
+    font-size: clamp(var(--typography-title2-fontSize), 3.9vw, var(--typography-display2-fontSize));
+    line-height: 1.24;
+    letter-spacing: var(--typography-title2-letterSpacing);
+    word-break: keep-all;
+  }
+
+  .lp-voice-copy p {
+    margin: var(--spacing-12) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    word-break: keep-all;
+  }
+
+  .lp-voice-glass {
+    width: 100%;
+    max-width: 390px;
+    justify-self: end;
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-20);
+    background: var(--glass-sheen), var(--glass-fill);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow: var(--glass-rim), var(--glass-shadow-raised);
+    transition: max-width 480ms var(--motion-ease-spring);
+  }
+
+  .lp-voice-glass[data-open] {
+    max-width: 100%;
+  }
+
+  .lp-voice-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin: 0 0 var(--spacing-8);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+  }
+
+  .lp-voice-meta svg {
+    flex: none;
+    color: var(--brand);
+  }
+
+  .lp-voice-meta small {
+    margin-inline-start: auto;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 400;
+  }
+
+  .lp-voice-glass .recording-player {
+    width: 100%;
+    max-width: none;
+  }
+
+  .lp-voice-transcript {
+    border-top: 1px solid var(--line);
+    margin-top: var(--spacing-12);
+    padding-top: var(--spacing-12);
+    animation: margin-voice-entry var(--motion-duration-enter) var(--motion-ease-standard) both;
+  }
+
+  .lp-voice-transcript h3 {
+    margin: 0 0 var(--spacing-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 600;
+  }
+
+  .lp-voice-transcript ol {
+    display: grid;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lp-voice-transcript li {
+    display: grid;
+    grid-template-columns: 5ch minmax(0, 1fr);
+    gap: var(--spacing-8);
+    padding: var(--spacing-8);
+    border-radius: var(--radius-10);
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    animation: margin-voice-entry var(--motion-duration-enter) var(--motion-ease-standard) both;
+  }
+
+  .lp-voice-transcript li:last-child {
+    background: var(--selected-fill);
+  }
+
+  .lp-voice-transcript time {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lp-voice-status,
+  .lp-voice-live-text,
+  .lp-voice-try p {
+    margin: var(--spacing-8) 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+  }
+
+  .lp-voice-live-text {
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .lp-voice-try {
+    padding: var(--spacing-12) var(--spacing-4) 0;
+  }
+
+  .lp-voice-try summary {
+    width: fit-content;
+    padding-block: var(--spacing-8);
+    color: var(--brand);
+    font-size: var(--typography-label1-fontSize);
+    cursor: pointer;
+  }
+
+  @media (max-width: 767px) {
+    .lp-voice-stage {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: auto;
+      gap: var(--spacing-24);
+      padding: var(--spacing-20) var(--spacing-12) var(--spacing-12);
+      border-radius: var(--radius-20);
+    }
+
+    .lp-voice-copy {
+      padding-inline: var(--spacing-8);
+    }
+
+    .lp-voice-glass {
+      max-width: 100%;
+      padding: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .lp-voice-copy,
+    .lp-voice-glass {
+      margin-block-start: var(--spacing-20);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lp-voice-glass,
+    .lp-voice-transcript,
+    .lp-voice-transcript li {
+      animation: none;
+      transition: none;
+    }
+  }
+}
+
+@keyframes margin-voice-entry {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

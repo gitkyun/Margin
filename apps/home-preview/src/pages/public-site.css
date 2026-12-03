@@ -276,7 +276,13 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(0deg, #f0f7ff1a, transparent 60%);
+    background-image: radial-gradient(
+      circle,
+      rgba(var(--semantic-static-white-rgb), var(--opacity-22)) 1px,
+      transparent 1px
+    );
+    background-size: 8px 8px;
+    mask-image: linear-gradient(135deg, transparent 36%, black);
     pointer-events: none;
     z-index: var(--z-behind);
   }
@@ -425,16 +431,6 @@
     padding: 7px 10px;
     border-radius: var(--radius-8);
     letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .lp-hero-caption {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    right: 20px;
-    text-align: center;
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .lp-assistant-name {
     display: flex;
@@ -628,12 +624,6 @@
    * 카드와 그 안쪽 상자가 바깥 격자의 두 줄(그림·설명)을 그대로 이어받습니다.
    */
   .lp-feature-card,
-  .lp-feature-card > .rms-spotlight-content {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: span 2;
-    row-gap: 0;
-  }
   .lp-feature-visual {
     min-height: 360px;
     display: flex;
@@ -1137,65 +1127,6 @@
   .lp-tone-ice {
     background: var(--brand-soft);
   }
-  .lp-capabilities {
-    padding-top: 112px;
-    padding-bottom: 68px;
-  }
-  .lp-capability-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .lp-capability {
-    border: 0;
-    position: relative;
-    background: var(--surface-muted);
-    border-radius: var(--radius-20);
-    padding: 26px;
-    min-height: 280px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition:
-      background var(--motion-duration-enter),
-      color var(--motion-duration-enter),
-      transform var(--motion-duration-enter);
-  }
-  .lp-capability-link > svg {
-    color: var(--text-tertiary);
-  }
-  .lp-capability h3 {
-    font-size: var(--typography-headline2-fontSize);
-    margin: 0 0 9px;
-    font-weight: 500;
-    letter-spacing: var(--typography-headline2-letterSpacing);
-  }
-  .lp-capability p {
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    margin: 0;
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .lp-capability-arrow {
-    position: absolute;
-    right: 22px;
-    top: 26px;
-    color: var(--text-tertiary);
-    opacity: 0;
-    transform: translate(-3px, 3px);
-    transition:
-      opacity var(--motion-duration-enter),
-      transform var(--motion-duration-enter);
-  }
-  .lp-capability:hover {
-    background: var(--hover-fill);
-    transform: translateY(-4px);
-  }
-  .lp-capability:hover .lp-capability-arrow {
-    opacity: 1;
-    transform: none;
-  }
   .lp-heading-centered {
     display: block;
     text-align: center;
@@ -1227,7 +1158,7 @@
     gap: 65px;
     padding-top: 55px;
   }
-  .lp-faq > div:first-child > a {
+  .lp-faq-links a {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1275,46 +1206,53 @@
     margin: 0 24px 24px 0;
     letter-spacing: var(--typography-body2-letterSpacing);
   }
+  .lp-faq-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-16);
+  }
   .lp-close {
-    max-width: 1216px;
-    margin: 0 auto 40px;
-    padding: 66px 24px;
-    text-align: center;
-    background:
-      radial-gradient(
-        ellipse 70% 95% at 50% 135%,
-        #3da4f8a6 0%,
-        transparent 78%
-      ),
-      radial-gradient(ellipse 70% 75% at 0% 0%, #297bf0 0%, transparent 72%),
-      linear-gradient(125deg, #1047c6 0%, #0864e2 52%, #154abd 100%);
-    border: 1px solid #2d71dd;
-    color: var(--semantic-static-white);
-    border-radius: var(--radius-24);
+    display: flex;
+    align-items: end;
     position: relative;
+    isolation: isolate;
+    max-width: 1216px;
+    min-height: 460px;
+    margin: 0 auto var(--spacing-40);
+    padding: clamp(var(--spacing-16), 3vw, var(--spacing-40));
     overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-24);
+    background: var(--selected-fill);
+    color: var(--text);
+  }
+  .lp-close-copy {
+    display: grid;
+    justify-items: start;
+    width: min(100%, 420px);
+    gap: var(--spacing-24);
+    padding: clamp(var(--spacing-20), 4vw, var(--spacing-40));
+    border-radius: var(--radius-20);
+    background: var(--surface);
+    box-shadow: var(--semantic-elevation-shadow-normal-small);
+  }
+  .lp-close-image {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
   }
   .lp-close h2 {
-    font-size: clamp(
-      var(--typography-display3-fontSize),
-      4vw,
-      var(--typography-display1-fontSize)
-    );
-    line-height: 1.25;
-    letter-spacing: -1.8px;
-    font-weight: 600;
-    margin: 18px 0;
-  }
-  .lp-close p {
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    color: rgba(var(--semantic-static-white-rgb), var(--opacity-97));
-    margin: 0 0 25px;
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .lp-close > .lp-mark {
-    background: var(--semantic-static-white);
-    box-shadow: var(--semantic-elevation-shadow-normal-xsmall);
+    margin: 0;
+    font-size: clamp(var(--typography-title2-fontSize), 3.4vw, var(--typography-display2-fontSize));
+    line-height: 1.23;
+    letter-spacing: var(--typography-title2-letterSpacing);
+    font-weight: 700;
+    word-break: keep-all;
   }
   /* Keep page content above the footer's field and shadow layers. The sticky
    header (z-index var(--z-sheet)) still sits above this layer. */
@@ -1424,6 +1362,8 @@
   .lp-footer-bottom {
     grid-column: 1/-1;
     display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
     align-items: center;
     justify-content: space-between;
     padding-top: 24px;
@@ -1522,9 +1462,6 @@
   [data-theme="dark"] .lp-footer {
     background: linear-gradient(180deg, transparent 10%, #25427f 85%);
   }
-  [data-theme="dark"] .lp-close > .lp-mark {
-    color: var(--atomic-blue-50);
-  }
 
   @media (min-width: 1200px) {
     .lp-hero-stage {
@@ -1544,12 +1481,6 @@
     }
     .lp-section {
       padding-block: 80px;
-    }
-    .lp-capability-row {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .lp-capability {
-      min-height: 240px;
     }
     .lp-workflow-select {
       padding: 35px 25px;
@@ -1763,10 +1694,6 @@
       letter-spacing: var(--typography-label1-letterSpacing);
       line-height: var(--typography-label1-lineHeight);
     }
-    .lp-hero-caption {
-      font-size: var(--typography-caption1-fontSize);
-      bottom: 17px;
-    }
     .lp-section {
       padding: 58px 20px;
     }
@@ -1856,27 +1783,6 @@
     .lp-workflow-preview .lp-window-content {
       padding: 20px;
     }
-    .lp-capability-row {
-      gap: 12px;
-    }
-    .lp-capability {
-      border-radius: var(--radius-16);
-      padding: 20px;
-      min-height: 228px;
-    }
-    .lp-capability h3 {
-      font-size: var(--typography-body2-fontSize);
-      line-height: var(--typography-body2Reading-lineHeight);
-      letter-spacing: var(--typography-body2-letterSpacing);
-    }
-    .lp-capability p {
-      font-size: var(--typography-body2-fontSize);
-      line-height: var(--typography-body2-lineHeight);
-      letter-spacing: var(--typography-body2-letterSpacing);
-    }
-    .lp-capability-link > svg {
-      width: 24px;
-    }
     .lp-pricing .subscription-card {
       padding: 27px;
     }
@@ -1900,18 +1806,15 @@
       letter-spacing: var(--typography-body2-letterSpacing);
     }
     .lp-close {
-      margin: 0 14px 25px;
-      padding: 45px 22px;
+      min-height: 420px;
+      margin: 0 14px var(--spacing-24);
       border-radius: var(--radius-20);
     }
-    .lp-close h2 {
-      font-size: var(--typography-display3-fontSize);
-      letter-spacing: var(--typography-display3-letterSpacing);
+    .lp-close-image {
+      object-position: 57% center;
     }
-    .lp-close p {
-      font-size: var(--typography-body2-fontSize);
-      line-height: var(--typography-body2-lineHeight);
-      letter-spacing: var(--typography-body2-letterSpacing);
+    .lp-close-copy {
+      gap: var(--spacing-16);
     }
     .lp-footer {
       min-height: 0;
@@ -1960,7 +1863,8 @@
       letter-spacing: var(--typography-label2-letterSpacing);
     }
     .lp-footer-bottom {
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
       font-size: var(--typography-caption1-fontSize);
     }
     .lp-footer-bottom > span:nth-child(2) {
@@ -1976,8 +1880,7 @@
       animation: none !important;
     }
     .lp-button:hover,
-    .lp-workflow-select button:hover,
-    .lp-capability:hover {
+    .lp-workflow-select button:hover {
       transform: none;
     }
   }
@@ -2245,15 +2148,6 @@
   }
 
   /* The complete feature card is an accessible destination. */
-  .lp-capability-link {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    flex: 1;
-    gap: 40px;
-    color: inherit;
-    text-decoration: none;
-  }
   .lp-demo-title {
     margin: 20px 0;
     font-size: var(--typography-heading1-fontSize);
@@ -2528,6 +2422,13 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-12);
+  }
+  @media (max-width: 767px) {
+    .lp-footer-settings {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .lp-header,

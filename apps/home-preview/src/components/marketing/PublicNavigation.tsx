@@ -24,6 +24,7 @@ export function PublicNavigation({
   const { pathname } = useLocation();
   return (
     <NavigationMenu.Root
+      id="public-navigation"
       className={`lp-public-nav ${open ? "is-open" : ""}`}
       aria-label={t("서비스 탐색")}
       delayDuration={100}
