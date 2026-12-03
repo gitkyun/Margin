@@ -231,7 +231,7 @@ function subscribeViewportWidth(notify: () => void) {
 
 /** 스크롤바 자리(html scrollbar-gutter: stable)를 뺀 실제 배치 폭. 윈도·리눅스에서는 innerWidth보다 좁습니다. */
 function viewportWidth() {
-  return document.documentElement.clientWidth || window.innerWidth;
+  return document.body?.clientWidth || window.innerWidth;
 }
 
 export function WorkspaceShell({

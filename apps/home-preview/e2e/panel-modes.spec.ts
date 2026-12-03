@@ -105,7 +105,7 @@ test("1280px에서 넓게 폭은 580px까지이며 별도 키에 저장한다", 
   await page.goto(`${base}?panel=tasks`);
   // 윈도·리눅스는 html scrollbar-gutter 자리만큼 상한이 줄어듭니다(맥은 0).
   const gutter = await page.evaluate(
-    () => innerWidth - document.documentElement.clientWidth,
+    () => innerWidth - document.body.clientWidth,
   );
   const cap = 580 - gutter;
   await action(page, "넓게 보기").click();
