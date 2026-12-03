@@ -24,6 +24,7 @@ import {
   ComposerCommandPill,
   ComposerContextMeter,
   ComposerQueue,
+  extractPaperSearchQuery,
   filterComposerCommands,
   findComposerCommand,
   type QueuedQuestion,
@@ -35,6 +36,7 @@ import {
   useAINotConfigured,
 } from "@/lib/ai-availability";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { writingDocumentId } from "@/lib/side-panel";
 import { contextKey, viewingContext } from "@/lib/viewing-context";
 import { isSourceChanged, refreshSourceContexts } from "@/lib/assistant-source";
 import {
@@ -379,8 +381,80 @@ export function ResearchAssistant({
       description: t("이 연구의 미팅·할 일·주요 목표 일정을 확인해요"),
       icon: "calendar",
     },
+    {
+      id: "find_papers",
+      label: t("논문 찾기"),
+      description: t("자료 탭에서 영어 검색어로 논문을 찾아요"),
+      icon: "search",
+      shortcut: true,
+    },
+    {
+      id: "check_citations",
+      label: t("인용 점검"),
+      description: t("글 편집 화면의 인용 탭을 열어요"),
+      icon: "quote",
+      shortcut: true,
+    },
   ];
+  function openPaperSearchShortcut() {
+    const query = extractPaperSearchQuery(draft, t("논문 찾기"));
+    const params = new URLSearchParams(location.search);
+    params.set("panel", "materials");
+    params.set("panelView", "search");
+    if (query) params.set("panelQuery", query);
+    else params.delete("panelQuery");
+    navigate(
+      {
+        pathname: location.pathname,
+        search: `?${params.toString()}`,
+        hash: location.hash,
+      },
+      { replace: true, state: location.state },
+    );
+  }
+  function openCitationCheckShortcut() {
+    const currentWritingId = writingDocumentId(location.pathname);
+    const currentDoc = currentWritingId
+      ? data.documents.find(
+          (doc) =>
+            doc.id === currentWritingId &&
+            doc.researchId === researchId &&
+            !doc.archivedAt,
+        )
+      : undefined;
+    if (currentDoc) {
+      const params = new URLSearchParams(location.search);
+      params.set("panel", "citations");
+      params.delete("panelView");
+      params.delete("panelQuery");
+      navigate(
+        {
+          pathname: location.pathname,
+          search: `?${params.toString()}`,
+          hash: location.hash,
+        },
+        { replace: true, state: location.state },
+      );
+      return;
+    }
+    const latestDoc = data.documents
+      .filter((doc) => doc.researchId === researchId && !doc.archivedAt)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+    if (!latestDoc) {
+      toast.info(t("인용을 점검할 글이 아직 없어요."));
+      return;
+    }
+    navigate(`/r/${researchId}/docs/w/${latestDoc.id}?panel=citations`);
+  }
   function selectComposerCommand(id?: string) {
+    if (id === "find_papers") {
+      openPaperSearchShortcut();
+      return;
+    }
+    if (id === "check_citations") {
+      openCitationCheckShortcut();
+      return;
+    }
     setWebSearch(id === "web_search");
     setCalendar(id === "calendar");
     setDrafting(id === "draft");

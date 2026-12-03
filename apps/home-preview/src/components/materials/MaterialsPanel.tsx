@@ -3,7 +3,8 @@ import { usePanelNav } from "@/lib/use-panel-nav";
 import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { MaterialsOpen } from "@/lib/side-panel";
 import { Link, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -49,10 +50,12 @@ import "./materials-panel.css";
  */
 export function MaterialsPanel({
   researchId,
+  request,
   onClose,
   onAsk,
 }: {
   researchId: string;
+  request?: MaterialsOpen | null;
   onClose(): void;
   /** 연구 도우미를 열고, 자료 훑어보기에서 넘어올 때는 근거 칩을 함께 놓습니다. */
   onAsk(context?: AIContext): void;
@@ -62,6 +65,22 @@ export function MaterialsPanel({
   const pending = useRef<Material[]>([]);
   const failed = useRef(new WeakMap<WorkMeta["cslJson"], Material>());
   const [tab, setTab] = useState("materials");
+  const [searchPrefill, setSearchPrefill] = useState<{
+    query: string;
+    at: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!request) return;
+    if (request.view === "search") {
+      setTab("search");
+      nav.reset();
+      setOpenKey(null);
+      if (request.query) {
+        setSearchPrefill({ query: request.query, at: request.at });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request?.at]);
   const selectedWork = nav.view?.startsWith("work:") ? Number(nav.view.slice(5)) : undefined;
   const isSearch = selectedWork !== undefined || (!nav.view && tab === "search");
   const selectedMaterial = nav.view?.startsWith("material:") ? nav.view.slice(9) : undefined;
@@ -315,6 +334,7 @@ export function MaterialsPanel({
           active={isSearch}
           mode={mode}
           materials={materials}
+          prefill={searchPrefill}
           selected={selectedWork}
           onDetail={(index) => nav.push(`work:${index}`)}
           onSave={saveReference}

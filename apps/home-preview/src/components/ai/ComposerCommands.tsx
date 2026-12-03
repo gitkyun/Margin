@@ -76,6 +76,36 @@ export function findComposerCommand(
   return COMPOSER_COMMANDS.find((c) => c.id === mode);
 }
 
+/**
+ * `/논문 찾기` 바로가기에서 입력창 내용 중 검색어로 넘길 글자만 꺼냅니다.
+ * `/`나 명령 이름 앞부분만 입력한 경우에는 빈 문자열을 돌려줍니다.
+ */
+export function extractPaperSearchQuery(
+  draft: string,
+  commandLabel: string,
+): string {
+  const trimmed = draft.trim();
+  if (!trimmed) return "";
+  if (!trimmed.startsWith("/")) return trimmed;
+  const afterSlash = trimmed.slice(1).trim();
+  if (!afterSlash) return "";
+  const normalizedLabel = commandLabel.trim();
+  const compactLabel = normalizedLabel.replace(/\s+/g, "");
+  if (afterSlash.startsWith(normalizedLabel)) {
+    return afterSlash.slice(normalizedLabel.length).trim();
+  }
+  if (afterSlash.startsWith(compactLabel)) {
+    return afterSlash.slice(compactLabel.length).trim();
+  }
+  if (
+    normalizedLabel.startsWith(afterSlash) ||
+    compactLabel.startsWith(afterSlash.replace(/\s+/g, ""))
+  ) {
+    return "";
+  }
+  return afterSlash;
+}
+
 /** 설명 문장으로만 맞으면 이름으로 맞은 것보다 아래에 둬요. */
 const DESCRIPTION_WEIGHT = 0.5;
 
