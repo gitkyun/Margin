@@ -4,12 +4,10 @@ import { Input } from "@/components/ui/input";
 import {
   BrandMark,
   BrandWordmark,
-  AssistantMascot,
 } from "@/components/brand/Brand";
 import { useState, useEffect, type ReactNode } from "react";
 import { useTheme } from "@/lib/theme";
 import { Link, useSearchParams, useLocation } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Icon } from "@/components/icons";
 import { Disclosure } from "@/components/ui/disclosure";
 import { t } from "@/lib/i18n";
@@ -21,14 +19,17 @@ import { FooterGlyphField } from "@/components/marketing/FooterGlyphField";
 import { PublicNavigation } from "@/components/marketing/PublicNavigation";
 import { LanguageMenu } from "@/components/LanguageMenu";
 import {
-  WorkflowStack,
-  useStackedWorkflow,
-} from "@/components/marketing/WorkflowStack";
+  DEMO_STEPS,
+  DemoSceneView,
+  EvidenceSection,
+  IntroDemo,
+  IntroDemoProvider,
+  ReviewRoles,
+  type DemoScene,
+} from "@/components/marketing/IntroDemo";
 import {
-  MergeFlow,
   SpotlightCard,
   StartGlow,
-  ComparePreview,
 } from "@/components/marketing/MarketingEffects";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@montage-ui/core";
@@ -39,45 +40,6 @@ import { TextLink } from "@/components/common";
 
 /** 히어로 제목 등장(최대 600ms)이 끝난 뒤에 시작 버튼 강조를 돌립니다. */
 const HERO_SETTLE_MS = 700;
-
-const journey = [
-  {
-    label: t("미팅 기록"),
-    icon: "mic",
-    title: t("미팅 원문에서 피드백을 골라내요"),
-    body: t(
-      "녹음과 한국어 받아쓰기로 미팅을 기록해요.",
-    ),
-    color: "blue",
-  },
-  {
-    label: t("수정 방법"),
-    icon: "sparkles",
-    title: t("연구 도우미가 수정 방법을 제안해요"),
-    body: t(
-      "수정 제안과 가정을 확인하고 필요한 방법을 골라요.",
-    ),
-    color: "sky",
-  },
-  {
-    label: t("원고 작성"),
-    icon: "edit",
-    title: t("버전을 남기고 바뀐 문장을 비교해요"),
-    body: t(
-      "비교할 시점에 버전을 직접 남겨요.",
-    ),
-    color: "azure",
-  },
-  {
-    label: t("교수 검토"),
-    icon: "check-circle",
-    title: t("항목마다 교수님 응답을 받아요"),
-    body: t(
-      "수정 설명과 파일을 담은 검토 링크를 교수님께 보내요.",
-    ),
-    color: "ice",
-  },
-];
 
 type FaqItem = readonly [question: string, answer: string];
 
@@ -154,21 +116,6 @@ function FaqList({ items }: { items: readonly FaqItem[] }) {
 }
 function ResearchMark({ small = false }: { small?: boolean }) {
   return <BrandMark className={`lp-mark ${small ? "lp-mark-small" : ""}`} />;
-}
-function AssistantFace({
-  active = false,
-  size = 40,
-}: {
-  active?: boolean;
-  size?: number;
-}) {
-  return (
-    <AssistantMascot
-      state={active ? "thinking" : "idea"}
-      active={active}
-      size={size}
-    />
-  );
 }
 export function PublicFrame({
   children,
@@ -303,178 +250,29 @@ export function PublicFrame({
     </div>
   );
 }
-/** 미리보기 창 상단 메뉴와 장면마다 켜지는 메뉴: 미팅 원문 → 미팅, 수정 방법 → 할 일(피드백), 글 → 글·자료, 검토 → 미팅(검토 보기) */
-const PREVIEW_MENUS = [t("홈"), t("미팅"), t("할 일"), t("글·자료")];
-const PREVIEW_MENU_OF_SCENE = [1, 2, 3, 1];
-function ProductPreview({ index }: { index: number }) {
-  const content = [
-    <div className="lp-preview-note" key="note">
-      <span className="lp-preview-tag">
-        <Icon name="microphone" size={14} />
-        {t("미팅 원문")}
-      </span>
-      <p className="lp-demo-title">{t("비교 기준을 더 분명히 해볼까요?")}</p>
-      <p>
-        {t(
-          "연구 목적, 자료 수집 방법, 분석 관점을 나누어 비교해 주세요. 다음 미팅에는 기준을 고른 이유도 설명해 주세요.",
-        )}
-      </p>
-      <div className="lp-note-candidates">
-        <span>
-          <Icon name="feedback" size={16} />
-          {t("피드백 1개")}
-        </span>
-        <span>
-          <Icon name="tasks" size={16} />
-          {t("결정 사항 1개")}
-        </span>
-        <span>
-          <Icon name="help" size={16} />
-          {t("질문 1개")}
-        </span>
-      </div>
-    </div>,
-    <div className="lp-preview-ai" key="ai">
-      <div className="lp-assistant-name">
-        <AssistantFace />
-        <span>
-          {t("연구 도우미")}
-          <small>{t("선택한 피드백으로 수정 방법 제안")}</small>
-        </span>
-      </div>
-      <div className="lp-method">
-        <span>{t("방법 1")}</span>
-        <p className="lp-demo-title">
-          {t("세 가지 기준으로 비교표 다시 만들기")}
-        </p>
-        <p>{t("연구 목적 · 자료 수집 방법 · 분석 관점")}</p>
-        <span className="lp-example-selected">
-          <Icon name="check" size={14} />
-          {t("선택한 방법")}
-        </span>
-      </div>
-      <div className="lp-method lp-method-alt">
-        <span>{t("방법 2")}</span>
-        <p className="lp-demo-title">
-          {t("핵심 선행연구 두 편을 깊게 비교하기")}
-        </p>
-      </div>
-      <div className="lp-model-meta">
-        <Icon name="sparkles" size={14} />
-        {t("보통")}
-        <em>{t("예시 · 실제 AI 결과 아님")}</em>
-      </div>
-    </div>,
-    <div className="lp-preview-writing" key="writing">
-      <div className="lp-version-top">
-        <span>
-          <Icon name="file" size={16} />
-          {t("연구 계획서")}
-        </span>
-        <span>{t("버전 v2")}</span>
-      </div>
-      <p className="lp-demo-title">{t("2. 선행연구 비교")}</p>
-      <p>
-        {t("본 연구는 선행연구를")}{" "}
-        <mark>{t("연구 목적, 자료 수집 방법, 분석 관점")}</mark>
-        {t("에 따라 비교한다.")}
-      </p>
-      <div className="lp-writing-ghosts">
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="lp-version-bottom">
-        <span>
-          <Icon name="check-circle" size={14} />
-          {t("v1과 달라진 부분")}
-        </span>
-        <Icon name="layers" size={18} />
-      </div>
-    </div>,
-    <div className="lp-preview-review" key="review">
-      <span className="lp-preview-tag">
-        <Icon name="lock" size={14} />
-        {t("지정 교수에게만 공개")}
-      </span>
-      <p className="lp-demo-title">{t("선행연구 비교표 수정")}</p>
-      <p>
-        {t(
-          "비교 기준을 세 가지로 나누고, 각 기준을 선택한 이유를 덧붙였습니다.",
-        )}
-      </p>
-      <div className="lp-review-file">
-        <Icon name="file" size={23} />
-        <span>
-          {t("연구계획서_v2.pdf")}
-          <small>{t("볼 위치 4~5쪽 · 보낸 파일 그대로")}</small>
-        </span>
-      </div>
-      <div className="lp-reviewed">
-        <Icon name="check-circle" size={17} />
-        {t("수정 내용 확인")}
-      </div>
-    </div>,
-  ];
+export function LandingPage({ signedIn = false }: { signedIn?: boolean }) {
   return (
-    <div className="lp-product-window">
-      <div className="lp-window-top">
-        <span className="lp-window-dots">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span>{t("내 연구")}</span>
-        {/* 로그인 뒤 화면처럼 상단 메뉴 넷(IA v2 07 §6). 장면이 있는 메뉴가 켜집니다. */}
-        <span className="lp-mini-menu" aria-hidden="true">
-          {PREVIEW_MENUS.map((label, menu) => (
-            <span
-              key={label}
-              className={
-                menu === PREVIEW_MENU_OF_SCENE[index] ? "selected" : ""
-              }
-            >
-              {label}
-            </span>
-          ))}
-        </span>
-        <span className="lp-window-example">{t("사용 예시")}</span>
-      </div>
-      <div className="lp-window-body">
-        <AnimatePresence mode="wait">
-          <motion.div
-            className="lp-window-content"
-            key={index}
-            initial={{ opacity: 0, y: 7 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18 }}
-          >
-            {content[index]}
-            <div className="lp-window-filler" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-    </div>
+    <IntroDemoProvider>
+      <Landing signedIn={signedIn} />
+    </IntroDemoProvider>
   );
 }
-export function LandingPage({ signedIn = false }: { signedIn?: boolean }) {
+
+function Landing({ signedIn }: { signedIn: boolean }) {
   const { resolvedTheme } = useTheme();
-  const [scene, setScene] = useState(0),
-    [feature, setFeature] = useState(0);
-  const reduced = useReducedMotion();
-  const stacked = useStackedWorkflow();
+  const showDemo = () => {
+    const demo = document.getElementById("demo");
+    demo?.scrollIntoView({ block: "start" });
+    demo?.focus({ preventScroll: true });
+  };
   return (
     <PublicFrame signedIn={signedIn}>
       <section className="lp-hero">
         <div className="lp-hero-copy">
+          <p className="lp-hero-intro">
+            <ResearchMark small />
+            {t("대학원생과 지도교수를 위한 연구 협업")}
+          </p>
           <h1>
             <RevealLine>{t("흩어진 기록을 모아,")}</RevealLine>
             <br />
@@ -483,25 +281,23 @@ export function LandingPage({ signedIn = false }: { signedIn?: boolean }) {
             </RevealLine>
           </h1>
           <p>
-            {t("미팅 메모, 피드백, 할 일, 원고 버전을 연구별로 정리하고")}
+            {t("미팅의 피드백을 할 일과 원고 수정으로 이어가세요.")}
             <br />
-            {t("고친 내용은 교수님께 검토를 요청할 수 있어요.")}
+            {t("고친 내용의 검토를 요청하고, 교수님의 응답까지 함께 남겨요.")}
           </p>
           <div className="lp-hero-actions">
+            <Button size="lg" onClick={showDemo}>
+              {t("예시로 둘러보기")}
+              <Icon name="chevron-down" variant="thick" size={18} />
+            </Button>
             <StartGlow delay={HERO_SETTLE_MS}>
-              <Button asChild size="lg">
+              <Button asChild variant="outline" size="lg">
                 <Link to={signedIn ? "/r" : "/signup"}>
                   {signedIn ? t("내 연구 열기") : t("시작하기")}
-                  <Icon name="arrow-right" variant="thick" size={19} />
+                  <Icon name="arrow-right" size={17} />
                 </Link>
               </Button>
             </StartGlow>
-            <Button asChild variant="outline" size="lg">
-              <a href="#workflow">
-                {t("사용 방법 보기")}
-                <Icon name="chevron-down" size={16} />
-              </a>
-            </Button>
           </div>
         </div>
         <div className="lp-hero-stage">
@@ -514,200 +310,46 @@ export function LandingPage({ signedIn = false }: { signedIn?: boolean }) {
             skyBottomColor={resolvedTheme === "dark" ? "#121d30" : "#d6eafe"}
             sunIntensity={0}
           />
-          <div className="lp-hero-demo">
-            <div
-              className="lp-demo-tabs"
-              role="group"
-              aria-label={t("기능 미리보기")}
-            >
-              {journey.map((item, i) => (
-                <button
-                  key={item.label}
-                  aria-pressed={scene === i}
-                  onClick={() => setScene(i)}
-                >
-                  <Icon name={item.icon} size={16} />
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <ProductPreview index={scene} />
-          </div>
+          <IntroDemo />
           <span className="lp-hero-caption">
-            {t("미팅 기록부터 교수 검토까지 한 연구에 모여요.")}
+            {t("피드백을 하나 고르면 수정 방법, 할 일, 원고, 교수 검토까지 같은 선택이 이어져요.")}
           </span>
         </div>
       </section>
-      <section className="lp-section lp-features" id="features">
+      <section className="lp-section lp-evidence-section" id="evidence">
         <div className="lp-section-heading">
-          <h2>{t("주요 기능")}</h2>
+          <h2>
+            {t("바뀐 문장 옆에")}
+            <br />
+            {t("고친 이유가 남아요")}
+          </h2>
+          <p>{t("버전은 저장과 따로, 비교하고 싶은 시점에 직접 남겨요.")}</p>
         </div>
-        <div className="lp-bento">
-          <SpotlightCard className="lp-feature-card lp-feature-wide">
-            <div className="lp-feature-visual lp-merge-visual">
-              <MergeFlow />
-            </div>
-            <div className="lp-feature-copy">
-              <span className="lp-feature-icon">
-                <Icon name="layers" size={22} />
-              </span>
-              <h3>{t("지난 피드백을 쉽게 찾아요")}</h3>
-              <p>
-                {t("미팅 메모에서 정리한 피드백은 원문과 함께 남아요.")}
-                <br />
-                {t("할 일에서도 연결된 피드백을 바로 확인할 수 있어요.")}
-              </p>
-              <Link className="lp-feature-more" to="/features?view=meeting">
-                {t("자세히 보기")} <Icon name="arrow-right" size={15} />
-              </Link>
-            </div>
-          </SpotlightCard>
-          <SpotlightCard className="lp-feature-card lp-feature-ai">
-            <div className="lp-feature-visual">
-              <div className="lp-cute-chat">
-                <AssistantFace size={64} />
-                <div className="lp-chat-bubble">
-                  {t("비교표를 어떻게 고칠까요?")}
-                  <span>{t("선택한 피드백 1개")}</span>
-                </div>
-                <div className="lp-chat-response">
-                  <Icon name="sparkles" size={17} />
-                  {t("수정 방법 두 가지를 제안할게요.")}
-                </div>
-                <div className="lp-chat-composer">
-                  <span>{t("궁금한 내용을 적어 주세요")}</span>
-                  <Icon name="paperclip" size={16} />
-                  <span className="lp-think-chip">
-                    {t("보통")}
-                    <Icon name="chevron-down" size={11} />
-                  </span>
-                  <Icon name="arrow-up" size={17} />
-                </div>
-              </div>
-            </div>
-            <div className="lp-feature-copy">
-              <span className="lp-feature-icon">
-                <Icon name="sparkles" size={22} />
-              </span>
-              <h3>{t("AI 제안은 직접 골라요")}</h3>
-              <p>
-                {t("원문, AI 제안, 확인할 가정을 따로 보여 줘요.")}
-              </p>
-              <Link className="lp-feature-more" to="/features?view=ai">
-                {t("자세히 보기")} <Icon name="arrow-right" size={15} />
-              </Link>
-            </div>
-          </SpotlightCard>
-          <SpotlightCard className="lp-feature-card lp-feature-writing">
-            <div className="lp-feature-visual" id="writing-preview">
-              <ComparePreview
-                before={t("선행연구를 비교해 보았다. 기존 연구와 차이가 있다.")}
-                after={t(
-                  "선행연구를 연구 목적·자료 수집 방법·분석 관점에 따라 비교하였다.",
-                )}
-              />
-            </div>
-            <div className="lp-feature-copy">
-              <span className="lp-feature-icon">
-                <Icon name="edit" size={22} />
-              </span>
-              <h3>{t("이전 원고와 바뀐 부분을 확인해요")}</h3>
-              <p>
-                {t(
-                  "비교할 버전을 직접 남기고 수정 결과를 기록해요.",
-                )}
-              </p>
-              <Link className="lp-feature-more" to="/features?view=writing">
-                {t("자세히 보기")} <Icon name="arrow-right" size={15} />
-              </Link>
-            </div>
-          </SpotlightCard>
-          <SpotlightCard className="lp-feature-card lp-feature-review">
-            <div className="lp-feature-visual" id="review-preview">
-              <div className="lp-review-stack">
-                <div>
-                  <Icon name="file" size={22} />
-                  <span>
-                    {t("연구계획서_v2.pdf")}
-                    <small>{t("보낸 설명과 파일 그대로")}</small>
-                  </span>
-                  <span>v2</span>
-                </div>
-                <div>
-                  <span className="lp-professor-avatar">{t("교")}</span>
-                  <span>
-                    {t("비교 기준이 더 명확해졌네요.")}
-                    <small>{t("수정 내용 확인")}</small>
-                  </span>
-                  <Icon name="check-circle" size={22} />
-                </div>
-              </div>
-            </div>
-            <div className="lp-feature-copy">
-              <span className="lp-feature-icon">
-                <Icon name="check-circle" size={22} />
-              </span>
-              <h3>{t("항목마다 교수님 응답을 받아요")}</h3>
-              <p>
-                {t(
-                  "검토 링크를 받은 교수님이 항목마다 응답할 수 있어요.",
-                )}
-              </p>
-              <Link className="lp-feature-more" to="/features?view=review">
-                {t("자세히 보기")} <Icon name="arrow-right" size={15} />
-              </Link>
-            </div>
-          </SpotlightCard>
-        </div>
+        <EvidenceSection />
+        <Link className="lp-section-link" to="/features?view=writing">
+          {t("원고 작성 자세히 보기")} <Icon name="arrow-right" size={15} />
+        </Link>
       </section>
-      {stacked ? (
-        <WorkflowStack
-          steps={journey}
-          renderPreview={(i) => <ProductPreview index={i} />}
-        />
-      ) : (
-        <section className="lp-workflow" id="workflow">
-          <div className="lp-workflow-select">
-            <h2>{t("이렇게 사용해요")}</h2>
-            <div role="group" aria-label={t("기능별 사용 방법")}>
-              {journey.map((j, i) => (
-                <button
-                  key={j.label}
-                  onClick={() => setFeature(i)}
-                  aria-pressed={feature === i}
-                >
-                  <Icon name={j.icon} size={23} />
-                  {j.label}
-                  <Icon name="arrow-right" size={19} />
-                </button>
-              ))}
-            </div>
-          </div>
-          <div
-            className={`lp-workflow-preview lp-tone-${journey[feature].color}`}
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={feature}
-                initial={{ opacity: 0, y: reduced ? 0 : 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <h3>{journey[feature].title}</h3>
-                <p>{journey[feature].body}</p>
-                <ProductPreview index={feature} />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </section>
-      )}
+      <section className="lp-section lp-roles-section" id="review">
+        <div className="lp-section-heading">
+          <h2>
+            {t("교수님께는")}
+            <br />
+            {t("검토할 것만 보여요")}
+          </h2>
+          <p>{PROFESSOR_VISIBILITY}</p>
+        </div>
+        <ReviewRoles />
+        <Link className="lp-section-link" to="/features?view=review">
+          {t("교수 검토 자세히 보기")} <Icon name="arrow-right" size={15} />
+        </Link>
+      </section>
       <section className="lp-section lp-capabilities" id="ai-work">
         <div className="lp-section-heading">
           <h2>
             {t("녹음부터 일정 조율까지,")}
             <br />
-            {t("연구에 필요한 기능")}
+            {t("연구를 이어주는 도구")}
           </h2>
           <p>{t("AI 없이도 기록, 자료, 일정 기능을 모두 쓸 수 있어요.")}</p>
         </div>
@@ -715,38 +357,40 @@ export function LandingPage({ signedIn = false }: { signedIn?: boolean }) {
           {[
             {
               icon: "mic",
+              view: "meeting",
               title: t("녹음과 받아쓰기"),
               body: t("녹음하며 한국어로 받아쓴 글을 남겨요."),
+              sample: t("02:14 · 비교 기준을 더 분명히 해볼까요?"),
             },
             {
               icon: "calendar",
+              view: "meeting",
               title: t("미팅 준비"),
               body: t("교수님께 보여 드릴 파일과 질문을 모아 둬요."),
+              sample: t("12월 9일 · 질문 1개, 파일 1개"),
             },
             {
               icon: "folder",
+              view: "writing",
               title: t("자료"),
-              body: t(
-                "파일 버전과 그 파일을 쓴 기록을 확인해요.",
-              ),
+              body: t("파일 버전과 그 파일을 쓴 기록을 확인해요."),
+              sample: t("연구계획서 v2 · 미팅 2회에서 사용"),
             },
             {
               icon: "users",
+              view: "review",
               title: t("공동연구자"),
-              body: t(
-                "동료와 기록을 공유하고 미팅 시간을 맞춰요.",
-              ),
+              body: t("동료와 기록을 공유하고 미팅 시간을 맞춰요."),
+              sample: t("공동 기록 · 개인 메모는 비공개"),
             },
           ].map((c) => (
             <SpotlightCard key={c.title} className="lp-capability">
-              <Link
-                className="lp-capability-link"
-                to={`/features?view=${({ mic: "meeting", calendar: "meeting", folder: "writing", users: "review" } as Record<string, string>)[c.icon]}`}
-              >
+              <Link className="lp-capability-link" to={`/features?view=${c.view}`}>
                 <Icon name={c.icon} size={27} />
                 <div>
                   <h3>{c.title}</h3>
                   <p>{c.body}</p>
+                  <span className="lp-capability-sample">{c.sample}</span>
                 </div>
                 <span className="lp-capability-arrow">
                   <Icon name="arrow-right" size={20} />
@@ -755,6 +399,45 @@ export function LandingPage({ signedIn = false }: { signedIn?: boolean }) {
             </SpotlightCard>
           ))}
         </div>
+      </section>
+      <section className="lp-section lp-trust" id="privacy-ai">
+        <div className="lp-section-heading">
+          <h2>
+            {t("내 기록과 AI는")}
+            <br />
+            {t("이렇게 다뤄요")}
+          </h2>
+          <Link className="lp-section-link" to="/privacy">
+            {t("자료와 개인정보 보기")} <Icon name="arrow-right" size={15} />
+          </Link>
+        </div>
+        <dl className="lp-trust-list">
+          <div>
+            <dt>
+              <Icon name="lock" size={20} />
+              {t("기본은 나만 보기")}
+            </dt>
+            <dd>{PRIVATE_BY_DEFAULT}</dd>
+          </div>
+          <div>
+            <dt>
+              <Icon name="sparkles" size={20} />
+              {t("AI는 요청할 때만")}
+            </dt>
+            <dd>
+              {t("AI는 직접 요청할 때만 실행되고, 직접 고른 제안만 기록에 들어가요. 원문, AI 제안, 확인할 가정을 나눠 보여 줘요.")}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Icon name="check-circle" size={20} />
+              {t("결정은 사람이")}
+            </dt>
+            <dd>
+              {t("제안을 골라도 할 일이 끝나거나 원고가 바뀌지 않아요. 할 일 완료와 교수님 응답도 따로 남아요.")}
+            </dd>
+          </div>
+        </dl>
       </section>
       <section className="lp-section lp-pricing" id="plans">
         <div className="lp-section-heading lp-heading-centered">
@@ -775,118 +458,104 @@ export function LandingPage({ signedIn = false }: { signedIn?: boolean }) {
             <Icon name="arrow-right" size={17} />
           </Link>
         </div>
-        <FaqList items={INTRO_FAQ} />
+        <FaqList items={[...INTRO_FAQ, ...GUIDE_FAQ.slice(2)]} />
       </section>
       <section className="lp-close">
         <BrandMark inverse />
-        <h2>{t("마진 시작하기")}</h2>
-        <StartGlow tone="on-brand">
-          <Link
-            className="lp-button lp-button-on-brand"
-            to={signedIn ? "/r" : "/signup"}
-          >
-            {signedIn ? t("내 연구 열기") : t("시작하기")}
-            <Icon name="arrow-right" variant="thick" size={20} />
-          </Link>
-        </StartGlow>
+        <h2>{t("다음 미팅의 기록부터 마진에 남겨보세요.")}</h2>
+        <div className="lp-close-actions">
+          <StartGlow tone="on-brand">
+            <Link
+              className="lp-button lp-button-on-brand"
+              to={signedIn ? "/r" : "/signup"}
+            >
+              {signedIn ? t("내 연구 열기") : t("시작하기")}
+              <Icon name="arrow-right" variant="thick" size={20} />
+            </Link>
+          </StartGlow>
+          <button type="button" className="lp-close-demo" onClick={showDemo}>
+            {t("예시 다시 보기")}
+          </button>
+        </div>
       </section>
     </PublicFrame>
   );
 }
 
-const tourViews = ["meeting", "ai", "writing", "review"];
-const tourDetails = [
-  [
-    [
-      t("남길 내용"),
-      t("미팅 메모와 녹음, 받아쓴 글, 다음 질문을 남겨요."),
+const tourViews = ["meeting", "ai", "writing", "review"] as const;
+/** 기능 상세 네 쪽(설계안 7절): 쪽마다 다른 질문, 제목, 구성, 대표 조작 */
+const tourPages = [
+  {
+    question: t("교수님이 정확히 뭐라고 하셨는지, 다음 미팅 전에 다시 찾을 수 있나요?"),
+    title: t("미팅의 피드백을 원문과 함께 남겨요."),
+    action: t("피드백을 눌러 원래 발화 구간을 확인해 보세요."),
+    steps: [
+      t("녹음하며 한국어로 받아쓴 글이 시각과 함께 남아요."),
+      t("원문을 보며 피드백, 결정 사항, 질문을 정리해요. 직접 쓰거나 AI 제안 중 필요한 항목만 골라요."),
+      t("정리한 항목은 원래 발화 시각을 기억해서, 언제든 그 구간으로 돌아가요."),
+      t("피드백에서 만든 할 일과 자료를 다음 미팅 준비에 넣어 둬요."),
+      t("녹음 없이 직접 적어도 같은 방식으로 정리할 수 있어요."),
     ],
-    [
-      t("정리하기"),
-      t(
-        "원문을 보며 피드백, 결정 사항, 질문을 직접 정리하거나 AI 제안 중 필요한 항목을 선택해요.",
-      ),
+    note: t("예시의 받아쓴 글은 준비된 문장이에요. 실제 받아쓰기 품질을 보장하는 예시가 아니에요."),
+  },
+  {
+    question: t("AI가 무엇을 근거로 어떤 방법을 제안하고, 나는 어디까지 결정하나요?"),
+    title: t("제안과 가정을 확인하고, 수정 방법을 골라요."),
+    action: t("두 방법을 번갈아 골라 할 일 초안이 어떻게 바뀌는지 보세요."),
+    steps: [
+      t("고른 피드백과 이 연구의 기록을 바탕으로 연구 도우미가 방법을 제안해요."),
+      t("방법마다 설명, 확인할 가정, 할 일 초안이 따로 나와요."),
+      t("방법을 골라도 원고가 바뀌거나 할 일이 끝나지 않아요."),
+      t("고른 방법은 할 일로 만들 수 있고, 원래 피드백 출처가 함께 남아요."),
+      t("AI 없이 직접 방법을 적어도 돼요. 선택하지 않은 제안은 공유되지 않아요."),
     ],
-    [
-      t("다음 미팅"),
-      t(
-        "할 일과 자료를 다음 미팅 준비에 넣어 두고, 지난 기록도 다시 볼 수 있어요.",
-      ),
+    note: t("피드백을 고르는 것은 집중할 대상을 정하는 일이에요. 연구 도우미가 읽는 범위를 그 하나로 줄이는 뜻은 아니에요."),
+  },
+  {
+    question: t("무엇을 왜 고쳤고, 어느 시점과 비교하는지 남길 수 있나요?"),
+    title: t("바뀐 문장과 고친 이유를 함께 확인해요."),
+    action: t("가운데 손잡이를 움직여 두 버전의 같은 문단을 비교해 보세요."),
+    steps: [
+      t("고칠 문단과 연결된 피드백을 함께 열어 둬요."),
+      t("저장만으로는 버전이 생기지 않아요. 비교하고 싶은 시점에 ‘지금 버전 남기기’로 직접 남겨요."),
+      t("두 버전의 같은 문단을 나란히 놓고 바뀐 문장을 확인해요."),
+      t("바꾼 이유에서 원래 피드백으로 돌아갈 수 있어요."),
+      t("수정 설명과 그 시점의 PDF를 검토 요청에 넣을 준비를 해요."),
     ],
-  ],
-  [
-    [
-      t("읽는 기록"),
-      t("연구 도우미는 이 연구의 미팅, 피드백, 문서, 자료를 읽어요."),
+    note: t("예시의 수정 문단은 준비된 예시예요. AI가 원고를 자동으로 써 주는 기능이 아니에요."),
+  },
+  {
+    question: t("교수님께 무엇이 보이고, 다시 고치면 이전 응답은 어떻게 남나요?"),
+    title: t("고친 내용을 보내고, 항목마다 응답을 받아요."),
+    action: t("교수 화면으로 바꾸고 ‘추가 수정 필요’를 골라 보세요."),
+    steps: [
+      t("검토 항목마다 수정 설명과 보낼 파일, 볼 위치를 적어요."),
+      t("볼 위치는 확인할 곳을 안내할 뿐이에요. 보낸 파일 전체가 공유돼요."),
+      t("링크를 만든 뒤 복사해서 직접 전달해요. 자동으로 보내지지 않아요."),
+      t("교수님은 항목마다 ‘수정 내용 확인’ 또는 ‘추가 수정 필요’를 남기고, ‘추가 수정 필요’에는 이유를 적어요."),
+      t("다시 고친 항목은 2차, 3차 검토로 따로 쌓이고, 이전 설명·파일·응답은 그대로 남아요."),
     ],
-    [
-      t("읽고 판단하기"),
-      t(
-        "원문에서 확인한 내용, 제안하는 수정 방법, 확인할 가정을 나눠서 보여 줘요.",
-      ),
-    ],
-    [
-      t("선택한 다음"),
-      t(
-        "고른 방법은 고쳐서 저장하고, 필요하면 할 일로 만들어요. 선택하지 않은 AI 제안은 공유되지 않아요.",
-      ),
-    ],
-  ],
-  [
-    [
-      t("작성할 문서"),
-      t("연구 계획서와 원고를 쓰고, 비교할 버전은 저장과 따로 직접 남겨요."),
-    ],
-    [
-      t("버전 비교"),
-      t(
-        "두 버전에서 바뀐 문장을 비교해요. 이전 버전으로 되돌려도 기존 버전은 지워지지 않고 새 버전이 생겨요.",
-      ),
-    ],
-    [
-      t("검토 준비"),
-      t("수정 설명과 그 시점의 PDF를 묶어 검토 요청에 넣을 항목을 준비해요."),
-    ],
-  ],
-  [
-    [t("공개 범위"), PROFESSOR_VISIBILITY],
-    [
-      t("항목별 응답"),
-      t(
-        "교수님은 항목마다 ‘수정 내용 확인’ 또는 ‘추가 수정 필요’를 남기고, ‘추가 수정 필요’에는 이유를 댓글로 적어요.",
-      ),
-    ],
-    [
-      t("다시 고친 뒤"),
-      t(
-        "고친 항목만 다시 확인을 요청할 수 있어요. 새 검토가 2차, 3차로 추가되고 이전 파일과 응답은 그대로 남아요.",
-      ),
-    ],
-  ],
+    note: PROFESSOR_VISIBILITY,
+  },
 ];
 
 export function FeatureTourPage({ signedIn = false }: { signedIn?: boolean }) {
   const [params, setParams] = useSearchParams();
   const selected = Math.max(
     0,
-    tourViews.indexOf(params.get("view") ?? "meeting"),
-  );
+    tourViews.indexOf((params.get("view") ?? "meeting") as (typeof tourViews)[number]),
+  ) as DemoScene;
+  const page = tourPages[selected];
   return (
     <PublicFrame signedIn={signedIn}>
       <section className="lp-section lp-destination">
-        <div className="lp-destination-heading">
-          <h1>{t("미팅부터 교수 검토까지")}</h1>
-          <p>
-            {t("기능마다 무엇을 남기고 다음에 무엇을 할 수 있는지 확인하세요.")}
-          </p>
-        </div>
         <div className="lp-tour-layout">
           <div
             className="lp-tour-index"
             role="group"
             aria-label={t("둘러볼 기능 선택")}
           >
-            {journey.map((item, index) => (
+            {DEMO_STEPS.map((item, index) => (
               <button
                 key={item.label}
                 aria-pressed={selected === index}
@@ -907,29 +576,39 @@ export function FeatureTourPage({ signedIn = false }: { signedIn?: boolean }) {
               <Icon name="arrow-right" size={16} />
             </Link>
           </div>
-          <div
-            className={`lp-workflow-preview lp-tour-preview lp-tone-${journey[selected].color}`}
-          >
-            <div>
-              <h2>{journey[selected].title}</h2>
-              <p>{journey[selected].body}</p>
-              <ProductPreview index={selected} />
+          <div className="lp-tour-main">
+            <div className="lp-destination-heading">
+              <p className="lp-tour-question">{page.question}</p>
+              <h1>{page.title}</h1>
             </div>
+            <IntroDemoProvider key={selected} initialScene={selected} standalone>
+              <div className="lp-tour-stage">
+                <p className="lp-tour-action">
+                  <Icon name="info" size={15} />
+                  {page.action}
+                </p>
+                <div className="lp-product-window">
+                  <div className="lp-window-body">
+                    <div className="lp-window-content">
+                      <DemoSceneView scene={selected} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </IntroDemoProvider>
+            <ol className="lp-tour-steps">
+              {page.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <p className="lp-tour-note">{page.note}</p>
           </div>
         </div>
-        <dl className="lp-tour-details">
-          {tourDetails[selected].map(([title, description]) => (
-            <div key={title}>
-              <dt>{title}</dt>
-              <dd>{description}</dd>
-            </div>
-          ))}
-        </dl>
         <div className="lp-destination-next">
           <span>{t("연구를 만들고 미팅 기록부터 시작하세요.")}</span>
           <Button asChild size="lg">
-            <Link to={signedIn ? "/r" : "/login"}>
-              {signedIn ? t("내 연구 열기") : t("로그인")}
+            <Link to={signedIn ? "/r" : "/signup"}>
+              {signedIn ? t("내 연구 열기") : t("시작하기")}
               <Icon name="arrow-right" variant="thick" size={18} />
             </Link>
           </Button>
