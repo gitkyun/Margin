@@ -480,6 +480,7 @@ export interface CitationCheck extends BaseRecord {
   checkedAt: string;
   /** 근거 대조(검사 4·5). 서지 점검과 따로 저장하고, 원고가 바뀌면 claimHash로 오래된 결과를 가립니다. */
   support?: CitationSupport;
+  uncited?: import("./scholar/uncited-check").SavedUncited;
 }
 export type SubclaimStatus =
   | "supported"

@@ -224,6 +224,7 @@ export function readManuscript(text: string, citationStyle?: string) {
       claims[index].push(sentence);
   }
   return {
+    body,
     hasHeading: headingAt >= 0,
     sectionOffset:
       headingAt < 0

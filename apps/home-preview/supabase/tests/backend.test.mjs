@@ -1012,9 +1012,23 @@ test('citation checks require a readable document and stay private to their auth
   const saved = await save('citationChecks', {...value, visibility: 'shared'})
   assert.equal(saved.visibility, 'private')
   assert.equal((await call('rms_bootstrap')).citationChecks.find(row => row.id === checkId).versionId, versionId)
+  const uncitedId = '99aadf82-23bf-4bd3-b453-b283130c9f65'
+  const uncitedValue = {
+    ...base(uncitedId), documentId, versionId: null, visibility: 'private',
+    createdBy: ids.student, updatedBy: ids.student, entryIndex: 0,
+    entryText: 'citation_uncited', entryHash: '11224455', checkedAt: value.checkedAt,
+    bib: {verdict: 'excluded', fields: []},
+    uncited: {
+      scope: 'full', sentenceCount: 1, totalCount: 1, revision: 1,
+      rows: [{index: 1, reason: 'causal', note: 'Check the source.', text: 'Writing tools halve the time.', hash: '0a0b0c0d'}],
+    },
+  }
+  const uncited = await save('citationChecks', uncitedValue)
+  assert.deepEqual(await save('citationChecks', uncitedValue), uncited)
+  assert.deepEqual((await call('rms_bootstrap')).citationChecks.find(row => row.id === uncitedId).uncited, uncitedValue.uncited)
   for (const id of [ids.professor, ids.stranger, null]) {
     await as(id)
-    if (id) assert.equal((await call('rms_bootstrap')).citationChecks.some(row => row.id === checkId), false)
+    if (id) assert.equal((await call('rms_bootstrap')).citationChecks.some(row => [checkId, uncitedId].includes(row.id)), false)
     await failure(() => save('citationChecks', value), '42501')
   }
 })
