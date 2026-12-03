@@ -81,6 +81,9 @@ import {
   ReviewRequestPatternPage,
   VersionPatternPage,
 } from "./pages/work-patterns";
+import { paddingComponentEntries } from "./pages/padding-components";
+import { kokonutComponentEntries } from "./pages/kokonut-components";
+import { libraryComponentEntries } from "./pages/library-components";
 import { UpdatesPage } from "./pages/updates";
 import {
   HomeMock,
@@ -268,6 +271,37 @@ const PATTERN_SECTIONS: NavSection[] = [
   },
 ];
 
+const PADDING_COMPONENT_ENTRIES: Entry[] = [
+  { route: "components/button", title: "Button", description: "기본·보조·유리·위험 행동 버튼과 크기·아이콘 규칙", keywords: ["버튼", "button", "cta"], tag: "renewed", render: () => <ButtonPage /> },
+  { route: "components/action-button", title: "Action Button", description: "대기→진행→완료→오류 4상태 비동기 실행 버튼", keywords: ["실행 버튼", "비동기", "action"], tag: "new", render: () => <ActionButtonPage /> },
+  { route: "components/button-group", title: "Button Group", description: "글 선택 막대와 PDF 도구 막대용 유리·평면 묶음", keywords: ["버튼 묶음", "툴바", "toolbar"], tag: "new", render: () => <ButtonGroupPage /> },
+  { route: "components/chip", title: "Chip", description: "필터·선택 칩과 태그 그룹", keywords: ["칩", "필터", "태그", "chip", "tag"], tag: "new", render: () => <ChipPage /> },
+  { route: "components/segmented", title: "Segmented Control", description: "슬라이딩 렌즈로 보기를 전환하는 세그먼트 컨트롤", keywords: ["세그먼트", "보기 전환", "segmented"], tag: "renewed", render: () => <SegmentedPage /> },
+  { route: "components/tabs", title: "Tabs", description: "한 화면 안 하위 구역을 나누는 탭", keywords: ["탭", "tabs"], render: () => <TabsPage /> },
+  { route: "components/badge", title: "Badge", description: "기한·완료·상태를 알리는 의미 배지", keywords: ["배지", "상태", "badge"], tag: "renewed", render: () => <BadgePage /> },
+  { route: "components/notification-badge", title: "Notification Badge", description: "읽지 않은 알림 점과 숫자 배지", keywords: ["알림", "배지", "dot", "notification"], tag: "new", render: () => <NotificationBadgePage /> },
+  { route: "components/asset", title: "Asset", description: "목록 앞 아이콘·파일을 감싸는 표준 에셋 틀", keywords: ["에셋", "아이콘 틀", "asset"], tag: "new", render: () => <AssetPage /> },
+  { route: "components/surface", title: "Glass Surface", description: "떠 있는 층에 쓰는 thin·regular·thick 유리 틀", keywords: ["유리", "표면", "glass", "surface"], tag: "new", render: () => <SurfacePage /> },
+  { route: "components/slide", title: "Slide to Confirm", description: "공유 중지·완전 삭제 등 되돌릴 수 없는 동작 확인 슬라이더", keywords: ["슬라이드", "확인", "삭제", "slide"], tag: "renewed", render: () => <SlidePage /> },
+  { route: "components/accordion", title: "Accordion", description: "자주 묻는 질문과 부가 정보를 여닫는 접힘 목록", keywords: ["아코디언", "접기", "펼치기", "accordion"], tag: "new", render: () => <AccordionPage /> },
+  { route: "components/dialog", title: "Dialog", description: "두꺼운 유리 대화상자와 확인 창", keywords: ["대화상자", "모달", "dialog", "modal"], tag: "glass", render: () => <DialogPage /> },
+  { route: "components/menu", title: "Menu", description: "떠 있는 유리 드롭다운·더보기 메뉴", keywords: ["메뉴", "드롭다운", "menu", "dropdown"], tag: "glass", render: () => <MenuPage /> },
+  { route: "components/select", title: "Select", description: "단일 선택 드롭다운과 좁은 패널 선택기", keywords: ["선택", "셀렉트", "초성 검색", "select"], tag: "glass", render: () => <SelectPage /> },
+  { route: "components/controls", title: "Checkbox & Switch", description: "할 일 체크박스와 설정 켜기·끄기 스위치", keywords: ["체크박스", "스위치", "토글", "checkbox", "switch"], render: () => <ControlsPage /> },
+  { route: "components/input", title: "Input & Field", description: "한 줄·여러 줄 입력칸과 라벨·오류 메시지", keywords: ["입력", "폼", "input", "textarea", "field"], render: () => <InputPage /> },
+  { route: "components/tooltip", title: "Tooltip", description: "아이콘 버튼 설명과 단축키 힌트", keywords: ["툴팁", "힌트", "tooltip"], render: () => <TooltipPage /> },
+  { route: "components/callout", title: "Callout", description: "안내·주의·오류 본문 배너와 해결 행동", keywords: ["안내문", "콜아웃", "경고", "callout", "banner"], tag: "new", render: () => <CalloutPage /> },
+  { route: "components/feedback", title: "Empty & Toast", description: "빈 화면 안내와 실행 결과 토스트 알림", keywords: ["빈 화면", "토스트", "알림", "empty", "toast"], render: () => <FeedbackPage /> },
+  { route: "components/skeleton", title: "Skeleton", description: "콘텐츠 로딩 자리 표시 스켈레톤", keywords: ["스켈레톤", "로딩", "skeleton"], tag: "new", render: () => <SkeletonPage /> },
+  { route: "components/progress-circle", title: "Progress Circle", description: "파일 올리기 등 확정 진행률 원형 표시", keywords: ["진행률", "원형", "로딩", "progress"], tag: "new", render: () => <ProgressCirclePage /> },
+];
+
+const COMPONENT_SECTIONS: NavSection[] = [
+  { title: t("패딩 공용 부품"), entries: [...PADDING_COMPONENT_ENTRIES, ...paddingComponentEntries] },
+  { title: "AI", entries: kokonutComponentEntries },
+  { title: t("라이브러리"), entries: libraryComponentEntries },
+];
+
 const GROUPS: Group[] = [
   {
     id: "start",
@@ -427,30 +461,8 @@ const GROUPS: Group[] = [
   {
     id: "components",
     title: "컴포넌트",
-    entries: [
-      { route: "components/button", title: "Button", description: "기본·보조·유리·위험 행동 버튼과 크기·아이콘 규칙", keywords: ["버튼", "button", "cta"], tag: "renewed", render: () => <ButtonPage /> },
-      { route: "components/action-button", title: "Action Button", description: "대기→진행→완료→오류 4상태 비동기 실행 버튼", keywords: ["실행 버튼", "비동기", "action"], tag: "new", render: () => <ActionButtonPage /> },
-      { route: "components/button-group", title: "Button Group", description: "글 선택 막대와 PDF 도구 막대용 유리·평면 묶음", keywords: ["버튼 묶음", "툴바", "toolbar"], tag: "new", render: () => <ButtonGroupPage /> },
-      { route: "components/chip", title: "Chip", description: "필터·선택 칩과 태그 그룹", keywords: ["칩", "필터", "태그", "chip", "tag"], tag: "new", render: () => <ChipPage /> },
-      { route: "components/segmented", title: "Segmented Control", description: "슬라이딩 렌즈로 보기를 전환하는 세그먼트 컨트롤", keywords: ["세그먼트", "보기 전환", "segmented"], tag: "renewed", render: () => <SegmentedPage /> },
-      { route: "components/tabs", title: "Tabs", description: "한 화면 안 하위 구역을 나누는 탭", keywords: ["탭", "tabs"], render: () => <TabsPage /> },
-      { route: "components/badge", title: "Badge", description: "기한·완료·상태를 알리는 의미 배지", keywords: ["배지", "상태", "badge"], tag: "renewed", render: () => <BadgePage /> },
-      { route: "components/notification-badge", title: "Notification Badge", description: "읽지 않은 알림 점과 숫자 배지", keywords: ["알림", "배지", "dot", "notification"], tag: "new", render: () => <NotificationBadgePage /> },
-      { route: "components/asset", title: "Asset", description: "목록 앞 아이콘·파일을 감싸는 표준 에셋 틀", keywords: ["에셋", "아이콘 틀", "asset"], tag: "new", render: () => <AssetPage /> },
-      { route: "components/surface", title: "Glass Surface", description: "떠 있는 층에 쓰는 thin·regular·thick 유리 틀", keywords: ["유리", "표면", "glass", "surface"], tag: "new", render: () => <SurfacePage /> },
-      { route: "components/slide", title: "Slide to Confirm", description: "공유 중지·완전 삭제 등 되돌릴 수 없는 동작 확인 슬라이더", keywords: ["슬라이드", "확인", "삭제", "slide"], tag: "renewed", render: () => <SlidePage /> },
-      { route: "components/accordion", title: "Accordion", description: "자주 묻는 질문과 부가 정보를 여닫는 접힘 목록", keywords: ["아코디언", "접기", "펼치기", "accordion"], tag: "new", render: () => <AccordionPage /> },
-      { route: "components/dialog", title: "Dialog", description: "두꺼운 유리 대화상자와 확인 창", keywords: ["대화상자", "모달", "dialog", "modal"], tag: "glass", render: () => <DialogPage /> },
-      { route: "components/menu", title: "Menu", description: "떠 있는 유리 드롭다운·더보기 메뉴", keywords: ["메뉴", "드롭다운", "menu", "dropdown"], tag: "glass", render: () => <MenuPage /> },
-      { route: "components/select", title: "Select", description: "단일 선택 드롭다운과 좁은 패널 선택기", keywords: ["선택", "셀렉트", "초성 검색", "select"], tag: "glass", render: () => <SelectPage /> },
-      { route: "components/controls", title: "Checkbox & Switch", description: "할 일 체크박스와 설정 켜기·끄기 스위치", keywords: ["체크박스", "스위치", "토글", "checkbox", "switch"], render: () => <ControlsPage /> },
-      { route: "components/input", title: "Input & Field", description: "한 줄·여러 줄 입력칸과 라벨·오류 메시지", keywords: ["입력", "폼", "input", "textarea", "field"], render: () => <InputPage /> },
-      { route: "components/tooltip", title: "Tooltip", description: "아이콘 버튼 설명과 단축키 힌트", keywords: ["툴팁", "힌트", "tooltip"], render: () => <TooltipPage /> },
-      { route: "components/callout", title: "Callout", description: "안내·주의·오류 본문 배너와 해결 행동", keywords: ["안내문", "콜아웃", "경고", "callout", "banner"], tag: "new", render: () => <CalloutPage /> },
-      { route: "components/feedback", title: "Empty & Toast", description: "빈 화면 안내와 실행 결과 토스트 알림", keywords: ["빈 화면", "토스트", "알림", "empty", "toast"], render: () => <FeedbackPage /> },
-      { route: "components/skeleton", title: "Skeleton", description: "콘텐츠 로딩 자리 표시 스켈레톤", keywords: ["스켈레톤", "로딩", "skeleton"], tag: "new", render: () => <SkeletonPage /> },
-      { route: "components/progress-circle", title: "Progress Circle", description: "파일 올리기 등 확정 진행률 원형 표시", keywords: ["진행률", "원형", "로딩", "progress"], tag: "new", render: () => <ProgressCirclePage /> },
-    ],
+    entries: COMPONENT_SECTIONS.flatMap(({ entries }) => entries),
+    sections: COMPONENT_SECTIONS,
   },
   {
     id: "patterns",
@@ -628,6 +640,7 @@ function Catalog() {
   const [route, setRoute] = useState(readRoute);
   const { resolvedTheme, setTheme } = useTheme();
   const [searching, setSearching] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -662,6 +675,20 @@ function Catalog() {
 
   const group = GROUP_BY_ROUTE.get(entry.route) ?? GROUPS[0];
   const isHome = entry.route === "overview";
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !current) return;
+    if (nav.scrollWidth > nav.clientWidth) {
+      const left = current.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+      nav.scrollLeft += left - (nav.clientWidth - current.offsetWidth) / 2;
+    } else {
+      const top = current.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+      if (top < 0 || top + current.offsetHeight > nav.clientHeight) {
+        nav.scrollTop += top - (nav.clientHeight - current.offsetHeight) / 2;
+      }
+    }
+  }, [entry.route]);
   const docIndex = DOC_ORDER.findIndex((e) => e.route === entry.route);
   const prevEntry = docIndex > 0 ? DOC_ORDER[docIndex - 1] : null;
   const nextEntry = docIndex >= 0 && docIndex < DOC_ORDER.length - 1 ? DOC_ORDER[docIndex + 1] : null;
@@ -694,7 +721,7 @@ function Catalog() {
         </main>
       ) : (
         <div className="dsx-shell" data-wide={entry.wide || undefined}>
-          <nav className="dsx-nav" data-group={group.id} aria-label={`${group.title} 문서`}>
+          <nav ref={navRef} className="dsx-nav" data-group={group.id} aria-label={`${group.title} 문서`}>
             {(group.sections ?? [group]).map((section) => (
               <div className="dsx-nav-group" key={section.title}>
                 <p>{section.title}</p>

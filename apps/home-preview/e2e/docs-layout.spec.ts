@@ -25,3 +25,40 @@ test("긴 비공개 글 제목 옆의 자물쇠가 목록 안에 보인다", asy
   });
   expect(fullyInside).toBe(true);
 });
+
+test("패딩에서 새 부품과 라이브러리를 키워드로 찾고 좁은 다크 미리보기를 연다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.goto("/design-system.html#/components/button");
+
+  for (const [keyword, heading] of [
+    ["Kokonut UI", "AI Prompt"],
+    ["DateTimeField", "Date Field"],
+    ["ProgressStepIndicator", "Montage에서 그대로 쓰는 부품"],
+    ["react-dropzone", "외부 라이브러리"],
+  ]) {
+    await page.keyboard.press("Control+k");
+    const search = page.getByRole("dialog", { name: "문서 찾기" });
+    await search.getByRole("textbox").fill(keyword);
+    await search.getByRole("button", { name: new RegExp(heading) }).first().click();
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+  }
+
+  const main = page.getByRole("main");
+  await main.getByRole("button", { name: "다크", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await main.getByRole("button", { name: "좁은 폭 · 360px" }).click();
+  await expect(main.locator(".dsx-catalog-specimen")).toHaveAttribute("data-narrow", "true");
+  await expect(main.getByRole("cell", { name: "react-dropzone" })).toBeVisible();
+  // 스크롤바 폭은 운영체제마다 달라서 폭 숫자 대신 가로 넘침이 없는지 봅니다.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  expect(errors).toEqual([]);
+});
