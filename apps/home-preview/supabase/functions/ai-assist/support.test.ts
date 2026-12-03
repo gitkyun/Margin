@@ -23,10 +23,21 @@ describe("splitSourceSentences", () => {
     expect(truncated).toBe(false);
     expect(sentences.map((s) => [s.index, s.page, s.text])).toEqual([
       [1, 1, "Nanometre-scale thermometry in a living cell."],
-      [2, 1, "We demonstrate subkelvin sensitivity (Kucsko et al. 2013)."],
+      [2, 1, "We demonstrate sub-kelvin sensitivity (Kucsko et al. 2013)."],
       [3, 1, "See Fig. 2 for details."],
       [4, 2, "In total, 68% of participants revised their drafts."],
       [5, 2, "학생들은 수정했다."],
+    ]);
+  });
+
+  it("PDF가 띄워 놓은 소수에서 문장을 나누지 않는다", () => {
+    const { sentences } = splitSourceSentences(
+      "[8쪽]\nTraining took 3 . 5 days on 8 P100 GPUs. We used Adam. It scored 28 . 4 BLEU.",
+    );
+    expect(sentences.map((s) => s.text)).toEqual([
+      "Training took 3 . 5 days on 8 P100 GPUs.",
+      "We used Adam.",
+      "It scored 28 . 4 BLEU.",
     ]);
   });
 

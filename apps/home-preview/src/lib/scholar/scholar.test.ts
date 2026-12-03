@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type CslItem,
   compareBibFields,
+  containsHangul,
   dedupeKey,
   extractDoi,
   findInTextCitations,
@@ -34,6 +35,18 @@ const paper: CslItem = {
   DOI: "10.1234/abcd",
   URL: "https://example.test/paper",
 };
+
+describe("한글 검색어 판별", () => {
+  it.each(["박사과정 지도 피드백", "doctoral 지도", "한", "ㅎ", "ﾾ", "힣"])(
+    "한글이 섞인 검색어를 찾는다 (%s)",
+    (query) => expect(containsHangul(query)).toBe(true),
+  );
+
+  it.each(["doctoral supervision", "DOI: 10.1234/abcd", "arXiv:2401.12345", "論文"])(
+    "한글이 없는 검색어와 식별자는 통과한다 (%s)",
+    (query) => expect(containsHangul(query)).toBe(false),
+  );
+});
 
 describe("학술 식별자", () => {
   it("normalizes labels, resolver URLs, case, and escaped DOI characters", () => {

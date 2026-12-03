@@ -34,6 +34,10 @@ export interface WorkMeta {
   verifiedAt?: string;
 }
 
+export function containsHangul(value: string): boolean {
+  return /\p{Script=Hangul}/u.test(value);
+}
+
 const doiPattern = /10\.\d{4,}\/[\p{L}\p{N}._;()/:+\-<>%]+/iu;
 
 export function normalizeDoi(input: string): string | undefined {
