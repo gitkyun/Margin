@@ -141,6 +141,25 @@ function startsReference(line: string) {
   );
 }
 
+/** 본문 인용이 들어 있는 문장(마침표·물음표·느낌표·줄바꿈 기준)을 꺼냅니다. */
+export function citationSentence(body: string, start: number, end: number) {
+  const before = body.slice(0, start);
+  const boundary = /(?:[.!?。？！](?=\s)|\n)/gu;
+  let from = 0;
+  for (const match of before.matchAll(boundary))
+    from = match.index + match[0].length;
+  const after = body.slice(end);
+  const stop = /[.!?。？！](?=\s|$)|\n/u.exec(after);
+  const to = end + (stop ? stop.index + (stop[0] === "\n" ? 0 : 1) : after.length);
+  const raw = body.slice(from, to);
+  const lead = raw.length - raw.trimStart().length;
+  return {
+    text: raw.trim(),
+    start: from + lead,
+    end: from + lead + raw.trim().length,
+  };
+}
+
 export function readManuscript(text: string, citationStyle?: string) {
   const lines = text.split(/\r?\n/u);
   let headingAt = lines.length - 1;
@@ -191,11 +210,19 @@ export function readManuscript(text: string, citationStyle?: string) {
     citations.filter((citation) => citation.kind === "number"),
     numeric,
   );
-  const cited = new Set(
-    [...authorMatches.matches, ...numberMatches.matches].map(
-      ({ reference }) => reference,
-    ),
-  );
+  const allMatches = [...authorMatches.matches, ...numberMatches.matches];
+  const cited = new Set(allMatches.map(({ reference }) => reference));
+  // 목록 항목마다 그 항목을 인용한 본문 문장(같은 문장은 한 번)
+  const claims = references.map(() => [] as ReturnType<typeof citationSentence>[]);
+  for (const { citation, reference } of allMatches.sort(
+    (a, b) => a.citation.start - b.citation.start,
+  )) {
+    const index = items.indexOf(reference);
+    if (index < 0) continue;
+    const sentence = citationSentence(body, citation.start, citation.end);
+    if (sentence.text && !claims[index].some((c) => c.start === sentence.start))
+      claims[index].push(sentence);
+  }
   return {
     hasHeading: headingAt >= 0,
     sectionOffset:
@@ -209,6 +236,7 @@ export function readManuscript(text: string, citationStyle?: string) {
       ...numberMatches.unmatchedCitations,
     ].sort((a, b) => a.start - b.start),
     uncitedReferences: references.filter(({ item }) => !cited.has(item)),
+    claims,
   };
 }
 

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import {
   HANDLED,
@@ -305,4 +306,163 @@ test("실패한 참고문헌만 다시 점검하고 기존 판정을 유지한�
   await expect(panel(page).getByText("OpenAlex 기준")).toBeVisible();
   await expect(retry).toHaveCount(0);
   expect(server.count("scholar")).toBe(4);
+});
+
+test("서지가 맞은 논문은 자료의 PDF와 인용 문장을 대조해 근거 문장과 쪽을 보여 준다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const server = await setup(page);
+  const pdf = readFileSync(
+    new URL("../public/demo/research-sample.pdf", import.meta.url),
+  );
+  await page.route(
+    (url) =>
+      url.pathname === "/file" &&
+      url.searchParams.get("path") === "synthetic/reading.pdf",
+    (route) =>
+      route.fulfill({
+        status: route.request().method() === "OPTIONS" ? 204 : 200,
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "authorization",
+          "access-control-allow-methods": "GET, OPTIONS",
+        },
+        contentType: "application/pdf",
+        ...(route.request().method() === "OPTIONS" ? {} : { body: pdf }),
+      }),
+  );
+  const stamp = "2026-12-01T00:00:00Z";
+  const material = {
+    id: "8b0c6c7e-7b51-4f0e-9d2a-6a1f6f0c1a11",
+    researchId: RESEARCH_ID,
+    createdBy: OWNER.id,
+    createdAt: stamp,
+    updatedAt: stamp,
+    visibility: "private",
+    title: "읽기 연구 원문",
+    type: "reference",
+    work: { doi: "10.1234/reading", cslJson: { title: "Reading study" } },
+  };
+  const version = {
+    id: "2f7f2d36-5b9a-4c55-8c0e-1d7b0f7d2b22",
+    researchId: RESEARCH_ID,
+    createdBy: OWNER.id,
+    createdAt: stamp,
+    updatedAt: stamp,
+    visibility: "private",
+    materialId: material.id,
+    number: 1,
+    fileName: "reading.pdf",
+    storagePath: "synthetic/reading.pdf",
+    size: pdf.length,
+    mimeType: "application/pdf",
+  };
+  const checks: { id: string }[] = [];
+  server.rpc("rms_bootstrap", () => ({
+    ...WORKSPACE,
+    documents: [doc],
+    materials: [material],
+    versions: [version],
+    citationChecks: checks,
+  }));
+  server.rpc("rms_save_record", (body) => {
+    const request = body as { p_kind: string; p_value: { id: string } };
+    if (request.p_kind === "citationChecks") {
+      const at = checks.findIndex(({ id }) => id === request.p_value.id);
+      if (at >= 0) checks[at] = request.p_value;
+      else checks.push(request.p_value);
+    }
+    return request.p_value;
+  });
+  const evidence = "Most participants revised their drafts after feedback.";
+  server.fn("ai-assist", () => ({
+    candidates: [],
+    model: "gemini-4-hydrogen",
+    createdAt: stamp,
+    runId: "6a3c1b55-0f0e-4c3e-9a8e-2c6c8f1e3d33",
+    support: {
+      scope: "full",
+      sentenceCount: 12,
+      claims: [
+        {
+          claimId: "c1",
+          verdict: "partial",
+          subclaims: [
+            {
+              text: "학생들이 원고를 수정했다",
+              status: "supported",
+              note: "",
+              evidence: [{ index: 4, page: 1, text: evidence }],
+            },
+            {
+              text: "세 결과",
+              status: "unsupported",
+              note: "원문에는 결과 개수가 나오지 않아요.",
+              evidence: [],
+            },
+          ],
+        },
+      ],
+    },
+  }));
+  await page.goto(`${base}/docs/w/${doc.id}`);
+  const citations = rail(page).getByRole("button", { name: "인용", exact: true });
+  if ((await citations.getAttribute("aria-pressed")) === "false")
+    await citations.click();
+  await panel(page).getByRole("button", { name: "서지 점검 시작" }).click();
+  await expect(summary(page)).toContainText("서지 일치 1개");
+  const reading = panel(page)
+    .locator(".citation-result")
+    .filter({ hasText: "Reading study" });
+  await expect(reading.getByText("원문: 읽기 연구 원문 · PDF v1")).toBeVisible();
+  await expect(
+    panel(page)
+      .locator(".citation-result")
+      .filter({ hasText: "글쓰기 연구" })
+      .getByText("원문 미확보"),
+  ).toBeVisible();
+  await expect(
+    panel(page)
+      .locator(".citation-result")
+      .filter({ hasText: "Unknown study" })
+      .getByText("검증하지 못함 · 서지를 먼저 확인해 주세요."),
+  ).toBeVisible();
+  await reading.getByRole("button", { name: "근거 대조", exact: true }).click();
+  await expect(reading.getByText("일부만 뒷받침함")).toBeVisible();
+  await expect(
+    reading.getByText("AI 판단 · 근거 1문장 · 원문 범위: 전문"),
+  ).toBeVisible();
+  await expect(reading.getByText(`“${evidence}”`)).toBeVisible();
+  await expect(reading.getByText("원문에는 결과 개수가 나오지 않아요.")).toBeVisible();
+  await expect(reading.getByRole("link", { name: "원문에서 보기" })).toHaveAttribute(
+    "href",
+    `${base}/docs/m/${material.id}?ver=${version.id}&page=1`,
+  );
+  const request = server.calls.find(
+    ({ name, body }) => name === "ai-assist" && body,
+  )?.body as {
+    mode: string;
+    versionId: string;
+    sourceText: string;
+    claims: { id: string; text: string }[];
+    model: string;
+  };
+  expect(request).toMatchObject({
+    mode: "citation_support",
+    versionId: version.id,
+    model: "gemini-4-hydrogen",
+    claims: [{ id: "c1", text: lines[0] }],
+  });
+  expect(request.sourceText).toContain("[1쪽]");
+  await expect
+    .poll(() =>
+      server.calls.some(
+        ({ name, body }) =>
+          name === "rms_save_record" &&
+          (body as { p_value: { support?: { versionId: string } } }).p_value
+            .support?.versionId === version.id,
+      ),
+    )
+    .toBe(true);
 });

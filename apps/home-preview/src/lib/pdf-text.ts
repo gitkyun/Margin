@@ -65,10 +65,10 @@ export async function extractPDFText(doc: PDFTextDocument, maxChars = 48000) {
     unreadablePages,
   };
 }
-export async function readPDFText(blob: Blob) {
+export async function readPDFText(blob: Blob, maxChars?: number) {
   const loading = await loadPDF(blob);
   try {
-    return await extractPDFText(await loading.promise);
+    return await extractPDFText(await loading.promise, maxChars);
   } finally {
     await loading.destroy();
   }

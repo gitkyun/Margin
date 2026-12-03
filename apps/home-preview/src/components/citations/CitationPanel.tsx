@@ -18,6 +18,7 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { SegmentedControl } from "@/components/ui/segmented";
 import {
   type CitationCheck,
+  type CitationSupport,
   type DocumentRecord,
   recordBase,
 } from "@/lib/domain";
@@ -34,6 +35,7 @@ import {
 } from "@/lib/scholar/citation-check";
 import { useWorkspace } from "@/lib/workspace";
 import { findQuoteRange } from "@/pages/writing/ai-review";
+import { SupportSection } from "./SupportSection";
 import "./citation-panel.css";
 
 function verdictLabel(verdict: BibCheck["verdict"]) {
@@ -296,6 +298,21 @@ export function CitationPanel({
     }
   }
 
+  async function saveSupport(row: CitationCheck, support: CitationSupport) {
+    // 서버에 저장된 행(갱신 시각 포함)을 바탕으로 근거 결과만 덧붙입니다.
+    const base = data.citationChecks.find(({ id }) => id === row.id) ?? row;
+    const next = { ...base, support };
+    setLocalResults((previous) => [
+      ...previous.filter(({ id }) => id !== row.id),
+      next,
+    ]);
+    try {
+      await save("citationChecks", next);
+    } catch {
+      setSaveFailed(true);
+    }
+  }
+
   function locate(quote: string) {
     if (!editor || editor.isDestroyed) return null;
     return referenceLocation(editor, quote, manuscript.sectionOffset);
@@ -332,7 +349,7 @@ export function CitationPanel({
       <div className="citation-panel-body">
         <p>
           {t(
-            "본문 인용과 참고문헌 목록의 짝을 찾고, 참고문헌 정보를 서지 서비스와 비교해요.",
+            "본문 인용과 참고문헌 목록의 짝을 찾고, 참고문헌 정보를 서지 서비스와 비교해요. 서지가 맞은 논문은 자료에 올린 PDF와 원고 문장을 대조해요.",
           )}
         </p>
         <p>
@@ -340,9 +357,6 @@ export function CitationPanel({
             citations: manuscript.citations.length,
             references: manuscript.references.length,
           })}
-        </p>
-        <p className="citation-secondary">
-          {t("근거 점검은 아직 준비 중이에요.")}
         </p>
         {!manuscript.hasHeading ? (
           <p>
@@ -507,6 +521,20 @@ export function CitationPanel({
                       )}
                     </div>
                     {stale && <p>{t("원고가 바뀌어 다시 확인 필요")}</p>}
+                    <SupportSection
+                      row={row}
+                      title={entry?.item.title}
+                      doi={doi}
+                      stale={stale}
+                      claims={
+                        entry
+                          ? manuscript.claims[
+                              manuscript.references.indexOf(entry)
+                            ].map(({ text }) => text)
+                          : []
+                      }
+                      onChecked={(support) => saveSupport(row, support)}
+                    />
                     <div className="citation-actions">
                       <Button
                         size="xs"

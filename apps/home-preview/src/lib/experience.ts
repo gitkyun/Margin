@@ -118,4 +118,5 @@ export const modeLabels: Record<string, string> = {
   extract_document: t("문서·이미지 읽기"),
   punctuate_transcript: t("AI 다듬기"),
   translate_paper: t("논문 번역·요약"),
+  citation_support: t("인용 근거 대조"),
 };

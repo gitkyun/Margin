@@ -13,7 +13,8 @@ export type Mode =
   | "transcribe_recording"
   | "extract_document"
   | "punctuate_transcript"
-  | "translate_paper";
+  | "translate_paper"
+  | "citation_support";
 export interface AIInput {
   webSearch?: boolean;
   calendar?: boolean;
@@ -42,6 +43,8 @@ export interface AIInput {
   range?: { start: number; end: number };
   question?: string;
   history?: { role: "user" | "assistant"; text: string }[];
+  /** citation_support: 같은 논문을 인용한 원고 주장들 */
+  claims?: { id: string; text: string }[];
 }
 export interface Candidate {
   title: string;
@@ -210,6 +213,56 @@ export function validateInput(value: unknown): AIInput {
       versionId: String(input.versionId),
       sourceText: typeof input.sourceText === "string" ? input.sourceText : "",
       ...(input.question ? { question: input.question } : {}),
+      model: input.model as string | undefined,
+      thinking: input.thinking as string | undefined,
+    };
+  }
+  if (input.mode === "citation_support") {
+    if (input.webSearch || input.calendar)
+      throw new AIError(
+        "INVALID_INPUT",
+        "웹 검색과 일정 확인은 질문하기에서 따로 실행해 주세요.",
+      );
+    const claims = Array.isArray(input.claims) ? input.claims : [];
+    const ids = new Set<string>();
+    const validClaims = claims.every((value) => {
+      const c = object(value);
+      if (
+        typeof c.id !== "string" ||
+        !/^c\d{1,3}$/.test(c.id) ||
+        ids.has(c.id) ||
+        typeof c.text !== "string" ||
+        !c.text.trim() ||
+        c.text.length > 1500
+      )
+        return false;
+      ids.add(c.id);
+      return true;
+    });
+    if (
+      !uuid.test(String(input.researchId)) ||
+      !uuid.test(String(input.clientRunId)) ||
+      !uuid.test(String(input.versionId)) ||
+      typeof input.sourceText !== "string" ||
+      !input.sourceText.trim() ||
+      input.sourceText.length > 120000 ||
+      !claims.length ||
+      claims.length > 20 ||
+      !validClaims ||
+      (input.model !== undefined && typeof input.model !== "string") ||
+      (input.thinking !== undefined && typeof input.thinking !== "string")
+    )
+      throw new AIError("INVALID_INPUT", "대조할 원문과 주장을 확인해 주세요.");
+    return {
+      mode: "citation_support",
+      researchId: String(input.researchId),
+      clientRunId: String(input.clientRunId),
+      versionId: String(input.versionId),
+      sourceText: input.sourceText,
+      claims: claims.map((value) => {
+        const c = object(value);
+        return { id: String(c.id), text: String(c.text).trim() };
+      }),
       model: input.model as string | undefined,
       thinking: input.thinking as string | undefined,
     };

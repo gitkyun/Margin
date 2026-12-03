@@ -83,4 +83,76 @@
     grid-template-columns: minmax(min-content, 1fr) 3fr;
     gap: var(--spacing-4);
   }
+
+  /* 근거 축은 AI 영역: 점선 들여쓰기로 서지 영역과 나눕니다(기획서 6.1). */
+  .citation-support {
+    display: grid;
+    gap: var(--spacing-8);
+    padding-left: var(--spacing-12);
+    border-left: 1px dashed var(--line);
+  }
+
+  .citation-support-label {
+    font-weight: 600;
+  }
+
+  .citation-running {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+
+  .citation-claims,
+  .citation-subclaims {
+    display: grid;
+    gap: var(--spacing-12);
+  }
+
+  .citation-claim {
+    display: grid;
+    gap: var(--spacing-4);
+  }
+
+  .citation-claim-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    word-break: keep-all;
+  }
+
+  .citation-subclaims {
+    gap: var(--spacing-8);
+  }
+
+  .citation-subclaims > li {
+    display: grid;
+    gap: var(--spacing-4);
+  }
+
+  .citation-subclaims > li > p:first-child {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+  }
+
+  .citation-subclaim-status {
+    font-weight: 600;
+  }
+
+  .citation-evidence {
+    display: grid;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+  }
+
+  .citation-evidence-meta {
+    display: flex;
+    gap: var(--spacing-8);
+    color: var(--text-secondary);
+  }
 }

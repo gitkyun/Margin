@@ -478,6 +478,47 @@ export interface CitationCheck extends BaseRecord {
   entryIndex: number;
   bib: BibCheck;
   checkedAt: string;
+  /** 근거 대조(검사 4·5). 서지 점검과 따로 저장하고, 원고가 바뀌면 claimHash로 오래된 결과를 가립니다. */
+  support?: CitationSupport;
+}
+export type SubclaimStatus =
+  | "supported"
+  | "unsupported"
+  | "contradicted"
+  | "unclear";
+export type SupportVerdict = "supported" | "partial" | "contradicted" | "review";
+export interface SupportEvidence {
+  index: number;
+  page: number | null;
+  text: string;
+}
+export interface SupportResult {
+  scope: "full" | "partial";
+  sentenceCount: number;
+  claims: {
+    claimId: string;
+    verdict: SupportVerdict;
+    subclaims: {
+      text: string;
+      status: SubclaimStatus;
+      note: string;
+      evidence: SupportEvidence[];
+    }[];
+  }[];
+}
+export interface CitationSupport {
+  materialId: ID;
+  versionId: ID;
+  claims: {
+    text: string;
+    hash: string;
+    verdict: SupportVerdict;
+    subclaims: SupportResult["claims"][number]["subclaims"];
+  }[];
+  scope: SupportResult["scope"];
+  runId?: ID;
+  model: string;
+  checkedAt: string;
 }
 
 export interface EntityMap {
@@ -567,6 +608,8 @@ export interface AIResult {
   candidates: AICandidate[];
   /** 원문에서 발췌를 찾지 못해 뺀 제안 수(미팅 정리) */
   droppedQuotes?: number;
+  /** citation_support: 서버가 원문 문장 번호로 꺼낸 근거 대조 결과 */
+  support?: SupportResult;
   model: string;
   sourceRevision?: number;
   createdAt: string;
@@ -588,7 +631,8 @@ export interface AIInput {
     | "transcribe_recording"
     | "extract_document"
     | "punctuate_transcript"
-    | "translate_paper";
+    | "translate_paper"
+    | "citation_support";
   model?: string;
   thinking?: "minimal" | "low" | "medium" | "high" | "xhigh";
   /** 화면 언어. 요청을 보낼 때 채워지고, 서버가 이 언어로 답하게 합니다. */
@@ -611,6 +655,8 @@ export interface AIInput {
   /** suggest_edits: 고칠 글과 (선택) 그 글 평문의 범위(IA v2 08 §5.3) */
   documentId?: ID;
   range?: { start: number; end: number };
+  /** citation_support: 같은 논문을 인용한 원고 주장(id는 c1, c2 …) */
+  claims?: { id: string; text: string }[];
 }
 export const emptyWorkspace = (): WorkspaceData => ({
   citationChecks: [],
