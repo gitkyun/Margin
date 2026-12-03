@@ -38,17 +38,8 @@ import { findQuoteRange } from "@/pages/writing/ai-review";
 import { useEvidencePdf } from "./EvidencePdf";
 import { SupportSection } from "./SupportSection";
 import { UncitedSection } from "./UncitedSection";
+import { verdictLabel } from "@/lib/scholar/citation-share";
 import "./citation-panel.css";
-
-function verdictLabel(verdict: BibCheck["verdict"]) {
-  return {
-    match: t("서지 일치"),
-    mismatch: t("참고문헌 정보 불일치"),
-    "not-found": t("찾지 못함"),
-    excluded: t("점검 대상 아님"),
-    unverified: t("검증하지 못함"),
-  }[verdict];
-}
 
 function sourceLabel(source: NonNullable<BibCheck["source"]>) {
   return {

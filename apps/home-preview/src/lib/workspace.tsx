@@ -226,6 +226,7 @@ export function WorkspaceProvider({
           status: "shared",
           createdAt: time,
           updatedAt: time,
+          ...(input.citationSummary ? { citationSummary: input.citationSummary } : {}),
         };
         data.reviews.push(result);
         for (const resultId of input.resultIds) {

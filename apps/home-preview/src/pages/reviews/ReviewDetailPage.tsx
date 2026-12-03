@@ -101,6 +101,7 @@ import {
 } from "./helpers";
 import { Tabs } from "@/components/ui/tabs";
 import { RequestDirection } from "./RequestDirection";
+import { CitationShareBlock } from "./CitationShareBlock";
 import { ReviewNotifyBar } from "./ReviewNotifyBar";
 import { ColumnResizer } from "./ColumnResizer";
 import { useResponseWidth } from "./column-width";
@@ -1253,6 +1254,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             purpose={request.researchPurpose}
             questions={request.researchQuestions}
           />
+          <CitationShareBlock summary={request.citationSummary} />
         </div>
       )}
       <div className="review-workspace-body">

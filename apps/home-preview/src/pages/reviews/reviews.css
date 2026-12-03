@@ -1517,3 +1517,77 @@
     outline: none;
   }
 }
+
+/* 인용 점검 요약 함께 보내기(12-03, 기획서 5.C). 숫자는 칩, 고른 항목은 번호 목록. */
+@layer margin {
+  .review-citation-pick {
+    display: grid;
+    gap: var(--spacing-8);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .review-citation-share {
+    display: grid;
+    gap: var(--spacing-10);
+    max-width: 80ch;
+    word-break: var(--text-word-break, keep-all);
+  }
+  .review-direction-bar .review-citation-share {
+    margin-top: var(--spacing-12);
+  }
+  .review-citation-share > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .review-citation-share > ul > li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-height: 28px;
+    padding: 0 var(--spacing-10);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    font-size: var(--typography-label2-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+  .review-citation-share > ul > li::before {
+    content: "";
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: var(--radius-full);
+    background: var(--text-tertiary);
+  }
+  .review-citation-share > ul > li[data-tone="positive"]::before {
+    background: var(--success);
+  }
+  .review-citation-share > ul > li[data-tone="caution"]::before {
+    background: var(--warning);
+  }
+  .review-citation-share > ol {
+    display: grid;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .review-citation-share > ol strong {
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .review-citation-share > ol p {
+    margin: var(--spacing-2) 0 0;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    white-space: pre-line;
+  }
+  .review-citation-share > p.muted {
+    margin: 0;
+    font-size: var(--typography-caption1-fontSize);
+  }
+}

@@ -214,6 +214,8 @@ export interface ReviewRequest extends BaseRecord {
   researchName?: string;
   researchPurpose?: string;
   researchQuestions?: string[];
+  /** 학생이 켠 경우에만 붙는 인용 점검 요약(요약 숫자와 고른 항목) */
+  citationSummary?: import("./scholar/citation-share").CitationShare;
 }
 export interface ReviewItem {
   id: ID;

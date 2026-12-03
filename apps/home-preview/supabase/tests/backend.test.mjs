@@ -1032,3 +1032,15 @@ test('citation checks require a readable document and stay private to their auth
     await failure(() => save('citationChecks', value), '42501')
   }
 })
+test('citation summary rides along on a review only in sanitized form',async()=>{
+ await as(ids.student)
+ const counts={match:3,mismatch:1,'not-found':1,excluded:0,unverified:0}
+ const base={researchId:ids.research,title:'인용 요약 검토',professorEmail:'professor@example.test',resultIds:[resultB.id]}
+ const request=await inputCall('rms_create_review',{...base,citationSummary:{documentTitle:' 2장 원고 ',checkedAt:'2026-12-03T01:00:00.000Z',counts,rows:[{entry:'Kim, J. (2020). Missing paper.',verdict:'not-found',extra:'x'}],documentId:'secret'}})
+ assert.deepEqual(request.citationSummary,{documentTitle:'2장 원고',checkedAt:'2026-12-03T01:00:00.000Z',counts,rows:[{entry:'Kim, J. (2020). Missing paper.',verdict:'not-found'}]})
+ const plain=await inputCall('rms_create_review',{...base,title:'요약 없는 검토'});assert.equal(plain.citationSummary,undefined)
+ await failure(()=>inputCall('rms_create_review',{...base,title:'잘못된 요약',citationSummary:{counts:{...counts,match:-1}}}),'22023')
+ await failure(()=>inputCall('rms_create_review',{...base,title:'잘못된 항목',citationSummary:{counts,rows:[{entry:'x',verdict:'match'}]}}),'22023')
+ await as(ids.professor);const seen=(await call('rms_bootstrap')).reviews.find(x=>x.id===request.id)
+ assert.equal(seen.citationSummary.rows.length,1);assert.equal(seen.citationSummary.documentId,undefined)
+})
