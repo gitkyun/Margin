@@ -103,6 +103,11 @@ test("1280px에서 넓게 폭은 580px까지이며 별도 키에 저장한다", 
 }) => {
   const base = await openResearch(page, 1280, 800);
   await page.goto(`${base}?panel=tasks`);
+  // 윈도·리눅스는 html scrollbar-gutter 자리만큼 상한이 줄어듭니다(맥은 0).
+  const gutter = await page.evaluate(
+    () => innerWidth - document.body.clientWidth,
+  );
+  const cap = 580 - gutter;
   await action(page, "넓게 보기").click();
   await expectPanelWidth(page, 560);
   const resizer = page.getByRole("separator", { name: "패널 너비 조절" });
@@ -111,21 +116,21 @@ test("1280px에서 넓게 폭은 580px까지이며 별도 키에 저장한다", 
   await page.mouse.down();
   await page.mouse.move(edge.x - 100, edge.y + edge.height / 2);
   await page.mouse.up();
-  await expectPanelWidth(page, 580);
+  await expectPanelWidth(page, cap);
   await expect(main(page)).toBeVisible();
   await expect
     .poll(async () => (await main(page).boundingBox())?.width)
     .toBe(640);
   expect(
     await page.evaluate(() => localStorage.getItem("margin-panel-width-wide")),
-  ).toBe("580");
+  ).toBe(String(cap));
   expect(
     await page.evaluate(() => localStorage.getItem("margin-panel-width")),
   ).toBeNull();
   await action(page, "원래 크기로").click();
   await expectPanelWidth(page, 312);
   await action(page, "넓게 보기").click();
-  await expectPanelWidth(page, 580);
+  await expectPanelWidth(page, cap);
 });
 
 test("1100px에서는 넓게 창이 본문을 밀지 않고 화면 안에 겹친다", async ({
