@@ -58,6 +58,7 @@ function QuotaNotice() {
 export function ScholarSearch({
   mode,
   materials,
+  prefill,
   selected,
   onDetail,
   onSave,
@@ -69,6 +70,7 @@ export function ScholarSearch({
 }: {
   mode: "preview" | "connected";
   materials: Material[];
+  prefill?: { query: string; at: number } | null;
   selected?: number;
   onDetail: (index: number) => void;
   onSave: (work: ReferenceWork) => Promise<void>;
@@ -116,6 +118,17 @@ export function ScholarSearch({
       window.removeEventListener("offline", sync);
     };
   }, []);
+
+  useEffect(() => {
+    if (!prefill) return;
+    const text = prefill.query.trim();
+    if (!text) return;
+    setChannel("scholar");
+    setQuery(text);
+    setInvalidLanguage(!isReferenceIdentifier(text) && containsHangul(text));
+    setError(null);
+    setLimited(false);
+  }, [prefill?.at]);
 
   useEffect(() => {
     if (!active) return;

@@ -100,10 +100,11 @@ export function rememberPanel(width: number, tab: SidePanelTab | null): void {
   write(OPEN_KEY, tab ? "1" : "0");
 }
 
-/** 주소로 여는 사이드 창(01 §3.3, 02 §4.5): `?panel=assistant|tasks|log|materials|translate`, 연구 도우미는 `&panelView=suggestions|runs` */
+/** 주소로 여는 사이드 창(01 §3.3, 02 §4.5): `?panel=assistant|tasks|log|materials|translate|citations`, 연구 도우미는 `&panelView=suggestions|runs`, 자료는 `&panelView=search&panelQuery=…` */
 export interface PanelRequest {
   tab: SidePanelTab;
-  view?: "suggestions" | "runs";
+  view?: "suggestions" | "runs" | "search";
+  query?: string;
 }
 
 export function panelRequest(search: string): PanelRequest | null {
@@ -111,22 +112,27 @@ export function panelRequest(search: string): PanelRequest | null {
   const tab = params.get("panel");
   if (!(ALL_TABS as readonly string[]).includes(tab ?? "")) return null;
   const view = params.get("panelView");
+  const query = params.get("panelQuery");
   return {
     tab: tab as SidePanelTab,
     ...(tab === "assistant" && (view === "suggestions" || view === "runs")
       ? { view }
       : {}),
+    ...(tab === "materials" && view === "search"
+      ? { view, ...(query ? { query } : {}) }
+      : {}),
   };
 }
 
 /**
- * 창을 연 뒤 주소에서 `panel`·`panelView`를 지운 검색어(`?…` 또는 빈 문자열).
+ * 창을 연 뒤 주소에서 `panel`·`panelView`·`panelQuery`를 지운 검색어(`?…` 또는 빈 문자열).
  * 열림은 주소가 아니라 창이 들고 있어서, 닫은 뒤 새로 고쳐도 다시 열리지 않습니다.
  */
 export function withoutPanelRequest(search: string): string {
   const params = new URLSearchParams(search);
   params.delete("panel");
   params.delete("panelView");
+  params.delete("panelQuery");
   const query = params.toString();
   return query ? `?${query}` : "";
 }
@@ -144,8 +150,15 @@ export function lastPanelTab(): SidePanelTab {
  * `at`이 바뀔 때마다 한 번 적용합니다.
  */
 export interface AssistantOpen {
-  view?: PanelRequest["view"];
+  view?: "suggestions" | "runs";
   context?: AIContext;
+  at: number;
+}
+
+/** 자료 창을 열 때 함께 넘기는 것: '논문 찾기' 보기 전환과 미리 넣을 검색어. `at`이 바뀔 때마다 한 번 적용합니다. */
+export interface MaterialsOpen {
+  view?: "search";
+  query?: string;
   at: number;
 }
 

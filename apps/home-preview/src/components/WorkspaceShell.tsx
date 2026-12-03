@@ -66,6 +66,7 @@ import {
   withoutPanelRequest,
   writingDocumentId,
   type AssistantOpen,
+  type MaterialsOpen,
   type SidePanelTab,
 } from "@/lib/side-panel";
 import { MobileTabBar } from "./shell/MobileTabBar";
@@ -438,6 +439,8 @@ export function WorkspaceShell({
   // 겹쳐 뜬 창이 화면 이동으로 닫힌 뒤에 열도록 위 효과 다음에 둡니다. 연 뒤 주소에서 값을 지웁니다.
   const [assistantRequest, setAssistantRequest] =
     useState<AssistantOpen | null>(null);
+  const [materialsRequest, setMaterialsRequest] =
+    useState<MaterialsOpen | null>(null);
   const pdfContext = useActivePdfController({
     isTranslateOpen: railTab === "translate",
     onOpenTranslate: () => setRailTab("translate", true),
@@ -509,7 +512,16 @@ export function WorkspaceShell({
     const available = request.tab !== "citations" || !!writingDocument;
     if (available) setRailTab(request.tab, true);
     if (request.tab === "assistant")
-      setAssistantRequest({ view: request.view, at: Date.now() });
+      setAssistantRequest({
+        view: request.view === "search" ? undefined : request.view,
+        at: Date.now(),
+      });
+    if (request.tab === "materials" && request.view === "search")
+      setMaterialsRequest({
+        view: "search",
+        query: request.query,
+        at: Date.now(),
+      });
     // 휴대폰에서 층의 세그먼트를 연 주소(홈 바로가기 줄 등)는 그 주소 자리를 층 자리로 바꿔
     // 아래 탭으로 연 것처럼 뒤로 가기로 닫힙니다(02 §6, D16).
     const asLayer = available && phone && isLayerSegment(request.tab);
@@ -813,6 +825,7 @@ export function WorkspaceShell({
                   >
                     <MaterialsPanel
                       researchId={researchId}
+                      request={materialsRequest}
                       onClose={() => setRailTab(null, true)}
                       onAsk={(context) => {
                         // 근거 칩을 놓고 연구 도우미 창으로 바꿉니다(06 §5).
