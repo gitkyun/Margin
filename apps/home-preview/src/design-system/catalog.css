@@ -3441,7 +3441,8 @@
       margin-block-start: 0;
     }
 
-    .dsx-nav[data-group="patterns"] .dsx-nav-group > p {
+    .dsx-nav[data-group="patterns"] .dsx-nav-group > p,
+    .dsx-nav[data-group="components"] .dsx-nav-group > p {
       display: block;
       margin: 0;
       white-space: nowrap;
