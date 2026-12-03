@@ -54,6 +54,11 @@ test("패딩에서 새 부품과 라이브러리를 키워드로 찾고 좁은 �
   await main.getByRole("button", { name: "좁은 폭 · 360px" }).click();
   await expect(main.locator(".dsx-catalog-specimen")).toHaveAttribute("data-narrow", "true");
   await expect(main.getByRole("cell", { name: "react-dropzone" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  // 스크롤바 폭은 운영체제마다 달라서 폭 숫자 대신 가로 넘침이 없는지 봅니다.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
   expect(errors).toEqual([]);
 });
