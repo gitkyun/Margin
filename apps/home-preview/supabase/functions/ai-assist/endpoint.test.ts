@@ -5,7 +5,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.resetModules();
 });
-async function endpoint(calendar = false) {
+async function endpoint(calendar = false, modelOutput?: unknown) {
   let handler: (request: Request) => Promise<Response>;
   const calls: { url: string; body: any; headers: Headers }[] = [];
   vi.stubGlobal("Deno", {
@@ -79,7 +79,7 @@ async function endpoint(calendar = false) {
             content: {
               parts: [
                 {
-                  text: calendar
+                  text: modelOutput !== undefined ? JSON.stringify(modelOutput) : calendar
                     ? '\u007b"answer":"11월 20일 14:00에 미팅이 있어요 [근거 1]."\u007d'
                     : "공식 표준이에요.",
                 },
@@ -236,4 +236,44 @@ it("tells the student what is missing when a request has no record to work on", 
   expect(
     calls.some((call) => call.url.includes("aiplatform.googleapis.com")),
   ).toBe(false);
+});
+
+it("sends only picked citation_uncited candidates and settles the run through the existing credit path", async () => {
+  const sentence = { index: 1, text: "쓰기 도구는 연구 시간을 절반으로 줄여요." };
+  const { handler, calls } = await endpoint(false, {
+    results: [
+      { index: 1, reason: "causal", note: "실험 근거를 확인해 보세요.", text: "PRIVATE INVENTED" },
+      { index: 91, reason: "statistic", note: "보내지 않은 문장" },
+    ],
+  });
+  const response = await handler(new Request("https://test.supabase.co/functions/v1/ai-assist", {
+    method: "POST",
+    headers: { Authorization: "Bearer user-token", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      mode: "citation_uncited", researchId, clientRunId: runId,
+      sentences: [sentence], totalCount: 1,
+      sourceText: "PRIVATE MANUSCRIPT", question: "PRIVATE QUESTION",
+      history: [{ role: "user", text: "PRIVATE HISTORY" }],
+    }),
+  }));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({
+    model: "gemini-4-hydrogen", creditsUsed: 14.1,
+    uncited: {
+      scope: "full", sentenceCount: 1, totalCount: 1,
+      rows: [{ ...sentence, reason: "causal", note: "실험 근거를 확인해 보세요." }],
+    },
+  });
+  const provider = calls.find((call) => call.url.includes("aiplatform.googleapis.com"))!;
+  expect(JSON.parse(provider.body.contents[0].parts[0].text)).toEqual({
+    task: "citation_uncited", sentences: [sentence],
+  });
+  expect(JSON.stringify(provider.body)).not.toContain("PRIVATE");
+  expect(calls.some(({ url }) => /rms_researches|rms_records/.test(url))).toBe(false);
+  expect(calls.find(({ url }) => url.endsWith("rms_ai_start"))?.body).toMatchObject({
+    p_mode: "citation_uncited", p_model: "gemini-4-hydrogen", p_thinking: "low",
+  });
+  const complete = calls.find(({ url }) => url.endsWith("rms_ai_complete"))!;
+  expect(complete.body.p_contexts).toEqual([]);
+  expect(JSON.stringify(complete.body.p_output)).not.toContain(sentence.text);
 });

@@ -287,3 +287,29 @@
     text-underline-offset: 2px;
   }
 }
+
+@layer margin {
+  .citation-uncited {
+    display: grid;
+    gap: var(--spacing-8);
+    padding-block-start: var(--spacing-12);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .citation-uncited h3 {
+    margin: 0;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 700;
+  }
+
+  .citation-uncited-text {
+    font-weight: 600;
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+
+  .citation-uncited-row[data-stale] .citation-uncited-text {
+    color: var(--text-secondary);
+  }
+}

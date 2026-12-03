@@ -36,6 +36,7 @@ import {
 import { useWorkspace } from "@/lib/workspace";
 import { findQuoteRange } from "@/pages/writing/ai-review";
 import { SupportSection } from "./SupportSection";
+import { UncitedSection } from "./UncitedSection";
 import "./citation-panel.css";
 
 function verdictLabel(verdict: BibCheck["verdict"]) {
@@ -171,7 +172,7 @@ export function CitationPanel({
   current.current = { active, onResults };
 
   const saved = data.citationChecks.filter(
-    (check) => check.documentId === document.id && !check.archivedAt,
+    (check) => check.documentId === document.id && !check.archivedAt && !check.uncited,
   );
   const newestByEntry = new Map<string, CitationCheck>();
   for (const check of [...localResults, ...saved]) {
@@ -318,8 +319,7 @@ export function CitationPanel({
     return referenceLocation(editor, quote, manuscript.sectionOffset);
   }
 
-  function reveal(quote: string) {
-    const range = locate(quote);
+  function reveal(quote: string, range: { from: number; to: number } | null = locate(quote)) {
     if (!editor || !range) {
       setNotice(t("원고에서 해당 항목을 찾지 못했어요."));
       return;
@@ -628,6 +628,14 @@ export function CitationPanel({
             )}
           </>
         )}
+        <UncitedSection
+          key={document.id}
+          document={document}
+          body={manuscript.body}
+          editor={editor}
+          onReveal={reveal}
+          onTask={setTask}
+        />
       </div>
       {task && (
         <TaskCreateDialog

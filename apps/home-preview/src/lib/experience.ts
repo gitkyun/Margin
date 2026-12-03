@@ -119,4 +119,5 @@ export const modeLabels: Record<string, string> = {
   punctuate_transcript: t("AI 다듬기"),
   translate_paper: t("논문 번역·요약"),
   citation_support: t("인용 근거 대조"),
+  citation_uncited: t("인용이 더 필요할 수 있는 문장"),
 };

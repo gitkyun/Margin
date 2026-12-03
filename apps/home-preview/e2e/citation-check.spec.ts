@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import {
   HANDLED,
@@ -45,11 +45,11 @@ const rail = (page: Page) => page.getByRole("toolbar", { name: "옆 창 열기" 
 const summary = (page: Page) =>
   page.getByRole("list", { name: "인용 점검 요약" });
 
-async function setup(page: Page) {
+async function setup(page: Page, initialDocument = doc) {
   await signInAs(page, OWNER);
   const server = await mockServer(page);
   const checks: unknown[] = [];
-  let manuscript = doc;
+  let manuscript = initialDocument;
   server.rpc("rms_bootstrap", () => ({
     ...WORKSPACE,
     documents: [manuscript],
@@ -466,3 +466,99 @@ test("서지가 맞은 논문은 자료의 PDF와 인용 문장을 대조해 근
     )
     .toBe(true);
 });
+
+const uncitedClaim = "디지털 글쓰기 도구는 모든 대학원생의 초고 작성 시간을 40% 줄여요.";
+const uncitedNote = "시간 단축 수치의 출처를 확인해 보세요.";
+const uncitedDocument = {
+  ...doc,
+  text: [uncitedClaim, ...lines].join("\n\n"),
+  content: {
+    ...doc.content,
+    content: [{ type: "paragraph", content: [{ type: "text", text: uncitedClaim }] }, ...doc.content.content],
+  },
+};
+
+for (const theme of ["light", "dark"] as const) {
+  test(`인용 없는 문장 점검 결과와 원고 연결을 저장한다 (${theme})`, async ({ page, baseURL }) => {
+    const mobile = theme === "dark";
+    await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+    await page.context().addCookies([{ name: "margin-theme", value: theme, url: baseURL! }]);
+    const server = await setup(page, uncitedDocument);
+    server.fn("ai-assist", (_body, route) => {
+      if (route.request().method() === "GET") return { models: [] };
+      return {
+        uncited: {
+          sentenceCount: 1, totalCount: 1, scope: "full",
+          rows: [{ index: 1, text: uncitedClaim, reason: "statistic", note: uncitedNote }],
+        },
+        candidates: [], model: "gemini-4-hydrogen",
+      };
+    });
+
+    const section = panel(page).getByRole("region", { name: "인용이 더 필요할 수 있는 문장" });
+    async function openCitations() {
+      if (mobile) {
+        const tab = panel(page).getByRole("tab", { name: "인용", exact: true });
+        if (!(await tab.isVisible()))
+          await page.locator(".ia-tabbar").getByRole("button", { name: "연구 도우미" }).click();
+        await tab.click();
+      } else {
+        const button = rail(page).getByRole("button", { name: "인용", exact: true });
+        await expect(button).toBeVisible();
+        if ((await button.getAttribute("aria-pressed")) === "false") await button.click();
+      }
+      await expect(section).toBeVisible();
+    }
+    await page.goto(`${base}/docs/w/${doc.id}`);
+    await openCitations();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(section.getByText(/^문장 1개를 AI로 확인해요 · 예상 크레딧 \d+$/)).toBeVisible();
+    await section.getByRole("button", { name: "문장 찾기" }).click();
+    await expect(section.getByText(uncitedClaim)).toBeVisible();
+    await expect(section.getByText("AI 판단")).toBeVisible();
+    await expect(section.getByText("수치·통계")).toBeVisible();
+    await expect(section.getByText(uncitedNote)).toBeVisible();
+    await expect(section.getByRole("button", { name: "문장 찾기" })).toBeEnabled();
+    await expect.poll(() => server.calls.find(({ name, body }) =>
+      name === "rms_save_record" && (body as { p_kind?: string }).p_kind === "citationChecks",
+    )?.body).toMatchObject({
+      p_value: { documentId: doc.id, visibility: "private", uncited: { revision: 1 } },
+    });
+
+    await section.scrollIntoViewIfNeeded();
+    expect(await section.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    mkdirSync("test-results/w-shots", { recursive: true });
+    await page.screenshot({ path: `test-results/w-shots/uncited-${mobile ? 390 : 1440}-${theme}.png` });
+
+    if (!mobile) {
+      await section.getByRole("button", { name: "할 일로" }).click();
+      const task = page.getByRole("dialog", { name: "할 일 추가" });
+      await expect(task.getByRole("textbox", { name: "제목" })).toHaveValue(/^인용 확인: 디지털 글쓰기 도구/);
+      await task.getByRole("button", { name: "저장", exact: true }).click();
+      await expect.poll(() => server.calls.find(({ name, body }) =>
+        name === "rms_save_record" && (body as { p_kind?: string }).p_kind === "tasks",
+      )?.body).toMatchObject({ p_value: { documentId: doc.id, sourceQuote: uncitedClaim } });
+      await expect(task).toBeHidden();
+    }
+
+    await page.reload();
+    await openCitations();
+    await expect(section.getByText(uncitedClaim)).toBeVisible();
+    expect(server.calls.filter(({ name, body }) => name === "ai-assist" && body).map(({ body }) => body)).toEqual([{
+      mode: "citation_uncited",
+      researchId: RESEARCH_ID,
+      clientRunId: expect.any(String),
+      locale: "ko",
+      sentences: [{ index: 1, text: uncitedClaim }],
+      totalCount: 1,
+    }]);
+    await expect(panel(page).getByText("점검 대상 아님", { exact: true })).toHaveCount(0);
+    await section.getByRole("button", { name: "원고에서 보기" }).click();
+    await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe(uncitedClaim);
+    if (!mobile) {
+      await page.keyboard.insertText("이 연구는 디지털 글쓰기 도구를 조사했어요.");
+      await expect(section.getByText("원고가 바뀌어 다시 확인 필요")).toBeVisible();
+      await expect(section.getByRole("button", { name: "할 일로" })).toBeDisabled();
+    }
+  });
+}
