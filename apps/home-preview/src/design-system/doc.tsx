@@ -313,27 +313,32 @@ export function CopyToken({
 export function SpecTable({
   head,
   rows,
+  reflow = false,
 }: {
   head: string[];
   rows: ReactNode[][];
+  reflow?: boolean;
 }) {
   return (
-    <div className="dsx-table-wrap">
-      <table className="dsx-table">
-        <thead>
-          <tr>
+    <div className="dsx-table-wrap" data-reflow={reflow || undefined}>
+      <table className="dsx-table" role={reflow ? "table" : undefined}>
+        <thead role={reflow ? "rowgroup" : undefined}>
+          <tr role={reflow ? "row" : undefined}>
             {head.map((h) => (
-              <th key={h} scope="col">
+              <th key={h} scope="col" role={reflow ? "columnheader" : undefined}>
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role={reflow ? "rowgroup" : undefined}>
           {rows.map((row, i) => (
-            <tr key={i}>
+            <tr key={i} role={reflow ? "row" : undefined}>
               {row.map((cell, j) => (
-                <td key={j}>{cell}</td>
+                <td key={j} role={reflow ? "cell" : undefined}>
+                  {reflow && j > 0 ? <span className="dsx-table-cell-label" aria-hidden="true">{head[j]}</span> : null}
+                  {cell}
+                </td>
               ))}
             </tr>
           ))}

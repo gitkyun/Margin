@@ -1,0 +1,124 @@
+@layer margin {
+  .dsx-catalog-preview {
+    display: grid;
+    gap: var(--spacing-16);
+    min-inline-size: 0;
+  }
+
+  .dsx-catalog-specimen {
+    min-inline-size: 0;
+  }
+
+  .dsx-catalog-specimen[data-narrow] {
+    inline-size: min(100%, 360px);
+  }
+
+  .dsx-catalog-specimen .dsx-stage {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--spacing-12);
+    overflow: visible;
+    isolation: auto;
+  }
+
+  .dsx-catalog-specimen .dsx-preview {
+    overflow: visible;
+  }
+
+  .dsx-catalog-specimen .dsx-stage-content {
+    min-inline-size: 0;
+  }
+
+  .dsx-catalog-demo-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-12);
+  }
+
+  .dsx-catalog-choice {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .dsx-catalog-preview .dsx-table-wrap[data-reflow],
+  .dsx-catalog-rules .dsx-table-wrap[data-reflow] {
+    container-type: inline-size;
+  }
+
+  .dsx-table-cell-label {
+    display: none;
+  }
+
+  @container (max-width: 560px) {
+    .dsx-table-wrap[data-reflow] .dsx-table {
+      display: block;
+    }
+
+    .dsx-table-wrap[data-reflow] thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .dsx-table-wrap[data-reflow] tbody,
+    .dsx-table-wrap[data-reflow] tr {
+      display: block;
+    }
+
+    .dsx-table-wrap[data-reflow] tr {
+      padding-block: var(--spacing-12);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dsx-table-wrap[data-reflow] td {
+      display: grid;
+      grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+      gap: var(--spacing-8);
+      border: 0;
+      padding: var(--spacing-4) 0;
+      overflow-wrap: anywhere;
+    }
+
+    .dsx-table-wrap[data-reflow] td:first-child {
+      display: block;
+    }
+
+    .dsx-table-cell-label {
+      display: inline;
+      color: var(--text-tertiary);
+    }
+  }
+
+  .dsx-catalog-usedin .dsx-usedin li {
+    flex-wrap: wrap;
+    gap: var(--spacing-8) var(--spacing-16);
+  }
+
+  .dsx-catalog-usedin code {
+    overflow-wrap: anywhere;
+  }
+
+  /* The full-width playhead in the source is translated past the filmstrip. */
+  /* 좁은 폭에서 견본이 가로로 넘치지 않게 자르되, 높이는 내용을 따라가게 한 칸 격자로 둡니다. */
+  .dsx-catalog-trimmer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    overflow: clip;
+  }
+
+  .dsx-catalog-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-8) var(--spacing-16);
+    overflow-wrap: anywhere;
+  }
+
+  .dsx-catalog-source a {
+    color: var(--brand);
+    text-decoration: underline;
+  }
+}
