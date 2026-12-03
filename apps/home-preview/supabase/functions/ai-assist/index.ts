@@ -1698,6 +1698,7 @@ async function handle(request: Request): Promise<Response> {
         ? { transcriptSegments: transcriptResult.segments }
         : {}),
       ...(roadmap ? { roadmap } : {}),
+      ...(support ? { support } : {}),
       model: activeModel.id,
       sourceRevision: input.sourceRevision,
       createdAt: new Date().toISOString(),
