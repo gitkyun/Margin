@@ -36,6 +36,14 @@ import {
 } from "./tuning.ts";
 import { unverifiedSubject } from "./jwt.ts";
 import {
+  formatClaims,
+  formatSentences,
+  normalizeSupport,
+  splitSourceSentences,
+  supportSchema,
+  type SourceSentence,
+} from "./support.ts";
+import {
   buildSystemPrompt,
   buildUserPayload,
   readDepth,
@@ -515,6 +523,9 @@ async function handle(request: Request): Promise<Response> {
     let editRange: { start: number; end: number } | undefined;
     let inlineParts: InlineMediaPart[] | undefined;
     let extraInputTokens = 0;
+    let supportSource:
+      | { sentences: SourceSentence[]; truncated: boolean }
+      | undefined;
     let embeddingTokens = 0;
     // 요청한 사람의 토큰으로 읽어 기존 RLS 정책이 비공개 기록을 그대로 걸러냅니다.
     const loadWorkspace = async (
@@ -824,6 +835,39 @@ async function handle(request: Request): Promise<Response> {
         contexts = [{ id: input.recordingId, kind: "recordings", title }];
         workspaceIds.add(input.recordingId);
       }
+    } else if (input.mode === "citation_support") {
+      if (!apiKey)
+        throw new AIError(
+          "NOT_CONFIGURED",
+          "연구 도우미에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요. 직접 작성한 내용은 유지됩니다.",
+          503,
+        );
+      const [allowed, rows] = (await Promise.all([
+        rpc("rms_record_access", { p_id: input.versionId, p_user: user.id }),
+        rest(
+          `rms_records?${new URLSearchParams({ id: `eq.${input.versionId}`, research_id: `eq.${input.researchId}`, kind: "eq.versions", select: "data" })}`,
+        ),
+      ])) as [unknown, { data: Record<string, unknown> }[]];
+      if (!allowed || rows.length !== 1)
+        throw new AIError("FORBIDDEN", "선택한 논문을 읽을 수 없습니다.", 403);
+      const stored = rows[0].data;
+      if (stored.archivedAt || stored.deletedAt)
+        throw new AIError("SOURCE_MISSING", "보관하거나 삭제한 파일이에요.", 409);
+      // 화면이 PDF에서 읽은 쪽 표식 원문을 서버가 문장 번호로 나눕니다. 근거 문장은 이 배열에서만 꺼냅니다.
+      const split = splitSourceSentences(input.sourceText);
+      if (!split.sentences.length)
+        throw new AIError("SOURCE_MISSING", "원문에서 읽을 수 있는 문장이 없어요.", 409);
+      supportSource = split;
+      input.sourceText = formatSentences(split.sentences);
+      input.question = formatClaims(input.claims ?? []);
+      contexts = [
+        {
+          id: input.versionId!,
+          kind: "versions",
+          title: String(stored.fileName ?? stored.title ?? input.versionId),
+        },
+      ];
+      workspaceIds.add(input.versionId!);
     } else if (input.mode === "translate_paper" && input.versionId) {
       if (!apiKey)
         throw new AIError(
@@ -1221,7 +1265,9 @@ async function handle(request: Request): Promise<Response> {
         });
     const schema = plan
       ? roadmapSchema
-      : input.mode === "transcribe_recording"
+      : input.mode === "citation_support"
+        ? supportSchema
+        : input.mode === "transcribe_recording"
         ? transcribeSchema
         : [
               "ask_research",
@@ -1551,7 +1597,18 @@ async function handle(request: Request): Promise<Response> {
       input.mode === "suggest_edits"
         ? normalizeSuggestEdits(candidateData, editText, editRange)
         : null;
-    const candidates = edits
+    const support =
+      input.mode === "citation_support" && supportSource
+        ? normalizeSupport(
+            candidateData,
+            input.claims ?? [],
+            supportSource.sentences,
+            supportSource.truncated,
+          )
+        : null;
+    const candidates = support
+      ? []
+      : edits
       ? edits.candidates
       : organized
         ? organized.candidates
@@ -1573,6 +1630,7 @@ async function handle(request: Request): Promise<Response> {
         ? { transcriptSegments: transcriptResult.segments }
         : {}),
       ...(roadmap ? { roadmap } : {}),
+      ...(support ? { support } : {}),
     };
     // 서버가 읽어 넣은 기록은 본문을 다시 저장하지 않고 어떤 기록이었는지만 남깁니다.
     const storedContexts = contexts.map((c) =>
