@@ -300,7 +300,7 @@ test("실패한 참고문헌만 다시 점검하고 기존 판정을 유지한�
   await expect(retry).toBeEnabled();
   await expect(summary(page)).toContainText("검증하지 못함 1개");
   await retry.click();
-  await expect(summary(page)).toContainText("검증하지 못함 0개");
+  await expect(summary(page)).not.toContainText("검증하지 못함");
   await expect(summary(page)).toContainText("서지 일치 2개");
   await expect(summary(page)).toContainText("참고문헌 정보 불일치 1개");
   await expect(panel(page).getByText("OpenAlex 기준")).toBeVisible();

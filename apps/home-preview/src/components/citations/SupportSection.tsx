@@ -139,9 +139,21 @@ export function SupportSection({
 
   return (
     <div className="citation-support" aria-label={t("근거 대조")}>
-      {label}
+      <div className="citation-support-head">
+        {label}
+        {source && (
+          <Button
+            size="xs"
+            variant={support ? "outline" : "default"}
+            disabled={stale || running || mode !== "connected"}
+            onClick={() => void run()}
+          >
+            {support ? t("근거 다시 대조") : t("근거 대조")}
+          </Button>
+        )}
+      </div>
       {source ? (
-        <p className="citation-secondary">
+        <p className="citation-meta">
           {t("원문: {title} · PDF v{number}", {
             title: source.material.title,
             number: source.version.number,
@@ -168,27 +180,15 @@ export function SupportSection({
           )}
         </>
       )}
-      {source && (
+      {running && (
         <div className="citation-actions">
-          <Button
-            size="xs"
-            variant={support ? "outline" : "default"}
-            disabled={stale || running || mode !== "connected"}
-            onClick={() => void run()}
-          >
-            {support ? t("근거 다시 대조") : t("근거 대조")}
+          <span role="status" className="citation-secondary citation-running">
+            <Spinner size={14} />
+            {t("원문과 대조 중")}
+          </span>
+          <Button size="xs" variant="ghost" onClick={() => controller.current?.abort()}>
+            {t("중단")}
           </Button>
-          {running && (
-            <>
-              <span role="status" className="citation-secondary citation-running">
-                <Spinner size={14} />
-                {t("원문과 대조 중")}
-              </span>
-              <Button size="xs" variant="ghost" onClick={() => controller.current?.abort()}>
-                {t("중단")}
-              </Button>
-            </>
-          )}
         </div>
       )}
       {source && mode !== "connected" && (
@@ -221,18 +221,18 @@ export function SupportSection({
             ).size;
             return (
               <li key={claim.hash} className="citation-claim">
-                <p className="citation-claim-text">{claim.text}</p>
-                <div className="citation-badges">
+                <div className="citation-claim-head">
                   <Badge tone={verdictTone[claim.verdict]}>
                     {supportVerdictLabel(claim.verdict)}
                   </Badge>
-                </div>
-                <p className="citation-secondary">
+                  <p className="citation-meta">
                   {t("AI 판단 · 근거 {count}문장 · 원문 범위: {scope}", {
                     count: sentences,
-                    scope: support.scope === "full" ? t("전문") : t("일부"),
-                  })}
-                </p>
+                      scope: support.scope === "full" ? t("전문") : t("일부"),
+                    })}
+                  </p>
+                </div>
+                <p className="citation-claim-text">{claim.text}</p>
                 {claim.subclaims.length > 0 && (
                   <ul className="citation-subclaims">
                     {claim.subclaims.map((sub, index) => (

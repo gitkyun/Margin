@@ -347,17 +347,19 @@ export function CitationPanel({
         </Button>
       </header>
       <div className="citation-panel-body">
-        <p>
-          {t(
-            "본문 인용과 참고문헌 목록의 짝을 찾고, 참고문헌 정보를 서지 서비스와 비교해요. 서지가 맞은 논문은 자료에 올린 PDF와 원고 문장을 대조해요.",
-          )}
-        </p>
-        <p>
-          {t("본문 인용 {citations}개 · 참고문헌 {references}개", {
-            citations: manuscript.citations.length,
-            references: manuscript.references.length,
-          })}
-        </p>
+        <div className="citation-intro">
+          <p className="citation-secondary">
+            {t(
+              "본문 인용과 참고문헌 목록의 짝을 찾고, 참고문헌 정보를 서지 서비스와 비교해요. 서지가 맞은 논문은 자료에 올린 PDF와 원고 문장을 대조해요.",
+            )}
+          </p>
+          <p className="citation-meta">
+            {t("본문 인용 {citations}개 · 참고문헌 {references}개", {
+              citations: manuscript.citations.length,
+              references: manuscript.references.length,
+            })}
+          </p>
+        </div>
         {!manuscript.hasHeading ? (
           <p>
             {t(
@@ -412,26 +414,46 @@ export function CitationPanel({
           <>
             <ul className="citation-summary" aria-label={t("인용 점검 요약")}>
               {visibleResults.length > 0 &&
-                (Object.keys(counts) as BibCheck["verdict"][]).map(
-                  (verdict) => (
-                    <li key={verdict}>
+                (Object.keys(counts) as BibCheck["verdict"][])
+                  .filter((verdict) => counts[verdict] > 0)
+                  .map((verdict) => (
+                    <li
+                      key={verdict}
+                      data-tone={
+                        verdict === "mismatch" || verdict === "not-found"
+                          ? "caution"
+                          : verdict === "match"
+                            ? "positive"
+                            : undefined
+                      }
+                    >
                       {t("{label} {count}개", {
                         label: verdictLabel(verdict),
                         count: counts[verdict],
                       })}
                     </li>
-                  ),
+                  ))}
+              {manuscript.unmatchedCitations.length > 0 && (
+                <li data-tone="caution">
+                  {t("짝 없는 본문 인용 {count}개", {
+                    count: manuscript.unmatchedCitations.length,
+                  })}
+                </li>
+              )}
+              {manuscript.uncitedReferences.length > 0 && (
+                <li data-tone="caution">
+                  {t("인용되지 않은 목록 항목 {count}개", {
+                    count: manuscript.uncitedReferences.length,
+                  })}
+                </li>
+              )}
+              {!manuscript.unmatchedCitations.length &&
+                !manuscript.uncitedReferences.length &&
+                manuscript.references.length > 0 && (
+                  <li data-tone="positive">
+                    {t("본문 인용과 목록의 짝이 모두 맞아요")}
+                  </li>
                 )}
-              <li>
-                {t("짝 없는 본문 인용 {count}개", {
-                  count: manuscript.unmatchedCitations.length,
-                })}
-              </li>
-              <li>
-                {t("인용되지 않은 목록 항목 {count}개", {
-                  count: manuscript.uncitedReferences.length,
-                })}
-              </li>
             </ul>
             {visibleResults.length > 0 && (
               <SegmentedControl
@@ -471,8 +493,10 @@ export function CitationPanel({
                   );
                 return (
                   <li key={row.id} className="citation-result">
-                    <div data-stale={stale ? "" : undefined}>
-                      <p className="citation-entry">{row.entryText}</p>
+                    <div
+                      className="citation-result-bib"
+                      data-stale={stale ? "" : undefined}
+                    >
                       <div className="citation-badges">
                         <Badge
                           tone={
@@ -480,7 +504,9 @@ export function CitationPanel({
                             (row.bib.verdict === "mismatch" ||
                               row.bib.verdict === "not-found")
                               ? "amber"
-                              : "neutral"
+                              : !stale && row.bib.verdict === "match"
+                                ? "green"
+                                : "neutral"
                           }
                         >
                           {verdictLabel(row.bib.verdict)}
@@ -498,6 +524,7 @@ export function CitationPanel({
                           </Link>
                         )}
                       </div>
+                      <p className="citation-entry">{row.entryText}</p>
                       {row.bib.reason && (
                         <p className="citation-secondary">
                           {reasonLabel(row.bib.reason)}
@@ -519,8 +546,36 @@ export function CitationPanel({
                           ))}
                         </dl>
                       )}
+                      {stale && (
+                        <p className="citation-secondary">
+                          {t("원고가 바뀌어 다시 확인 필요")}
+                        </p>
+                      )}
+                      <div className="citation-actions">
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          disabled={stale || !editor}
+                          onClick={() => reveal(entry?.text ?? row.entryText)}
+                        >
+                          {t("원고에서 보기")}
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          disabled={stale || !editor}
+                          onClick={() => {
+                            const quote = entry?.text ?? row.entryText;
+                            setTask({
+                              text: quote,
+                              heading: locate(quote)?.heading,
+                            });
+                          }}
+                        >
+                          {t("할 일로")}
+                        </Button>
+                      </div>
                     </div>
-                    {stale && <p>{t("원고가 바뀌어 다시 확인 필요")}</p>}
                     <SupportSection
                       row={row}
                       title={entry?.item.title}
@@ -535,30 +590,6 @@ export function CitationPanel({
                       }
                       onChecked={(support) => saveSupport(row, support)}
                     />
-                    <div className="citation-actions">
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        disabled={stale || !editor}
-                        onClick={() => reveal(entry?.text ?? row.entryText)}
-                      >
-                        {t("원고에서 보기")}
-                      </Button>
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        disabled={stale || !editor}
-                        onClick={() => {
-                          const quote = entry?.text ?? row.entryText;
-                          setTask({
-                            text: quote,
-                            heading: locate(quote)?.heading,
-                          });
-                        }}
-                      >
-                        {t("할 일로")}
-                      </Button>
-                    </div>
                   </li>
                 );
               })}
