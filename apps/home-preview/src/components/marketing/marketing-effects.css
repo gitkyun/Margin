@@ -123,32 +123,23 @@
     padding: var(--spacing-4) 7px;
     letter-spacing: var(--typography-label1-letterSpacing);
   }
-  .rms-spotlight-card {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    border-radius: var(--radius-24);
-    background: var(--surface-muted);
-  }
-  .rms-spotlight-light {
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-behind);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity var(--motion-duration-enter);
-  }
-  .rms-spotlight-card:hover .rms-spotlight-light,
-  .rms-spotlight-card:focus-within .rms-spotlight-light {
-    opacity: 1;
-  }
-  .rms-spotlight-content {
-    height: 100%;
-  }
   .rms-compare-preview {
     width: 100%;
     max-width: 580px;
     margin: 0 auto;
+  }
+  .rms-compare-compact {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+  .rms-compare-document {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+  }
+  .rms-compare-document .rms-compare-sheet {
+    min-height: 180px;
+    height: auto;
   }
   .rms-compare-stage {
     isolation: isolate;
@@ -276,8 +267,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .rms-cloud-shader > canvas,
-    .rms-spotlight-light {
+    .rms-cloud-shader > canvas {
       transition: none;
     }
   }

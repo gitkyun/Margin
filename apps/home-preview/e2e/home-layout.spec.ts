@@ -85,14 +85,18 @@ test("좁은 홈에서 End 키로 이동한 탭이 온전히 보인다", async (
     .toBeLessThanOrEqual(1);
 });
 
-test("홈에서 연구 흐름, 다음 미팅, 할 일을 순서대로 보고 검토를 시작한다", async ({ page }) => {
+test("넓은 홈은 할 일 옆에 연구 흐름을 두고, 휴대폰은 다음 미팅과 할 일을 먼저 보여 준다", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/r");
   await page.getByRole("link", { name: /연구 도구 사용 경험/ }).first().click();
-  const cards = page.locator(".hm-home > .hm-card");
-  await expect(cards.nth(0)).toHaveClass(/hm-flow/);
-  await expect(cards.nth(1)).toHaveClass(/hm-meeting/);
-  await expect(cards.nth(2)).toHaveClass(/hm-lists/);
+  const meeting = page.locator(".hm-meeting");
+  const lists = page.locator(".hm-lists");
+  const flow = page.locator(".hm-flow");
+  await expect(flow).toBeVisible();
+  expect((await flow.boundingBox())!.x).toBeGreaterThan((await lists.boundingBox())!.x);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect((await lists.boundingBox())!.y).toBeGreaterThan((await meeting.boundingBox())!.y);
+  expect((await flow.boundingBox())!.y).toBeGreaterThan((await lists.boundingBox())!.y);
   // 12-02: 상단 '교수님께 보내기'는 뺐어요. 보내기 창은 `?new=review` 주소로 열려요.
   await page.goto(`${page.url()}?new=review`);
   await expect(page.getByRole("dialog", { name: "교수님께 보내기" })).toBeVisible();
@@ -119,9 +123,13 @@ test("390px 다크 홈에서도 보내기 창이 화면 안에 열린다", async
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/r");
   await page.getByRole("link", { name: /연구 도구 사용 경험/ }).first().click();
+  await expect(page).toHaveURL(/\/r\/[0-9a-f-]{36}$/);
+  await expect(page.locator(".hm-home")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByRole("link", { name: "교수님께 보내기", exact: true })).toHaveCount(0);
-  await page.goto(`${page.url()}?new=review`);
+  const url = new URL(page.url());
+  url.searchParams.set("new", "review");
+  await page.goto(url.toString());
   await expect(page.getByRole("dialog", { name: "교수님께 보내기" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

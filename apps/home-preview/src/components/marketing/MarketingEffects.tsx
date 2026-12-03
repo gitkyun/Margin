@@ -1,49 +1,16 @@
 import { AssistantMascot } from "@/components/brand/Brand";
-import { type ReactNode } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-} from "motion/react";
+import { useState } from "react";
 import { VersionCompareSlider } from "@/components/VersionCompareSlider";
 import { Icon } from "@/components/icons";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { t } from "@/lib/i18n";
+import { useMediaQuery } from "@/lib/use-media-query";
 import "./marketing-effects.css";
 
 export { StartGlow } from "@/components/StartGlow";
 
 export function AssistantGlyph({ className = "" }: { className?: string }) {
   return <AssistantMascot state="ready" size={44} className={className} />;
-}
-
-/** Adaptation of Aceternity's radial spotlight interaction, using the existing Motion runtime. */
-export function SpotlightCard({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const x = useMotionValue(0),
-    y = useMotionValue(0);
-  const background = useMotionTemplate`radial-gradient(380px circle at ${x}px ${y}px, rgba(83,143,255,.16), transparent 78%)`;
-  return (
-    <motion.div
-      className={`rms-spotlight-card ${className}`}
-      onPointerMove={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        x.set(event.clientX - box.left);
-        y.set(event.clientY - box.top);
-      }}
-    >
-      <motion.div
-        className="rms-spotlight-light"
-        style={{ background }}
-        aria-hidden="true"
-      />
-      <div className="rms-spotlight-content">{children}</div>
-    </motion.div>
-  );
 }
 
 /** 소개 페이지 글쓰기 카드의 버전 비교. 글쓰기 화면과 같은 VersionCompareSlider를 씁니다. */
@@ -68,36 +35,61 @@ export function ComparePreview({
   beforeTitle?: string;
   afterTitle?: string;
 }) {
+  const compact = useMediaQuery("(max-width: 767px)");
+  const [version, setVersion] = useState("before");
+  const original = (
+    <div className="rms-compare-sheet rms-compare-before">
+      <span>{beforeLabel}</span>
+      <h4>{beforeTitle}</h4>
+      <p>{before}</p>
+      <span className="rms-compare-pencil" aria-hidden="true">
+        <Icon name="edit" size={20} />
+      </span>
+    </div>
+  );
+  const revised = (
+    <div className="rms-compare-sheet rms-compare-after">
+      <span>{afterLabel}</span>
+      <h4>{afterTitle}</h4>
+      <ol>
+        {after.split("\n").map((line, i) => (
+          <li key={`${i}-${line}`}>{line}</li>
+        ))}
+      </ol>
+    </div>
+  );
   return (
     <div className={`rms-compare-preview ${className}`}>
-      <VersionCompareSlider
-        className="rms-compare-stage"
-        defaultPosition={48}
-        before={
-          <div className="rms-compare-sheet rms-compare-before">
-            <span>{beforeLabel}</span>
-            <h4>{beforeTitle}</h4>
-            <p>{before}</p>
-            <span className="rms-compare-pencil">
-              <Icon name="edit" size={20} />
-            </span>
+      {compact ? (
+        <div className="rms-compare-compact">
+          <SegmentedControl
+            fill
+            label={t("이전 버전과 수정 버전 비교")}
+            value={version}
+            onValueChange={setVersion}
+            options={[
+              { value: "before", label: t("이전 버전") },
+              { value: "after", label: t("수정 버전") },
+            ]}
+          />
+          <div className="rms-compare-document" aria-live="polite">
+            <div hidden={version !== "before"}>{original}</div>
+            <div hidden={version !== "after"}>{revised}</div>
           </div>
-        }
-        after={
-          <div className="rms-compare-sheet rms-compare-after">
-            <span>{afterLabel}</span>
-            <h4>{afterTitle}</h4>
-            <ol>
-              {after.split("\n").map((line, i) => (
-                <li key={`${i}-${line}`}>{line}</li>
-              ))}
-            </ol>
-          </div>
-        }
-      />
-      <p className="rms-compare-hint">
-        {t("가운데 화살표를 좌우로 움직여 비교하세요.")}
-      </p>
+        </div>
+      ) : (
+        <>
+          <VersionCompareSlider
+            className="rms-compare-stage"
+            defaultPosition={48}
+            before={original}
+            after={revised}
+          />
+          <p className="rms-compare-hint">
+            {t("가운데 화살표를 좌우로 움직여 비교하세요.")}
+          </p>
+        </>
+      )}
     </div>
   );
 }

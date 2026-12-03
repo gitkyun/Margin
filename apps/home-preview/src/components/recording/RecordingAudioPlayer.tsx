@@ -25,9 +25,12 @@ interface RecordingAudioPlayerProps {
   onLoadSrc?: () => Promise<string>;
   /** 메타데이터가 아직 없을 때 표시할 전체 길이(초) */
   initialDuration?: number;
+  preload?: "none" | "metadata";
   label: string;
   /** 재생 불가 시 내려받을 파일명 */
   fileName?: string;
+  onPlaybackStart?: () => void;
+  onPlaybackTime?: (seconds: number) => void;
 }
 
 /**
@@ -39,12 +42,17 @@ export function RecordingAudioPlayer({
   src,
   onLoadSrc,
   initialDuration = 0,
+  preload = "metadata",
   label,
   fileName,
+  onPlaybackStart,
+  onPlaybackTime,
 }: RecordingAudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const seekRef = useRef<HTMLSpanElement>(null);
   const pendingSeekRef = useRef<number | null>(null);
+  const observer = useRef({ onPlaybackStart, onPlaybackTime });
+  observer.current = { onPlaybackStart, onPlaybackTime };
   const [resolvedSrc, setResolvedSrc] = useState(src ?? "");
   const [loading, setLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -80,13 +88,19 @@ export function RecordingAudioPlayer({
     const onPlay = () => {
       setPlaying(true);
       setErrorText("");
+      observer.current.onPlaybackStart?.();
     };
     const onPause = () => setPlaying(false);
     const onEnded = () => {
       setPlaying(false);
       setCurrentTime(0);
+      observer.current.onPlaybackTime?.(audio.duration || audio.currentTime);
     };
-    const onTimeUpdate = () => setCurrentTime(audio.currentTime || 0);
+    const onTimeUpdate = () => {
+      const seconds = audio.currentTime || 0;
+      setCurrentTime(seconds);
+      observer.current.onPlaybackTime?.(seconds);
+    };
     const onLoadedMetadata = () => {
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
         setDuration(audio.duration);
@@ -167,6 +181,7 @@ export function RecordingAudioPlayer({
     const audio = audioRef.current;
     if (!audio) return;
     setCurrentTime(nextSeconds);
+    observer.current.onPlaybackTime?.(nextSeconds);
     if (audio.src && audio.readyState >= 1) {
       audio.currentTime = nextSeconds;
       pendingSeekRef.current = null;
@@ -231,7 +246,7 @@ export function RecordingAudioPlayer({
         ref={audioRef}
         id={audioId}
         src={resolvedSrc || undefined}
-        preload="metadata"
+        preload={preload}
         aria-label={label}
         className="sr-only"
       />

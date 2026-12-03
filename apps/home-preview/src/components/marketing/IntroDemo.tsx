@@ -110,6 +110,11 @@ export const DEMO_STEPS = [
   { label: t("교수 검토"), icon: "check-circle" },
 ] as const;
 
+function openDemoScene(demo: DemoState, scene: DemoScene) {
+  demo.setScene(scene);
+  document.getElementById(`lp-demo-tab-${scene}`)?.focus();
+}
+
 /** 출처 표시: 학생 화면에서만 원래 발화로 돌아갈 수 있어요. */
 function SourceChip({ onOpen }: { onOpen?: () => void }) {
   if (!onOpen)
@@ -128,35 +133,17 @@ function SourceChip({ onOpen }: { onOpen?: () => void }) {
   );
 }
 
-function MeetingScene({ compact = false }: { compact?: boolean }) {
+function MeetingScene() {
   const demo = useIntroDemo();
   const task = demo.taskFor ? demoMethod(demo.taskFor).task : null;
   return (
     <div className="lp-scene lp-scene-meeting" data-picked={demo.picked || undefined}>
       <div className="lp-scene-col">
-        <p className="lp-scene-eyebrow">{t("12월 2일 미팅 · 받아쓴 글")}</p>
-        <ol className="lp-transcript">
-          {DEMO_TRANSCRIPT.map((line) => (
-            <li
-              key={line.time}
-              data-source={line.source || undefined}
-              data-active={(line.source && demo.picked) || undefined}
-            >
-              <span className="lp-transcript-time">{line.time}</span>
-              <span>
-                <strong>{line.speaker}</strong>
-                {line.text}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="lp-scene-col">
         <p className="lp-scene-eyebrow">
-          {compact ? t("정리한 기록") : t("정리한 기록 · 눌러서 골라 보세요")}
+          {t("피드백을 눌러 보세요")}
         </p>
         <ul className="lp-picked-list">
-          {DEMO_ITEMS.map((item) =>
+          {DEMO_ITEMS.filter((item) => demo.standalone || item.kind === "feedback").map((item) =>
             item.kind === "feedback" ? (
               <li key={item.kind}>
                 <button
@@ -169,7 +156,7 @@ function MeetingScene({ compact = false }: { compact?: boolean }) {
                     <Icon name={item.icon} size={14} />
                     {item.label} · {item.time}
                   </span>
-                  <span className="lp-pick-text">{item.text}</span>
+                  <span className="lp-pick-text">{item.text}<Icon name="arrow-right" size={16} /></span>
                   {task && (
                     <span className="lp-pick-link">
                       <Icon name="tasks" size={13} />
@@ -189,12 +176,30 @@ function MeetingScene({ compact = false }: { compact?: boolean }) {
             ),
           )}
         </ul>
-        {demo.picked && !compact && !demo.standalone && (
-          <Button size="sm" variant="outline" onClick={() => demo.setScene(1)}>
+        {demo.picked && !demo.standalone && (
+          <Button size="sm" variant="outline" onClick={() => openDemoScene(demo, 1)}>
             {t("이 피드백의 수정 방법 보기")}
             <Icon name="arrow-right" size={14} />
           </Button>
         )}
+      </div>
+      <div className="lp-scene-col">
+        <p className="lp-scene-eyebrow">{t("12월 2일 미팅 · 받아쓴 글")}</p>
+        <ol className="lp-transcript">
+          {DEMO_TRANSCRIPT.map((line) => (
+            <li
+              key={line.time}
+              data-source={line.source || undefined}
+              data-active={(line.source && demo.picked) || undefined}
+            >
+              <span className="lp-transcript-time">{line.time}</span>
+              <span>
+                <strong>{line.speaker}</strong>
+                {line.text}
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   );
@@ -212,7 +217,7 @@ function MethodScene() {
         <p className="lp-scene-eyebrow">{t("고른 피드백")}</p>
         <div className="lp-feedback-chip">
           <span>{DEMO_FEEDBACK}</span>
-          <SourceChip onOpen={demo.standalone ? undefined : () => demo.setScene(0)} />
+          <SourceChip onOpen={demo.standalone ? undefined : () => openDemoScene(demo, 0)} />
         </div>
         <p className="lp-scene-eyebrow" id={name}>
           {t("연구 도우미가 제안한 방법 두 가지")}
@@ -241,7 +246,7 @@ function MethodScene() {
             className="lp-method-detail"
             initial={{ opacity: 0, y: reduced ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: reduced ? 0 : 0.22 }}
           >
             <dl>
               <div>
@@ -313,7 +318,7 @@ function WritingScene() {
       <div className="lp-reason">
         <span className="lp-scene-eyebrow">{t("바꾼 이유")}</span>
         <p>{method.reason}</p>
-        <SourceChip onOpen={demo.standalone ? undefined : () => demo.setScene(0)} />
+        <SourceChip onOpen={demo.standalone ? undefined : () => openDemoScene(demo, 0)} />
       </div>
     </div>
   );
@@ -422,7 +427,27 @@ export function IntroDemo() {
   const reduced = useReducedMotion();
   return (
     <div className="lp-hero-demo" id="demo" tabIndex={-1}>
-      <div className="lp-demo-tabs" role="tablist" aria-label={t("연구 예시 단계")}>
+      <div
+        className="lp-demo-tabs"
+        role="tablist"
+        aria-label={t("연구 예시 단계")}
+        onKeyDown={(event) => {
+          const count = DEMO_STEPS.length;
+          const previous = (demo.scene + count - 1) % count;
+          const next = (demo.scene + 1) % count;
+          const targets: Record<string, number> = {
+            ArrowLeft: previous,
+            ArrowRight: next,
+            Home: 0,
+            End: count - 1,
+          };
+          const index = targets[event.key];
+          if (index === undefined) return;
+          event.preventDefault();
+          demo.setScene(index as DemoScene);
+          event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=tab]")[index]?.focus();
+        }}
+      >
         {DEMO_STEPS.map((item, index) => (
           <button
             key={item.label}
@@ -431,6 +456,7 @@ export function IntroDemo() {
             id={`lp-demo-tab-${index}`}
             aria-controls="lp-demo-panel"
             aria-selected={demo.scene === index}
+            tabIndex={demo.scene === index ? 0 : -1}
             onClick={() => demo.setScene(index as DemoScene)}
           >
             <span className="lp-demo-step" aria-hidden="true">
@@ -461,7 +487,7 @@ export function IntroDemo() {
             key={demo.scene}
             initial={{ opacity: 0, y: reduced ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: reduced ? 0 : 0.2 }}
           >
             <DemoSceneView scene={demo.scene} />
           </motion.div>
@@ -525,20 +551,12 @@ export function ReviewRoles() {
         </h3>
         <ul>
           <li>
-            <strong>{t("검토 항목")}</strong>
-            {t("선행연구 비교표 수정")}
-          </li>
-          <li>
             <strong>{t("수정 설명")}</strong>
             {method.note}
           </li>
           <li>
             <strong>{t("파일과 볼 위치")}</strong>
             {DEMO_FILE} · {t("4~5쪽")}
-          </li>
-          <li>
-            <strong>{t("전달")}</strong>
-            {t("검토 링크를 만든 뒤 복사해서 직접 보내요.")}
           </li>
         </ul>
       </section>
@@ -549,10 +567,6 @@ export function ReviewRoles() {
         </h3>
         <ul>
           <li>
-            <strong>{t("보이는 것")}</strong>
-            {t("지정한 검토 항목, 수정 설명, 보낸 파일 전체")}
-          </li>
-          <li>
             <strong>{t("보이지 않는 것")}</strong>
             {DEMO_HIDDEN.join(", ")}
           </li>
@@ -562,10 +576,6 @@ export function ReviewRoles() {
               <span>{t("수정 내용 확인")}</span>
               <span>{t("추가 수정 필요")}</span>
             </span>
-          </li>
-          <li>
-            <strong>{t("다시 고친 뒤")}</strong>
-            {t("2차 검토로 따로 쌓이고, 이전 설명·파일·응답은 그대로 남아요.")}
           </li>
         </ul>
       </section>
