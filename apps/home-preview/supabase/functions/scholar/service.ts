@@ -8,6 +8,7 @@ import {
   type ResolvedWork,
   type SearchWork,
   citationYear,
+  containsHangul,
   extractDoi,
   familyName,
   formatApa7,
@@ -764,6 +765,7 @@ export function createScholarService(options: Options = {}) {
   async function search(input: Json, userId: string, store: ScholarStore) {
     if (input.confirmed !== true) throw badInput();
     const query = segment(input.query, 250).replace(/\s+/g, " ");
+    if (containsHangul(query)) throw badInput();
     const from = yearFilter(input.fromYear);
     const to = yearFilter(input.toYear);
     if (from && to && from > to) throw badInput();

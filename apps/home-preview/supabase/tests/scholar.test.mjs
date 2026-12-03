@@ -219,6 +219,19 @@ test('scholar reports timeout', async () => {
   await assert.rejects(delayed(match, 'user', makeStore()), { code: 'timeout', status: 504 })
 })
 
+test('scholar rejects Hangul search queries before reserving quota or contacting OpenAlex', async () => {
+  const store = makeStore()
+  let requests = 0
+  const scholar = createScholarService({ fetch: async () => { requests++; return Response.json({ results: [] }) } })
+  for (const query of ['박사과정 지도 피드백', 'doctoral 지도', '한']) {
+    await assert.rejects(scholar({ ...search, query }, 'user', store), {
+      code: 'bad_request', status: 400,
+    })
+  }
+  assert.deepEqual(store.charges, [])
+  assert.equal(requests, 0)
+})
+
 test('scholar search sends only confirmed query fields and filters, and caches normalized results', async () => {
   let requests = 0
   const scholar = createScholarService({ openAlexKey: 'test-key', fetch: async (url, init) => {

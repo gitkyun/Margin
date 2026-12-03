@@ -58,6 +58,42 @@ async function openMaterials(page: Page, initial: Material[] = []) {
   return { server, panel, materials };
 }
 
+test("학술 검색에 한글을 입력하면 안내하고 서버를 호출하지 않는다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { server, panel } = await openMaterials(page);
+  server.fn("scholar", () => ({ works: [], cached: false }));
+  await panel.getByRole("radio", { name: "논문 찾기" }).click();
+
+  const input = panel.getByRole("searchbox", { name: "논문 검색어" });
+  const search = panel.getByRole("button", { name: "검색", exact: true });
+  await input.fill("박사과정 지도 피드백");
+  await search.click();
+  const notice = panel.getByRole("alert").filter({ hasText: "영어 검색어만 지원해요" });
+  await expect(notice).toBeVisible();
+  expect(server.count("scholar")).toBe(0);
+
+  const channel = panel.getByRole("combobox", { name: /검색 방식/ });
+  await channel.click();
+  await page.getByRole("option", { name: "웹", exact: true }).click();
+  await expect(notice).toBeHidden();
+  await expect(panel.getByRole("searchbox", { name: "웹 검색어" })).toHaveValue(
+    "박사과정 지도 피드백",
+  );
+  await expect(
+    panel.getByRole("button", { name: "연구 도우미에게 웹 검색으로 묻기" }),
+  ).toBeEnabled();
+  await channel.click();
+  await page.getByRole("option", { name: "학술", exact: true }).click();
+
+  await input.fill("doctoral supervision feedback");
+  await expect(notice).toBeHidden();
+  await input.press("Enter");
+  await expect(panel.getByText("검색 결과가 없어요.")).toBeVisible();
+  expect(server.count("scholar")).toBe(1);
+});
+
 test("논문 검색 결과를 비공개 자료로 저장하고 기존 자료를 연다", async ({
   page,
 }) => {

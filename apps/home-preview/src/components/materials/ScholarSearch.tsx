@@ -18,6 +18,7 @@ import { Icon } from "@/components/icons";
 import { SkeletonText } from "@/components/ui/skeleton";
 import type { Material } from "@/lib/domain";
 import { t } from "@/lib/i18n";
+import { containsHangul } from "@/lib/scholar";
 import { requestScholar, ScholarRequestError } from "@/lib/scholar/client";
 import {
   findReference,
@@ -82,6 +83,7 @@ export function ScholarSearch({
   const [type, setType] = useState<WorkType>("all");
   const [results, setResults] = useState<ReferenceWork[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [invalidLanguage, setInvalidLanguage] = useState(false);
   const [limited, setLimited] = useState(false);
   const [loading, setLoading] = useState(false);
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -92,6 +94,7 @@ export function ScholarSearch({
   const list = useRef<HTMLDivElement>(null);
   const oaId = useId();
   const filtersId = useId();
+  const languageNoticeId = useId();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filterCount =
     Number(!!from || !!to) + Number(oa) + Number(type !== "all");
@@ -125,6 +128,12 @@ export function ScholarSearch({
     const input = query.trim();
     if (!input || request.current || scholarUnavailable(mode)) return;
     const resolve = isReferenceIdentifier(input);
+    if (!resolve && containsHangul(input)) {
+      setInvalidLanguage(true);
+      setError(null);
+      setLimited(false);
+      return;
+    }
     if (!resolve && input.replace(/\s+/g, " ").length > 250) {
       setError(t("검색어는 250자 이하로 입력해 주세요."));
       return;
@@ -300,20 +309,38 @@ export function ScholarSearch({
                 }
           }
         >
-          <SearchField
-            width="100%"
-            aria-label={
-              channel === "scholar" ? t("논문 검색어") : t("웹 검색어")
-            }
-            placeholder={
-              channel === "scholar"
-                ? t("제목, 검색어, DOI 또는 arXiv ID")
-                : t("웹 검색어")
-            }
-            value={query}
-            maxLength={512}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+          <div className="reference-search-row">
+            <SearchField
+              width="100%"
+              aria-label={
+                channel === "scholar" ? t("논문 검색어") : t("웹 검색어")
+              }
+              aria-describedby={
+                channel === "scholar" && invalidLanguage
+                  ? languageNoticeId
+                  : undefined
+              }
+              placeholder={
+                channel === "scholar"
+                  ? t("제목, 검색어, DOI 또는 arXiv ID")
+                  : t("웹 검색어")
+              }
+              value={query}
+              maxLength={512}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setInvalidLanguage(false);
+              }}
+            />
+            {channel === "scholar" && (
+              <Button
+                type="submit"
+                disabled={unavailable || loading || !query.trim()}
+              >
+                {t("검색")}
+              </Button>
+            )}
+          </div>
           {channel === "web" ? (
             <div className="reference-actions">
               <Button type="submit" size="sm" disabled={!query.trim()}>
@@ -322,14 +349,14 @@ export function ScholarSearch({
             </div>
           ) : (
             <>
+              {invalidLanguage && (
+                <p id={languageNoticeId} className="reference-metadata" role="alert">
+                  {t(
+                    "논문 찾기는 영어 검색어만 지원해요. 영어 제목·키워드나 DOI로 검색해 주세요.",
+                  )}
+                </p>
+              )}
               <div className="reference-actions">
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={unavailable || loading || !query.trim()}
-                >
-                  {t("검색")}
-                </Button>
                 <Button
                   type="button"
                   variant="outline"
@@ -421,6 +448,7 @@ export function ScholarSearch({
             {error && <p role="alert">{error}</p>}
             {!unavailable &&
               !error &&
+              !invalidLanguage &&
               !limited &&
               !loading &&
               results === null && (

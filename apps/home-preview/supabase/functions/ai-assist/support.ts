@@ -55,7 +55,8 @@ const ABBREVIATION =
 
 function joinLines(text: string) {
   return text
-    .replace(/(\p{Ll})-\n(\p{Ll})/gu, "$1$2")
+    // 줄 끝 하이픈은 지우지 않습니다(English-to-German 같은 복합어가 붙어 버림).
+    .replace(/(\p{Ll})-\n(\p{Ll})/gu, "$1-$2")
     .replace(/\s+/gu, " ")
     .trim();
 }
@@ -67,7 +68,12 @@ function splitPage(text: string): string[] {
   const merged: string[] = [];
   for (const piece of pieces) {
     const last = merged[merged.length - 1];
-    if (last !== undefined && (ABBREVIATION.test(last) || last.length < 12))
+    // PDF 글자 추출이 소수를 "3 . 5"처럼 띄우므로, 숫자 뒤 마침표 다음이 숫자면 같은 문장입니다.
+    const decimal = last !== undefined && /\d\s?\.$/u.test(last) && /^\d/u.test(piece);
+    if (
+      last !== undefined &&
+      (decimal || ABBREVIATION.test(last) || last.length < 12)
+    )
       merged[merged.length - 1] = `${last} ${piece}`;
     else merged.push(piece);
   }
