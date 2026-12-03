@@ -148,6 +148,13 @@ for (const [w, h] of [
     // 실제 휠 입력으로 끝까지 스크롤
     await page.mouse.move(w / 2, h / 2);
     for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 400);
+    // CI처럼 느린 환경에서는 배치가 끝나기 전 휠이 버려질 수 있어 스크롤될 때까지 다시 굴립니다.
+    await expect
+      .poll(async () => {
+        await page.mouse.wheel(0, 400);
+        return page.evaluate(() => document.querySelector(".workspace-content")!.scrollTop);
+      })
+      .toBeGreaterThan(0);
     await page.waitForTimeout(300);
 
     const m = await page.evaluate(() => ({

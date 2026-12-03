@@ -144,7 +144,9 @@ test("원본 모델 메뉴에서 다른 모델을 골랐다가 다시 바꾼다"
   });
   await expect(trigger).toBeVisible();
   await trigger.click();
+  await expect(page.getByRole("listbox")).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toBeHidden();
   await expect(trigger).toBeFocused();
   expect(errors).toEqual([]);
 });
