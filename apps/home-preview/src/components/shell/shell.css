@@ -297,13 +297,14 @@
 
   /* ── 본문 판 · 사이드 창 · 아이콘 줄 ────────────────────── */
   .ia-shell .ia-body {
+    --ia-panel-gutter: var(--ia-gap);
     display: flex;
     flex: 1;
     align-items: flex-start;
-    gap: var(--ia-gap);
+    gap: var(--ia-panel-gutter);
     min-width: 0;
     min-height: 0;
-    padding: 0 0 calc(var(--ia-gap) + var(--dock-height, 0px)) var(--ia-gap);
+    padding: 0 0 calc(var(--ia-gap) + var(--dock-height, 0px)) var(--ia-panel-gutter);
   }
   .ia-shell.ia-shell-outside .ia-body {
     padding-right: var(--ia-gap);
@@ -415,7 +416,7 @@
   }
   @media (min-width: 1200px) {
     .ia-shell:not(.ia-shell-outside) .ia-panel-frame {
-      margin-right: calc(-1 * var(--ia-gap));
+      margin-right: calc(-1 * var(--ia-panel-gutter));
     }
     .ia-shell .ia-panel-frame.is-closed {
       width: 0;
@@ -503,16 +504,12 @@
     width: 32px;
     height: 32px;
     border-radius: var(--radius-8);
-    color: var(--text-secondary);
-    transition: background-color var(--motion-duration-micro)
-      var(--motion-ease-standard);
+    /* 12-03 토스증권 레일: 늘 채운 아이콘, 쉬는 상태는 옅은 회색(28%), 선택은 진하게. 전환 효과 없음. */
+    color: var(--semantic-foreground-neutral-quaternary);
   }
   .ia-shell .ia-rail-item:hover .ia-rail-icon {
     background: var(--hover-fill);
-    color: var(--text);
-  }
-  .ia-shell .ia-rail-item:hover .ia-rail-label {
-    color: var(--text-secondary);
+    color: var(--text-tertiary);
   }
   .ia-shell .ia-rail-item.on .ia-rail-icon {
     background: var(--navigation-selected-fill);
@@ -859,11 +856,15 @@
     .ia-shell .ia-panel-frame[data-layer] .assistant-panel-views {
       display: none !important;
     }
-    .ia-shell .ia-panel-frame[data-layer] .tasks-panel-head,
-    .ia-shell .ia-panel-frame[data-layer] .materials-panel-head {
+    .ia-shell .ia-panel-frame[data-layer] .citation-panel-head {
       display: none;
     }
-    .ia-shell .ia-panel-frame[data-layer] .assistant-panel-head > h2 {
+    /* 12-03: 할 일·결정·자료의 + 메뉴는 머리 줄에 있으므로 줄은 남기고 제목만 숨깁니다. */
+    .ia-shell .ia-panel-frame[data-layer] :is(.tasks-panel-head, .materials-panel-head, .assistant-panel-head-row) {
+      justify-content: flex-end;
+    }
+    .ia-shell .ia-panel-frame[data-layer] :is(.tasks-panel-head, .materials-panel-head) > h2,
+    .ia-shell .ia-panel-frame[data-layer] .assistant-panel-head h2 {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -914,7 +915,7 @@
   @media (min-width: 768px) {
     .ia-shell[data-panel-side="left"] .ia-body {
       flex-direction: row-reverse;
-      padding: 0 var(--ia-gap) calc(var(--ia-gap) + var(--dock-height, 0px)) 0;
+      padding: 0 var(--ia-panel-gutter) calc(var(--ia-gap) + var(--dock-height, 0px)) 0;
     }
     .ia-shell[data-panel-side="left"] .ia-rail,
     .ia-shell[data-panel-side="left"] .margin-panel {
@@ -924,7 +925,7 @@
   @media (min-width: 1200px) {
     .ia-shell[data-panel-side="left"]:not(.ia-shell-outside) .ia-panel-frame {
       margin-right: 0;
-      margin-left: calc(-1 * var(--ia-gap));
+      margin-left: calc(-1 * var(--ia-panel-gutter));
     }
     .ia-shell[data-panel-side="left"] .ia-panel-viewport {
       justify-content: flex-end;
@@ -945,10 +946,111 @@
       transform: translateX(-20px);
     }
   }
+  @media (min-width: 768px) {
+    .app-shell.floating-workspace.ia-shell[data-panel-base="wide"] {
+      --ia-panel-actual: var(--ia-wide-panel-width);
+    }
+    .app-shell.floating-workspace.ia-shell[data-panel-mode="focus"] .main-shell {
+      /* 편집기와 PDF의 레이아웃 크기와 스크롤 컨테이너를 유지합니다. */
+      position: absolute;
+      height: calc(100dvh - var(--ia-topbar-height) - var(--ia-gap) - var(--dock-height, 0px));
+      visibility: hidden;
+    }
+    .ia-shell[data-panel-mode="focus"] .ia-rail {
+      margin-inline-start: auto;
+    }
+    .ia-shell[data-panel-side="left"][data-panel-mode="focus"] .ia-rail {
+      margin-inline: 0 auto;
+    }
+    .app-shell.floating-workspace.ia-shell.margin-panel-open[data-panel-mode="focus"] {
+      --ia-column-width: var(--ia-rail-width);
+    }
+    .ia-shell .ia-panel-viewport {
+      position: absolute;
+      inset: 0 0 0 auto;
+      transition:
+        width var(--ia-panel-transition),
+        transform var(--ia-panel-transition),
+        opacity var(--ia-panel-transition);
+    }
+    .ia-shell[data-panel-side="left"] .ia-panel-viewport {
+      inset-inline: 0 auto;
+    }
+    .ia-shell[data-panel-mode="focus"] .ia-panel-viewport {
+      width: calc(100vw - var(--ia-rail-width));
+      box-shadow: none;
+    }
+    .ia-shell[data-panel-overlay] .ia-panel-frame.is-open:not(.is-resizing),
+    .ia-shell[data-panel-mode="default"] .ia-panel-frame.is-open:not(.is-resizing) {
+      transition: width var(--ia-panel-transition), visibility 0s;
+    }
+    .ia-shell[data-panel-overlay] .ia-panel-frame {
+      width: var(--ia-panel-actual);
+    }
+    .ia-shell[data-panel-overlay] .margin-panel-resizer {
+      display: block;
+      position: absolute;
+      z-index: 1;
+      inset-block: 0;
+      left: calc(-1 * var(--spacing-4));
+      width: var(--spacing-8);
+      cursor: ew-resize;
+      touch-action: none;
+    }
+    .ia-shell[data-panel-overlay][data-panel-side="left"] .margin-panel-resizer {
+      left: auto;
+      right: calc(-1 * var(--spacing-4));
+    }
+  }
+  @media (min-width: 1200px) {
+    .ia-shell[data-panel-base="wide"]:not([data-panel-overlay]) .ia-body {
+      /* 옆 창이 상한에 가까워지면 좌우 여백을 줄여 본문 640px을 확보합니다. */
+      --ia-panel-gutter: clamp(0px, calc(var(--ia-wide-spare) / 2), var(--ia-gap));
+    }
+    .ia-shell .margin-panel {
+      width: max(100%, var(--ia-panel-actual));
+    }
+    .app-shell.floating-workspace.ia-shell.margin-panel-open[data-panel-overlay] {
+      --ia-column-width: var(--ia-rail-width);
+    }
+    .ia-shell:not(.ia-shell-outside)[data-panel-overlay] .ia-panel-frame {
+      position: fixed;
+      inset: 0 var(--ia-rail-width) var(--dock-height, 0px) auto;
+      z-index: var(--z-sheet);
+      height: auto;
+      margin: 0;
+    }
+    .ia-shell[data-panel-side="left"]:not(.ia-shell-outside)[data-panel-overlay] .ia-panel-frame {
+      inset-inline: var(--ia-rail-width) auto;
+    }
+    .ia-shell[data-panel-overlay]:not([data-panel-mode="focus"]) .ia-panel-viewport {
+      box-shadow: var(--shadow-pop);
+    }
+  }
+  @media (min-width: 768px) {
+    .ia-shell:not(.ia-shell-outside)[data-panel-mode="focus"] .ia-panel-frame {
+      position: fixed;
+      inset: var(--ia-topbar-height) var(--ia-rail-width) var(--dock-height, 0px) auto;
+      z-index: var(--z-sheet);
+      width: calc(100vw - var(--ia-rail-width));
+      height: auto;
+      margin: 0;
+    }
+    .ia-shell[data-panel-side="left"]:not(.ia-shell-outside)[data-panel-mode="focus"] .ia-panel-frame {
+      inset-inline: var(--ia-rail-width) auto;
+    }
+    .ia-shell[data-panel-mode="focus"] .ia-panel-tab:not([data-focus-full-width]):not([hidden]) {
+      width: 100%;
+      max-width: 960px;
+      margin-inline: auto;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ia-shell .ia-topbar,
     .ia-shell .ia-panel-frame,
     .ia-shell .ia-panel-frame.is-closed,
+    .ia-shell[data-panel-overlay] .ia-panel-frame.is-open:not(.is-resizing),
+    .ia-shell[data-panel-mode="default"] .ia-panel-frame.is-open:not(.is-resizing),
     .ia-shell .ia-panel-viewport {
       transition: none;
     }

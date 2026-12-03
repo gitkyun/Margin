@@ -1,3 +1,4 @@
+import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { Spinner } from "@/components/ui/spinner";
 import { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
@@ -201,14 +202,17 @@ export function PaperTranslateSidePanel({
       >
         <div className="paper-translate-head">
           <h2>{t("논문 번역·요약")}</h2>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("사이드 창 닫기")}
-            onClick={onClose}
-          >
-            <Icon name="close" size={16} />
-          </Button>
+          <div className="paper-translate-head-meta">
+            <PanelModeActions iconSize={16} />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("사이드 창 닫기")}
+              onClick={onClose}
+            >
+              <Icon name="close" size={16} />
+            </Button>
+          </div>
         </div>
         <div className="paper-translate-empty">
           <p>{t("글·자료에서 PDF 논문을 열면 쪽별 번역과 요약을 볼 수 있어요.")}</p>
@@ -278,6 +282,7 @@ export function PaperTranslateSidePanel({
           <span className="paper-translate-page-badge">
             v{version.number} · {t("{page}쪽", { page: currentPage })}
           </span>
+          <PanelModeActions iconSize={16} />
           <Button
             variant="ghost"
             size="icon-sm"

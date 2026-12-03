@@ -23,7 +23,9 @@ export interface OpenAccess {
   url: string;
   license?: string | null;
   version?: string;
-  source: "openalex" | "unpaywall";
+  source: "openalex" | "unpaywall" | "arxiv";
+  /** Filename assigned to the copy downloaded through scholar. */
+  acquiredFileName?: string;
 }
 
 export interface WorkMeta {

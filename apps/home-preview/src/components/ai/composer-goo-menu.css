@@ -5,7 +5,7 @@
     container-name: composer;
   }
 
-  /* ── Goo Menu (+ 버튼에서 위~오른쪽 부채꼴로 펼쳐지는 액체 버블 메뉴) ── */
+  /* ── Goo Menu (+ 버튼에서 10시~2시 부채꼴로 펼쳐지는 액체 버블 메뉴) ── */
   .composer-goo-root {
     position: relative;
     flex: none;
@@ -18,9 +18,9 @@
   }
   .composer-goo-stage {
     position: absolute;
-    left: -16px;
+    left: -120px;
     top: -112px;
-    width: 164px;
+    width: 256px;
     height: 160px;
     pointer-events: none;
     z-index: var(--z-sidebar);
@@ -260,5 +260,25 @@
     .composer-goo-trigger {
       transition: none;
     }
+  }
+}
+
+/* 12-03: 버블 층을 body에 띄워 옆 창 밖(10시 방향)까지 잘리지 않게 합니다. 위치는 스크립트가 매 프레임 맞춥니다. */
+@layer margin {
+  .composer-goo-float {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    z-index: var(--z-sheet);
+    pointer-events: none;
+  }
+  .composer-goo-float .composer-goo-stage {
+    left: 0;
+    top: 0;
+  }
+  .composer-goo-float:not([data-open]) .composer-goo-layer {
+    opacity: 0;
   }
 }

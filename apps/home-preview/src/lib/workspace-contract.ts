@@ -44,6 +44,7 @@ export interface WorkspaceContextValue {
     professorEmail: string;
     resultIds: string[];
     requestKey?: string;
+    citationSummary?: import("./scholar/citation-share").CitationShare;
   }): Promise<ReviewRequest>;
   recheck(input: {
     requestId: string;

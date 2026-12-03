@@ -43,6 +43,13 @@ import {
   supportSchema,
   type SourceSentence,
 } from "./support.ts";
+import { compareSchema, formatColumns, normalizeCompare } from "./compare.ts";
+import {
+  normalizeUncited,
+  uncitedPrompt,
+  uncitedSchema,
+  validateUncited,
+} from "./uncited.ts";
 import {
   buildSystemPrompt,
   buildUserPayload,
@@ -442,7 +449,7 @@ async function handle(request: Request): Promise<Response> {
         new Date().toISOString().slice(0, 10),
       );
     }
-    const input: AIInput = isRoadmap
+    const input: AIInput | ReturnType<typeof validateUncited> = isRoadmap
       ? {
           mode: ROADMAP_MODE,
           researchId: String(body0.researchId),
@@ -451,7 +458,9 @@ async function handle(request: Request): Promise<Response> {
           thinking: body0.thinking as string | undefined,
           sourceText: "",
         }
-      : validateInput(parsed);
+      : body0.mode === "citation_uncited"
+        ? validateUncited(body0)
+        : validateInput(parsed);
     const locale = readLocale(body0.locale);
     const resumable = body0.resumable === true;
     const model = input.model ?? defaultModel;
@@ -486,7 +495,7 @@ async function handle(request: Request): Promise<Response> {
     const researchRead: Promise<
       { rows: { data: Record<string, unknown> }[] } | { error: unknown }
     > =
-      input.webSearch || input.calendar
+      input.webSearch || input.calendar || input.mode === "citation_uncited"
         ? Promise.resolve({ rows: [] })
         : rest(
             `rms_researches?${new URLSearchParams({ id: `eq.${input.researchId}`, select: "data" })}`,
@@ -835,7 +844,9 @@ async function handle(request: Request): Promise<Response> {
         contexts = [{ id: input.recordingId, kind: "recordings", title }];
         workspaceIds.add(input.recordingId);
       }
-    } else if (input.mode === "citation_support") {
+    } else if (input.mode === "citation_uncited") {
+      contexts = [];
+    } else if (input.mode === "citation_support" || input.mode === "compare_extract") {
       if (!apiKey)
         throw new AIError(
           "NOT_CONFIGURED",
@@ -859,7 +870,9 @@ async function handle(request: Request): Promise<Response> {
         throw new AIError("SOURCE_MISSING", "원문에서 읽을 수 있는 문장이 없어요.", 409);
       supportSource = split;
       input.sourceText = formatSentences(split.sentences);
-      input.question = formatClaims(input.claims ?? []);
+      input.question = input.mode === "compare_extract"
+        ? formatColumns(input.columns ?? [])
+        : formatClaims(input.claims ?? []);
       contexts = [
         {
           id: input.versionId!,
@@ -1241,7 +1254,9 @@ async function handle(request: Request): Promise<Response> {
     if ("error" in researchResult) throw researchResult.error;
     const researchRows = researchResult.rows;
     const background = researchBackground(researchRows[0]?.data);
-    const systemPrompt = input.webSearch
+    const systemPrompt = input.mode === "citation_uncited"
+      ? uncitedPrompt(locale)
+      : input.webSearch
       ? [
           "당신은 연구 도우미입니다. Google 검색 도구로 질문을 확인하고 제공된 실제 검색 근거에 한해 답하세요.",
           `오늘(한국시간): ${new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" })}.`,
@@ -1265,8 +1280,12 @@ async function handle(request: Request): Promise<Response> {
         });
     const schema = plan
       ? roadmapSchema
-      : input.mode === "citation_support"
+      : input.mode === "citation_uncited"
+        ? uncitedSchema
+        : input.mode === "citation_support"
         ? supportSchema
+        : input.mode === "compare_extract"
+        ? compareSchema
         : input.mode === "transcribe_recording"
         ? transcribeSchema
         : [
@@ -1289,7 +1308,9 @@ async function handle(request: Request): Promise<Response> {
       input.thinking,
       selectedModel.thinking,
     );
-    const prompt = input.webSearch
+    const prompt = input.mode === "citation_uncited"
+      ? input.sourceText
+      : input.webSearch
       ? JSON.stringify({ question: input.question })
       : buildUserPayload({
           mode: input.mode,
@@ -1606,7 +1627,19 @@ async function handle(request: Request): Promise<Response> {
             supportSource.truncated,
           )
         : null;
-    const candidates = support
+    const compare =
+      input.mode === "compare_extract" && supportSource
+        ? normalizeCompare(
+            candidateData,
+            input.columns ?? [],
+            supportSource.sentences,
+            supportSource.truncated,
+          )
+        : null;
+    const uncited = input.mode === "citation_uncited"
+      ? normalizeUncited(candidateData, input.sentences, input.totalCount)
+      : null;
+    const candidates = support || compare || input.mode === "citation_uncited"
       ? []
       : edits
       ? edits.candidates
@@ -1631,6 +1664,7 @@ async function handle(request: Request): Promise<Response> {
         : {}),
       ...(roadmap ? { roadmap } : {}),
       ...(support ? { support } : {}),
+      ...(compare ? { compare } : {}),
     };
     // 서버가 읽어 넣은 기록은 본문을 다시 저장하지 않고 어떤 기록이었는지만 남깁니다.
     const storedContexts = contexts.map((c) =>
@@ -1699,6 +1733,8 @@ async function handle(request: Request): Promise<Response> {
         : {}),
       ...(roadmap ? { roadmap } : {}),
       ...(support ? { support } : {}),
+      ...(compare ? { compare } : {}),
+      ...(uncited ? { uncited } : {}),
       model: activeModel.id,
       sourceRevision: input.sourceRevision,
       createdAt: new Date().toISOString(),

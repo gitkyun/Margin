@@ -1,0 +1,304 @@
+/* 선행연구 비교표(기획서 5.D·6.4). 옆 창 안에서는 가로로 밀어 보고, '크게 보기'에서 넓게 봐요. */
+@layer margin {
+  .compare-stack {
+    display: grid;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+  .compare-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    min-height: 32px;
+    min-width: 0;
+  }
+  .compare-head :is(h3, h4) {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 600;
+  }
+  .compare-note {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    word-break: keep-all;
+  }
+  .compare-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+  .compare-actions > p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 목록 행: 토스식 32px 앞 칸 + 두 줄 글자 */
+  .compare-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .compare-list button {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    width: 100%;
+    min-height: 52px;
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 0;
+    border-radius: var(--radius-10);
+    background: transparent;
+    color: var(--text);
+    text-align: start;
+    font: inherit;
+    cursor: pointer;
+  }
+  .compare-list button:hover {
+    background: var(--hover-fill);
+  }
+  .compare-list button > span:nth-child(2) {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .compare-list strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+  }
+  .compare-list small {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+  .compare-list > li svg:last-child {
+    color: var(--text-tertiary);
+  }
+  .compare-list-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+
+  .compare-pick {
+    display: grid;
+    gap: var(--spacing-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .compare-pick > legend {
+    margin-bottom: var(--spacing-6);
+    padding: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+  .compare-pick-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-10);
+    padding: var(--spacing-8) var(--spacing-4);
+    border-radius: var(--radius-10);
+    cursor: pointer;
+  }
+  .compare-pick-row:hover {
+    background: var(--hover-fill);
+  }
+  .compare-pick-row > span {
+    display: grid;
+    min-width: 0;
+  }
+  .compare-pick-row strong {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .compare-pick-row small {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  /* 표: 첫 열(논문)은 왼쪽에 붙여 가로로 밀어도 보이게 */
+  .compare-scroll {
+    min-width: 0;
+    overflow-x: auto;
+    /* 고른 칸이 왼쪽 고정 열 밑에 숨지 않게 */
+    scroll-padding-inline-start: 180px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+  }
+  .compare-scroll:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .compare-table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .compare-table :is(th, td) {
+    max-width: 220px;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    text-align: start;
+  }
+  .compare-table tbody tr:last-child :is(th, td) {
+    border-bottom: 0;
+  }
+  /* 반투명 면 아래로 밀린 칸이 비치지 않게 불투명 면 위에 겹칩니다. */
+  .compare-table thead th {
+    padding: var(--spacing-8) var(--spacing-10);
+    background-color: var(--surface);
+    background-image: linear-gradient(var(--surface-muted), var(--surface-muted));
+    color: var(--text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .compare-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 160px;
+    min-width: 160px;
+    background: var(--surface);
+    box-shadow: inset -1px 0 0 var(--line);
+  }
+  .compare-table tbody th {
+    padding: var(--spacing-10);
+    color: var(--text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .compare-column {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .compare-column:hover {
+    color: var(--text);
+  }
+  .compare-research {
+    padding: 0 var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 500;
+  }
+  .compare-table td button {
+    display: -webkit-box;
+    width: 100%;
+    min-width: 160px;
+    min-height: 100%;
+    overflow: hidden;
+    padding: var(--spacing-10);
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: start;
+    font: inherit;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    cursor: pointer;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .compare-table td button:hover {
+    background: var(--hover-fill);
+  }
+  .compare-table td[aria-selected] button {
+    background: var(--selected-fill);
+  }
+  .compare-table td:is([data-state="pending"], [data-state="absent"], [data-state="no-source"]) button {
+    color: var(--text-tertiary);
+  }
+  .compare-table td[data-state="failed"] button {
+    color: var(--warning);
+  }
+
+  .compare-detail {
+    display: grid;
+    gap: var(--spacing-10);
+    padding: var(--spacing-12) var(--spacing-14);
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+  }
+  .compare-detail > .compare-actions,
+  .compare-detail > button {
+    justify-self: start;
+  }
+  .compare-state {
+    flex: none;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+  .compare-state[data-state="extracted"] {
+    color: var(--success);
+  }
+  .compare-state[data-state="failed"] {
+    color: var(--warning);
+  }
+  .compare-value {
+    margin: 0;
+    white-space: pre-line;
+    word-break: keep-all;
+  }
+  .compare-ai {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+  .compare-evidence {
+    display: grid;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .compare-evidence > li {
+    display: grid;
+    gap: var(--spacing-4);
+    padding-inline-start: var(--spacing-12);
+    border-inline-start: 1px solid var(--line-strong);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .compare-evidence p {
+    margin: 0;
+  }
+  .compare-evidence a {
+    justify-self: start;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+}

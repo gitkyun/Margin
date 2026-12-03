@@ -3,6 +3,7 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { contextualRailItems } from "../src/lib/side-panel";
 import { SideRail } from "../src/components/shell/SideRail";
 
 // 화면 배치 메뉴가 사이드 창 위치(계정 설정)를 읽으므로 미리보기 사용자로 둡니다.
@@ -121,13 +122,13 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
     ).toBe("false");
   });
 
-  it("PDF가 열려 showTranslate가 참일 때만 문맥형 논문 번역·요약 탭을 나타낸다", () => {
+  it("PDF가 열렸을 때만 문맥형 논문 번역·요약 탭을 나타낸다", () => {
     const opened: string[] = [];
     const { rerender } = render(
       <MemoryRouter initialEntries={["/r/a/docs/m/m1"]}>
         <SideRail
           researchId="a"
-          showTranslate
+          contextualItems={contextualRailItems({ pathname: "/r/a/docs/m/m1", pdf: true })}
           openTab="translate"
           onTab={(tab) => opened.push(tab)}
         />

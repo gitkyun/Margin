@@ -1,4 +1,12 @@
 import {
+  allowsCopy,
+  arxivIdPattern,
+  arxivLicense,
+  downloadOpenPdf,
+  pdfAddress,
+  type OpenPdfResult,
+} from "./open-pdf.ts";
+import {
   type BibliographyStyle,
   type CslItem,
   type CslName,
@@ -762,6 +770,92 @@ export function createScholarService(options: Options = {}) {
       .slice(0, 3);
   }
 
+  async function reserveSearch(userId: string, store: ScholarStore) {
+    if (!(await store.reserveSearch(userId))) {
+      throw new ScholarError(
+        "limit_exceeded",
+        429,
+        "오늘의 논문 검색 30회를 모두 사용했어요.",
+      );
+    }
+  }
+
+  async function fetchOa(input: Json, userId: string, store: ScholarStore): Promise<OpenPdfResult> {
+    const id = input.arxivId === undefined ? undefined : segment(input.arxivId, 100);
+    const doi = input.doi === undefined ? undefined : normalizeDoi(segment(input.doi, 512));
+    const arxiv = id ?? doi?.match(/^10\.48550\/arxiv\.(.+)$/i)?.[1];
+    if ((input.doi !== undefined && !doi) || (id && doi) ||
+        (!arxiv && !doi) || (arxiv && !arxivIdPattern.test(arxiv))) throw badInput();
+
+    const fallback = arxiv
+      ? `https://arxiv.org/pdf/${arxiv}`
+      : `https://doi.org/${doiPath(doi!)}`;
+    if (!arxiv && !mailto) return { kind: "link", url: fallback };
+
+    await reserveSearch(userId, store);
+    let oa: OpenAccess | undefined;
+    let link: OpenAccess | undefined;
+    if (arxiv) {
+      const abs = `https://arxiv.org/abs/${arxiv}`;
+      const html = await request(abs, text);
+      if (html) {
+        // Pin the PDF to the version whose abstract advertised the license.
+        const canonical = html.match(/<meta\s+property=["']og:url["']\s+content=["']https:\/\/arxiv\.org\/abs\/([^"'<>]+)["']/i)?.[1];
+        const versioned = /v\d+$/i.test(arxiv)
+          ? arxiv
+          : canonical?.replace(/v\d+$/i, "") === arxiv && /v\d+$/i.test(canonical)
+            ? canonical
+            : undefined;
+        link = { url: fallback, license: arxivLicense(html), version: versioned, source: "arxiv" };
+        if (versioned && allowsCopy(link.license)) {
+          oa = { ...link, url: `https://arxiv.org/pdf/${versioned}` };
+        }
+      }
+    } else {
+      const url = new URL(`https://api.unpaywall.org/v2/${doiPath(doi!)}`);
+      url.searchParams.set("email", mailto!);
+      const result = object(await request(url.href, json));
+      const locations = [result.best_oa_location, ...list(result.oa_locations)];
+      link = locations.map((location) => oaLocation(location, "unpaywall")).find(Boolean);
+      for (const location of locations) {
+        const candidate = oaLocation(location, "unpaywall");
+        const pdfUrl = string(object(location).url_for_pdf);
+        if (candidate && allowsCopy(candidate.license) && pdfUrl && pdfAddress(pdfUrl)) {
+          oa = { ...candidate, url: pdfUrl };
+          break;
+        }
+      }
+    }
+
+    if (oa) {
+      try {
+        const file = await downloadOpenPdf(fetchExternal, oa.url, options.timeoutMs ?? 15_000);
+        if (file) return { kind: "pdf", oa, file };
+      } catch (error) {
+        if (error instanceof Error && error.name === "TimeoutError") throw timeout();
+        throw unavailable();
+      }
+    }
+    return { kind: "link", url: link?.url ?? fallback, license: link?.license };
+  }
+
+  async function lookupReference(input: Json, userId: string, store: ScholarStore) {
+    if (input.doi !== undefined) {
+      const doi = normalizeDoi(segment(input.doi, 512));
+      if (!doi) throw badInput();
+      await reserveSearch(userId, store);
+      const { cslJson } = await resolve(doi, store);
+      return { item: cslJson };
+    }
+    const title = segment(input.title, 500);
+    if (containsHangul(title)) throw badInput();
+    const year = yearFilter(input.year);
+    await reserveSearch(userId, store);
+    const candidates = await match({ title, year });
+    const best = candidates.find(({ matches }) => matches.title && matches.year !== false);
+    return { item: best?.cslJson ?? null };
+  }
+
   async function search(input: Json, userId: string, store: ScholarStore) {
     if (input.confirmed !== true) throw badInput();
     const query = segment(input.query, 250).replace(/\s+/g, " ");
@@ -793,13 +887,7 @@ export function createScholarService(options: Options = {}) {
     const pending = searchInFlight.get(requestKey);
     if (pending) return { works: await pending, cached: true };
     const fetchWorks = (async () => {
-      if (!(await store.reserveSearch(userId))) {
-        throw new ScholarError(
-          "limit_exceeded",
-          429,
-          "오늘의 논문 검색 30회를 모두 사용했어요.",
-        );
-      }
+      await reserveSearch(userId, store);
       const result = object(await openAlex(params));
       const works = list(result.results).flatMap((value) => {
         const work = searchWork(object(value));
@@ -876,6 +964,10 @@ export function createScholarService(options: Options = {}) {
         return await search(input, userId, store);
       case "format":
         return { entries: await format(input) };
+      case "fetch_oa":
+        return await fetchOa(input, userId, store);
+      case "reference_lookup":
+        return await lookupReference(input, userId, store);
       default:
         throw badInput();
     }

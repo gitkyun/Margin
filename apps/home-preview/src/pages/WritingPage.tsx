@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { TableKit } from "@tiptap/extension-table";
@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { loadConnected, rpc, updatePreview, UploadConnectionError } from "@/lib/repository";
 import type { Material, MaterialVersion } from "@/lib/domain";
 import { docsListHref } from "@/lib/open-tabs";
+import { CitationEditorContext } from "@/lib/citation-editor";
 import { useWorkspace } from "@/lib/workspace";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import {
@@ -303,6 +304,13 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       } catch {}
     },
   });
+  const registerCitationEditor = useContext(CitationEditorContext);
+  useLayoutEffect(() => {
+    if (!editor) return;
+    registerCitationEditor({ documentId: initial.id, editor });
+    return () => registerCitationEditor(null);
+  }, [editor, initial.id, registerCitationEditor]);
+
   function writeLocalDraft(
     nextVisibility: DocumentVisibility = visibilityRef.current,
   ) {

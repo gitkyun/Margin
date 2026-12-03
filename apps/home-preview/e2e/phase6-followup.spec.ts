@@ -132,7 +132,8 @@ test("자료 창에서 PDF를 여러 개 고르면 같은 업로드 확인 창�
   const base = await openSample(page);
   await page.goto(base + "?panel=materials");
   const panel = page.getByRole("region", { name: "글·자료" });
-  await panel.getByRole("button", { name: "폴더 관리" }).click();
+  await panel.getByRole("button", { name: "자료 추가" }).click();
+  await page.getByRole("menuitemradio", { name: "폴더 관리" }).click();
   await panel.getByRole("button", { name: "폴더 만들기" }).click();
   const folder = page.getByRole("dialog", { name: "폴더 만들기" });
   await folder.getByRole("textbox", { name: "폴더 이름" }).fill("대응표 자료");
@@ -140,7 +141,9 @@ test("자료 창에서 PDF를 여러 개 고르면 같은 업로드 확인 창�
   await expect(folder).toBeHidden();
   await panel.getByRole("button", { name: /^대응표 자료 \d+$/ }).click();
   const choosing = page.waitForEvent("filechooser");
-  await panel.getByRole("button", { name: "파일 고르기" }).click();
+  // 12-03: 올리기는 머리 줄 + 메뉴에서 합니다. 고른 폴더가 그대로 기본값입니다.
+  await panel.getByRole("button", { name: "자료 추가" }).click();
+  await page.getByRole("menuitemradio", { name: "PDF 올리기" }).click();
   const chooser = await choosing;
   expect(chooser.isMultiple()).toBe(true);
   const buffer = readFileSync(

@@ -54,6 +54,10 @@
 | `eye` | `Eye` | `IconEye` | `IconEyeFill` | — |
 | `layers` | `Layers` | — | — | 겹친 레이어를 뜻하는 대응 아이콘이 없어 기존 아이콘을 유지한다. |
 | `panel` | `PanelRight` | `IconRightSide` | — | — |
+| `full` | — | `IconFull` | — | 옆 창 집중 보기 |
+| `minimize` | `Minimize` (Lucide) | — | — | 집중 보기에서 돌아가기 |
+| `width-expand` | `UnfoldHorizontal` (Lucide) | — | — | 옆 창 넓게 보기 |
+| `width-collapse` | `FoldHorizontal` (Lucide) | — | — | 옆 창을 원래 크기로 |
 | `chevrons-left` | `ChevronDoubleLeft` | `IconChevronDoubleLeft` | — | — |
 | `chevrons-right` | `ChevronDoubleRight` | `IconChevronDoubleRight` | — | — |
 | `gear` | `Gear` | `IconSetting` | — | 공식 채움형이 없어 레일의 설정을 열어도 선형을 쓴다. |

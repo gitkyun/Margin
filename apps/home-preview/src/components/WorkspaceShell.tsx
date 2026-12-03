@@ -1,3 +1,5 @@
+import { CitationEditorContext, type CitationEditor } from "@/lib/citation-editor";
+import { CitationPanel } from "./citations/CitationPanel";
 import { t } from "@/lib/i18n";
 import { MiniRecorder } from "@/components/recording/MiniRecorder";
 import { AccountMenuPanel } from "@/components/AccountMenuPanel";
@@ -18,6 +20,19 @@ import {
   PanelResizer,
   usePanelWidth,
 } from "./margin-panel/PanelResizer";
+import { PanelModeContext } from "./margin-panel/PanelModeActions";
+import {
+  canPushWidePanel,
+  clampStoredWideWidth,
+  clampWideWidth,
+  maxWideWidth,
+  widePanelWidthLimit,
+  WIDE_DEFAULT_WIDTH,
+  WIDE_MIN_WIDTH,
+  WIDE_PANEL_WIDTH_KEY,
+  type PanelMode,
+} from "@/lib/panel-mode";
+import type { PanelLayerState } from "@/lib/use-panel-nav";
 import { TopBar } from "./shell/TopBar";
 import { SideRail } from "./shell/SideRail";
 import { ProductFeedbackDialog } from "./shell/ProductFeedbackDialog";
@@ -39,6 +54,8 @@ import { useDetailRef } from "@/lib/item-detail";
 import { usePrepareLeave } from "@/lib/navigation-guard";
 import { useConfirm } from "./ConfirmDialog";
 import {
+  contextualRailItems,
+  contextualRailTab,
   initialPanelTab,
   isLayerSegment,
   lastLayerSegment,
@@ -47,7 +64,9 @@ import {
   lastPanelTab,
   rememberPanel,
   withoutPanelRequest,
+  writingDocumentId,
   type AssistantOpen,
+  type MaterialsOpen,
   type SidePanelTab,
 } from "@/lib/side-panel";
 import { MobileTabBar } from "./shell/MobileTabBar";
@@ -205,6 +224,15 @@ const PHONE_QUERY = queryDown("sm");
 const WIDE_PANEL_ROUTE =
   /^\/r\/[^/]+\/(writing\/[^/]+|materials\/[^/]+|docs\/[wm]\/[^/]+)/;
 
+function subscribeViewportWidth(notify: () => void) {
+  window.addEventListener("resize", notify);
+  return () => window.removeEventListener("resize", notify);
+}
+
+function viewportWidth() {
+  return window.innerWidth;
+}
+
 export function WorkspaceShell({
   children,
   researchOverride,
@@ -214,7 +242,13 @@ export function WorkspaceShell({
   const { data, user, mode, markEvent } = useExperience(),
     location = useLocation();
   const navigate = useNavigate();
+  const [citationEditor, setCitationEditor] = useState<CitationEditor | null>(null);
+  const writingId = writingDocumentId(location.pathname);
+  const writingDocument = writingId ? data.documents.find(
+    (doc) => doc.id === writingId && doc.researchId === researchId && !doc.archivedAt,
+  ) : undefined;
   const research = data.researches.find((r) => r.id === researchId);
+  const inResearch = !!research && !!researchId;
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [search, setSearch] = useState(false),
     [shortcutsOpen, setShortcutsOpen] = useState(false),
@@ -222,6 +256,10 @@ export function WorkspaceShell({
     [panelResizing, setPanelResizing] = useState(false);
   const overlayPanel = useMediaQuery(OVERLAY_PANEL_QUERY);
   const phone = useMediaQuery(PHONE_QUERY);
+  const width = useSyncExternalStore(subscribeViewportWidth, viewportWidth);
+  const mainShell = useRef<HTMLDivElement>(null);
+  const focusMainWidth = useRef(0);
+  const focusReturnMode = useRef<Exclude<PanelMode, "focus">>("default");
   const panelSide = usePanelSide();
   const reviewEvents = reviewNotifications(data, user, researchId);
   const updates = reviewEvents.filter((event) => !event.readAt);
@@ -229,6 +267,9 @@ export function WorkspaceShell({
   const [panelWidth, setPanelWidth] = usePanelWidth(
     widePanel ? DOCS_PANEL_WIDTH_KEY : PANEL_WIDTH_KEY,
   );
+  const [storedWideWidth, setWideWidth] = usePanelWidth(WIDE_PANEL_WIDTH_KEY, clampStoredWideWidth);
+  const wideLimit = widePanelWidthLimit(width);
+  const effectiveWideWidth = clampWideWidth(storedWideWidth ?? WIDE_DEFAULT_WIDTH, wideLimit);
   const [notificationFilter, setNotificationFilter] = useState("unread");
   const visibleReviewEvents = notificationFilter === "all" ? reviewEvents : updates;
   useEffect(() => {
@@ -269,7 +310,9 @@ export function WorkspaceShell({
   const [railSelection, setRailSelection] = useState<{
     active: SidePanelTab | null;
     closing: SidePanelTab | null;
-  }>(() => ({ active: initialPanelTab(window.innerWidth), closing: null }));
+    mode: PanelMode;
+    beforeCitations: SidePanelTab | null;
+  }>(() => ({ active: initialPanelTab(window.innerWidth), closing: null, mode: "default", beforeCitations: null }));
   const railTab = railSelection.active;
   // 열어 본 탭은 같은 연구 안에서 보존해 작성 내용·필터·스크롤을 이어 씁니다.
   const [visitedPanels, setVisitedPanels] = useState<{
@@ -284,6 +327,18 @@ export function WorkspaceShell({
       return { researchId, tabs: [...previous.tabs, railTab] };
     });
   }, [researchId, railTab]);
+  const [visitedCitationIds, setVisitedCitationIds] = useState<string[]>([]);
+  useEffect(() => {
+    if (railTab === "citations" && writingDocument) {
+      setVisitedCitationIds((previous) =>
+        previous.includes(writingDocument.id) ? previous : [...previous, writingDocument.id],
+      );
+    }
+  }, [railTab, writingDocument?.id]);
+  const citationDocuments = data.documents.filter((doc) =>
+    doc.researchId === researchId && !doc.archivedAt &&
+    (visitedCitationIds.includes(doc.id) || (railTab === "citations" && doc.id === writingId)),
+  );
   const hasVisited = (tab: SidePanelTab) =>
     railTab === tab ||
     (visitedPanels.researchId === researchId &&
@@ -293,10 +348,54 @@ export function WorkspaceShell({
     setRailSelection((previous) =>
       previous.active === tab
         ? previous
-        : { active: tab, closing: tab ? null : previous.active },
+        : {
+            active: tab,
+            closing: tab ? null : previous.active,
+            beforeCitations: tab === "citations"
+              ? (previous.active && previous.active !== "translate" ? previous.active : lastPanelTab())
+              : previous.beforeCitations,
+            mode: tab && previous.mode === "wide" ? "wide" : "default",
+          },
     );
     if (remember) rememberPanel(window.innerWidth, tab);
   };
+  const setPanelMode = (mode: PanelMode) =>
+    setRailSelection((previous) => ({ ...previous, mode }));
+  const panelMode = phone || detail || !railTab || !inResearch ? "default" : railSelection.mode;
+  const focusPanel = panelMode === "focus";
+  const baseMode = focusPanel ? focusReturnMode.current : panelMode;
+  const wideMode = baseMode === "wide";
+  const overlapsMain = wideMode ? !canPushWidePanel(width) : overlayPanel;
+
+  function toggleFocus() {
+    if (focusPanel) {
+      setPanelMode(focusReturnMode.current);
+      return;
+    }
+    focusMainWidth.current = mainShell.current?.getBoundingClientRect().width ?? 0;
+    focusReturnMode.current = wideMode ? "wide" : "default";
+    setPanelResizing(false);
+    setPanelMode("focus");
+  }
+
+  useEffect(() => {
+    if (phone) setPanelMode("default");
+  }, [phone]);
+  useEffect(() => {
+    if (panelMode === "default") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.repeat || event.isComposing) return;
+      // 팝업이 키 이벤트를 받기 전에 확인해, 같은 Esc로 옆 창까지 바뀌지 않게 합니다.
+      const openPopup = Array.from(document.querySelectorAll(
+        '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [aria-haspopup][aria-expanded="true"]',
+      )).some((element) => element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
+      if (openPopup) return;
+      event.preventDefault();
+      setPanelMode(focusPanel ? focusReturnMode.current : "default");
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [panelMode, focusPanel]);
   // ] 키로 사이드 창을 여닫습니다(입력 중이거나 조합 키와 함께일 때는 제외, 02 §4).
   const railRef = useRef({ railTab, inResearch: false });
   useEffect(() => {
@@ -321,7 +420,9 @@ export function WorkspaceShell({
   // 겹쳐 뜬 사이드 창(1199px 이하)은 다른 화면으로 가면 닫힙니다(D15).
   useEffect(() => {
     if (!overlayPanel) return;
-    setRailTab(null);
+    if (!phone && railTab === "citations" && !writingId) {
+      setRailTab(railSelection.beforeCitations ?? lastPanelTab());
+    } else setRailTab(null);
   }, [location.pathname, overlayPanel]);
   const onHomePage = /^\/r\/[^/]+\/?$/.test(location.pathname);
   // 할 일 화면에서 사이드 창도 '할 일'이면 같은 목록이 두 번 보여요. 할 일 화면에 들어올 때 결정·질문으로 바꿔 보여 줍니다
@@ -338,6 +439,8 @@ export function WorkspaceShell({
   // 겹쳐 뜬 창이 화면 이동으로 닫힌 뒤에 열도록 위 효과 다음에 둡니다. 연 뒤 주소에서 값을 지웁니다.
   const [assistantRequest, setAssistantRequest] =
     useState<AssistantOpen | null>(null);
+  const [materialsRequest, setMaterialsRequest] =
+    useState<MaterialsOpen | null>(null);
   const pdfContext = useActivePdfController({
     isTranslateOpen: railTab === "translate",
     onOpenTranslate: () => setRailTab("translate", true),
@@ -349,23 +452,25 @@ export function WorkspaceShell({
     },
   });
   const hasActivePdf = !!pdfContext.activePdf;
-  // PDF 자료를 열면 문맥형 '번역' 탭을 자동 표시하고, PDF에서 벗어나면 이전 상시 탭으로 돌려놓습니다.
+  const railContext = contextualRailItems({
+    pathname: writingDocument ? location.pathname : "",
+    pdf: hasActivePdf,
+  });
+  const railContextKey = railContext.map(({ tab }) => tab).join(",");
   useEffect(() => {
-    if (hasActivePdf) {
-      if (!overlayPanel && railTab && railTab !== "assistant") {
-        setRailTab("translate");
-      }
-    } else if (railTab === "translate") {
-      setRailTab(overlayPanel ? null : lastPanelTab());
-    }
+    const next = railTab === "citations" && !writingId
+      ? (phone ? null : railSelection.beforeCitations ?? lastPanelTab())
+      : contextualRailTab(railContext, railTab, overlayPanel);
+    if (next !== railTab) setRailTab(next);
+    // 상시 탭을 직접 고를 때는 자동 전환을 다시 실행하지 않습니다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasActivePdf]);
+  }, [railContextKey]);
   // 휴대폰 층(02 §6, D16): 아래 탭 '연구 도우미'로 열 때 주소를 하나 쌓아(`state.layer = 'panel'`) 뒤로 가기로 닫습니다.
   // 쌓은 주소에서 벗어나면(뒤로 가기·다른 칸) 층을 닫습니다. 마지막에 본 세그먼트를 기억합니다.
   const [assistantView, setAssistantView] = useState<AssistantView>("chat");
   const layerPushed = useRef(false);
   const atLayerEntry = () =>
-    (location.state as { layer?: string } | null)?.layer === "panel";
+    (location.state as PanelLayerState | null)?.layer === "panel";
   useEffect(() => {
     if (!layerPushed.current || atLayerEntry()) return;
     layerPushed.current = false;
@@ -394,19 +499,32 @@ export function WorkspaceShell({
   };
   const closeLayer = () => {
     // 쌓은 주소 위에 있으면 뒤로 가서 닫습니다(위 효과가 닫음). 아니면 바로 닫습니다.
-    if (layerPushed.current && atLayerEntry()) navigate(-1);
+    if (layerPushed.current && atLayerEntry()) {
+      const depth = (location.state as PanelLayerState | null)?.panelDepth ?? 0;
+      navigate(-1 - depth);
+    }
     else setRailTab(null);
   };
   useEffect(() => {
     const request = panelRequest(location.search);
     if (!request || !research) return;
     // 링크·명령·단축키로 연 것도 사람이 연 것이라 열림과 탭을 기억합니다(새로 고쳐도 같은 창).
-    setRailTab(request.tab, true);
+    const available = request.tab !== "citations" || !!writingDocument;
+    if (available) setRailTab(request.tab, true);
     if (request.tab === "assistant")
-      setAssistantRequest({ view: request.view, at: Date.now() });
+      setAssistantRequest({
+        view: request.view === "search" ? undefined : request.view,
+        at: Date.now(),
+      });
+    if (request.tab === "materials" && request.view === "search")
+      setMaterialsRequest({
+        view: "search",
+        query: request.query,
+        at: Date.now(),
+      });
     // 휴대폰에서 층의 세그먼트를 연 주소(홈 바로가기 줄 등)는 그 주소 자리를 층 자리로 바꿔
     // 아래 탭으로 연 것처럼 뒤로 가기로 닫힙니다(02 §6, D16).
-    const asLayer = phone && isLayerSegment(request.tab);
+    const asLayer = available && phone && isLayerSegment(request.tab);
     if (asLayer) layerPushed.current = true;
     navigate(
       {
@@ -424,7 +542,7 @@ export function WorkspaceShell({
   }, [location.search, research?.id]);
   // 겹쳐 뜬 사이드 창은 뒤를 가리지 않고, 바깥을 누르면 닫힙니다(D15).
   useEffect(() => {
-    if (!overlayPanel || !railTab) return;
+    if (!overlapsMain || !railTab || focusPanel) return;
     const onPointer = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -438,7 +556,7 @@ export function WorkspaceShell({
     };
     document.addEventListener("pointerdown", onPointer);
     return () => document.removeEventListener("pointerdown", onPointer);
-  }, [overlayPanel, railTab]);
+  }, [overlapsMain, railTab, focusPanel]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -485,7 +603,6 @@ export function WorkspaceShell({
         </Button>
       </div>
     );
-  const inResearch = !!research && !!researchId;
   const canComposeReview = !!research && !research.archivedAt && (
     research.ownerId === user.id ||
     data.members.some((member) =>
@@ -501,7 +618,7 @@ export function WorkspaceShell({
   const materialsOpen = inResearch && railTab === "materials";
   const translateOpen = inResearch && railTab === "translate";
   const railOpen =
-    tasksOpen || logOpen || assistantOpen || materialsOpen || translateOpen;
+    tasksOpen || logOpen || assistantOpen || materialsOpen || translateOpen || (inResearch && railTab === "citations" && !!writingDocument);
   // 휴대폰에서 세그먼트(연구 도우미·결정·질문·자료) 중 하나가 열려 있으면 층입니다.
   const layerSegment =
     phone && inResearch && isLayerSegment(railTab) ? railTab : null;
@@ -515,13 +632,14 @@ export function WorkspaceShell({
   return (
     <ActivePdfProvider value={pdfContext}>
     <div
-      style={
-        panelWidth
-          ? ({
-              "--margin-panel-user-width": `${panelWidth}px`,
-            } as CSSProperties)
-          : undefined
-      }
+      style={{
+        "--margin-panel-user-width": panelWidth ? `${panelWidth}px` : undefined,
+        "--ia-wide-panel-width": wideMode ? `${effectiveWideWidth}px` : undefined,
+        "--ia-wide-spare": wideMode ? `${maxWideWidth(width) - effectiveWideWidth}px` : undefined,
+      } as CSSProperties}
+      data-panel-mode={panelMode}
+      data-panel-base={baseMode}
+      data-panel-overlay={wideMode && overlapsMain ? "" : undefined}
       data-panel-side={panelSide}
       className={`app-shell floating-workspace ia-shell ${inResearch ? "" : "ia-shell-outside"} ${widePanel ? "ia-panel-wide" : ""} ${panelShown ? "margin-panel-open" : ""}`}
     >
@@ -541,7 +659,12 @@ export function WorkspaceShell({
         account={<AccountMenu incomingOnly={incomingOnly} researchId={researchId} onFeedback={() => setFeedbackOpen(true)} />}
       />
       <div className="ia-body workspace-body">
-        <div className="main-shell">
+        <div
+          className="main-shell"
+          ref={mainShell}
+          inert={focusPanel}
+          style={focusPanel ? { width: focusMainWidth.current } : undefined}
+        >
           <ShellBanners
             preview={mode === "preview"}
             archived={!!research?.archivedAt}
@@ -549,7 +672,9 @@ export function WorkspaceShell({
           />
           <main id="main-content" className="workspace-content">
             <Suspense fallback={<LoadingState />}>
-              {children ?? <Outlet />}
+              <CitationEditorContext.Provider value={setCitationEditor}>
+                {children ?? <Outlet />}
+              </CitationEditorContext.Provider>
             </Suspense>
           </main>
           <footer className="workspace-footer">
@@ -567,11 +692,15 @@ export function WorkspaceShell({
           aria-hidden={!panelShown}
           inert={!panelShown ? true : undefined}
         >
-          {panelShown && (
+          {panelShown && !focusPanel && (
             <PanelResizer
               side={panelSide}
-              width={panelWidth}
-              onChange={setPanelWidth}
+              width={wideMode ? effectiveWideWidth : panelWidth}
+              minWidth={wideMode ? WIDE_MIN_WIDTH : undefined}
+              maxWidth={wideMode ? wideLimit : undefined}
+              onChange={wideMode
+                ? (next) => setWideWidth(next === null ? null : clampWideWidth(next, wideLimit))
+                : setPanelWidth}
               onDraggingChange={setPanelResizing}
               currentWidth={() =>
                 document.querySelector<HTMLElement>(".margin-panel")
@@ -586,91 +715,127 @@ export function WorkspaceShell({
               aria-label={detailOpen ? t("항목 상세") : t("사이드 창")}
               tabIndex={-1}
             >
-              {layerSegment && !detailOpen && (
-                <MobileLayerHead
-                  segment={layerSegment}
-                  showTranslate={hasActivePdf}
-                  onSegment={(segment) => setRailTab(segment)}
-                  assistantView={assistantView}
-                  pending={
-                    pendingSuggestions(data.aiCandidates, researchId ?? "")
-                      .length
-                  }
-                  onAssistantView={(view) =>
-                    setAssistantRequest({
-                      view: view === "chat" ? undefined : view,
-                      at: Date.now(),
-                    })
-                  }
-                />
-              )}
-              {/* 각 탭이 자기 스크롤과 입력 상태를 유지합니다(02 §4.2). */}
-              {researchId && hasVisited("translate") && (
-                <div
-                  key={researchId + "-translate"}
-                  className="ia-panel-tab"
-                  hidden={detailOpen || visibleRailTab !== "translate"}
-                >
-                  <PaperTranslateSidePanel
-                    onClose={() => setRailTab(null, true)}
+              <PanelModeContext.Provider value={phone || detailOpen ? null : {
+                mode: panelMode,
+                toggleFocus,
+                toggleWide: () => setPanelMode(wideMode ? "default" : "wide"),
+              }}>
+                {layerSegment && !detailOpen && (
+                  <MobileLayerHead
+                    segment={layerSegment}
+                    contextualItems={railContext}
+                    onSegment={(segment) => setRailTab(segment)}
+                    assistantView={assistantView}
+                    pending={
+                      pendingSuggestions(data.aiCandidates, researchId ?? "")
+                        .length
+                    }
+                    onAssistantView={(view) =>
+                      setAssistantRequest({
+                        view: view === "chat" ? undefined : view,
+                        at: Date.now(),
+                      })
+                    }
                   />
-                </div>
-              )}
-              {researchId && hasVisited("assistant") && (
-                <div
-                  key={researchId + "-assistant"}
-                  className="ia-panel-tab"
-                  hidden={detailOpen || visibleRailTab !== "assistant"}
-                >
-                  <AssistantSidePanel
-                    researchId={researchId}
-                    request={assistantRequest}
-                    onClose={() => setRailTab(null, true)}
-                    onViewChange={setAssistantView}
-                  />
-                </div>
-              )}
-              {researchId && hasVisited("tasks") && (
-                <div
-                  key={researchId + "-tasks"}
-                  className="ia-panel-tab"
-                  hidden={detailOpen || visibleRailTab !== "tasks"}
-                >
-                  <TasksPanel
-                    researchId={researchId}
-                    onClose={() => setRailTab(null, true)}
-                  />
-                </div>
-              )}
-              {researchId && hasVisited("log") && (
-                <div
-                  key={researchId + "-log"}
-                  className="ia-panel-tab"
-                  hidden={detailOpen || visibleRailTab !== "log"}
-                >
-                  <LogPanel
-                    researchId={researchId}
-                    onClose={() => setRailTab(null, true)}
-                  />
-                </div>
-              )}
-              {researchId && hasVisited("materials") && (
-                <div
-                  key={researchId + "-materials"}
-                  className="ia-panel-tab"
-                  hidden={detailOpen || visibleRailTab !== "materials"}
-                >
-                  <MaterialsPanel
-                    researchId={researchId}
-                    onClose={() => setRailTab(null, true)}
-                    onAsk={(context) => {
-                      // 근거 칩을 놓고 연구 도우미 창으로 바꿉니다(06 §5).
-                      setRailTab("assistant", true);
-                      setAssistantRequest({ context, at: Date.now() });
-                    }}
-                  />
-                </div>
-              )}
+                )}
+                {/* 각 탭이 자기 스크롤과 입력 상태를 유지합니다(02 §4.2). */}
+                {research && citationDocuments.map((doc) => (
+                  <div
+                    key={doc.id + "-citations"}
+                    className="ia-panel-tab"
+                    hidden={detailOpen || visibleRailTab !== "citations" || doc.id !== writingId}
+                  >
+                    <CitationPanel
+                      document={doc}
+                      citationStyle={research.citationStyle}
+                      editor={citationEditor?.documentId === doc.id && doc.id === writingId ? citationEditor.editor : null}
+                      active={railTab === "citations" && doc.id === writingId && !detailOpen}
+                      onClose={() => phone ? closeLayer() : setRailTab(null, true)}
+                      onRevealEditor={() => {
+                        if (phone) closeLayer();
+                        else if (overlapsMain) setRailTab(null);
+                        else if (focusPanel) setPanelMode(focusReturnMode.current);
+                      }}
+                      onResults={() => {
+                        if (phone || panelWidth !== null) return;
+                        setRailSelection((previous) =>
+                          previous.active === "citations" && previous.mode === "default"
+                            ? { ...previous, mode: "wide" }
+                            : previous,
+                        );
+                      }}
+                    />
+                  </div>
+                ))}
+                {researchId && hasVisited("translate") && (
+                  <div
+                    key={researchId + "-translate"}
+                    className="ia-panel-tab"
+                    hidden={detailOpen || visibleRailTab !== "translate"}
+                  >
+                    <PaperTranslateSidePanel
+                      onClose={() => setRailTab(null, true)}
+                    />
+                  </div>
+                )}
+                {researchId && hasVisited("assistant") && (
+                  <div
+                    key={researchId + "-assistant"}
+                    className="ia-panel-tab"
+                    hidden={detailOpen || visibleRailTab !== "assistant"}
+                  >
+                    <AssistantSidePanel
+                      researchId={researchId}
+                      request={assistantRequest}
+                      active={assistantOpen && !detailOpen}
+                      onClose={() => setRailTab(null, true)}
+                      onViewChange={setAssistantView}
+                    />
+                  </div>
+                )}
+                {researchId && hasVisited("tasks") && (
+                  <div
+                    key={researchId + "-tasks"}
+                    className="ia-panel-tab"
+                    hidden={detailOpen || visibleRailTab !== "tasks"}
+                  >
+                    <TasksPanel
+                      researchId={researchId}
+                      onClose={() => setRailTab(null, true)}
+                    />
+                  </div>
+                )}
+                {researchId && hasVisited("log") && (
+                  <div
+                    key={researchId + "-log"}
+                    className="ia-panel-tab"
+                    hidden={detailOpen || visibleRailTab !== "log"}
+                  >
+                    <LogPanel
+                      researchId={researchId}
+                      onClose={() => setRailTab(null, true)}
+                    />
+                  </div>
+                )}
+                {researchId && hasVisited("materials") && (
+                  <div
+                    key={researchId + "-materials"}
+                    className="ia-panel-tab"
+                    hidden={detailOpen || visibleRailTab !== "materials"}
+                  >
+                    <MaterialsPanel
+                      researchId={researchId}
+                      request={materialsRequest}
+                      onClose={() => setRailTab(null, true)}
+                      onAsk={(context) => {
+                        // 근거 칩을 놓고 연구 도우미 창으로 바꿉니다(06 §5).
+                        setRailTab("assistant", true);
+                        setAssistantRequest({ context, at: Date.now() });
+                      }}
+                    />
+                  </div>
+                )}
+              </PanelModeContext.Provider>
               {detailOpen && detail && researchId && (
                 <ItemDetail researchId={researchId} detail={detail} />
               )}
@@ -681,10 +846,10 @@ export function WorkspaceShell({
           <SideRail
             researchId={researchId}
             openTab={railTab}
-            showTranslate={hasActivePdf}
+            contextualItems={railContext}
             onFeedback={() => setFeedbackOpen(true)}
-            panelWidth={panelWidth}
-            onResetPanelWidth={() => setPanelWidth(null)}
+            panelWidth={wideMode ? storedWideWidth : panelWidth}
+            onResetPanelWidth={() => wideMode ? setWideWidth(null) : setPanelWidth(null)}
             panelOpen={railOpen}
             onTogglePanel={() => {
               if (railOpen) {

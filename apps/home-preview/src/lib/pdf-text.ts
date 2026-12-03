@@ -1,3 +1,4 @@
+import { loadPdfJs } from "@/lib/pdf-js";
 import { t } from "@/lib/i18n";
 type TextItem = { str: string; hasEOL?: boolean } | { type: string };
 interface PDFTextDocument {
@@ -13,9 +14,7 @@ function pageText(items: TextItem[]) {
     .trim();
 }
 async function loadPDF(blob: Blob) {
-  const pdf = await import("pdfjs-dist"),
-    worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
-  pdf.GlobalWorkerOptions.workerSrc = worker.default;
+  const pdf = await loadPdfJs();
   return pdf.getDocument({
     data: new Uint8Array(await blob.arrayBuffer()),
     cMapUrl: "/pdfjs/cmaps/",
@@ -65,10 +64,10 @@ export async function extractPDFText(doc: PDFTextDocument, maxChars = 48000) {
     unreadablePages,
   };
 }
-export async function readPDFText(blob: Blob) {
+export async function readPDFText(blob: Blob, maxChars?: number) {
   const loading = await loadPDF(blob);
   try {
-    return await extractPDFText(await loading.promise);
+    return await extractPDFText(await loading.promise, maxChars);
   } finally {
     await loading.destroy();
   }

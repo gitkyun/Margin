@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "@/components/icons";
 import { t } from "@/lib/i18n";
 import "./composer-goo-menu.css";
@@ -47,14 +48,17 @@ const stepSpring = (s: SpringState, dt: number) => {
 const clamp = (v: number, a: number, b: number) =>
   Math.max(a, Math.min(b, v));
 
-// + 버튼이 왼쪽 아래에 놓이므로 위~오른쪽 부채꼴(-92° ~ -8°)로 펼쳐 312px 패널 안에서도 잘리지 않게 합니다.
-const ANGLES_DEG = [-92, -64, -36, -8];
+// + 버튼 위로 10시~2시 부채꼴(-150° ~ -30°)로 펼칩니다. 왼쪽 버블은 옆 창 밖(본문 열 위)에 떠도 됩니다(12-03 사용자 결정).
+const ANGLES_DEG = [-150, -110, -70, -30];
 const RADIUS = 82;
 const MAIN_SIZE = 32;
 const BUBBLE_SIZE = 38;
 // 레이어 좌표계 기준 원점(+ 버튼 중심)
-const ORIGIN_X = 32;
+const ORIGIN_X = 136;
 const ORIGIN_Y = 128;
+// 무대 왼쪽 위 = + 버튼 왼쪽 위에서 (-STAGE_LEFT, -STAGE_TOP)
+const STAGE_LEFT = ORIGIN_X - MAIN_SIZE / 2;
+const STAGE_TOP = ORIGIN_Y - MAIN_SIZE / 2;
 
 /**
  * 연구 도우미 입력창 `+` Goo Menu.
@@ -75,6 +79,8 @@ export function ComposerGooMenu({
   const plusRef = useRef<HTMLSpanElement>(null);
   const blobRefs = useRef<(HTMLDivElement | null)[]>([]);
   const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // 버블 층은 옆 창 밖(본문 열 위)까지 펼쳐지도록 body에 띄우고, + 버튼 위치를 매 프레임 따라갑니다.
+  const floatRef = useRef<HTMLDivElement>(null);
   const filterId = useId().replace(/:/g, "");
 
   const actions = [
@@ -215,6 +221,10 @@ export function ComposerGooMenu({
         }
       }
 
+      if (floatRef.current && rootRef.current) {
+        const r = rootRef.current.getBoundingClientRect();
+        floatRef.current.style.transform = `translate(${r.left - STAGE_LEFT}px, ${r.top - STAGE_TOP}px)`;
+      }
       if (mainBlobRef.current) {
         const s = sim.mainScale.x;
         mainBlobRef.current.style.transform = `translate(${ORIGIN_X - MAIN_SIZE / 2}px, ${ORIGIN_Y - MAIN_SIZE / 2}px) scale(${s})`;
@@ -268,7 +278,12 @@ export function ComposerGooMenu({
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        rootRef.current &&
+        !rootRef.current.contains(target) &&
+        !floatRef.current?.contains(target)
+      ) {
         setOpen(false);
       }
     };
@@ -309,47 +324,57 @@ export function ComposerGooMenu({
         </filter>
       </svg>
 
-      {/* 액체 융합 레이어 */}
-      <div
-        className="composer-goo-stage composer-goo-layer"
-        style={{ filter: `url(#composer-goo-${filterId})` }}
-        aria-hidden="true"
-      >
-        <div ref={mainBlobRef} className="composer-goo-blob is-main" />
-        {actions.map((action, i) => (
+      {typeof document !== "undefined" &&
+        createPortal(
           <div
-            key={action.id}
-            ref={(el) => {
-              blobRefs.current[i] = el;
-            }}
-            className="composer-goo-blob is-bubble"
-          />
-        ))}
-      </div>
-
-      {/* 실제 인터랙션 레이어 */}
-      <div className="composer-goo-stage composer-goo-ui">
-        {actions.map((action, i) => (
-          <button
-            key={action.id}
-            ref={(el) => {
-              btnRefs.current[i] = el;
-            }}
-            type="button"
-            className={`composer-goo-bubble${action.active ? " is-active" : ""}`}
-            aria-label={action.ariaLabel}
-            tabIndex={open ? 0 : -1}
-            disabled={disabled}
-            onClick={() => {
-              setOpen(false);
-              action.onClick();
-            }}
+            ref={floatRef}
+            className="composer-goo-float"
+            data-open={open || undefined}
           >
-            {action.icon}
-            <span className="composer-goo-tip">{action.label}</span>
-          </button>
-        ))}
-      </div>
+            {/* 액체 융합 레이어 */}
+            <div
+              className="composer-goo-stage composer-goo-layer"
+              style={{ filter: `url(#composer-goo-${filterId})` }}
+              aria-hidden="true"
+            >
+              <div ref={mainBlobRef} className="composer-goo-blob is-main" />
+              {actions.map((action, i) => (
+                <div
+                  key={action.id}
+                  ref={(el) => {
+                    blobRefs.current[i] = el;
+                  }}
+                  className="composer-goo-blob is-bubble"
+                />
+              ))}
+            </div>
+
+            {/* 실제 인터랙션 레이어 */}
+            <div className="composer-goo-stage composer-goo-ui">
+              {actions.map((action, i) => (
+                <button
+                  key={action.id}
+                  ref={(el) => {
+                    btnRefs.current[i] = el;
+                  }}
+                  type="button"
+                  className={`composer-goo-bubble${action.active ? " is-active" : ""}`}
+                  aria-label={action.ariaLabel}
+                  tabIndex={open ? 0 : -1}
+                  disabled={disabled}
+                  onClick={() => {
+                    setOpen(false);
+                    action.onClick();
+                  }}
+                >
+                  {action.icon}
+                  <span className="composer-goo-tip">{action.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {/* 메인 + 트리거 버튼 */}
       <button

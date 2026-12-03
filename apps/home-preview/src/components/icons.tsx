@@ -1,7 +1,9 @@
+import { FoldHorizontal, Minimize, UnfoldHorizontal } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import {
   IconApps,
   IconArrowLeft,
+  IconFull,
   IconArrowLeftThick,
   IconArrowRight,
   IconArrowRightThick,
@@ -132,7 +134,7 @@ const icons: Record<string, IconVariants> = {
   calendar: { line: IconCalendar, fill: IconCalendarFill },
   file: { line: IconDocumentText, fill: IconDocumentTextFill },
   folder: { line: IconFolder, fill: IconFolderFill },
-  tasks: { line: IconSquareCheck },
+  tasks: { line: IconSquareCheck, fill: IconCircleCheckFill },
   feedback: { line: IconBubble, fill: IconBubbleFill },
   message: { line: IconMessage, fill: IconMessageFill },
   send: { line: IconSend, fill: IconSendFill },
@@ -173,6 +175,10 @@ const icons: Record<string, IconVariants> = {
   eye: { line: IconEye, fill: IconEyeFill },
   layers: { line: Layers },
   panel: { line: IconRightSide },
+  full: { line: IconFull },
+  minimize: { line: Minimize },
+  "width-expand": { line: UnfoldHorizontal },
+  "width-collapse": { line: FoldHorizontal },
   "chevrons-left": { line: IconChevronDoubleLeft, thick: IconChevronDoubleLeftThick },
   "chevrons-right": { line: IconChevronDoubleRight, thick: IconChevronDoubleRightThick },
   gear: { line: IconSetting },

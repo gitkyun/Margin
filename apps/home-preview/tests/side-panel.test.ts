@@ -9,6 +9,7 @@ import {
   rememberPanel,
   withoutPanelRequest,
 } from "../src/lib/side-panel";
+import { extractPaperSearchQuery } from "../src/components/ai/ComposerCommands";
 
 afterEach(() => localStorage.clear());
 
@@ -50,7 +51,19 @@ describe("주소로 여는 사이드 창(01 §3.3)", () => {
       tab: "assistant",
     });
     expect(panelRequest("?panel=materials")).toEqual({ tab: "materials" });
+    expect(panelRequest("?panel=materials&panelView=search")).toEqual({
+      tab: "materials",
+      view: "search",
+    });
+    expect(
+      panelRequest("?panel=materials&panelView=search&panelQuery=transformer"),
+    ).toEqual({
+      tab: "materials",
+      view: "search",
+      query: "transformer",
+    });
     expect(panelRequest("?panel=translate")).toEqual({ tab: "translate" });
+    expect(panelRequest("?panel=citations")).toEqual({ tab: "citations" });
   });
 
   it("문맥형 translate 탭은 상시 탭 기억을 덮어쓰지 않는다", () => {
@@ -70,6 +83,11 @@ describe("주소로 여는 사이드 창(01 §3.3)", () => {
 
   it("연 뒤에는 panel·panelView만 지우고 다른 값은 남김", () => {
     expect(withoutPanelRequest("?panel=assistant&panelView=runs")).toBe("");
+    expect(
+      withoutPanelRequest(
+        "?panel=materials&panelView=search&panelQuery=transformer",
+      ),
+    ).toBe("");
     expect(withoutPanelRequest("?view=feedback&panel=assistant")).toBe(
       "?view=feedback",
     );
@@ -92,5 +110,25 @@ describe("휴대폰 층의 세그먼트(02 §6, D16)", () => {
     expect(isLayerSegment("log")).toBe(true);
     localStorage.setItem("margin-phone-layer", "tasks");
     expect(lastLayerSegment()).toBe("assistant");
+  });
+});
+
+describe("논문 찾기 바로가기 검색어 추출", () => {
+  it("명령 이름 뒤의 글자만 검색어로 꺼내고 명령 앞부분이나 슬래시만 있으면 비워 둔다", () => {
+    expect(extractPaperSearchQuery("/", "논문 찾기")).toBe("");
+    expect(extractPaperSearchQuery("/논문", "논문 찾기")).toBe("");
+    expect(extractPaperSearchQuery("/논문 찾기", "논문 찾기")).toBe("");
+    expect(
+      extractPaperSearchQuery("/논문 찾기 attention mechanism", "논문 찾기"),
+    ).toBe("attention mechanism");
+    expect(
+      extractPaperSearchQuery("/논문찾기 attention mechanism", "논문 찾기"),
+    ).toBe("attention mechanism");
+    expect(extractPaperSearchQuery("/논문 찾기 생성형 AI", "논문 찾기")).toBe(
+      "생성형 AI",
+    );
+    expect(extractPaperSearchQuery("attention mechanism", "논문 찾기")).toBe(
+      "attention mechanism",
+    );
   });
 });

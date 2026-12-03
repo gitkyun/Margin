@@ -130,3 +130,38 @@
     }
   }
 }
+
+/* 12-03 토스증권 옆 창 규격(문서_정리/2026-12-03_옆창_재디자인): 머리 제목 600, 섹션 머리 13/600, 빈 상태는 아이콘 + 한 줄. */
+@layer margin {
+  .margin-panel :is(.tasks-panel-head, .assistant-panel-head) h2 {
+    font-weight: 600;
+  }
+  .margin-panel .tasks-panel-group {
+    align-items: center;
+    min-height: 28px;
+    color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    font-weight: 600;
+  }
+  .margin-panel .tasks-panel-group span {
+    color: var(--text-tertiary);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .panel-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-40) var(--spacing-16);
+    color: var(--semantic-foreground-neutral-quaternary);
+    text-align: center;
+  }
+  .panel-empty p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 600;
+  }
+}

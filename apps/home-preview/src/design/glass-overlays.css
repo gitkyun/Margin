@@ -187,16 +187,19 @@
   transition: height var(--motion-duration-morph) var(--motion-ease-glide);
 }
 
+/* 쉬는 상태는 옆 칩(답변 깊이)과 같이 평평하게, 유리 렌즈는 누르거나 열었을 때만(12-03). */
 :is(.ai-model-trigger, .glass-model-trigger) {
+  color: var(--text);
+  transition:
+    scale var(--motion-duration-spring) var(--motion-ease-spring),
+    background-color var(--motion-duration-micro) ease-out;
+}
+
+:is(.ai-model-trigger, .glass-model-trigger):is([data-popup-open], [data-state="open"], :active):not(:disabled) {
   background: var(--glass-sheen), var(--glass-lens-fill);
   -webkit-backdrop-filter: var(--glass-lens-filter);
   backdrop-filter: var(--glass-lens-filter);
   box-shadow: var(--glass-overlay-rim);
-  color: var(--text);
-  transition: scale var(--motion-duration-spring) var(--motion-ease-spring);
-}
-
-:is(.ai-model-trigger, .glass-model-trigger):is([data-popup-open], [data-state="open"], :active):not(:disabled) {
   scale: var(--press-scale);
 }
 

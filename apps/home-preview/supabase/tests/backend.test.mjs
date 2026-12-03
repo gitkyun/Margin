@@ -1012,9 +1012,44 @@ test('citation checks require a readable document and stay private to their auth
   const saved = await save('citationChecks', {...value, visibility: 'shared'})
   assert.equal(saved.visibility, 'private')
   assert.equal((await call('rms_bootstrap')).citationChecks.find(row => row.id === checkId).versionId, versionId)
+  const uncitedId = '99aadf82-23bf-4bd3-b453-b283130c9f65'
+  const uncitedValue = {
+    ...base(uncitedId), documentId, versionId: null, visibility: 'private',
+    createdBy: ids.student, updatedBy: ids.student, entryIndex: 0,
+    entryText: 'citation_uncited', entryHash: '11224455', checkedAt: value.checkedAt,
+    bib: {verdict: 'excluded', fields: []},
+    uncited: {
+      scope: 'full', sentenceCount: 1, totalCount: 1, revision: 1,
+      rows: [{index: 1, reason: 'causal', note: 'Check the source.', text: 'Writing tools halve the time.', hash: '0a0b0c0d'}],
+    },
+  }
+  const uncited = await save('citationChecks', uncitedValue)
+  assert.deepEqual(await save('citationChecks', uncitedValue), uncited)
+  assert.deepEqual((await call('rms_bootstrap')).citationChecks.find(row => row.id === uncitedId).uncited, uncitedValue.uncited)
   for (const id of [ids.professor, ids.stranger, null]) {
     await as(id)
-    if (id) assert.equal((await call('rms_bootstrap')).citationChecks.some(row => row.id === checkId), false)
+    if (id) assert.equal((await call('rms_bootstrap')).citationChecks.some(row => [checkId, uncitedId].includes(row.id)), false)
     await failure(() => save('citationChecks', value), '42501')
   }
+})
+test('citation summary rides along on a review only in sanitized form',async()=>{
+ await as(ids.student)
+ const counts={match:3,mismatch:1,'not-found':1,excluded:0,unverified:0}
+ const base={researchId:ids.research,title:'인용 요약 검토',professorEmail:'professor@example.test',resultIds:[resultB.id]}
+ const request=await inputCall('rms_create_review',{...base,citationSummary:{documentTitle:' 2장 원고 ',checkedAt:'2026-12-03T01:00:00.000Z',counts,rows:[{entry:'Kim, J. (2020). Missing paper.',verdict:'not-found',extra:'x'}],documentId:'secret'}})
+ assert.deepEqual(request.citationSummary,{documentTitle:'2장 원고',checkedAt:'2026-12-03T01:00:00.000Z',counts,rows:[{entry:'Kim, J. (2020). Missing paper.',verdict:'not-found'}]})
+ const plain=await inputCall('rms_create_review',{...base,title:'요약 없는 검토'});assert.equal(plain.citationSummary,undefined)
+ await failure(()=>inputCall('rms_create_review',{...base,title:'잘못된 요약',citationSummary:{counts:{...counts,match:-1}}}),'22023')
+ await failure(()=>inputCall('rms_create_review',{...base,title:'잘못된 항목',citationSummary:{counts,rows:[{entry:'x',verdict:'match'}]}}),'22023')
+ await as(ids.professor);const seen=(await call('rms_bootstrap')).reviews.find(x=>x.id===request.id)
+ assert.equal(seen.citationSummary.rows.length,1);assert.equal(seen.citationSummary.documentId,undefined)
+})
+test('comparisons are private to their author and validated',async()=>{
+ await as(ids.student)
+ const save=value=>call('rms_save_record',['comparisons',value])
+ const value={id:'abcdef01-2345-4678-89ab-cdef01234567',researchId:ids.research,title:'선행연구 비교',columns:[{id:'k1',name:'연구 방법',instruction:''}],rows:[],createdBy:ids.student}
+ const saved=await save(value);assert.equal(saved.visibility,'private')
+ await failure(()=>save({...value,id:'abcdef01-2345-4678-89ab-cdef01234568',columns:[]}),'22023')
+ assert.equal((await call('rms_bootstrap')).comparisons.length,1)
+ await as(ids.professor);assert.equal(((await call('rms_bootstrap')).comparisons??[]).length,0)
 })

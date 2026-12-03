@@ -1,3 +1,4 @@
+import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { t } from "@/lib/i18n";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -114,6 +115,12 @@ export function TasksPanel({
         >
           <Icon name="plus" size={18} />
         </Button>
+        <Button variant="ghost" size="icon-sm" asChild>
+          <Link to={`/r/${researchId}/tasks`} aria-label={t("할 일 화면에서 보기")} title={t("할 일 화면에서 보기")}>
+            <Icon name="arrow-up-right" size={18} />
+          </Link>
+        </Button>
+        <PanelModeActions />
         <Button
           variant="ghost"
           size="icon-sm"
@@ -124,10 +131,6 @@ export function TasksPanel({
           <Icon name="close" size={18} />
         </Button>
       </header>
-      <Link className="item-detail-link" to={`/r/${researchId}/tasks`}>
-        {t("할 일 화면에서 보기")}
-        <Icon name="chevron-right" size={14} />
-      </Link>
       {adding && (
         <QuickTaskInput onAdd={add} onClose={() => setAdding(false)} details={{ researchId, documentId: activeDocument?.id }} />
       )}
@@ -179,7 +182,10 @@ export function TasksPanel({
         </section>
       )}
       {!open.length && (
-        <p className="item-detail-empty">{t("남은 할 일이 없어요.")}</p>
+        <div className="panel-empty">
+          <Icon name="tasks" size={24} variant="fill" />
+          <p>{t("남은 할 일이 없어요.")}</p>
+        </div>
       )}
     </section>
   );

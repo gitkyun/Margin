@@ -2148,38 +2148,12 @@
   }
 }
 
-/* 12-02: 제안 탭 대신 입력창 위 한 줄 알림, 제안 보기의 '대화로 돌아가기' */
+/* 12-03: 첨부 상자 대신 입력창 묶음 전체가 끌어 놓기 영역. 제안 보기의 '대화로 돌아가기' */
 @layer margin {
-  .assistant-pending-strip {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    width: 100%;
-    max-width: 760px;
-    min-height: 40px;
-    margin: 0 auto var(--spacing-8);
-    padding: 0 var(--spacing-12);
-    border: 0;
-    border-radius: var(--radius-12);
-    background: var(--semantic-surface-brand-subtle, var(--selected-fill));
-    color: var(--semantic-foreground-brand-primary, var(--brand));
-    font: inherit;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    font-weight: 600;
-    text-align: start;
-    cursor: pointer;
-    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
-  }
-  .assistant-pending-strip > span {
-    flex: 1;
-  }
-  .assistant-pending-strip:hover {
-    background: var(--selected-fill);
-  }
-  .assistant-pending-strip:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus, var(--brand));
-    outline-offset: 2px;
+  .assistant-composer-wrap[data-dragging] {
+    border-radius: var(--radius-16);
+    outline: 2px dashed var(--brand);
+    outline-offset: 4px;
   }
   .assistant-view-back {
     align-self: flex-start;
@@ -2260,5 +2234,63 @@
   }
   .assistant-prompts button:active {
     transform: none;
+  }
+}
+
+/* 12-03 토스증권 옆 창 구성: 위에서부터 한 줄 안내 → 섹션 머리 → 목록 행(52px, 모서리 10 틴트). */
+@layer margin {
+  .chat-scroll:has(> .assistant-welcome) {
+    justify-content: flex-start;
+  }
+  .assistant-welcome {
+    padding: var(--spacing-8) 0 var(--spacing-16);
+  }
+  .assistant-welcome .assistant-welcome-note {
+    margin: 0 var(--spacing-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .assistant-welcome .assistant-welcome-label {
+    margin: var(--spacing-20) var(--spacing-8) var(--spacing-4);
+    color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    font-weight: 600;
+    letter-spacing: normal;
+  }
+  .assistant-prompts {
+    margin-top: 0;
+    border-top: 0;
+  }
+  .assistant-prompts button {
+    gap: var(--spacing-12);
+    min-height: 52px;
+    padding: var(--spacing-8);
+    border-bottom: 0;
+    border-radius: var(--radius-10, 10px);
+    font-weight: 500;
+  }
+  .assistant-prompts button:hover,
+  .assistant-prompts button:focus-visible {
+    background: var(--hover-fill);
+  }
+  /* 앞 칸 아이콘은 무채색: 색은 상태에만 씁니다(12-03 아이콘 규칙). */
+  .assistant-prompts button > .assistant-prompt-icon svg {
+    color: inherit;
+  }
+  .assistant-prompts button > .assistant-prompt-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+  .assistant-prompts button > svg:last-child {
+    opacity: 1;
+    color: var(--text-tertiary);
   }
 }

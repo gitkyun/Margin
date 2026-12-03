@@ -1,6 +1,10 @@
+import { SegmentedControl } from "@/components/ui/segmented";
+import { usePanelNav } from "@/lib/use-panel-nav";
+import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { MaterialsOpen } from "@/lib/side-panel";
 import { Link, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,14 +13,19 @@ import { PdfViewer } from "@/components/PdfViewer";
 import { useWorkspace } from "@/lib/workspace";
 import { koreanScore } from "@/lib/hangul-search";
 import { friendlyError } from "@/lib/supabase";
-import { FileDropzone } from "@/components/ui/file-upload";
 import { useFileDrop } from "@/lib/use-file-drop";
 import { useUploadQueue } from "@/lib/upload-queue";
 import { readPDFPage } from "@/lib/pdf-text";
 import { docRows, folderPath, type DocRow } from "@/lib/docs-list";
 import { Choice } from "@/components/experience";
 import { MaterialFolders } from "@/components/MaterialFolders";
-import { Disclosure } from "@/components/ui/disclosure";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   documentTypeLabel,
   domainOf,
@@ -24,8 +33,15 @@ import {
   sinceLabel,
 } from "@/lib/docs-labels";
 import { takeAlongMeeting, withVersion } from "@/lib/materials-panel";
-import type { AIContext } from "@/lib/domain";
+import { uid, type AIContext, type Material, type WorkMeta } from "@/lib/domain";
+import { ReferenceImport, ReferenceList } from "./ReferenceLibrary";
+import { PdfBibliography, ReferenceLookup } from "./ReferenceLookup";
+import { ScholarSearch } from "./ScholarSearch";
+import { fetchOpenPdf, openPdfInput, OpenPdfAction, type FetchOpenPdf } from "./OpenPdfAction";
+import { MaterialBibliography } from "./WorkCard";
+import { findReference, newReference } from "./reference-data";
 import { DocReadOnly } from "./DocReadOnly";
+import { ComparisonCreate, ComparisonList, ComparisonView } from "./ComparisonView";
 import "./materials-panel.css";
 
 /**
@@ -34,16 +50,47 @@ import "./materials-panel.css";
  */
 export function MaterialsPanel({
   researchId,
+  request,
   onClose,
   onAsk,
 }: {
   researchId: string;
+  request?: MaterialsOpen | null;
   onClose(): void;
-  /** [연구 도우미에게 묻기]: 이 근거 칩을 놓고 연구 도우미 창을 엽니다. */
-  onAsk(context: AIContext): void;
+  /** 연구 도우미를 열고, 자료 훑어보기에서 넘어올 때는 근거 칩을 함께 놓습니다. */
+  onAsk(context?: AIContext): void;
 }) {
-  const { data, user } = useWorkspace();
+  const { data, user, mode, save } = useWorkspace();
+  const nav = usePanelNav<"doi" | "bibliography" | "import" | "folders" | "comparisons" | "compare-new" | `comparison:${string}` | `work:${number}` | `material:${string}`>("materials");
+  const pending = useRef<Material[]>([]);
+  const failed = useRef(new WeakMap<WorkMeta["cslJson"], Material>());
+  const [tab, setTab] = useState("materials");
+  const [searchPrefill, setSearchPrefill] = useState<{
+    query: string;
+    at: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!request) return;
+    if (request.view === "search") {
+      setTab("search");
+      nav.reset();
+      setOpenKey(null);
+      if (request.query) {
+        setSearchPrefill({ query: request.query, at: request.at });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request?.at]);
+  const selectedWork = nav.view?.startsWith("work:") ? Number(nav.view.slice(5)) : undefined;
+  const isSearch = selectedWork !== undefined || (!nav.view && tab === "search");
+  const selectedMaterial = nav.view?.startsWith("material:") ? nav.view.slice(9) : undefined;
+  const materials = data.materials.filter((item) => item.researchId === researchId && !item.archivedAt);
+  const currentMaterials = useRef(materials);
+  currentMaterials.current = materials;
   const uploadQueue = useUploadQueue();
+  const currentUploadState = useRef({ uploadQueue, versions: data.versions });
+  currentUploadState.current = { uploadQueue, versions: data.versions };
+  const fetchingPdf = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -62,13 +109,110 @@ export function MaterialsPanel({
     (text, q) => koreanScore(text, q) > 0,
   ) : all;
   // 훑어보는 줄은 찾기 결과에서 빠져도 그대로 보여 줍니다.
-  const open = all.find((row) => `${row.kind}:${row.id}` === openKey);
+  const activeKey = selectedMaterial ? `material:${selectedMaterial}` : nav.view || isSearch ? null : openKey;
+  const open = all.find((row) => `${row.kind}:${row.id}` === activeKey);
   const docsHref = `/r/${researchId}/docs`;
   const research = data.researches.find((r) => r.id === researchId);
   const canUpload = !!research && !research.archivedAt && (
     research.ownerId === user.id ||
     data.members.some((m) => m.researchId === researchId && m.userId === user.id && m.status === "active")
   );
+  async function saveReference(work: WorkMeta) {
+    if (!canUpload) return;
+    if (findReference([...currentMaterials.current, ...pending.current], work)) return;
+    const record = failed.current.get(work.cslJson) ?? newReference(
+      researchId, work.cslJson.title || t("제목 없음"), work, activeFolder || undefined,
+    );
+    pending.current.push(record);
+    try {
+      await save("materials", record);
+      failed.current.delete(work.cslJson);
+    } catch (cause) {
+      failed.current.set(work.cslJson, record);
+      throw cause;
+    } finally {
+      pending.current = pending.current.filter((item) => item !== record);
+    }
+  }
+
+  function hasPdf(id: string) {
+    const { versions, uploadQueue } = currentUploadState.current;
+    return versions.some((version) => version.materialId === id && !version.archivedAt) ||
+      uploadQueue.jobs.some((job) => job.materialId === id && job.status !== "cancelled");
+  }
+
+  function canFetchPdf(material?: Material) {
+    return mode === "connected" && canUpload && (!material ||
+      ((research?.ownerId === user.id || material.createdBy === user.id) && !hasPdf(material.id)));
+  }
+
+  function openPdfAction(work: WorkMeta, material?: Material): FetchOpenPdf | undefined {
+    const existing = material ?? findReference(materials, work);
+    if (!canFetchPdf(existing)) return;
+    return async (_, signal) => {
+      if (fetchingPdf.current) {
+        toast.info(t("다른 열린 원문을 가져오는 중이에요."));
+        return;
+      }
+      fetchingPdf.current = true;
+      try {
+        const result = await fetchOpenPdf(work, signal);
+        if (signal.aborted) return;
+        if (result.kind === "link")
+          return result.url.startsWith("https://doi.org/") ? work.oa?.url ?? result.url : result.url;
+
+        const target = existing
+          ? currentMaterials.current.find(({ id }) => id === existing.id)
+          : findReference(currentMaterials.current, work);
+        if ((existing && !target) || (target && !canFetchPdf(target))) return;
+        if (findReference(pending.current, work) || currentUploadState.current.uploadQueue.stagedFiles.length) {
+          toast.info(t("추가 중인 자료를 먼저 확인해 주세요."));
+          return;
+        }
+        const reference = target ?? newReference(
+          researchId, work.cslJson.title || t("제목 없음"), work, activeFolder || undefined,
+        );
+        const originalWork = reference.work ?? work;
+        const acquiredFileName = `OA-${reference.id}.pdf`;
+        const record: Material = {
+          ...reference,
+          externalUrl: undefined,
+          work: {
+            ...originalWork,
+            cslJson: { ...originalWork.cslJson, URL: originalWork.cslJson.URL ?? reference.externalUrl },
+            oa: { ...result.oa, acquiredFileName },
+          },
+        };
+        pending.current.push(record);
+        try {
+          const saved = await save("materials", record);
+          const queue = currentUploadState.current.uploadQueue;
+          if (queue.stagedFiles.length) {
+            toast.info(t("추가 중인 자료를 먼저 확인해 주세요."));
+            return;
+          }
+          // Submit the selected reference through the queue's existing
+          // confirmed-upload path without replacing a pending upload review.
+          queue.confirmStaged([{
+            id: uid(),
+            file: new File([result.file], acquiredFileName, { type: "application/pdf" }),
+            researchId,
+            title: saved.title,
+            type: saved.type,
+            typeExplicit: saved.typeExplicit ?? false,
+            folderId: saved.folderId,
+            visibility: saved.visibility ?? "private",
+            targetMaterialId: saved.id,
+          }]);
+        } finally {
+          pending.current = pending.current.filter((item) => item !== record);
+        }
+      } finally {
+        fetchingPdf.current = false;
+      }
+    };
+  }
+
   function upload(files: File[]) {
     if (canUpload && files.length)
       uploadQueue.enqueueCapture(files, {
@@ -81,24 +225,26 @@ export function MaterialsPanel({
     maxFiles: 20,
     noClick: true,
     noKeyboard: true,
-    disabled: !canUpload,
+    disabled: !canUpload || !!nav.view || isSearch,
     onSelect: (file) => upload([file]),
     onSelectMultiple: upload,
     onError: (message) => { if (message) toast.error(message); },
   });
   useLayoutEffect(() => {
-    if (open || !returnPosition.current) return;
+    if (open || nav.view || isSearch || !returnPosition.current) return;
     if (openKey) setOpenKey(null);
     const { scroll, top, trigger } = returnPosition.current;
     if (scroll) scroll.scrollTop = top;
     const focusTarget = trigger.isConnected ? trigger : search.current ?? heading.current;
     focusTarget?.focus({ preventScroll: true });
     returnPosition.current = null;
-  }, [openKey, !!open]);
+  }, [openKey, !!open, nav.view, isSearch]);
 
   return (
     <section
       {...drop.getRootProps({ className: "materials-panel" })}
+      data-dragging={drop.isDragActive || undefined}
+      aria-disabled={undefined}
       aria-labelledby="materials-panel-heading"
     >
       <input {...drop.getInputProps()} />
@@ -117,6 +263,50 @@ export function MaterialsPanel({
       )}
       <header className="materials-panel-head">
         <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("글·자료")}</h2>
+        {/* 12-03 토스증권식: 추가·가져오기 기능은 머리 줄 + 메뉴 하나에 모아요. */}
+        <DropdownMenu>
+          <DropdownMenuTrigger>
+            <Button variant="ghost" size="icon-sm" aria-label={t("자료 추가")} aria-haspopup="menu">
+              <Icon name="plus" size={18} />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {canUpload && (
+              <>
+                <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
+                  <Icon name="upload" size={16} />
+                  {t("PDF 올리기")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("doi"); }}>
+                  <Icon name="link" size={16} />
+                  {t("DOI로 추가")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("import"); }}>
+                  <Icon name="download" size={16} />
+                  {t("참고문헌 가져오기")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
+            )}
+            <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("bibliography"); }}>
+              <Icon name="book" size={16} />
+              {t("참고문헌 목록")}
+            </DropdownMenuItem>
+            {canUpload && (
+              <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("comparisons"); }}>
+                <Icon name="table" size={16} />
+                {t("선행연구 비교표")}
+              </DropdownMenuItem>
+            )}
+            {canUpload && (
+              <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("folders"); }}>
+                <Icon name="folder" size={16} />
+                {t("폴더 관리")}
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <PanelModeActions onBack={nav.canGoBack ? nav.back : undefined} />
         <Button
           variant="ghost"
           size="icon-sm"
@@ -127,16 +317,65 @@ export function MaterialsPanel({
           <Icon name="close" size={18} />
         </Button>
       </header>
-      {canUpload && (
-        <FileDropzone
-          label={drop.isDragActive ? t("놓으면 추가할 PDF를 확인해요") : t("PDF 올리기")}
-          hint={t("PDF 파일 · 500MB 이하")}
-          compact
-          dragging={drop.isDragActive}
-          onPick={() => fileInput.current?.click()}
+      <SegmentedControl
+        value={isSearch ? "search" : "materials"}
+        label={t("자료 창 보기")}
+        options={[
+          { value: "materials", label: t("자료") },
+          { value: "search", label: t("논문 찾기") },
+        ]}
+        onValueChange={(value) => {
+          setTab(value);
+          nav.reset();
+        }}
+      />
+      <div className="reference-stack" hidden={!isSearch}>
+        <ScholarSearch
+          active={isSearch}
+          mode={mode}
+          materials={materials}
+          prefill={searchPrefill}
+          selected={selectedWork}
+          onDetail={(index) => nav.push(`work:${index}`)}
+          onSave={saveReference}
+          onFetchPdf={openPdfAction}
+          onViewSaved={(id) => nav.push(`material:${id}`)}
+          canSave={canUpload}
+          onOpenAssistant={() => onAsk()}
+        />
+      </div>
+      {nav.view === "doi" && (
+        <div className="reference-stack">
+          <h3>{t("DOI로 추가")}</h3>
+          <ReferenceLookup materials={materials} onSave={saveReference} onFetchPdf={openPdfAction} onViewSaved={(id) => nav.push(`material:${id}`)} />
+        </div>
+      )}
+      {nav.view === "bibliography" && <ReferenceList researchId={researchId} />}
+      {nav.view === "import" && canUpload && <ReferenceImport materials={materials} versions={data.versions} onSave={saveReference} />}
+      {nav.view === "comparisons" && canUpload && (
+        <ComparisonList
+          researchId={researchId}
+          onOpen={(id) => nav.push(`comparison:${id}`)}
+          onCreate={() => nav.push("compare-new")}
         />
       )}
-      <div ref={list} className="materials-panel-list" hidden={!!open}>
+      {nav.view === "compare-new" && canUpload && (
+        <ComparisonCreate
+          researchId={researchId}
+          onCreated={(id) => nav.replace(`comparison:${id}`)}
+        />
+      )}
+      {nav.view?.startsWith("comparison:") && canUpload && (
+        <ComparisonView comparisonId={nav.view.slice(11)} />
+      )}
+      {nav.view === "folders" && canUpload && (
+        <div className="reference-stack">
+          <h3>{t("폴더 관리")}</h3>
+          {/* 폴더를 고르면 그 폴더로 거른 목록으로 돌아갑니다. */}
+          <MaterialFolders researchId={researchId} value={activeFolder} onChange={(id) => { setFolder(id); nav.back(); }} embedded />
+        </div>
+      )}
+      <div ref={list} className="materials-panel-list" hidden={!!open || !!nav.view || isSearch}>
         {folders.length > 0 && (
           <Choice
             label={t("폴더")}
@@ -148,11 +387,6 @@ export function MaterialsPanel({
               ...folders.map((f) => ({ value: f.id, label: folderPath(folders, f.id) })),
             ]}
           />
-        )}
-        {canUpload && (
-          <Disclosure summary={t("폴더 관리")}>
-            <MaterialFolders researchId={researchId} value={activeFolder} onChange={setFolder} embedded />
-          </Disclosure>
         )}
         {all.length > 0 && (
           <SearchField
@@ -180,7 +414,12 @@ export function MaterialsPanel({
                   }}
                 >
                   <Icon name={rowIcon(row)} size={16} />
-                  <span className="materials-panel-row-title">{row.title}</span>
+                  {row.kind === "material" && row.material.type === "reference" && row.material.work ? (
+                    <span className="reference-panel-row-copy">
+                      <span className="materials-panel-row-title">{row.title}</span>
+                      <MaterialBibliography material={row.material} />
+                    </span>
+                  ) : <span className="materials-panel-row-title">{row.title}</span>}
                   <small>{sinceLabel(row.updatedAt)}</small>
                   <span className="sr-only">
                     {row.kind === "writing" ? t("글") : t("자료")}
@@ -208,11 +447,15 @@ export function MaterialsPanel({
       </div>
       {open && (
         <Peek
-          key={openKey}
+          key={activeKey}
           row={open}
           researchId={researchId}
-          onBack={() => setOpenKey(null)}
+          onBack={selectedMaterial ? nav.back : () => setOpenKey(null)}
+          onViewSaved={(id) => nav.push(`material:${id}`)}
           onAsk={onAsk}
+          onFetchPdf={open.kind === "material" && open.material.work
+            ? openPdfAction(open.material.work, open.material)
+            : undefined}
         />
       )}
     </section>
@@ -229,12 +472,16 @@ function Peek({
   row,
   researchId,
   onBack,
+  onViewSaved,
   onAsk,
+  onFetchPdf,
 }: {
   row: DocRow;
   researchId: string;
   onBack(): void;
+  onViewSaved(id: string): void;
   onAsk(context: AIContext): void;
+  onFetchPdf?: FetchOpenPdf;
 }) {
   const { data, save, openFile } = useWorkspace();
   const location = useLocation();
@@ -311,7 +558,7 @@ function Peek({
       : link
         ? [t("링크"), domainOf(link)]
         : [
-            materialTypeLabel(row.material.type),
+            row.material.type === "reference" ? t("참고문헌") : materialTypeLabel(row.material.type),
             latest ? `v${latest.number}` : t("파일 없음"),
             sinceLabel(row.updatedAt),
           ];
@@ -330,7 +577,16 @@ function Peek({
       </Button>
       <h3 id="materials-peek-title">{row.title}</h3>
       <p className="materials-peek-meta">{meta.filter(Boolean).join(" · ")}</p>
+      {row.kind === "material" && <MaterialBibliography material={row.material} />}
+      {row.kind === "material" && latest && (
+        <PdfBibliography material={row.material} version={latest} onViewSaved={onViewSaved} />
+      )}
       <div className="materials-peek-actions">
+        {row.kind === "material" && row.material.work && !latest && onFetchPdf &&
+          (row.material.work.oa?.url || row.material.work.doi?.startsWith("10.48550/arxiv.")) &&
+          openPdfInput(row.material.work) && (
+            <OpenPdfAction work={row.material.work} fetchPdf={onFetchPdf} />
+          )}
         {link ? (
           <Button variant="outline" size="sm" asChild>
             <a href={link} target="_blank" rel="noopener noreferrer">

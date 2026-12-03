@@ -49,6 +49,8 @@ export interface PromptCommand {
   label: string;
   description?: string;
   icon?: ReactNode;
+  /** 바로가기 명령: 선택해도 명령 알약을 붙이거나 입력창을 비우지 않습니다. */
+  shortcut?: boolean;
 }
 
 export interface PromptAttachment {
@@ -390,7 +392,12 @@ function CommandMenu({
       transition={{ duration: MOTION_DURATION.micro, ease: EASE_STANDARD }}
     >
       {/* The highlight follows the keyboard instantly, without a transition. */}
-      <div aria-label={t("요청 종류")} id={id} role="listbox">
+      <div
+        aria-label={t("요청 종류")}
+        className="max-h-[min(420px,52dvh)] overflow-y-auto"
+        id={id}
+        role="listbox"
+      >
         {commands.map((command, i) => (
           // biome-ignore lint/a11y/useKeyWithClickEvents: options are driven from the textarea with the arrow keys
           <div
@@ -892,14 +899,18 @@ export default function AI_Prompt({
   };
 
   // "/" at the very start opens the menu; the text after it filters it.
-  const slashQuery =
-    !command && value.startsWith("/") && !WHITESPACE.test(value)
-      ? value.slice(1).toLowerCase()
+  const slashText =
+    !command && value.startsWith("/") && !value.includes("\n")
+      ? value.slice(1)
       : null;
-  const matches =
-    slashQuery === null
-      ? []
-      : slashQuery === ""
+  const slashQuery =
+    slashText !== null && !WHITESPACE.test(slashText)
+      ? slashText.toLowerCase()
+      : null;
+  const matches = (() => {
+    if (slashText === null) return [];
+    if (slashQuery !== null) {
+      return slashQuery === ""
         ? commands
         : commands
             .map((c, order) => ({
@@ -913,10 +924,28 @@ export default function AI_Prompt({
             .filter((entry) => entry.score > 0)
             .sort((a, b) => b.score - a.score || a.order - b.order)
             .map((entry) => entry.c);
+    }
+    const trimmed = slashText.trimStart();
+    if (!trimmed) return [];
+    const lower = trimmed.toLowerCase();
+    return commands.filter((c) => {
+      const label = c.label.toLowerCase();
+      const compact = label.replace(/\s+/g, "");
+      if (label.startsWith(lower)) return true;
+      if (!c.shortcut) return false;
+      return lower.startsWith(`${label} `) || lower.startsWith(`${compact} `);
+    });
+  })();
   const menuOpen = matches.length > 0 && !menuDismissed;
   const activeIndex = Math.min(menuIndex, matches.length - 1);
 
   const pickCommand = (picked: PromptCommand) => {
+    if (picked.shortcut) {
+      setMenuDismissed(true);
+      setMenuIndex(0);
+      onCommandChange?.(picked);
+      return;
+    }
     setCommand(picked);
     setValue("");
     setMenuIndex(0);
@@ -1046,7 +1075,13 @@ export default function AI_Prompt({
 
   return (
     <div className={cn("w-full max-w-lg py-4", className)}>
-      <div className="rounded-(--radius-24) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 ">
+      {/* 12-03: 머리 띠(명령·안내)가 있을 때만 회색 판으로 감싸요. 없으면 입력칸 하나만. */}
+      <div
+        className={cn(
+          (header || headerText) &&
+            "rounded-(--radius-24) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1",
+        )}
+      >
         {header ??
           (headerText && (
             <PromoHeader
@@ -1144,7 +1179,7 @@ export default function AI_Prompt({
                 id={menuId}
                 onHover={setMenuIndex}
                 onSelect={pickCommand}
-                query={slashQuery}
+                query={slashQuery ?? slashText?.trimStart().toLowerCase() ?? null}
               />
             )}
           </AnimatePresence>

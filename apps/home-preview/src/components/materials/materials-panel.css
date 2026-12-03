@@ -185,3 +185,12 @@
     margin: 0;
   }
 }
+
+/* 12-03: 'PDF 올리기' 상자 대신 창 전체가 끌어 놓기 영역. 끄는 동안만 안쪽 점선으로 알려요. */
+@layer margin {
+  .materials-panel[data-dragging] {
+    outline: 2px dashed var(--brand);
+    outline-offset: -6px;
+    border-radius: var(--radius-12);
+  }
+}

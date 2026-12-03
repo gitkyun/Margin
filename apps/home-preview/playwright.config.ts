@@ -4,8 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 // - preview: 서버 설정 없이 빌드한 미리보기 모드. 가상 기록이 이 브라우저(IndexedDB)에만 저장됩니다.
 // - connected: 가짜 서버 주소로 빌드한 연결 모드. 서버 응답은 테스트가 가로채서 정합니다(e2e/support/supabase-mock.ts).
 // 서버 쪽 권한(RLS·RPC)은 supabase/tests/backend.test.mjs가 실제 SQL로 검증합니다.
-const PREVIEW_PORT = 4180;
-const CONNECTED_PORT = 4181;
+const PREVIEW_PORT = Number(process.env.MARGIN_E2E_PREVIEW_PORT ?? 4180);
+const CONNECTED_PORT = Number(process.env.MARGIN_E2E_CONNECTED_PORT ?? 4181);
 export const MOCK_SUPABASE_URL = "http://127.0.0.1:54399";
 
 const serve = (outDir: string, port: number) =>
@@ -27,7 +27,7 @@ export default defineConfig({
     {
       name: "preview",
       testMatch:
-        /(preview|dialog-layout|home-layout|docs-layout|shell-quick-layout|shell-hardening|wave2-slice1-capture|row-actions|phase6-followup)\.spec\.ts/,
+        /(preview|dialog-layout|home-layout|docs-layout|panel-modes|shell-quick-layout|shell-hardening|wave2-slice1-capture|row-actions|phase6-followup)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         baseURL: `http://127.0.0.1:${PREVIEW_PORT}`,
@@ -36,7 +36,7 @@ export default defineConfig({
     {
       name: "connected",
       testMatch:
-        /(project-invite|open-signup|ai-composer|ai-composer-mobile|account-menu|phase6-review|phase6-writing)\.spec\.ts/,
+        /(project-invite|open-signup|ai-composer|ai-composer-mobile|account-menu|phase6-review|phase6-writing|citation-check|references|review-citation-share|comparison|assistant-shortcuts)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         baseURL: `http://127.0.0.1:${CONNECTED_PORT}`,

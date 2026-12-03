@@ -12,6 +12,8 @@ import { useWorkspace } from "@/lib/workspace";
 export interface TaskCreateContext {
   researchId: string;
   documentId?: string;
+  documentQuote?: string;
+  sectionAnchor?: string;
   feedbackId?: string;
 }
 
@@ -51,6 +53,8 @@ export function TaskCreateDialog({
   );
   const feedback = live(data.feedback).find((f) => f.id === feedbackId);
   const optional = { value: "", label: t("고르지 않음") };
+  const linkedDocument = documents.find((d) => d.id === documentId);
+  const documentQuote = linkedDocument?.id === context.documentId ? context.documentQuote : undefined;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -73,10 +77,10 @@ export function TaskCreateDialog({
         assigneeId: members.some((m) => m.userId === assignee)
           ? assignee
           : undefined,
-        documentId: documents.some((d) => d.id === documentId)
-          ? documentId
-          : undefined,
-        sourceRecordId: meetings.some((m) => m.id === meeting)
+        documentId: linkedDocument?.id,
+        sourceQuote: documentQuote,
+        sectionAnchor: linkedDocument?.id === context.documentId ? context.sectionAnchor : undefined,
+        sourceRecordId: !documentQuote && meetings.some((m) => m.id === meeting)
           ? meeting
           : undefined,
       });
@@ -149,7 +153,7 @@ export function TaskCreateDialog({
                 />
               </label>
             )}
-            {meetings.length > 0 && (
+            {meetings.length > 0 && !documentQuote && (
               <label className="field">
                 <span>{t("출처 기록")}</span>
                 <Choice

@@ -274,6 +274,21 @@ export async function executeAI(
 ): Promise<AIResult> {
   return (await postAI(input, signal)) as unknown as AIResult;
 }
+export async function requestUncited(
+  input: {
+    researchId: string;
+    clientRunId: string;
+    sentences: import("../../supabase/functions/ai-assist/uncited-shared").UncitedSentence[];
+    totalCount: number;
+  },
+  signal?: AbortSignal,
+) {
+  const result = await postAI({ mode: "citation_uncited", ...input }, signal);
+  return result.uncited as
+    | import("../../supabase/functions/ai-assist/uncited-shared").UncitedResult
+    | undefined;
+}
+
 export interface RoadmapProposalResult {
   runId?: string;
   roadmap: RoadmapProposal;

@@ -1,3 +1,4 @@
+import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { t } from "@/lib/i18n";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -48,6 +49,8 @@ export function LogPanel({
 }) {
   const { data } = useWorkspace();
   const [view, setView] = useState<"decisions" | "questions">("decisions");
+  // 추가는 머리 줄 + 하나로(토스증권 옆 창처럼 기능 버튼은 머리에). 보기를 바꾸면 쓰던 입력을 닫아요.
+  const [adding, setAdding] = useState(false);
   const openQuestions = data.questions.filter(
     (item) =>
       item.researchId === researchId &&
@@ -61,6 +64,16 @@ export function LogPanel({
         <Button
           variant="ghost"
           size="icon-sm"
+          aria-label={view === "decisions" ? t("결정 추가") : t("질문 추가")}
+          aria-expanded={adding}
+          onClick={() => setAdding(true)}
+        >
+          <Icon name="plus" size={18} />
+        </Button>
+        <PanelModeActions />
+        <Button
+          variant="ghost"
+          size="icon-sm"
           className="ia-panel-close"
           aria-label={t("결정·질문 창 닫기")}
           onClick={onClose}
@@ -70,19 +83,21 @@ export function LogPanel({
       </header>
       <Segments
         value={view}
-        onChange={(value) => setView(value as typeof view)}
+        onChange={(value) => {
+          setView(value as typeof view);
+          setAdding(false);
+        }}
         label={t("결정·질문 보기")}
         size="small"
-        fill
         options={[
           { value: "decisions", label: t("결정") },
           { value: "questions", label: t("질문"), count: openQuestions },
         ]}
       />
       {view === "decisions" ? (
-        <Decisions researchId={researchId} />
+        <Decisions researchId={researchId} adding={adding} setAdding={setAdding} />
       ) : (
-        <Questions researchId={researchId} />
+        <Questions researchId={researchId} adding={adding} setAdding={setAdding} />
       )}
     </section>
   );
@@ -171,13 +186,20 @@ function AddForm({
   );
 }
 
-function Decisions({ researchId }: { researchId: string }) {
+function Decisions({
+  researchId,
+  adding,
+  setAdding,
+}: {
+  researchId: string;
+  adding: boolean;
+  setAdding(value: boolean): void;
+}) {
   const { data, save } = useWorkspace();
   const entries = decisionLog(data.decisions, data.meetings, researchId);
   const archived = data.decisions.filter(
     (item) => item.researchId === researchId && !!item.archivedAt,
   );
-  const [adding, setAdding] = useState(false);
   const [text, setText] = useState("");
   const [reason, setReason] = useState("");
   const [meetingId, setMeetingId] = useState("");
@@ -267,12 +289,7 @@ function Decisions({ researchId }: { researchId: string }) {
             </label>
           )}
         </AddForm>
-      ) : (
-        <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
-          <Icon name="plus" size={16} />
-          {t("결정 추가")}
-        </Button>
-      )}
+      ) : null}
       {entries.length ? (
         <ol className="log-list" aria-label={t("결정 기록")}>
           {entries.map(({ decision, meeting, replaces, replacedBy }) => (
@@ -313,7 +330,10 @@ function Decisions({ researchId }: { researchId: string }) {
           ))}
         </ol>
       ) : (
-        <p className="item-detail-empty">{t("아직 기록한 결정이 없어요.")}</p>
+        <div className="panel-empty">
+          <Icon name="flag" size={24} variant="fill" />
+          <p>{t("아직 기록한 결정이 없어요.")}</p>
+        </div>
       )}
       <ArchivedList
         label={t("보관한 결정 {count}개", { count: archived.length })}
@@ -330,7 +350,15 @@ function Decisions({ researchId }: { researchId: string }) {
   );
 }
 
-function Questions({ researchId }: { researchId: string }) {
+function Questions({
+  researchId,
+  adding,
+  setAdding,
+}: {
+  researchId: string;
+  adding: boolean;
+  setAdding(value: boolean): void;
+}) {
   const { data, save } = useWorkspace();
   const all = data.questions.filter((item) => item.researchId === researchId);
   const open = all.filter((item) => !item.archivedAt && item.status === "open");
@@ -344,7 +372,6 @@ function Questions({ researchId }: { researchId: string }) {
     research?.nextMeetingId,
   );
   const [showResolved, setShowResolved] = useState(false);
-  const [adding, setAdding] = useState(false);
   const [text, setText] = useState("");
   const [meetingId, setMeetingId] = useState("");
   const [busy, setBusy] = useState(false);
@@ -480,18 +507,16 @@ function Questions({ researchId }: { researchId: string }) {
             optional
           />
         </AddForm>
-      ) : (
-        <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
-          <Icon name="plus" size={16} />
-          {t("질문 추가")}
-        </Button>
-      )}
+      ) : null}
       {open.length ? (
         <ul className="log-list" aria-label={t("열린 질문")}>
           {open.map(row)}
         </ul>
       ) : (
-        <p className="item-detail-empty">{t("열린 질문이 없어요.")}</p>
+        <div className="panel-empty">
+          <Icon name="help" size={24} variant="fill" />
+          <p>{t("열린 질문이 없어요.")}</p>
+        </div>
       )}
       {resolved.length > 0 && (
         <section>

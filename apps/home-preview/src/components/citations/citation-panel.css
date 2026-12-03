@@ -1,0 +1,306 @@
+@layer margin {
+  .citation-panel {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+
+  /* 머리는 번역·자료 옆 창과 같은 높이·글자 크기로 맞춥니다. */
+  .citation-panel-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    min-height: 52px;
+    padding: var(--spacing-8) var(--spacing-12) var(--spacing-8) var(--spacing-16);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .citation-panel-head h2 {
+    flex: 1;
+    margin: 0;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 700;
+  }
+
+  .citation-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    padding: var(--spacing-16);
+    overflow-wrap: anywhere;
+  }
+
+  .citation-panel-body :is(p, ul, dl, dd, blockquote) {
+    margin: 0;
+  }
+
+  .citation-panel-body ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .citation-intro {
+    display: grid;
+    gap: var(--spacing-4);
+  }
+
+  .citation-secondary,
+  .citation-meta {
+    color: var(--text-secondary);
+  }
+
+  .citation-meta {
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .citation-actions,
+  .citation-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+
+  /* 요약: 0이 아닌 판정만 칩으로. 색은 점 하나에만 씁니다. */
+  .citation-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-6);
+  }
+
+  .citation-summary > li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-height: 28px;
+    padding: 0 var(--spacing-10);
+    border-radius: var(--radius-full);
+    background: var(--surface-muted);
+    color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .citation-summary > li::before {
+    content: "";
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: var(--radius-full);
+    background: var(--text-tertiary);
+  }
+
+  .citation-summary > li[data-tone="positive"]::before {
+    background: var(--success);
+  }
+
+  .citation-summary > li[data-tone="caution"]::before {
+    background: var(--warning);
+  }
+
+  .citation-results {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .citation-result {
+    display: grid;
+    gap: var(--spacing-12);
+    padding: var(--spacing-16) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .citation-result-bib {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+
+  .citation-result-bib[data-stale] :is(.citation-entry, .citation-fields) {
+    color: var(--text-secondary);
+  }
+
+  .citation-entry {
+    white-space: pre-line;
+    word-break: keep-all;
+  }
+
+  .citation-fields {
+    display: grid;
+    gap: var(--spacing-6);
+    padding: var(--spacing-10) var(--spacing-12);
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+
+  .citation-fields > div {
+    display: grid;
+    grid-template-columns: minmax(6.5em, max-content) minmax(0, 1fr);
+    gap: var(--spacing-12);
+  }
+
+  .citation-fields dt {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  /* 근거 축은 AI 영역: 서지 영역과 면으로 나눕니다(기획서 6.1). */
+  .citation-support {
+    display: grid;
+    gap: var(--spacing-10);
+    padding: var(--spacing-12) var(--spacing-14);
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+  }
+
+  .citation-support-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    min-height: 28px;
+  }
+
+  .citation-support-label {
+    font-weight: 700;
+  }
+
+  .citation-running {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+
+  .citation-claims {
+    display: grid;
+  }
+
+  .citation-claim {
+    display: grid;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .citation-claim:last-child {
+    padding-bottom: 0;
+  }
+
+  .citation-claim-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .citation-claim-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-weight: 600;
+    word-break: keep-all;
+  }
+
+  .citation-subclaims {
+    display: grid;
+    gap: var(--spacing-12);
+  }
+
+  .citation-subclaims > li {
+    display: grid;
+    gap: var(--spacing-6);
+  }
+
+  .citation-subclaims > li > p:first-child {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: var(--spacing-6);
+  }
+
+  .citation-subclaims > li > p:first-child > svg {
+    flex: none;
+    align-self: center;
+    color: var(--text-tertiary);
+  }
+
+  .citation-subclaims > li[data-status="supported"] > p:first-child > svg {
+    color: var(--success);
+  }
+
+  .citation-subclaims > li[data-status="contradicted"] > p:first-child > svg {
+    color: var(--danger);
+  }
+
+  .citation-subclaim-status {
+    font-weight: 700;
+  }
+
+  /* 판정은 한 줄, 단언 문장은 그 아래 줄로 고정합니다(길이에 따라 들쭉날쭉하지 않게). */
+  .citation-subclaims > li > p:first-child > span:last-child {
+    flex-basis: 100%;
+  }
+
+  .citation-subclaims .citation-secondary {
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+
+  /* 원문 문장: 1px 선으로 들여 인용임을 보입니다(겹친 상자 없이). */
+  .citation-evidence {
+    display: grid;
+    gap: var(--spacing-4);
+    padding-inline-start: var(--spacing-12);
+    border-inline-start: 1px solid var(--line-strong);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+
+  .citation-evidence-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+}
+
+@layer margin {
+  .citation-uncited {
+    display: grid;
+    gap: var(--spacing-8);
+    padding-block-start: var(--spacing-12);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .citation-uncited h3 {
+    margin: 0;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 700;
+  }
+
+  .citation-uncited-text {
+    font-weight: 600;
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+
+  .citation-uncited-row[data-stale] .citation-uncited-text {
+    color: var(--text-secondary);
+  }
+}

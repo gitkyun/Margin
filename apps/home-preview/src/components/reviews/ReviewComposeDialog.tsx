@@ -41,6 +41,13 @@ import { isUnregisteredReviewer } from "@/lib/invites";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { localizeServerMessage } from "@/lib/server-messages";
 import { RequestDirection } from "@/pages/reviews/RequestDirection";
+import { CitationShareBlock } from "@/pages/reviews/CitationShareBlock";
+import {
+  buildCitationShare,
+  citationShareChoices,
+  SHAREABLE_VERDICTS,
+  verdictLabel,
+} from "@/lib/scholar/citation-share";
 // 창의 모양(공개 미리보기·수정 결과 고르기)은 검토 화면과 같은 스타일 파일에 있습니다. 이 파일은 창을 열 때만 불러옵니다.
 import "@/pages/reviews/reviews.css";
 
@@ -73,6 +80,10 @@ export function ReviewComposeDialog({
   const [discardOpen, setDiscardOpen] = useState(false);
   const [error, setError] = useState("");
   const [previewFile, setPreviewFile] = useState<MaterialVersion | null>(null);
+  // 인용 점검 요약 함께 보내기(기본 꺼짐, 기획서 5.C). 고른 항목만 보냅니다.
+  const [shareOn, setShareOn] = useState(false);
+  const [shareDoc, setShareDoc] = useState("");
+  const [sharePicks, setSharePicks] = useState<string[]>([]);
   const requestKey = useRef(uid());
   const research = data.researches.find((r) => r.id === researchId);
   // 연구에 등록한 지도교수가 먼저, 그다음 전에 검토를 요청한 이메일.
@@ -100,6 +111,15 @@ export function ReviewComposeDialog({
     [data.results, researchId],
   );
   const picks = results.filter((r) => selected.includes(r.id));
+  const shareChoices = useMemo(
+    () => citationShareChoices(data, researchId, user.id),
+    [data, researchId, user.id],
+  );
+  const shareChoice =
+    shareChoices.find((choice) => choice.documentId === shareDoc) ??
+    shareChoices[0];
+  const share =
+    shareOn && shareChoice ? buildCitationShare(shareChoice, sharePicks) : undefined;
   // 열 때마다 새로 시작합니다. 골라 둔 수정 결과가 있으면 제목을 그 이름으로 채웁니다.
   const initialKey = initialResultIds.join(",");
   useEffect(() => {
@@ -125,11 +145,14 @@ export function ReviewComposeDialog({
     setStep("compose");
     setPreviewFile(null);
     setDiscardOpen(false);
+    setShareOn(false);
+    setShareDoc("");
+    setSharePicks([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialKey]);
   useEffect(() => {
     requestKey.current = uid();
-  }, [title, email, selected]);
+  }, [title, email, selected, shareOn, shareDoc, sharePicks]);
   const close = () => {
     if (busy) return;
     requestKey.current = uid();
@@ -212,6 +235,7 @@ export function ReviewComposeDialog({
         professorEmail: email.trim().toLowerCase(),
         resultIds: picks.map((r) => r.id),
         requestKey: requestKey.current,
+        ...(share ? { citationSummary: share } : {}),
       });
       requestKey.current = uid();
       requestGuard.clear();
@@ -473,6 +497,63 @@ export function ReviewComposeDialog({
                       <PdfViewer version={previewFile} />
                     </SectionBoundary>
                   </div>
+                )}
+                {shareChoice && (
+                  <fieldset className="review-citation-pick">
+                    <legend className="sr-only">{t("인용 점검 요약")}</legend>
+                    <label className="review-pick-row">
+                      <Checkbox
+                        checked={shareOn}
+                        onCheckedChange={(checked: boolean) => setShareOn(checked)}
+                      />
+                      <span>
+                        <strong>{t("인용 점검 요약 함께 보내기")}</strong>
+                        <small>
+                          {t("요약 숫자와 아래에서 고른 항목만 교수님께 보여요.")}
+                        </small>
+                      </span>
+                    </label>
+                    {shareOn && (
+                      <>
+                        {shareChoices.length > 1 && (
+                          <Choice
+                            label={t("점검한 글")}
+                            value={shareChoice.documentId}
+                            onChange={(value: string) => {
+                              setShareDoc(value);
+                              setSharePicks([]);
+                            }}
+                            size="medium"
+                            options={shareChoices.map((choice) => ({
+                              value: choice.documentId,
+                              label: choice.documentTitle,
+                            }))}
+                          />
+                        )}
+                        {shareChoice.rows
+                          .filter((row) => SHAREABLE_VERDICTS.includes(row.bib.verdict))
+                          .map((row) => (
+                            <label className="review-pick-row" key={row.id}>
+                              <Checkbox
+                                checked={sharePicks.includes(row.id)}
+                                onCheckedChange={(checked: boolean) =>
+                                  setSharePicks((current) =>
+                                    checked
+                                      ? [...current, row.id]
+                                      : current.filter((id) => id !== row.id),
+                                  )
+                                }
+                              />
+                              <span>
+                                <strong>{verdictLabel(row.bib.verdict)}</strong>
+                                <small>{row.entryText}</small>
+                              </span>
+                            </label>
+                          ))}
+                        <CitationShareBlock summary={share} />
+                      </>
+                    )}
+                  </fieldset>
                 )}
                 <p className="review-inline-note">
                   <Icon name="info" size={17} />
