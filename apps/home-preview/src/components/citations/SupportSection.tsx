@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import type { EvidenceSource } from "./EvidencePdf";
 import { Icon } from "@/components/icons";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,8 @@ export function SupportSection({
   claims,
   stale,
   onChecked,
+  onOpenEvidence,
+  phone,
 }: {
   row: CitationCheck;
   title?: string;
@@ -68,6 +70,8 @@ export function SupportSection({
   claims: readonly string[];
   stale: boolean;
   onChecked(support: CitationSupport): Promise<void>;
+  onOpenEvidence(source: EvidenceSource, button: HTMLButtonElement): void;
+  phone: boolean;
 }) {
   const { data, mode, openFile } = useWorkspace();
   const [linked, setLinked] = useState(row.support?.materialId ?? "");
@@ -251,14 +255,20 @@ export function SupportSection({
                             <p className="citation-evidence-meta">
                               {evidence.page !== null &&
                                 t("{page}쪽", { page: evidence.page })}
-                              <Link
-                                to={`/r/${row.researchId}/docs/m/${support.materialId}?${new URLSearchParams({
-                                  ver: support.versionId,
-                                  ...(evidence.page ? { page: String(evidence.page) } : {}),
-                                })}`}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                onClick={(event) =>
+                                  onOpenEvidence({
+                                    materialId: support.materialId,
+                                    versionId: support.versionId,
+                                    evidence,
+                                  }, event.currentTarget)
+                                }
                               >
-                                {t("원문에서 보기")}
-                              </Link>
+                                {phone ? t("원문 보기") : t("원문에서 보기")}
+                              </Button>
                             </p>
                           </blockquote>
                         ))}

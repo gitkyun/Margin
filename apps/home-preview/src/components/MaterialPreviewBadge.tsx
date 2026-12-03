@@ -1,3 +1,4 @@
+import { loadPdfJs } from "@/lib/pdf-js";
 import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import type { MaterialVersion } from "@/lib/domain";
@@ -50,9 +51,7 @@ export function MaterialPreviewBadge({
     setReady(false);
     setFailed(false);
     void (async () => {
-      const pdf = await import("pdfjs-dist");
-      const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
-      pdf.GlobalWorkerOptions.workerSrc = worker.default;
+      const pdf = await loadPdfJs();
       const blob = await openFile(version);
       if (!active) return;
       doc = await pdf.getDocument({
