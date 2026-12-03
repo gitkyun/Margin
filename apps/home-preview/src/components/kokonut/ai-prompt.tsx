@@ -1046,7 +1046,13 @@ export default function AI_Prompt({
 
   return (
     <div className={cn("w-full max-w-lg py-4", className)}>
-      <div className="rounded-(--radius-24) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 ">
+      {/* 12-03: 머리 띠(명령·안내)가 있을 때만 회색 판으로 감싸요. 없으면 입력칸 하나만. */}
+      <div
+        className={cn(
+          (header || headerText) &&
+            "rounded-(--radius-24) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1",
+        )}
+      >
         {header ??
           (headerText && (
             <PromoHeader

@@ -235,7 +235,7 @@ function RailFace({
   return (
     <>
       <span className="ia-rail-icon">
-        <Icon name={icon} size={18} active={active} />
+        <Icon name={icon} size={18} variant="fill" />
       </span>
       <span className="ia-rail-label">{label}</span>
     </>

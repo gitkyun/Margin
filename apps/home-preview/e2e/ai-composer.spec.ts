@@ -125,7 +125,7 @@ test("원본 입력창이 데스크톱 너비에서 넘치지 않는다", async 
   expect(errors).toEqual([]);
 });
 
-test("원본 모델 메뉴에서 선택하고 추천 모델로 돌아온다", async ({ page }) => {
+test("원본 모델 메뉴에서 다른 모델을 골랐다가 다시 바꾼다", async ({ page }) => {
   const { errors } = await open(page);
   await composer(page)
     .getByRole("combobox", { name: /AI 모델 · Gemini 3.8 Flash/ })
@@ -134,7 +134,11 @@ test("원본 모델 메뉴에서 선택하고 추천 모델로 돌아온다", as
   await expect(
     composer(page).getByRole("combobox", { name: /AI 모델 · Gemini 4 Carbon/ }),
   ).toBeVisible();
-  await composer(page).getByRole("button", { name: "시도하기" }).click();
+  // 추천 모델 띠(시도하기)는 12-03에 뺐습니다. 모델 메뉴에서 다시 고릅니다.
+  await composer(page)
+    .getByRole("combobox", { name: /AI 모델 · Gemini 4 Carbon/ })
+    .click();
+  await page.getByRole("option", { name: /Gemini 3.8 Flash/ }).click();
   const trigger = composer(page).getByRole("combobox", {
     name: /AI 모델 · Gemini 3.8 Flash/,
   });

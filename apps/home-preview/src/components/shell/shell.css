@@ -504,16 +504,12 @@
     width: 32px;
     height: 32px;
     border-radius: var(--radius-8);
-    color: var(--text-secondary);
-    transition: background-color var(--motion-duration-micro)
-      var(--motion-ease-standard);
+    /* 12-03 토스증권 레일: 늘 채운 아이콘, 쉬는 상태는 옅은 회색(28%), 선택은 진하게. 전환 효과 없음. */
+    color: var(--semantic-foreground-neutral-quaternary);
   }
   .ia-shell .ia-rail-item:hover .ia-rail-icon {
     background: var(--hover-fill);
-    color: var(--text);
-  }
-  .ia-shell .ia-rail-item:hover .ia-rail-label {
-    color: var(--text-secondary);
+    color: var(--text-tertiary);
   }
   .ia-shell .ia-rail-item.on .ia-rail-icon {
     background: var(--navigation-selected-fill);
@@ -860,12 +856,15 @@
     .ia-shell .ia-panel-frame[data-layer] .assistant-panel-views {
       display: none !important;
     }
-    .ia-shell .ia-panel-frame[data-layer] .tasks-panel-head,
-    .ia-shell .ia-panel-frame[data-layer] .materials-panel-head,
     .ia-shell .ia-panel-frame[data-layer] .citation-panel-head {
       display: none;
     }
-    .ia-shell .ia-panel-frame[data-layer] .assistant-panel-head > h2 {
+    /* 12-03: 할 일·결정·자료의 + 메뉴는 머리 줄에 있으므로 줄은 남기고 제목만 숨깁니다. */
+    .ia-shell .ia-panel-frame[data-layer] :is(.tasks-panel-head, .materials-panel-head, .assistant-panel-head-row) {
+      justify-content: flex-end;
+    }
+    .ia-shell .ia-panel-frame[data-layer] :is(.tasks-panel-head, .materials-panel-head) > h2,
+    .ia-shell .ia-panel-frame[data-layer] .assistant-panel-head h2 {
       position: absolute;
       width: 1px;
       height: 1px;

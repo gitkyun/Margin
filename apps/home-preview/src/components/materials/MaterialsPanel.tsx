@@ -12,14 +12,19 @@ import { PdfViewer } from "@/components/PdfViewer";
 import { useWorkspace } from "@/lib/workspace";
 import { koreanScore } from "@/lib/hangul-search";
 import { friendlyError } from "@/lib/supabase";
-import { FileDropzone } from "@/components/ui/file-upload";
 import { useFileDrop } from "@/lib/use-file-drop";
 import { useUploadQueue } from "@/lib/upload-queue";
 import { readPDFPage } from "@/lib/pdf-text";
 import { docRows, folderPath, type DocRow } from "@/lib/docs-list";
 import { Choice } from "@/components/experience";
 import { MaterialFolders } from "@/components/MaterialFolders";
-import { Disclosure } from "@/components/ui/disclosure";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   documentTypeLabel,
   domainOf,
@@ -52,7 +57,7 @@ export function MaterialsPanel({
   onAsk(context?: AIContext): void;
 }) {
   const { data, user, mode, save } = useWorkspace();
-  const nav = usePanelNav<"doi" | "bibliography" | "import" | `work:${number}` | `material:${string}`>("materials");
+  const nav = usePanelNav<"doi" | "bibliography" | "import" | "folders" | `work:${number}` | `material:${string}`>("materials");
   const pending = useRef<Material[]>([]);
   const failed = useRef(new WeakMap<WorkMeta["cslJson"], Material>());
   const [tab, setTab] = useState("materials");
@@ -218,6 +223,7 @@ export function MaterialsPanel({
   return (
     <section
       {...drop.getRootProps({ className: "materials-panel" })}
+      data-dragging={drop.isDragActive || undefined}
       aria-disabled={undefined}
       aria-labelledby="materials-panel-heading"
     >
@@ -237,6 +243,43 @@ export function MaterialsPanel({
       )}
       <header className="materials-panel-head">
         <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("글·자료")}</h2>
+        {/* 12-03 토스증권식: 추가·가져오기 기능은 머리 줄 + 메뉴 하나에 모아요. */}
+        <DropdownMenu>
+          <DropdownMenuTrigger>
+            <Button variant="ghost" size="icon-sm" aria-label={t("자료 추가")} aria-haspopup="menu">
+              <Icon name="plus" size={18} />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {canUpload && (
+              <>
+                <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
+                  <Icon name="upload" size={16} />
+                  {t("PDF 올리기")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("doi"); }}>
+                  <Icon name="link" size={16} />
+                  {t("DOI로 추가")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("import"); }}>
+                  <Icon name="download" size={16} />
+                  {t("참고문헌 가져오기")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
+            )}
+            <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("bibliography"); }}>
+              <Icon name="book" size={16} />
+              {t("참고문헌 목록")}
+            </DropdownMenuItem>
+            {canUpload && (
+              <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("folders"); }}>
+                <Icon name="folder" size={16} />
+                {t("폴더 관리")}
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
         <PanelModeActions onBack={nav.canGoBack ? nav.back : undefined} />
         <Button
           variant="ghost"
@@ -259,7 +302,6 @@ export function MaterialsPanel({
           setTab(value);
           nav.reset();
         }}
-        fill
       />
       <div className="reference-stack" hidden={!isSearch}>
         <ScholarSearch
@@ -283,25 +325,12 @@ export function MaterialsPanel({
       )}
       {nav.view === "bibliography" && <ReferenceList researchId={researchId} />}
       {nav.view === "import" && canUpload && <ReferenceImport materials={materials} versions={data.versions} onSave={saveReference} />}
-      {!nav.view && !isSearch && !open && (
-        <div className="reference-actions">
-          <Button size="sm" variant="outline" onClick={() => nav.push("bibliography")}>{t("참고문헌 목록")}</Button>
-          {canUpload && (
-            <>
-              <Button size="sm" variant="outline" onClick={() => nav.push("doi")}>{t("DOI로 추가")}</Button>
-              <Button size="sm" variant="outline" onClick={() => nav.push("import")}>{t("참고문헌 가져오기")}</Button>
-            </>
-          )}
+      {nav.view === "folders" && canUpload && (
+        <div className="reference-stack">
+          <h3>{t("폴더 관리")}</h3>
+          {/* 폴더를 고르면 그 폴더로 거른 목록으로 돌아갑니다. */}
+          <MaterialFolders researchId={researchId} value={activeFolder} onChange={(id) => { setFolder(id); nav.back(); }} embedded />
         </div>
-      )}
-      {canUpload && !nav.view && !isSearch && (
-        <FileDropzone
-          label={drop.isDragActive ? t("놓으면 추가할 PDF를 확인해요") : t("PDF 올리기")}
-          hint={t("PDF 파일 · 500MB 이하")}
-          compact
-          dragging={drop.isDragActive}
-          onPick={() => fileInput.current?.click()}
-        />
       )}
       <div ref={list} className="materials-panel-list" hidden={!!open || !!nav.view || isSearch}>
         {folders.length > 0 && (
@@ -315,11 +344,6 @@ export function MaterialsPanel({
               ...folders.map((f) => ({ value: f.id, label: folderPath(folders, f.id) })),
             ]}
           />
-        )}
-        {canUpload && (
-          <Disclosure summary={t("폴더 관리")}>
-            <MaterialFolders researchId={researchId} value={activeFolder} onChange={setFolder} embedded />
-          </Disclosure>
         )}
         {all.length > 0 && (
           <SearchField

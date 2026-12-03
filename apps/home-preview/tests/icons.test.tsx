@@ -4,9 +4,11 @@ import { cleanup, render } from "@testing-library/react";
 import {
   IconArrowRightThick,
   IconCircle,
+  IconCircleCheckFill,
   IconHome,
   IconHomeFill,
   IconMicrophoneSlash,
+  IconSearch,
   IconSquareCheck,
 } from "@montage-ui/icon";
 import { afterEach, describe, expect, it } from "vitest";
@@ -36,8 +38,13 @@ describe("공통 아이콘", () => {
     expect(drawing(<Icon name="mic-off" />)).toBe(
       drawing(<IconMicrophoneSlash />),
     );
+    expect(drawing(<Icon name="search" active />)).toBe(
+      drawing(<IconSearch />),
+    );
+    // 12-03: 레일의 채움형을 위해 할 일에 채움 짝을 넣었습니다.
+    expect(drawing(<Icon name="tasks" />)).toBe(drawing(<IconSquareCheck />));
     expect(drawing(<Icon name="tasks" active />)).toBe(
-      drawing(<IconSquareCheck />),
+      drawing(<IconCircleCheckFill />),
     );
   });
 

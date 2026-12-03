@@ -1,5 +1,5 @@
 import { mkdir, readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Material, MaterialVersion } from "../src/lib/domain";
 import {
   HANDLED,
@@ -28,6 +28,14 @@ const work = {
   year: 2024,
   journal: cslJson["container-title"],
 };
+
+// 자료 추가·목록 진입은 옆 창 머리의 + 메뉴에 모여 있습니다(12-03 재디자인).
+async function addMenu(page: Page, panel: Locator, item: string) {
+  await panel.getByRole("button", { name: "자료 추가" }).click();
+  await page.getByRole("menuitemradio", { name: item, exact: true }).click();
+  // 메뉴가 닫히며 초점을 돌려줄 때까지 기다려야 다음 입력이 새 보기로 갑니다.
+  await expect(page.getByRole("menu")).toBeHidden();
+}
 
 async function openMaterials(
   page: Page,
@@ -183,7 +191,7 @@ test("DOI 서지를 미리 보고 저장한 다음 APA7 목록과 BibTeX 파일�
       source: "crossref",
     },
   }));
-  await panel.getByRole("button", { name: "DOI로 추가" }).click();
+  await addMenu(page, panel, "DOI로 추가");
   await panel.getByRole("textbox", { name: "DOI 또는 주소" }).fill(input);
   await panel.getByRole("button", { name: "서지 조회" }).click();
   await expect(
@@ -198,9 +206,7 @@ test("DOI 서지를 미리 보고 저장한 다음 APA7 목록과 BibTeX 파일�
   await panel.getByRole("button", { name: "자료에 저장" }).click();
   await expect(panel.getByText("저장됨", { exact: true })).toBeVisible();
   await panel.getByRole("button", { name: "뒤로", exact: true }).click();
-  await panel
-    .getByRole("button", { name: "참고문헌 목록", exact: true })
-    .click();
+  await addMenu(page, panel, "참고문헌 목록");
   await expect(panel.getByText("APA7")).toBeVisible();
   await expect(
     panel.getByRole("listitem").filter({ hasText: /Smith, J\. \(2024\)/ }),
@@ -228,7 +234,7 @@ test("BibTeX 가져오기에서 이미 있는 문헌 한 건을 건너뛴다", a
     visibility: "private",
   };
   const { server, panel, materials } = await openMaterials(page, [initial]);
-  await panel.getByRole("button", { name: "참고문헌 가져오기" }).click();
+  await addMenu(page, panel, "참고문헌 가져오기");
   await panel.locator('input[accept=".bib,.ris"]').setInputFiles({
     name: "example.bib",
     mimeType: "application/x-bibtex",
@@ -612,7 +618,7 @@ for (const { width, height, theme } of [
       await panel.getByRole("button", { name: "목록", exact: true }).click();
 
     await panel.getByRole("radio", { name: "자료", exact: true }).click();
-    await panel.getByRole("button", { name: "참고문헌 가져오기" }).click();
+    await addMenu(page, panel, "참고문헌 가져오기");
     await panel.getByRole("combobox", { name: /참고문헌을 찾을 PDF/ }).click();
     await expect(
       page.getByRole("option", { name: title, exact: true }),

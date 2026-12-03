@@ -134,7 +134,7 @@ const icons: Record<string, IconVariants> = {
   calendar: { line: IconCalendar, fill: IconCalendarFill },
   file: { line: IconDocumentText, fill: IconDocumentTextFill },
   folder: { line: IconFolder, fill: IconFolderFill },
-  tasks: { line: IconSquareCheck },
+  tasks: { line: IconSquareCheck, fill: IconCircleCheckFill },
   feedback: { line: IconBubble, fill: IconBubbleFill },
   message: { line: IconMessage, fill: IconMessageFill },
   send: { line: IconSend, fill: IconSendFill },

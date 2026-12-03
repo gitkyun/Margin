@@ -3,7 +3,7 @@ import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { isImeComposing } from "@/lib/ime";
 import { Textarea } from "@/components/ui/textarea";
-import { FileDropzone, FileUploadRow } from "@/components/ui/file-upload";
+import { FileUploadRow } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
 import {
   DEFAULT_THINKING,
@@ -160,6 +160,15 @@ const candidateText = (x: AICandidate) =>
  * 예전 전체 화면(`/r/:id/assistant`)은 이 창으로 옮겨 가 5단계에 지웠습니다(01 §3.3).
  * 다른 화면 위에 뜨므로 그 화면의 주소 값을 연구 도우미 설정으로 읽지 않습니다.
  */
+
+function pickDropHandlers<T extends Record<string, unknown>>(props: T) {
+  const { onDragEnter, onDragOver, onDragLeave, onDrop } = props;
+  return { onDragEnter, onDragOver, onDragLeave, onDrop } as Pick<
+    React.HTMLAttributes<HTMLDivElement>,
+    "onDragEnter" | "onDragOver" | "onDragLeave" | "onDrop"
+  >;
+}
+
 export function ResearchAssistant({
   active = true,
   onClose,
@@ -1628,21 +1637,6 @@ export function ResearchAssistant({
     models.length > 0 &&
     !models.some((item) => item.id === model && isAIModelAvailable(item)) &&
     !!selectedModelInfo;
-  const recommendedModel = models.find(
-    (item) => item.recommended && isAIModelAvailable(item),
-  );
-  const offerRecommended =
-    !!recommendedModel && recommendedModel.id !== selection.model;
-  function pickRecommended() {
-    if (!recommendedModel) return;
-    const next = resolveAISelection(models, {
-      model: recommendedModel.id,
-      thinking,
-    });
-    setModel(next.model ?? "");
-    setThinking(next.thinking ?? "");
-  }
-
   return (
     <div className="assistant-experience" data-variant="panel">
       {confirmDialog}
@@ -1744,10 +1738,17 @@ export function ResearchAssistant({
         >
           {running && !messages.length ? null : !messages.length ? (
             <div className="assistant-welcome">
-              {/* 12-02 재설계: 좁은 옆 창에 맞게 왼쪽 정렬 인사 + 목록형 예시 질문(assistant-ui·AI Elements 옆 창 구성). */}
-              <AssistantMascot state="ready" size={40} eager />
-              <h2>{agent.name ? t("{name}에게 물어보세요", { name: agent.name }) : t("무엇을 도와드릴까요?")}</h2>
-              <p>{t("이 연구의 미팅 기록·글·자료를 모두 읽고 답해요.")}</p>
+              {/* 12-03 토스증권 옆 창 구성: 마스코트·큰 인사 없이 한 줄 안내 + 섹션 머리 + 목록 행. */}
+              <p className="assistant-welcome-note">
+                {agent.name
+                  ? t("{name}에게 물어보세요", { name: agent.name })
+                  : t("이 연구의 미팅 기록·글·자료를 모두 읽고 답해요.")}
+              </p>
+              {!unavailable && (
+                <h2 className="assistant-welcome-label">
+                  {t("이렇게 물어볼 수 있어요")}
+                </h2>
+              )}
               {!unavailable && (
                 <div className="assistant-prompts" role="list">
                   {/* 지금 화면과 기록에 맞춰 해 볼 만한 것(06 §2.6). 없으면 늘 쓰는 예시 질문. */}
@@ -1768,9 +1769,11 @@ export function ResearchAssistant({
                           composerRef.current?.focus();
                         }}
                       >
-                        <Icon name="sparkles" size={16} />
+                        <span className="assistant-prompt-icon" aria-hidden="true">
+                          <Icon name="chat" size={16} />
+                        </span>
                         <span>{starter.label}</span>
-                        <Icon name="arrow-up-right" size={16} />
+                        <Icon name="chevron-right" size={16} />
                       </button>
                     </div>
                   ))}
@@ -2002,22 +2005,14 @@ export function ResearchAssistant({
                 )}
           </p>
         )}
-        {/* 12-02: '제안' 탭 대신, 확인할 제안이 있을 때만 입력창 위에 한 줄로 알려요. */}
-        {pending.length > 0 && (
-          <button
-            type="button"
-            className="assistant-pending-strip"
-            onClick={() => {
-              setSuggestionRunId(null);
-              panelNav.push("suggestions");
-            }}
-          >
-            <Icon name="sparkles" size={16} />
-            <span>{t("확인할 제안 {count}개", { count: pending.length })}</span>
-            <Icon name="chevron-right" size={16} />
-          </button>
-        )}
-        <div className="assistant-composer-wrap" data-kokonut-composer>
+        {/* 12-03: 입력창 위 첨부 상자·제안 줄은 뺐어요. 파일은 + 메뉴와 끌어 놓기로 붙여요. */}
+        <div
+          className="assistant-composer-wrap"
+          // 끌어 놓기 이벤트만 받습니다(전체 속성을 펴면 키 입력·초점 처리가 입력창과 겹쳐요).
+          {...pickDropHandlers(getComposerDropProps())}
+          data-kokonut-composer
+          data-dragging={isComposerDragActive || undefined}
+        >
           <ComposerQueue
             items={queue}
             onMove={(idx, delta) =>
@@ -2051,15 +2046,6 @@ export function ResearchAssistant({
               setQueue((prev) => prev.filter((item) => item.id !== itemId))
             }
             onClear={() => setQueue([])}
-          />
-          <FileDropzone
-            {...getComposerDropProps({ className: "mb-(--spacing-8)" })}
-            label={t("파일 첨부")}
-            hint={t("PDF·TXT·MD·PNG·JPG·WEBP · 파일당 500MB 이하")}
-            compact
-            dragging={isComposerDragActive}
-            disabled={unavailable || uploading || working}
-            onPick={openComposerFileDialog}
           />
           <fieldset
             disabled={unavailable || uploading}
@@ -2161,7 +2147,7 @@ export function ResearchAssistant({
               onEffortChange={setThinking}
               headerText=""
               header={
-                !unavailable && (activeCommand || recommendedModel) ? (
+                !unavailable && activeCommand ? (
                   <AIComposerBanner
                     usageHref="?settings=usage"
                     command={
@@ -2180,18 +2166,6 @@ export function ResearchAssistant({
                           }
                         : undefined
                     }
-                    promo={
-                      !activeCommand && recommendedModel
-                        ? {
-                            label: researchModelLabel(recommendedModel),
-                            note: recommendedModel.description
-                              ? t(recommendedModel.description)
-                              : undefined,
-                            provider: recommendedModel.provider,
-                          }
-                        : undefined
-                    }
-                    onTryPromo={pickRecommended}
                   />
                 ) : null
               }
