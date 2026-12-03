@@ -5,11 +5,19 @@ import type {
   CslItem,
   FormattedReference,
   MatchedWork,
+  OpenAccess,
   ResolvedWork,
   SearchWork,
 } from ".";
 
+type OpenPdfInput = { doi: string; arxivId?: never } | { arxivId: string; doi?: never };
+type OpenPdfResponse =
+  | { kind: "link"; url: string; license?: string | null }
+  | { kind: "pdf"; file: Blob; oa: OpenAccess };
+
 interface Requests {
+  fetch_oa: OpenPdfInput;
+  reference_lookup: { doi: string } | { title: string; year?: number };
   resolve: { input: string };
   match: { title: string; authorFamily?: string; year?: number };
   search: {
@@ -32,6 +40,8 @@ interface Requests {
 }
 
 interface Responses {
+  fetch_oa: OpenPdfResponse;
+  reference_lookup: { item: CslItem | null };
   resolve: { work: ResolvedWork };
   match: { candidates: MatchedWork[] };
   search: { works: SearchWork[]; cached: boolean };
@@ -80,7 +90,7 @@ export async function requestScholar<Action extends keyof Requests>(
       scholarErrorMessage("offline"),
     );
   }
-  const { data, error } = await supabase.functions.invoke<Responses[Action]>(
+  const { data, error, response } = await supabase.functions.invoke<Responses[Action]>(
     "scholar",
     { body: request, signal },
   );
@@ -93,6 +103,18 @@ export async function requestScholar<Action extends keyof Requests>(
       // Keep the HTTP fallback when the response has no JSON body.
     }
     throw new ScholarRequestError(code, scholarErrorMessage(code));
+  }
+  if (request.action === "fetch_oa" && data instanceof Blob) {
+    try {
+      const header = response?.headers.get("X-Scholar-OA");
+      if (!header) throw new Error();
+      const oa = JSON.parse(decodeURIComponent(header)) as OpenAccess;
+      if (!oa.url || !oa.license || !oa.source) throw new Error();
+      const result: OpenPdfResponse = { kind: "pdf", file: data, oa };
+      return result as Responses[Action];
+    } catch {
+      throw new ScholarRequestError("unavailable", scholarErrorMessage("unavailable"));
+    }
   }
   return data;
 }

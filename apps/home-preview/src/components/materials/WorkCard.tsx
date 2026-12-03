@@ -10,6 +10,7 @@ import {
   type WorkMeta,
 } from "@/lib/scholar";
 import { doiHref, referenceDoi } from "./reference-data";
+import { openPdfInput, OpenPdfAction, type FetchOpenPdf } from "./OpenPdfAction";
 import "./references.css";
 
 export type ReferenceWork = SearchWork & {
@@ -52,6 +53,9 @@ export function MaterialBibliography({ material }: { material: Material }) {
     <span className="reference-metadata reference-material-meta">
       {line && <span>{line}</span>}
       {doi && <Badge variant="outline">DOI</Badge>}
+      {material.work.oa?.acquiredFileName && (
+        <span>{t("PDF 출처 · {license}", { license: material.work.oa.license ?? "" })}</span>
+      )}
     </span>
   );
 }
@@ -65,6 +69,7 @@ export function WorkCard({
   onSave,
   onViewSaved,
   saveLabel,
+  onFetchPdf,
 }: {
   work: ReferenceWork;
   detail?: boolean;
@@ -74,6 +79,7 @@ export function WorkCard({
   onSave?: () => void;
   onViewSaved?: (id: string) => void;
   saveLabel?: string;
+  onFetchPdf?: FetchOpenPdf;
 }) {
   const authors = work.authors.map(displayName).filter(Boolean);
   const byline = authors.slice(0, 3).join(", ");
@@ -89,6 +95,7 @@ export function WorkCard({
     .join(" · ");
   const doi = referenceDoi(work);
   const openUrl = safeUrl(work.oa?.url ?? "");
+  const pdfInput = onFetchPdf && openPdfInput(work);
   const source = work.source ?? "openalex";
   const excerpt =
     work.abstractExcerpt &&
@@ -145,6 +152,9 @@ export function WorkCard({
               {t("원문 열기")}
             </a>
           </Button>
+        )}
+        {onFetchPdf && pdfInput && (openUrl || work.isOpenAccess || pdfInput.arxivId || doi?.startsWith("10.48550/arxiv.")) && (
+          <OpenPdfAction work={work} fetchPdf={onFetchPdf} disabled={busy} />
         )}
         {saved ? (
           <>

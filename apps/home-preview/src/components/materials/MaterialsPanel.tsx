@@ -27,10 +27,11 @@ import {
   sinceLabel,
 } from "@/lib/docs-labels";
 import { takeAlongMeeting, withVersion } from "@/lib/materials-panel";
-import type { AIContext, Material, WorkMeta } from "@/lib/domain";
+import { uid, type AIContext, type Material, type WorkMeta } from "@/lib/domain";
 import { ReferenceImport, ReferenceList } from "./ReferenceLibrary";
 import { PdfBibliography, ReferenceLookup } from "./ReferenceLookup";
 import { ScholarSearch } from "./ScholarSearch";
+import { fetchOpenPdf, openPdfInput, OpenPdfAction, type FetchOpenPdf } from "./OpenPdfAction";
 import { MaterialBibliography } from "./WorkCard";
 import { findReference, newReference } from "./reference-data";
 import { DocReadOnly } from "./DocReadOnly";
@@ -62,6 +63,9 @@ export function MaterialsPanel({
   const currentMaterials = useRef(materials);
   currentMaterials.current = materials;
   const uploadQueue = useUploadQueue();
+  const currentUploadState = useRef({ uploadQueue, versions: data.versions });
+  currentUploadState.current = { uploadQueue, versions: data.versions };
+  const fetchingPdf = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -104,6 +108,84 @@ export function MaterialsPanel({
     } finally {
       pending.current = pending.current.filter((item) => item !== record);
     }
+  }
+
+  function hasPdf(id: string) {
+    const { versions, uploadQueue } = currentUploadState.current;
+    return versions.some((version) => version.materialId === id && !version.archivedAt) ||
+      uploadQueue.jobs.some((job) => job.materialId === id && job.status !== "cancelled");
+  }
+
+  function canFetchPdf(material?: Material) {
+    return mode === "connected" && canUpload && (!material ||
+      ((research?.ownerId === user.id || material.createdBy === user.id) && !hasPdf(material.id)));
+  }
+
+  function openPdfAction(work: WorkMeta, material?: Material): FetchOpenPdf | undefined {
+    const existing = material ?? findReference(materials, work);
+    if (!canFetchPdf(existing)) return;
+    return async (_, signal) => {
+      if (fetchingPdf.current) {
+        toast.info(t("다른 열린 원문을 가져오는 중이에요."));
+        return;
+      }
+      fetchingPdf.current = true;
+      try {
+        const result = await fetchOpenPdf(work, signal);
+        if (signal.aborted) return;
+        if (result.kind === "link")
+          return result.url.startsWith("https://doi.org/") ? work.oa?.url ?? result.url : result.url;
+
+        const target = existing
+          ? currentMaterials.current.find(({ id }) => id === existing.id)
+          : findReference(currentMaterials.current, work);
+        if ((existing && !target) || (target && !canFetchPdf(target))) return;
+        if (findReference(pending.current, work) || currentUploadState.current.uploadQueue.stagedFiles.length) {
+          toast.info(t("추가 중인 자료를 먼저 확인해 주세요."));
+          return;
+        }
+        const reference = target ?? newReference(
+          researchId, work.cslJson.title || t("제목 없음"), work, activeFolder || undefined,
+        );
+        const originalWork = reference.work ?? work;
+        const acquiredFileName = `OA-${reference.id}.pdf`;
+        const record: Material = {
+          ...reference,
+          externalUrl: undefined,
+          work: {
+            ...originalWork,
+            cslJson: { ...originalWork.cslJson, URL: originalWork.cslJson.URL ?? reference.externalUrl },
+            oa: { ...result.oa, acquiredFileName },
+          },
+        };
+        pending.current.push(record);
+        try {
+          const saved = await save("materials", record);
+          const queue = currentUploadState.current.uploadQueue;
+          if (queue.stagedFiles.length) {
+            toast.info(t("추가 중인 자료를 먼저 확인해 주세요."));
+            return;
+          }
+          // Submit the selected reference through the queue's existing
+          // confirmed-upload path without replacing a pending upload review.
+          queue.confirmStaged([{
+            id: uid(),
+            file: new File([result.file], acquiredFileName, { type: "application/pdf" }),
+            researchId,
+            title: saved.title,
+            type: saved.type,
+            typeExplicit: saved.typeExplicit ?? false,
+            folderId: saved.folderId,
+            visibility: saved.visibility ?? "private",
+            targetMaterialId: saved.id,
+          }]);
+        } finally {
+          pending.current = pending.current.filter((item) => item !== record);
+        }
+      } finally {
+        fetchingPdf.current = false;
+      }
+    };
   }
 
   function upload(files: File[]) {
@@ -187,6 +269,7 @@ export function MaterialsPanel({
           selected={selectedWork}
           onDetail={(index) => nav.push(`work:${index}`)}
           onSave={saveReference}
+          onFetchPdf={openPdfAction}
           onViewSaved={(id) => nav.push(`material:${id}`)}
           canSave={canUpload}
           onOpenAssistant={() => onAsk()}
@@ -195,11 +278,11 @@ export function MaterialsPanel({
       {nav.view === "doi" && (
         <div className="reference-stack">
           <h3>{t("DOI로 추가")}</h3>
-          <ReferenceLookup materials={materials} onSave={saveReference} onViewSaved={(id) => nav.push(`material:${id}`)} />
+          <ReferenceLookup materials={materials} onSave={saveReference} onFetchPdf={openPdfAction} onViewSaved={(id) => nav.push(`material:${id}`)} />
         </div>
       )}
       {nav.view === "bibliography" && <ReferenceList researchId={researchId} />}
-      {nav.view === "import" && canUpload && <ReferenceImport materials={materials} onSave={saveReference} />}
+      {nav.view === "import" && canUpload && <ReferenceImport materials={materials} versions={data.versions} onSave={saveReference} />}
       {!nav.view && !isSearch && !open && (
         <div className="reference-actions">
           <Button size="sm" variant="outline" onClick={() => nav.push("bibliography")}>{t("참고문헌 목록")}</Button>
@@ -303,6 +386,9 @@ export function MaterialsPanel({
           onBack={selectedMaterial ? nav.back : () => setOpenKey(null)}
           onViewSaved={(id) => nav.push(`material:${id}`)}
           onAsk={onAsk}
+          onFetchPdf={open.kind === "material" && open.material.work
+            ? openPdfAction(open.material.work, open.material)
+            : undefined}
         />
       )}
     </section>
@@ -321,12 +407,14 @@ function Peek({
   onBack,
   onViewSaved,
   onAsk,
+  onFetchPdf,
 }: {
   row: DocRow;
   researchId: string;
   onBack(): void;
   onViewSaved(id: string): void;
   onAsk(context: AIContext): void;
+  onFetchPdf?: FetchOpenPdf;
 }) {
   const { data, save, openFile } = useWorkspace();
   const location = useLocation();
@@ -427,6 +515,11 @@ function Peek({
         <PdfBibliography material={row.material} version={latest} onViewSaved={onViewSaved} />
       )}
       <div className="materials-peek-actions">
+        {row.kind === "material" && row.material.work && !latest && onFetchPdf &&
+          (row.material.work.oa?.url || row.material.work.doi?.startsWith("10.48550/arxiv.")) &&
+          openPdfInput(row.material.work) && (
+            <OpenPdfAction work={row.material.work} fetchPdf={onFetchPdf} />
+          )}
         {link ? (
           <Button variant="outline" size="sm" asChild>
             <a href={link} target="_blank" rel="noopener noreferrer">

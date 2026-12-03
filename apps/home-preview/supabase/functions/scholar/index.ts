@@ -29,6 +29,7 @@ Deno.serve(async (request) => {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": origin,
     Vary: "Origin",
+    "Access-Control-Expose-Headers": "X-Scholar-OA",
     "Access-Control-Allow-Headers":
       "authorization,apikey,content-type,x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -134,7 +135,18 @@ Deno.serve(async (request) => {
         return data === true;
       },
     };
-    return reply(200, await scholar(input, auth.user.id, store));
+    const result = await scholar(input, auth.user.id, store);
+    if ("kind" in result && result.kind === "pdf") {
+      return new Response(result.file, {
+        headers: {
+          ...headers,
+          "Content-Type": "application/pdf",
+          "X-Scholar-OA": encodeURIComponent(JSON.stringify(result.oa)),
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+    return reply(200, result);
   } catch (error) {
     if (error instanceof ScholarError)
       return fail(error.status, error.code, error.message);

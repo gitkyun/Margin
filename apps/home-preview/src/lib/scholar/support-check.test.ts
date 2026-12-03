@@ -57,3 +57,23 @@ describe("withoutReferenceList", () => {
     expect(withoutReferenceList(text)).toBe("[1쪽]\nBody.\nBody two.");
   });
 });
+
+it("원문 자동 확보본을 인용 근거에서 제외하고 직접 올린 버전을 찾는다", () => {
+  const entry = material("a", {
+    work: {
+      cslJson: { title: "Citation source" },
+      oa: {
+        url: "https://arxiv.org/pdf/2201.04182v3",
+        source: "arxiv",
+        license: "cc-by-4.0",
+        acquiredFileName: "auto.pdf",
+      },
+    },
+  });
+  const automatic = { ...version("v2", "a", 2), fileName: "auto.pdf" };
+  const uploaded = version("v1", "a", 1);
+  const data = { materials: [entry], versions: [automatic] };
+  expect(findSourcePdf(data, "r1", { materialId: "a" })).toBeNull();
+  expect(pdfMaterials(data, "r1")).toHaveLength(0);
+  expect(findSourcePdf({ ...data, versions: [automatic, uploaded] }, "r1", { materialId: "a" })?.version).toEqual(uploaded);
+});

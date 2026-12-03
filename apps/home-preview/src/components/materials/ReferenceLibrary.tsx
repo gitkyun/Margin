@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@montage-ui/core";
+import { DrawnCheck } from "@/components/DrawnCheck";
+import { CompactSelect } from "@/components/ui/compact-select";
 import { Button } from "@/components/ui/button";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { t } from "@/lib/i18n";
@@ -17,9 +20,14 @@ import {
   type FormattedReference,
   type WorkMeta,
 } from "@/lib/scholar";
-import { requestScholar } from "@/lib/scholar/client";
+import { requestScholar, ScholarRequestError } from "@/lib/scholar/client";
+import {
+  pdfReferenceQueries,
+  PDF_REFERENCE_LOOKUP_LIMIT,
+} from "@/lib/scholar/pdf-references";
+import { readPDFText } from "@/lib/pdf-text";
 import { useWorkspace } from "@/lib/workspace";
-import type { Material } from "@/lib/domain";
+import type { Material, MaterialVersion } from "@/lib/domain";
 import { bibliographyItem, previewImport } from "./reference-data";
 import { scholarMessage, scholarUnavailable } from "./ScholarSearch";
 
@@ -233,12 +241,33 @@ export function ReferenceList({ researchId }: { researchId: string }) {
 
 export function ReferenceImport({
   materials,
+  versions = [],
   onSave,
 }: {
   materials: Material[];
+  versions?: MaterialVersion[];
   onSave: (work: WorkMeta) => Promise<void>;
 }) {
+  const { mode, openFile } = useWorkspace();
   const [items, setItems] = useState<CslItem[] | null>(null);
+  const [selected, setSelected] = useState<Set<CslItem> | null>(null);
+  const [pdfId, setPdfId] = useState("");
+  const [pdfNotice, setPdfNotice] = useState("");
+  const pdfRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => pdfRequest.current?.abort(), []);
+  const pdfs = materials.flatMap((material) => {
+    const version = versions
+      .filter(
+        (item) =>
+          item.materialId === material.id &&
+          !item.archivedAt &&
+          item.mimeType === "application/pdf" &&
+          item.fileName !== material.work?.oa?.acquiredFileName,
+      )
+      .sort((first, second) => second.number - first.number)[0];
+    return version ? [{ version, title: material.title }] : [];
+  });
+  const chosenPdf = pdfs.find(({ version }) => version.id === pdfId);
   const [fileError, setFileError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [added, setAdded] = useState(0);
@@ -246,15 +275,105 @@ export function ReferenceImport({
   const lock = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const preview = items && previewImport(items, materials);
+  const chosenItems =
+    preview?.fresh.filter((item) => !selected || selected.has(item)) ?? [];
+  const offline = scholarUnavailable(mode);
 
-  async function load(file: File) {
-    if (lock.current) return;
+  function startImport() {
     lock.current = true;
     setBusy(true);
     setFileError("");
     setSaveError("");
     setItems(null);
+    setSelected(null);
+    setPdfNotice("");
     setAdded(0);
+  }
+
+  async function loadPdf() {
+    if (!chosenPdf || lock.current || offline) return;
+    startImport();
+    const controller = new AbortController();
+    pdfRequest.current = controller;
+    const items: CslItem[] = [];
+    try {
+      const { text } = await readPDFText(
+        await openFile(chosenPdf.version),
+        400_000,
+      );
+      const { entries, queries } = pdfReferenceQueries(text);
+      let quotaReached = false;
+      let unavailable = "";
+      let checked = 0;
+      for (const query of queries.slice(0, PDF_REFERENCE_LOOKUP_LIMIT)) {
+        if (controller.signal.aborted) return;
+        try {
+          const { item } = await requestScholar(
+            mode,
+            { action: "reference_lookup", ...query },
+            controller.signal,
+          );
+          checked++;
+          if (item) items.push(item);
+        } catch (error) {
+          if (controller.signal.aborted) return;
+          if (
+            error instanceof ScholarRequestError &&
+            error.code === "not_found"
+          ) {
+            checked++;
+            continue;
+          }
+          if (
+            error instanceof ScholarRequestError &&
+            error.code === "limit_exceeded"
+          )
+            quotaReached = true;
+          else unavailable = scholarMessage(error);
+          break;
+        }
+      }
+      if (controller.signal.aborted) return;
+      if (items.length) {
+        setItems(items);
+        setSelected(new Set(items));
+      } else if (!entries) {
+        setFileError(t("PDF에서 참고문헌 절을 찾지 못했어요."));
+      } else if (!quotaReached && !unavailable) {
+        setFileError(t("PDF에서 일치하는 참고문헌을 찾지 못했어요."));
+      }
+      if (entries) {
+        setPdfNotice(
+          t(
+            "PDF에서 {entries}개를 찾고, {checked}개를 조회했어요. 일치한 항목은 {matched}개예요.",
+            {
+              entries,
+              checked,
+              matched: items.length,
+            },
+          ),
+        );
+      }
+      if (quotaReached)
+        setFileError(t("오늘의 논문 검색 30회를 모두 사용했어요."));
+      else if (unavailable) setFileError(unavailable);
+    } catch (error) {
+      if (!controller.signal.aborted)
+        setFileError(
+          error instanceof Error
+            ? error.message
+            : t("파일을 읽지 못했어요. 다시 시도해 주세요."),
+        );
+    } finally {
+      if (pdfRequest.current === controller) pdfRequest.current = null;
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function load(file: File) {
+    if (lock.current) return;
+    startImport();
     try {
       const extension = file.name.toLowerCase().split(".").at(-1);
       if (extension !== "bib" && extension !== "ris") {
@@ -293,6 +412,7 @@ export function ReferenceImport({
       setAdded((previous) => previous + count);
       if (remaining.length) {
         setItems(remaining);
+        if (selected) setSelected(new Set(remaining));
         setSaveError(
           t(
             "{count}개를 저장하지 못했어요. 남은 참고문헌을 다시 가져올 수 있어요.",
@@ -330,6 +450,49 @@ export function ReferenceImport({
           {t("BibTeX·RIS 파일 고르기")}
         </Button>
       </div>
+      {pdfs.length > 0 && (
+        <div className="reference-stack">
+          <CompactSelect
+            label={t("참고문헌을 찾을 PDF")}
+            value={pdfId}
+            onChange={setPdfId}
+            disabled={busy}
+            fullWidth
+            options={[
+              { value: "", label: t("PDF 자료 선택") },
+              ...pdfs.map(({ version, title }) => ({
+                value: version.id,
+                label: title,
+              })),
+            ]}
+          />
+          <p className="reference-metadata">
+            {offline
+              ? t("서지 조회는 온라인에서만 돼요")
+              : t(
+                  "DOI가 있는 항목부터 최대 {count}개를 조회해요. DOI가 없으면 영어 제목과 연도를 조회에 사용해요.",
+                  { count: PDF_REFERENCE_LOOKUP_LIMIT },
+                )}
+          </p>
+          <div className="reference-actions">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!chosenPdf || busy || offline}
+              onClick={() => void loadPdf()}
+            >
+              {pdfRequest.current
+                ? t("PDF에서 참고문헌을 찾는 중")
+                : t("PDF에서 참고문헌 찾기")}
+            </Button>
+          </div>
+        </div>
+      )}
+      {pdfNotice && (
+        <p role="status" className="reference-metadata">
+          {pdfNotice}
+        </p>
+      )}
       {preview && (
         <>
           <p role="status">
@@ -341,15 +504,36 @@ export function ReferenceImport({
           {preview.fresh.length > 0 && (
             <ol className="reference-list">
               {preview.fresh.map((item, index) => (
-                <li key={index}>{item.title || t("제목 없음")}</li>
+                <li key={index}>
+                  {selected ? (
+                    <label className="reference-actions">
+                      <Checkbox
+                        size="small"
+                        checked={selected.has(item)}
+                        disabled={busy}
+                        icon={<DrawnCheck />}
+                        aria-label={item.title || t("제목 없음")}
+                        onCheckedChange={(checked) => {
+                          const next = new Set(selected);
+                          if (checked) next.add(item);
+                          else next.delete(item);
+                          setSelected(next);
+                        }}
+                      />
+                      <span>{item.title || t("제목 없음")}</span>
+                    </label>
+                  ) : (
+                    item.title || t("제목 없음")
+                  )}
+                </li>
               ))}
             </ol>
           )}
           <div className="reference-actions">
             <Button
               size="sm"
-              disabled={busy || !preview.fresh.length}
-              onClick={() => void importItems(preview.fresh)}
+              disabled={busy || !chosenItems.length}
+              onClick={() => void importItems(chosenItems)}
             >
               {t("나만 보기로 가져오기")}
             </Button>

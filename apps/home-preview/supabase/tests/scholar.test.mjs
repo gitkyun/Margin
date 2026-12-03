@@ -399,3 +399,114 @@ test('scholar cleans empty editors, parentheses and repeated punctuation in nego
   assert.equal(entry.text, expected)
   assert.deepEqual(entry.parts, [{ text: expected }])
 })
+
+const fetchOa = (doi = DOI) => ({ action: 'fetch_oa', doi })
+const pdfUrl = 'https://journals.plos.org/plosone/article/file?id=10.1234/work'
+const validPdf = (body = '%PDF-1.7\ncontent', headers = {}) => new Response(body, {
+  headers: { 'Content-Type': 'application/pdf', ...headers },
+})
+
+test('scholar returns licensed PDF bytes from the matching Unpaywall location', async () => {
+  const calls = []
+  const scholar = createScholarService({
+    mailto: 'operator@example.test',
+    fetch: async (url, init) => {
+      calls.push(url.href)
+      assert.equal(init.redirect, 'manual')
+      if (url.hostname === 'api.unpaywall.org') return Response.json({
+        best_oa_location: { url: 'https://journals.plos.org/other', license: 'implied-oa' },
+        oa_locations: [{ url_for_pdf: pdfUrl, license: 'cc-by-sa', version: 'acceptedVersion' }],
+      })
+      assert.equal(url.href, pdfUrl)
+      return validPdf()
+    },
+  })
+  const store = makeStore()
+  const result = await scholar(fetchOa(), 'user', store)
+  assert.equal(result.kind, 'pdf')
+  assert.equal(await result.file.text(), '%PDF-1.7\ncontent')
+  assert.deepEqual(result.oa, { url: pdfUrl, license: 'cc-by-sa', version: 'acceptedVersion', source: 'unpaywall' })
+  assert.deepEqual(calls, ['https://api.unpaywall.org/v2/' + DOI + '?email=operator%40example.test', pdfUrl])
+  assert.deepEqual(store.charges, ['user'])
+})
+
+test('scholar keeps an unlicensed PDF link and disables Unpaywall without mailto', async () => {
+  const scholar = createScholarService({ mailto: 'operator@example.test', fetch: async (url) => {
+    assert.equal(url.hostname, 'api.unpaywall.org')
+    return Response.json({ best_oa_location: { url_for_pdf: pdfUrl, license: 'implied-oa' } })
+  } })
+  assert.deepEqual(await scholar(fetchOa(), 'user', makeStore()), {
+    kind: 'link', url: pdfUrl, license: 'implied-oa',
+  })
+  const disabled = createScholarService({ fetch: async () => assert.fail('External request') })
+  assert.deepEqual(await disabled({ ...fetchOa(), url: 'https://example.test/not-sent' }, 'user', makeStore()), {
+    kind: 'link', url: 'https://doi.org/' + DOI,
+  })
+})
+
+test('scholar uses the versioned arXiv license and keeps the arXiv-only grant as a link', async () => {
+  for (const license of ['https://creativecommons.org/licenses/by/4.0/', 'https://arxiv.org/licenses/nonexclusive-distrib/1.0/']) {
+    const calls = []
+    const scholar = createScholarService({ fetch: async (url) => {
+      calls.push(url.pathname)
+      assert.equal(url.hostname, 'arxiv.org')
+      if (url.pathname.startsWith('/abs/')) return new Response(
+        '<meta property="og:url" content="https://arxiv.org/abs/1706.03762v7">' +
+        '<div class="abs-license"><a href="' + license + '">view license</a></div>',
+      )
+      return validPdf()
+    } })
+    const result = await scholar(fetchOa('10.48550/arXiv.1706.03762'), 'user', makeStore())
+    if (license.includes('creativecommons')) {
+      assert.equal(result.kind, 'pdf')
+      assert.equal(result.oa.license, 'cc-by-4.0')
+      assert.deepEqual(calls, ['/abs/1706.03762', '/pdf/1706.03762v7'])
+    } else {
+      assert.deepEqual(result, {
+        kind: 'link', url: 'https://arxiv.org/pdf/1706.03762', license: 'arxiv-nonexclusive-distrib-1.0',
+      })
+      assert.deepEqual(calls, ['/abs/1706.03762'])
+    }
+  }
+})
+
+test('scholar rejects an unsafe PDF hop, wrong MIME, wrong bytes, and oversized download', async () => {
+  for (const response of [
+    new Response(null, { status: 302, headers: { Location: 'https://untrusted.example.test/private' } }),
+    validPdf('html', { 'Content-Type': 'text/html' }),
+    validPdf('<html>'),
+    validPdf('%PDF-', { 'Content-Length': String(30 * 1024 * 1024 + 1) }),
+    validPdf(new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('%PDF-'))
+        controller.enqueue(new Uint8Array(30 * 1024 * 1024))
+        controller.close()
+      },
+    })),
+  ]) {
+    const scholar = createScholarService({ mailto: 'operator@example.test', fetch: async (url) => {
+      if (url.hostname === 'api.unpaywall.org') return Response.json({
+        best_oa_location: { url_for_pdf: pdfUrl, license: 'cc0' },
+      })
+      assert.equal(url.href, pdfUrl)
+      return response
+    } })
+    assert.equal((await scholar(fetchOa(), 'user', makeStore())).kind, 'link')
+  }
+})
+
+test('PDF-reference lookups use the shared daily limit for DOI and title queries', async () => {
+  const scholar = createScholarService({ fetch: async (url) => {
+    if (url.hostname === 'doi.org') return Response.json(crossrefRecord)
+    if (url.hostname === 'api.crossref.org') return Response.json({ message: { items: [crossrefRecord] } })
+    if (url.hostname === 'api.openalex.org') return status(404)
+    assert.fail('Unexpected host: ' + url.hostname)
+  } })
+  const byDoi = { action: 'reference_lookup', doi: DOI }
+  const byTitle = { action: 'reference_lookup', title: 'Citation practice', year: 2023 }
+  const store = makeStore()
+  assert.equal((await scholar(byDoi, 'user', store)).item.DOI, DOI)
+  assert.equal((await scholar(byTitle, 'user', store)).item.DOI, DOI)
+  assert.deepEqual(store.charges, ['user', 'user'])
+  await assert.rejects(scholar(byDoi, 'user', makeStore(false)), { code: 'limit_exceeded' })
+})

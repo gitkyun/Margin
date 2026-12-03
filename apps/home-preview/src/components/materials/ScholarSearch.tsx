@@ -25,6 +25,7 @@ import {
   isReferenceIdentifier,
   quotaMinutes,
 } from "./reference-data";
+import type { FetchOpenPdf } from "./OpenPdfAction";
 import { asReferenceWork, WorkCard, type ReferenceWork } from "./WorkCard";
 
 type WorkType = "all" | "article" | "dissertation" | "preprint";
@@ -60,6 +61,7 @@ export function ScholarSearch({
   selected,
   onDetail,
   onSave,
+  onFetchPdf,
   onViewSaved,
   canSave,
   onOpenAssistant,
@@ -70,6 +72,7 @@ export function ScholarSearch({
   selected?: number;
   onDetail: (index: number) => void;
   onSave: (work: ReferenceWork) => Promise<void>;
+  onFetchPdf?: (work: ReferenceWork) => FetchOpenPdf | undefined;
   onViewSaved: (id: string) => void;
   canSave: boolean;
   onOpenAssistant: () => void;
@@ -271,6 +274,7 @@ export function ScholarSearch({
               }
         }
         onSave={canSave ? () => void save(work) : undefined}
+        onFetchPdf={canSave ? onFetchPdf?.(work) : undefined}
         onViewSaved={onViewSaved}
       />
     );
