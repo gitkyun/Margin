@@ -1,0 +1,764 @@
+[
+  {
+    "id": "COLOR-01",
+    "area": "Color & Semantics",
+    "type": "A",
+    "layer": "L2",
+    "title": "현재 위치는 중립 면과 기본 글자색",
+    "source": [
+      "docs/design/patterns.md §1",
+      "사용자 결정 2026-11-18",
+      "01_사이드바_학술AI_통합기획서.md §12.3 (2026-12-03 좁은 폭 예외 인정)"
+    ],
+    "target": ".docs-side-item[aria-pressed=\"true\"], .doc-tab[data-active], .ia-shell .ia-rail-item.on .ia-rail-icon",
+    "minTargets": {
+      "home": 1,
+      "docs": 1
+    },
+    "expect": {
+      "backgroundColor": "var(--navigation-selected-fill)",
+      "color": "var(--text)",
+      "forbidBackground": [
+        "var(--selected-fill)",
+        "var(--primary)",
+        "var(--brand)"
+      ],
+      "forbidColor": [
+        "var(--brand)",
+        "var(--semantic-foreground-brand-primary)"
+      ]
+    },
+    "exceptions": [
+      {
+        "selector": ".docs-side-item[aria-pressed=\"true\"]",
+        "condition": "@container (max-width: 663px)",
+        "expect": {
+          "backgroundColor": "var(--semantic-foreground-neutral-primary)",
+          "color": "var(--semantic-foreground-neutral-inverse)"
+        },
+        "reason": "좁은 폭 가로 칩 줄에서는 면이 작아 옅은 중립 면이 잘 보이지 않아 진한 중립 채움과 반전 글자를 허용",
+        "approvedAt": "2026-12-03"
+      }
+    ],
+    "severity": "block"
+  },
+  {
+    "id": "COLOR-02",
+    "area": "Color & Semantics",
+    "type": "A",
+    "layer": "L2",
+    "title": "상단 메뉴 현재 위치는 기본 글자색과 굵기 700",
+    "source": [
+      "docs/design/patterns.md §1",
+      "apps/home-preview/src/components/shell/shell.css:155-168"
+    ],
+    "target": ".ia-shell .ia-nav-item.active",
+    "minTargets": {
+      "home": 1,
+      "docs": 1
+    },
+    "expect": {
+      "color": "var(--text)",
+      "fontWeight": "700",
+      "forbidColor": [
+        "var(--brand)",
+        "var(--semantic-foreground-brand-primary)"
+      ]
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "SURF-01",
+    "area": "Surface & Material",
+    "type": "A",
+    "layer": "L2",
+    "title": "본문 층 요소에 바깥 그림자 금지",
+    "source": [
+      "docs/design/patterns.md §1-1",
+      "12-02 SEED Elevation 결정 (tokens.css:72-80, 커밋 1aa035c)"
+    ],
+    "target": ".floating-workspace .surface, .experience-panel, .docs-row-inner, .docs-preview",
+    "minTargets": {
+      "home": 1,
+      "docs": 1
+    },
+    "expect": {
+      "boxShadowOutset": "none"
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "SURF-02",
+    "area": "Surface & Material",
+    "type": "A",
+    "layer": "L2",
+    "title": "기본 버튼·액션 버튼·칩에 backdrop-filter 금지",
+    "source": [
+      "12-02 솔리드 복귀 결정 (커밋 44166b4)",
+      "apps/home-preview/src/design/glass.css:11,281",
+      "apps/home-preview/src/components/ui/ds.css:171,1359"
+    ],
+    "target": "[data-slot=\"button\"]:not(.ds-glass-button), .ds-action, .ds-chip",
+    "minTargets": {
+      "home": 1,
+      "docs": 1
+    },
+    "expect": {
+      "backdropFilter": "none"
+    },
+    "exceptions": [
+      {
+        "selector": ".ds-glass-button",
+        "reason": "떠 있는 자리나 사진·그림 위 전용 유리 변형(variant=\"glass\" | \"glass-primary\")",
+        "approvedAt": "2026-12-02"
+      }
+    ],
+    "severity": "block"
+  },
+  {
+    "id": "SURF-03",
+    "area": "Surface & Material",
+    "type": "A",
+    "layer": "L2",
+    "title": "한 요소에 보더·색 채움·바깥 그림자 동시 사용 금지",
+    "source": [
+      "docs/design/patterns.md §1-1"
+    ],
+    "target": "main.workspace-content .surface, main.workspace-content .experience-panel, main.workspace-content .docs-preview",
+    "minTargets": {
+      "docs": 1
+    },
+    "expect": {
+      "forbidCombined": [
+        "borderWidth > 0",
+        "backgroundColor != transparent",
+        "boxShadowOutset != none"
+      ]
+    },
+    "exceptions": [],
+    "severity": "warn",
+    "unverified": true
+  },
+  {
+    "id": "SURF-04",
+    "area": "Surface & Material",
+    "type": "A",
+    "layer": "L2",
+    "title": "글·자료 폴더 목록에 배경·선·그림자·모서리 없음",
+    "source": [
+      "02_디자인_품질_검수_계획.md §4.3 사례 B",
+      "apps/home-preview/src/pages/docs/docs.css:256-262"
+    ],
+    "target": ".docs-side .folder-tree",
+    "minTargets": {
+      "docs": 1
+    },
+    "expect": {
+      "backgroundColor": "transparent",
+      "borderWidth": "0px",
+      "boxShadow": "none",
+      "borderRadius": "var(--radius-0)"
+    },
+    "exceptions": [
+      {
+        "selector": ".docs-side .folder-tree",
+        "condition": "@container (max-width: 663px)",
+        "reason": "좁은 폭 가로 칩 줄에서는 display: contents로 해제됨(docs.css:544-547)",
+        "approvedAt": "2026-12-03"
+      }
+    ],
+    "severity": "block"
+  },
+  {
+    "id": "SURF-05",
+    "area": "Surface & Material",
+    "type": "A",
+    "layer": "L2",
+    "title": "sticky·fixed 막대 배경 알파 1 유지(유리 막대 예외)",
+    "source": [
+      "02_디자인_품질_검수_계획.md §4.3, §8 (커밋 46259d6)",
+      "apps/home-preview/src/components/shell/shell.css:44-58,876-887",
+      "apps/home-preview/src/reference.css:183-190"
+    ],
+    "target": ".ia-shell .ia-topbar, .floating-workspace .topbar, .ia-shell .ia-layer-head, .doc-tabs:has(+ .editor-page)",
+    "minTargets": {
+      "home": 1,
+      "docs": 1
+    },
+    "expect": {
+      "backgroundAlpha": 1
+    },
+    "exceptions": [
+      {
+        "selector": ".ia-shell .ia-tabbar",
+        "condition": "@media (max-width: 767px)",
+        "reason": "모바일 하단 탭은 Montage iOS 유리 알약으로 의도적 반투명 허용(shell.css:772-785)",
+        "approvedAt": "2026-12-02"
+      }
+    ],
+    "severity": "block"
+  },
+  {
+    "id": "SURF-06",
+    "area": "Surface & Material",
+    "type": "A",
+    "layer": "L2",
+    "title": "글자가 얹힌 유리 바탕 알파 0.74 이상",
+    "source": [
+      "12-02 사용자 피드백 (apps/home-preview/src/design/glass.css:23-35,173-175)",
+      "02_디자인_품질_검수_계획.md §4.4"
+    ],
+    "target": ".ds-glass",
+    "minTargets": {
+      "design-system": 1
+    },
+    "expect": {
+      "backgroundAlphaMin": 0.74,
+      "allowedTokens": [
+        "var(--glass-fill-thin)",
+        "var(--glass-fill)",
+        "var(--glass-fill-thick)"
+      ]
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "GLASS-01",
+    "area": "Surface & Material",
+    "type": "A",
+    "layer": "L2",
+    "title": "투명도 줄이기 설정에서 유리 면 불투명 전환",
+    "source": [
+      "docs/design/glass.md §접근성",
+      "apps/home-preview/src/design/glass.css:251-275"
+    ],
+    "target": ".ds-glass",
+    "minTargets": {
+      "design-system": 1
+    },
+    "expect": {
+      "media": "prefers-reduced-transparency: reduce",
+      "backgroundColor": "var(--surface-raised)",
+      "backdropFilterBlur": "0px",
+      "backdropFilterSaturate": "100%"
+    },
+    "exceptions": [],
+    "severity": "warn"
+  },
+  {
+    "id": "PANEL-01",
+    "area": "Surface & Material",
+    "type": "A",
+    "layer": "L2",
+    "title": "붙어 있는 옆 창은 바탕 --canvas와 1px 안쪽 선만 사용(바깥 그림자 없음)",
+    "source": [
+      "docs/design/patterns.md §2-2",
+      "01_토스증권_옆창_레퍼런스와_재디자인_계획.md §1.1, §3.1 (2026-12-03)",
+      "apps/home-preview/src/components/shell/shell.css:15,406-416"
+    ],
+    "target": ".ia-shell:not([data-panel-overlay]) .margin-panel",
+    "minTargets": {
+      "home": 1
+    },
+    "expect": {
+      "backgroundColor": "var(--canvas)",
+      "boxShadow": "var(--ia-column-edge)",
+      "borderRadius": "var(--radius-0)"
+    },
+    "exceptions": [
+      {
+        "selector": ".ia-shell[data-panel-overlay] .ia-panel-viewport",
+        "condition": "768~1199px 또는 본문 최소 폭 미확보 겹치기 상태",
+        "expect": {
+          "boxShadow": "var(--shadow-pop)"
+        },
+        "reason": "겹쳐 뜰 때만 --shadow-pop 그림자 허용(shell.css:678,1027)",
+        "approvedAt": "2026-12-03"
+      }
+    ],
+    "severity": "block"
+  },
+  {
+    "id": "RAIL-01",
+    "area": "Layout & Iconography",
+    "type": "A",
+    "layer": "L2",
+    "title": "아이콘 레일 폭 60px, 쉬는·선택 아이콘 색 토큰 준수",
+    "source": [
+      "docs/design/patterns.md §2-2",
+      "01_토스증권_옆창_레퍼런스와_재디자인_계획.md §3.6, §3.8 (2026-12-03)",
+      "apps/home-preview/src/components/shell/shell.css:12,432-446,501-517"
+    ],
+    "target": ".ia-shell .ia-rail",
+    "minTargets": {
+      "home": 1
+    },
+    "expect": {
+      "width": "var(--ia-rail-width)",
+      "backgroundColor": "var(--canvas)",
+      "idleIconSelector": ".ia-shell .ia-rail-item:not(.on) .ia-rail-icon",
+      "idleIconColor": "var(--semantic-foreground-neutral-quaternary)",
+      "activeIconSelector": ".ia-shell .ia-rail-item.on .ia-rail-icon",
+      "activeIconBackground": "var(--navigation-selected-fill)",
+      "activeIconColor": "var(--text)"
+    },
+    "exceptions": [],
+    "severity": "warn"
+  },
+  {
+    "id": "SHAPE-01",
+    "area": "Shape & Radius",
+    "type": "A",
+    "layer": "L2",
+    "title": "안쪽 요소 모서리는 바깥 요소 모서리에서 안쪽 여백을 뺀 값 이하",
+    "source": [
+      "docs/design/patterns.md §1-1",
+      "02_디자인_품질_검수_계획.md §4.3"
+    ],
+    "target": ".ds-button-group > .ds-button-group-item, .margin-tabs.ds-tabs-chip .ds-tabs-chip-list > .ds-tabs-chip-tab",
+    "minTargets": {
+      "design-system": 1
+    },
+    "expect": {
+      "relation": "child.borderRadius <= max(0, parent.borderRadius - parent.padding)"
+    },
+    "exceptions": [],
+    "severity": "block",
+    "unverified": true
+  },
+  {
+    "id": "SHAPE-02",
+    "area": "Shape & Radius",
+    "type": "A",
+    "layer": "L2",
+    "title": "목록 앞 아이콘 칸은 정사각형(±0.5px)",
+    "source": [
+      "docs/design/patterns.md §1-2",
+      "02_디자인_품질_검수_계획.md §4.4",
+      "apps/home-preview/src/components/ui/ds.css:1189-1237"
+    ],
+    "target": ".ds-asset:not([data-shape=\"card\"])",
+    "minTargets": {
+      "design-system": 1
+    },
+    "expect": {
+      "aspectRatioTolerancePx": 0.5,
+      "relation": "abs(width - height) <= 0.5"
+    },
+    "exceptions": [
+      {
+        "selector": ".docs-row .material-preview-badge",
+        "reason": "문서 미리보기(32×40px)는 실제 종이 비율을 보여 주는 예외(patterns.md §1-2, docs.css:283-284)",
+        "approvedAt": "2026-11-10"
+      }
+    ],
+    "severity": "warn"
+  },
+  {
+    "id": "HIER-01",
+    "area": "Visual Hierarchy",
+    "type": "A",
+    "layer": "L2",
+    "title": "화면 머리의 주 행동(solid primary) 버튼은 최대 1개",
+    "source": [
+      "docs/design/patterns.md §1, §2, §2-2",
+      "apps/home-preview/src/reference.css:643-676"
+    ],
+    "target": ".page-actions > [data-slot=\"button\"][data-variant=\"default\"]",
+    "minTargets": {
+      "home": 0,
+      "docs": 1
+    },
+    "expect": {
+      "maxCountPerContainer": 1,
+      "container": ".page-actions"
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "LAYOUT-01",
+    "area": "Layout & Spacing",
+    "type": "A",
+    "layer": "L2",
+    "title": "화면 머리 제목·도구 줄 찾기 칸 규격 준수",
+    "source": [
+      "docs/design/patterns.md §2-2",
+      "apps/home-preview/src/reference.css:605-613,660-664,696-707"
+    ],
+    "target": ".page-title, main.workspace-content .page-toolbar > .page-search",
+    "minTargets": {
+      "home": 1,
+      "docs": 1
+    },
+    "expect": {
+      "titleDesktopFontSize": "var(--typography-title2-fontSize)",
+      "titleMobileFontSize": "var(--typography-heading1-fontSize)",
+      "searchDesktopWidth": "240px",
+      "searchHeight": "var(--field-height-toolbar)",
+      "searchRadius": "var(--field-radius-toolbar)"
+    },
+    "exceptions": [],
+    "severity": "warn"
+  },
+  {
+    "id": "TYPE-01",
+    "area": "Typography",
+    "type": "A",
+    "layer": "L2",
+    "title": "한국어 본문 단어 단위 줄바꿈과 긴 토큰 강제 줄바꿈 유지",
+    "source": [
+      "docs/design/ui-quality.md §2",
+      "apps/home-preview/src/styles.css:71-84"
+    ],
+    "target": "body",
+    "minTargets": {
+      "home": 1,
+      "docs": 1
+    },
+    "expect": {
+      "wordBreak": "keep-all",
+      "overflowWrap": "break-word"
+    },
+    "exceptions": [
+      {
+        "selector": ":root[lang=\"ja\"] body",
+        "reason": "일본어 화면은 --text-word-break: normal 사용(tokens.css:133-135, 검수 대상 제외)",
+        "approvedAt": "2026-12-03"
+      }
+    ],
+    "severity": "block"
+  },
+  {
+    "id": "TYPE-03",
+    "area": "Typography",
+    "type": "A",
+    "layer": "L2",
+    "title": "9~11px 극소 글자 사용 금지(장식용 미리보기 제외)",
+    "source": [
+      "docs/design/ui-quality.md §4"
+    ],
+    "target": "main.workspace-content *:not(svg):not(svg *)",
+    "minTargets": {
+      "home": 1,
+      "docs": 1
+    },
+    "expect": {
+      "minFontSizePx": 12
+    },
+    "exceptions": [],
+    "severity": "warn",
+    "unverified": true
+  },
+  {
+    "id": "A11Y-02",
+    "area": "Accessibility",
+    "type": "A",
+    "layer": "L2",
+    "title": "누를 수 있는 조작 요소 최소 크기 24×24px 이상",
+    "source": [
+      "docs/design/ui-quality.md §3",
+      "02_디자인_품질_검수_계획.md §4.4",
+      "apps/home-preview/src/reference.css:487-512"
+    ],
+    "target": "button:not(:disabled), a[href], [role=\"button\"], [role=\"tab\"], [role=\"menuitem\"]",
+    "minTargets": {
+      "home": 1,
+      "docs": 1
+    },
+    "expect": {
+      "minWidthPx": 24,
+      "minHeightPx": 24
+    },
+    "exceptions": [
+      {
+        "selector": "[role=\"checkbox\"]",
+        "reason": "체크박스(17~18px)는 주변 간격으로 24px 원이 겹치지 않아 WCAG 2.5.8 간격 예외(ui-quality.md §6)",
+        "approvedAt": "2026-11-09"
+      }
+    ],
+    "severity": "block"
+  },
+  {
+    "id": "MOTION-01",
+    "area": "Motion & Feedback",
+    "type": "A",
+    "layer": "L2",
+    "title": "움직임 줄이기 설정에서 전환·애니메이션 중지",
+    "source": [
+      "docs/design/patterns.md §3",
+      "docs/design/glass.md §접근성",
+      "docs/design/ui-quality.md §1, §3",
+      "apps/home-preview/src/components/shell/shell.css:1048-1057",
+      "apps/home-preview/src/components/ui/ds.css:1148-1184"
+    ],
+    "target": ".ia-shell .ia-panel-frame, .ia-shell .ia-panel-viewport, .ds-action, .ds-chip",
+    "minTargets": {
+      "home": 1
+    },
+    "expect": {
+      "media": "prefers-reduced-motion: reduce",
+      "transitionDuration": "0s"
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "MOTION-02",
+    "area": "Motion & Feedback",
+    "type": "A",
+    "layer": "L2",
+    "title": "옆 창 열기·닫기·폭 변경 전환 시간은 240ms 토큰",
+    "source": [
+      "docs/design/ia-v2/02-shell.md §10",
+      "01_사이드바_학술AI_통합기획서.md §1.4, §12.3 (2026-12-03 확정)",
+      "apps/home-preview/src/components/shell/shell.css:17,385-387,971-974"
+    ],
+    "target": ".ia-shell .ia-panel-frame, .ia-shell .ia-panel-viewport",
+    "minTargets": {
+      "home": 1
+    },
+    "expect": {
+      "transitionDuration": "240ms",
+      "token": "var(--ia-panel-transition)"
+    },
+    "exceptions": [
+      {
+        "selector": ".ia-shell .ia-panel-frame.is-resizing",
+        "reason": "드래그로 폭 조절 중에는 transition: none(shell.css:394-396)",
+        "approvedAt": "2026-11-19"
+      }
+    ],
+    "severity": "warn"
+  },
+  {
+    "id": "S-VAR-01",
+    "area": "Color & Semantics",
+    "type": "A",
+    "layer": "L1",
+    "title": "정의되지 않은 CSS 변수 사용 금지",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3"
+    ],
+    "target": "src/**/*.css, src/**/*.tsx",
+    "expect": {
+      "defined": [
+        "src/**/*.css",
+        "node_modules/@montage-ui/*/dist/*.css",
+        "runtime-vars.json"
+      ]
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-COLOR-01",
+    "area": "Color & Semantics",
+    "type": "A",
+    "layer": "L1",
+    "title": "색 리터럴 제한",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3"
+    ],
+    "target": "src/**/*.css",
+    "expect": {
+      "forbid": [
+        "hex",
+        "rgb()",
+        "rgba()",
+        "hsl()",
+        "hsla()"
+      ]
+    },
+    "exceptions": [
+      {
+        "file": "**/tokens.css",
+        "reason": "색 토큰을 정의하는 파일"
+      }
+    ],
+    "severity": "block"
+  },
+  {
+    "id": "S-SHADOW-01",
+    "area": "Surface & Material",
+    "type": "A",
+    "layer": "L1",
+    "title": "상자 그림자는 토큰 사용",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3"
+    ],
+    "target": "src/**/*.css의 box-shadow",
+    "expect": {
+      "allow": [
+        "var(--…)",
+        "none"
+      ]
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-GLASS-01",
+    "area": "Surface & Material",
+    "type": "A",
+    "layer": "L1",
+    "title": "버튼과 칩의 배경 필터 금지",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3",
+      "사용자 결정 2026-12-02 (44166b4)"
+    ],
+    "target": "src/**/*.css의 button, .ds-action, .chip 등",
+    "expect": {
+      "backdropFilter": "none"
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-RADIUS-01",
+    "area": "Shape & Radius",
+    "type": "A",
+    "layer": "L1",
+    "title": "모서리는 모서리 토큰 사용",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3",
+      "docs/design/patterns.md §1-1"
+    ],
+    "target": "src/**/*.css의 border-radius와 개별 모서리 속성",
+    "expect": {
+      "allow": [
+        "var(--radius-…)",
+        "0",
+        "50%",
+        "full"
+      ]
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-Z-01",
+    "area": "Layout & Iconography",
+    "type": "A",
+    "layer": "L1",
+    "title": "겹침 순서는 z 토큰 사용",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3"
+    ],
+    "target": "src/**/*.css의 z-index",
+    "expect": {
+      "allow": [
+        "var(--z-…)"
+      ]
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-MOTION-01",
+    "area": "Motion & Feedback",
+    "type": "A",
+    "layer": "L1",
+    "title": "전환과 애니메이션 시간은 토큰 사용",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3"
+    ],
+    "target": "src/**/*.css의 transition·animation과 시간·지연 속성",
+    "expect": {
+      "forbid": [
+        "ms 리터럴",
+        "s 리터럴"
+      ]
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-IMP-01",
+    "area": "Style Overrides",
+    "type": "A",
+    "layer": "L1",
+    "title": "!important 사용 증가 제한",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3"
+    ],
+    "target": "src/**/*.css 선언",
+    "expect": {
+      "baseline": "위반 증가 금지"
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-THEME-01",
+    "area": "Color & Semantics",
+    "type": "A",
+    "layer": "L1",
+    "title": "다크 테마 직접 분기 증가 제한",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3"
+    ],
+    "target": "src/**/*.css 선택자, src/**/*.tsx 속성·문자열",
+    "expect": {
+      "baseline": "data-theme=\"dark\" 증가 금지"
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-INLINE-01",
+    "area": "Style Overrides",
+    "type": "A",
+    "layer": "L1",
+    "title": "인라인 색·그림자·모서리 리터럴 금지",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3"
+    ],
+    "target": "src/**/*.tsx의 style 객체",
+    "expect": {
+      "forbid": [
+        "색 리터럴",
+        "그림자 리터럴",
+        "모서리 숫자"
+      ]
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-COMP-01",
+    "area": "Components",
+    "type": "A",
+    "layer": "L1",
+    "title": "직접 작성한 버튼·입력 요소 증가 제한",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3"
+    ],
+    "target": "src/**/*.tsx의 JSX button, input",
+    "expect": {
+      "baseline": "위반 증가 금지"
+    },
+    "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-KOKO-01",
+    "area": "Components",
+    "type": "A",
+    "layer": "L1",
+    "title": "Kokonut 원본과 크기·간격 확인",
+    "source": [
+      "02_디자인_품질_검수_계획.md §3",
+      "docs/design/kokonut-source-manifest-20261116.json"
+    ],
+    "target": "docs/design/kokonut-source-manifest-20261116.json의 localSource",
+    "expect": {
+      "review": "원본 해시와 다르거나 기록된 파일이 없으면 원본 대조"
+    },
+    "exceptions": [],
+    "severity": "warn"
+  }
+]
