@@ -2865,7 +2865,7 @@
   .dsx-fb-overlay-card[data-tier="light"][data-sim="pressed"]::before { opacity: 0.075; }
   .dsx-fb-overlay-card[data-tier="normal"][data-sim="hover"]::before { opacity: var(--opacity-5); }
   .dsx-fb-overlay-card[data-tier="normal"][data-sim="pressed"]::before { opacity: var(--opacity-12); }
-  .dsx-fb-overlay-card[data-tier="strong"][data-sim="hover"]::before { opacity: var(--opacity-9); }
+  .dsx-fb-overlay-card[data-tier="strong"][data-sim="hover"]::before { opacity: var(--opacity-8); }
   .dsx-fb-overlay-card[data-tier="strong"][data-sim="pressed"]::before { opacity: 0.18; }
 
   .dsx-fb-overlay-card strong {
