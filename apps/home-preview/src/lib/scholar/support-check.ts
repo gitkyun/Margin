@@ -25,7 +25,7 @@ const titleKey = (value: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "");
 
-const isUploadedPdf = (material: Material, version: MaterialVersion) =>
+export const isUploadedPdf = (material: Material, version: MaterialVersion) =>
   version.fileName !== material.work?.oa?.acquiredFileName &&
   (version.mimeType === "application/pdf" || /\.pdf$/iu.test(version.fileName));
 

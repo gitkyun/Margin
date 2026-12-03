@@ -40,6 +40,7 @@ import { fetchOpenPdf, openPdfInput, OpenPdfAction, type FetchOpenPdf } from "./
 import { MaterialBibliography } from "./WorkCard";
 import { findReference, newReference } from "./reference-data";
 import { DocReadOnly } from "./DocReadOnly";
+import { ComparisonCreate, ComparisonList, ComparisonView } from "./ComparisonView";
 import "./materials-panel.css";
 
 /**
@@ -57,7 +58,7 @@ export function MaterialsPanel({
   onAsk(context?: AIContext): void;
 }) {
   const { data, user, mode, save } = useWorkspace();
-  const nav = usePanelNav<"doi" | "bibliography" | "import" | "folders" | `work:${number}` | `material:${string}`>("materials");
+  const nav = usePanelNav<"doi" | "bibliography" | "import" | "folders" | "comparisons" | "compare-new" | `comparison:${string}` | `work:${number}` | `material:${string}`>("materials");
   const pending = useRef<Material[]>([]);
   const failed = useRef(new WeakMap<WorkMeta["cslJson"], Material>());
   const [tab, setTab] = useState("materials");
@@ -273,6 +274,12 @@ export function MaterialsPanel({
               {t("참고문헌 목록")}
             </DropdownMenuItem>
             {canUpload && (
+              <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("comparisons"); }}>
+                <Icon name="table" size={16} />
+                {t("선행연구 비교표")}
+              </DropdownMenuItem>
+            )}
+            {canUpload && (
               <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("folders"); }}>
                 <Icon name="folder" size={16} />
                 {t("폴더 관리")}
@@ -325,6 +332,22 @@ export function MaterialsPanel({
       )}
       {nav.view === "bibliography" && <ReferenceList researchId={researchId} />}
       {nav.view === "import" && canUpload && <ReferenceImport materials={materials} versions={data.versions} onSave={saveReference} />}
+      {nav.view === "comparisons" && canUpload && (
+        <ComparisonList
+          researchId={researchId}
+          onOpen={(id) => nav.push(`comparison:${id}`)}
+          onCreate={() => nav.push("compare-new")}
+        />
+      )}
+      {nav.view === "compare-new" && canUpload && (
+        <ComparisonCreate
+          researchId={researchId}
+          onCreated={(id) => nav.replace(`comparison:${id}`)}
+        />
+      )}
+      {nav.view?.startsWith("comparison:") && canUpload && (
+        <ComparisonView comparisonId={nav.view.slice(11)} />
+      )}
       {nav.view === "folders" && canUpload && (
         <div className="reference-stack">
           <h3>{t("폴더 관리")}</h3>

@@ -81,4 +81,5 @@ export const workMessages: Record<AIInput["mode"], string> = {
   punctuate_transcript: t("녹음 파일과 전사문을 대조해 용어·화자·문장부호를 보정하고 있어요."),
   translate_paper: t("논문을 학술 한국어로 번역하고 핵심을 요약하고 있어요."),
   citation_support: t("인용한 논문 원문과 원고의 주장을 대조하고 있어요."),
+  compare_extract: t("논문 원문에서 비교표 칸을 채우고 있어요."),
 };

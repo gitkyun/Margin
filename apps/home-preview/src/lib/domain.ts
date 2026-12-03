@@ -524,8 +524,44 @@ export interface CitationSupport {
   checkedAt: string;
 }
 
+/** 선행연구 비교표(기획서 5.D, 7단계). 작성자만 보는 비공개 기록입니다. */
+export interface ComparisonColumn {
+  id: string;
+  name: string;
+  instruction: string;
+  /** 연구 목적·질문을 함께 읽는 열(내 연구와의 관계) */
+  research?: boolean;
+}
+/** 아직 안 채움 / 추출됨 / 논문에 없음 / 원문 미확보 / 사용자가 고침 / 실패 */
+export type ComparisonCellState = "pending" | "extracted" | "absent" | "no-source" | "edited" | "failed";
+export interface ComparisonCell {
+  state: ComparisonCellState;
+  value: string;
+  evidence: SupportEvidence[];
+}
+export interface ComparisonRow {
+  materialId: ID;
+  versionId: ID | null;
+  title: string;
+  cells: Record<string, ComparisonCell>;
+  scope?: "full" | "partial";
+  runId?: ID;
+  checkedAt?: string;
+}
+export interface Comparison extends BaseRecord {
+  title: string;
+  columns: ComparisonColumn[];
+  rows: ComparisonRow[];
+}
+export interface CompareResult {
+  scope: "full" | "partial";
+  sentenceCount: number;
+  cells: { columnId: string; status: "found" | "absent"; value: string; evidence: SupportEvidence[] }[];
+}
+
 export interface EntityMap {
   citationChecks: CitationCheck;
+  comparisons: Comparison;
   documents: DocumentRecord;
   documentVersions: DocumentVersion;
   folders: MaterialFolder;
@@ -548,6 +584,7 @@ export interface EntityMap {
 export type EntityKind = keyof EntityMap;
 export interface WorkspaceData {
   citationChecks: CitationCheck[];
+  comparisons: Comparison[];
   documents: DocumentRecord[];
   documentVersions: DocumentVersion[];
   folders: MaterialFolder[];
@@ -613,6 +650,8 @@ export interface AIResult {
   droppedQuotes?: number;
   /** citation_support: 서버가 원문 문장 번호로 꺼낸 근거 대조 결과 */
   support?: SupportResult;
+  /** compare_extract: 비교표 한 행(논문 한 편)의 셀 */
+  compare?: CompareResult;
   model: string;
   sourceRevision?: number;
   createdAt: string;
@@ -635,7 +674,8 @@ export interface AIInput {
     | "extract_document"
     | "punctuate_transcript"
     | "translate_paper"
-    | "citation_support";
+    | "citation_support"
+    | "compare_extract";
   model?: string;
   thinking?: "minimal" | "low" | "medium" | "high" | "xhigh";
   /** 화면 언어. 요청을 보낼 때 채워지고, 서버가 이 언어로 답하게 합니다. */
@@ -660,9 +700,12 @@ export interface AIInput {
   range?: { start: number; end: number };
   /** citation_support: 같은 논문을 인용한 원고 주장(id는 c1, c2 …) */
   claims?: { id: string; text: string }[];
+  /** compare_extract: 비교표 열(id는 k1, k2 …) */
+  columns?: ComparisonColumn[];
 }
 export const emptyWorkspace = (): WorkspaceData => ({
   citationChecks: [],
+  comparisons: [],
   documents: [],
   documentVersions: [],
   folders: [],

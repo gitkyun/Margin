@@ -44,6 +44,30 @@ export function usePanelNav<View extends string>(tab: SidePanelTab) {
     );
   }
 
+  /** 지금 보기를 다른 보기로 바꿉니다(만들기 → 만든 결과처럼 뒤로 가도 만들기로 돌아가지 않게). */
+  function replace(view: View) {
+    if (!stack.length) return push(view);
+    if (!inLayer) {
+      setLocalStack((previous) => [...previous.slice(0, -1), view]);
+      return;
+    }
+    navigate(
+      {
+        pathname: location.pathname,
+        search: location.search,
+        hash: location.hash,
+      },
+      {
+        replace: true,
+        preventScrollReset: true,
+        state: {
+          ...layer,
+          panelViews: { ...layer.panelViews, [tab]: [...stack.slice(0, -1), view] },
+        } satisfies PanelLayerState,
+      },
+    );
+  }
+
   function back() {
     if (!stack.length) return;
     if (inLayer) navigate(-1);
@@ -60,6 +84,7 @@ export function usePanelNav<View extends string>(tab: SidePanelTab) {
     stack,
     view: stack.at(-1),
     push,
+    replace,
     back,
     reset,
     canGoBack: stack.length > 0,

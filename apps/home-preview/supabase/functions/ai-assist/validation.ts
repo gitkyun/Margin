@@ -14,7 +14,8 @@ export type Mode =
   | "extract_document"
   | "punctuate_transcript"
   | "translate_paper"
-  | "citation_support";
+  | "citation_support"
+  | "compare_extract";
 export interface AIInput {
   webSearch?: boolean;
   calendar?: boolean;
@@ -45,6 +46,8 @@ export interface AIInput {
   history?: { role: "user" | "assistant"; text: string }[];
   /** citation_support: 같은 논문을 인용한 원고 주장들 */
   claims?: { id: string; text: string }[];
+  /** compare_extract: 비교표 열(최대 12개) */
+  columns?: { id: string; name: string; instruction: string; research?: boolean }[];
 }
 export interface Candidate {
   title: string;
@@ -213,6 +216,64 @@ export function validateInput(value: unknown): AIInput {
       versionId: String(input.versionId),
       sourceText: typeof input.sourceText === "string" ? input.sourceText : "",
       ...(input.question ? { question: input.question } : {}),
+      model: input.model as string | undefined,
+      thinking: input.thinking as string | undefined,
+    };
+  }
+  if (input.mode === "compare_extract") {
+    if (input.webSearch || input.calendar)
+      throw new AIError(
+        "INVALID_INPUT",
+        "웹 검색과 일정 확인은 질문하기에서 따로 실행해 주세요.",
+      );
+    const columns = Array.isArray(input.columns) ? input.columns : [];
+    const ids = new Set<string>();
+    const validColumns = columns.every((value) => {
+      const c = object(value);
+      if (
+        typeof c.id !== "string" ||
+        !/^k\d{1,2}$/.test(c.id) ||
+        ids.has(c.id) ||
+        typeof c.name !== "string" ||
+        !c.name.trim() ||
+        c.name.length > 40 ||
+        (c.instruction !== undefined && typeof c.instruction !== "string") ||
+        String(c.instruction ?? "").length > 300 ||
+        (c.research !== undefined && typeof c.research !== "boolean")
+      )
+        return false;
+      ids.add(c.id);
+      return true;
+    });
+    if (
+      !uuid.test(String(input.researchId)) ||
+      !uuid.test(String(input.clientRunId)) ||
+      !uuid.test(String(input.versionId)) ||
+      typeof input.sourceText !== "string" ||
+      !input.sourceText.trim() ||
+      input.sourceText.length > 120000 ||
+      !columns.length ||
+      columns.length > 12 ||
+      !validColumns ||
+      (input.model !== undefined && typeof input.model !== "string") ||
+      (input.thinking !== undefined && typeof input.thinking !== "string")
+    )
+      throw new AIError("INVALID_INPUT", "비교할 원문과 열을 확인해 주세요.");
+    return {
+      mode: "compare_extract",
+      researchId: String(input.researchId),
+      clientRunId: String(input.clientRunId),
+      versionId: String(input.versionId),
+      sourceText: input.sourceText,
+      columns: columns.map((value) => {
+        const c = object(value);
+        return {
+          id: String(c.id),
+          name: String(c.name).trim(),
+          instruction: String(c.instruction ?? "").trim(),
+          ...(c.research === true ? { research: true } : {}),
+        };
+      }),
       model: input.model as string | undefined,
       thinking: input.thinking as string | undefined,
     };

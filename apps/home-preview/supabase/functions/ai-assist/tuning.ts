@@ -53,6 +53,7 @@ const TASK_MAXIMUM_THINKING: Partial<Record<string, ThinkingLevel>> = {
   extract_document: "medium",
   punctuate_transcript: "low",
   citation_support: "medium",
+  compare_extract: "medium",
 };
 
 const LEVEL_ORDER: ThinkingLevel[] = [

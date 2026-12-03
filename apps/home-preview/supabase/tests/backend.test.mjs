@@ -1044,3 +1044,12 @@ test('citation summary rides along on a review only in sanitized form',async()=>
  await as(ids.professor);const seen=(await call('rms_bootstrap')).reviews.find(x=>x.id===request.id)
  assert.equal(seen.citationSummary.rows.length,1);assert.equal(seen.citationSummary.documentId,undefined)
 })
+test('comparisons are private to their author and validated',async()=>{
+ await as(ids.student)
+ const save=value=>call('rms_save_record',['comparisons',value])
+ const value={id:'abcdef01-2345-4678-89ab-cdef01234567',researchId:ids.research,title:'선행연구 비교',columns:[{id:'k1',name:'연구 방법',instruction:''}],rows:[],createdBy:ids.student}
+ const saved=await save(value);assert.equal(saved.visibility,'private')
+ await failure(()=>save({...value,id:'abcdef01-2345-4678-89ab-cdef01234568',columns:[]}),'22023')
+ assert.equal((await call('rms_bootstrap')).comparisons.length,1)
+ await as(ids.professor);assert.equal(((await call('rms_bootstrap')).comparisons??[]).length,0)
+})
