@@ -17,6 +17,7 @@ import { requestScholar } from "@/lib/scholar/client";
 import { useWorkspace } from "@/lib/workspace";
 import { findReference } from "./reference-data";
 import { scholarMessage, scholarUnavailable } from "./ScholarSearch";
+import type { FetchOpenPdf } from "./OpenPdfAction";
 import { asReferenceWork, WorkCard, type ReferenceWork } from "./WorkCard";
 
 export function ReferenceLookup({
@@ -25,6 +26,7 @@ export function ReferenceLookup({
   initialTitle,
   attachTo,
   onSave,
+  onFetchPdf,
   onViewSaved,
 }: {
   materials: Material[];
@@ -32,6 +34,7 @@ export function ReferenceLookup({
   initialTitle?: string;
   attachTo?: string;
   onSave: (work: WorkMeta) => Promise<void>;
+  onFetchPdf?: (work: ReferenceWork) => FetchOpenPdf | undefined;
   onViewSaved: (id: string) => void;
 }) {
   const { mode } = useWorkspace();
@@ -197,6 +200,7 @@ export function ReferenceLookup({
             busy={!!busy || saved}
             onSave={() => void save(selected)}
             onViewSaved={onViewSaved}
+            onFetchPdf={onFetchPdf?.(selected)}
             saveLabel={attachTo ? t("서지 정보 붙이기") : undefined}
           />
           {saved && <p role="status">{t("저장했어요.")}</p>}

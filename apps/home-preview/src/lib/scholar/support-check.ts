@@ -25,8 +25,9 @@ const titleKey = (value: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "");
 
-const isPdf = (version: MaterialVersion) =>
-  version.mimeType === "application/pdf" || /\.pdf$/iu.test(version.fileName);
+const isUploadedPdf = (material: Material, version: MaterialVersion) =>
+  version.fileName !== material.work?.oa?.acquiredFileName &&
+  (version.mimeType === "application/pdf" || /\.pdf$/iu.test(version.fileName));
 
 /** 참고문헌 항목과 같은 논문으로 보이는 자료와 그 최신 PDF를 찾습니다(DOI 우선, 없으면 제목). */
 export function findSourcePdf(
@@ -56,7 +57,7 @@ export function findSourcePdf(
   if (!material) return null;
   const version = data.versions
     .filter(
-      (item) => item.materialId === material.id && !item.archivedAt && isPdf(item),
+      (item) => item.materialId === material.id && !item.archivedAt && isUploadedPdf(material, item),
     )
     .sort((a, b) => b.number - a.number)[0];
   return version ? { material, version } : null;
@@ -73,7 +74,7 @@ export function pdfMaterials(
       !item.archivedAt &&
       data.versions.some(
         (version) =>
-          version.materialId === item.id && !version.archivedAt && isPdf(version),
+          version.materialId === item.id && !version.archivedAt && isUploadedPdf(item, version),
       ),
   );
 }
@@ -102,6 +103,8 @@ export async function checkSupport({
   openFile(version: MaterialVersion): Promise<Blob>;
   signal?: AbortSignal;
 }): Promise<CitationSupport> {
+  if (!isUploadedPdf(material, version))
+    throw new Error(t("직접 올린 PDF에서만 인용 근거를 확인할 수 있어요."));
   const picked = claims.slice(0, SUPPORT_CLAIM_LIMIT);
   if (!picked.length) throw new Error(t("이 참고문헌을 인용한 본문 문장이 없어요."));
   const blob = await openFile(version);

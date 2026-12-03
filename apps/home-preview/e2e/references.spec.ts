@@ -1,6 +1,6 @@
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import type { Material } from "../src/lib/domain";
+import type { Material, MaterialVersion } from "../src/lib/domain";
 import {
   HANDLED,
   mockServer,
@@ -29,10 +29,15 @@ const work = {
   journal: cslJson["container-title"],
 };
 
-async function openMaterials(page: Page, initial: Material[] = []) {
+async function openMaterials(
+  page: Page,
+  initial: Material[] = [],
+  initialVersions: MaterialVersion[] = [],
+) {
   await signInAs(page, OWNER);
   const server = await mockServer(page);
   const materials = [...initial];
+  const versions = [...initialVersions];
   server.rpc("rms_bootstrap", () => ({
     ...WORKSPACE,
     researches: WORKSPACE.researches.map((research) => ({
@@ -40,11 +45,21 @@ async function openMaterials(page: Page, initial: Material[] = []) {
       citationStyle: "apa7",
     })),
     materials,
+    versions,
   }));
   server.rpc("rms_save_record", (body) => {
-    const { p_kind, p_value } = body as { p_kind: string; p_value: Material };
+    const { p_kind, p_value } = body as {
+      p_kind: string;
+      p_value: Material | MaterialVersion;
+    };
+    if (p_kind === "versions") {
+      expect("materialId" in p_value).toBe(true);
+      const version = { ...(p_value as MaterialVersion), createdBy: OWNER.id };
+      versions.push(version);
+      return version;
+    }
     expect(p_kind).toBe("materials");
-    const value = { ...p_value, createdBy: OWNER.id };
+    const value = { ...(p_value as Material), createdBy: OWNER.id };
     const index = materials.findIndex(({ id }) => id === value.id);
     if (index < 0) materials.push(value);
     else materials[index] = value;
@@ -55,7 +70,7 @@ async function openMaterials(page: Page, initial: Material[] = []) {
   await expect(
     panel.getByRole("radio", { name: "자료", exact: true }),
   ).toBeVisible();
-  return { server, panel, materials };
+  return { server, panel, materials, versions };
 }
 
 test("학술 검색에 한글을 입력하면 안내하고 서버를 호출하지 않는다", async ({
@@ -70,7 +85,9 @@ test("학술 검색에 한글을 입력하면 안내하고 서버를 호출하�
   const search = panel.getByRole("button", { name: "검색", exact: true });
   await input.fill("박사과정 지도 피드백");
   await search.click();
-  const notice = panel.getByRole("alert").filter({ hasText: "영어 검색어만 지원해요" });
+  const notice = panel
+    .getByRole("alert")
+    .filter({ hasText: "영어 검색어만 지원해요" });
   await expect(notice).toBeVisible();
   expect(server.count("scholar")).toBe(0);
 
@@ -370,3 +387,257 @@ test("참고문헌 PDF의 첫 쪽에서 DOI를 찾지 못하면 제목을 확인
     work: { doi },
   });
 });
+
+function referencesPdf(lines: string[]) {
+  const escape = (line: string) => line.replace(/[()\\]/g, "\\$&");
+  const content = [
+    "BT /F1 11 Tf 50 750 Td 16 TL",
+    ...lines.map((line) => `(${escape(line)}) Tj T*`),
+    "ET",
+  ].join("\n");
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets = objects.map((object, index) => {
+    const offset = pdf.length;
+    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+    return offset;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets)
+    pdf += `${String(offset).padStart(10, "0")} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return Buffer.from(pdf);
+}
+
+const fileCors = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "authorization, content-type",
+  "access-control-allow-methods": "POST, PUT, GET, OPTIONS",
+};
+
+for (const { width, height, theme } of [
+  { width: 1440, height: 900, theme: "light" },
+  { width: 390, height: 844, theme: "dark" },
+]) {
+  test(`열린 원문을 자료 PDF로 저장하고 업로드 PDF에서 선택한 참고문헌을 가져온다 (${width} ${theme})`, async ({
+    page,
+    context,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height });
+    await context.addCookies([
+      {
+        name: "margin-theme",
+        value: theme,
+        url: testInfo.project.use.baseURL!,
+      },
+    ]);
+    const source: Material = {
+      id: "ed3d8cea-f0a5-4b32-a766-9621809d674a",
+      title: "Uploaded paper with a reference list",
+      type: "reference",
+      researchId: RESEARCH_ID,
+      createdAt: "2026-12-03T00:00:00Z",
+      updatedAt: "2026-12-03T00:00:00Z",
+      createdBy: OWNER.id,
+      visibility: "private",
+    };
+    const paper = referencesPdf([
+      "Paper",
+      "References",
+      "Lee, J. (2021). A citation with a DOI. Journal. doi: 10.1234/keep",
+      "Stone, A. (2023). Another extended reference title. Journal.",
+    ]);
+    const sourceVersion: MaterialVersion = {
+      ...source,
+      id: "pdf-reference-source",
+      materialId: source.id,
+      number: 1,
+      fileName: "references.pdf",
+      mimeType: "application/pdf",
+      storagePath: "synthetic/reference-source.pdf",
+      size: paper.length,
+    };
+    const oa = {
+      url: "https://journals.plos.org/example.pdf",
+      license: "cc-by",
+      source: "unpaywall",
+      version: "publishedVersion",
+    };
+    const existing =
+      width === 390
+        ? [
+            {
+              ...source,
+              id: "6ab86c8b-baa0-45d8-ade8-fbb00c468759",
+              title,
+              externalUrl: `https://doi.org/${doi}`,
+              work: {
+                cslJson,
+                doi,
+                oa: { ...oa, source: "openalex" as const },
+              },
+            },
+          ]
+        : [];
+    const { server, panel, materials, versions } = await openMaterials(
+      page,
+      [source, ...existing],
+      [sourceVersion],
+    );
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    server.fn("scholar", async (body, route) => {
+      const request = body as Record<string, unknown>;
+      if (request.action === "search")
+        return { works: [{ ...work, oa }], cached: false };
+      if (request.action === "fetch_oa") {
+        expect(request).toEqual({ action: "fetch_oa", doi });
+        await route.fulfill({
+          headers: {
+            ...fileCors,
+            "content-type": "application/pdf",
+            "access-control-expose-headers": "x-scholar-oa",
+            "x-scholar-oa": encodeURIComponent(JSON.stringify(oa)),
+          },
+          body: paper,
+        });
+        return HANDLED;
+      }
+      expect(request.action).toBe("reference_lookup");
+      if (request.doi) {
+        expect(request).toEqual({
+          action: "reference_lookup",
+          doi: "10.1234/keep",
+        });
+        return {
+          item: {
+            type: "article-journal",
+            title: "A citation with a DOI",
+            DOI: request.doi,
+          },
+        };
+      }
+      expect(request).toEqual({
+        action: "reference_lookup",
+        title: "Another extended reference title",
+        year: 2023,
+      });
+      return { item: { type: "article-journal", title: request.title } };
+    });
+    const fileWrites: string[] = [];
+    await page.route(
+      (url) => url.pathname.startsWith("/upload/") || url.pathname === "/file",
+      async (route) => {
+        const request = route.request();
+        const pathname = new URL(request.url()).pathname;
+        if (request.method() === "OPTIONS")
+          return route.fulfill({ status: 204, headers: fileCors });
+        if (pathname === "/file")
+          return route.fulfill({
+            headers: fileCors,
+            contentType: "application/pdf",
+            body: paper,
+          });
+        fileWrites.push(pathname);
+        if (pathname === "/upload/start") {
+          expect(request.postDataJSON()).toMatchObject({
+            size: paper.length,
+            mimeType: "application/pdf",
+          });
+          return route.fulfill({
+            headers: fileCors,
+            json: { uploadId: "mock-open-pdf", partSize: 100000 },
+          });
+        }
+        if (pathname === "/upload/part") {
+          expect(request.postDataBuffer()).toEqual(paper);
+          return route.fulfill({
+            headers: fileCors,
+            json: { partNumber: 1, etag: "mock-etag" },
+          });
+        }
+        expect(pathname).toBe("/upload/complete");
+        return route.fulfill({ headers: fileCors, json: { ok: true } });
+      },
+    );
+
+    await panel.getByRole("radio", { name: "논문 찾기" }).click();
+    await panel
+      .getByRole("searchbox", { name: "논문 검색어" })
+      .fill("research supervision");
+    await panel.getByRole("button", { name: "검색", exact: true }).click();
+    const fetchButton = panel.getByRole("button", {
+      name: "열린 원문 가져오기",
+      exact: true,
+    });
+    await expect(fetchButton).toBeVisible();
+    await mkdir("test-results/w-shots", { recursive: true });
+    await page.screenshot({
+      path: `test-results/w-shots/w3-oa-${width}-${theme}.png`,
+      animations: "disabled",
+    });
+    if (existing.length) {
+      await panel.getByRole("button", { name: "자료에서 보기" }).click();
+      await expect(
+        panel.locator(".materials-peek").getByRole("heading", { name: title }),
+      ).toBeVisible();
+    }
+    await fetchButton.click();
+    await expect.poll(() => versions.length).toBe(2);
+    const acquired = materials.find((item) => item.title === title)!;
+    expect(acquired.id).toBe(existing[0]?.id ?? acquired.id);
+    expect(materials.filter((item) => item.title === title)).toHaveLength(1);
+    expect(acquired.work?.oa).toMatchObject({
+      ...oa,
+      acquiredFileName: versions[1].fileName,
+    });
+    expect(versions[1]).toMatchObject({
+      materialId: acquired.id,
+      mimeType: "application/pdf",
+      size: paper.length,
+    });
+    expect(fileWrites).toEqual([
+      "/upload/start",
+      "/upload/part",
+      "/upload/complete",
+    ]);
+    await expect(fetchButton).toBeHidden();
+    if (existing.length)
+      await panel.getByRole("button", { name: "목록", exact: true }).click();
+
+    await panel.getByRole("radio", { name: "자료", exact: true }).click();
+    await panel.getByRole("button", { name: "참고문헌 가져오기" }).click();
+    await panel.getByRole("combobox", { name: /참고문헌을 찾을 PDF/ }).click();
+    await expect(
+      page.getByRole("option", { name: title, exact: true }),
+    ).toHaveCount(0);
+    await page.getByRole("option", { name: source.title }).click();
+    await panel.getByRole("button", { name: "PDF에서 참고문헌 찾기" }).click();
+    await expect(panel.getByText("새 2개 · 이미 있음 0개")).toBeVisible();
+    await page.screenshot({
+      path: `test-results/w-shots/w3-import-${width}-${theme}.png`,
+      animations: "disabled",
+    });
+    expect(
+      await panel.evaluate(
+        (element) => element.scrollWidth - element.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
+    await panel
+      .getByRole("checkbox", { name: "Another extended reference title" })
+      .click();
+    await panel.getByRole("button", { name: "나만 보기로 가져오기" }).click();
+    await expect(panel.getByText("참고문헌 1개를 가져왔어요.")).toBeVisible();
+    expect(materials.map((item) => item.title)).toEqual([
+      source.title,
+      title,
+      "A citation with a DOI",
+    ]);
+  });
+}
