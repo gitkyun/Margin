@@ -14,6 +14,9 @@
 - 영향: 목록 출처 표시, 상세 "나온 기록", 할 일 보기 "기록" 필터(`TasksHome.tsx:283`)
 - 수정 방향: 마지막 대체를 없애거나, `sourceRecordId` 도입 이전에 만든 할 일에만 적용. 예전 데이터를 `sourceRecordId`로 채우는 방식이면 DB 마이그레이션 → 결정 필요
 
+- 교차 검증(별도 에이전트, 미리보기 빌드에서 처음부터 재현, 12-05): 재현됨. 씨앗 데이터의 "연구 동의서 초안 작성"(피드백 없이 제6차 준비에만 들어 있음)도 줄 출처가 "제6차 논문 지도"로 나옴. 마지막 대체 한 줄을 지우면 "직접 추가"로 돌아오고 "가져간 미팅"은 그대로. 기록에서 할 일을 만드는 모든 경로는 이미 `sourceRecordId`를 넣고 있어 DB 마이그레이션 불필요. 바꿔야 할 테스트: `tests/task-groups.test.ts:94`
+- 수정 방향(확정): 대체 줄 삭제. 예전 데이터 중 `taskIds`로만 이어진 할 일은 "직접 추가"로 보이게 됨(설계서 03-home §92와 일치)
+
 ## TF-D02 · P3 · 빈 상태 문구가 지금 고른 상태·칩을 반영하지 않음 · DR-COPY·TF-033·TF-095
 - 재현: 할 일 보기 → 상태 "완료" (완료한 할 일이 없을 때)
 - 실제: "남은 할 일이 없어요." + "할 일 추가" 버튼
@@ -47,12 +50,14 @@
 - 실제: 저장되고 칸은 비지만 `document.activeElement`가 BODY. 이어서 쓰려면 칸을 다시 눌러야 함. 칸이 열린 상태에서 "할 일 추가"를 다시 눌러도 초점이 버튼에 머물고 칸으로 가지 않음
 - 기대: 저장 뒤 같은 칸에 초점이 남아 다음 할 일을 바로 적음(빠른 추가 줄의 목적)
 - 원인: `components/tasks/TaskRow.tsx` `QuickAdd`가 저장 중 `disabled={busy}`로 칸을 막아 브라우저가 초점을 버림. 저장 뒤 다시 초점을 주지 않음. 홈·옆 창 할 일 빠른 추가도 같은 컴포넌트. 옆 창(1440)에서 저장 뒤 초점 BODY로 같은 현상 확인
+- 교차 검증: 재현됨. `disabled` 대신 `readOnly`+`aria-busy`, 저장 뒤 다시 초점을 주면 두 번째 제목을 바로 이어 써서 저장됨
 
 ## TF-D06 · P2 · 목록 위 필터 선택 상자의 접근성 이름이 "전체, 전체"처럼 값만 두 번 읽힘 · DR-A11Y-01·TF-038·TF-039
 - 재현: 할 일 보기 → "우선순위"·"기록" 필터의 combobox 접근성 이름 확인
 - 실제: `aria-label="전체, 전체"`, `"모든 기록, 모든 기록"`. "높음"으로 바꾸면 `"전체, 높음"`. 화면 읽기 프로그램에 무엇을 거르는 상자인지가 나오지 않음
 - 기대: "우선순위, 전체"(코드 주석의 "이름, 현재 값" 규칙)
 - 원인: `components/experience.tsx` `SelectField`가 이름을 찾을 때 `:scope > span:first-child`를 쓰는데, `<label>우선순위<SelectField/></label>` 구조에서 첫 자식 span이 자기 자신(`.select-field-host`)이라 처음 값 "전체"를 이름으로 잡음. 공용 래퍼라 `<label>글자<SelectField/>` 모양을 쓰는 다른 필터에도 퍼짐(다른 묶음에서 확인)
+- 교차 검증: 재현됨(피드백 보기 "기록" 필터도). 선택자를 `:scope > span:first-child:not(.select-field-host)`로 바꾸면 "우선순위, 전체"·"기록, 모든 기록". 영향은 `TasksHome.tsx:352·367·384·613` 네 곳뿐, 다른 창의 이름은 그대로임을 확인
 - 비교: 할 일 추가 창·항목 상세의 선택 상자는 `Choice`에 label을 직접 넘겨 "우선순위, 낮음"처럼 정상
 
 ## TF-D07 · P2 · 할 일 화면의 작은 누르는 대상(휴대폰에서 40×40 미달) · DR-AFF-01
@@ -75,6 +80,8 @@
 - 기대: `<label>` 안 글자를 누르면 체크(줄 높이 48px 전체가 누르는 영역). 휴대폰 너비에서는 24×24만 눌리면 40×40 기준에도 못 미침
 - 원인: Montage `Checkbox`가 버튼 앞에 숨은 `<input type="radio" aria-hidden>`(VirtualCheckboxInput)을 그린다. `<label>`은 첫 번째 입력 요소인 이 숨은 input을 누르고, 체크 상태는 버튼 클릭에서만 바뀐다. `<label …><Checkbox/>글자</label>` 모양이 앱 안에 26곳(`ResultEditorDialog.tsx:294·321`, `MeetingsPage.tsx:2022`, `RecordingPanel.tsx:879·895` 등)
 - 수정 방향: 체크박스에 id를 주고 `label htmlFor`로 버튼을 가리키게 하는 공용 래퍼 하나로 바꿈(원인 한 곳)
+
+- 교차 검증: 재현됨. 원인은 `Montage Checkbox`가 `<form>` 안에서만 숨은 input을 버튼 앞에 그려서, `<form>` 안에 있는 `<label>`만 깨짐. 지금 깨진 곳 8곳(`ResultEditorDialog.tsx:294·321`, `MeetingsPage.tsx:2022·2045·2090·2130`, `PlanningPage.tsx:867`, `ReviewComposeDialog.tsx:364`), 폼 밖이라 지금은 되지만 같은 모양 9곳. `useId`+`htmlFor` 공용 `LabeledCheckbox`로 글자 클릭 한 번에 한 번만 바뀌고 Space도 정상임을 확인
 
 ## TF-D10 · P3 · 휴대폰 390에서 상태 세그먼트 "보관함"이 잘려 보임 · DR-LAYOUT(잘림)·TF-035
 - 재현: 390×844, 할 일 보기
