@@ -19,7 +19,7 @@
 |---|---|
 | 1. 기능 인벤토리(7묶음) | 완료 — 2,204항목 |
 | 2. .tsx 목록 대조 | 완료(아래) |
-| 3. 실제 사이트 검수 | 대기(로그인 필요) |
+| 3. 실제 사이트 검수 | 공개 화면 끝, 나머지는 로그인 대기 |
 | 4. P0~P2 교차 검증 | 대기 |
 | 5. 근본 원인별 수정·PR | 대기(푸시 권한 필요) |
 | 6. 배포 후 재확인 | 대기 |
@@ -35,7 +35,7 @@
 | 옆 창·연구 도우미 | checklist/sidepanel-assistant.md | 258 | 대기 | — |
 | 셸·설정·계정·목록 | checklist/shell-settings-account.md | 341 | 대기 | — |
 | 교수 검토·일정 조율 | checklist/professor-review-schedule.md | 248 | 대기 | — |
-| 공개 화면 | checklist/public.md | 236 | 대기 | — |
+| 공개 화면 | checklist/public.md | 236 | 끝 — [x]97 [!]3 [?]1 [~]51 [-]84 | receipts/public.md (PUB-01~07, N-PUB-01) |
 
 ## .tsx 목록 대조 (2026-12-04)
 
