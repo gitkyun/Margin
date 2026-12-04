@@ -52,7 +52,7 @@
 [할 수 없는 검사]
 - 명령 실행·브라우저·캡처를 할 수 없는 환경이면 그 증거가 필요한 항목은 '미검증'에 이유와 함께 적고 판정은 PARTIAL(일부 가능) 또는 BLOCKED(필수 증거 전부 불가)다. 해 보지 않은 검사를 통과로 쓰지 않는다.
 - 시각 변경(C1~C3)인데 렌더링을 보지 못했으면 시각 PASS를 내지 않는다.
-- 렌더링할 수 있으면: apps/home-preview에서 미리보기 모드(VITE_SUPABASE_URL과 VITE_SUPABASE_PUBLISHABLE_KEY를 비우고 실행)로 연다. 기본 범위는 390·1440 × 라이트·다크, 공용 부품·토큰 변경은 360·390·768·1024·1440 전부. 한국어 화면만 본다.
+- 렌더링할 수 있으면: apps/home-preview에서 미리보기 모드(VITE_SUPABASE_URL과 VITE_SUPABASE_PUBLISHABLE_KEY를 비우고 실행)로 연다. 기본 범위는 390·1440 × 라이트·다크, 공용 부품·토큰 변경은 360·390·1280·1440. 태블릿 폭은 보지 않는다. 한국어 화면만 본다.
 - 실행할 수 있으면: python3 scripts/check_repository.py, apps/home-preview에서 npm run typecheck, npm test, npm run test:backend, npm run test:sites, npm run build, npm run qa:l1, 필요하면 npm run test:e2e, node scripts/qa/layout-probe.mjs --check. test:live와 supabase/scripts/check-*.mjs는 실행하지 않는다.
 
 [사용자에게 알리는 기준: 한국어, 세 줄 이내, PR 링크 포함]

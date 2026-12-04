@@ -28,7 +28,7 @@
 
 - 노출 브랜드는 한글 **마진**(로고·워드마크 이미지와 영문 자산은 Margin), 슬로건 ‘흩어진 기록을 모아, 다음 연구가 되도록’, AI 역할명 연구 도우미. 기존 RMS·Margin 저장 키·DB·코드 식별자를 일괄 교체하지 않는다.
 - 사용자에게 보이는 문구(화면·알림·오류·접근성 이름·메타데이터)는 [UX 라이팅 원칙](docs/design/ux-writing.md)을 따른다: 해요체, 용어표(할 일·수정 방법·AI 제안·선택·버전·검토 요청), 상태 구분(선택≠완료, 링크 생성≠전송, 수정 내용 확인≠승인, 저장≠버전). 문구만 바꾸고 DB 필드·상태값·함수·API 계약은 바꾸지 않는다.
-- 화면을 바꾸면 [UI 품질 기준](docs/design/ui-quality.md)으로 360·390·768·1024·1440px, 라이트·다크, 키보드·동작 줄이기를 확인한다. 한국어 줄바꿈·잘림은 글꼴 축소나 문장 자르기보다 원인(컨테이너·줄바꿈 규칙·배치)부터 고친다.
+- 화면을 바꾸면 [UI 품질 기준](docs/design/ui-quality.md)으로 모바일(360·390)과 데스크톱(1280·1440), 라이트·다크, 키보드·동작 줄이기를 확인한다. 한국어 줄바꿈·잘림은 글꼴 축소나 문장 자르기보다 원인(컨테이너·줄바꿈 규칙·배치)부터 고친다.
 - 시각 기준은 디자인 시스템 **패딩(Padding)**: Wanted Montage 4.2.0 원본을 이식하고 빈 곳을 SEED·토스 TDS 방식으로 채운다([패딩 규칙](docs/design/padding-guidelines.md), [디자인 기준](docs/design/README.md)). 색·크기는 패딩 토큰과 공용 부품(`src/components/ui/*`)을 쓰고 hex 색상표·`.dark` 블록·새 전역 덮어쓰기 CSS(`*-refinements.css` 등)를 만들지 않는다. 글자 색은 토큰 값만 쓰고, 대비가 부족하면 토큰 변경을 제안해 사용자 승인을 받는다(2026-12-04). 테마는 Montage ThemeProvider(쿠키 `margin-theme`) 하나.
 - Kokonut 부품(연구 도우미·계정 메뉴, [매핑표](docs/design/kokonut-map.md))은 2026-12-02부터 원본 유지 예외가 해제됐다. 패딩 토큰·부품 규칙으로 흡수하고, 출처·라이선스 표기([MIT](apps/home-preview/THIRD_PARTY_NOTICES.md))는 유지한다.
 - 한국어 카피가 원문, Pretendard·브랜드 블루. 일본어는 한국어 원문을 열쇠로 한 사전(`apps/home-preview/src/i18n/ja`)으로 제공하고 [일본어 문구 기준](docs/design/ux-writing-ja.md)을 따른다. 화면 문구는 `t("한국어 원문")`으로 쓰고 사전에 일본어를 함께 넣는다(`node scripts/i18n-scan.mjs`와 `tests/i18n.test.ts`가 빠진 문구를 잡는다). 소개 Cloud Shader는 유지하고 로그인 후 화면에는 구름 셰이더를 쓰지 않는다.
