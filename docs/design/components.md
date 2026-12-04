@@ -38,7 +38,7 @@ npm --prefix apps/home-preview run dev
 | Dialog | `components/ui/dialog.tsx` | 면을 두꺼운 유리로 | 29개 파일 |
 | Menu | `components/ui/dropdown-menu.tsx` | 면을 보통 유리로 | 18개 파일 |
 | Select | `components/experience.tsx` `Choice` | 목록 면을 보통 유리로 | 19개 파일 |
-| Checkbox · Switch | Montage | 그대로(유리 없음) | |
+| Checkbox · Switch | Montage | 평상시 그대로. 누름·손잡이 유리는 [glass.md](glass.md)가 기준 | |
 | Input · Field | `components/ui/input.tsx`, `common.tsx` `Field` | 그대로 | |
 | Tooltip | `components/ui/hint.tsx` | 그대로 | |
 | Empty · Toast | `common.tsx` `EmptyState`, sonner | 그대로 | |

@@ -48,7 +48,7 @@
 
 ## 2-1. 2026-11-09 다듬기에서 정한 것
 
-- **다크 표면 층위.** Montage 기본 다크는 바탕이 `#0F0F10`이라 마진 화면에서 너무 어두웠습니다. 새 색을 만들지 않고 같은 Montage `coolNeutral` 단계 중에서 고릅니다: 바탕 15, 작업 면·사이드바 17, 떠 있는 면(`--surface-raised`) 22. 이 선택은 `src/design/tokens.css`의 `[data-theme="dark"]` 블록 한 곳에만 둡니다.
+- **[2026-12-02 대체: 다크 바탕·표면은 Montage 원본 값으로 되돌림, [결정 기록](../decisions.md) D-DS-03]** **다크 표면 층위.** Montage 기본 다크는 바탕이 `#0F0F10`이라 마진 화면에서 너무 어두웠습니다. 새 색을 만들지 않고 같은 Montage `coolNeutral` 단계 중에서 고릅니다: 바탕 15, 작업 면·사이드바 17, 떠 있는 면(`--surface-raised`) 22. 이 선택은 `src/design/tokens.css`의 `[data-theme="dark"]` 블록 한 곳에만 둡니다.
 - **상호작용 토큰.** `--hover-line`(누를 수 있는 카드 테두리), `--hover-fill`(호버 면), `--selected-fill`·`--selected-line`(선택 면·테두리). 호버는 중립, 선택은 브랜드로 나눕니다. 카드 호버에서 위로 들썩이는 움직임은 쓰지 않습니다.
 - **보기 전환.** `Segments`는 Montage `SegmentedControl` 위에 개수 표시만 더합니다. 화면마다 만들던 `.segmented`·`.rms-segments` 자체 CSS는 지웠습니다. 다크에서는 Montage 선택 면이 트랙보다 어두워 보여 `coolNeutral-30`으로 띄웁니다.
 - **툴팁.** `components/ui/hint.tsx`의 `Hint`(Montage Tooltip). 이름 한 줄 + 요약 한 줄. 사이드바 요약은 `lib/nav-preview.ts`가 지금 연구의 기록에서만 셉니다.
