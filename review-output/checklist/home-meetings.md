@@ -131,11 +131,11 @@
 - [ ] HM-111 미리보기 "진행 중인 시간 조율: {title}" + "응답 보기" — `/schedule/<id>` (`NextMeetingPreview.tsx:93`, `NextMeetingPreview.tsx:158`)
 - [ ] HM-112 미리보기 다음 미팅 — 시각·제목·"미팅 목표"·요약("가져갈 할 일 {done}/{total} 끝냄 · 보여 줄 글·자료 {count}개 · 질문 {count}개" / "가져갈 준비물이 없어요." / "아직 준비한 내용이 없어요.") (`NextMeetingPreview.tsx:128`)
 - [ ] HM-113 미리보기 "미팅 준비하기"·"기록 열기" (`NextMeetingPreview.tsx:144`, `NextMeetingPreview.tsx:149`)
-- [ ] HM-114 "미팅 만들기" 창 — `?new=1`(또는 `&date=`)로 열리고 주소의 new·intent가 지워짐, 제목 "미팅 만들기"/"기록할 미팅 만들기"와 설명 (`MeetingsPage.tsx:149`, `MeetingsPage.tsx:267`)
-- [ ] HM-115 "미팅 이름" 입력(예: 제6차 논문 지도) — 비우고 만들면 "미팅 이름을 입력해 주세요." (`MeetingsPage.tsx:286`, `MeetingsPage.tsx:191`)
-- [ ] HM-116 "날짜"·"시각" — 시각은 날짜가 있어야 켜짐, 미팅 주기가 있으면 미리 채우고 "미팅 주기 기준으로 미리 채웠어요. 직접 바꿀 수 있어요."(직접 바꾸면 사라짐). 달력에서 날짜를 눌러 왔으면 그 날짜 (`MeetingsPage.tsx:294`, `MeetingsPage.tsx:314`)
+- [x] HM-114 "미팅 만들기" 창 — `?new=1`(또는 `&date=`)로 열리고 주소의 new·intent가 지워짐, 제목 "미팅 만들기"/"기록할 미팅 만들기"와 설명 (`MeetingsPage.tsx:149`, `MeetingsPage.tsx:267`) ⟦창 "미팅 만들기", 설명 "날짜는 나중에 정해도 돼요.", 주소 new 지워짐⟧
+- [!] HM-115 "미팅 이름" 입력(예: 제6차 논문 지도) — 비우고 만들면 "미팅 이름을 입력해 주세요." (`MeetingsPage.tsx:286`, `MeetingsPage.tsx:191`) ⟦빈 이름 → 브라우저 기본 말풍선 → HM-D03⟧
+- [~] HM-116 "날짜"·"시각" — 시각은 날짜가 있어야 켜짐, 미팅 주기가 있으면 미리 채우고 "미팅 주기 기준으로 미리 채웠어요. 직접 바꿀 수 있어요."(직접 바꾸면 사라짐). 달력에서 날짜를 눌러 왔으면 그 날짜 (`MeetingsPage.tsx:294`, `MeetingsPage.tsx:314`) ⟦날짜 2026.12.19·시각 15:30 키 입력 저장. 날짜 없을 때 시각 꺼짐은 처음 열 때 disabled=true로 확인⟧
 - [ ] HM-117 "시간 같이 정하기" — 일반 만들기에서만, 창을 닫고 적은 제목과 함께 `?type=poll&new=poll&title=`로 시간 조율 창 (`MeetingsPage.tsx:321`)
-- [ ] HM-118 만들기 저장 "미팅 만들기" — 서버에 저장, "미팅을 만들었어요", 일반은 `?mode=prepare`, 녹음 의도면 `?mode=record#meeting-recording`으로 이동. 새로고침 확인 (`MeetingsPage.tsx:189`, `MeetingsPage.tsx:342`)
+- [x] HM-118 만들기 저장 "미팅 만들기" — 서버에 저장, "미팅을 만들었어요", 일반은 `?mode=prepare`, 녹음 의도면 `?mode=record#meeting-recording`으로 이동. 새로고침 확인 (`MeetingsPage.tsx:189`, `MeetingsPage.tsx:342`) ⟦"미팅을 만들었어요", ?mode=prepare 새 기록⟧
 - [ ] HM-119 만들기 "취소"·X·Esc·바깥 클릭 — 입력한 것이 있으면 "저장하지 않고 닫을까요?" 확인("계속 작성"/"버리고 닫기"), 저장 중에는 닫히지 않음 (`shared.tsx:168`)
 - [ ] HM-120 "서면 피드백 붙여넣기" 창 — `?new=written` 또는 `?new=1&intent=written`으로 열림 (`MeetingsPage.tsx:137`, `WrittenFeedbackDialog.tsx:135`)
 - [ ] HM-121 서면 "제목" — 기본값 "{month}월 {day}일 서면 피드백", 비우면 "제목을 적어 주세요." (`WrittenFeedbackDialog.tsx:146`)
@@ -149,24 +149,24 @@
 - [ ] HM-129 없는 미팅 — "미팅을 열 수 없어요" 빈 상태와 "미팅 목록" 뒤로 링크 (`MeetingsPage.tsx:251`)
 
 ## 기록 머리 (`/r/:researchId/meetings/:meetingId` · `components/meetings/RecordHeader.tsx`)
-- [ ] HM-130 "미팅" 뒤로 링크 — 미팅 목록으로 (`RecordHeader.tsx:126`)
-- [ ] HM-131 제목 "{title}, 이름 고치기" — 누르면 입력 칸, Enter·바깥 클릭으로 저장(200자), Esc 취소, 빈 값·같은 값은 저장 안 함. 새로고침 확인 (`RecordHeader.tsx:365`, `RecordHeader.tsx:381`)
-- [ ] HM-132 상태 배지 — 미팅 상태 또는 "서면 피드백 · {source}" (`RecordHeader.tsx:139`)
+- [~] HM-130 "미팅" 뒤로 링크 — 미팅 목록으로 (`RecordHeader.tsx:126`) ⟦뒤로 링크 표시만⟧
+- [!] HM-131 제목 "{title}, 이름 고치기" — 누르면 입력 칸, Enter·바깥 클릭으로 저장(200자), Esc 취소, 빈 값·같은 값은 저장 안 함. 새로고침 확인 (`RecordHeader.tsx:365`, `RecordHeader.tsx:381`) ⟦저장 정상, 초점 BODY → HM-D04⟧
+- [x] HM-132 상태 배지 — 미팅 상태 또는 "서면 피드백 · {source}" (`RecordHeader.tsx:139`) ⟦준비 중/취소 배지⟧
 - [ ] HM-133 날짜·시각 버튼 "날짜·시각 바꾸기, 지금 {when}" — 누르면 미팅 정보 편집 창 (`RecordHeader.tsx:150`)
 - [ ] HM-134 공개 범위 선택(작게) — 공동연구일 때만, 바꾸면 바로 저장. 새로고침 확인 (`RecordHeader.tsx:159`)
 - [ ] HM-135 준비 모드 "녹음 시작"(파란) — 기록 구획으로 옮기고 녹음 패널로 스크롤 (`RecordHeader.tsx:170`, `MeetingsPage.tsx:1233`)
 - [ ] HM-136 준비 모드 "기록 남기기" — 기록 구획으로 (`RecordHeader.tsx:174`)
 - [ ] HM-137 작성 중 모드 "녹음 시작"(테두리) (`RecordHeader.tsx:181`)
 - [ ] HM-138 "기록 완료로 바꾸기" — 상태가 기록 완료로 저장, "기록 완료로 바꿨어요." 새로고침 확인 (`RecordHeader.tsx:185`)
-- [ ] HM-139 "기록 메뉴"(⋯) 열기 (`RecordHeader.tsx:197`)
+- [x] HM-139 "기록 메뉴"(⋯) 열기 (`RecordHeader.tsx:197`)
 - [ ] HM-140 메뉴 "기록 정보 편집" — 미팅 정보 편집 창 (`RecordHeader.tsx:208`)
 - [ ] HM-141 메뉴 "홈의 다음 미팅으로 지정" — 준비 중·서면 아님·아직 지정 안 됨일 때, 연구에 저장 "홈의 다음 미팅으로 지정했어요", 홈 다음 미팅 카드가 바뀜. 새로고침 확인 (`RecordHeader.tsx:216`)
 - [ ] HM-142 메뉴 "기록 보기"/"준비 내용 보기" — 구획 전환(서면 아님) (`RecordHeader.tsx:233`)
-- [ ] HM-143 메뉴 "미팅 취소" — 준비 중일 때, "미팅을 취소할까요?"/"기록과 준비한 내용은 그대로 남아요." 확인 → "미팅 취소" 누르면 저장, "미팅을 취소했어요."; 확인 창 취소·Esc면 그대로 (`RecordHeader.tsx:257`, `RecordHeader.tsx:99`)
-- [ ] HM-144 메뉴 "취소 되돌리기" — 취소한 미팅일 때, 준비 중으로 저장, "취소를 되돌렸어요." (`RecordHeader.tsx:244`)
-- [ ] HM-145 메뉴 "보관" — 보관 저장, "보관했어요." + "되돌리기". 새로고침 확인 (`RecordHeader.tsx:263`)
+- [x] HM-143 메뉴 "미팅 취소" — 준비 중일 때, "미팅을 취소할까요?"/"기록과 준비한 내용은 그대로 남아요." 확인 → "미팅 취소" 누르면 저장, "미팅을 취소했어요."; 확인 창 취소·Esc면 그대로 (`RecordHeader.tsx:257`, `RecordHeader.tsx:99`) ⟦확인 "미팅을 취소할까요?"/"기록과 준비한 내용은 그대로 남아요." → 취소 저장⟧
+- [x] HM-144 메뉴 "취소 되돌리기" — 취소한 미팅일 때, 준비 중으로 저장, "취소를 되돌렸어요." (`RecordHeader.tsx:244`) ⟦메뉴 "취소 되돌리기" → "취소를 되돌렸어요."⟧
+- [!] HM-145 메뉴 "보관" — 보관 저장, "보관했어요." + "되돌리기". 새로고침 확인 (`RecordHeader.tsx:263`) ⟦보관 저장 정상, 되돌리기 무반응 → HM-D07⟧
 - [ ] HM-146 띠 "녹음이 끝나지 않은 기록이에요." + "기록 완료로 바꾸기"/"준비 중으로 되돌리기" — 각각 저장 (`RecordHeader.tsx:296`)
-- [ ] HM-147 띠 "취소한 미팅이에요." + "취소 되돌리기" (`RecordHeader.tsx:318`)
+- [!] HM-147 띠 "취소한 미팅이에요." + "취소 되돌리기" (`RecordHeader.tsx:318`) ⟦mode=prepare 주소에서 띠 안 나옴 → HM-D06⟧
 - [ ] HM-148 띠 "미팅 날짜가 지났어요." + "기록 남기기" — 날짜가 지난 준비 중 미팅의 준비 보기에서 (`RecordHeader.tsx:341`)
 
 ## 기록 화면 구획·준비 (`/r/:researchId/meetings/:meetingId?mode=prepare` · `pages/student/MeetingsPage.tsx`)
