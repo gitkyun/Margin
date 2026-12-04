@@ -134,15 +134,15 @@
 - [ ] TF-110 X·Esc·바깥 클릭 — 입력이 있으면 "저장하지 않고 닫을까요?" 확인 (`shared.tsx:168`)
 
 ## 할 일 창(사이드 창) (`연구 화면의 사이드 창 · 할 일 탭` · `TasksPanel.tsx`)
-- [ ] TF-111 창 제목 "할 일" (`TasksPanel.tsx:109`)
-- [ ] TF-112 "할 일 추가" + 아이콘 — 빠른 추가 줄 열기(원고 화면이면 그 글에 연결되어 저장) (`TasksPanel.tsx:110`, `TasksPanel.tsx:80`)
-- [ ] TF-113 "할 일 화면에서 보기" 아이콘 링크 — `/r/:id/tasks`로 이동 (`TasksPanel.tsx:118`)
+- [x] TF-111 창 제목 "할 일" (`TasksPanel.tsx:109`)
+- [!] TF-112 "할 일 추가" + 아이콘 — 빠른 추가 줄 열기(원고 화면이면 그 글에 연결되어 저장) (`TasksPanel.tsx:110`, `TasksPanel.tsx:80`) ⟦빠른 추가 열림·저장·토스트, 저장 뒤 초점 BODY → TF-D05. 머리 버튼 28×28 → TF-D07⟧
+- [x] TF-113 "할 일 화면에서 보기" 아이콘 링크 — `/r/:id/tasks`로 이동 (`TasksPanel.tsx:118`) ⟦링크 href /r/:id/tasks⟧
 - [ ] TF-114 창 크기 버튼 "넓게 보기"/"원래 크기로", "크게 보기"/"돌아가기", "뒤로"(PanelModeActions) (`TasksPanel.tsx:123`)
-- [ ] TF-115 "할 일 창 닫기" X — 사이드 창 닫힘 (`TasksPanel.tsx:124`)
+- [~] TF-115 "할 일 창 닫기" X — 사이드 창 닫힘 (`TasksPanel.tsx:124`) ⟦1440에서 "할 일 창 닫기"가 0×0으로 숨겨져 있음. 레일 "할 일" 다시 누르면 닫힘⟧
 - [ ] TF-116 원고(`/docs/w/:id`) 화면에서 "이 원고의 할 일" 묶음과 개수 (`TasksPanel.tsx:139`)
 - [ ] TF-117 "피드백 가져오기" 링크 — 지금 화면 위 '피드백 직접 추가' 창 열기 (`TasksPanel.tsx:143`)
 - [ ] TF-118 기한 지남/오늘/이번 주 묶음의 할 일 줄 — 체크·⋯·우클릭·상세 열기(TaskRow와 같음, 스와이프 없음) (`TasksPanel.tsx:154`)
-- [ ] TF-119 "그 뒤 {count}개" 펼침 버튼 — 나중·기한 없음 할 일 펼치기/접기 (`TasksPanel.tsx:167`)
+- [x] TF-119 "그 뒤 {count}개" 펼침 버튼 — 나중·기한 없음 할 일 펼치기/접기 (`TasksPanel.tsx:167`) ⟦"그 뒤 7개" aria-expanded false→true, 7줄⟧
 
 ## 항목 상세 공통 (`?detail=<종류>:<id>` · `ItemDetail.tsx`)
 - [x] TF-120 상세가 열리면 머리 제목(할 일/피드백/결정/질문/수정 결과)으로 초점 이동 (`ItemDetail.tsx:140`) ⟦상세 열리면 h2 "할 일"에 초점⟧
