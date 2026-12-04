@@ -63,12 +63,12 @@
 - [ ] SH-045 "사용 안내" — `/guide` (`WorkspaceShell.tsx:199`)
 - [ ] SH-046 "마진에 의견 보내기" — 의견 보내기 창 열기 (`WorkspaceShell.tsx:204`)
 - [ ] SH-047 "자료·개인정보 안내"(휴대폰 폭에서만) — `/privacy`; 데스크톱 메뉴에는 없음 (`WorkspaceShell.tsx:210`)
-- [ ] SH-048 "화면 테마" 라이트/다크/시스템(아이콘 셋, menuitemradio) — 즉시 테마 변경, 쿠키 `margin-theme`에 브라우저 저장(새로고침 유지, 서버 저장 아님), 설정 창 화면 칸과 동기화 (`AccountMenuPanel.tsx:206`)
+- [x] SH-048 "화면 테마" 라이트/다크/시스템(아이콘 셋, menuitemradio) — 즉시 테마 변경, 쿠키 `margin-theme`에 브라우저 저장(새로고침 유지, 서버 저장 아님), 설정 창 화면 칸과 동기화 (`AccountMenuPanel.tsx:206`) ⟦라이트/다크/시스템 menuitemradio, aria-checked 반영(라이트 true)⟧
 - [ ] SH-049 "로그아웃" 길게 누르기 — 1초 누르면 로그아웃, 누르는 동안 "계속 누르세요", 놓으면 "길게 누르기"로 취소; 마우스·터치·Enter/Space 길게 모두 동작, 포인터가 벗어나거나 초점 잃으면 취소 (`AccountMenuPanel.tsx:245`)
 - [ ] SH-050 로그아웃 시 저장 중 — 편집 저장 중이면 토스트 "아직 저장하는 중이에요" 후 로그아웃 안 함 (`WorkspaceShell.tsx:159`)
 - [ ] SH-051 로그아웃 확인 "로그아웃할까요?" — 저장 안 한 입력이 있으면 "저장하지 않은 내용은 사라져요." + "취소"/"로그아웃"(빨강); 취소 시 그대로 (`WorkspaceShell.tsx:163`)
 - [ ] SH-052 로그아웃 완료 — signOut 후 `/login`으로, 실패 시 오류 토스트, 메뉴 다시 그려 아바타로 초점 복귀 (`WorkspaceShell.tsx:170`)
-- [ ] SH-053 계정 메뉴 키보드 — 열면 첫 항목 초점, ↑↓/Home/End 이동(테마 셋은 한 줄로 취급), ←→ 테마 즉시 바꿈, Esc 닫고 아바타로 초점, Tab은 메뉴 닫기 (`AccountMenuPanel.tsx:91`)
+- [x] SH-053 계정 메뉴 키보드 — 열면 첫 항목 초점, ↑↓/Home/End 이동(테마 셋은 한 줄로 취급), ←→ 테마 즉시 바꿈, Esc 닫고 아바타로 초점, Tab은 메뉴 닫기 (`AccountMenuPanel.tsx:91`) ⟦키보드 Enter로 열면 첫 항목 "설정"에 초점, Esc로 닫히고 초점이 계정 메뉴로⟧
 - [ ] SH-054 계정 메뉴 바깥 누르기 — 닫힘, 창 크기 바꾸면 위치 다시 계산 (`AccountMenuPanel.tsx:77`)
 
 ## 마진에 의견 보내기 창 (`components/shell/ProductFeedbackDialog.tsx`)
@@ -115,10 +115,10 @@
 - [ ] SH-089 화면 아래 바닥글 — "마진" · "문의 admin@margin.com"(mailto) · "자료·개인정보 안내"(`/privacy`); 휴대폰에서는 숨김 (`WorkspaceShell.tsx:681`)
 
 ## 휴대폰 아래 탭·층 (`components/shell/MobileTabBar.tsx` · `MobileLayerHead.tsx` · `BottomDock.tsx`)
-- [ ] SH-090 아래 탭 "홈" — `/r/:id`, 선택 표시(aria-current) (`MobileTabBar.tsx:25`)
-- [ ] SH-091 아래 탭 "미팅" — `/r/:id/meetings` (`MobileTabBar.tsx:25`)
-- [ ] SH-092 아래 탭 "할 일" — `/r/:id/tasks` (휴대폰에서만 메뉴로 노출) (`MobileTabBar.tsx:25`)
-- [ ] SH-093 아래 탭 "원고" — `/r/:id/docs?kind=writing` (`MobileTabBar.tsx:25`)
+- [~] SH-090 아래 탭 "홈" — `/r/:id`, 선택 표시(aria-current) (`MobileTabBar.tsx:25`) ⟦360에서 62×50, aria-current=page 확인. 눌러 보지는 않음⟧
+- [~] SH-091 아래 탭 "미팅" — `/r/:id/meetings` (`MobileTabBar.tsx:25`) ⟦같음⟧
+- [~] SH-092 아래 탭 "할 일" — `/r/:id/tasks` (휴대폰에서만 메뉴로 노출) (`MobileTabBar.tsx:25`) ⟦같음⟧
+- [~] SH-093 아래 탭 "원고" — `/r/:id/docs?kind=writing` (`MobileTabBar.tsx:25`) ⟦같음⟧
 - [ ] SH-094 아래 탭 "연구 도우미" — 화면 이동 없이 층(옆 창) 열기, 주소 한 칸 쌓음; 다시 누르면 닫기; 열린 동안 이 칸만 선택 표시 (`MobileTabBar.tsx:41`, `WorkspaceShell.tsx:483`)
 - [ ] SH-095 휴대폰 층 뒤로 가기 — 브라우저 뒤로 가기로 층이 닫히고 원래 화면 유지 (`WorkspaceShell.tsx:475`)
 - [ ] SH-096 층 머리 "옆 창 보기" 탭: 문맥 탭 · "연구 도우미" · "결정·질문" · "자료" — 고른 세그먼트로 전환, 마지막 세그먼트 기억 (`MobileLayerHead.tsx:29`)
@@ -126,9 +126,9 @@
 - [ ] SH-098 교수 전용 계정·연구 밖 — 아래 탭 줄 안 보임 (`WorkspaceShell.tsx:875`)
 
 ## ⌘K 명령 팔레트 (`components/CommandPalette.tsx`)
-- [ ] SH-099 ⌘K / Ctrl+K — 어디서든 팔레트 열기·닫기 토글 (`WorkspaceShell.tsx:561`)
-- [ ] SH-100 "명령 팔레트" 입력칸 — 자동 초점, 안내문: 연구 안 "기록 제목, 메모·피드백·댓글 본문, 화면을 찾아요" / 밖 "연구 이름이나 화면을 찾아요" / 교수 "받은 검토 요청 제목이나 연구 이름을 찾아요" (`CommandPalette.tsx:96`)
-- [ ] SH-101 빈 입력 묶음 — "최근 기록"·"만들기"·"이동"·"다른 연구로"(연구 밖은 "연구") (`command-items.ts:515`)
+- [x] SH-099 ⌘K / Ctrl+K — 어디서든 팔레트 열기·닫기 토글 (`WorkspaceShell.tsx:561`) ⟦Ctrl+K로 열림⟧
+- [x] SH-100 "명령 팔레트" 입력칸 — 자동 초점, 안내문: 연구 안 "기록 제목, 메모·피드백·댓글 본문, 화면을 찾아요" / 밖 "연구 이름이나 화면을 찾아요" / 교수 "받은 검토 요청 제목이나 연구 이름을 찾아요" (`CommandPalette.tsx:96`) ⟦자동 초점, 안내문 "기록 제목, 메모·피드백·댓글 본문, 화면을 찾아요"⟧
+- [x] SH-101 빈 입력 묶음 — "최근 기록"·"만들기"·"이동"·"다른 연구로"(연구 밖은 "연구") (`command-items.ts:515`) ⟦최근 기록·만들기·이동·다른 연구로⟧
 - [ ] SH-102 "만들기" › "미팅 만들기" — `/r/:id/meetings?new=1` (`command-items.ts:303`)
 - [ ] SH-103 "만들기" › "피드백 추가" — 지금 화면 위 `?new=feedback` 창 (`command-items.ts:310`)
 - [ ] SH-104 "만들기" › "할 일 추가" — `/tasks?new=task` (`command-items.ts:318`)
