@@ -4,9 +4,9 @@
 - 표기: "저장"은 서버(공유 기록)에 저장되는 동작, "새로고침 확인"은 새로고침(F5) 뒤 그대로 남는지 확인할 것. "주소"는 URL 검색어(?…). "이 브라우저만"은 localStorage·sessionStorage에만 남는 값.
 
 ## 연구 홈 머리 (`/r/:researchId` · `pages/HomePage.tsx`)
-- [ ] HM-001 연구 이름·설명 — 연구 이름(h1)과 설명이 보이고, 길면 마우스를 올렸을 때 전체 글이 title로 보임 (`HomePage.tsx:176`)
-- [ ] HM-002 "현재 단계 {title}" / "단계 정하기" 칩 — 누르면 `/flow?phase=<현재 단계 id>`(단계가 없으면 `/flow`)로 이동, 연구 흐름에서 그 단계 카드로 스크롤·초점 (`HomePage.tsx:182`)
-- [ ] HM-003 "투고까지 D-n" / "투고일 지남" 칩 — 연구에 투고 목표일이 있을 때만 보임, 누르면 `/flow`로 이동, 읽기 프로그램에 "투고 목표일까지 {label}. 일정 보기" 이름 (`SubmissionCountdown.tsx:20`)
+- [x] HM-001 연구 이름·설명 — 연구 이름(h1)과 설명이 보이고, 길면 마우스를 올렸을 때 전체 글이 title로 보임 (`HomePage.tsx:176`) ⟦h1과 title 속성 같은 전체 이름⟧
+- [x] HM-002 "현재 단계 {title}" / "단계 정하기" 칩 — 누르면 `/flow?phase=<현재 단계 id>`(단계가 없으면 `/flow`)로 이동, 연구 흐름에서 그 단계 카드로 스크롤·초점 (`HomePage.tsx:182`) ⟦href /flow?phase=<현재 단계>⟧
+- [x] HM-003 "투고까지 D-n" / "투고일 지남" 칩 — 연구에 투고 목표일이 있을 때만 보임, 누르면 `/flow`로 이동, 읽기 프로그램에 "투고 목표일까지 {label}. 일정 보기" 이름 (`SubmissionCountdown.tsx:20`) ⟦aria "투고 목표일까지 D-86. 일정 보기" → /flow⟧
 - [ ] HM-004 "공동연구자 {count}명" 칩 — 소유자 외 활성 구성원이 있을 때만 보임, 누르면 `?settings=people`(설정 창 사람 탭)이 열림 (`HomePage.tsx:196`)
 - [ ] HM-005 연구를 찾을 수 없음 — 없는 researchId면 "연구를 찾을 수 없어요" 빈 화면 (`HomePage.tsx:106`)
 - [ ] HM-006 알림 줄(주 행동 안내) — "지금 녹음 중이에요." / "교수님이 ‘{title}’에 추가 수정 필요를 남겼어요." / "{month}월 {day}일 미팅 기록이 아직 없어요." / "지난 미팅에서 나온 할 일을 아직 정리하지 않았어요." 중 조건에 맞는 문구가 닫기 없이 보이고 조건이 사라지면 없어짐. 녹음 중일 때는 다음 미팅 카드 위, 그 밖에는 아래 (`HomePage.tsx:203`, `HomePage.tsx:213`, `HomePage.tsx:351`)
@@ -21,19 +21,19 @@
 - [ ] HM-013 "녹음 시작" 글자 링크 — 기록이 하나도 없을 때만, `/meetings?new=1&intent=record`로 가서 "기록할 미팅 만들기" 창이 열림 (`HomePage.tsx:435`)
 - [ ] HM-014 "서면 피드백 붙여넣기" 글자 링크 — 기록이 없을 때만, `/meetings?new=1&intent=written`로 가서 서면 피드백 창이 열림 (`HomePage.tsx:439`)
 - [ ] HM-015 시간 조율 줄 "‘{title}’ 조율 중 · {total}명 중 {answered}명 응답" — 열린 시간 조율이 있을 때, 누르면 `/meetings?type=poll` (`HomePage.tsx:537`)
-- [ ] HM-016 다음 미팅 날짜 타일·제목 링크 — 제목을 누르면 `/meetings/<id>?tab=prepare`로 준비 구획이 열림. 시각 문구는 "오늘 {time}" / "날짜 미정" / 날짜·상대일 (`HomePage.tsx:478`)
+- [x] HM-016 다음 미팅 날짜 타일·제목 링크 — 제목을 누르면 `/meetings/<id>?tab=prepare`로 준비 구획이 열림. 시각 문구는 "오늘 {time}" / "날짜 미정" / 날짜·상대일 (`HomePage.tsx:478`) ⟦제목 링크 → /meetings/<id>?tab=prepare, "12월 12일 (토) 14:00 · 7일 뒤"⟧
 - [ ] HM-017 "미팅 목표" 줄 — 목표가 있을 때만 표시 (`HomePage.tsx:484`)
-- [ ] HM-018 준비 요약 "가져갈 할 일 {done}/{total} 끝냄 · 글·자료 {count}개 · 질문 {count}개" — 준비한 것이 없으면 "아직 준비한 내용이 없어요." (`HomePage.tsx:459`, `HomePage.tsx:505`)
-- [ ] HM-019 준비 할 일 체크박스(최대 3개) — 누르면 할 일 완료/완료 취소가 저장되고 "할 일을 완료했어요" 알림에 "되돌리기". 보관 연구에서는 꺼짐. 새로고침 확인 (`HomePage.tsx:493`)
-- [ ] HM-020 "기록 열기" — `/meetings/<id>`로 이동 (`HomePage.tsx:509`)
+- [x] HM-018 준비 요약 "가져갈 할 일 {done}/{total} 끝냄 · 글·자료 {count}개 · 질문 {count}개" — 준비한 것이 없으면 "아직 준비한 내용이 없어요." (`HomePage.tsx:459`, `HomePage.tsx:505`) ⟦"가져갈 할 일 0/2 끝냄"⟧
+- [x] HM-019 준비 할 일 체크박스(최대 3개) — 누르면 할 일 완료/완료 취소가 저장되고 "할 일을 완료했어요" 알림에 "되돌리기". 보관 연구에서는 꺼짐. 새로고침 확인 (`HomePage.tsx:493`) ⟦체크 → 1/2·토스트, 되돌리기 → 0/2⟧
+- [x] HM-020 "기록 열기" — `/meetings/<id>`로 이동 (`HomePage.tsx:509`)
 - [ ] HM-021 "미팅 준비하기" — 알림 줄이 있을 때 카드의 버튼, `/meetings/<id>?tab=prepare`로 이동 (`HomePage.tsx:515`)
 
 ## 홈 목록 탭 (`/r/:researchId?tab=` · `pages/HomePage.tsx`)
-- [ ] HM-022 탭 "할 일"·"알림"·"최근 미팅"·"최근 글·자료" — 누르면 주소 `?tab=`이 바뀌고 연구별로 마지막 탭을 이 브라우저에 기억(다시 들어오면 그 탭). 할 일·알림 탭에 개수 표시 (`HomePage.tsx:748`)
+- [!] HM-022 탭 "할 일"·"알림"·"최근 미팅"·"최근 글·자료" — 누르면 주소 `?tab=`이 바뀌고 연구별로 마지막 탭을 이 브라우저에 기억(다시 들어오면 그 탭). 할 일·알림 탭에 개수 표시 (`HomePage.tsx:748`) ⟦탭 전환·주소 tab·새로고침 뒤 마지막 탭 기억. 탭 패널 연결 없음 → HM-D01⟧
 - [ ] HM-023 탭 줄 가로 스크롤 — 좁은 화면에서 키보드로 탭에 초점이 가면 탭 줄이 그 탭이 보이게 스크롤 (`HomePage.tsx:736`)
 - [ ] HM-024 "할 일 범위" 분할 버튼 "내 할 일"/"모두" — 공동연구일 때만, 나에게 맡긴·담당 없는 할 일만 또는 전체를 보여 줌(저장 안 함) (`HomePage.tsx:771`)
-- [ ] HM-025 "할 일 전체 보기" — `/tasks`로 이동 (`HomePage.tsx:782`)
-- [ ] HM-026 할 일 줄 — 다음 미팅에 가져간 할 일 먼저, "그 밖의 할 일" 소제목 아래 나머지, 합쳐 최대 8줄 (`HomePage.tsx:792`, `HomePage.tsx:795`)
+- [x] HM-025 "할 일 전체 보기" — `/tasks`로 이동 (`HomePage.tsx:782`)
+- [x] HM-026 할 일 줄 — 다음 미팅에 가져간 할 일 먼저, "그 밖의 할 일" 소제목 아래 나머지, 합쳐 최대 8줄 (`HomePage.tsx:792`, `HomePage.tsx:795`) ⟦가져간 할 일 2개 먼저, "그 밖의 할 일" 아래 6개(합 8)⟧
 - [ ] HM-027 할 일 줄 체크박스 — 완료/완료 취소 저장, 완료 직후 잠시 줄이 남았다가 사라짐, "되돌리기" 알림. 새로고침 확인 (`TaskRow.tsx:206` via `HomePage.tsx:713`)
 - [ ] HM-028 할 일 줄 제목 누르기 — `?detail=task:<id>` 항목 상세가 열림 (`HomePage.tsx:713`)
 - [ ] HM-029 할 일 줄 ⋯ 메뉴·오른쪽 클릭 메뉴 — "완료"/"완료 취소", "내일로 미루기", "다음 주로 미루기", "우선순위 높이기"/"우선순위 낮추기", "마감일·내용 고치기", "보관", "다음 미팅에 가져가기"(다음 미팅에 없을 때). 각 항목 저장 후 알림 문구 확인, 새로고침 확인 (`TaskRow.tsx:116` via `HomePage.tsx:713`)
@@ -47,15 +47,15 @@
 - [ ] HM-037 안 읽은 검토 응답 줄 — 제목·메시지, 누르면 알림 대상(검토 요청 등)으로 이동 (`HomePage.tsx:861`)
 - [ ] HM-038 검토 응답 줄 "할 일 추가" — 추가 수정이 필요한 응답에만, 누르면 할 일이 저장되고 "할 일로 추가했어요." 알림. 알림은 읽음으로 바뀌지 않음. 진행 중·보관 연구에서는 꺼짐. 새로고침 확인 (`HomePage.tsx:866`)
 - [ ] HM-039 활동 알림 줄 — "{actorName} · {title}" 과 날짜, 안 읽은 것은 점 표시·위로 정렬, 누르면 해당 주소로 이동 (`HomePage.tsx:881`)
-- [ ] HM-040 알림 탭 빈 상태 — "새 알림이 없어요." (`HomePage.tsx:896`)
-- [ ] HM-041 "알림 전체 보기" — `?tab=alerts&notifications=1`로 알림 창이 열림 (`HomePage.tsx:898`)
-- [ ] HM-042 최근 미팅 줄(최대 5개) — 제목·날짜·"남은 할 일 {count}개", 지난 미팅(서면 제외)은 `?tab=record`로, 그 밖은 기록 화면으로 이동 (`HomePage.tsx:923`)
+- [x] HM-040 알림 탭 빈 상태 — "새 알림이 없어요." (`HomePage.tsx:896`) ⟦"새 알림이 없어요."⟧
+- [x] HM-041 "알림 전체 보기" — `?tab=alerts&notifications=1`로 알림 창이 열림 (`HomePage.tsx:898`) ⟦href ?tab=alerts&notifications=1⟧
+- [x] HM-042 최근 미팅 줄(최대 5개) — 제목·날짜·"남은 할 일 {count}개", 지난 미팅(서면 제외)은 `?tab=record`로, 그 밖은 기록 화면으로 이동 (`HomePage.tsx:923`) ⟦"지도 미팅 12월 12일 (토) · 남은 할 일 2개" → 기록 화면⟧
 - [ ] HM-043 최근 미팅 빈 상태 "아직 기록이 없어요." + "미팅 만들기" — `/meetings?new=1` (`HomePage.tsx:942`)
-- [ ] HM-044 "미팅 전체 보기" — `/meetings`로 이동 (`HomePage.tsx:948`)
+- [x] HM-044 "미팅 전체 보기" — `/meetings`로 이동 (`HomePage.tsx:948`)
 - [ ] HM-045 최근 글·자료 줄(최대 5개) — "글"/"링크"/"자료" · "{when} 저장" · "버전 {count}개" · (공동연구면) 작성자, 누르면 `/docs/w/<id>` 또는 `/docs/m/<id>` (`HomePage.tsx:961`)
-- [ ] HM-046 글·자료 빈 상태 "아직 글이나 자료가 없어요." + "글 만들기" — `/docs?new=doc` (`HomePage.tsx:980`)
-- [ ] HM-047 "원고 목록 보기" — `/docs?kind=writing` (`HomePage.tsx:987`)
-- [ ] HM-048 "자료 창 열기" — `?tab=docs&panel=materials`로 자료 창이 열림 (`HomePage.tsx:991`)
+- [x] HM-046 글·자료 빈 상태 "아직 글이나 자료가 없어요." + "글 만들기" — `/docs?new=doc` (`HomePage.tsx:980`) ⟦"아직 글이나 자료가 없어요." + 글 만들기 → /docs?new=doc⟧
+- [x] HM-047 "원고 목록 보기" — `/docs?kind=writing` (`HomePage.tsx:987`)
+- [x] HM-048 "자료 창 열기" — `?tab=docs&panel=materials`로 자료 창이 열림 (`HomePage.tsx:991`)
 
 ## 연구 흐름 카드·시작하기·바로가기 (`/r/:researchId` · `pages/HomePage.tsx`)
 - [ ] HM-049 연구 흐름 "열기" — `/flow`로 이동 (`HomePage.tsx:231`)
@@ -215,28 +215,28 @@
 - [ ] HM-187 "직전 기록" 제목·날짜·메모 일부 + "기록 열기" (`RecordSide.tsx:681`, `RecordSide.tsx:689`)
 
 ## 미팅 원문 메모 (`?mode=record` · `pages/student/MeetingsPage.tsx`)
-- [ ] HM-188 메모 제목 "미팅 원문 메모"/서면은 "받은 서면 피드백" + 안내 문구 (`MeetingsPage.tsx:1574`, `MeetingsPage.tsx:1592`)
-- [ ] HM-189 메모 입력 칸 — 입력 0.8초 뒤 자동 저장(한글 조합 중엔 기다림), 칸에서 나가면(blur) 바로 저장. 새로고침 확인 (`MeetingsPage.tsx:1642`, `MeetingsPage.tsx:691`)
-- [ ] HM-190 저장 상태 표시 "작성 중"/"저장 중"/"저장됨"(미리보기 "이 브라우저에 저장됨")/"저장 실패" — 고친 적 없으면 안 보임 (`MeetingsPage.tsx:1575`)
+- [x] HM-188 메모 제목 "미팅 원문 메모"/서면은 "받은 서면 피드백" + 안내 문구 (`MeetingsPage.tsx:1574`, `MeetingsPage.tsx:1592`)
+- [x] HM-189 메모 입력 칸 — 입력 0.8초 뒤 자동 저장(한글 조합 중엔 기다림), 칸에서 나가면(blur) 바로 저장. 새로고침 확인 (`MeetingsPage.tsx:1642`, `MeetingsPage.tsx:691`) ⟦입력 뒤 작성 중→저장 중→저장됨, 원문 v1→v2, 새로고침 뒤 72자 유지⟧
+- [x] HM-190 저장 상태 표시 "작성 중"/"저장 중"/"저장됨"(미리보기 "이 브라우저에 저장됨")/"저장 실패" — 고친 적 없으면 안 보임 (`MeetingsPage.tsx:1575`)
 - [ ] HM-191 저장 전 임시본 — 저장 전에 새로고침하면 이 탭(sessionStorage)의 작성 내용이 살아남. 저장본과 같게 되돌리면 임시본 삭제 (`MeetingsPage.tsx:451`, `MeetingsPage.tsx:678`)
 - [ ] HM-192 메모 저장 충돌 — 다른 창·공동연구자가 먼저 저장했으면 "다른 창이나 공동연구자가 메모를 먼저 저장했을 수 있어요…" 또는 "저장된 메모가 바뀌었어요…" 오류 (`MeetingsPage.tsx:587`, `MeetingsPage.tsx:656`)
 - [ ] HM-193 충돌 "저장본과 비교하기 · 원문 v{revision}" 펼치기 — 저장본 글 표시 ("저장된 메모가 없어요.") (`MeetingsPage.tsx:1750`)
 - [ ] HM-194 충돌 "저장본으로 바꾸기" — 내 작성 내용 버리고 저장본 표시 (`MeetingsPage.tsx:1761`)
 - [ ] HM-195 충돌 "내 작성 내용으로 저장" — 덮어써 저장. 새로고침 확인 (`MeetingsPage.tsx:1764`)
 - [ ] HM-196 저장 실패 "다시 저장" / "최신 저장본 확인" — 실패 문구 끝 "입력한 메모는 그대로 있어요." (`MeetingsPage.tsx:1775`, `MeetingsPage.tsx:1778`)
-- [ ] HM-197 "원문 v{revision} · {count}자" 표시 (`MeetingsPage.tsx:1799`)
+- [x] HM-197 "원문 v{revision} · {count}자" 표시 (`MeetingsPage.tsx:1799`) ⟦"원문 v2 · 72자"⟧
 - [ ] HM-198 메모 50,000자 한도 — 받아쓴 글 추가로 넘으면 "메모는 50,000자까지 쓸 수 있어요. 필요한 부분만 붙여 넣어 주세요." (`MeetingsPage.tsx:1512`)
 - [ ] HM-199 저장 안 된 메모로 다른 화면 이동 — "저장하지 않고 이동할까요?"(저장 중이면 "아직 저장하는 중이에요") 확인, "계속 편집"/"버리고 이동" (`MeetingsPage.tsx:696`, `navigation-guard.tsx:141`)
-- [ ] HM-200 메모에서 글 고르기 → 막대 "고른 메모로 만들기" 표시, Esc·바깥 클릭으로 닫힘 (`MeetingsPage.tsx:1705`, `SelectionPopover.tsx:241`)
+- [x] HM-200 메모에서 글 고르기 → 막대 "고른 메모로 만들기" 표시, Esc·바깥 클릭으로 닫힘 (`MeetingsPage.tsx:1705`, `SelectionPopover.tsx:241`) ⟦글 고르면 막대(형광펜·피드백·할 일·결정·질문) 표시⟧
 - [ ] HM-201 막대 "형광펜" — 고른 곳을 칠하거나(겹치면 지움) 바로 저장(작성 중이면 메모 먼저 저장). 상한 넘으면 "형광펜은 {count}개까지 칠할 수 있어요." 새로고침 확인 (`MeetingsPage.tsx:1710`, `MeetingsPage.tsx:706`)
-- [ ] HM-202 막대 형광펜 ▾ "형광펜 종류 고르기" — "중요"/"다시 확인"/"인용할 곳" 중 골라 칠하거나 종류 변경, 지금 종류는 눌린 표시, "뒤로" 버튼 (`mark-kind-options.ts:9`, `SelectionPopover.tsx:182`, `SelectionPopover.tsx:195`)
-- [ ] HM-203 막대 "피드백" — 고른 글(2~2,000자)로 피드백을 창 없이 저장, "피드백을 만들었어요." 알림 "보기"(항목 상세)/"되돌리기"(삭제). 원문 번호가 생기는지, 새로고침 확인 (`MeetingsPage.tsx:1721`, `MeetingsPage.tsx:811`)
-- [ ] HM-204 막대 "할 일" — 같은 방식, 첫 줄 80자 제목, "할 일을 만들었어요." (`MeetingsPage.tsx:1727`)
-- [ ] HM-205 막대 "결정" — "결정을 만들었어요." (`MeetingsPage.tsx:1733`)
-- [ ] HM-206 막대 "질문" — "질문을 만들었어요." (`MeetingsPage.tsx:1739`)
-- [ ] HM-207 고른 글 길이 오류 — 1자 이하·2,000자 초과면 "2자 이상 2,000자 이하로 골라 주세요." (`MeetingsPage.tsx:823`)
+- [!] HM-202 막대 형광펜 ▾ "형광펜 종류 고르기" — "중요"/"다시 확인"/"인용할 곳" 중 골라 칠하거나 종류 변경, 지금 종류는 눌린 표시, "뒤로" 버튼 (`mark-kind-options.ts:9`, `SelectionPopover.tsx:182`, `SelectionPopover.tsx:195`) ⟦22×32 → HM-D02 (종류 고르기는 눌러 보지 않음)⟧
+- [x] HM-203 막대 "피드백" — 고른 글(2~2,000자)로 피드백을 창 없이 저장, "피드백을 만들었어요." 알림 "보기"(항목 상세)/"되돌리기"(삭제). 원문 번호가 생기는지, 새로고침 확인 (`MeetingsPage.tsx:1721`, `MeetingsPage.tsx:811`) ⟦"피드백을 만들었어요."+되돌리기+보기, 오른쪽 열에 나옴, 새로고침 유지⟧
+- [x] HM-204 막대 "할 일" — 같은 방식, 첫 줄 80자 제목, "할 일을 만들었어요." (`MeetingsPage.tsx:1727`) ⟦"할 일을 만들었어요."⟧
+- [x] HM-205 막대 "결정" — "결정을 만들었어요." (`MeetingsPage.tsx:1733`) ⟦"결정을 만들었어요."⟧
+- [x] HM-206 막대 "질문" — "질문을 만들었어요." (`MeetingsPage.tsx:1739`) ⟦"질문을 만들었어요."⟧
+- [x] HM-207 고른 글 길이 오류 — 1자 이하·2,000자 초과면 "2자 이상 2,000자 이하로 골라 주세요." (`MeetingsPage.tsx:823`) ⟦1자 → "2자 이상 2,000자 이하로 골라 주세요."⟧
 - [ ] HM-208 항목 없는 형광펜 안을 클릭 — 그 자리에 "형광펜" 막대(종류 바꾸기 + "형광펜 지우기"), 누르면 저장. 다른 키를 누르면 닫힘 (`MeetingsPage.tsx:1681`, `MeetingsPage.tsx:775`)
-- [ ] HM-209 원문 번호 "원문 {number}번 항목 열기" — 메모에서 만든 항목이 끝나는 자리 번호, 누르면 `?detail=<kind>:<id>` 항목 상세 열림·그 자리 강조 (`MeetingsPage.tsx:2492`, `MeetingsPage.tsx:508`)
+- [!] HM-209 원문 번호 "원문 {number}번 항목 열기" — 메모에서 만든 항목이 끝나는 자리 번호, 누르면 `?detail=<kind>:<id>` 항목 상세 열림·그 자리 강조 (`MeetingsPage.tsx:2492`, `MeetingsPage.tsx:508`) ⟦번호 1~4 버튼, 누르면 상세. 15×15 → HM-D02⟧
 - [ ] HM-210 메모 스크롤 — 형광펜·번호 바탕이 글과 함께 스크롤 (`MeetingsPage.tsx:1644`)
 
 ## 녹음 패널 (`?mode=record#meeting-recording` · `components/RecordingPanel.tsx`)
@@ -312,33 +312,33 @@
 - [ ] HM-276 "수정본 v{revision} · {date}" 표시 (`SavedTranscript.tsx:800`)
 
 ## 오른쪽 열: 요약·피드백·할 일 (`components/meetings/RecordSide.tsx`, `OrganizeParts.tsx`)
-- [ ] HM-277 구획 머리 접기/펼치기 "요약"·"피드백·할 일 남은 {left} / 전체 {total}"·"결정 {count}"·"질문 {count}"·"형광펜 {count}"·"준비한 것" — 이 브라우저에 접힘 기억(새로고침 뒤 유지), 결정·질문 3개 초과·형광펜 5개 초과·준비한 것은 기본 접힘 (`RecordSide.tsx:93`)
-- [ ] HM-278 요약 없음 "요약이 아직 없어요." + "정리하기" — 메모나 내 녹음이 없으면 꺼짐("메모를 적거나 녹음하면 정리할 수 있어요."), 안내 "이 기록의 메모(와 내 전사문)로 정리해요." (`OrganizeParts.tsx:328`)
-- [ ] HM-279 "정리하기" 실행 — 메모를 먼저 저장한 뒤 AI 실행, "정리하고 있어요" 진행 표시 (`OrganizeParts.tsx:85`, `OrganizeParts.tsx:239`)
+- [~] HM-277 구획 머리 접기/펼치기 "요약"·"피드백·할 일 남은 {left} / 전체 {total}"·"결정 {count}"·"질문 {count}"·"형광펜 {count}"·"준비한 것" — 이 브라우저에 접힘 기억(새로고침 뒤 유지), 결정·질문 3개 초과·형광펜 5개 초과·준비한 것은 기본 접힘 (`RecordSide.tsx:93`) ⟦머리 "피드백·할 일 남은 2 / 전체 2"·"결정 1"·"질문 1" 표시. 접기는 안 봄⟧
+- [x] HM-278 요약 없음 "요약이 아직 없어요." + "정리하기" — 메모나 내 녹음이 없으면 꺼짐("메모를 적거나 녹음하면 정리할 수 있어요."), 안내 "이 기록의 메모(와 내 전사문)로 정리해요." (`OrganizeParts.tsx:328`)
+- [x] HM-279 "정리하기" 실행 — 메모를 먼저 저장한 뒤 AI 실행, "정리하고 있어요" 진행 표시 (`OrganizeParts.tsx:85`, `OrganizeParts.tsx:239`) ⟦AI 1회, 진행 표시("요청을 보냈어요 → 받은 결과를 정리해요", 지난 시간·보통 10~60초), 약 60~80초⟧
 - [ ] HM-280 정리 "멈추기" — "멈췄어요." (`OrganizeParts.tsx:244`)
 - [ ] HM-281 정리 불가 안내 — 미리보기 "미리보기에서는 연구 도우미를 실행할 수 없어요.", 미연결 "지금은 연구 도우미를 쓸 수 없어요. 직접 정리하고 저장할 수 있어요.", 모델 없음 "사용 가능한 모델을 확인한 뒤 다시 보내 주세요.", 연결 실패 문구 (`OrganizeParts.tsx:76`, `OrganizeParts.tsx:95`, `OrganizeParts.tsx:335`)
 - [ ] HM-282 "원문에서 확인하지 못한 제안 {count}개는 뺐어요." (`OrganizeParts.tsx:345`)
-- [ ] HM-283 요약 제안 "AI 제안" + "요약 저장" — 공유 기록이면 "공동연구자도 이 요약을 볼 수 있어요." 확인 → "저장", 성공 "요약을 저장했어요.", 실패 "저장하지 못했어요. 다시 선택해 주세요." 새로고침 확인 (`OrganizeParts.tsx:253`, `OrganizeParts.tsx:175`)
+- [x] HM-283 요약 제안 "AI 제안" + "요약 저장" — 공유 기록이면 "공동연구자도 이 요약을 볼 수 있어요." 확인 → "저장", 성공 "요약을 저장했어요.", 실패 "저장하지 못했어요. 다시 선택해 주세요." 새로고침 확인 (`OrganizeParts.tsx:253`, `OrganizeParts.tsx:175`) ⟦"요약 저장" → "요약을 저장했어요.", 새로고침 유지⟧
 - [ ] HM-284 요약 제안 "제안 닫기" — 제안을 닫음(서버 저장) (`OrganizeParts.tsx:256`)
 - [ ] HM-285 저장된 요약 "더 보기"/"접기" — 길 때만 (`OrganizeParts.tsx:292`)
 - [ ] HM-286 저장된 요약 "편집" → 요약 칸 + "저장"/"취소" — 저장하면 "고침" 표시. 새로고침 확인 (`OrganizeParts.tsx:312`, `OrganizeParts.tsx:271`)
 - [ ] HM-287 저장된 요약 "다시 정리하기" (`OrganizeParts.tsx:322`)
-- [ ] HM-288 요약 안내 "연구 도우미가 쓴 요약 · {date}", 원문이 바뀌면 "원문이 바뀌었어요. 요약은 바뀌기 전 내용 기준이에요." (`OrganizeParts.tsx:301`, `OrganizeParts.tsx:306`)
+- [x] HM-288 요약 안내 "연구 도우미가 쓴 요약 · {date}", 원문이 바뀌면 "원문이 바뀌었어요. 요약은 바뀌기 전 내용 기준이에요." (`OrganizeParts.tsx:301`, `OrganizeParts.tsx:306`) ⟦"연구 도우미가 쓴 요약 · 12월 5일 (토)"⟧
 - [ ] HM-289 AI 제안 줄 "AI 제안 · 피드백|결정|질문|할 일" + 근거 "메모"/"내 전사문" 인용 (`OrganizeParts.tsx:490`)
 - [ ] HM-290 AI 제안 "선택" — 그 종류의 항목으로 저장(메모 인용이면 원문 위치 연결), 실패 "저장하지 못했어요. 다시 선택해 주세요." 새로고침 확인 (`OrganizeParts.tsx:504`, `OrganizeParts.tsx:383`)
 - [ ] HM-291 AI 제안 "제안 닫기" (`OrganizeParts.tsx:512`)
 - [ ] HM-292 AI 제안 "모두 선택" — 2개 이상일 때 (`OrganizeParts.tsx:476`)
 - [ ] HM-293 AI 제안 "더 보기 ({count}개 더)"/"접기" — 5개 초과 시 (`OrganizeParts.tsx:525`)
-- [ ] HM-294 피드백 줄 — 제목·상태, 응답 배지, 누르면 `?detail=feedback:<id>`; 마우스를 올리거나 초점이 가면 메모의 원문 위치 강조, 원문 번호 표시 (`RecordSide.tsx:465`, `RecordSide.tsx:221`)
+- [x] HM-294 피드백 줄 — 제목·상태, 응답 배지, 누르면 `?detail=feedback:<id>`; 마우스를 올리거나 초점이 가면 메모의 원문 위치 강조, 원문 번호 표시 (`RecordSide.tsx:465`, `RecordSide.tsx:221`)
 - [ ] HM-295 "{title}에 할 일 추가"(+) — 그 피드백 아래 빠른 입력, Enter 저장 "할 일을 추가했어요." + "되돌리기", Esc 닫기 (`RecordSide.tsx:482`, `RecordSide.tsx:135`)
 - [ ] HM-296 오른쪽 열 할 일 줄 — 체크박스 완료, 메뉴·오른쪽 클릭·스와이프(HM-027~030과 같음) (`RecordSide.tsx:238`)
 - [ ] HM-297 "그 밖의 할 일" 묶음, 빈 상태 "아직 피드백이나 할 일이 없어요." (`RecordSide.tsx:304`, `RecordSide.tsx:310`)
 - [ ] HM-298 "피드백 추가" — "피드백 직접 추가" 창 (`RecordSide.tsx:324`)
 - [ ] HM-299 "할 일 추가"(오른쪽 열) — 이 기록 출처의 빠른 입력, 저장 후 되돌리기 알림 (`RecordSide.tsx:328`, `RecordSide.tsx:313`)
-- [ ] HM-300 결정 줄 — 이유·"이전 결정 바꿈", 누르면 `?detail=decision:<id>`, 원문 위치 강조 (`RecordSide.tsx:344`)
+- [x] HM-300 결정 줄 — 이유·"이전 결정 바꿈", 누르면 `?detail=decision:<id>`, 원문 위치 강조 (`RecordSide.tsx:344`) ⟦결정 줄 → ?detail=decision⟧
 - [ ] HM-301 오른쪽 열 "결정 추가" — "결정 사항 추가" 창 (`RecordSide.tsx:359`)
 - [ ] HM-302 질문 줄 원 버튼 "{text} 해결"/"{text} 다시 열기" — 바로 저장, 새로고침 확인 (`RecordSide.tsx:519`)
-- [ ] HM-303 질문 줄 누르기 — `?detail=question:<id>` (`RecordSide.tsx:539`)
+- [x] HM-303 질문 줄 누르기 — `?detail=question:<id>` (`RecordSide.tsx:539`) ⟦질문 → ?detail=question⟧
 - [ ] HM-304 오른쪽 열 "질문 추가" — "질문 추가" 창 (`RecordSide.tsx:377`)
 - [ ] HM-305 형광펜 줄 — 종류 이름·칠한 글, 누르면 메모 칸에서 그 자리를 골라 보여 줌(새 형광펜 안 만듦) (`RecordSide.tsx:389`, `MeetingsPage.tsx:1825`)
 - [ ] HM-306 "준비한 것" — 목표("보여 줄 결과를 적지 않았어요.")·"가져간 할 일 {tasks}개 · 보여 준 글·자료 {docs}개 · 물어본 질문 {questions}개" + "준비 내용 보기"(준비 구획으로) (`RecordSide.tsx:409`, `RecordSide.tsx:425`)
