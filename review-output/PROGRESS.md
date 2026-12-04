@@ -30,7 +30,7 @@
 | 묶음 | 파일 | 인벤토리 | 검수 | 마지막 위치 |
 |---|---|---|---|---|
 | 홈·미팅 | checklist/home-meetings.md | 471 | 대기 | — |
-| 할 일·피드백·결과 | checklist/tasks-feedback-results.md | 283 | 진행 중 — [x]48 [!]13 [?]2 [~]7, 남은 213. 다음: TF-001~012 주소 진입, TF-140~ 할 일 상세 나머지, 수정 결과(TF-176~), 휴대폰 390 | receipts/tasks-feedback-results.md (TF-D01~D07, TF-Q01~Q03, N-DS-01) |
+| 할 일·피드백·결과 | checklist/tasks-feedback-results.md | 283 | 진행 중 — [x]76 [!]17 [?]2 [~]15, 남은 173. 다음: 옆 창 할 일(TF-111~119), 할 일 상세 나머지(TF-141~158), 결정·질문·녹음 구간(TF-218~228, 미팅 기록 필요), 수정 결과 파일 올리기(TF-233~243), 라이트 테마 | receipts/tasks-feedback-results.md (TF-D01~D10, TF-Q01~Q05, N-DS-01) |
 | 글·자료·인용 | checklist/docs-materials-citations.md | 367 | 대기 | — |
 | 옆 창·연구 도우미 | checklist/sidepanel-assistant.md | 258 | 대기 | — |
 | 셸·설정·계정·목록 | checklist/shell-settings-account.md | 341 | 대기 | — |
