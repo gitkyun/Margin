@@ -80,7 +80,7 @@
 - [ ] HM-066 창 크기 바꾸기·스크롤 — 고리와 카드가 대상 위치를 따라감 (`HomeTour.tsx:123`)
 
 ## 미팅 목록 (`/r/:researchId/meetings` · `components/meetings/RecordList.tsx`)
-- [ ] HM-067 "기록 추가 ▾" 메뉴 열기 (`RecordList.tsx:204`)
+- [~] HM-067 "기록 추가 ▾" 메뉴 열기 (`RecordList.tsx:204`) ⟦메뉴 버튼 있음, 항목은 안 열어 봄⟧
 - [ ] HM-068 메뉴 "녹음 시작" — `?new=1&intent=record`, "기록할 미팅 만들기" 창이 열림 (`RecordList.tsx:213`)
 - [ ] HM-069 메뉴 "서면 피드백 붙여넣기" — `?new=written`, 서면 피드백 창이 열림 (`RecordList.tsx:219`)
 - [ ] HM-070 메뉴 "파일에서 가져오기" — 파일 고르기(.txt·.md)가 열리고, 읽으면 서면 피드백 창이 내용과 함께 열림 (`RecordList.tsx:226`, `RecordList.tsx:263`)
@@ -88,24 +88,24 @@
 - [ ] HM-072 메뉴 "교수님께 검토 요청" — `?type=review&new=review`, 검토 요청 만들기 창 (`RecordList.tsx:237`)
 - [ ] HM-073 메뉴 "시간 조율" — `?type=poll&new=poll`, 미팅 시간 조율 창 (`RecordList.tsx:243`)
 - [ ] HM-074 "연구 달력 보기"(달력 아이콘) — `/flow?tab=calendar`로 이동 (`RecordList.tsx:255`)
-- [ ] HM-075 "기록에서 찾기" 검색 칸 — 입력하면 주소 `?q=`가 바뀌고 한글 초성·부분 일치로 목록이 걸러짐, 지우면 `q` 삭제 (`RecordList.tsx:274`)
-- [ ] HM-076 "기록 보기" 선택 "전체"/"할 일이 남은 기록"/"서면 피드백"/"검토 요청"/"시간 조율" — 주소 `?type=` 반영, 안 읽은 검토 응답이 있으면 "검토 요청 •" (`RecordList.tsx:283`)
+- [~] HM-075 "기록에서 찾기" 검색 칸 — 입력하면 주소 `?q=`가 바뀌고 한글 초성·부분 일치로 목록이 걸러짐, 지우면 `q` 삭제 (`RecordList.tsx:274`) ⟦검색 칸 이름 "기록에서 찾기" 확인, 입력은 안 함⟧
+- [x] HM-076 "기록 보기" 선택 "전체"/"할 일이 남은 기록"/"서면 피드백"/"검토 요청"/"시간 조율" — 주소 `?type=` 반영, 안 읽은 검토 응답이 있으면 "검토 요청 •" (`RecordList.tsx:283`) ⟦선택 상자 이름 "기록 보기, 전체"⟧
 - [ ] HM-077 "보기 끄기"(X) — 전체가 아닐 때만, 누르면 `type` 삭제 (`RecordList.tsx:297`)
-- [ ] HM-078 묶음 머리 "지금"/"예정"/"지난 조율"/"{month}월"/"{year}년 {month}월" (`RecordList.tsx:63`, `RecordList.tsx:386`)
-- [ ] HM-079 미팅 줄 — 아이콘·제목·상태 문구("녹음 중" / "{date} · 취소" / "{date} · 기록 없음" / "{date} · 준비 중" / "날짜 미정 · 준비 중" / "{date} · 카톡|메일|…" / "{date} · 녹음|메모"), "다음" 꼬리표, 남은 할 일 수, 지금 연 기록은 선택 표시. 누르면 기록 화면 (`RecordList.tsx:593`)
+- [x] HM-078 묶음 머리 "지금"/"예정"/"지난 조율"/"{month}월"/"{year}년 {month}월" (`RecordList.tsx:63`, `RecordList.tsx:386`) ⟦"예정"·"12월"⟧
+- [x] HM-079 미팅 줄 — 아이콘·제목·상태 문구("녹음 중" / "{date} · 취소" / "{date} · 기록 없음" / "{date} · 준비 중" / "날짜 미정 · 준비 중" / "{date} · 카톡|메일|…" / "{date} · 녹음|메모"), "다음" 꼬리표, 남은 할 일 수, 지금 연 기록은 선택 표시. 누르면 기록 화면 (`RecordList.tsx:593`) ⟦"12월 12일 (토) 14:00 · 준비 중 · 다음" 등⟧
 - [ ] HM-080 검토 요청 줄 — "공유 중지"/"초안"/"공유 중 · 응답 {answered}/{total}", 안 읽은 응답 점, 누르면 `/reviews/<id>` (`RecordList.tsx:519`)
 - [ ] HM-081 시간 조율 줄 — "조율 중 · {total}명 중 {answered}명 응답"/"확정"/"취소", 누르면 `/schedule/<id>` (`RecordList.tsx:542`)
-- [ ] HM-082 미팅 줄 ⋯ 메뉴 "{title} 메뉴" — 마우스를 올렸을 때 보이는 버튼(초점 시에도) (`RecordList.tsx:424`)
+- [x] HM-082 미팅 줄 ⋯ 메뉴 "{title} 메뉴" — 마우스를 올렸을 때 보이는 버튼(초점 시에도) (`RecordList.tsx:424`) ⟦⋯ 24×24⟧
 - [ ] HM-083 미팅 줄 오른쪽 클릭(길게 누르기) 메뉴 — ⋯ 메뉴와 같은 항목 (`RecordList.tsx:407`)
-- [ ] HM-084 줄 메뉴 "열기" — 기록 화면으로 이동 (`RecordList.tsx:635`)
+- [~] HM-084 줄 메뉴 "열기" — 기록 화면으로 이동 (`RecordList.tsx:635`) ⟦항목 확인만⟧
 - [ ] HM-085 줄 메뉴 "새 탭에서 열기" — 새 탭에서 기록 화면 (`RecordList.tsx:637`)
-- [ ] HM-086 줄 메뉴 "미팅 준비하기" — `?tab=prepare`로 준비 구획 (`RecordList.tsx:643`)
+- [!] HM-086 줄 메뉴 "미팅 준비하기" — `?tab=prepare`로 준비 구획 (`RecordList.tsx:643`) ⟦서면 기록에도 나옴 → HM-D08⟧
 - [ ] HM-087 줄 메뉴 "일정·정보 바꾸기" — `?edit=info`로 이동해 "미팅 정보 편집" 창이 열리고 주소의 edit가 지워짐 (`RecordList.tsx:649`, `MeetingsPage.tsx:418`)
-- [ ] HM-088 줄 메뉴 "보관" — 서버에서 보관, "보관했어요." 알림의 "되돌리기"로 복원, 연 기록이었으면 목록으로 이동. 새로고침 확인 (`RecordList.tsx:155`, `RecordList.tsx:656`)
-- [ ] HM-089 "보관한 기록 {count}개" — 보관한 미팅이 있을 때, 누르면 `?archived=1` 보관함 보기 (`RecordList.tsx:457`)
-- [ ] HM-090 보관함 "목록으로" — `archived` 삭제 (`RecordList.tsx:313`)
-- [ ] HM-091 보관함 줄 "복원" — 저장 후 "복원했어요.", 목록에 다시 보임. 새로고침 확인 (`RecordList.tsx:336`)
-- [ ] HM-092 보관함 빈 상태 "보관한 기록이 없어요." (`RecordList.tsx:348`)
+- [!] HM-088 줄 메뉴 "보관" — 서버에서 보관, "보관했어요." 알림의 "되돌리기"로 복원, 연 기록이었으면 목록으로 이동. 새로고침 확인 (`RecordList.tsx:155`, `RecordList.tsx:656`) ⟦보관 정상, 되돌리기 무반응 → HM-D07⟧
+- [x] HM-089 "보관한 기록 {count}개" — 보관한 미팅이 있을 때, 누르면 `?archived=1` 보관함 보기 (`RecordList.tsx:457`)
+- [x] HM-090 보관함 "목록으로" — `archived` 삭제 (`RecordList.tsx:313`)
+- [x] HM-091 보관함 줄 "복원" — 저장 후 "복원했어요.", 목록에 다시 보임. 새로고침 확인 (`RecordList.tsx:336`) ⟦"복원했어요." 목록 복귀⟧
+- [x] HM-092 보관함 빈 상태 "보관한 기록이 없어요." (`RecordList.tsx:348`)
 - [ ] HM-093 "취소한 미팅 보기" 체크박스 — 주소 `?cancelled=1`, 취소한 미팅이 목록에 흐리게 보임 (`RecordList.tsx:465`)
 - [ ] HM-094 시간 조율 보기의 "시간 조율 시작" — `?type=poll&new=poll` (`RecordList.tsx:357`)
 - [ ] HM-095 검토 요청 보기의 "검토 요청 보기" 분할 버튼 "전체"/"공유 중"/"공유 중지" — 주소 `?share=` 반영, 검토 요청 줄만 걸러짐 (`RecordList.tsx:368`)
@@ -137,14 +137,14 @@
 - [ ] HM-117 "시간 같이 정하기" — 일반 만들기에서만, 창을 닫고 적은 제목과 함께 `?type=poll&new=poll&title=`로 시간 조율 창 (`MeetingsPage.tsx:321`)
 - [x] HM-118 만들기 저장 "미팅 만들기" — 서버에 저장, "미팅을 만들었어요", 일반은 `?mode=prepare`, 녹음 의도면 `?mode=record#meeting-recording`으로 이동. 새로고침 확인 (`MeetingsPage.tsx:189`, `MeetingsPage.tsx:342`) ⟦"미팅을 만들었어요", ?mode=prepare 새 기록⟧
 - [ ] HM-119 만들기 "취소"·X·Esc·바깥 클릭 — 입력한 것이 있으면 "저장하지 않고 닫을까요?" 확인("계속 작성"/"버리고 닫기"), 저장 중에는 닫히지 않음 (`shared.tsx:168`)
-- [ ] HM-120 "서면 피드백 붙여넣기" 창 — `?new=written` 또는 `?new=1&intent=written`으로 열림 (`MeetingsPage.tsx:137`, `WrittenFeedbackDialog.tsx:135`)
-- [ ] HM-121 서면 "제목" — 기본값 "{month}월 {day}일 서면 피드백", 비우면 "제목을 적어 주세요." (`WrittenFeedbackDialog.tsx:146`)
+- [x] HM-120 "서면 피드백 붙여넣기" 창 — `?new=written` 또는 `?new=1&intent=written`으로 열림 (`MeetingsPage.tsx:137`, `WrittenFeedbackDialog.tsx:135`) ⟦?new=written⟧
+- [x] HM-121 서면 "제목" — 기본값 "{month}월 {day}일 서면 피드백", 비우면 "제목을 적어 주세요." (`WrittenFeedbackDialog.tsx:146`) ⟦기본 제목 "12월 5일 서면 피드백"⟧
 - [ ] HM-122 서면 "받은 날" — 바꾸면 제목을 직접 고치지 않은 경우 제목도 따라 바뀜 (`WrittenFeedbackDialog.tsx:156`)
-- [ ] HM-123 서면 "어디서 받았나요" 선택 "카톡"/"메일"/"문서 댓글"/"메모"/"기타"(파일에서 가져오면 "파일") (`WrittenFeedbackDialog.tsx:167`)
-- [ ] HM-124 서면 "내용" — 비우면 "받은 내용을 붙여 넣어 주세요.", "{count} / {max}자" 표시, 50,000자 넘으면 "50,000자까지 넣을 수 있어요. 나눠서 넣어 주세요." (`WrittenFeedbackDialog.tsx:193`)
+- [~] HM-123 서면 "어디서 받았나요" 선택 "카톡"/"메일"/"문서 댓글"/"메모"/"기타"(파일에서 가져오면 "파일") (`WrittenFeedbackDialog.tsx:167`) ⟦기본 "카톡" 확인, 바꾸지 않음⟧
+- [!] HM-124 서면 "내용" — 비우면 "받은 내용을 붙여 넣어 주세요.", "{count} / {max}자" 표시, 50,000자 넘으면 "50,000자까지 넣을 수 있어요. 나눠서 넣어 주세요." (`WrittenFeedbackDialog.tsx:193`) ⟦"37 / 50,000자" 표시, 빈 내용은 브라우저 기본 검증 → HM-D03⟧
 - [ ] HM-125 서면 내용에 사진 붙여넣기 — "사진은 아직 넣을 수 없어요. 글자만 붙여 넣어 주세요." (`WrittenFeedbackDialog.tsx:182`)
 - [ ] HM-126 서면 "공개 범위"(나만 보기/공동연구자와 공유) — 공동연구일 때만 (`WrittenFeedbackDialog.tsx:213`)
-- [ ] HM-127 서면 "저장" — 서면 기록(기록 완료 상태)으로 저장, "서면 피드백을 기록으로 남겼어요.", 그 기록으로 이동. 새로고침 확인 (`WrittenFeedbackDialog.tsx:93`)
+- [x] HM-127 서면 "저장" — 서면 기록(기록 완료 상태)으로 저장, "서면 피드백을 기록으로 남겼어요.", 그 기록으로 이동. 새로고침 확인 (`WrittenFeedbackDialog.tsx:93`) ⟦"서면 피드백을 기록으로 남겼어요." → 그 기록, 배지 "서면 피드백 · 카톡"⟧
 - [ ] HM-128 기록 목록 토글 "기록 목록 ▾" — 기록을 연 상태(좁은 화면)에서 목록 팝오버를 열고 닫음, Esc·바깥 클릭·다른 기록 이동 시 닫힘 (`RecordListToggle.tsx:41`, `RecordListToggle.tsx:18`)
 - [ ] HM-129 없는 미팅 — "미팅을 열 수 없어요" 빈 상태와 "미팅 목록" 뒤로 링크 (`MeetingsPage.tsx:251`)
 
@@ -173,12 +173,12 @@
 - [ ] HM-149 구획 탭 "준비"(서면 제외)·"기록"·"정한 것·여쭤볼 것({열린 질문 수})" — 누르면 작성 중 메모를 먼저 저장하고 주소 `mode=`/`tab=questions` 반영, 해당 구획으로 부드럽게 스크롤 (`MeetingsPage.tsx:1245`, `MeetingsPage.tsx:944`)
 - [ ] HM-150 주소로 들어오기 — `?tab=prepare|record|questions|decisions`, `?mode=prepare|record`, `?src=transcript`로 들어오면 해당 구획으로 스크롤(src=transcript는 저장된 받아쓴 글이 펼쳐짐) (`MeetingsPage.tsx:397`)
 - [ ] HM-151 "준비한 내용 펼치기 · {목표 첫 줄}" + "할 일 {tasks} · 자료 {docs} · 질문 {questions}" — 접혀 있을 때 누르면 펼치고 제목에 초점 (`MeetingsPage.tsx:1477`)
-- [ ] HM-152 "준비 편집" — 미팅 준비 편집 창 (`MeetingsPage.tsx:1272`)
+- [x] HM-152 "준비 편집" — 미팅 준비 편집 창 (`MeetingsPage.tsx:1272`)
 - [ ] HM-153 "접기" — 준비 중이 아닌 미팅에서만 (`MeetingsPage.tsx:1277`)
 - [ ] HM-154 "이번 미팅에서 보여줄 결과" 제목 — 없으면 "아직 정하지 않았어요", 할 일·자료·질문 개수 (`MeetingsPage.tsx:1287`)
-- [ ] HM-155 "홈의 다음 미팅으로 지정"(준비 구획) — 다음 미팅이 아니고 취소 아님일 때, 저장 후 "홈의 다음 미팅으로 지정했어요" (`MeetingsPage.tsx:1311`)
-- [ ] HM-156 할 일 구획 "할 일 고르기" — 준비 편집 창 (`MeetingsPage.tsx:1335`)
-- [ ] HM-157 준비 할 일 줄 — 완료 표시·"기한 {date}"/"기한 미정"·상태 배지, 누르면 `/tasks/<id>`(뒤로 상태로 이 미팅 이름 기억) (`MeetingsPage.tsx:1351`)
+- [~] HM-155 "홈의 다음 미팅으로 지정"(준비 구획) — 다음 미팅이 아니고 취소 아님일 때, 저장 후 "홈의 다음 미팅으로 지정했어요" (`MeetingsPage.tsx:1311`) ⟦버튼 표시만⟧
+- [x] HM-156 할 일 구획 "할 일 고르기" — 준비 편집 창 (`MeetingsPage.tsx:1335`)
+- [~] HM-157 준비 할 일 줄 — 완료 표시·"기한 {date}"/"기한 미정"·상태 배지, 누르면 `/tasks/<id>`(뒤로 상태로 이 미팅 이름 기억) (`MeetingsPage.tsx:1351`) ⟦줄 표시(기한 미정·시작 전), 눌러 보지 않음⟧
 - [ ] HM-158 준비 할 일 끌어 순서 바꾸기 — 손잡이를 끌어 놓으면 바로 저장, 실패하면 원래 순서로 돌아가고 "순서를 저장하지 못했어요. 현재 순서를 다시 확인해 주세요." 안내. 새로고침 확인 (`MeetingsPage.tsx:1344`, `SortableList.tsx:136`)
 - [ ] HM-159 준비 할 일 "{name} 위로 옮기기"/"{name} 아래로 옮기기" 버튼 — 맨 위/아래에서 꺼짐, 옮긴 뒤 초점 유지, "{name}을(를) {position}번째로 옮겼어요." 읽기 안내 (`SortableList.tsx:86`)
 - [ ] HM-160 준비 할 일 빈 상태 "이번 미팅에 고른 할 일이 없어요" + "할 일 고르기" (`MeetingsPage.tsx:1388`)
@@ -190,12 +190,12 @@
 - [ ] HM-166 물어볼 질문 빈 상태 "물어볼 질문이 없어요." (`MeetingsPage.tsx:1468`)
 
 ## 미팅 준비 편집 창 (`MeetingsPage.tsx`)
-- [ ] HM-167 "미팅 준비 편집" 창 열기·설명 (`MeetingsPage.tsx:1993`)
-- [ ] HM-168 "보여줄 결과 *" — 비우면 "이번 미팅에서 보여줄 결과를 적어 주세요." (`MeetingsPage.tsx:2010`, `MeetingsPage.tsx:1049`)
-- [ ] HM-169 할 일 체크박스 목록 — 이 연구의 할 일, 상태·기한 표시 (`MeetingsPage.tsx:2023`)
-- [ ] HM-170 새 할 일 입력 "준비에 추가할 새 할 일" + "새 할 일 추가"(+) — Enter로 추가(한글 조합 Enter 무시, 폼 제출 안 됨), "새 할 일 · 저장하면 만들어져요"로 체크된 채 추가 (`MeetingsPage.tsx:2063`, `MeetingsPage.tsx:2075`)
+- [x] HM-167 "미팅 준비 편집" 창 열기·설명 (`MeetingsPage.tsx:1993`) ⟦설명 "여기서 고르거나 빼도 기존 할 일과 자료는 바뀌지 않아요…"⟧
+- [!] HM-168 "보여줄 결과 *" — 비우면 "이번 미팅에서 보여줄 결과를 적어 주세요." (`MeetingsPage.tsx:2010`, `MeetingsPage.tsx:1049`) ⟦비우고 저장 → 브라우저 기본 검증 → HM-D03⟧
+- [?] HM-169 할 일 체크박스 목록 — 이 연구의 할 일, 상태·기한 표시 (`MeetingsPage.tsx:2023`) ⟦보관한 할 일도 섞여 나옴(TF-Q04와 같음)⟧
+- [x] HM-170 새 할 일 입력 "준비에 추가할 새 할 일" + "새 할 일 추가"(+) — Enter로 추가(한글 조합 Enter 무시, 폼 제출 안 됨), "새 할 일 · 저장하면 만들어져요"로 체크된 채 추가 (`MeetingsPage.tsx:2063`, `MeetingsPage.tsx:2075`) ⟦Enter로 목록에 추가, 칸 비고 초점 유지⟧
 - [ ] HM-171 새 할 일 체크 해제 — 저장 때 만들어지지 않음 (`MeetingsPage.tsx:2046`, `MeetingsPage.tsx:1081`)
-- [ ] HM-172 보여줄 자료 체크박스 — 이 연구의 파일 버전, 없으면 "아직 올린 파일이 없어요. 여기서 바로 PDF를 올릴 수 있어요." (`MeetingsPage.tsx:2091`, `MeetingsPage.tsx:2110`)
+- [x] HM-172 보여줄 자료 체크박스 — 이 연구의 파일 버전, 없으면 "아직 올린 파일이 없어요. 여기서 바로 PDF를 올릴 수 있어요." (`MeetingsPage.tsx:2091`, `MeetingsPage.tsx:2110`) ⟦"아직 올린 파일이 없어요. 여기서 바로 PDF를 올릴 수 있어요."⟧
 - [ ] HM-173 "새 PDF 올리기" — 끌어 놓거나 고르는 칸이 열림("PDF 올리기"/"여기에 놓으면 이 PDF를 골라요", "PDF 파일 · 500MB 이하") (`QuickPdfUpload.tsx:138`, `QuickPdfUpload.tsx:151`)
 - [ ] HM-174 PDF 올리기 "올릴 자료" 선택 "새 자료로 등록"/"{title}에 새 버전 추가" (`QuickPdfUpload.tsx:200`)
 - [ ] HM-175 PDF "올리기" — 파일을 고르기 전엔 꺼지고 "PDF 파일을 고르면 올릴 수 있어요.", 진행 중 "파일 업로드 중"→"자료에 등록 중", 완료 "{fileName} v{number} 파일을 올리고 선택해 두었어요"와 함께 자동 체크. 새로고침 확인(자료 화면에 생김) (`QuickPdfUpload.tsx:229`, `QuickPdfUpload.tsx:101`)
@@ -203,14 +203,14 @@
 - [ ] HM-177 PDF 실패 "파일을 올리지 못했어요. 작성 중인 내용은 그대로 있어요." + 다시 시도, 고른 파일 빼기(X) (`QuickPdfUpload.tsx:130`, `QuickPdfUpload.tsx:173`)
 - [ ] HM-178 PDF "닫기" (`QuickPdfUpload.tsx:239`)
 - [ ] HM-179 물어볼 질문 체크박스 — 열린 질문과 이미 고른 질문 (`MeetingsPage.tsx:2131`)
-- [ ] HM-180 질문 입력 "준비에 추가할 질문" + "질문 추가"(+) — 빈 값이면 버튼 꺼짐, Enter로 추가(조합 Enter 무시) (`MeetingsPage.tsx:2145`, `MeetingsPage.tsx:2161`)
-- [ ] HM-181 "준비 저장" — 입력 칸에 남은 할 일·질문도 함께 넣고, 고른 새 할 일 먼저 만들고 준비 저장, "미팅 준비를 저장했어요". 기존 할 일·자료는 바뀌지 않음. 새로고침 확인 (`MeetingsPage.tsx:1047`, `MeetingsPage.tsx:2174`)
+- [x] HM-180 질문 입력 "준비에 추가할 질문" + "질문 추가"(+) — 빈 값이면 버튼 꺼짐, Enter로 추가(조합 Enter 무시) (`MeetingsPage.tsx:2145`, `MeetingsPage.tsx:2161`)
+- [x] HM-181 "준비 저장" — 입력 칸에 남은 할 일·질문도 함께 넣고, 고른 새 할 일 먼저 만들고 준비 저장, "미팅 준비를 저장했어요". 기존 할 일·자료는 바뀌지 않음. 새로고침 확인 (`MeetingsPage.tsx:1047`, `MeetingsPage.tsx:2174`) ⟦칸에 남은 질문도 함께 저장, "미팅 준비를 저장했어요", 할 일 1개·질문 1개⟧
 - [ ] HM-182 준비 편집 "취소"·닫기 — 입력이 있으면 버리기 확인, 저장 중엔 닫히지 않음 (`MeetingsPage.tsx:1996`)
 
 ## 지난 기록에서(준비 오른쪽 열) (`components/meetings/RecordSide.tsx` PrepareSide)
 - [ ] HM-183 빈 상태 "지난 기록에서 넘어온 것이 없어요." (`RecordSide.tsx:607`)
-- [ ] HM-184 "넘어온 할 일 {count}개" + "모두 가져가기" — 이 미팅 할 일에 모두 넣어 저장, "넘어온 할 일을 모두 가져갔어요." 새로고침 확인 (`RecordSide.tsx:615`)
-- [ ] HM-185 넘어온 할 일 줄 "가져가기" — 하나만 저장, "가져갔어요.", 출처 미팅 이름 표시 (`RecordSide.tsx:639`)
+- [~] HM-184 "넘어온 할 일 {count}개" + "모두 가져가기" — 이 미팅 할 일에 모두 넣어 저장, "넘어온 할 일을 모두 가져갔어요." 새로고침 확인 (`RecordSide.tsx:615`) ⟦"넘어온 할 일 2개" + 모두 가져가기 표시⟧
+- [x] HM-185 넘어온 할 일 줄 "가져가기" — 하나만 저장, "가져갔어요.", 출처 미팅 이름 표시 (`RecordSide.tsx:639`) ⟦"가져갔어요.", 준비 할 일에 추가⟧
 - [ ] HM-186 "열린 질문 {count}개" 줄 "가져가기" — 이 미팅 질문에 넣어 저장 (`RecordSide.tsx:663`)
 - [ ] HM-187 "직전 기록" 제목·날짜·메모 일부 + "기록 열기" (`RecordSide.tsx:681`, `RecordSide.tsx:689`)
 
@@ -344,14 +344,14 @@
 - [ ] HM-306 "준비한 것" — 목표("보여 줄 결과를 적지 않았어요.")·"가져간 할 일 {tasks}개 · 보여 준 글·자료 {docs}개 · 물어본 질문 {questions}개" + "준비 내용 보기"(준비 구획으로) (`RecordSide.tsx:409`, `RecordSide.tsx:425`)
 
 ## 정한 것·여쭤볼 것 (`?tab=questions` · `pages/student/MeetingsPage.tsx`)
-- [ ] HM-307 "정한 것 · {count}" + "결정 추가" — "결정 사항 추가" 창 (`MeetingsPage.tsx:1845`)
+- [~] HM-307 "정한 것 · {count}" + "결정 추가" — "결정 사항 추가" 창 (`MeetingsPage.tsx:1845`) ⟦버튼 확인⟧
 - [ ] HM-308 결정 줄 — 내용·출처(직접/AI 등)·"이유: {reason}"·"이전 결정: {text}"·"이후 바뀜: {text}", 바뀐 결정은 흐리게 (`MeetingsPage.tsx:1855`)
 - [ ] HM-309 결정 "편집" — "결정 사항 편집" 창(내용·이유·바꾸는 이전 결정 채움) (`MeetingsPage.tsx:1887`)
-- [ ] HM-310 결정 "할 일에 추가" — "할 일에 추가" 창 (`MeetingsPage.tsx:1894`)
+- [x] HM-310 결정 "할 일에 추가" — "할 일에 추가" 창 (`MeetingsPage.tsx:1894`) ⟦"할 일에 추가" 창⟧
 - [ ] HM-311 결정 빈 상태 "기록한 결정 사항이 없어요" (`MeetingsPage.tsx:1904`)
 - [ ] HM-312 "여쭤볼 것 · 미해결 {open} / 전체 {total}" + "질문 추가" (`MeetingsPage.tsx:1913`, `MeetingsPage.tsx:1926`)
-- [ ] HM-313 질문 상태 버튼 "질문 해결로 표시"/"질문 다시 열기" — 저장, 실패 시 "질문 상태를 바꾸지 못했어요. 다시 시도해 주세요." 새로고침 확인 (`MeetingsPage.tsx:1941`, `MeetingsPage.tsx:1197`)
-- [ ] HM-314 질문 "다른 미팅 준비에 추가 →" — 열린 질문에만, 창 열기 (`MeetingsPage.tsx:1968`)
+- [x] HM-313 질문 상태 버튼 "질문 해결로 표시"/"질문 다시 열기" — 저장, 실패 시 "질문 상태를 바꾸지 못했어요. 다시 시도해 주세요." 새로고침 확인 (`MeetingsPage.tsx:1941`, `MeetingsPage.tsx:1197`) ⟦"질문 다시 열기"→"질문 해결로 표시", 28×28⟧
+- [x] HM-314 질문 "다른 미팅 준비에 추가 →" — 열린 질문에만, 창 열기 (`MeetingsPage.tsx:1968`)
 - [ ] HM-315 질문 빈 상태 "아직 질문이 없어요" (`MeetingsPage.tsx:1985`)
 - [ ] HM-316 항목 추가 창 제목 "피드백 직접 추가"/"결정 사항 추가"/"결정 사항 편집"/"질문 추가", 설명 "메모에서 고른 문장을 채워 뒀어요. 확인하고 저장하세요."/"내용을 적고 저장하세요." — 메모에서 글을 고른 채 열면 그 글로 채움 (`MeetingsPage.tsx:2257`, `MeetingsPage.tsx:1111`)
 - [ ] HM-317 피드백 "제목" + "내용 *" — 비우면 "제목과 피드백 내용을 입력해 주세요." (`MeetingsPage.tsx:2285`, `MeetingsPage.tsx:1137`)
@@ -359,10 +359,10 @@
 - [ ] HM-319 결정 "이유" — 글자 수 제한, 자리 표시 "왜 이렇게 정했는지 한두 문장으로 적어요." (`MeetingsPage.tsx:2307`)
 - [ ] HM-320 결정 "바꾸는 이전 결정" 선택 "없음"/이전 결정 — 바꿀 수 있는 결정이 있을 때만 (`MeetingsPage.tsx:2318`)
 - [ ] HM-321 항목 "저장" — 피드백·결정은 저장, 질문은 이 미팅 준비 질문에도 넣어 저장, "저장했어요". 메모에서 왔으면 기록 공개 범위, 전사에서 왔으면 나만 보기, "직접 작성한 항목으로 저장돼요." 새로고침 확인 (`MeetingsPage.tsx:1135`, `MeetingsPage.tsx:2352`)
-- [ ] HM-322 "할 일에 추가" 창 "할 일 이름" — 결정 첫 줄 80자로 채움, 비우면 칸 아래 "할 일 이름을 적어 주세요."와 초점 (`MeetingsPage.tsx:2371`, `MeetingsPage.tsx:1023`)
-- [ ] HM-323 "할 일에 추가" 저장 — 설명에 "{meeting} 결정 사항: {text}", "할 일을 추가했어요" + "열기"(→ 할 일). 새로고침 확인 (`MeetingsPage.tsx:1020`, `MeetingsPage.tsx:2387`)
-- [ ] HM-324 "다른 미팅 준비에 추가" 창 "추가할 미팅" 선택 — 이 미팅·취소 미팅 제외, 고르지 않으면 "미팅을 선택해 주세요." (`MeetingsPage.tsx:2428`, `MeetingsPage.tsx:2413`)
-- [ ] HM-325 "다른 미팅 준비에 추가" "추가" — 같은 질문을 그 미팅 준비에 넣어 저장, "선택한 미팅 준비에 질문을 추가했어요" 새로고침 확인 (`MeetingsPage.tsx:2406`)
+- [x] HM-322 "할 일에 추가" 창 "할 일 이름" — 결정 첫 줄 80자로 채움, 비우면 칸 아래 "할 일 이름을 적어 주세요."와 초점 (`MeetingsPage.tsx:2371`, `MeetingsPage.tsx:1023`) ⟦결정 문장으로 채움⟧
+- [x] HM-323 "할 일에 추가" 저장 — 설명에 "{meeting} 결정 사항: {text}", "할 일을 추가했어요" + "열기"(→ 할 일). 새로고침 확인 (`MeetingsPage.tsx:1020`, `MeetingsPage.tsx:2387`) ⟦"할 일을 추가했어요"+열기⟧
+- [x] HM-324 "다른 미팅 준비에 추가" 창 "추가할 미팅" 선택 — 이 미팅·취소 미팅 제외, 고르지 않으면 "미팅을 선택해 주세요." (`MeetingsPage.tsx:2428`, `MeetingsPage.tsx:2413`) ⟦이 미팅 제외 목록⟧
+- [x] HM-325 "다른 미팅 준비에 추가" "추가" — 같은 질문을 그 미팅 준비에 넣어 저장, "선택한 미팅 준비에 질문을 추가했어요" 새로고침 확인 (`MeetingsPage.tsx:2406`) ⟦"선택한 미팅 준비에 질문을 추가했어요"⟧
 - [ ] HM-326 각 창의 "취소"·X·Esc·바깥 클릭 — 입력이 있으면 "저장하지 않고 닫을까요?" 확인, 저장 중엔 닫기 막힘·"저장 중" 표시 (`shared.tsx:168`)
 
 ## 미팅 정보 편집 창 (`MeetingsPage.tsx`)
