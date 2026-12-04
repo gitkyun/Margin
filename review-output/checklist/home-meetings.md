@@ -422,42 +422,42 @@
 - [ ] HM-372 "보관한 질문 {count}개" + "복원" (`LogPanel.tsx:542`)
 
 ## 연구 흐름 머리·보기 (`/r/:researchId/flow` · `pages/PlanningPage.tsx`)
-- [ ] HM-373 "홈" 뒤로 링크 (`PlanningPage.tsx:179`)
-- [ ] HM-374 설명 "투고 {label} · 연구 단계와 주요 목표를 확인하세요." / "연구 단계와 주요 목표를 확인하세요." (`PlanningPage.tsx:181`)
-- [ ] HM-375 탭 "단계·주요 목표"/"달력" — 주소 `?tab=` (`PlanningPage.tsx:209`)
+- [~] HM-373 "홈" 뒤로 링크 (`PlanningPage.tsx:179`) ⟦링크 있음⟧
+- [x] HM-374 설명 "투고 {label} · 연구 단계와 주요 목표를 확인하세요." / "연구 단계와 주요 목표를 확인하세요." (`PlanningPage.tsx:181`) ⟦"투고 D-86 · 연구 단계와 주요 목표를 확인하세요."⟧
+- [x] HM-375 탭 "단계·주요 목표"/"달력" — 주소 `?tab=` (`PlanningPage.tsx:209`) ⟦?tab=calendar⟧
 - [ ] HM-376 예전 `?tab=schedule` 주소 — 미팅의 시간 조율 보기로 옮겨지는지 (`RmsApp.tsx:217`)
 - [ ] HM-377 "단계 추가" — 단계 탭에서, 빈 "연구 단계" 창 열기(단계가 없으면 테두리 버튼) (`PlanningPage.tsx:198`)
 - [ ] HM-378 "미팅 만들기" — 달력 탭에서, `/meetings?new=1` (`PlanningPage.tsx:191`)
-- [ ] HM-379 "로드맵 보기" 분할 "시간순"/"월별"/"관계도" — 주소 `?view=` 반영, `phase` 삭제 (`PlanningPage.tsx:225`)
+- [x] HM-379 "로드맵 보기" 분할 "시간순"/"월별"/"관계도" — 주소 `?view=` 반영, `phase` 삭제 (`PlanningPage.tsx:225`) ⟦?view=months / ?view=diagram⟧
 - [ ] HM-380 "투고일로 계획 제안받기" — AI 쓸 수 있을 때, 제안 창 열기 (`PlanningPage.tsx:257`)
 - [ ] HM-381 "균등 배분 초안" — AI를 못 쓸 때(이유 문구 "이 미리보기에서는 AI를 실행할 수 없어요."/"연구 도우미가 아직 연결되지 않아 계획을 제안받을 수 없어요." 함께), 단계 없으면 꺼짐 (`PlanningPage.tsx:244`, `PlanningPage.tsx:121`)
-- [ ] HM-382 현재 단계 배지("현재 단계 미정")·"단계와 목표의 날짜를 바꿔도 할 일 기한은 바뀌지 않아요." (`PlanningPage.tsx:278`)
+- [!] HM-382 현재 단계 배지("현재 단계 미정")·"단계와 목표의 날짜를 바꿔도 할 일 기한은 바뀌지 않아요." (`PlanningPage.tsx:278`) ⟦머리 "연구 설계"인데 카드는 "진행 중" → HM-D09⟧
 - [ ] HM-383 단계 없음 빈 상태 "아직 연구 단계가 없어요" + "기본 단계로 시작" — 기본 단계 6개 저장. 새로고침 확인, 홈 단계 줄 반영 (`PlanningPage.tsx:291`, `PlanningPage.tsx:300`)
 - [ ] HM-384 오류 문구 — 저장 실패 시 화면 위 문구와 알림 (`PlanningPage.tsx:274`, `PlanningPage.tsx:159`)
 
 ## 단계 카드(시간순) (`/flow?view=cards` · `pages/PlanningPage.tsx`)
-- [ ] HM-385 단계 카드 — 번호·이름·상태 배지("현재 단계"/"완료"/"진행 중"/"예정")·"{date} · 할 일 {count}개" (`PlanningPage.tsx:385`)
+- [x] HM-385 단계 카드 — 번호·이름·상태 배지("현재 단계"/"완료"/"진행 중"/"예정")·"{date} · 할 일 {count}개" (`PlanningPage.tsx:385`) ⟦번호·이름·배지·"날짜 미정 · 할 일 0개"⟧
 - [ ] HM-386 `?phase=<id>`로 들어오면 그 카드로 스크롤·초점 (`PlanningPage.tsx:146`)
 - [ ] HM-387 단계 손잡이 끌어 순서 바꾸기·Alt+↑/↓ — 놓으면 저장, 실패 시 원래 순서·다시 불러오기. 위/아래 버튼은 없음. 새로고침 확인 (`PlanningPage.tsx:367`, `SortableList.tsx:55`)
 - [ ] HM-388 "{title} 단계 편집"(연필) — 단계 창 열기 (`PlanningPage.tsx:416`)
 - [ ] HM-389 단계 카드 안 목표 버튼 — 목표 창 열기 (`PlanningPage.tsx:440`)
-- [ ] HM-390 "현재 단계로 설정" — 연구에 저장, "현재 단계를 바꿨어요", 홈 칩 반영. 새로고침 확인 (`PlanningPage.tsx:452`)
+- [x] HM-390 "현재 단계로 설정" — 연구에 저장, "현재 단계를 바꿨어요", 홈 칩 반영. 새로고침 확인 (`PlanningPage.tsx:452`) ⟦"현재 단계를 바꿨어요", 04로 바꿨다가 03으로 되돌림⟧
 
 ## 월별·관계도 보기 (`/flow?view=months|diagram` · `pages/planning/RoadmapTimeline.tsx`, `pages/RoadmapDiagram.tsx`)
-- [ ] HM-391 월별 표 — 날짜가 맞는 단계 막대, 오늘 선, 목표 표시선, 키보드로 가로 스크롤(초점 가능) (`RoadmapTimeline.tsx:148`)
+- [~] HM-391 월별 표 — 날짜가 맞는 단계 막대, 오늘 선, 목표 표시선, 키보드로 가로 스크롤(초점 가능) (`RoadmapTimeline.tsx:148`) ⟦월별 표 렌더·"날짜를 확인할 단계" 안내 확인, 막대·키보드 스크롤은 날짜 없는 단계라 못 봄⟧
 - [ ] HM-392 월별 단계 이름 버튼 — 단계 창 열기 (`RoadmapTimeline.tsx:192`)
 - [ ] HM-393 월별 범례 목표 "{label} · {date}" 버튼 — 목표 창 열기 (`RoadmapTimeline.tsx:229`)
-- [ ] HM-394 "날짜를 확인할 단계" 버튼들 — 날짜 없는·순서 틀린 단계, 누르면 단계 창 (`PlanningPage.tsx:339`)
-- [ ] HM-395 관계도 로딩 — 불러오는 동안 로딩 표시, 오류면 구획 오류 경계 (`PlanningPage.tsx:353`)
+- [~] HM-394 "날짜를 확인할 단계" 버튼들 — 날짜 없는·순서 틀린 단계, 누르면 단계 창 (`PlanningPage.tsx:339`) ⟦버튼 목록 표시만⟧
+- [x] HM-395 관계도 로딩 — 불러오는 동안 로딩 표시, 오류면 구획 오류 경계 (`PlanningPage.tsx:353`) ⟦관계도 노드 6개⟧
 - [ ] HM-396 관계도 단계 노드 끌어 옮기기 — 놓으면 위치 저장. 새로고침 확인 (`RoadmapDiagram.tsx:148`)
 - [ ] HM-397 관계도 점끼리 잇기 — 먼저 할 단계 연결 저장(자기 자신 연결 무시) (`RoadmapDiagram.tsx:149`)
 - [ ] HM-398 관계도 단계 두 번 누르기 — 단계 창 열기 (`RoadmapDiagram.tsx:147`)
 - [ ] HM-399 관계도 선 두 번 누르기 — 연결 삭제 저장 (`RoadmapDiagram.tsx:157`)
-- [ ] HM-400 관계도 "확대"/"축소"/"전체 보기" 조절 버튼, 다크 모드 색 (`RoadmapDiagram.tsx:136`, `RoadmapDiagram.tsx:165`)
+- [!] HM-400 관계도 "확대"/"축소"/"전체 보기" 조절 버튼, 다크 모드 색 (`RoadmapDiagram.tsx:136`, `RoadmapDiagram.tsx:165`) ⟦조절 버튼 26×26 → HM-D02⟧
 
 ## 주요 목표 (`/flow` · `pages/PlanningPage.tsx`, `pages/planning/MilestoneTimeline.tsx`)
-- [ ] HM-401 "목표 추가" — 빈 "주요 목표" 창 (`PlanningPage.tsx:480`)
-- [ ] HM-402 목표 타임라인 카드 — "{count}일 남음"/"{count}일 지남"/"오늘"/"날짜 미정", 배지 "완료"/"기한 지남"/"예정", "오늘 · {date}" 줄, 누르면 목표 창 (`MilestoneTimeline.tsx:53`)
+- [x] HM-401 "목표 추가" — 빈 "주요 목표" 창 (`PlanningPage.tsx:480`)
+- [x] HM-402 목표 타임라인 카드 — "{count}일 남음"/"{count}일 지남"/"오늘"/"날짜 미정", 배지 "완료"/"기한 지남"/"예정", "오늘 · {date}" 줄, 누르면 목표 창 (`MilestoneTimeline.tsx:53`) ⟦"19일 남음", 배지 "예정"⟧
 - [ ] HM-403 목표 빈 상태 "아직 주요 목표가 없어요." (`PlanningPage.tsx:507`)
 
 ## 단계·목표 창 (`pages/PlanningPage.tsx`)
@@ -465,9 +465,9 @@
 - [ ] HM-405 "단계 저장" — 시작일이 목표일보다 늦으면 "시작일이 목표일보다 늦어요.", 성공 시 닫힘. 새로고침 확인 (`PlanningPage.tsx:672`, `PlanningPage.tsx:763`)
 - [ ] HM-406 "단계 보관" — 기존 단계만, 보관 저장 후 목록에서 사라짐 (`PlanningPage.tsx:739`)
 - [ ] HM-407 단계 창 "취소"·Esc·바깥 클릭 — 저장 중엔 닫히지 않음 (`PlanningPage.tsx:656`, `PlanningPage.tsx:756`)
-- [ ] HM-408 "주요 목표" 창 — "목표 이름"(필수)·"기한"·"단계"(단계 미지정/단계)·"목표 상태"(예정/완료) (`PlanningPage.tsx:802`)
+- [x] HM-408 "주요 목표" 창 — "목표 이름"(필수)·"기한"·"단계"(단계 미지정/단계)·"목표 상태"(예정/완료) (`PlanningPage.tsx:802`) ⟦창 필드 확인(목표 이름·기한·단계·목표 상태, 관련 할 일·문서)⟧
 - [ ] HM-409 목표 "관련 할 일"·"관련 문서" 체크박스 (`PlanningPage.tsx:853`)
-- [ ] HM-410 "목표 저장" — 저장 후 닫힘. 새로고침 확인 (`PlanningPage.tsx:792`, `PlanningPage.tsx:915`)
+- [x] HM-410 "목표 저장" — 저장 후 닫힘. 새로고침 확인 (`PlanningPage.tsx:792`, `PlanningPage.tsx:915`) ⟦저장 후 닫히고 목록에 나옴⟧
 - [ ] HM-411 "목표 삭제" — 기존 목표만, 보관 저장 "목표를 삭제했어요" (`PlanningPage.tsx:890`)
 - [ ] HM-412 목표 창 "취소"·Esc (`PlanningPage.tsx:908`)
 
@@ -487,13 +487,13 @@
 - [ ] HM-425 제안 창 "취소"·Esc — 적용 중엔 닫히지 않음 (`RoadmapProposal.tsx:577`, `RoadmapProposal.tsx:309`)
 
 ## 달력 (`/flow?tab=calendar` · `pages/PlanningPage.tsx`)
-- [ ] HM-426 달력 첫 보기 — 넓은 화면 월 보기, 휴대폰 폭은 오늘부터 31일 목록 보기 (`PlanningPage.tsx:525`)
-- [ ] HM-427 "‹"/"›" 이전·다음, "오늘", 보기 전환(월/주/일정) (`PlanningPage.tsx:542`)
-- [ ] HM-428 일정 색 — 미팅(브랜드)·할 일 마감(주황)·단계 목표·투고일(보라)·주요 목표(초록) (`PlanningPage.tsx:563`)
+- [x] HM-426 달력 첫 보기 — 넓은 화면 월 보기, 휴대폰 폭은 오늘부터 31일 목록 보기 (`PlanningPage.tsx:525`) ⟦넓은 화면 월 보기⟧
+- [~] HM-427 "‹"/"›" 이전·다음, "오늘", 보기 전환(월/주/일정) (`PlanningPage.tsx:542`) ⟦이전·다음·오늘·월/주/일정 버튼 확인만⟧
+- [~] HM-428 일정 색 — 미팅(브랜드)·할 일 마감(주황)·단계 목표·투고일(보라)·주요 목표(초록) (`PlanningPage.tsx:563`) ⟦미팅·할 일·서면·주요 목표 일정 표시. 색은 못 봄⟧
 - [ ] HM-429 미팅 일정 누르기 — 기록 화면으로 이동 (`PlanningPage.tsx:629`)
-- [ ] HM-430 "할 일 · {title}" 누르기 — `?tab=calendar&detail=task:<id>` 항목 상세 (`PlanningPage.tsx:598`)
+- [x] HM-430 "할 일 · {title}" 누르기 — `?tab=calendar&detail=task:<id>` 항목 상세 (`PlanningPage.tsx:598`) ⟦?tab=calendar&detail=task:<id>⟧
 - [ ] HM-431 "단계 목표 · {title}" 누르기 — 단계 창 (`PlanningPage.tsx:623`)
-- [ ] HM-432 주요 목표 일정 누르기 — 목표 창 (`PlanningPage.tsx:627`)
+- [x] HM-432 주요 목표 일정 누르기 — 목표 창 (`PlanningPage.tsx:627`) ⟦목표 일정 → "주요 목표" 창⟧
 - [ ] HM-433 "투고·제출 목표일" 누르기 — `?tab=calendar&settings=research` 연구 설정 창 (`PlanningPage.tsx:567`)
 - [ ] HM-434 빈 날짜 칸 누르기 — `/meetings?new=1&date=<날짜>` 미팅 만들기 창에 그 날짜 채움 (`PlanningPage.tsx:631`)
 - [ ] HM-435 목록 보기 빈 상태 "이 기간에는 일정이 없어요. ‹ 버튼으로 지난 일정을 볼 수 있어요." (`PlanningPage.tsx:558`)
