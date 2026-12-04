@@ -6,18 +6,18 @@
 - "새로고침 확인" = 저장 후 브라우저 새로고침해도 값이 남는지(서버 저장 여부) 확인.
 
 ## 예전 주소 이동 (`/r/:researchId/tasks|feedback|results…` · `RmsApp.tsx`, `lib/legacy-routes.ts`)
-- [ ] TF-001 `/r/:id/tasks/:taskId` 진입 — 할 일 화면 + `?detail=task:<id>` 항목 상세로 replace 이동(뒤로 가기에 예전 주소가 남지 않음) (`RmsApp.tsx:244`, `legacy-routes.ts:54`)
-- [ ] TF-002 `/r/:id/tasks/:taskId?full=1` 진입 — `full` 값이 지워지고 같은 항목 상세로 열림 (`legacy-routes.ts:55`)
-- [ ] TF-003 `/r/:id/tasks?new=1` 진입 — `?new=task`로 바뀌어 할 일 보기의 빠른 추가 줄이 열림 (`legacy-routes.ts:57`)
-- [ ] TF-004 `/r/:id/tasks?new=1&feedback=<id>` 진입 — 빠른 추가 줄 아래 "‘{title}’ 피드백에 연결해요." 안내, 추가한 할 일이 그 피드백에 연결됨(새로고침 뒤 상세 '연결된 피드백' 확인) (`TasksHome.tsx:69`, `TasksHome.tsx:176`)
+- [x] TF-001 `/r/:id/tasks/:taskId` 진입 — 할 일 화면 + `?detail=task:<id>` 항목 상세로 replace 이동(뒤로 가기에 예전 주소가 남지 않음) (`RmsApp.tsx:244`, `legacy-routes.ts:54`) ⟦tasks/:taskId → tasks?detail=task:id⟧
+- [x] TF-002 `/r/:id/tasks/:taskId?full=1` 진입 — `full` 값이 지워지고 같은 항목 상세로 열림 (`legacy-routes.ts:55`) ⟦full=1 지워지고 상세⟧
+- [~] TF-003 `/r/:id/tasks?new=1` 진입 — `?new=task`로 바뀌어 할 일 보기의 빠른 추가 줄이 열림 (`legacy-routes.ts:57`) ⟦빠른 추가 줄 열림·초점. 주소는 new=task가 아니라 비워짐⟧
+- [x] TF-004 `/r/:id/tasks?new=1&feedback=<id>` 진입 — 빠른 추가 줄 아래 "‘{title}’ 피드백에 연결해요." 안내, 추가한 할 일이 그 피드백에 연결됨(새로고침 뒤 상세 '연결된 피드백' 확인) (`TasksHome.tsx:69`, `TasksHome.tsx:176`) ⟦안내 "‘[QA] 직접 쓴 피드백’ 피드백에 연결해요.", 저장 뒤 피드백 상세 할 일에 나옴(새로고침)⟧
 - [ ] TF-005 `/r/:id/feedback` 진입 — 할 일 화면 `?view=feedback`(피드백 탭)으로 이동 (`legacy-routes.ts:67`)
-- [ ] TF-006 `/r/:id/feedback/:feedbackId` (및 `?full=1`) 진입 — 피드백 탭 + `?detail=feedback:<id>` 상세 (`legacy-routes.ts:72`)
-- [ ] TF-007 `/r/:id/feedback?new=1` 진입 — 연구 홈 위에 '피드백 직접 추가' 창(`new=feedback`)이 열림 (`legacy-routes.ts:69`)
-- [ ] TF-008 `/r/:id/results` 진입 — 미팅 목록 `?type=review`(수정 결과 구획)로 이동 (`legacy-routes.ts:79`)
-- [ ] TF-009 `/r/:id/results/:resultId` (및 `?full=1`) 진입 — 미팅 검토 보기 위 `?detail=result:<id>` 상세 (`legacy-routes.ts:82`)
+- [x] TF-006 `/r/:id/feedback/:feedbackId` (및 `?full=1`) 진입 — 피드백 탭 + `?detail=feedback:<id>` 상세 (`legacy-routes.ts:72`) ⟦feedback/:id → view=feedback&detail=feedback:id⟧
+- [x] TF-007 `/r/:id/feedback?new=1` 진입 — 연구 홈 위에 '피드백 직접 추가' 창(`new=feedback`)이 열림 (`legacy-routes.ts:69`) ⟦연구 홈 위 '피드백 직접 추가' 창⟧
+- [x] TF-008 `/r/:id/results` 진입 — 미팅 목록 `?type=review`(수정 결과 구획)로 이동 (`legacy-routes.ts:79`) ⟦meetings?type=review⟧
+- [x] TF-009 `/r/:id/results/:resultId` (및 `?full=1`) 진입 — 미팅 검토 보기 위 `?detail=result:<id>` 상세 (`legacy-routes.ts:82`) ⟦results/:id?full=1 → meetings?type=review&detail=result:id⟧
 - [ ] TF-010 `/r/:id/results?new=1&version=<v>` 진입 — 미팅 검토 보기 위 '수정 결과 작성' 창, 파일 칸에 그 버전이 미리 골라짐 (`legacy-routes.ts:83`, `ResultCreateHost.tsx:46`)
-- [ ] TF-011 존재하지 않는/다른 연구의 id로 위 주소 진입 — 상세에 "이 항목을 열 수 없어요." 표시(오류 화면·빈 화면 아님) (`ItemDetail.tsx:245`)
-- [ ] TF-012 `?detail=` 값이 틀린 형식(종류 오타, 특수문자 id) — 조용히 무시되고 상세가 열리지 않음 (`lib/item-detail.ts:31`)
+- [x] TF-011 존재하지 않는/다른 연구의 id로 위 주소 진입 — 상세에 "이 항목을 열 수 없어요." 표시(오류 화면·빈 화면 아님) (`ItemDetail.tsx:245`) ⟦없는 id → "이 항목을 열 수 없어요."⟧
+- [x] TF-012 `?detail=` 값이 틀린 형식(종류 오타, 특수문자 id) — 조용히 무시되고 상세가 열리지 않음 (`lib/item-detail.ts:31`) ⟦detail=tsk:abc → 상세 안 열림⟧
 
 ## 할 일 화면 머리·보기 탭 (`/r/:researchId/tasks` · `TasksHome.tsx`)
 - [x] TF-013 페이지 제목 "할 일" 표시 (`TasksHome.tsx:116`)
@@ -184,7 +184,7 @@
 - [!] TF-154 "다음 미팅에 가져가기" — 다음 미팅 taskIds에 추가 저장, 토스트 "‘{title}’에 가져가요.", 버튼 사라짐 (`ItemDetail.tsx:843`) ⟦저장·버튼 사라짐은 정상, 출처까지 바뀜 → TF-D01⟧
 - [ ] TF-155 "수정 결과" 줄 누르기 — 그 수정 결과 상세 (`ItemDetail.tsx:855`)
 - [ ] TF-156 "수정 결과 추가" — 이 할 일이 미리 체크된 '수정 결과 작성' 창 (`ItemDetail.tsx:863`)
-- [ ] TF-157 안내 "할 일 완료는 수정 결과 작성이나 교수 검토와 별개예요." (`ItemDetail.tsx:878`)
+- [x] TF-157 안내 "할 일 완료는 수정 결과 작성이나 교수 검토와 별개예요." (`ItemDetail.tsx:878`)
 - [ ] TF-158 권한 없는 사용자(보관한 연구 등)에서 상세 편집 칸이 막히는지 확인(목록 줄은 막히지만 상세에는 권한 검사 없음) (`ItemDetail.tsx:633`, `TaskRow.tsx:70`)
 
 ## 항목 상세 — 피드백 (`?detail=feedback:<id>` · `ItemDetail.tsx` FeedbackBody)
@@ -243,16 +243,16 @@
 - [ ] TF-207 오류 — "AI 제안을 받지 못했어요. 다시 시도하거나 직접 작성해 주세요." 등, "응답한 AI 모델 · {model}" 표시 (`RevisionSuggestions.tsx:149`, `RevisionSuggestions.tsx:351`)
 
 ## 항목 상세 — 수정 결과 (`?detail=result:<id>` · `ItemDetail.tsx` ResultBody)
-- [ ] TF-208 "수정 결과 제목" 칸 — 바로 저장 (`ItemDetail.tsx:1373`)
-- [ ] TF-209 "편집" — 지금 값으로 '수정 결과 편집' 창 열기 (`ItemDetail.tsx:1379`)
-- [ ] TF-210 "수정한 내용" 표시/"아직 적지 않았어요." (`ItemDetail.tsx:1388`)
+- [~] TF-208 "수정 결과 제목" 칸 — 바로 저장 (`ItemDetail.tsx:1373`) ⟦상세 제목 표시 확인, 고치기는 아직⟧
+- [x] TF-209 "편집" — 지금 값으로 '수정 결과 편집' 창 열기 (`ItemDetail.tsx:1379`) ⟦"수정 결과 편집" 창이 지금 값으로 열림⟧
+- [x] TF-210 "수정한 내용" 표시/"아직 적지 않았어요." (`ItemDetail.tsx:1388`)
 - [ ] TF-211 "교수님이 볼 파일" 줄 링크(파일명·"파일 버전 v{number}"·볼 위치/"볼 위치 없음") — 자료 화면 그 버전으로 (`ItemDetail.tsx:1397`)
-- [ ] TF-212 파일 없음 문구 — "연결한 파일 버전을 열 수 없어요."/"아직 파일을 연결하지 않았어요."/"문서 외 수정이라 파일 없이 위에 적은 설명만 보여요." + "문서 수정에는 파일과 볼 위치가 필요해요. 편집에서 추가해 주세요." (`ItemDetail.tsx:1411`)
-- [ ] TF-213 "연결된 피드백·할 일" 피드백 줄 → 상세, 할 일 줄 체크·상세 / "연결된 항목이 없어요." (`ItemDetail.tsx:1427`)
+- [x] TF-212 파일 없음 문구 — "연결한 파일 버전을 열 수 없어요."/"아직 파일을 연결하지 않았어요."/"문서 외 수정이라 파일 없이 위에 적은 설명만 보여요." + "문서 수정에는 파일과 볼 위치가 필요해요. 편집에서 추가해 주세요." (`ItemDetail.tsx:1411`) ⟦"아직 파일을 연결하지 않았어요." + 파일·볼 위치 안내⟧
+- [~] TF-213 "연결된 피드백·할 일" 피드백 줄 → 상세, 할 일 줄 체크·상세 / "연결된 항목이 없어요." (`ItemDetail.tsx:1427`) ⟦연결한 할 일 줄 표시 확인, 눌러 보지는 않음⟧
 - [ ] TF-214 "교수 응답"(검토 항목이 있을 때) 요청 제목·응답 상태·"{number}차"/"차수 없음"·코멘트·"해결됨" 댓글 (`ItemDetail.tsx:1442`)
 - [ ] TF-215 "{number}차에 보낸 내용" 링크(차수별) — 검토 화면 그 차수로 (`ItemDetail.tsx:1485`)
 - [ ] TF-216 코멘트 "할 일 추가" — 코멘트로 할 일 만들기(결과의 피드백 연결) (`ItemDetail.tsx:1492`)
-- [ ] TF-217 검토 항목 없음 — "검토 요청 만들기"(파일·위치 빠진 문서 수정이면 비활성) (`ItemDetail.tsx:1504`)
+- [!] TF-217 검토 항목 없음 — "검토 요청 만들기"(파일·위치 빠진 문서 수정이면 비활성) (`ItemDetail.tsx:1504`) ⟦비활성 "검토 요청 만들기"와 "수정 결과를 먼저 남겨 주세요." → TF-D08⟧
 
 ## 항목 상세 — 결정·질문 (`?detail=decision|question:<id>` · `ItemDetail.tsx`)
 - [ ] TF-218 결정 본문·"이유"·"바꾼 이전 결정" 줄(→ 이전 결정 상세) (`ItemDetail.tsx:1256`)
@@ -271,9 +271,9 @@
 
 ## 수정 결과 작성·편집 창 (상세·`?new=result` · `ResultEditorDialog.tsx`, `QuickPdfUpload.tsx`, `ResultCreateHost.tsx`)
 - [ ] TF-229 `?new=result&feedback=&task=&version=` — 창 "수정 결과 작성"이 미리 채워 열리고 주소에서 그 값이 지워짐(다른 연구 id는 무시) (`ResultCreateHost.tsx:46`)
-- [ ] TF-230 창 제목 "수정 결과 작성"/"수정 결과 편집", 설명 "저장해도 교수님께 공개되지 않아요."; 넓은 화면에서 연 버튼 자리에서 커지며 열림(동작 줄이기면 없음) (`ResultEditorDialog.tsx:139`, `ResultEditorDialog.tsx:48`)
-- [ ] TF-231 "제목"(필수) 입력 (`ResultEditorDialog.tsx:179`)
-- [ ] TF-232 "실제로 수정한 내용"/"실제로 한 일"(필수, 5줄, 예시 placeholder) 글 칸 (`ResultEditorDialog.tsx:190`)
+- [x] TF-230 창 제목 "수정 결과 작성"/"수정 결과 편집", 설명 "저장해도 교수님께 공개되지 않아요."; 넓은 화면에서 연 버튼 자리에서 커지며 열림(동작 줄이기면 없음) (`ResultEditorDialog.tsx:139`, `ResultEditorDialog.tsx:48`) ⟦"수정 결과 작성"/"수정 결과 편집", "저장해도 교수님께 공개되지 않아요."⟧
+- [x] TF-231 "제목"(필수) 입력 (`ResultEditorDialog.tsx:179`)
+- [x] TF-232 "실제로 수정한 내용"/"실제로 한 일"(필수, 5줄, 예시 placeholder) 글 칸 (`ResultEditorDialog.tsx:190`) ⟦예시 placeholder 확인⟧
 - [ ] TF-233 "수정 종류" 선택 "문서 수정"/"문서 외 수정" — 문서 외면 파일·볼 위치 칸 숨김 (`ResultEditorDialog.tsx:213`)
 - [ ] TF-234 "파일" 선택("나중에 선택", 파일명 · v번호) + 안내 "문서 수정을 검토 요청에 넣으려면 파일과 볼 위치가 필요해요." (`ResultEditorDialog.tsx:235`)
 - [ ] TF-235 "새 PDF 올리기" — 올리기 영역 펼침 (`QuickPdfUpload.tsx:138`)
@@ -285,8 +285,8 @@
 - [ ] TF-241 업로드 실패 행의 다시 시도, 등록만 실패 시 안내 "파일은 올렸지만 자료에 등록하지 못했어요. …" (`QuickPdfUpload.tsx:109`)
 - [ ] TF-242 올리기 영역 "닫기" (`QuickPdfUpload.tsx:239`)
 - [ ] TF-243 "볼 위치" 입력(예시 placeholder, 안내 "교수님이 먼저 볼 위치예요. 검토 요청에는 파일 전체가 공개돼요.") (`ResultEditorDialog.tsx:274`)
-- [ ] TF-244 "연결할 피드백" 체크박스 목록(이 연구의 모든 피드백, 보관 포함) (`ResultEditorDialog.tsx:290`)
-- [ ] TF-245 "연결할 할 일" 체크박스 목록 (`ResultEditorDialog.tsx:317`)
+- [!] TF-244 "연결할 피드백" 체크박스 목록(이 연구의 모든 피드백, 보관 포함) (`ResultEditorDialog.tsx:290`) ⟦글자 클릭으로 체크 안 됨 → TF-D09. 보관 항목 섞임 → TF-Q04⟧
+- [!] TF-245 "연결할 할 일" 체크박스 목록 (`ResultEditorDialog.tsx:317`) ⟦같음 → TF-D09⟧
 - [ ] TF-246 "수정 결과 저장" 빈 필수 — "제목을 입력해 주세요."/"실제로 수정한 내용을 적어 주세요." 표시·흔들림·첫 빈 칸 초점 (`ResultEditorDialog.tsx:152`)
 - [ ] TF-247 "수정 결과 저장"/"저장 중" — 서버 저장, 토스트 "수정 결과를 저장했어요", 창 닫힘. `?new=result`에서 열었으면 그 결과 상세가 열림, `continue=review`면 검토 요청 만들기 창으로 이어짐. 새로고침 뒤 연결 피드백·할 일·파일 확인 (`ResultEditorDialog.tsx:163`, `ResultCreateHost.tsx:75`)
 - [ ] TF-248 "취소" — 창 닫힘 (`ResultEditorDialog.tsx:347`)

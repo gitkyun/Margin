@@ -19,7 +19,7 @@
 |---|---|
 | 1. 기능 인벤토리(7묶음) | 완료 — 2,204항목 |
 | 2. .tsx 목록 대조 | 완료(아래) |
-| 3. 실제 사이트 검수 | 공개 화면 끝, 나머지는 로그인 대기 |
+| 3. 실제 사이트 검수 | 공개 화면 끝. 할 일·피드백·결과 진행 중(학생 계정 로그인됨, 12-05) |
 | 4. P0~P2 교차 검증 | 대기 |
 | 5. 근본 원인별 수정·PR | 대기(푸시 권한 필요) |
 | 6. 배포 후 재확인 | 대기 |
@@ -30,7 +30,7 @@
 | 묶음 | 파일 | 인벤토리 | 검수 | 마지막 위치 |
 |---|---|---|---|---|
 | 홈·미팅 | checklist/home-meetings.md | 471 | 대기 | — |
-| 할 일·피드백·결과 | checklist/tasks-feedback-results.md | 283 | 대기 | — |
+| 할 일·피드백·결과 | checklist/tasks-feedback-results.md | 283 | 진행 중 — [x]48 [!]13 [?]2 [~]7, 남은 213. 다음: TF-001~012 주소 진입, TF-140~ 할 일 상세 나머지, 수정 결과(TF-176~), 휴대폰 390 | receipts/tasks-feedback-results.md (TF-D01~D07, TF-Q01~Q03, N-DS-01) |
 | 글·자료·인용 | checklist/docs-materials-citations.md | 367 | 대기 | — |
 | 옆 창·연구 도우미 | checklist/sidepanel-assistant.md | 258 | 대기 | — |
 | 셸·설정·계정·목록 | checklist/shell-settings-account.md | 341 | 대기 | — |
