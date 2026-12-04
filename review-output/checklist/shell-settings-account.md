@@ -181,7 +181,7 @@
 - [ ] SH-145 안내 "이름을 바꿔도 연구 소유권과 교수 검토 권한은 그대로예요." (`SettingsPage.tsx:418`)
 
 ## 설정 › 화면 (`?settings=display`)
-- [ ] SH-146 "화면 테마" 라이트/다크/시스템 세그먼트 — 즉시 바뀌고 쿠키에 브라우저 저장(서버 아님), 계정 메뉴 테마와 같은 값 (`ThemeSwitch.tsx:16`, `SettingsPage.tsx:307`)
+- [x] SH-146 "화면 테마" 라이트/다크/시스템 세그먼트 — 즉시 바뀌고 쿠키에 브라우저 저장(서버 아님), 계정 메뉴 테마와 같은 값 (`ThemeSwitch.tsx:16`, `SettingsPage.tsx:307`) ⟦라이트 누르면 바로 바뀌고 쿠키 margin-theme=light, data-theme=light⟧
 - [ ] SH-147 "화면 언어" 세그먼트(국기+언어) — 고르면 localStorage 저장 후 화면 새로 불러옴(새로고침 유지, 기록·교수 응답은 원문) (`LanguageSwitch.tsx:7`, `SettingsPage.tsx:321`)
 - [ ] SH-148 "시각 표기" "24시간제"/"12시간제"/"기기 설정 따르기" — 브라우저 저장, 예시 카드 "제6차 논문 지도"·안내 "지금은 오후 2시 30분을 ‘{time}’으로 보여 줘요." 즉시 바뀜, 앱 전체 시각 표기 반영 (`HourStyleSwitch.tsx:32`, `HourStyleSwitch.tsx:59`)
 - [ ] SH-149 "효과음 켜기" 스위치 — 브라우저 저장(기본 꺼짐), 켜는 순간 복사음 한 번 재생 (`SoundSetting.tsx:23`)
@@ -266,36 +266,36 @@
 
 ## 내 연구 목록 (`/r` · `pages/AuthPages.tsx` ResearchSelectPage)
 - [ ] SH-212 첫 진입 자동 이동 — 연구·초대·조율·받은 검토 요청이 하나도 없으면 `/r/new`로; `/r?new=1`도 `/r/new`로 (`AuthPages.tsx:349`)
-- [ ] SH-213 제목 — "내 연구"(휴지통 보기는 "휴지통", 교수 전용 계정은 "받은 검토 요청" + 설명 "학생이 요청한 검토를 열어 항목마다 응답을 남겨 주세요.") (`AuthPages.tsx:352`)
+- [x] SH-213 제목 — "내 연구"(휴지통 보기는 "휴지통", 교수 전용 계정은 "받은 검토 요청" + 설명 "학생이 요청한 검토를 열어 항목마다 응답을 남겨 주세요.") (`AuthPages.tsx:352`) ⟦"내 연구"⟧
 - [ ] SH-214 "연구 만들기"(머리) — `/r/new`; 교수 전용 계정은 없음 (`AuthPages.tsx:367`)
 - [ ] SH-215 "받은 검토 요청" 줄 — 제목·학생·연구·"검토 항목 {count}개"·날짜, 배지 "응답 전 {count}개"/"모두 응답함"/"새 알림 {count}개", 누르면 `/reviews/:id` (`AuthPages.tsx:374`)
 - [ ] SH-216 "받은 초대" › "초대 수락" — rms_member_action accept 서버 반영 후 `/r/:id`; 진행 중 버튼 잠금, 실패 토스트 (`AuthPages.tsx:438`)
 - [ ] SH-217 미팅 시간 조율 줄("미팅에 참석할 수 있는 시간을 골라 주세요.") — `/schedule/:pollId` (`AuthPages.tsx:464`)
-- [ ] SH-218 "연구 목록" 탭 "진행 중인 연구" — 개수 표시, 주소 `?view` 제거 (`AuthPages.tsx:483`)
-- [ ] SH-219 탭 "완료된 연구" — `?view=completed`, 새로고침 후 같은 탭 (`AuthPages.tsx:490`)
-- [ ] SH-220 탭 "보관함" — `?view=archived` (`AuthPages.tsx:497`)
+- [x] SH-218 "연구 목록" 탭 "진행 중인 연구" — 개수 표시, 주소 `?view` 제거 (`AuthPages.tsx:483`) ⟦"진행 중인 연구8", view 없음⟧
+- [x] SH-219 탭 "완료된 연구" — `?view=completed`, 새로고침 후 같은 탭 (`AuthPages.tsx:490`) ⟦?view=completed⟧
+- [x] SH-220 탭 "보관함" — `?view=archived` (`AuthPages.tsx:497`) ⟦?view=archived⟧
 - [ ] SH-221 탭 "휴지통" — `?view=trash`, 제목이 "휴지통"으로 (`AuthPages.tsx:504`)
 - [ ] SH-222 잘못된 `?view=` 값 — 진행 중으로 표시 (`research-card-actions.ts:56`)
-- [ ] SH-223 연구 카드 본문 — 아이콘·상태 배지("진행 중"/"완료"/"보관됨"/"휴지통")·이름·설명("설명이 없어요.")·"미팅 {meetings}개 · 남은 할 일 {tasks}개"·"투고 D-n"; 긴 이름·설명 말줄임 + title (`AuthPages.tsx:528`)
+- [~] SH-223 연구 카드 본문 — 아이콘·상태 배지("진행 중"/"완료"/"보관됨"/"휴지통")·이름·설명("설명이 없어요.")·"미팅 {meetings}개 · 남은 할 일 {tasks}개"·"투고 D-n"; 긴 이름·설명 말줄임 + title (`AuthPages.tsx:528`) ⟦상태 배지·이름·설명 표시⟧
 - [ ] SH-224 카드 누르기 — `/r/:id`로 열기; 휴지통 카드는 열리지 않고 Tab 초점도 안 받음 + "복원하면 기록을 다시 볼 수 있어요." (`AuthPages.tsx:533`)
 - [ ] SH-225 카드 "연구 설정" 버튼(휴지통 제외) — `/r/:id?settings=research` (`AuthPages.tsx:598`)
-- [ ] SH-226 카드 "복원"(보관함, 소유자) — 보관 해제 서버 저장, 토스트 "진행 중인 연구로 복원했어요."/"완료된 연구로 복원했어요.", 원래 탭으로 이동 (`AuthPages.tsx:604`)
+- [x] SH-226 카드 "복원"(보관함, 소유자) — 보관 해제 서버 저장, 토스트 "진행 중인 연구로 복원했어요."/"완료된 연구로 복원했어요.", 원래 탭으로 이동 (`AuthPages.tsx:604`) ⟦보관함 "복원" → "완료된 연구로 복원했어요."⟧
 - [ ] SH-227 카드 "복원"(휴지통, 소유자) — deletedAt·archivedAt 해제, 토스트 "연구를 복원했어요. 검토 요청 공유는 직접 다시 시작해 주세요.", 진행 중/완료 탭에 다시 표시 (`AuthPages.tsx:589`)
-- [ ] SH-228 카드 ⋯(aria "{name} 더보기") — 휴지통 외 탭에서 동작 메뉴 열기, 처리 중이면 꺼짐 (`ResearchCardMenu.tsx:75`, `AuthPages.tsx:619`)
+- [x] SH-228 카드 ⋯(aria "{name} 더보기") — 휴지통 외 탭에서 동작 메뉴 열기, 처리 중이면 꺼짐 (`ResearchCardMenu.tsx:75`, `AuthPages.tsx:619`) ⟦⋯ 32×32, 메뉴 열림(항목 role=menuitemradio → HM-D05)⟧
 - [ ] SH-229 ⋯/우클릭 "열기" — `/r/:id` (`research-card-actions.ts:75`)
 - [ ] SH-230 ⋯/우클릭 "새 탭에서 열기" — 새 탭(noopener)으로 연구 열기 (`research-card-actions.ts:76`)
 - [ ] SH-231 ⋯/우클릭 "연구 설정" — `/r/:id?settings=research` (`research-card-actions.ts:77`)
-- [ ] SH-232 ⋯/우클릭 "완료로 표시"(진행 중, 소유자) — completedAt 서버 저장, 토스트 "연구를 완료로 표시했어요. 완료된 연구에서 볼 수 있어요.", 완료 탭으로 옮겨짐 (`research-card-actions.ts:84`, `AuthPages.tsx:320`)
-- [ ] SH-233 ⋯/우클릭 "진행 중으로 되돌리기"(완료, 소유자) — completedAt 해제, "진행 중인 연구로 되돌렸어요." (`research-card-actions.ts:93`)
-- [ ] SH-234 ⋯/우클릭 "보관"(진행 중·완료, 소유자) — archivedAt 서버 저장, "연구를 보관했어요. 보관함에서 복원할 수 있어요." (`research-card-actions.ts:111`)
+- [x] SH-232 ⋯/우클릭 "완료로 표시"(진행 중, 소유자) — completedAt 서버 저장, 토스트 "연구를 완료로 표시했어요. 완료된 연구에서 볼 수 있어요.", 완료 탭으로 옮겨짐 (`research-card-actions.ts:84`, `AuthPages.tsx:320`) ⟦"연구를 완료로 표시했어요. 완료된 연구에서 볼 수 있어요."⟧
+- [x] SH-233 ⋯/우클릭 "진행 중으로 되돌리기"(완료, 소유자) — completedAt 해제, "진행 중인 연구로 되돌렸어요." (`research-card-actions.ts:93`) ⟦"진행 중인 연구로 되돌렸어요."⟧
+- [x] SH-234 ⋯/우클릭 "보관"(진행 중·완료, 소유자) — archivedAt 서버 저장, "연구를 보관했어요. 보관함에서 복원할 수 있어요." (`research-card-actions.ts:111`) ⟦"연구를 보관했어요. 보관함에서 복원할 수 있어요."⟧
 - [ ] SH-235 ⋯/우클릭 "진행 중으로 복원"/"완료된 연구로 복원"(보관함, 소유자) — 보관 해제 (`research-card-actions.ts:105`)
-- [ ] SH-236 ⋯/우클릭 "휴지통으로 옮기기"(빨강, 소유자) — 확인 창 열기 (`research-card-actions.ts:116`)
+- [x] SH-236 ⋯/우클릭 "휴지통으로 옮기기"(빨강, 소유자) — 확인 창 열기 (`research-card-actions.ts:116`) ⟦확인 창 열림⟧
 - [ ] SH-237 소유자 아닌 연구 — 메뉴에 열기·새 탭·연구 설정만, 휴지통·보관함의 복원/삭제 버튼 없음 (`research-card-actions.ts:79`)
 - [ ] SH-238 카드 우클릭(데스크톱)·길게 누르기(터치) 메뉴 — ⋯과 같은 항목; 휴지통 탭은 소유자에게 "복원"만, 동작 없으면 브라우저 기본 메뉴; 처리 중엔 열리지 않음 (`ResearchCardMenu.tsx:29`)
-- [ ] SH-239 "연구를 휴지통으로 옮길까요?"(목록) — 설명 + 연구 이름, "취소"/"휴지통으로 옮기기"(제출 중 잠금, Esc·바깥으로 안 닫힘) (`AuthPages.tsx:672`)
-- [ ] SH-240 휴지통 이동 토스트 "되돌리기"(6초) — 누르면 deletedAt 해제 + "연구를 복원했어요. 검토 요청 공유는 직접 다시 시작해 주세요." (`research-card-actions.ts:15`)
-- [ ] SH-241 "완전히 삭제"(휴지통, 소유자) — "연구를 완전히 삭제할까요?" 창 열기 (`PermanentResearchDelete.tsx:85`)
-- [ ] SH-242 "밀어서 완전히 삭제" 슬라이드 — 끝까지 밀어야 delete-research 함수 호출(연구 이름 확인값 전송), 중간에 놓으면 처음으로; 진행 중 "삭제 중", 성공 토스트 "연구와 올린 파일을 완전히 삭제했어요."·목록에서 사라짐; 실패 시 창 안 오류(서버 문구 번역) (`PermanentResearchDelete.tsx:117`, `PermanentResearchDelete.tsx:40`)
+- [x] SH-239 "연구를 휴지통으로 옮길까요?"(목록) — 설명 + 연구 이름, "취소"/"휴지통으로 옮기기"(제출 중 잠금, Esc·바깥으로 안 닫힘) (`AuthPages.tsx:672`) ⟦설명 + 연구 이름, 취소/휴지통으로 옮기기⟧
+- [x] SH-240 휴지통 이동 토스트 "되돌리기"(6초) — 누르면 deletedAt 해제 + "연구를 복원했어요. 검토 요청 공유는 직접 다시 시작해 주세요." (`research-card-actions.ts:15`) ⟦되돌리기 → "연구를 복원했어요. 검토 요청 공유는 직접 다시 시작해 주세요.", 진행 중 8개로 복귀⟧
+- [-] SH-241 "완전히 삭제"(휴지통, 소유자) — "연구를 완전히 삭제할까요?" 창 열기 (`PermanentResearchDelete.tsx:85`) ⟦완전 삭제는 되돌릴 수 없어 시험하지 않음(테스트 연구를 남겨야 함)⟧
+- [-] SH-242 "밀어서 완전히 삭제" 슬라이드 — 끝까지 밀어야 delete-research 함수 호출(연구 이름 확인값 전송), 중간에 놓으면 처음으로; 진행 중 "삭제 중", 성공 토스트 "연구와 올린 파일을 완전히 삭제했어요."·목록에서 사라짐; 실패 시 창 안 오류(서버 문구 번역) (`PermanentResearchDelete.tsx:117`, `PermanentResearchDelete.tsx:40`) ⟦같은 이유⟧
 - [ ] SH-243 슬라이드 키보드 — Enter/Space 길게 누르면 채워져 실행, 놓으면 취소; →/End 키로 끝까지 옮기면 실행; 초점 잃으면 취소 (`SlideToConfirm.tsx:146`)
 - [ ] SH-244 완전 삭제 창 "취소"·×·Esc·바깥 — 삭제 중에는 모두 막힘(× 숨김) (`PermanentResearchDelete.tsx:95`, `PermanentResearchDelete.tsx:131`)
 - [ ] SH-245 미리보기 완전 삭제 — "미리보기에서는 완전히 삭제할 수 없어요." 오류 (`PermanentResearchDelete.tsx:46`)
