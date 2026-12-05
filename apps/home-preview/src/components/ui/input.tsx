@@ -14,12 +14,13 @@ import {
   TextField,
 } from "@montage-ui/core";
 import { t } from "@/lib/i18n";
+import { chainHandlers, useInvalidMessage } from "@/lib/form-validation";
 import "./search-field.css";
 
 type FieldChildProps = Pick<
   ComponentProps<"input">,
-  "id" | "aria-describedby" | "aria-invalid"
->;
+  "id" | "aria-describedby" | "aria-invalid" | "onInvalid" | "onInput"
+> & { value?: unknown };
 
 export function FormField({
   label,
@@ -38,8 +39,11 @@ export function FormField({
   const id = children.props.id ?? generated;
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = `${id}-error`;
+  // 화면이 준 오류가 먼저, 없으면 브라우저 검사(필수 칸 등) 오류를 칸 아래에 보여 줍니다(QA-43).
+  const invalid = useInvalidMessage(children.props.value);
+  const shown = error || invalid.message || undefined;
   const describedBy =
-    [children.props["aria-describedby"], error && errorId, hintId]
+    [children.props["aria-describedby"], shown && errorId, hintId]
       .filter(Boolean)
       .join(" ") || undefined;
 
@@ -57,15 +61,17 @@ export function FormField({
       {cloneElement(children, {
         id,
         "aria-describedby": describedBy,
-        "aria-invalid": error ? true : children.props["aria-invalid"],
+        "aria-invalid": shown ? true : children.props["aria-invalid"],
+        onInvalid: chainHandlers(children.props.onInvalid, invalid.onInvalid),
+        onInput: chainHandlers(children.props.onInput, invalid.onInput),
       })}
       <FormControlNegativeMessage
         id={errorId}
-        role={error ? "alert" : undefined}
+        role={shown ? "alert" : undefined}
         aria-live="polite"
-        className={error ? undefined : "sr-only"}
+        className={shown ? undefined : "sr-only"}
       >
-        <span>{error}</span>
+        <span>{shown}</span>
       </FormControlNegativeMessage>
       {hint && <FormControlMessage id={hintId}>{hint}</FormControlMessage>}
     </FormControl>

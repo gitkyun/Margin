@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import {
   ThemeProvider as MontageThemeProvider,
   useThemeControl,
 } from "@montage-ui/core";
+import { watchMontageLabels } from "@/components/ui/montage-labels";
 
 /**
  * 테마 상태는 Montage ThemeProvider 하나가 가집니다(쿠키 저장).
@@ -20,9 +21,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       disableDefaultGlobalStyle
       cookie={{ key: THEME_COOKIE_KEY, domain: "none" }}
     >
+      <RegionLabels />
       {children}
     </MontageThemeProvider>
   );
+}
+
+/** Montage가 알림(스낵바) 자리에 박아 둔 영어 이름 "Notifications"를 한국어로 둡니다(QA-46). */
+function RegionLabels() {
+  useEffect(() => {
+    const region = document.getElementById("montage-region-manager");
+    return region ? watchMontageLabels(region) : undefined;
+  }, []);
+  return null;
 }
 
 /**

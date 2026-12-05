@@ -182,7 +182,16 @@ function inspectInlineStyle(expression, report) {
 function inspectTsx(file, source, report, defined) {
   const ast = parseTsx(source, { sourceFilename: file, sourceType: "module", plugins: ["typescript", "jsx"] });
 
+  // Montage 원본은 영어 접근성 이름·역할을 안고 있어 공용 부품(ui/) 래퍼를 거쳐 씁니다(QA-46).
+  const montageOutsideUi = !file.startsWith("src/components/ui/");
+
   function visit(node) {
+    if (montageOutsideUi && node.type === "ImportDeclaration" && node.source.value === "@montage-ui/core") {
+      for (const specifier of node.specifiers) {
+        const name = specifier.imported?.name ?? specifier.imported?.value ?? specifier.local.name;
+        report("S-IMPORT-01", specifier.loc.start.line, `@montage-ui/core › ${name}`);
+      }
+    }
     if (node.type === "JSXOpeningElement") {
       const tag = node.name.name;
       if (tag === "button" || tag === "input") report("S-COMP-01", node.loc.start.line, `<${tag}>`);

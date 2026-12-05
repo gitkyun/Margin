@@ -773,6 +773,28 @@
     "severity": "block"
   },
   {
+    "id": "S-IMPORT-01",
+    "area": "Components",
+    "type": "A",
+    "layer": "L1",
+    "title": "Montage 원본은 공용 부품(src/components/ui) 안에서만 가져오기",
+    "source": [
+      "통합 품질 검수 2026-12-05 QA-46",
+      "docs/design/padding-guidelines.md"
+    ],
+    "target": "src/**/*.tsx의 import … from \"@montage-ui/core\"",
+    "expect": {
+      "baseline": "ui/ 밖의 새 import 증가 금지"
+    },
+    "exceptions": [
+      {
+        "file": "src/components/ui/**",
+        "reason": "Montage 원본을 감싸 한국어 접근성 이름·역할을 넣는 래퍼"
+      }
+    ],
+    "severity": "block"
+  },
+  {
     "id": "S-KOKO-01",
     "area": "Components",
     "type": "A",

@@ -1682,6 +1682,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     )}
                   {canRespond ? (
                     <form
+                      noValidate
                       className="review-response-form"
                       onSubmit={submitResponse}
                     >

@@ -141,7 +141,7 @@ export function LoginPage({
               </Button>
             </>
           ) : (
-            <form onSubmit={submit}>
+            <form noValidate onSubmit={submit}>
               {!configured && (
                 <div className="signed-in-notice" role="note">
                   <Icon name="info" size={23} />

@@ -50,7 +50,8 @@ import { ResultCreateHost } from "./item-detail/ResultCreateHost";
 import { ReviewCreateHost } from "./reviews/ReviewCreateHost";
 import { FeedbackCreateHost } from "./feedback/FeedbackCreateHost";
 import { PollCreateHost } from "./meetings/PollCreate";
-import { useDetailRef } from "@/lib/item-detail";
+import { useCloseDetail, useDetailRef } from "@/lib/item-detail";
+import { usePanelFocus } from "@/lib/panel-focus";
 import { usePrepareLeave } from "@/lib/navigation-guard";
 import { useConfirm } from "./ConfirmDialog";
 import {
@@ -62,6 +63,7 @@ import {
   panelRequest,
   rememberLayerSegment,
   lastPanelTab,
+  railTabPress,
   rememberPanel,
   withoutPanelRequest,
   writingDocumentId,
@@ -294,13 +296,29 @@ export function WorkspaceShell({
   useGoShortcuts(research ? researchId : undefined);
   // ?detail= 항목 상세(06 §6)는 사이드 창 자리에 덮여 뜹니다. 창이 닫혀 있어도 엽니다.
   const detail = useDetailRef();
+  const closeDetail = useCloseDetail();
   const detailReturn = useRef<{ element: HTMLElement; pathname: string } | null>(null);
+  // 상세가 덮인 채 아이콘 줄 탭을 누르면, 상세가 실제로 닫힌 뒤에 그 탭을 엽니다. 닫기를 취소하면
+  // (고치던 내용 확인창) 창도 기억도 바뀌지 않아요. 초점은 누른 탭 단추에 남깁니다(2026-12-05 리뷰).
+  const pendingRail = useRef<{ tab: SidePanelTab | null; at: number; from: Element | null } | null>(null);
   useLayoutEffect(() => {
     if (detail) {
       const element = document.activeElement;
       if (!detailReturn.current && element instanceof HTMLElement &&
           element !== document.body && !element.closest(".item-detail"))
         detailReturn.current = { element, pathname: location.pathname };
+      return;
+    }
+    const pending = pendingRail.current;
+    pendingRail.current = null;
+    if (pending && Date.now() - pending.at < 3000) {
+      detailReturn.current = null;
+      setRailTab(pending.tab, true);
+      const from = pending.from;
+      // 항목 상세가 닫히며 여는 단추로 초점을 돌리는 것(같은 프레임 예약)보다 뒤에 둡니다.
+      window.requestAnimationFrame(() => {
+        if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
+      });
       return;
     }
     const previous = detailReturn.current;
@@ -419,6 +437,13 @@ export function WorkspaceShell({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  // 키보드로 연 사이드 창은 첫 조작 요소로 초점을 옮기고, 닫으면 연 자리로 돌려 놓습니다(02 §9, QA-24).
+  usePanelFocus(
+    inResearch && railTab && (railTab !== "citations" || writingDocument)
+      ? railTab
+      : null,
+    () => document.getElementById("margin-panel"),
+  );
   // 겹쳐 뜬 사이드 창(1199px 이하)은 다른 화면으로 가면 닫힙니다(D15).
   useEffect(() => {
     if (!overlayPanel) return;
@@ -854,6 +879,12 @@ export function WorkspaceShell({
             onResetPanelWidth={() => wideMode ? setWideWidth(null) : setPanelWidth(null)}
             panelOpen={railOpen}
             onTogglePanel={() => {
+              // 상세가 덮고 있으면 상세만 닫고 창은 그대로 보여 줍니다(QA-61).
+              if (detailOpen) {
+                closeDetail();
+                if (!railOpen) setRailTab(lastPanelTab(), true);
+                return;
+              }
               if (railOpen) {
                 setRailTab(null, true);
                 return;
@@ -861,11 +892,13 @@ export function WorkspaceShell({
               setRailTab(lastPanelTab(), true);
             }}
             onTab={(tab) => {
-              if (railTab === tab) {
-                setRailTab(null, true);
+              const press = railTabPress(railTab, tab, detailOpen);
+              if (press.closeDetail) {
+                pendingRail.current = { tab: press.next, at: Date.now(), from: document.activeElement };
+                closeDetail();
                 return;
               }
-              setRailTab(tab, true);
+              setRailTab(press.next, true);
             }}
           />
         )}

@@ -323,6 +323,7 @@
   /* On phones the preview-banner link is icon-only: keep a 24px square target. */
   .preview-banner > a {
     min-width: 24px;
+    min-height: 24px;
     justify-content: center;
   }
   /* The workspace footer was dimmed with opacity 0.75, dropping its text to
@@ -375,7 +376,10 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-8);
-    margin-bottom: var(--spacing-24);
+    /* 누름 영역 24px(A11Y-02, QA-26). 늘어난 2px씩은 바깥 여백에서 덜어 머리 위치는 그대로입니다. */
+    min-height: 24px;
+    margin-top: -2px;
+    margin-bottom: calc(var(--spacing-24) - 2px);
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);

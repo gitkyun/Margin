@@ -18,6 +18,8 @@
  *   --stress            사이드바 메뉴 이름, h1, 목록 행 제목·보조 설명, 버튼 글자, 배지, 입력 라벨의
  *                       글자를 3배로 늘린 뒤 잰다(화면 밖 요소, 말줄임 없는 넘침, 겹친 글자).
  *   --shots 폴더        잰 상태 그대로 전체 페이지 캡처(<화면>-<너비>-<테마>[-stress].png)
+ *   --targets           누를 수 있는 요소 중 24×24px보다 작은 것을 잰다(규칙 A11Y-02, QA-26).
+ *                       문장 안 글자 링크와 체크박스는 WCAG 2.5.8 예외라 빼고 잰다.
  *   --check             합격 기준으로 화면별 PASS/FAIL을 출력하고 실패가 있으면 종료 코드 1
  *   --out 파일          JSON 줄을 파일에도 남긴다
  *
@@ -30,11 +32,12 @@
  *   tabsTop / toolbarTop / contentTop   탭, 도구 줄, 첫 내용 블록의 top
  *   hscroll   가로 스크롤(px)
  *   stress    --stress일 때 { offscreen, unclipped, overlaps } (각각 최대 12개)
+ *   targets   --targets일 때 24px 미만 누름 영역 { count, items }(최대 12개)
  *
  * 합격 기준(--check, 오차 1px):
  *   root left/right = main 안쪽 left/right · h1 left = main 안쪽 left · h1 top = main 안쪽 top
  *   h1 글자 크기 768 이상 28px, 767 이하 22px · 머리 버튼 높이 40 · 가로 스크롤 0
- *   --stress: 화면 밖 요소 0, 겹친 글자 0
+ *   --stress: 화면 밖 요소 0, 겹친 글자 0 · --targets: 24px 미만 누름 영역 0
  *   같은 너비에서 화면 간 h1 left/top 차이는 맨 끝에 한 번 더 모아 보여 줍니다
  *   (집중 모드처럼 사이드바가 접히는 화면은 left가 달라 따로 표시).
  */
@@ -65,6 +68,7 @@ const widths = arg("widths", "390,768,1024,1440").split(",").map(Number);
 const theme = arg("theme", "light");
 const only = (arg("only", "") || "").split(",").filter(Boolean);
 const stress = flag("stress");
+const targets = flag("targets");
 const check = flag("check");
 const shots = arg("shots", "");
 const outFile = arg("out", "");
@@ -341,6 +345,39 @@ function stressReport() {
   };
 }
 
+/** 화면 안에서 실행: 24×24px보다 작은 누름 영역(A11Y-02). 사이드 창·상단 줄도 잰다. */
+function smallTargets() {
+  const selector =
+    'button:not(:disabled), a[href], [role="button"], [role="tab"], [role="menuitem"]';
+  const items = [];
+  for (const el of document.querySelectorAll(selector)) {
+    if (!el.checkVisibility?.({ visibilityProperty: true })) continue;
+    if (el.closest("[inert], [aria-hidden='true'], .sr-only")) continue;
+    if (el.matches('[role="checkbox"], .skip-link')) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || (r.width >= 24 && r.height >= 24)) continue;
+    // 문장 안 글자 링크는 WCAG 2.5.8 예외(줄 글자와 섞인 inline 요소)
+    const parent = el.parentElement;
+    if (
+      getComputedStyle(el).display === "inline" &&
+      parent &&
+      [...parent.childNodes].some(
+        (node) => node.nodeType === 3 && node.textContent.trim(),
+      )
+    )
+      continue;
+    const name = (el.getAttribute("aria-label") || el.textContent || "")
+      .trim()
+      .slice(0, 24);
+    const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/)[0] : "";
+    items.push(
+      `${el.tagName.toLowerCase()}${cls ? "." + cls : ""} ${Math.round(r.width)}×${Math.round(r.height)} "${name}"`,
+    );
+  }
+  const unique = [...new Set(items)];
+  return { count: unique.length, items: unique.slice(0, 12) };
+}
+
 /** 합격 기준. 실패 이유 목록을 돌려준다(비어 있으면 PASS). */
 function judge(row) {
   const fails = [];
@@ -375,6 +412,8 @@ function judge(row) {
     if (row.stress.overlaps.count)
       fails.push(`긴 글: 겹침 ${row.stress.overlaps.count}`);
   }
+  if (row.targets?.count)
+    fails.push(`누름 영역 24px 미만 ${row.targets.count}: ${row.targets.items.join(", ")}`);
   return fails;
 }
 
@@ -464,6 +503,7 @@ try {
       const m = await page.evaluate(measure);
       const row = { route: route.name, width, theme, ...m };
       if (stress) row.stress = await page.evaluate(stressReport);
+      if (targets) row.targets = await page.evaluate(smallTargets);
       if (shots)
         await fullShot(
           page,

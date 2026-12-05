@@ -292,6 +292,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-2);
+    /* 누름 영역 24px(A11Y-02, QA-26). 글자 줄(20px)보다 큰 2px씩은 위아래 바깥 여백으로 덜어 배치는 그대로 둡니다. */
+    min-height: 24px;
+    margin-block: -2px;
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     letter-spacing: var(--typography-label1-letterSpacing);
@@ -300,7 +303,7 @@
   }
   .hm-more-end {
     align-self: flex-end;
-    margin-top: var(--spacing-8);
+    margin-top: calc(var(--spacing-8) - 2px);
   }
   .hm-more-row {
     display: flex;

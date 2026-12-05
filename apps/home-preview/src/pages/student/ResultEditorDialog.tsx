@@ -146,6 +146,7 @@ export function ResultEditorDialog({
       <form
         ref={formElement}
         noValidate
+        data-own-validation
         onSubmit={(event) => {
           event.preventDefault();
           if (!draft) return;
