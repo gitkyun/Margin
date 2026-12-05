@@ -167,7 +167,7 @@ export function MaterialsPage() {
         <div className="material-view">
           {/* 휴대폰 폭에서는 열어 둔 탭 줄이 없어 뒤로 가기로 목록에 갑니다(05 §3.1). */}
           <span className="material-view-back">
-            <BackLink to={docsListHref(researchId, user.id)}>{t("글·자료")}</BackLink>
+            <BackLink to={docsListHref(researchId, user.id)}>{t("원고")}</BackLink>
           </span>
           <MaterialHeader
             material={current}
@@ -290,7 +290,7 @@ export function MaterialsPage() {
         </div>
       ) : (
         <>
-          <BackLink to={docsListHref(researchId, user.id)}>{t("글·자료")}</BackLink>
+          <BackLink to={docsListHref(researchId, user.id)}>{t("원고")}</BackLink>
           <EmptyState
             title={t("자료를 열 수 없어요")}
             description={t("이 연구의 자료 목록에서 다시 선택해 주세요.")}

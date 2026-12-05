@@ -16,7 +16,7 @@ test("내 연구에서 연구 홈으로 들어가 주요 메뉴를 오간다", a
   const menu = page.getByRole("navigation", { name: "주요 메뉴" }).first();
   for (const [name, path, title] of [
     ["미팅", "/meetings", "미팅"],
-    ["원고", "/docs\\?kind=writing", "글·자료"],
+    ["원고", "/docs\\?kind=writing", "원고"],
     ["홈", "", "홈"],
   ] as const) {
     // 미팅 메뉴는 새 교수 응답이 있으면 이름 뒤에 '새 응답 있음'이 붙어요(점의 화면 낭독 문구).
@@ -298,11 +298,11 @@ test("글·자료 창에서 찾아 훑어보고, 준비 중인 미팅에 자료�
   await page.getByRole("link", { name: "기록 열기" }).first().click();
   await expect(page).toHaveURL(/\/meetings\/[^/]+$/);
   const rail = page.getByRole("toolbar", { name: "옆 창 열기" });
-  await rail.getByRole("button", { name: "글·자료", exact: true }).click();
+  await rail.getByRole("button", { name: "원고", exact: true }).click();
   const panel = page.locator("#margin-panel");
   const list = panel.locator(".materials-panel-rows");
   await expect(list.getByRole("button")).toHaveCount(2);
-  const search = panel.getByRole("searchbox", { name: "글·자료에서 찾기" });
+  const search = panel.getByRole("searchbox", { name: "원고에서 찾기" });
   await search.fill("계획서");
   await expect(list.getByRole("button")).toHaveCount(1);
 

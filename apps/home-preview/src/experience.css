@@ -531,13 +531,6 @@
     width: 100%;
     margin: 0 auto;
   }
-  .floating-workspace .workspace-footer {
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    padding: 24px 30px;
-    margin-top: auto;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
   .floating-workspace .breadcrumbs {
     min-width: 0;
     gap: 13px;
@@ -1064,11 +1057,6 @@
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-    .floating-workspace .workspace-footer {
-      padding: 25px 20px;
-      font-size: var(--typography-caption1-fontSize);
-      letter-spacing: var(--typography-caption1-letterSpacing);
     }
     /* 휴대폰 연구 메뉴: Montage Modal(full) 안에서 사이드바 내용을 세로로 채웁니다. */
     .rms-mobile-sheet .margin-sheet-body {

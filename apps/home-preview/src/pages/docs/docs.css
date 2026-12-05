@@ -73,19 +73,17 @@
     gap: var(--spacing-12);
     min-width: 0;
   }
+  /* 화면 제목은 PageHeader '원고'(h1 28). 여기는 고른 분류·폴더 이름(구역 제목, h2) */
   .docs-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-8);
-  }
-  .docs-head h1 {
     margin: 0;
-    font-size: var(--typography-heading2-fontSize);
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-headline2-lineHeight);
+    letter-spacing: var(--typography-headline2-letterSpacing);
     word-break: keep-all;
+    overflow-wrap: anywhere;
   }
-  .docs-head-actions,
   .docs-filters,
   .docs-preview-actions {
     display: flex;

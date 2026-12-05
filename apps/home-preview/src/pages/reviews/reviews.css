@@ -142,11 +142,11 @@
     line-height: var(--typography-headline2-lineHeight);
     letter-spacing: var(--typography-headline2-letterSpacing);
   }
+  /* 묶음 안의 약한 구분은 채움만(patterns §1-1). 선을 더하지 않아요. */
   .review-source-block {
     background: var(--surface-muted);
     border-radius: var(--radius-10);
     padding: var(--spacing-16) var(--spacing-16);
-    border-left: 1px solid var(--line);
   }
   .review-source-block > span {
     font-size: var(--typography-caption1-fontSize);
@@ -239,20 +239,23 @@
   .review-header-left > div {
     min-width: 0;
   }
+  /* 교수 화면도 상세 화면 제목 하나(결정 C5): heading2 20/700 */
   .review-header-left h1 {
-    font-size: var(--typography-headline2-fontSize);
-    font-weight: 600;
-    line-height: var(--typography-headline2-lineHeight);
+    font-size: var(--typography-heading2-fontSize);
+    font-weight: 700;
+    line-height: var(--typography-heading2-lineHeight);
     margin: 0;
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-headline2-letterSpacing);
+    letter-spacing: var(--typography-heading2-letterSpacing);
   }
   /* 학생이 셸 안에서 열 때는 머리를 공통 PageHeader가 그립니다. 그 아래 작업 영역은 위쪽 선으로 구분합니다. */
   .review-embedded {
     min-width: 0;
   }
+  /* 셸 안에서는 본문 판이 이미 묶음이라, 작업 영역에 바탕색·테두리를 더하지 않아요(카드 안 카드 금지, DR-SPACE-05). */
   .review-workspace.is-embedded {
-    border-top: 1px solid var(--line);
+    min-height: 0;
+    background: transparent;
   }
   /* 머리 버튼은 줄어들거나 아이콘·글자가 두 줄로 쌓이지 않게 합니다(1024px '새로고침'). */
   .review-header-actions > button,
@@ -383,8 +386,8 @@
   .review-item-nav:hover {
     background: var(--surface-muted);
   }
+  /* 지금 항목은 중립 면 하나로(테두리와 면을 함께 쓰지 않음, D-DS-10) */
   .review-item-nav.selected {
-    border-color: var(--line-strong);
     background: var(--navigation-selected-fill);
   }
   .review-item-nav.selected .review-item-number {
@@ -454,13 +457,14 @@
     flex: 1 1 280px;
     min-width: 0;
   }
+  /* 항목 제목은 화면 제목(h1 20)보다 작게(결정 C5): headline1 18 */
   .review-item-heading h2 {
     overflow-wrap: anywhere;
     margin: var(--spacing-6) 0 0;
-    font-size: var(--typography-title3-fontSize);
+    font-size: var(--typography-headline1-fontSize);
     font-weight: 700;
-    letter-spacing: var(--typography-title3-letterSpacing);
-    line-height: var(--typography-title3-lineHeight);
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    line-height: var(--typography-headline1-lineHeight);
   }
   /* 선택 상자와 버튼은 둘 다 높이 40, 아래쪽을 맞춥니다. */
   .review-round-actions {
@@ -526,12 +530,13 @@
     flex-direction: column;
     gap: var(--spacing-20);
   }
+  /* 가운데 묶음: 1px 선 + 모서리 12(묶음, patterns §1-1). 안쪽은 채움만 써서 카드 안 카드가 없어요. */
   .review-description-card,
   .review-response-card,
   .review-comments-card {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: var(--radius-16);
+    border-radius: var(--radius-12);
     padding: var(--spacing-24);
   }
   .review-description-meta {
@@ -581,9 +586,14 @@
   .review-pdf-section {
     min-width: 0;
     border: 1px solid var(--line);
-    border-radius: var(--radius-16);
+    border-radius: var(--radius-12);
     background: var(--surface);
     overflow: hidden;
+  }
+  /* 파일 칸 안의 PDF 보기는 테두리를 겹치지 않습니다 — 카드 안 카드 없음(QA-15). */
+  .review-pdf-section .pdf-viewer {
+    border: 0;
+    border-radius: 0;
   }
   .review-file-heading {
     display: flex;
@@ -621,7 +631,7 @@
   .review-missing-file,
   .review-nondocument {
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--surface);
     color: var(--text-secondary);
     padding: var(--spacing-24);
@@ -657,7 +667,6 @@
   }
   .review-saved-response {
     padding: var(--spacing-16);
-    border: 1px solid var(--line);
     border-radius: var(--radius-10);
     background: var(--surface-muted);
     margin-bottom: var(--spacing-20);
@@ -1046,10 +1055,6 @@
     .review-comments-card {
       padding: var(--spacing-20);
     }
-    .review-item-heading h2 {
-      font-size: var(--typography-heading1-fontSize);
-      letter-spacing: var(--typography-heading1-letterSpacing);
-    }
   }
   @media (max-width: 991px) {
     .review-workspace-header {
@@ -1101,6 +1106,10 @@
     .review-round-actions {
       gap: var(--spacing-12);
     }
+  }
+  /* 읽기 열이 560px보다 좁아지면(ReviewDetailPage가 실제 폭으로 판단) 응답 열을 아래로 내립니다(QA-15). */
+  .review-reading-grid.is-stacked {
+    grid-template-columns: minmax(0, 1fr);
   }
   /* Montage md(992) 미만: 사이드바가 보이는 태블릿 폭에서는 응답 열을 아래로 내립니다. */
   @media (max-width: 991px) {
@@ -1169,10 +1178,6 @@
       align-items: stretch;
       gap: var(--spacing-16);
       margin-bottom: var(--spacing-20);
-    }
-    .review-item-heading h2 {
-      font-size: var(--typography-heading1-fontSize);
-      letter-spacing: var(--typography-heading1-letterSpacing);
     }
     .review-round-actions {
       justify-content: space-between;

@@ -1,7 +1,7 @@
 import { MaterialBibliography } from "@/components/materials/WorkCard";
 import { PdfBibliography } from "@/components/materials/ReferenceLookup";
 import { dateLocale, t } from "@/lib/i18n";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Popover } from "radix-ui";
 import { Icon } from "@/components/icons";
@@ -42,7 +42,8 @@ function byteSize(bytes: number) {
 
 /**
  * 자료 보기(W3) 머리(IA v2 05 §4): 제목 · 종류 배지 · 버전 고르기 |
- * [정보](좁은 판) [새 버전 올리기] [내려받기] [⋯].
+ * [새 버전 올리기] [⋯]. 머리 행동은 보조 하나 + 더보기(DR-DENS-02, QA-14)라
+ * [정보](정보 열이 접혔을 때)와 [내려받기]는 ⋯ 안에 있어요. 정보는 ⋯ 자리에서 같은 팝오버로 열려요.
  */
 export function MaterialHeader({
   material,
@@ -72,6 +73,11 @@ export function MaterialHeader({
   onArchive: () => void;
   info: ReactNode;
 }) {
+  const [infoOpen, setInfoOpen] = useState(false);
+  // 정보 열이 보이는 넓은 판에서는 CSS가 이 표시를 숨겨요. 숨겨지면 ⋯에서 '정보'를 빼요.
+  const infoProbe = useRef<HTMLSpanElement>(null);
+  const [infoInMenu, setInfoInMenu] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="material-head">
       <div className="material-head-main">
@@ -99,56 +105,71 @@ export function MaterialHeader({
         {versions[0] && <PdfBibliography material={material} version={versions[0]} />}
       </div>
       <div className="material-head-actions">
-        {/* 넓은 판에서는 정보가 오른쪽 열에 있어 이 버튼을 숨깁니다(05 §4). */}
-        <span className="material-info-trigger">
-          <Popover.Root>
-            <Popover.Trigger asChild>
-              <Button variant="outline">
-                <Icon name="info" size={16} />
-                {t("정보")}
-              </Button>
-            </Popover.Trigger>
-            <Popover.Portal>
-              <Popover.Content
-                className="material-info-popover"
-                align="end"
-                sideOffset={6}
-                collisionPadding={16}
-              >
-                {info}
-              </Popover.Content>
-            </Popover.Portal>
-          </Popover.Root>
-        </span>
         <Button variant="outline" onClick={onUpload}>
           <Icon name="upload" size={16} />
           {t("새 버전 올리기")}
         </Button>
-        {selected && (
-          <Button variant="outline" onClick={onDownload}>
-            <Icon name="download" size={16} />
-            {t("내려받기")}
-          </Button>
-        )}
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <Button variant="outline" size="icon" aria-label={t("자료 메뉴")}>
-              <Icon name="more" size={16} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={onEdit}>
-              {t("정보 편집")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={onMove}>
-              {t("폴더로 옮기기")}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={onArchive}>
-              {archived ? t("복원") : t("보관")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Popover.Root open={infoOpen} onOpenChange={setInfoOpen}>
+          <Popover.Anchor asChild>
+            <span className="material-more">
+              {/* 넓은 판에서는 정보가 오른쪽 열에 있어 숨는 표시예요(05 §4). */}
+              <span ref={infoProbe} className="material-info-trigger" aria-hidden="true" />
+              <DropdownMenu
+                open={menuOpen}
+                onOpenChange={(open) => {
+                  if (open)
+                    setInfoInMenu(
+                      !!infoProbe.current?.getClientRects().length,
+                    );
+                  setMenuOpen(open);
+                }}
+              >
+                <DropdownMenuTrigger>
+                  <Button variant="outline" size="icon" aria-label={t("자료 메뉴")}>
+                    <Icon name="more" size={16} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {infoInMenu && (
+                    <DropdownMenuItem onSelect={() => setInfoOpen(true)}>
+                      <Icon name="info" size={16} />
+                      {t("정보")}
+                    </DropdownMenuItem>
+                  )}
+                  {selected && (
+                    <DropdownMenuItem onSelect={onDownload}>
+                      <Icon name="download" size={16} />
+                      {t("내려받기")}
+                    </DropdownMenuItem>
+                  )}
+                  {(infoInMenu || selected) && <DropdownMenuSeparator />}
+                  <DropdownMenuItem onSelect={onEdit}>
+                    {t("정보 편집")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={onMove}>
+                    {t("폴더로 옮기기")}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={onArchive}>
+                    {archived ? t("복원") : t("보관")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </span>
+          </Popover.Anchor>
+          <Popover.Portal>
+            <Popover.Content
+              className="material-info-popover"
+              align="end"
+              sideOffset={6}
+              collisionPadding={16}
+              // ⋯ 메뉴가 닫히며 포커스를 버튼으로 돌려줄 때 팝오버가 바로 닫히지 않게 합니다. Esc·바깥 누르기로는 닫혀요.
+              onFocusOutside={(event) => event.preventDefault()}
+            >
+              {info}
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
       </div>
     </header>
   );

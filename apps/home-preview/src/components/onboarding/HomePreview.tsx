@@ -70,11 +70,8 @@ export function HomePreview({
               </span>
             ))}
           </span>
+          {/* 지금 상단 줄처럼 보내기 버튼은 없어요(12-02 제거, D-PRD-08). 검토 요청은 미팅 목록에서 만들어요. */}
           <i className="ob-skel ob-topbar-search" />
-          <span className="ob-topbar-review">
-            <Icon name="send" variant="fill" size={12} />
-            {t("교수님께 보내기")}
-          </span>
         </div>
         <div className="ob-main">
           <div className="ob-head">

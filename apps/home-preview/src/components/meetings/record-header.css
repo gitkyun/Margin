@@ -30,11 +30,13 @@
     gap: var(--spacing-6);
     min-width: 0;
   }
+  /* 상세 화면 제목 하나(결정 C5): heading2 20/700 */
   .record-head-title {
     margin: 0;
-    font-size: var(--typography-heading2-fontSize, 24px);
+    font-size: var(--typography-heading2-fontSize);
     font-weight: 700;
-    line-height: 1.35;
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
   }
   .record-head-title button {
     max-width: 100%;

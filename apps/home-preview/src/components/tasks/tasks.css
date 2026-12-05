@@ -81,6 +81,10 @@
     flex-direction: column;
     gap: var(--spacing-20);
   }
+  /* 펼친 주간 띠(QA-16: 기본은 접힘, 도구 줄의 [주간 달력]으로 펼침) */
+  .tasks-week {
+    margin: 0 0 var(--spacing-16);
+  }
   .tasks-group h2 {
     display: flex;
     align-items: center;
@@ -89,6 +93,15 @@
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
+  }
+  /* 할 일 화면의 구역 제목은 목록 줄 제목(14/600)보다 크게(DR-HIER-02): body2 15/700 */
+  .tasks-home .tasks-group h2 {
+    margin-bottom: var(--spacing-4);
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 700;
   }
   .tasks-group h2 span {
     color: var(--text-tertiary);

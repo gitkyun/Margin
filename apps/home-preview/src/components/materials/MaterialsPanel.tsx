@@ -262,7 +262,7 @@ export function MaterialsPanel({
         />
       )}
       <header className="materials-panel-head">
-        <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("글·자료")}</h2>
+        <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("원고")}</h2>
         {/* 12-03 토스증권식: 추가·가져오기 기능은 머리 줄 + 메뉴 하나에 모아요. */}
         <DropdownMenu>
           <DropdownMenuTrigger>
@@ -311,7 +311,7 @@ export function MaterialsPanel({
           variant="ghost"
           size="icon-sm"
           className="ia-panel-close"
-          aria-label={t("글·자료 창 닫기")}
+          aria-label={t("원고 창 닫기")}
           onClick={onClose}
         >
           <Icon name="close" size={18} />
@@ -394,8 +394,8 @@ export function MaterialsPanel({
             className="materials-panel-search"
             width="100%"
             value={query}
-            aria-label={t("글·자료에서 찾기")}
-            placeholder={t("글·자료에서 찾기")}
+            aria-label={t("원고에서 찾기")}
+            placeholder={t("원고에서 찾기")}
             onChange={(event) => setQuery(event.target.value)}
           />
         )}
@@ -440,7 +440,7 @@ export function MaterialsPanel({
               {t("아직 글이나 자료가 없어요.")}
             </p>
             <Button variant="outline" size="sm" asChild>
-              <Link to={docsHref}>{t("글·자료로 가기")}</Link>
+              <Link to={docsHref}>{t("원고로 가기")}</Link>
             </Button>
           </div>
         )}

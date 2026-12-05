@@ -50,7 +50,7 @@ import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { EmptyState, StatusBadge, InlineEmpty } from "@/components/common";
+import { EmptyState, StatusBadge, InlineEmpty, PageHeader } from "@/components/common";
 import { Icon } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace";
 import { useNavigationGuard } from "@/lib/navigation-guard";
@@ -236,6 +236,12 @@ export function MeetingsPage() {
         onOpenChange={setWriting}
         imported={imported}
       />
+      {/* 목록 화면의 제목(결정 C5): 한 열(판 864 미만)에서는 목록 위에, 넓은 판에서는 오른쪽 칸 위에 하나만 보여요. */}
+      {!meetingId && (
+        <div className="meetings-page-head">
+          <PageHeader title={t("미팅")} />
+        </div>
+      )}
       <div
         className="meetings-layout"
         data-has-record={meetingId ? "" : undefined}
@@ -260,7 +266,12 @@ export function MeetingsPage() {
               </>
             )
           ) : (
-            <NextMeetingPreview researchId={researchId} />
+            <>
+              <div className="meetings-record-head">
+                <PageHeader title={t("미팅")} />
+              </div>
+              <NextMeetingPreview researchId={researchId} />
+            </>
           )}
         </div>
       </div>

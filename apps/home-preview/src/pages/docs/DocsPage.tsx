@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/experience";
+import { PageHeader } from "@/components/common";
 import { Icon } from "@/components/icons";
 import {
   DropdownMenu,
@@ -361,7 +362,7 @@ export function DocsPage() {
         ? t("글")
         : kind === "material"
           ? t("자료")
-          : t("글·자료"));
+          : t("전체"));
 
   return (
     <div
@@ -388,8 +389,45 @@ export function DocsPage() {
           }
         }}
       />
+      <PageHeader
+        title={t("원고")}
+        actions={
+          <>
+            <DropdownMenu>
+              <DropdownMenuTrigger>
+                <Button variant="outline">
+                  <Icon name="upload" size={16} />
+                  {t("올리기")}
+                  <Icon name="chevron-down" size={14} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onSelect={() => fileInputRef.current?.click()}
+                >
+                  <Icon name="upload" size={15} />
+                  {t("PDF 고르기")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() =>
+                    uploader.start({ folderId: uploadFolder, mode: "link" })
+                  }
+                >
+                  <Icon name="link" size={15} />
+                  {t("웹 링크 추가")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button onClick={() => setCreating(true)}>
+              <Icon name="plus" size={16} />
+              {t("새 글")}
+            </Button>
+          </>
+        }
+      />
       <div className="docs-layout" data-preview={preview ? "" : undefined}>
-        <nav className="docs-side" aria-label={t("글·자료 분류")}>
+        <nav className="docs-side" aria-label={t("원고 분류")}>
           {(
             [
               ["all", t("전체"), counts.all, "list"],
@@ -433,41 +471,8 @@ export function DocsPage() {
           </button>
         </nav>
         <section className="docs-main" aria-label={heading}>
-          <div className="docs-head">
-            <h1>{heading}</h1>
-            <div className="docs-head-actions">
-              <DropdownMenu>
-                <DropdownMenuTrigger>
-                  <Button variant="outline" size="sm">
-                    <Icon name="upload" size={16} />
-                    {t("올리기")}
-                    <Icon name="chevron-down" size={14} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    onSelect={() => fileInputRef.current?.click()}
-                  >
-                    <Icon name="upload" size={15} />
-                    {t("PDF 고르기")}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onSelect={() =>
-                      uploader.start({ folderId: uploadFolder, mode: "link" })
-                    }
-                  >
-                    <Icon name="link" size={15} />
-                    {t("웹 링크 추가")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <Button size="sm" onClick={() => setCreating(true)}>
-                <Icon name="plus" size={16} />
-                {t("새 글")}
-              </Button>
-            </div>
-          </div>
+          {/* 메뉴 이름 '원고'가 화면 제목(h1)이고, 지금 고른 분류·폴더는 이 구역 제목이에요(DR-NAV-01). */}
+          <h2 className="docs-head">{heading}</h2>
           <FileDropzone
             className="docs-drop-hint"
             label={drop.isDragActive
@@ -484,8 +489,8 @@ export function DocsPage() {
             <SearchField
               className="docs-search"
               value={query}
-              aria-label={t("글·자료에서 찾기")}
-              placeholder={t("글·자료에서 찾기")}
+              aria-label={t("원고에서 찾기")}
+              placeholder={t("원고에서 찾기")}
               onChange={(event) => set({ q: event.target.value || null })}
             />
             {kind === "material" && (

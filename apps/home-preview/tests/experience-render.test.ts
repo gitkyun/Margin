@@ -106,7 +106,7 @@ describe("experience pages render with an empty research", () => {
   });
   it("a missing document points back to the docs list", async () => {
     const { WritingPage } = await import("../src/pages/WritingPage");
-    // 글 목록과 새 글 만들기는 글·자료 화면에 있고, 글 한 편 화면은 그 글만 엽니다(5단계).
+    // 글 목록과 새 글 만들기는 원고 화면에 있고, 글 한 편 화면은 그 글만 엽니다(5단계, QA-12 이름 '원고').
     await page(
       WritingPage,
       "/r/r1/docs/w/missing",
@@ -114,7 +114,7 @@ describe("experience pages render with an empty research", () => {
     );
     expect(screen.getByText("글을 열 수 없어요")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: /글·자료/ }).getAttribute("href"),
+      screen.getByRole("link", { name: /원고/ }).getAttribute("href"),
     ).toBe("/r/r1/docs");
   });
   it("assistant panel has no view tabs; history is an icon and suggestions open from a strip", async () => {

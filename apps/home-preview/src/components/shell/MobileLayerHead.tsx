@@ -34,7 +34,7 @@ export function MobileLayerHead({
             ...contextualItems.map(({ tab, label }) => ({ value: tab, label: label() })),
             { value: "assistant", label: t("연구 도우미") },
             { value: "log", label: t("결정·질문") },
-            { value: "materials", label: t("자료") },
+            { value: "materials", label: t("원고") },
           ]}
         />
       </div>

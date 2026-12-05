@@ -102,7 +102,7 @@ export function WritingPage() {
   if (archived) {
     return (
       <div className="experience-page">
-        <BackLink to={`/r/${researchId}/docs`}>{t("글·자료")}</BackLink>
+        <BackLink to={`/r/${researchId}/docs`}>{t("원고")}</BackLink>
         <EmptyState
           title={t("보관한 글이에요")}
           description={t("복원하면 이어서 고칠 수 있어요.")}
@@ -131,7 +131,7 @@ export function WritingPage() {
   }
   return (
     <div className="experience-page">
-      <BackLink to={`/r/${researchId}/docs`}>{t("글·자료")}</BackLink>
+      <BackLink to={`/r/${researchId}/docs`}>{t("원고")}</BackLink>
       <EmptyState
         title={t("글을 열 수 없어요")}
         description={t(
@@ -1098,7 +1098,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     <div className="writing-page editor-page">
       {/* 휴대폰 폭에서는 열어 둔 탭 줄이 없어 뒤로 가기로 목록에 갑니다(05 §3.1). */}
       <span className="editor-back">
-        <BackLink to={docsListHref(initial.researchId, user.id)}>{t("글·자료")}</BackLink>
+        <BackLink to={docsListHref(initial.researchId, user.id)}>{t("원고")}</BackLink>
       </span>
       <EditorHeader
         titleField={

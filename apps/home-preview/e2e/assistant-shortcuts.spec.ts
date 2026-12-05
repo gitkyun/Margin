@@ -212,7 +212,7 @@ for (const profile of [
     await expect(paperOption).toBeVisible();
     await paperOption.click();
 
-    const materialsRegion = page.getByRole("region", { name: "글·자료" });
+    const materialsRegion = page.getByRole("region", { name: "원고" });
     await expect(materialsRegion).toBeVisible();
     const scholarInput = materialsRegion.getByRole("searchbox", {
       name: "논문 검색어",

@@ -988,13 +988,6 @@
   .ob-card-flow .ob-chips {
     max-width: none;
   }
-  .ob-topbar-review {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    color: var(--brand);
-    white-space: nowrap;
-  }
   /* 다음 미팅 카드: 왼쪽 내용, 오른쪽 주 버튼(03 §1) */
   .ob-card-meeting {
     display: flex;

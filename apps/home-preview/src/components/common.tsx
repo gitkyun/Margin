@@ -35,6 +35,7 @@ export function PageHeader({
   meta,
   tabs,
   toolbar,
+  variant = "list",
 }: {
   title: string;
   description?: ReactNode;
@@ -54,18 +55,24 @@ export function PageHeader({
   tabs?: ReactNode;
   /** 보기 전환·찾기·거르기 줄. 찾기 칸에는 `page-search` 클래스를 붙입니다. */
   toolbar?: ReactNode;
+  /**
+   * 화면 꼴(결정 C5, 2026-12-05). 목록·최상위 화면(`list`)은 h1 28/22,
+   * 한 건을 여는 상세 화면(`detail`)은 h1 heading2 20/700(IA v2 02 §2). 안쪽 제목은 h1보다 작게 둡니다.
+   */
+  variant?: "list" | "detail";
 }) {
+  const titleClass = variant === "detail" ? "page-title page-title-detail" : "page-title";
   const header = (
     <header className={tabs ? "page-header has-tabs" : "page-header"}>
       <div className="page-heading">
         {eyebrow && <div className="page-eyebrow">{eyebrow}</div>}
         {status ? (
           <div className="page-title-row">
-            <h1 className="page-title">{title}</h1>
+            <h1 className={titleClass}>{title}</h1>
             {status}
           </div>
         ) : (
-          <h1 className="page-title">{title}</h1>
+          <h1 className={titleClass}>{title}</h1>
         )}
         {description && <p className="page-description">{description}</p>}
         {meta && <div className="page-meta">{meta}</div>}

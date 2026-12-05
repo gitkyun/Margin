@@ -175,7 +175,7 @@
     align-self: flex-start;
     margin-top: 2px;
   }
-  /* 오른쪽 행동 묶음: 검색·교수님께 보내기·알림·아바타를 36px 높이와 같은 간격으로 통일 */
+  /* 오른쪽 행동 묶음: 검색·알림·아바타를 36px 높이와 같은 간격으로 통일 */
   .ia-shell .ia-topbar-actions {
     display: flex;
     align-items: center;
@@ -309,7 +309,9 @@
   .ia-shell.ia-shell-outside .ia-body {
     padding-right: var(--ia-gap);
   }
+  /* 본문 판. 화면 안의 열은 창 폭이 아니라 이 판의 폭(`ia-pane`)으로 접습니다(02 §1.1 664/864/1024). */
   .app-shell.floating-workspace.ia-shell .main-shell {
+    container: ia-pane / inline-size;
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -365,13 +367,6 @@
       > .workspace-content
       > .doc-tabs {
       max-width: 1200px;
-    }
-    .app-shell.floating-workspace.ia-shell .main-shell > .workspace-footer {
-      flex: none;
-      margin-top: 0;
-      padding: var(--spacing-8) var(--spacing-24);
-      border-top: 1px solid var(--line);
-      background: var(--surface);
     }
   }
   /* 창을 접을 때 틀만 줄이고, 탭 내용은 원래 너비에서 잘립니다. */
@@ -613,11 +608,9 @@
       display: none;
     }
   }
-  /* 데스크톱에서도 사이드 패널 확장으로 상단 줄 가용 폭이 좁아지면 동일하게 축약(RQA-005). */
+  /* 데스크톱에서도 사이드 패널 확장으로 상단 줄 가용 폭이 좁아지면 찾기 칸을 축약(RQA-005).
+     로고는 공개 화면 머리와 같은 크기로 남깁니다(AGENTS 로고 크기 규칙, QA-56). 워드마크는 680 이하에서만 접습니다. */
   @container topbar (max-width: 900px) {
-    .app-shell.floating-workspace.ia-shell .ia-topbar .brand .margin-wordmark {
-      display: none;
-    }
     .ia-shell .ia-topbar .ia-search {
       flex: none;
       width: 36px;
@@ -633,6 +626,9 @@
     }
   }
   @container topbar (max-width: 680px) {
+    .app-shell.floating-workspace.ia-shell .ia-topbar .brand .margin-wordmark {
+      display: none;
+    }
     .app-shell.floating-workspace.ia-shell .ia-topbar .ia-switch {
       min-width: 72px;
       padding: 0 var(--spacing-4) 0 var(--spacing-6);
@@ -737,10 +733,6 @@
     /* 끝까지 내렸을 때 하단 탭 주변도 본문 바탕과 같은 색 */
     .ia-shell .ia-body {
       background: var(--surface);
-    }
-    /* 앱 화면 바닥글은 휴대폰에서 숨김. 문의·개인정보 안내는 프로필 메뉴에 있음. */
-    .app-shell.floating-workspace.ia-shell .main-shell > .workspace-footer {
-      display: none;
     }
     .app-shell.floating-workspace.ia-shell .main-shell {
       border-radius: var(--radius-0);

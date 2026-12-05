@@ -222,13 +222,6 @@
   .floating-workspace .workspace-content {
     max-width: 1320px;
   }
-  .floating-workspace .workspace-footer {
-    padding: 18px var(--spacing-32) 22px;
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    border-top: 1px solid var(--line);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
   .floating-workspace.sidebar-collapsed {
     --rail-width: 60px;
   }
@@ -488,16 +481,10 @@
     min-height: 24px;
     line-height: 24px;
   }
-  .preview-banner > a,
-  .workspace-footer-links {
+  .preview-banner > a {
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--spacing-4) var(--spacing-16);
-  }
-  .workspace-footer a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
   }
   /* Status screens centre their text; the icon is a block svg, so centre it too. */
   .not-found > svg,
@@ -509,17 +496,6 @@
   .preview-banner > a {
     min-width: 24px;
     justify-content: center;
-  }
-  /* The workspace footer was dimmed with opacity 0.75, dropping its text to
-   3.2:1. Keep it at full strength; on phones let it wrap as two lines
-   instead of breaking the link label ("자료·개인정보 / 안내"). */
-  .workspace-footer {
-    opacity: 1;
-    flex-wrap: wrap;
-    row-gap: var(--spacing-6);
-  }
-  .workspace-footer a {
-    white-space: nowrap;
   }
   /* Long content (interaction QA, 2026-11-09) ------------------------------ */
   /* Dialogs: one shrinkable column so a long name or file name wraps inside
@@ -611,6 +587,14 @@
     text-align: left;
     overflow-wrap: anywhere;
   }
+  /* 상세 화면 제목(결정 C5): 미팅 기록·자료·글·검토 한 건. 모든 폭에서 heading2 20/700(IA v2 02 §2).
+     PageHeader(variant="detail")와 화면 고유 머리(.record-head-title·.material-head-title·글 제목 칸)가 이 값 하나를 씁니다. */
+  .page-title.page-title-detail {
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    font-weight: 700;
+  }
   .page-eyebrow {
     margin-bottom: var(--spacing-12);
     font-size: var(--typography-caption1-fontSize);
@@ -661,6 +645,11 @@
       font-size: var(--typography-heading1-fontSize);
       line-height: 1.3;
       letter-spacing: var(--typography-heading1-letterSpacing);
+    }
+    .page-title.page-title-detail {
+      font-size: var(--typography-heading2-fontSize);
+      line-height: var(--typography-heading2-lineHeight);
+      letter-spacing: var(--typography-heading2-letterSpacing);
     }
     /* 행동은 늘 설명 아래 줄로 내려가고, 주 행동이 남은 너비를 채웁니다. */
     .page-actions {

@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Popover } from "radix-ui";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -62,7 +62,7 @@ export function Outline({
 
 /**
  * 글 편집(W2) 머리(IA v2 05 §3.3): 제목 · 종류 배지 · 저장 상태 · 공개 범위 |
- * [목차](좁은 판) [버전 ▾] [문장 점검] [⋯].
+ * [문장 점검] [⋯]. 목차(좁은 판)·버전 남기기·비교할 버전은 ⋯ 안에 있어요(QA-14).
  */
 export function EditorHeader({
   titleField,
@@ -120,6 +120,9 @@ export function EditorHeader({
   onArchive: () => void;
   busy: boolean;
 }) {
+  const outlineProbe = useRef<HTMLSpanElement>(null);
+  const [outlineInMenu, setOutlineInMenu] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
   const savedVisibilityLabel =
     visibilityStatus?.saved === "shared" ? t("함께 보기") : t("나만 보기");
   return (
@@ -174,80 +177,6 @@ export function EditorHeader({
         </div>
       </div>
       <div className="editor-head-actions">
-        {/* 넓은 판에서는 목차가 왼쪽 열에 있어 이 버튼을 숨깁니다(05 §3.1). */}
-        <span className="editor-outline-trigger">
-          <Popover.Root open={outlineOpen} onOpenChange={onOutlineOpenChange}>
-            <Popover.Trigger asChild>
-              <Button variant="outline">
-                <Icon name="list" size={16} />
-                {t("목차")}
-              </Button>
-            </Popover.Trigger>
-            <Popover.Portal>
-              <Popover.Content
-                className="editor-outline-popover"
-                align="start"
-                sideOffset={6}
-                collisionPadding={16}
-              >
-                <Outline
-                  entries={outline}
-                  onPick={(index) => {
-                    onOutline(index);
-                    onOutlineOpenChange?.(false);
-                  }}
-                />
-              </Popover.Content>
-            </Popover.Portal>
-          </Popover.Root>
-        </span>
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <Button variant="outline" disabled={busy}>
-              <Icon name="history" size={16} />
-              {t("버전")}
-              <Icon name="chevron-down" size={14} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={onKeepVersion}>
-              {t("지금 버전 남기기")}
-            </DropdownMenuItem>
-            {versions.length > 0 && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>
-                  {t("비교할 버전")}
-                </DropdownMenuLabel>
-                {[...versions]
-                  .reverse()
-                  .slice(0, 12)
-                  .map((v) => {
-                    const author = v.createdBy
-                      ? versionAuthors?.[v.createdBy]
-                      : undefined;
-                    return (
-                      <DropdownMenuItem
-                        key={v.id}
-                        onSelect={() => onOpenVersion(v.id)}
-                      >
-                        {author
-                          ? t("v{number} · {date} · {author}", {
-                              number: v.number,
-                              date: formatDateTime(v.createdAt),
-                              author,
-                            })
-                          : t("v{number} · {date}", {
-                              number: v.number,
-                              date: formatDateTime(v.createdAt),
-                            })}
-                      </DropdownMenuItem>
-                    );
-                  })}
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
         <Hint label={review.hint} position="bottom-center">
           <span>
             <Button
@@ -262,32 +191,118 @@ export function EditorHeader({
             </Button>
           </span>
         </Hint>
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <Button variant="outline" size="icon" aria-label={t("글 메뉴")}>
-              <Icon name="more" size={16} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={onEditInfo}>
-              {t("글 정보")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={onShowInfo}>
-              {t("정보 보기")}
-            </DropdownMenuItem>
-            {!busy && (
-              <DropdownMenuItem onSelect={onPdf}>
-                {t("검토용 PDF 만들기")}
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuSeparator />
-            {!busy && (
-              <DropdownMenuItem onSelect={onArchive}>
-                {t("보관")}
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {/* 머리 행동은 보조 하나 + 더보기(DR-DENS-02, QA-14). 목차(좁은 판)·버전은 ⋯ 안에 있고,
+            목차는 ⋯ 자리에서 같은 팝오버로 열려요. */}
+        <Popover.Root open={outlineOpen} onOpenChange={onOutlineOpenChange}>
+          <Popover.Anchor asChild>
+            <span className="editor-more">
+              {/* 넓은 판에서는 목차가 왼쪽 열에 있어 숨는 표시예요(05 §3.1). */}
+              <span
+                ref={outlineProbe}
+                className="editor-outline-trigger"
+                aria-hidden="true"
+              />
+              <DropdownMenu
+                open={menuOpen}
+                onOpenChange={(open) => {
+                  if (open)
+                    setOutlineInMenu(
+                      !!outlineProbe.current?.getClientRects().length,
+                    );
+                  setMenuOpen(open);
+                }}
+              >
+                <DropdownMenuTrigger>
+                  <Button variant="outline" size="icon" aria-label={t("글 메뉴")}>
+                    <Icon name="more" size={16} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {outlineInMenu && (
+                    <DropdownMenuItem onSelect={() => onOutlineOpenChange?.(true)}>
+                      <Icon name="list" size={16} />
+                      {t("목차")}
+                    </DropdownMenuItem>
+                  )}
+                  {!busy && (
+                    <DropdownMenuItem onSelect={onKeepVersion}>
+                      <Icon name="history" size={16} />
+                      {t("지금 버전 남기기")}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onSelect={onEditInfo}>
+                    {t("글 정보")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={onShowInfo}>
+                    {t("정보 보기")}
+                  </DropdownMenuItem>
+                  {!busy && (
+                    <DropdownMenuItem onSelect={onPdf}>
+                      {t("검토용 PDF 만들기")}
+                    </DropdownMenuItem>
+                  )}
+                  {!busy && versions.length > 0 && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuLabel>{t("비교할 버전")}</DropdownMenuLabel>
+                      {[...versions]
+                        .reverse()
+                        .slice(0, 12)
+                        .map((v) => {
+                          const author = v.createdBy
+                            ? versionAuthors?.[v.createdBy]
+                            : undefined;
+                          return (
+                            <DropdownMenuItem
+                              key={v.id}
+                              onSelect={() => onOpenVersion(v.id)}
+                            >
+                              {author
+                                ? t("v{number} · {date} · {author}", {
+                                    number: v.number,
+                                    date: formatDateTime(v.createdAt),
+                                    author,
+                                  })
+                                : t("v{number} · {date}", {
+                                    number: v.number,
+                                    date: formatDateTime(v.createdAt),
+                                  })}
+                            </DropdownMenuItem>
+                          );
+                        })}
+                    </>
+                  )}
+                  {!busy && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onSelect={onArchive}>
+                        {t("보관")}
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </span>
+          </Popover.Anchor>
+          <Popover.Portal>
+            <Popover.Content
+              className="editor-outline-popover"
+              align="end"
+              sideOffset={6}
+              collisionPadding={16}
+              // ⋯ 메뉴가 닫히며 포커스를 버튼으로 돌려줄 때 팝오버가 바로 닫히지 않게 합니다. Esc·바깥 누르기로는 닫혀요.
+              onFocusOutside={(event) => event.preventDefault()}
+            >
+              <Outline
+                entries={outline}
+                onPick={(index) => {
+                  onOutline(index);
+                  onOutlineOpenChange?.(false);
+                }}
+              />
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
       </div>
     </header>
   );

@@ -171,8 +171,7 @@ export function SideRail({
           />
           <RailButton
             icon="folder"
-            label={t("자료")}
-            name={t("글·자료")}
+            label={t("원고")}
             pressed={openTab === "materials"}
             onClick={() => onTab("materials")}
           />

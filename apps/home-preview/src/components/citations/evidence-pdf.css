@@ -9,10 +9,6 @@
     grid-area: 1 / 1 / 2 / -1;
   }
 
-  .main-shell:has(> .citation-pdf-split) > .workspace-footer {
-    grid-row: 3;
-  }
-
   .main-shell:has(> .citation-pdf-split) > main {
     grid-area: 2 / 1;
     overflow-anchor: none;

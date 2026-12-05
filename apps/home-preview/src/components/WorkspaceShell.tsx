@@ -140,7 +140,6 @@ function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: b
   const prepareLeave = usePrepareLeave();
   const [confirmDialog, confirm] = useConfirm();
   const signingOut = useRef(false);
-  const phone = useMediaQuery(PHONE_QUERY);
   useEffect(() => {
     if (!attempt) return;
     const frame = requestAnimationFrame(() => {
@@ -206,10 +205,8 @@ function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: b
             icon: "message",
             onSelect: onFeedback,
           },
-          // 휴대폰은 앱 바닥글(문의·개인정보)을 숨기므로 여기서 열어요.
-          ...(phone
-            ? [{ label: t("자료·개인정보 안내"), icon: "lock", onSelect: () => navigate("/privacy") }]
-            : []),
+          // 작업 화면 바닥글은 12-05에 뺐어요(QA-51). 문의는 위 '의견 보내기', 개인정보 안내는 여기서 열어요.
+          { label: t("자료·개인정보 안내"), icon: "lock", onSelect: () => navigate("/privacy") },
         ]}
         onSignOut={() => void leave()}
       />
@@ -582,7 +579,7 @@ export function WorkspaceShell({
           : location.pathname.includes("/reviews")
             ? t("검토 요청")
             : /\/(writing|docs|materials)(\/|$)/.test(location.pathname)
-              ? t("글·자료")
+              ? t("원고")
               : /\/(flow|planning)(\/|$)/.test(location.pathname)
                 ? t("연구 흐름")
                 : (navigation.find(
@@ -678,14 +675,6 @@ export function WorkspaceShell({
               </CitationEditorContext.Provider>
             </Suspense>
           </main>
-          <footer className="workspace-footer">
-            {/* 슬로건은 소개 화면에만 둡니다(ux-writing). 작업 화면은 이름만. */}
-            <span>{t("마진")}</span>
-            <span className="workspace-footer-links">
-              <a href="mailto:admin@margin.com">{t("문의 admin@margin.com")}</a>
-              <Link to="/privacy">{t("자료·개인정보 안내")}</Link>
-            </span>
-          </footer>
         </div>
         <div
           className={`ia-panel-frame ${panelShown ? "is-open" : "is-closed"} ${panelResizing ? "is-resizing" : ""}`}
