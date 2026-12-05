@@ -440,12 +440,16 @@ export function PaperTranslateSidePanel({
                 size="icon-sm"
                 variant="ghost"
                 aria-label={t("다시 번역")}
+                disabled={!!aiUnavailable}
+                aria-describedby={aiUnavailable ? aiUnavailableId : undefined}
                 onClick={() => void runTranslate(scope)}
               >
                 <Icon name="refresh" size={15} />
               </Button>
             </Hint>
           </div>
+          {/* 'AI 사용 불가' 공용 상태(QA-44): 결과를 본 뒤에도 다시 번역이 왜 꺼졌는지 같은 문구로 알려요. */}
+          <AIUnavailableNote id={aiUnavailableId} reason={aiUnavailable} />
         </>
       ) : (
         <div className="paper-translate-empty">

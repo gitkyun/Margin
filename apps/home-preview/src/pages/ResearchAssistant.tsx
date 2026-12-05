@@ -69,7 +69,7 @@ import { SaveDraftDialog, type DraftSource } from "./assistant/SaveDraftDialog";
 import { toast } from "sonner";
 import { useExperience, uploadPrivate, privateBlob } from "@/lib/experience";
 import { Hint } from "@/components/ui/hint";
-import { readPDFText } from "@/lib/pdf-text";
+import { canReadWithAI, readPDFText } from "@/lib/pdf-text";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import { useFileDrop, ASSISTANT_ACCEPT } from "@/lib/use-file-drop";
 import {
@@ -89,6 +89,7 @@ import { useOpenDetail } from "@/lib/item-detail";
 import { sourceHref, sourceTarget } from "@/lib/ai-source-links";
 import {
   ATTACHMENT_TEXT_MAX,
+  assertAttachmentText,
   attachmentExt,
   attachmentMime,
 } from "@/lib/attachment-limits";
@@ -316,6 +317,12 @@ export function ResearchAssistant({
     pending = pendingSuggestions(data.aiCandidates, researchId),
     messages = conversation?.messages ?? [];
   const linkedContexts = conversation?.contexts ?? [];
+  /**
+   * 답 하나의 근거. 답에 남긴 근거, 없으면 대화에 묶인 근거를 씁니다. 근거 목록과 근거 누르기가 같은 값을 써야
+   * 번호가 어긋나지 않아요(지금 입력창에 붙인 자료는 그 답의 근거가 아니에요).
+   */
+  const messageSources = (message: { contexts?: AIContext[] }) =>
+    message.contexts ?? linkedContexts;
   const effectiveContexts = contexts.length ? contexts : linkedContexts;
   const pendingResume = loadPendingRun(researchId);
   const activeRun = runs.find(
@@ -735,7 +742,8 @@ export function ResearchAssistant({
               needsAIMultimodal = true;
             }
           } catch (pdfError) {
-            if (mode === "connected") {
+            // 글자 층이 없거나 읽지 못한 PDF만 AI 문서 읽기로 넘겨요. 길이·쪽수 한도 초과는 그대로 알려요.
+            if (mode === "connected" && canReadWithAI(pdfError)) {
               needsAIMultimodal = true;
               text = EXTRACT_PENDING_MARKER;
             } else {
@@ -745,12 +753,7 @@ export function ResearchAssistant({
         } else {
           text = await file.text();
         }
-        if (text.length > ATTACHMENT_TEXT_MAX)
-          throw new Error(
-            t("글자 수가 너무 많아요. {count}자 이하로 나눠서 첨부해 주세요.", {
-              count: ATTACHMENT_TEXT_MAX.toLocaleString(),
-            }),
-          );
+        assertAttachmentText(text);
         if (!needsAIMultimodal && !text.trim())
           throw new Error(
             t(
@@ -802,7 +805,8 @@ export function ResearchAssistant({
         }
         saved = await save("attachments", {
           ...saved,
-          text: aiText,
+          // 서버도 같은 한도로 막지만, DB가 거절하기 전에 알아듣기 쉬운 문구로 알려요.
+          text: assertAttachmentText(aiText),
           ...(saved.mimeType === "application/pdf"
             ? { textExtractionVersion: 2 as const }
             : {}),
@@ -1899,9 +1903,7 @@ export function ResearchAssistant({
                     )}
                     <AssistantMessageText
                       text={m.text}
-                      contexts={
-                        m.contexts ?? conversation?.contexts ?? contexts
-                      }
+                      contexts={messageSources(m)}
                       webGrounding={m.webGrounding}
                       sourceHref={(context) =>
                         sourceHref(
@@ -1911,8 +1913,7 @@ export function ResearchAssistant({
                         )
                       }
                       onOpenSources={(index) => {
-                        const list =
-                          m.contexts ?? conversation?.contexts ?? [];
+                        const list = messageSources(m);
                         const context =
                           index === undefined ? undefined : list[index];
                         const target = context

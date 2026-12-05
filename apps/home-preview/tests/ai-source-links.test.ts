@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   sourceHref,
@@ -100,5 +102,17 @@ describe("근거 → 기록 잇기", () => {
     expect(sourceIcon("meetings")).toBe("calendar");
     expect(sourceIcon("feedback")).toBe("feedback");
     expect(sourceKindLabel("tasks")).toBe("할 일");
+  });
+});
+
+describe("근거 목록과 근거 누르기가 같은 근거를 쓴다", () => {
+  it("답의 근거가 없을 때 지금 입력창의 자료로 대신하지 않는다(번호 어긋남 방지)", () => {
+    const page = readFileSync(
+      resolve(__dirname, "../src/pages/ResearchAssistant.tsx"),
+      "utf8",
+    );
+    expect(page).not.toMatch(/m\.contexts \?\? conversation\?\.contexts \?\? contexts\b/);
+    expect(page).toContain("contexts={messageSources(m)}");
+    expect(page).toContain("const list = messageSources(m);");
   });
 });

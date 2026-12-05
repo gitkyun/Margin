@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 /**
  * 연구 도우미 첨부 파일(attachments)의 형식·글자 수 한도. 한곳에서만 정합니다(QA-27, COP-02).
  *
@@ -46,3 +48,20 @@ export function assistantAccept(): Record<string, string[]> {
  * PDF는 쪽 머리(`[n쪽]`)와 안내 줄을 포함한 저장 글자 수로 셉니다.
  */
 export const ATTACHMENT_TEXT_MAX = 80000;
+
+/** 한도를 넘었을 때 문구. */
+export function attachmentTooLongMessage(): string {
+  return t("글자 수가 너무 많아요. {count}자 이하로 나눠서 첨부해 주세요.", {
+    count: ATTACHMENT_TEXT_MAX.toLocaleString(),
+  });
+}
+
+/**
+ * 저장하기 전에 본문 글자 수를 확인합니다. 넘으면 자르지 않고 나눠 첨부하라고 알려요
+ * (자르면 논문 뒷부분을 읽지 않은 채 답할 수 있어요).
+ */
+export function assertAttachmentText(text: string): string {
+  if (text.length > ATTACHMENT_TEXT_MAX)
+    throw new Error(attachmentTooLongMessage());
+  return text;
+}

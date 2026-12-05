@@ -15,6 +15,10 @@ const mocks = vi.hoisted(() => ({
   action: vi.fn(async () => ({})),
   runAI: vi.fn(),
   candidates: [] as unknown[],
+  info: vi.fn(),
+}));
+vi.mock("sonner", () => ({
+  toast: { info: mocks.info, success: vi.fn(), error: vi.fn() },
 }));
 const meeting = {
   id: "m1",
@@ -98,6 +102,7 @@ afterEach(() => {
   cleanup();
   mocks.save.mockClear();
   mocks.action.mockClear();
+  mocks.info.mockClear();
 });
 
 describe("정리하기(IA v2 04 §5.4)", () => {
@@ -178,6 +183,38 @@ describe("정리하기(IA v2 04 §5.4)", () => {
     expect(task.value.sourceRecordId).toBe("m1");
     // 전사문에서 나온 제안은 메모 인용을 남기지 않습니다.
     expect(task.value.sourceQuote).toBeUndefined();
+  });
+
+  it("'모두 선택'은 확인 필요 제안을 건너뛰고(접힌 것 포함) 몇 개 남겼는지 알린다(QA-35)", async () => {
+    const ready = Array.from({ length: 6 }, (_, n) =>
+      saved(`r${n}`, {
+        title: `할 일 ${n}`,
+        category: "task",
+        body: `할 일 ${n}`,
+      }),
+    );
+    mocks.candidates.splice(
+      0,
+      mocks.candidates.length,
+      ...ready,
+      // 미리보기 5개 밖에 접혀 있는 확인 필요 제안
+      saved("z-check", {
+        title: "누가 할지 애매함",
+        category: "task",
+        body: "누가 할지 애매함",
+        needsConfirmation: true,
+      }),
+    );
+    render(<Both />);
+    expect(screen.queryByText("누가 할지 애매함")).toBeNull();
+    fireEvent.click(screen.getByText("모두 선택"));
+    await waitFor(() => expect(mocks.action).toHaveBeenCalledTimes(6));
+    const adopted = (mocks.action.mock.calls as unknown[][]).map(
+      (call) => (call[1] as { candidateId: string }).candidateId,
+    );
+    expect(adopted).not.toContain("z-check");
+    await waitFor(() => expect(mocks.info).toHaveBeenCalledTimes(1));
+    expect(String(mocks.info.mock.calls[0]![0])).toContain("1개");
   });
 
   it("애매한 제안은 '확인 필요'와 확인할 점을 함께 보여 준다(QA-35)", () => {

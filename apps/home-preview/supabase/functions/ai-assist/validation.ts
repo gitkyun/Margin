@@ -109,6 +109,12 @@ export const organizeSchema = {
 };
 /** 학생에게 확인할 점의 최대 글자 수 */
 const CONFIRM_NOTE_LIMIT = 300;
+/**
+ * 문서 읽기(extract_document) 결과 글자 수 한도. 결과는 첨부 파일 본문(attachments.text)으로 저장되므로
+ * DB `rms_save_record`의 `attachments.text` 한도(80,000자)와 같아야 해요. 더 길면 저장이 거절돼
+ * 크레딧만 쓰고 끝나요(2026-12-05 검수). `tests/attachment-limits-contract.test.ts`가 대조합니다.
+ */
+export const EXTRACT_DOCUMENT_TEXT_MAX = 80000;
 /** 제공사의 Retry-After(초 또는 HTTP 날짜)를 1~3600초로 읽습니다. 모르면 undefined. */
 export function retryAfterSeconds(
   value: string | null,

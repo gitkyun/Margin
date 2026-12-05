@@ -5,6 +5,7 @@ import {
   ASSISTANT_ATTACHMENT_EXTENSIONS,
   ASSISTANT_ATTACHMENT_MIME_TYPES,
   ATTACHMENT_TEXT_MAX,
+  assertAttachmentText,
   assistantAccept,
   attachmentMime,
 } from "@/lib/attachment-limits";
@@ -69,6 +70,47 @@ describe("연구 도우미 첨부 한도: 화면 = 파일 서버 = DB", () => {
 
   it("본문 글자 수 한도는 DB 한도와 같다", () => {
     expect(ATTACHMENT_TEXT_MAX).toBe(database().textMax);
+  });
+
+  it("AI 문서 읽기(extract_document) 결과 한도도 DB 한도와 같다", () => {
+    const validation = readFileSync(
+      resolve(root, "supabase/functions/ai-assist/validation.ts"),
+      "utf8",
+    );
+    const cap = Number(
+      /export const EXTRACT_DOCUMENT_TEXT_MAX = (\d+);/.exec(validation)?.[1] ??
+        NaN,
+    );
+    expect(cap).toBe(database().textMax);
+    expect(cap).toBe(ATTACHMENT_TEXT_MAX);
+    const server = readFileSync(
+      resolve(root, "supabase/functions/ai-assist/index.ts"),
+      "utf8",
+    );
+    // extract_document 답은 이 상수로만 검사한다(번역 한도 90000을 함께 쓰지 않는다).
+    expect(server).toMatch(
+      /input\.mode === "extract_document"\s*\?\s*normalizeAnswer\(candidateData, EXTRACT_DOCUMENT_TEXT_MAX\)/,
+    );
+    expect(server).not.toMatch(
+      /"extract_document" \|\| input\.mode === "translate_paper"/,
+    );
+  });
+
+  it("저장 전 본문 검사: 한도까지는 그대로, 넘으면 자르지 않고 나눠 첨부하라고 알린다", () => {
+    const max = "가".repeat(ATTACHMENT_TEXT_MAX);
+    expect(assertAttachmentText(max)).toBe(max);
+    expect(() => assertAttachmentText(`${max}가`)).toThrow(
+      "80,000자 이하로 나눠서",
+    );
+  });
+
+  it("연구 도우미 첨부: 한도 초과 PDF는 AI 읽기로 넘기지 않고, AI가 읽은 본문도 저장 전에 검사한다", () => {
+    const page = readFileSync(
+      resolve(root, "src/pages/ResearchAssistant.tsx"),
+      "utf8",
+    );
+    expect(page).toMatch(/mode === "connected" && canReadWithAI\(pdfError\)/);
+    expect(page).toContain("text: assertAttachmentText(aiText)");
   });
 
   it("이미지는 서버가 받지 않으므로 화면에서도 고를 수 없다", () => {

@@ -462,15 +462,25 @@ export function SuggestionRows({
       toast.error((e as Error).message);
     }
   }
+  // '확인 필요' 제안(QA-35)은 한꺼번에 선택하지 않고 하나씩 확인하고 고르게 합니다(접힌 제안 포함).
+  const ready = items.filter((c) => !c.candidate.needsConfirmation);
+  const needsCheck = items.length - ready.length;
   async function adoptAll() {
-    for (const c of items) await adopt(c);
+    for (const c of ready) await adopt(c);
+    if (needsCheck > 0)
+      toast.info(
+        t(
+          "확인이 필요한 제안 {count}개는 남겨 뒀어요. 하나씩 확인하고 선택해 주세요.",
+          { count: needsCheck },
+        ),
+      );
   }
 
   return (
     <div className="organize-suggestions" aria-label={t("AI 제안")}>
       <div className="record-side-row-head">
         <h4>{t("AI 제안 {count}개", { count: items.length })}</h4>
-        {items.length > 1 && (
+        {ready.length > 1 && (
           <Button
             size="sm"
             variant="ghost"

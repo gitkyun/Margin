@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { extractPDFText } from "./pdf-text";
+import { canReadWithAI, extractPDFText, PDFLimitError } from "./pdf-text";
 function doc(pages: string[]) {
   return {
     numPages: pages.length,
@@ -47,4 +47,21 @@ it("defaults to the strictest server attachment limit (QA-27)", async () => {
   );
   const ok = await extractPDFText(doc([page]));
   expect(ok.text).toContain("[1쪽]");
+});
+it("only no-text-layer failures fall back to AI reading; length and page limits do not (2026-12-05 review)", async () => {
+  const tooLong = await extractPDFText(doc(["아".repeat(100)]), 50).catch(
+    (e: unknown) => e,
+  );
+  expect(tooLong).toBeInstanceOf(PDFLimitError);
+  expect(canReadWithAI(tooLong)).toBe(false);
+  const tooMany = await extractPDFText({
+    numPages: 501,
+    getPage: doc([]).getPage,
+  }).catch((e: unknown) => e);
+  expect(tooMany).toBeInstanceOf(PDFLimitError);
+  expect(canReadWithAI(tooMany)).toBe(false);
+  const scanned = await extractPDFText(doc(["", ""])).catch((e: unknown) => e);
+  expect(scanned).not.toBeInstanceOf(PDFLimitError);
+  expect(canReadWithAI(scanned)).toBe(true);
+  expect(canReadWithAI(new Error("broken file"))).toBe(true);
 });

@@ -80,6 +80,7 @@ import {
   retryAfterSeconds,
   validateInput,
   verifySource,
+  EXTRACT_DOCUMENT_TEXT_MAX,
 } from "./validation.ts";
 
 const url = Deno.env.get("SUPABASE_URL") ?? "";
@@ -1585,13 +1586,15 @@ async function handle(request: Request): Promise<Response> {
       ? transcriptResult.answer
       : input.mode === "punctuate_transcript"
         ? normalizeAnswer(candidateData, 100000)
-        : input.mode === "extract_document" || input.mode === "translate_paper"
-          ? normalizeAnswer(candidateData, 90000)
-          : ["ask_research", "continue_writing", "inline_edit"].includes(
-                input.mode,
-              )
-            ? normalizeAnswer(candidateData)
-            : undefined;
+        : input.mode === "extract_document"
+          ? normalizeAnswer(candidateData, EXTRACT_DOCUMENT_TEXT_MAX)
+          : input.mode === "translate_paper"
+            ? normalizeAnswer(candidateData, 90000)
+            : ["ask_research", "continue_writing", "inline_edit"].includes(
+                  input.mode,
+                )
+              ? normalizeAnswer(candidateData)
+              : undefined;
     const roadmap = plan ? normalizeRoadmap(candidateData, plan) : undefined;
     const organized =
       input.mode === "organize_meeting" && !plan
