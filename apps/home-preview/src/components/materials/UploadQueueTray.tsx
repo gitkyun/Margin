@@ -317,6 +317,7 @@ function MetadataReviewDialog({
           </DialogDescription>
         </DialogHeader>
         <form
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             onConfirm(drafts);

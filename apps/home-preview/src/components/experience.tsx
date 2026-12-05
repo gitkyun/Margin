@@ -58,6 +58,8 @@ export function Choice({
       disabled={disabled}
       placeholder={t("선택")}
       aria-label={currentText ? `${label}, ${currentText}` : label}
+      // 목록 팝업 이름: Montage 원본의 영어 "Select menu" 대신 칸 이름(QA-46)
+      contentProps={{ "aria-label": label }}
       data-draft-value={value}
     >
       {options.map((o) => (

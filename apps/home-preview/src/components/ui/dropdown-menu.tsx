@@ -18,6 +18,7 @@ import {
   MenuList,
   MenuTrigger,
 } from "@montage-ui/core";
+import { t } from "@/lib/i18n";
 
 /**
  * 동작 메뉴(계정·연구 전환 등). 모양·키보드 이동·닫기는 Montage Menu가 맡습니다.
@@ -61,6 +62,7 @@ export function DropdownMenuContent({
   className,
   contentSx,
   nonModal = false,
+  label = t("메뉴"),
   children,
 }: {
   side?: Side;
@@ -68,10 +70,13 @@ export function DropdownMenuContent({
   className?: string;
   contentSx?: ComponentProps<typeof MenuContent>["sx"];
   nonModal?: boolean;
+  /** 메뉴 팝업의 접근성 이름(Montage 원본은 영어 "Select menu") */
+  label?: string;
   children?: ReactNode;
 }) {
   return (
     <MenuContent
+      aria-label={label}
       position={`${side}-${align}`}
       offset={10}
       sx={contentSx}
@@ -120,6 +125,11 @@ export function DropdownMenuItem({
   return (
     <MenuItem
       value={value ?? fallback}
+      // Montage 원본은 모든 항목을 선택 항목(menuitemradio)으로 그립니다.
+      // 고를 값이 없는 동작 항목은 menuitem으로 둡니다(QA-46).
+      {...(value === undefined
+        ? { role: "menuitem", "aria-checked": undefined }
+        : {})}
       onClick={() => {
         close();
         onSelect?.();

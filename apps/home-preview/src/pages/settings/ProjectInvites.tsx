@@ -163,7 +163,7 @@ function ProjectInvitesForTarget({
     <div className="project-invites">
       {confirmDialog}
       {roles.length > 0 && (
-        <form onSubmit={submit}>
+        <form noValidate onSubmit={submit}>
           <h3>{t("이메일로 초대")}</h3>
           {roles.length > 1 && (
             <Segments

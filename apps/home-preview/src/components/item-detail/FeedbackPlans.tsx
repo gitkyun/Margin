@@ -279,6 +279,7 @@ export function FeedbackPlans({
         }
       >
         <form
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             if (!draft || !draft.title.trim() || !draft.method.trim()) {

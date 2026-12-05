@@ -670,6 +670,7 @@ export function PlanningPage() {
           </DialogHeader>
           {phase && (
             <form
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault();
                 void run(async () => {
@@ -790,6 +791,7 @@ export function PlanningPage() {
           </DialogHeader>
           {milestone && (
             <form
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault();
                 void run(async () => {

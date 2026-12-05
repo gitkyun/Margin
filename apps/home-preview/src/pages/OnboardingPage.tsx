@@ -332,6 +332,7 @@ export function OnboardingPage() {
           <ServiceIntro onDone={endIntro} onScene={setScene} />
         ) : (
           <form
+            noValidate
             className="ob-form"
             onSubmit={
               reviewing

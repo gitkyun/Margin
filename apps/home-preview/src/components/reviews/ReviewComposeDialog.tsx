@@ -284,7 +284,7 @@ export function ReviewComposeDialog({
             </DialogDescription>
           </DialogHeader>
           {step === "compose" ? (
-            <form onSubmit={showPreview}>
+            <form noValidate onSubmit={showPreview}>
               <DialogBody>
                 <Field label={t("검토 요청 제목")} required>
                   <Input

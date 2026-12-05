@@ -2,6 +2,7 @@ import type { AriaAttributes, Ref } from "react";
 import { t } from "@/lib/i18n";
 import { DatePicker, TimePicker } from "@montage-ui/core";
 import { timeFieldFormat } from "@/lib/time-format";
+import { useMontagePickerLabels } from "./montage-labels";
 
 /**
  * 날짜·시각 입력. 달력과 시각 목록은 Montage DatePicker·TimePicker가 맡습니다.
@@ -63,9 +64,11 @@ export function DateField({
   size = "large",
   ...props
 }: FieldProps) {
+  const labels = useMontagePickerLabels(t("날짜 고르기"));
   return (
     <DatePicker
       {...props}
+      {...labels}
       status={
         props["aria-invalid"] === true || props["aria-invalid"] === "true"
           ? "negative"
@@ -87,9 +90,11 @@ export function TimeField({
   size = "large",
   ...props
 }: FieldProps) {
+  const labels = useMontagePickerLabels(t("시각 고르기"));
   return (
     <TimePicker
       {...props}
+      {...labels}
       status={
         props["aria-invalid"] === true || props["aria-invalid"] === "true"
           ? "negative"

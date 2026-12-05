@@ -9,11 +9,11 @@ import {
   ScrollRestoration,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "sonner";
 import { App } from "./RmsApp";
 import { AppCrash } from "./components/AppCrash";
 import { currentLang } from "./lib/i18n";
-import { ThemeProvider, useTheme } from "./lib/theme";
+import { ThemeProvider } from "./lib/theme";
+import { MarginToaster } from "./components/ui/toaster";
 import { NavigationGuardProvider } from "./lib/navigation-guard";
 import { installFormValidation } from "./lib/form-validation";
 import "@montage-ui/core/theme.css";
@@ -27,19 +27,6 @@ document.documentElement.lang = currentLang();
 const client = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
 });
-function ThemedToaster() {
-  const { resolvedTheme } = useTheme();
-  return (
-    <Toaster
-      position="bottom-right"
-      closeButton
-      theme={resolvedTheme}
-      offset={{ bottom: "calc(24px + var(--dock-height, 0px))" }}
-      mobileOffset={{ bottom: "calc(16px + var(--dock-height, 0px))" }}
-      toastOptions={{ className: "margin-toast" }}
-    />
-  );
-}
 const router = createBrowserRouter([
   {
     path: "*",
@@ -48,7 +35,10 @@ const router = createBrowserRouter([
       <NavigationGuardProvider>
         <ScrollRestoration />
         <App />
-        <ThemedToaster />
+        <MarginToaster
+          offset={{ bottom: "calc(24px + var(--dock-height, 0px))" }}
+          mobileOffset={{ bottom: "calc(16px + var(--dock-height, 0px))" }}
+        />
       </NavigationGuardProvider>
     ),
   },

@@ -32,7 +32,7 @@ const work = {
 // 자료 추가·목록 진입은 옆 창 머리의 + 메뉴에 모여 있습니다(12-03 재디자인).
 async function addMenu(page: Page, panel: Locator, item: string) {
   await panel.getByRole("button", { name: "자료 추가" }).click();
-  await page.getByRole("menuitemradio", { name: item, exact: true }).click();
+  await page.getByRole("menuitem", { name: item, exact: true }).click();
   // 메뉴가 닫히며 초점을 돌려줄 때까지 기다려야 다음 입력이 새 보기로 갑니다.
   await expect(page.getByRole("menu")).toBeHidden();
 }

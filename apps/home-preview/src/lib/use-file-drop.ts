@@ -106,6 +106,8 @@ export function useFileDrop({
   const getInputProps = useCallback(
     <T extends DropzoneInputProps>(props?: T): T =>
       dropzone.getInputProps({
+        // react-dropzone 원본의 영어 이름("file upload") 대신(QA-46)
+        "aria-label": t("파일 올리기"),
         ...props,
         onClick: (event: React.MouseEvent<HTMLInputElement>) => {
           (event.target as HTMLInputElement).value = "";

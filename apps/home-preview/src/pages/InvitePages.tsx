@@ -43,6 +43,7 @@ function InviteLinkForm({
   const [problem, setProblem] = useState("");
   return (
     <form
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         const code = inviteCodeFrom(text);
@@ -219,7 +220,7 @@ export function InviteSignupPage() {
           ? t("초대받은 링크로 들어왔어요. 계정을 만들면 바로 쓸 수 있어요.")
           : t("계정을 만들면 바로 쓸 수 있어요.")}
       </p>
-      <form onSubmit={submit}>
+      <form noValidate onSubmit={submit}>
         <label className="field">
           {t("이름")}
           <Input

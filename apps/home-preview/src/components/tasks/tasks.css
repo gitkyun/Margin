@@ -111,7 +111,10 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    justify-content: center;
     min-width: 0;
+    /* 누름 영역 24px(A11Y-02, QA-26). 줄 높이(44px) 안이라 배치는 그대로입니다. */
+    min-height: 24px;
     color: var(--text);
     text-decoration: none;
   }

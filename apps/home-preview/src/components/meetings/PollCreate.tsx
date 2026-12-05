@@ -118,6 +118,7 @@ export function PollCreate({
         </DialogHeader>
         <form
           noValidate
+          data-own-validation
           onSubmit={async (e) => {
             e.preventDefault();
             const checked = validatePollDraft({ title, emails, options });

@@ -209,7 +209,7 @@ export function EditorHeader({
               <Icon name="chevron-down" size={14} />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" label={t("버전")}>
             <DropdownMenuItem onSelect={onKeepVersion}>
               {t("지금 버전 남기기")}
             </DropdownMenuItem>
@@ -268,7 +268,7 @@ export function EditorHeader({
               <Icon name="more" size={16} />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" label={t("글 메뉴")}>
             <DropdownMenuItem onSelect={onEditInfo}>
               {t("글 정보")}
             </DropdownMenuItem>

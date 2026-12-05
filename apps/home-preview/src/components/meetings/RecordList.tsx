@@ -209,7 +209,7 @@ export function RecordList({
                 <Icon name="chevron-down" size={14} />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
+            <DropdownMenuContent align="start" label={t("기록 추가")}>
               <DropdownMenuItem
                 onSelect={() => navigate(`${base}/meetings?new=1&intent=record`)}
               >

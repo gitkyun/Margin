@@ -24,6 +24,17 @@ describe("디자인 규칙 L1 검사", () => {
     );
   });
 
+  it("Montage 원본을 ui/ 밖에서 가져오면 잡고, ui/ 래퍼와 스타일 파일은 넘긴다(S-IMPORT-01)", () => {
+    const findings: Finding[] = inspectSources([
+      { file: "src/pages/A.tsx", source: 'import { Checkbox, Switch as S } from "@montage-ui/core";\nimport "@montage-ui/core/theme.css";' },
+      { file: "src/components/ui/b.tsx", source: 'import { Menu } from "@montage-ui/core";' },
+    ]);
+    expect(findings.filter(({ rule }) => rule === "S-IMPORT-01").map(({ file, value }) => `${file} ${value}`)).toEqual([
+      "src/pages/A.tsx @montage-ui/core › Checkbox",
+      "src/pages/A.tsx @montage-ui/core › Switch",
+    ]);
+  });
+
   it("기준선에 있는 만큼은 BASELINE, 늘어난 것은 FAIL", () => {
     const before: Finding[] = inspectSources(css(".a{color:#fff}"));
     const after: Finding[] = inspectSources(css(".a{color:#fff} .b{color:#000}"));

@@ -114,7 +114,7 @@ for (const [width, theme] of [
     const panel = page.locator(".materials-panel");
     await expect(panel.getByRole("radio", { name: "자료", exact: true })).toBeVisible();
     await panel.getByRole("button", { name: "자료 추가" }).click();
-    await page.getByRole("menuitemradio", { name: "선행연구 비교표" }).click();
+    await page.getByRole("menuitem", { name: "선행연구 비교표" }).click();
     await expect(page.getByRole("menu")).toBeHidden();
     await panel.getByRole("button", { name: "새 비교표" }).click();
     const create = panel.getByRole("button", { name: "비교표 만들기" });
@@ -152,7 +152,7 @@ for (const [width, theme] of [
 
     // 열을 더하면 다시 채우되, 고친 칸은 그대로 둡니다.
     await panel.getByRole("button", { name: "비교표 메뉴" }).click();
-    await page.getByRole("menuitemradio", { name: "열 추가" }).click();
+    await page.getByRole("menuitem", { name: "열 추가" }).click();
     const dialog = page.getByRole("dialog", { name: "열 추가" });
     await dialog.getByRole("textbox", { name: /열 이름/ }).fill("이론적 틀");
     await dialog.getByRole("button", { name: "저장" }).click();
@@ -166,11 +166,11 @@ for (const [width, theme] of [
     // 내보내기와 글로 저장
     await panel.getByRole("button", { name: "비교표 메뉴" }).click();
     const download = page.waitForEvent("download");
-    await page.getByRole("menuitemradio", { name: "CSV 내려받기" }).click();
+    await page.getByRole("menuitem", { name: "CSV 내려받기" }).click();
     const file = await download;
     expect(file.suggestedFilename()).toMatch(/\.csv$/);
     await panel.getByRole("button", { name: "비교표 메뉴" }).click();
-    await page.getByRole("menuitemradio", { name: "글로 저장" }).click();
+    await page.getByRole("menuitem", { name: "글로 저장" }).click();
     await expect.poll(() => documents.length).toBe(1);
     expect(JSON.stringify(documents[0])).toContain('"type":"table"');
   });
