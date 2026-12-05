@@ -11,6 +11,7 @@ vi.mock("sonner", () => ({
 
 import {
   FORM_ERROR_TOAST,
+  hasInlineError,
   installFormValidation,
 } from "../src/lib/form-validation";
 import { LabeledInput, LabeledText } from "../src/pages/student/shared";
@@ -187,5 +188,16 @@ describe("필수 칸 오류는 칸 아래에, 첫 빈 칸으로 초점(QA-43)", 
     fireEvent.click(screen.getByRole("button", { name: "저장" }));
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(toastError).not.toHaveBeenCalled();
+  });
+});
+
+describe("Field 묶음 칸 (2026-12-05 리뷰)", () => {
+  it("오류 자리가 나중에 그려지는 Field 안의 칸도 칸 아래 오류가 있는 칸으로 봅니다", () => {
+    document.body.innerHTML =
+      '<form><div class="field"><label class="field-label" for="em">이메일</label><input id="em" type="email" /></div></form>';
+    const input = document.getElementById("em") as HTMLInputElement;
+    expect(hasInlineError(input)).toBe(true);
+    document.body.innerHTML = '<form><label class="field"><span>이름</span><input id="nm" required /></label></form>';
+    expect(hasInlineError(document.getElementById("nm") as HTMLInputElement)).toBe(false);
   });
 });

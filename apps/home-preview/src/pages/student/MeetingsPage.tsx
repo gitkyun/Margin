@@ -379,13 +379,11 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       : viewMode === "prepare"
         ? "prepare"
         : "record";
-  // 주소로 기록을 고르고 들어오면(?tab=record·?mode=record) 준비를 접어 둡니다. 그래야 기록 구획이
-  // 제목·탭 바로 아래에 와서 화면을 밀지 않고도 보입니다(QA-61). [준비] 탭으로 언제든 펼칩니다.
+  // 준비 중인 미팅은 녹음 바로가기(?tab=record·?mode=record)로 들어와도 준비를 펼쳐 둡니다.
+  // 미팅하면서 목표·물어볼 질문을 봐야 하기 때문이에요(2026-12-05 리뷰). 제목이 밀리는 문제(QA-61)는
+  // 기록 구획이 이미 보이면 움직이지 않는 revealSection으로 줄입니다.
   const [prepareOpen, setPrepareOpen] = useState(
-    () =>
-      !written &&
-      (viewMode === "prepare" ||
-        (meeting.status === "preparing" && urlMode !== "record")),
+    () => !written && (viewMode === "prepare" || meeting.status === "preparing"),
   );
   const focusPreparation = useRef(false);
   const preparationHeading = useRef<HTMLHeadingElement>(null);

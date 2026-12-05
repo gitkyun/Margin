@@ -297,12 +297,27 @@ export function WorkspaceShell({
   const detail = useDetailRef();
   const closeDetail = useCloseDetail();
   const detailReturn = useRef<{ element: HTMLElement; pathname: string } | null>(null);
+  // 상세가 덮인 채 아이콘 줄 탭을 누르면, 상세가 실제로 닫힌 뒤에 그 탭을 엽니다. 닫기를 취소하면
+  // (고치던 내용 확인창) 창도 기억도 바뀌지 않아요. 초점은 누른 탭 단추에 남깁니다(2026-12-05 리뷰).
+  const pendingRail = useRef<{ tab: SidePanelTab | null; at: number; from: Element | null } | null>(null);
   useLayoutEffect(() => {
     if (detail) {
       const element = document.activeElement;
       if (!detailReturn.current && element instanceof HTMLElement &&
           element !== document.body && !element.closest(".item-detail"))
         detailReturn.current = { element, pathname: location.pathname };
+      return;
+    }
+    const pending = pendingRail.current;
+    pendingRail.current = null;
+    if (pending && Date.now() - pending.at < 3000) {
+      detailReturn.current = null;
+      setRailTab(pending.tab, true);
+      const from = pending.from;
+      // 항목 상세가 닫히며 여는 단추로 초점을 돌리는 것(같은 프레임 예약)보다 뒤에 둡니다.
+      window.requestAnimationFrame(() => {
+        if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
+      });
       return;
     }
     const previous = detailReturn.current;
@@ -877,7 +892,11 @@ export function WorkspaceShell({
             }}
             onTab={(tab) => {
               const press = railTabPress(railTab, tab, detailOpen);
-              if (press.closeDetail) closeDetail();
+              if (press.closeDetail) {
+                pendingRail.current = { tab: press.next, at: Date.now(), from: document.activeElement };
+                closeDetail();
+                return;
+              }
               setRailTab(press.next, true);
             }}
           />

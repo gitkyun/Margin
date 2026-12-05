@@ -56,11 +56,15 @@ export function invalidFields(form: HTMLFormElement): Field[] {
   );
 }
 
-/** 칸 아래 오류 자리(FormField·Field가 `{id}-error`로 그림)가 있는 칸인지 */
+/**
+ * 칸 아래 오류 자리가 있는 칸인지. FormField는 `{id}-error`를 늘 그리고, Field(common.tsx)는
+ * 오류가 생긴 뒤에야 그리므로 `.field` 묶음 안의 칸이면 자리가 있다고 봐요(알림과 칸 아래 문구가
+ * 겹쳐 두 번 읽히지 않게, 2026-12-05 리뷰).
+ */
 export function hasInlineError(field: Field): boolean {
-  return (
-    !!field.id && !!field.ownerDocument.getElementById(`${field.id}-error`)
-  );
+  if (field.id && field.ownerDocument.getElementById(`${field.id}-error`))
+    return true;
+  return !!field.closest(".field")?.querySelector(":scope > .field-label");
 }
 
 /** 오류 알림은 하나만 둡니다. 다시 눌러도 쌓이지 않고 바뀝니다. */
