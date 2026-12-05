@@ -628,6 +628,10 @@ export interface AICandidate {
   /** 미팅 정리: 발췌가 나온 원문. 위치(sourceStart~End)는 그 원문 기준(IA v2 08 §5.2) */
   sourceKind?: "memo" | "transcript";
   recordingId?: string;
+  /** 미팅 정리: 원문만으로 종류·주체가 애매해 학생 확인이 필요한 제안(QA-35) */
+  needsConfirmation?: boolean;
+  /** 미팅 정리: 학생에게 확인할 점(한 문장) */
+  confirmNote?: string;
   sourceQuote?: string;
   sourceStart?: number;
   sourceEnd?: number;

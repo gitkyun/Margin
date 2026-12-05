@@ -1,5 +1,6 @@
 import { loadPdfJs } from "@/lib/pdf-js";
 import { t } from "@/lib/i18n";
+import { ATTACHMENT_TEXT_MAX } from "@/lib/attachment-limits";
 type TextItem = { str: string; hasEOL?: boolean } | { type: string };
 interface PDFTextDocument {
   numPages: number;
@@ -24,7 +25,11 @@ async function loadPDF(blob: Blob) {
   });
 }
 /** Read every page. Never silently send only the cover or silently truncate a paper. */
-export async function extractPDFText(doc: PDFTextDocument, maxChars = 48000) {
+/** 기본 한도는 연구 도우미 첨부 본문 한도(DB attachments.text)와 같습니다(QA-27). */
+export async function extractPDFText(
+  doc: PDFTextDocument,
+  maxChars = ATTACHMENT_TEXT_MAX,
+) {
   if (doc.numPages > 500)
     throw new Error(t("PDF가 너무 길어요. 500쪽 이하로 나눠 첨부해 주세요."));
   const sections: string[] = [],
@@ -42,7 +47,10 @@ export async function extractPDFText(doc: PDFTextDocument, maxChars = 48000) {
     length += section.length + 2;
     if (length > maxChars)
       throw new Error(
-        t("PDF 본문이 너무 길어요. 읽을 범위를 나누어 첨부해 주세요."),
+        t(
+          "PDF 본문이 너무 길어요. {count}자 이하가 되도록 나누어 첨부해 주세요.",
+          { count: maxChars.toLocaleString() },
+        ),
       );
     sections.push(section);
   }

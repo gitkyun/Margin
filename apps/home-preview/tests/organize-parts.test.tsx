@@ -179,4 +179,36 @@ describe("정리하기(IA v2 04 §5.4)", () => {
     // 전사문에서 나온 제안은 메모 인용을 남기지 않습니다.
     expect(task.value.sourceQuote).toBeUndefined();
   });
+
+  it("애매한 제안은 '확인 필요'와 확인할 점을 함께 보여 준다(QA-35)", () => {
+    mocks.candidates.splice(
+      0,
+      mocks.candidates.length,
+      saved("q1", {
+        title: "표 다시 그리기",
+        category: "task",
+        body: "표 다시 그리기",
+        sourceQuote: "비교 기준",
+        sourceKind: "memo",
+        needsConfirmation: true,
+        confirmNote: "누가 할 일인지 확인해 주세요.",
+      }),
+      saved("q2", {
+        title: "기준 보완",
+        category: "feedback",
+        body: "기준 보완",
+        sourceQuote: "비교 기준",
+        sourceKind: "memo",
+        needsConfirmation: true,
+      }),
+    );
+    render(<Both />);
+    expect(screen.getAllByText(/확인 필요/)).toHaveLength(2);
+    expect(screen.getByText("누가 할 일인지 확인해 주세요.")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "원문만으로는 종류를 정하기 어려워요. 선택하기 전에 확인해 주세요.",
+      ),
+    ).toBeTruthy();
+  });
 });

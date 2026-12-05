@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
@@ -15,6 +15,8 @@ import {
   useAINotConfigured,
 } from "@/lib/ai-availability";
 import { useAIUsage } from "@/lib/ai-usage";
+import { aiUnavailableReason } from "@/lib/ai-unavailable";
+import { AIUnavailableNote } from "@/components/ai/AIUnavailableNote";
 import {
   formatDate,
   kstDateKey,
@@ -73,14 +75,8 @@ export function useOrganize(
     .reverse()
     .find((c) => c.candidate.category === "summary");
   const suggestions = pending.filter((c) => c.candidate.category !== "summary");
-  const blocked =
-    mode === "preview"
-      ? t("미리보기에서는 연구 도우미를 실행할 수 없어요.")
-      : notConfigured
-        ? t(
-            "지금은 연구 도우미를 쓸 수 없어요. 직접 정리하고 저장할 수 있어요.",
-          )
-        : null;
+  // 'AI 사용 불가' 공용 상태(QA-44): 다른 AI 자리와 같은 판단·문구를 씁니다.
+  const blocked = aiUnavailableReason(mode, notConfigured);
 
   async function run() {
     if (running || blocked) return;
@@ -169,6 +165,7 @@ export function SummaryBody({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [expanded, setExpanded] = useState(false);
+  const blockedId = useId();
   const saved = meeting.summary;
   const proposal = organize.summary;
 
@@ -221,6 +218,7 @@ export function SummaryBody({
       variant="outline"
       className={outline ? undefined : "organize-run"}
       disabled={!!organize.blocked || !canRun || organize.running}
+      aria-describedby={organize.blocked ? blockedId : undefined}
       onClick={() => void organize.run()}
     >
       <Icon name="sparkles" variant="fill" size={15} />
@@ -332,11 +330,11 @@ export function SummaryBody({
           </p>
         </>
       )}
-      {organize.blocked && (
-        <p className="record-side-note" role="status">
-          {organize.blocked}
-        </p>
-      )}
+      <AIUnavailableNote
+        id={blockedId}
+        className="record-side-note"
+        reason={organize.blocked}
+      />
       {organize.error && !organize.running && (
         <p className="record-side-note organize-error" role="alert">
           {organize.error}
@@ -490,8 +488,18 @@ export function SuggestionRows({
           <div key={c.id} className="organize-suggestion">
             <span className="organize-tag">
               {t("AI 제안")} · {KIND_LABEL[category]?.() ?? t("피드백")}
+              {c.candidate.needsConfirmation && (
+                <> · {t("확인 필요")}</>
+              )}
             </span>
             <strong>{c.candidate.title}</strong>
+            {c.candidate.needsConfirmation && (
+              // 원문만으로 종류·주체가 애매한 제안(QA-35): 선택하기 전에 무엇을 확인할지 보여 줍니다.
+              <small className="organize-quote" data-needs-confirmation="">
+                {c.candidate.confirmNote ||
+                  t("원문만으로는 종류를 정하기 어려워요. 선택하기 전에 확인해 주세요.")}
+              </small>
+            )}
             {c.candidate.sourceQuote && (
               <small className="organize-quote">
                 {c.candidate.sourceKind === "transcript"

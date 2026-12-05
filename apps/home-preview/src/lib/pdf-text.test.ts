@@ -38,5 +38,13 @@ it("rejects scanned-only or oversized PDFs instead of silently sending partial t
   await expect(extractPDFText(doc(["", ""]))).rejects.toThrow("텍스트");
   await expect(
     extractPDFText(doc(["표지", "아".repeat(100)]), 50),
-  ).rejects.toThrow("범위");
+  ).rejects.toThrow("50자 이하");
+});
+it("defaults to the strictest server attachment limit (QA-27)", async () => {
+  const page = "아".repeat(40000);
+  await expect(extractPDFText(doc([page, page, page]))).rejects.toThrow(
+    "80,000자 이하",
+  );
+  const ok = await extractPDFText(doc([page]));
+  expect(ok.text).toContain("[1쪽]");
 });

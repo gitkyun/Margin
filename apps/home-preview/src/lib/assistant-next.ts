@@ -55,7 +55,7 @@ export type NextStep =
 /**
  * 답 아래 '이어서'(IA v2 06 §2.4): AI가 지어내지 않고 요청 종류별로 정해 둔 목록입니다.
  * 채우는 칩은 요청 종류와 입력창만 채우고, 보내기는 사용자가 합니다.
- * '수정 제안 받기'는 그 글의 편집기가 열려 있을 때만 둡니다(본문 안 제안은 글 화면에서만 받음).
+ * '문장 점검'(본문 안 수정 제안)은 그 글의 편집기가 열려 있을 때만 둡니다(본문 안 제안은 글 화면에서만 받음).
  */
 export function nextSteps(
   asked: AskedRequest | undefined,
@@ -109,7 +109,8 @@ export function nextSteps(
         ? [
             {
               id: "suggest_edits",
-              label: t("수정 제안 받기"),
+              // 글 화면의 [문장 점검]과 같은 창을 열므로 이름도 같게 둡니다(DR-NAV-01).
+              label: t("문장 점검"),
               kind: "suggest_edits",
             },
           ]

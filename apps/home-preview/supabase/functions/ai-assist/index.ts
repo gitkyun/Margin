@@ -53,6 +53,7 @@ import {
 import {
   buildSystemPrompt,
   buildUserPayload,
+  kstToday,
   readDepth,
   readLocale,
   readPersonalGuide,
@@ -72,9 +73,11 @@ import {
   normalizeCandidates,
   normalizeOrganize,
   normalizeSuggestEdits,
+  organizeSchema,
   normalizeTranscript,
   type OrganizeSource,
   normalizeAnswer,
+  retryAfterSeconds,
   validateInput,
   verifySource,
 } from "./validation.ts";
@@ -100,28 +103,6 @@ const chatSchema = {
   type: "OBJECT",
   properties: { answer: { type: "STRING" } },
   required: ["answer"],
-};
-const organizeSchema = {
-  type: "OBJECT",
-  properties: {
-    candidates: {
-      type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        properties: {
-          title: { type: "STRING" },
-          body: { type: "STRING" },
-          category: {
-            type: "STRING",
-            enum: ["summary", "feedback", "decision", "question", "task"],
-          },
-          sourceQuote: { type: "STRING" },
-        },
-        required: ["title", "body", "category"],
-      },
-    },
-  },
-  required: ["candidates"],
 };
 const revisionSchema = {
   type: "OBJECT",
@@ -207,6 +188,8 @@ async function rest(path: string, init: RequestInit = {}): Promise<unknown> {
   if (!response.ok) throw dbError(body?.code, body?.message);
   return body;
 }
+/** rms_ai_begin의 분당 제한 창(초). */
+const RATE_WINDOW_SECONDS = 60;
 /** DB 함수 오류 코드를 화면에 보낼 오류로 바꿉니다. */
 function dbError(code: unknown, message: unknown): AIError {
   if (code === "P0001" && String(message).includes("크레딧"))
@@ -215,11 +198,13 @@ function dbError(code: unknown, message: unknown): AIError {
       "남은 AI 크레딧이 부족합니다. 입력을 줄이거나 다음 지급일을 확인해 주세요.",
       402,
     );
+  // 분당 6회 안전 제한(rms_ai_begin). 이번 달 크레딧과 다른 짧은 제한이라 1분 뒤 다시 보낼 수 있습니다.
   if (code === "P0001")
     return new AIError(
       "RATE_LIMITED",
       "AI 사용 한도에 도달했습니다. 잠시 뒤 다시 시도해 주세요.",
       429,
+      RATE_WINDOW_SECONDS,
     );
   if (code === "55000")
     return new AIError(
@@ -1320,6 +1305,8 @@ async function handle(request: Request): Promise<Response> {
           originalQuote,
           background,
           plan,
+          // 오늘 날짜를 모르면 '이번 주에 끝낼 일' 같은 질문에 답하지 못합니다(2026-12-05 검수).
+          today: kstToday(),
         });
     // 실행 시작과 크레딧 예약을 DB 왕복 한 번으로 합니다(작업 문서 5-2). 예약에서 막히면 실행 기록은
     // 남고(실패로 닫음) 오류 코드만 돌아옵니다.
@@ -1511,6 +1498,7 @@ async function handle(request: Request): Promise<Response> {
         "RATE_LIMITED",
         "AI 사용 한도에 도달했습니다. 잠시 뒤 다시 시도하거나 직접 작성해 주세요.",
         429,
+        retryAfterSeconds(upstream.headers.get("retry-after")),
       );
     if (upstream.status === 404)
       throw new AIError(
@@ -1776,7 +1764,13 @@ async function handle(request: Request): Promise<Response> {
       );
     if (error instanceof AIError)
       return reply(
-        { error: { code: error.code, message: error.message } },
+        {
+          error: {
+            code: error.code,
+            message: error.message,
+            ...(error.retryAfter ? { retryAfter: error.retryAfter } : {}),
+          },
+        },
         error.status,
       );
     // Never log prompts, bearer tokens, API keys, or raw provider error bodies.

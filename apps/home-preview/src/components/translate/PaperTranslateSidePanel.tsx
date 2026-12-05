@@ -1,12 +1,14 @@
 import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { Spinner } from "@/components/ui/spinner";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
 import { useActivePdf } from "@/lib/active-pdf";
 import { executeAI } from "@/lib/repository";
 import { useWorkspace } from "@/lib/workspace";
+import { useAIUnavailable } from "@/lib/ai-unavailable";
+import { AIUnavailableNote } from "@/components/ai/AIUnavailableNote";
 import { Segments } from "@/components/experience";
 import { Button } from "@/components/ui/button";
 import { Hint } from "@/components/ui/hint";
@@ -48,6 +50,9 @@ export function PaperTranslateSidePanel({
   onClose(): void;
 }) {
   const { mode, refresh } = useWorkspace();
+  // 'AI 사용 불가' 공용 상태(QA-44): 실행 버튼을 처음부터 끄고 같은 이유를 보여 줍니다.
+  const aiUnavailable = useAIUnavailable();
+  const aiUnavailableId = useId();
   const { activePdf, selectionRequest, askWithContext } = useActivePdf();
   const [scope, setScope] = useState<Scope>("page");
   const [results, setResults] = useState<Record<string, string>>({});
@@ -91,10 +96,7 @@ export function PaperTranslateSidePanel({
     snippetOverride?: { page: number; text: string },
   ) {
     if (!activePdf) return;
-    if (mode !== "connected") {
-      toast.info(t("연결 모드에서 논문 번역·요약을 실행할 수 있어요."));
-      return;
-    }
+    if (mode !== "connected" || aiUnavailable) return;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -459,10 +461,15 @@ export function PaperTranslateSidePanel({
                     "논문 전체의 연구 목적·방법·결과를 요약하고 주요 내용을 번역해요. 스캔 PDF도 읽을 수 있어요.",
                   )}
           </p>
-          <Button onClick={() => void runTranslate(scope)}>
+          <Button
+            disabled={!!aiUnavailable}
+            aria-describedby={aiUnavailable ? aiUnavailableId : undefined}
+            onClick={() => void runTranslate(scope)}
+          >
             <Icon name="sparkles" variant="fill" size={16} />
             {ctaLabel}
           </Button>
+          <AIUnavailableNote id={aiUnavailableId} reason={aiUnavailable} />
         </div>
       )}
 
