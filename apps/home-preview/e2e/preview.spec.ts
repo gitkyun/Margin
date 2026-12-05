@@ -341,13 +341,13 @@ test("휴대폰 홈의 바로가기 줄은 층을 그 세그먼트로 열고 뒤
     .first()
     .click();
   const shortcuts = page.getByRole("navigation", { name: "바로가기" });
-  await shortcuts.getByRole("link", { name: "자료" }).click();
+  await shortcuts.getByRole("link", { name: "원고" }).click();
   const tab = page
     .getByRole("navigation", { name: "주요 메뉴" })
     .getByRole("button", { name: "연구 도우미" });
   await expect(tab).toHaveAttribute("aria-pressed", "true");
   const segments = page.getByRole("tablist", { name: "옆 창 보기" });
-  await expect(segments.getByRole("tab", { name: "자료" })).toHaveAttribute(
+  await expect(segments.getByRole("tab", { name: "원고" })).toHaveAttribute(
     "aria-selected",
     "true",
   );

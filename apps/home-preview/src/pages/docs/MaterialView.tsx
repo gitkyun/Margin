@@ -4,6 +4,7 @@ import { dateLocale, t } from "@/lib/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Popover } from "radix-ui";
+import { useMenuPopoverFocus } from "./menu-popover";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,6 +79,7 @@ export function MaterialHeader({
   const infoProbe = useRef<HTMLSpanElement>(null);
   const [infoInMenu, setInfoInMenu] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const popoverFocus = useMenuPopoverFocus(infoOpen);
   return (
     <header className="material-head">
       <div className="material-head-main">
@@ -111,7 +113,7 @@ export function MaterialHeader({
         </Button>
         <Popover.Root open={infoOpen} onOpenChange={setInfoOpen}>
           <Popover.Anchor asChild>
-            <span className="material-more">
+            <span ref={popoverFocus.anchorRef} className="material-more">
               {/* 넓은 판에서는 정보가 오른쪽 열에 있어 숨는 표시예요(05 §4). */}
               <span ref={infoProbe} className="material-info-trigger" aria-hidden="true" />
               <DropdownMenu
@@ -163,8 +165,8 @@ export function MaterialHeader({
               align="end"
               sideOffset={6}
               collisionPadding={16}
-              // ⋯ 메뉴가 닫히며 포커스를 버튼으로 돌려줄 때 팝오버가 바로 닫히지 않게 합니다. Esc·바깥 누르기로는 닫혀요.
-              onFocusOutside={(event) => event.preventDefault()}
+              // ⋯ 메뉴에서 열면 포커스를 팝오버 안으로, 닫으면 ⋯로 돌려줘요. Esc·바깥 누르기로 닫혀요.
+              {...popoverFocus.contentProps}
             >
               {info}
             </Popover.Content>

@@ -104,7 +104,13 @@ import { RequestDirection } from "./RequestDirection";
 import { CitationShareBlock } from "./CitationShareBlock";
 import { ReviewNotifyBar } from "./ReviewNotifyBar";
 import { ColumnResizer } from "./ColumnResizer";
-import { useResponseWidth, useStackedReading } from "./column-width";
+import {
+  defaultResponseWidth,
+  fitResponseWidth,
+  maxResponseWidth,
+  useResponseWidth,
+  useStackedReading,
+} from "./column-width";
 import { firstLine, splitPageReferences } from "./review-text";
 
 /** 맥에서는 ⌘, 그 밖에서는 Ctrl을 안내해요. */
@@ -558,8 +564,20 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const resizable = useMediaQuery("(min-width: 1200px)");
   const [responseWidth, setResponseWidth] = useResponseWidth();
   // 읽기 열이 560px보다 좁아지면 응답 열을 아래로 내려요(QA-15). 그때는 경계선도 두지 않아요.
-  const [readingGridRef, stackedReading] = useStackedReading(responseWidth, resizable);
+  // 쌓을지는 응답 열의 가장 좁은 폭으로 정하고, 저장한 폭은 칸에 맞게 줄여서만 씁니다.
+  const [readingGridRef, stackedReading, readingGridWidth] = useStackedReading(resizable);
   const columnsResizable = resizable && !stackedReading;
+  const responseMax =
+    columnsResizable && readingGridWidth > 0
+      ? maxResponseWidth(readingGridWidth)
+      : undefined;
+  const shownResponseWidth =
+    responseMax === undefined
+      ? responseWidth
+      : fitResponseWidth(
+          responseWidth ?? defaultResponseWidth(window.innerWidth),
+          readingGridWidth,
+        );
   const reduceMotion = useReducedMotion();
   // 댓글·볼 위치의 ‘p.4’를 누르면 가운데 PDF를 그 페이지로 옮겨요. 좁은 화면은 문서 칸으로 바꿔요.
   const jumpToPage = (page: number) => {
@@ -1386,9 +1404,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               ref={readingGridRef}
               className={`review-reading-grid show-${mobilePanel}${columnsResizable ? " is-resizable" : ""}${stackedReading ? " is-stacked" : ""}`}
               style={
-                columnsResizable && responseWidth
+                columnsResizable && shownResponseWidth
                   ? ({
-                      "--review-response-width": `${responseWidth}px`,
+                      "--review-response-width": `${shownResponseWidth}px`,
                     } as CSSProperties)
                   : undefined
               }
@@ -1539,7 +1557,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               </section>
               {columnsResizable && (
                 <ColumnResizer
-                  width={responseWidth}
+                  width={responseWidth === null ? null : shownResponseWidth}
+                  max={responseMax}
                   onChange={setResponseWidth}
                   currentWidth={() =>
                     responseColumn.current?.getBoundingClientRect().width ?? 340

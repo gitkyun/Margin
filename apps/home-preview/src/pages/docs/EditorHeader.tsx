@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n";
 import { useRef, useState, type ReactNode } from "react";
 import { Popover } from "radix-ui";
+import { useMenuPopoverFocus } from "./menu-popover";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Hint } from "@/components/ui/hint";
@@ -123,6 +124,7 @@ export function EditorHeader({
   const outlineProbe = useRef<HTMLSpanElement>(null);
   const [outlineInMenu, setOutlineInMenu] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const popoverFocus = useMenuPopoverFocus(!!outlineOpen);
   const savedVisibilityLabel =
     visibilityStatus?.saved === "shared" ? t("함께 보기") : t("나만 보기");
   return (
@@ -195,7 +197,7 @@ export function EditorHeader({
             목차는 ⋯ 자리에서 같은 팝오버로 열려요. */}
         <Popover.Root open={outlineOpen} onOpenChange={onOutlineOpenChange}>
           <Popover.Anchor asChild>
-            <span className="editor-more">
+            <span ref={popoverFocus.anchorRef} className="editor-more">
               {/* 넓은 판에서는 목차가 왼쪽 열에 있어 숨는 표시예요(05 §3.1). */}
               <span
                 ref={outlineProbe}
@@ -290,8 +292,8 @@ export function EditorHeader({
               align="end"
               sideOffset={6}
               collisionPadding={16}
-              // ⋯ 메뉴가 닫히며 포커스를 버튼으로 돌려줄 때 팝오버가 바로 닫히지 않게 합니다. Esc·바깥 누르기로는 닫혀요.
-              onFocusOutside={(event) => event.preventDefault()}
+              // ⋯ 메뉴에서 열면 포커스를 팝오버 안으로, 닫으면 ⋯로 돌려줘요. Esc·바깥 누르기로 닫혀요.
+              {...popoverFocus.contentProps}
             >
               <Outline
                 entries={outline}
