@@ -267,11 +267,11 @@ test("사이드 창을 전환하거나 닫아도 각 창에서 고른 보기가 
     name: "연구 도우미",
     exact: true,
   });
-  // 프레임 993:726: 아이콘 줄에는 결정·질문 칸이 없어요. 원고 창에서 고른 보기가 다른 창을 다녀와도 남는지 봅니다.
-  const log = rail.getByRole("button", { name: "원고", exact: true });
+  const log = rail.getByRole("button", { name: "결정·질문", exact: true });
   const panel = page.locator("#margin-panel");
+  // 12-02: 연구 도우미 창의 보기 탭은 뺐어요. 결정·질문 창에서 고른 보기가 다른 창을 다녀와도 남는지 봅니다.
   await log.click();
-  const questions = panel.getByRole("radio", { name: /^논문 찾기/ });
+  const questions = panel.getByRole("radio", { name: /^질문/ });
   await questions.click();
   await expect(questions).toHaveAttribute("aria-checked", "true");
   await assistant.click();

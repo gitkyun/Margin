@@ -416,4 +416,199 @@
       padding: var(--spacing-16);
     }
   }
+
+  /* 아래 두 카드(프레임 993:285 아래 줄): 할 일 · 교수님께 보낸 것 */
+  .hm-below {
+    display: grid;
+    gap: var(--spacing-20);
+  }
+  @container ia-pane (min-width: 720px) {
+    .hm-below {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      /* 두 카드의 아래 끝을 맞춥니다(프레임). */
+      align-items: stretch;
+    }
+  }
+  .hm-mini {
+    gap: var(--spacing-8);
+    padding: var(--spacing-20) var(--spacing-24) var(--spacing-24);
+  }
+  .hm-mini-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+  }
+  .hm-mini-head h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    line-height: var(--typography-headline1-lineHeight);
+  }
+  .hm-mini-count {
+    margin-left: var(--spacing-4);
+    color: var(--text-tertiary);
+  }
+  .hm-mini-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .hm-mini-list .task-line {
+    padding-inline: 0;
+  }
+  .hm-mini-list .task-line + .task-line {
+    border-top: 1px solid var(--line);
+  }
+  .hm-add-field {
+    /* 카드 높이가 늘어나도 할 일 추가 칸은 카드 아래에 붙습니다. */
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 44px;
+    padding: 0 var(--spacing-12) 0 var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+    color: var(--text-tertiary);
+    cursor: text;
+    font: inherit;
+    font-size: var(--typography-label1-fontSize);
+    text-align: start;
+  }
+  .hm-add-field:hover:not(:disabled) {
+    border-color: var(--line-strong);
+    color: var(--text-secondary);
+  }
+  .hm-add-field:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  .hm-add-field:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .hm-sent {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hm-sent li + li {
+    border-top: 1px solid var(--line);
+  }
+  .hm-sent-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    min-height: 64px;
+    padding: var(--spacing-10) 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .hm-sent-row:hover strong {
+    text-decoration: underline;
+  }
+  .hm-sent-icon {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+  .hm-sent-dot {
+    position: absolute;
+    top: calc(var(--spacing-2) * -1);
+    right: calc(var(--spacing-2) * -1);
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--surface);
+    border-radius: var(--radius-full);
+    background: var(--brand);
+  }
+  .hm-sent-check {
+    position: absolute;
+    right: calc(var(--spacing-4) * -1);
+    bottom: calc(var(--spacing-4) * -1);
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--surface);
+    border-radius: var(--radius-full);
+    background: var(--success);
+    color: var(--surface);
+  }
+  .hm-sent-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+  .hm-sent-copy strong {
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-body2-lineHeight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hm-sent-copy small {
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .hm-sent-badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 22px;
+    padding: 0 var(--spacing-8);
+    border-radius: var(--radius-8);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+  }
+  .hm-sent-badge {
+    gap: var(--spacing-4);
+  }
+  .hm-sent-badge[data-tone="brand"]::before {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: currentColor;
+    content: "";
+  }
+  .hm-sent-badge[data-tone="brand"] {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .hm-sent-badge[data-tone="success"] {
+    background: var(--semantic-surface-positive-primary);
+    color: var(--success);
+  }
+  .hm-sent-badge[data-tone="warning"] {
+    background: var(--semantic-surface-cautionary-primary);
+    color: var(--warning);
+  }
+  .hm-sent-text {
+    flex: none;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+  }
+  @container ia-pane (max-width: 559px) {
+    .hm-mini {
+      padding: var(--spacing-16);
+    }
+  }
 }

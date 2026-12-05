@@ -44,9 +44,8 @@ describe("QA-12 메뉴 이름 = 화면 제목", () => {
     expect(read("docs/DocsPage.tsx")).toContain(
       `<PageHeader\n        title={t("${docs.label}")}`,
     );
-    // 레일 글자는 피그마 프레임 993:726대로 "자료"지만, 읽어 주는 이름은 원고 창 제목과 같습니다.
     expect(read("../components/shell/SideRail.tsx")).toContain(
-      `name={t("${docs.label}")}`,
+      `label={t("${docs.label}")}`,
     );
     expect(read("../components/materials/MaterialsPanel.tsx")).toContain(
       `{t("${docs.label}")}`,

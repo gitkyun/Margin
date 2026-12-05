@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { formatDate, type AIInput, type WorkspaceData } from "@/lib/domain";
+import type { AIInput, WorkspaceData } from "@/lib/domain";
 import { documentFeedback, documentTasks, isHandled } from "@/lib/doc-margin";
 
 export interface Starter {
@@ -11,10 +11,6 @@ export interface Starter {
   mode?: AIInput["mode"];
   /** 고르면 입력창에 채울 질문(보내기는 사용자가) */
   prompt: string;
-  /** 제목 아래 한 줄 근거(예: "가져갈 것 1개 남음"). 없으면 제목만 */
-  detail?: string;
-  /** 왼쪽 네모 칸 아이콘 이름(`components/icons.tsx`). 없으면 말풍선 */
-  icon?: string;
 }
 
 const MAX = 3;
@@ -28,8 +24,7 @@ export function assistantStarters(
   data: Pick<
     WorkspaceData,
     "meetings" | "documents" | "materials" | "feedback" | "tasks"
-  > &
-    Partial<Pick<WorkspaceData, "questions">>,
+  >,
   researchId: string,
 ): Starter[] {
   const out: Starter[] = [];
@@ -125,67 +120,6 @@ export function assistantStarters(
     });
 
   if (pathname === base || pathname === `${base}/`) {
-    // 홈(피그마 프레임 993:285): 다음 미팅 질문 · 받은 카톡 피드백 · 보내기 전 원고 점검.
-    const next = live(data.meetings)
-      .filter((m) => m.status === "preparing")
-      .sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"))[0];
-    if (next) {
-      const left =
-        live(data.tasks).filter(
-          (task) => next.taskIds.includes(task.id) && task.status !== "done",
-        ).length +
-        (data.questions ?? []).filter(
-          (q) =>
-            next.questionIds.includes(q.id) &&
-            !q.archivedAt &&
-            q.status !== "resolved",
-        ).length;
-      add({
-        id: "questions",
-        label: t("미팅에서 여쭤볼 질문 다듬기"),
-        icon: "help",
-        detail: left
-          ? t("가져갈 것 {count}개 남음", { count: left })
-          : t("가져갈 것을 모두 준비했어요"),
-        prompt: t("이번 미팅에서 교수님께 여쭤볼 질문을 다듬어 줘"),
-      });
-    }
-    const written = live(data.meetings)
-      .filter((m) => m.recordType === "written")
-      .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))[0];
-    add({
-      id: "split-feedback",
-      label:
-        written?.sourceLabel === "kakao"
-          ? t("카톡 피드백을 할 일로 나누기")
-          : t("받은 피드백을 할 일로 나누기"),
-      icon: "chat",
-      detail: written?.date
-        ? t("{date} 받은 메시지", {
-            date: formatDate(written.date, { month: "long", day: "numeric" }),
-          })
-        : t("카톡·메일을 붙여 넣으면 나눠 드려요"),
-      prompt: t("피드백을 붙여넣으면 확인할 점과 할 일로 나누어 정리해 줘"),
-    });
-    const docs = live(data.documents)
-      .map((doc) => ({
-        doc,
-        left: documentFeedback(
-          documentTasks(data.tasks, doc.id),
-          data.feedback,
-        ).filter(({ feedback }) => !isHandled(feedback.status)).length,
-      }))
-      .filter((item) => item.left > 0)
-      .sort((a, b) => b.doc.updatedAt.localeCompare(a.doc.updatedAt));
-    if (docs[0])
-      add({
-        id: "doc-before-send",
-        label: t("{title} 보내기 전에 점검하기", { title: docs[0].doc.title }),
-        icon: "check-circle",
-        detail: t("고칠 것 {count}개 연결됨", { count: docs[0].left }),
-        mode: "review_writing",
-        prompt: t("이 글에 연결된 남은 피드백을 기준으로 고칠 곳을 짚어 줘"),
-      });
     const open = live(data.tasks).some((task) => task.status !== "done");
     if (open)
       add({

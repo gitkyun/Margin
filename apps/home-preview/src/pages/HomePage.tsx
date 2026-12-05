@@ -28,9 +28,11 @@ import {
   daysUntil,
   lastSaid,
   previousMeeting,
+  topRows,
   type CarryItem,
   type SaidState,
 } from "@/lib/home-brief";
+import { HomeCards } from "./home/HomeCards";
 import "./research-home.css";
 import "./home/home.css";
 
@@ -39,11 +41,12 @@ const TOUR_DELAY_MS = 500;
 const TOUR_DELAY_AFTER_EXPAND_MS = 3200;
 /** 연구 흐름 막대 수(프레임 993:285는 다섯 단계) */
 const FLOW_MAX = 5;
+/** 가져갈 것·지난번 말씀에 보이는 줄 수(프레임: 3줄씩) */
+const BRIEF_MAX = 3;
 
 /**
  * 연구 홈(피그마 프레임 993:285). 오늘 날짜와 다음 미팅까지 남은 날,
- * 다음 미팅 한 장(가져갈 것 · 지난번 말씀)만 보여 줍니다.
- * 할 일·알림·최근 기록은 위 메뉴와 오른쪽 아이콘 줄에서 엽니다.
+ * 다음 미팅 한 장(가져갈 것 · 지난번 말씀), 그 아래 할 일 · 교수님께 보낸 것 두 카드를 둡니다.
  */
 export function HomePage() {
   const { researchId = "" } = useParams();
@@ -198,6 +201,11 @@ export function HomePage() {
         meetings={meetings}
         action={action}
         disabled={archived}
+      />
+      <HomeCards
+        researchId={researchId}
+        carryIds={next?.taskIds ?? []}
+        archived={archived}
       />
     </div>
   );
@@ -414,7 +422,7 @@ function NextMeetingCard({
           </div>
           {carry.length ? (
             <ul className="hm-carry">
-              {carry.map((item) => (
+              {topRows(carry, BRIEF_MAX, (item) => !item.done).map((item) => (
                 <li
                   key={`${item.kind}:${item.id}`}
                   data-done={item.done || undefined}
@@ -453,20 +461,24 @@ function NextMeetingCard({
           </div>
           {said.length ? (
             <ol className="hm-said">
-              {said.map((item) => (
-                <li key={item.feedback.id} data-state={item.state}>
-                  <span className="hm-said-no">{item.label}</span>
-                  <Link
-                    className="hm-said-text"
-                    to={`?detail=feedback:${item.feedback.id}`}
-                    // 항목 상세는 지금 화면(홈) 위에 덮어 엽니다(02 §4.3).
-                    title={item.feedback.title}
-                  >
-                    {item.feedback.title}
-                  </Link>
-                  <span className="hm-said-state">{saidLabel(item.state)}</span>
-                </li>
-              ))}
+              {topRows(said, BRIEF_MAX, (item) => item.state === "left").map(
+                (item) => (
+                  <li key={item.feedback.id} data-state={item.state}>
+                    <span className="hm-said-no">{item.label}</span>
+                    <Link
+                      className="hm-said-text"
+                      to={`?detail=feedback:${item.feedback.id}`}
+                      // 항목 상세는 지금 화면(홈) 위에 덮어 엽니다(02 §4.3).
+                      title={item.feedback.title}
+                    >
+                      {item.feedback.title}
+                    </Link>
+                    <span className="hm-said-state">
+                      {saidLabel(item.state)}
+                    </span>
+                  </li>
+                ),
+              )}
             </ol>
           ) : (
             <p className="hm-col-empty">
