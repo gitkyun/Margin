@@ -78,7 +78,7 @@ test("목록 위 찾기·고르기 칸은 화면마다 높이 40이다", async (
     const base = new URL(page.url()).pathname.match(/^\/r\/[^/]+/)![0];
     await page.goto(base + path);
     const fields = page.locator(
-      "main .record-list-search, main .record-list-filter select, main .docs-search, main .docs-filters select, main .tasks-filters .rms-choice",
+      "main .record-list-search, main .record-list-filter select, main .docs-search, main .docs-filters select, main .tasks-filters .rms-choice, main .tasks-toolbar .page-search",
     );
     await expect(fields.first()).toBeVisible();
     const heights = await fields.evaluateAll((els) =>

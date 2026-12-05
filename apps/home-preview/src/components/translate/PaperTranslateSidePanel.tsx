@@ -217,7 +217,7 @@ export function PaperTranslateSidePanel({
           </div>
         </div>
         <div className="paper-translate-empty">
-          <p>{t("글·자료에서 PDF 논문을 열면 쪽별 번역과 요약을 볼 수 있어요.")}</p>
+          <p>{t("원고에서 PDF 논문을 열면 쪽별 번역과 요약을 볼 수 있어요.")}</p>
         </div>
       </section>
     );

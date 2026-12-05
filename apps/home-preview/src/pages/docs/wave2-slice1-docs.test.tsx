@@ -150,8 +150,8 @@ describe("Wave 2 Slice 1 DocsPage UI integration", () => {
       expect(screen.getAllByText("5개 자료 추가됨").length).toBeGreaterThan(0);
     });
 
-    // 강제 이동 없이 글·자료 화면 유지
-    expect(screen.getByRole("heading", { name: "글·자료" })).toBeTruthy();
+    // 강제 이동 없이 원고 화면 유지(QA-12: 화면 제목 = 메뉴 이름 '원고')
+    expect(screen.getByRole("heading", { level: 1, name: "원고" })).toBeTruthy();
 
     // 저장된 5개 모두 기본 private + typeExplicit=false
     expect(workspaceState.materials).toHaveLength(5);

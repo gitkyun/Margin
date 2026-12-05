@@ -16,7 +16,7 @@ export interface GoShortcut {
 export const GO_SHORTCUTS: readonly GoShortcut[] = [
   { to: "", key: "h", label: t("홈") },
   { to: "meetings", key: "m", label: t("미팅") },
-  { to: "docs", key: "d", label: t("글·자료") },
+  { to: "docs", key: "d", label: t("원고") },
   { to: "docs?kind=writing", key: "w", label: t("글") },
   { to: "tasks", key: "t", label: t("할 일") },
   { to: "tasks?view=feedback", key: "f", label: t("피드백") },

@@ -104,7 +104,13 @@ import { RequestDirection } from "./RequestDirection";
 import { CitationShareBlock } from "./CitationShareBlock";
 import { ReviewNotifyBar } from "./ReviewNotifyBar";
 import { ColumnResizer } from "./ColumnResizer";
-import { useResponseWidth } from "./column-width";
+import {
+  defaultResponseWidth,
+  fitResponseWidth,
+  maxResponseWidth,
+  useResponseWidth,
+  useStackedReading,
+} from "./column-width";
 import { firstLine, splitPageReferences } from "./review-text";
 import { reviewDecision } from "@/lib/home-inbox";
 import { feedbackTask, reviewFeedbackIds } from "@/lib/review-task";
@@ -566,6 +572,21 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   // 1200px 이상에서만 문서 열과 응답 열 사이 경계를 끌어 너비를 바꿔요.
   const resizable = useMediaQuery("(min-width: 1200px)");
   const [responseWidth, setResponseWidth] = useResponseWidth();
+  // 읽기 열이 560px보다 좁아지면 응답 열을 아래로 내려요(QA-15). 그때는 경계선도 두지 않아요.
+  // 쌓을지는 응답 열의 가장 좁은 폭으로 정하고, 저장한 폭은 칸에 맞게 줄여서만 씁니다.
+  const [readingGridRef, stackedReading, readingGridWidth] = useStackedReading(resizable);
+  const columnsResizable = resizable && !stackedReading;
+  const responseMax =
+    columnsResizable && readingGridWidth > 0
+      ? maxResponseWidth(readingGridWidth)
+      : undefined;
+  const shownResponseWidth =
+    responseMax === undefined
+      ? responseWidth
+      : fitResponseWidth(
+          responseWidth ?? defaultResponseWidth(window.innerWidth),
+          readingGridWidth,
+        );
   const reduceMotion = useReducedMotion();
   // 댓글·볼 위치의 ‘p.4’를 누르면 가운데 PDF를 그 페이지로 옮겨요. 좁은 화면은 문서 칸으로 바꿔요.
   const jumpToPage = (page: number) => {
@@ -1454,11 +1475,12 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               ]}
             />
             <div
-              className={`review-reading-grid show-${mobilePanel}${resizable ? " is-resizable" : ""}`}
+              ref={readingGridRef}
+              className={`review-reading-grid show-${mobilePanel}${columnsResizable ? " is-resizable" : ""}${stackedReading ? " is-stacked" : ""}`}
               style={
-                resizable && responseWidth
+                columnsResizable && shownResponseWidth
                   ? ({
-                      "--review-response-width": `${responseWidth}px`,
+                      "--review-response-width": `${shownResponseWidth}px`,
                     } as CSSProperties)
                   : undefined
               }
@@ -1607,9 +1629,10 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   </div>
                 )}
               </section>
-              {resizable && (
+              {columnsResizable && (
                 <ColumnResizer
-                  width={responseWidth}
+                  width={responseWidth === null ? null : shownResponseWidth}
+                  max={responseMax}
                   onChange={setResponseWidth}
                   currentWidth={() =>
                     responseColumn.current?.getBoundingClientRect().width ?? 340
@@ -2327,6 +2350,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         // 셸 안에서는 다른 상세 화면과 같은 머리(PageHeader)를 쓰고, 그 아래에 검토 작업 영역을 둡니다.
         <div className="review-embedded">
           <PageHeader
+            variant="detail"
             back={
               <BackLink to={`/r/${request.researchId}/meetings?type=review`}>
                 {t("검토 요청 목록")}
@@ -2336,7 +2360,40 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             status={sharingBadge}
             description={sharedLine}
             actions={
-              <>
+              // 머리 행동은 [보조 1][주 1][⋯](patterns §2, DR-DENS-02). 새로고침은 ⋯ 안에 둬요.
+              canManageSending ? (
+                <>
+                  <Button variant="outline" onClick={openSharing}>
+                    <Icon name="settings" size={16} />
+                    {t("공유 설정")}
+                  </Button>
+                  <Button onClick={copyLink}>
+                    <Icon name="link" size={16} />
+                    {t("링크 복사")}
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label={t("더보기")}
+                      >
+                        <Icon name="more" size={16} />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          if (!busy) void refresh();
+                        }}
+                      >
+                        <Icon name="refresh" size={16} />
+                        {t("새로고침")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </>
+              ) : (
                 <Button
                   variant="outline"
                   disabled={!!busy}
@@ -2345,19 +2402,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   <Icon name="refresh" size={16} />
                   {t("새로고침")}
                 </Button>
-                {canManageSending && (
-                  <Button variant="outline" onClick={openSharing}>
-                    <Icon name="settings" size={16} />
-                    {t("공유 설정")}
-                  </Button>
-                )}
-                {canManageSending && (
-                  <Button onClick={copyLink}>
-                    <Icon name="link" size={16} />
-                    {t("링크 복사")}
-                  </Button>
-                )}
-              </>
+              )
             }
           />
           {workspace}

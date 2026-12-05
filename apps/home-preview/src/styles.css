@@ -340,16 +340,6 @@
     margin: 0 auto;
     flex: 1;
   }
-  .workspace-footer {
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 26px 36px;
-    opacity: 0.75;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
   .preview-banner {
     display: flex;
     align-items: center;
@@ -1281,11 +1271,6 @@
     }
     .task-date {
       width: 43px;
-      font-size: var(--typography-caption1-fontSize);
-      letter-spacing: var(--typography-caption1-letterSpacing);
-    }
-    .workspace-footer {
-      padding: 20px 18px;
       font-size: var(--typography-caption1-fontSize);
       letter-spacing: var(--typography-caption1-letterSpacing);
     }

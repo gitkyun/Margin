@@ -356,11 +356,12 @@
     font-weight: 600;
     letter-spacing: var(--typography-label2-letterSpacing);
   }
+  /* 기록 제목(h1 20)보다 작게(결정 C5): headline1 18 */
   .preparation-goal > h2 {
-    font-size: var(--typography-title3-fontSize) !important;
-    line-height: var(--typography-title3-lineHeight);
+    font-size: var(--typography-headline1-fontSize) !important;
+    line-height: var(--typography-headline1-lineHeight);
     max-width: 720px;
-    letter-spacing: var(--typography-title3-letterSpacing);
+    letter-spacing: var(--typography-headline1-letterSpacing);
     font-weight: 700;
     margin: var(--spacing-16) 0 var(--spacing-24) !important;
   }
@@ -970,10 +971,6 @@
     .list-row > svg,
     .list-row > .list-row-aside {
       display: none;
-    }
-    .preparation-goal > h2 {
-      font-size: var(--typography-heading2-fontSize) !important;
-      letter-spacing: var(--typography-heading2-letterSpacing);
     }
     .preparation-summary {
       gap: var(--spacing-16);

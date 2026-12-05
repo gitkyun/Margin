@@ -342,7 +342,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
         text,
         revision: 1,
       });
-      toast.success(t("비교표를 글로 저장했어요. 글·자료에서 열 수 있어요."));
+      toast.success(t("비교표를 글로 저장했어요. 원고에서 열 수 있어요."));
     } catch (failure) {
       toast.error(failure instanceof Error ? failure.message : t("글로 저장하지 못했어요."));
     }

@@ -162,7 +162,7 @@
   {"rule":"S-IMP-01","file":"src/expansion.css","value":"!important","count":1},
   {"rule":"S-IMP-01","file":"src/experience.css","value":"!important","count":2},
   {"rule":"S-IMP-01","file":"src/pages/public-site.css","value":"!important","count":3},
-  {"rule":"S-IMP-01","file":"src/pages/student/student.css","value":"!important","count":3},
+  {"rule":"S-IMP-01","file":"src/pages/student/student.css","value":"!important","count":2},
   {"rule":"S-IMP-01","file":"src/styles.css","value":"!important","count":4},
   {"rule":"S-IMPORT-01","file":"src/components/CommandPalette.tsx","value":"@montage-ui/core › ModalContainer","count":1},
   {"rule":"S-IMPORT-01","file":"src/components/CommandPalette.tsx","value":"@montage-ui/core › ModalHeading","count":1},

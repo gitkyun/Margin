@@ -1,7 +1,30 @@
 @layer margin {
   /* 글 편집(W2) 틀(IA v2 05 §3.1, §3.3) */
+  /* 종이는 본문 열 가운데에 둡니다(QA-50, patterns §2-2). 오른쪽 피드백 칸(48 + 8)만큼 왼쪽에도 같은 자리를
+     비워 두고, 서식 도구 줄은 종이와 같은 가로 자리에 맞춥니다. 아래 값은 판 폭에 따라 바뀝니다. */
   .editor-page {
     container-type: inline-size;
+    --editor-aside: calc(200px + var(--spacing-32));
+    --editor-gutter: calc(48px + var(--spacing-8));
+    --editor-gutter-start: var(--editor-gutter);
+  }
+  /* 정보 열을 펴 둔 동안은 오른쪽 칸이 넓어 왼쪽을 비우지 않습니다(예전 배치). */
+  .editor-page:has(.editor-info) {
+    --editor-gutter-start: 0px;
+  }
+  .editor-page > .editor-toolbar,
+  .editor-page > .editor-toolbar-2 {
+    --editor-side-space: max(
+      0px,
+      (
+          100% - var(--editor-aside) - 760px - var(--editor-gutter-start) -
+            var(--editor-gutter)
+        ) / 2
+    );
+    margin-inline-start: calc(
+      var(--editor-aside) + var(--editor-side-space) + var(--editor-gutter-start)
+    );
+    margin-inline-end: calc(var(--editor-side-space) + var(--editor-gutter));
   }
   /* 휴대폰 폭에서만: 열어 둔 탭 줄이 숨으므로 목록으로 돌아가는 줄을 둡니다. */
   .editor-back {
@@ -57,6 +80,10 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-8);
+  }
+  /* ⋯ 버튼과 목차 팝오버의 기준 자리. 안의 .editor-outline-trigger는 크기 없는 표시예요. */
+  .editor-more {
+    display: inline-flex;
   }
   .editor-outline-trigger {
     display: none;
@@ -152,9 +179,10 @@
     align-items: flex-start;
     gap: var(--spacing-8);
     width: 100%;
-    max-width: calc(760px + 56px);
+    max-width: calc(760px + var(--editor-gutter-start) + var(--editor-gutter));
     min-width: 0;
     margin: 0 auto;
+    padding-inline-start: var(--editor-gutter-start);
   }
   .editor-sheet .writing-paper {
     flex: 1;
@@ -653,6 +681,10 @@
   }
   /* 판이 864px보다 좁으면 목차 열을 접고 머리의 [목차] 팝오버로(05 §3.1). 같은 특이도 규칙보다 뒤에 둡니다. */
   @container (max-width: 863px) {
+    .editor-page > .editor-toolbar,
+    .editor-page > .editor-toolbar-2 {
+      --editor-aside: 0px;
+    }
     .editor-sheet:has(.editor-info) {
       flex-direction: column;
       align-items: stretch;
@@ -673,6 +705,17 @@
     }
   }
   @container (max-width: 639px) {
+    /* 휴대폰 폭에서는 왼쪽을 비우지 않고 종이를 본문 시작선에 맞춥니다. */
+    .editor-sheet,
+    .editor-page > .editor-toolbar,
+    .editor-page > .editor-toolbar-2 {
+      --editor-gutter-start: 0px;
+    }
+    /* 서식 도구 줄은 가로로 넘겨 보므로 휴대폰 폭에서는 본문 폭을 다 씁니다(예전 배치). */
+    .editor-page > .editor-toolbar,
+    .editor-page > .editor-toolbar-2 {
+      --editor-gutter: 0px;
+    }
     .editor-head {
       flex-wrap: wrap;
     }

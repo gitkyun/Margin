@@ -26,10 +26,11 @@
     min-width: 0;
     margin: 0;
     color: var(--text);
-    font-size: var(--typography-title3-fontSize);
+    /* 상세 화면 제목 하나(결정 C5): heading2 20/700 */
+    font-size: var(--typography-heading2-fontSize);
     font-weight: 700;
-    line-height: var(--typography-title3-lineHeight);
-    letter-spacing: var(--typography-title3-letterSpacing);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
@@ -55,6 +56,10 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-8);
+  }
+  /* ⋯ 버튼과 정보 팝오버의 기준 자리. 안의 .material-info-trigger는 크기 없는 표시라 간격을 만들지 않아요. */
+  .material-more {
+    display: inline-flex;
   }
   .material-info-trigger {
     display: none;

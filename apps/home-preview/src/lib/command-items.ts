@@ -42,7 +42,7 @@ export const RESEARCH_NAVIGATION: readonly (readonly [
     t("미팅"),
     ["수정 결과", "검토 요청", "修正結果", "レビュー依頼"], // i18n-ignore
   ],
-  ["docs", "file", t("글·자료"), ["문서", "자료", "글쓰기", "文書", "資料"]], // i18n-ignore
+  ["docs", "file", t("원고"), ["글·자료", "문서", "자료", "글쓰기", "文書", "資料"]], // i18n-ignore
   ["flow", "flag", t("연구 흐름"), ["일정", "계획", "단계", "予定", "計画"]], // i18n-ignore
   ["tasks", "tasks", t("할 일"), ["피드백", "フィードバック"]], // i18n-ignore
 ];

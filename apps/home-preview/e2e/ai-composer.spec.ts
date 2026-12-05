@@ -796,7 +796,7 @@ test("휴대폰 아래 탭의 연구 도우미는 화면을 옮기지 않고 창
   await expect(segments.getByRole("tab")).toHaveText([
     "연구 도우미",
     "결정·질문",
-    "자료",
+    "원고",
   ]);
   await expect(
     panel.getByRole("button", { name: "연구 도우미 창 닫기" }),

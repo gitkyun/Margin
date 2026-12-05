@@ -10,6 +10,8 @@ interface ColumnResizerProps {
   /** 지금 응답 열의 실제 너비(px). 끌기 시작점으로 써요. */
   currentWidth(): number;
   width: number | null;
+  /** 지금 칸에서 읽기 열 560을 지키는 응답 열 최대 폭. 끌기·키보드가 이 폭을 넘지 않아요. */
+  max?: number;
   onChange(width: number | null): void;
 }
 
@@ -21,8 +23,12 @@ interface ColumnResizerProps {
 export function ColumnResizer({
   currentWidth,
   width,
-  onChange,
+  max = RESPONSE_MAX_WIDTH,
+  onChange: save,
 }: ColumnResizerProps) {
+  // 넘치는 폭은 저장하지 않아요. 넘쳐서 칸이 아래로 쌓이며 경계선이 사라지는 일이 없게 해요.
+  const onChange = (next: number | null) =>
+    save(next === null ? null : Math.min(next, max));
   const drag = useRef<{ x: number; width: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   function down(event: PointerEvent<HTMLDivElement>) {
@@ -53,7 +59,7 @@ export function ColumnResizer({
       aria-orientation="vertical"
       aria-label={t("문서 열과 댓글 열 너비 조절")}
       aria-valuemin={RESPONSE_MIN_WIDTH}
-      aria-valuemax={RESPONSE_MAX_WIDTH}
+      aria-valuemax={max}
       aria-valuenow={width ?? undefined}
       tabIndex={0}
       title={t("끌어서 너비 조절 · 두 번 누르면 기본 너비")}

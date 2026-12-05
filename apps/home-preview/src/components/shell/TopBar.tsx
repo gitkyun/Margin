@@ -25,7 +25,7 @@ export interface TopBarProps {
   researchId?: string;
   researchName?: string;
   incomingOnly: boolean;
-  /** 12-02: 상단의 '교수님께 보내기'는 뺐어요. 보내기는 미팅 기록·원고 화면에서 해요. */
+  /** 12-02: 상단의 보내기 버튼은 뺐어요(D-PRD-08). 검토 요청은 미팅 목록 › [검토 요청 만들기]에서 만들어요. */
   canComposeReview?: boolean;
   /** 안 읽은 교수 응답·검토 댓글이 있으면 '미팅' 메뉴에 점을 찍습니다(IA v2 02 §3.4). */
   hasReviewUpdates: boolean;

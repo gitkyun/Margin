@@ -26,7 +26,7 @@ async function openDemoDocs(page: Page) {
   await page.waitForURL("**/r/*");
   const base = page.url().replace(/\/$/, "");
   await page.goto(`${base}/docs`);
-  await expect(page.getByRole("heading", { name: "글·자료" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "원고" })).toBeVisible();
   return base;
 }
 
@@ -163,7 +163,7 @@ test.describe("Wave 2 Slice 1 — 글·자료 다중 수집 경험", () => {
     // 원고 메뉴로 복귀한 뒤 자료 분류를 열면 두 자료가 목록에 있어야 함
     await page.getByRole("link", { name: /^원고/ }).first().click();
     await page.waitForURL("**/docs**");
-    await page.getByRole("navigation", { name: "글·자료 분류" })
+    await page.getByRole("navigation", { name: "원고 분류" })
       .getByRole("button", { name: /^자료/ }).click();
     await expect(
       page.locator(".docs-row", { hasText: "Nav Keep Paper 1" }),
@@ -257,7 +257,7 @@ test.describe("Wave 2 Slice 1 — 글·자료 다중 수집 경험", () => {
     await expect(page).toHaveURL(/\/docs/);
 
     // 기존 자료 검색
-    await page.getByPlaceholder("글·자료에서 찾기").fill("선행연구");
+    await page.getByPlaceholder("원고에서 찾기").fill("선행연구");
     await expect(page.locator(".docs-row")).toHaveCount(1);
     await expect(page.locator(".docs-row")).toContainText("선행연구");
     await maybeShot(page, "desktop-1440-search.png");

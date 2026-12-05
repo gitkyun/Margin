@@ -95,7 +95,7 @@ export function SaveDraftDialog({
           <DialogTitle>{t("글로 저장")}</DialogTitle>
           <DialogDescription>
             {t(
-              "글·자료에 '메모' 글로 저장해요. 처음에는 나만 볼 수 있고, 저장한 뒤 고쳐 쓸 수 있어요.",
+              "원고에 '메모' 글로 저장해요. 처음에는 나만 볼 수 있고, 저장한 뒤 고쳐 쓸 수 있어요.",
             )}
           </DialogDescription>
         </DialogHeader>

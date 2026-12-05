@@ -9,6 +9,7 @@ import { Icon } from "@/components/icons";
 import { PageHeader, EmptyState } from "@/components/common";
 import { Segments, SelectField } from "@/components/experience";
 import { WeekStrip } from "@/components/home/WeekStrip";
+import { FilterMenu, type FilterGroup } from "@/components/FilterMenu";
 import { QuickTaskInput, TaskRow } from "@/components/tasks/TaskRow";
 import { useTaskRowMotion } from "@/components/task-row-motion";
 import { SearchInput } from "@/pages/student/shared";
@@ -38,6 +39,24 @@ import "@/components/tasks/tasks.css";
 import { handleListKeys } from "@/lib/list-keys";
 
 const DETAIL_STATE: DetailHistoryState = { layer: "detail", depth: 1 };
+
+/** 할 일 화면의 주간 띠는 고를 때만 펼쳐요(QA-16). 펼친 상태를 기억해요. */
+export const TASKS_WEEK_KEY = "margin-tasks-week-strip";
+export function readWeekStripOpen(): boolean {
+  try {
+    return localStorage.getItem(TASKS_WEEK_KEY) === "open";
+  } catch {
+    return false;
+  }
+}
+function rememberWeekStripOpen(open: boolean) {
+  try {
+    if (open) localStorage.setItem(TASKS_WEEK_KEY, "open");
+    else localStorage.removeItem(TASKS_WEEK_KEY);
+  } catch {
+    // 저장소를 못 쓰면 이번 화면에서만 유지해요.
+  }
+}
 
 /** 피드백 탭의 기본 필터: 남은 피드백(시작 전·진행 중) */
 const OPEN_FEEDBACK: Feedback["status"][] = ["unprocessed", "in_progress"];
@@ -240,10 +259,12 @@ function TaskList({
   const today = seoulToday();
   const status = params.get("status") ?? "active";
   const query = params.get("q") ?? "";
-  const [priority, setPriority] = useState("all");
-  const [meetingId, setMeetingId] = useState("all");
-  const [scope, setScope] = useState("all");
+  // 거르기는 한 줄의 [필터] 메뉴 하나에 모아요(QA-16). 아무것도 고르지 않으면 전체예요.
+  const [priorities, setPriorities] = useState<string[]>([]);
+  const [meetingIds, setMeetingIds] = useState<string[]>([]);
+  const [scopes, setScopes] = useState<string[]>([]);
   const [day, setDay] = useState<string | null>(null);
+  const [weekOpen, setWeekOpen] = useState(readWeekStripOpen);
   const [showDone, setShowDone] = useState(false);
   // 할 일이 아주 많으면 50줄씩 그려요(09-states C19, QA-63).
   const [limit, setLimit] = useState(LIST_PAGE);
@@ -259,10 +280,10 @@ function TaskList({
     (item) => item.researchId === researchId && !item.archivedAt,
   );
   const sharedQuery = query.trim().toLowerCase();
-  const visibleFeedback = includeFeedback && status === "active" && priority === "all" && scope === "all" && !day
+  const visibleFeedback = includeFeedback && status === "active" && !priorities.length && !scopes.length && !day
     ? remainingFeedback(feedback, data).filter((item) =>
         !item.archivedAt &&
-        (meetingId === "all" || item.meetingId === meetingId) &&
+        (!meetingIds.length || (!!item.meetingId && meetingIds.includes(item.meetingId))) &&
         (!sharedQuery || (item.title + " " + item.body).toLowerCase().includes(sharedQuery)),
       )
     : [];
@@ -283,18 +304,21 @@ function TaskList({
           .toLowerCase()
           .includes(query.toLowerCase()),
     )
-    .filter((task) => priority === "all" || task.priority === priority)
+    .filter((task) => !priorities.length || priorities.includes(task.priority))
     .filter((task) => {
-      if (meetingId === "all") return true;
+      if (!meetingIds.length) return true;
       const recordId = taskRecordId(task, feedback, meetings);
-      if (meetingId === "direct") return !recordId;
-      return recordId === meetingId;
+      return meetingIds.some((id) =>
+        id === "direct" ? !recordId : recordId === id,
+      );
     })
     .filter(
       (task) =>
         !collaborative ||
-        scope === "all" ||
-        (scope === "unassigned" ? !task.assigneeId : task.assigneeId === scope),
+        !scopes.length ||
+        scopes.some((value) =>
+          value === "unassigned" ? !task.assigneeId : task.assigneeId === value,
+        ),
     )
     .filter((task) => !day || task.dueDate === day);
   // 체크한 줄은 되돌리기 시간 동안 자리에 남깁니다(지금 할 일 화면과 같음).
@@ -318,24 +342,66 @@ function TaskList({
     [feedback, meetings],
   );
   const filtering =
-    !!query || priority !== "all" || meetingId !== "all" || scope !== "all" || !!day;
+    !!query || !!priorities.length || !!meetingIds.length || !!scopes.length || !!day;
   function clearFilters() {
-    setPriority("all");
-    setMeetingId("all");
-    setScope("all");
+    setPriorities([]);
+    setMeetingIds([]);
+    setScopes([]);
     setDay(null);
     setParam("q", null);
+  }
+  const filterGroups: FilterGroup[] = [
+    {
+      key: "priority",
+      label: t("우선순위"),
+      options: Object.entries(priorityLabels).map(([value, label]) => ({
+        value,
+        label,
+      })),
+      selected: priorities,
+      onChange: setPriorities,
+    },
+    {
+      key: "record",
+      label: t("기록"),
+      options: [
+        { value: "direct", label: t("직접 추가") },
+        ...meetings.map((meeting) => ({ value: meeting.id, label: meeting.title })),
+      ],
+      selected: meetingIds,
+      onChange: setMeetingIds,
+    },
+    ...(collaborative
+      ? [
+          {
+            key: "assignee",
+            label: t("담당자"),
+            options: [
+              { value: userId, label: t("내 할 일") },
+              { value: "unassigned", label: t("담당자 없음") },
+              ...members
+                .filter((member) => member.userId !== userId)
+                .map((member) => ({
+                  value: member.userId,
+                  label: member.name || member.email,
+                })),
+            ],
+            selected: scopes,
+            onChange: setScopes,
+          },
+        ]
+      : []),
+  ];
+  function toggleWeek() {
+    const next = !weekOpen;
+    setWeekOpen(next);
+    rememberWeekStripOpen(next);
   }
 
   return (
     <>
-      <WeekStrip
-        data={data}
-        researchId={researchId}
-        filterDay={day}
-        onFilterDay={setDay}
-      />
-      <div className="page-toolbar">
+      {/* 도구 줄 한 줄: 상태 전환 · [필터] · [주간 달력] | 찾기(patterns §2-2). 첫 할 일 줄이 화면 위쪽에 오도록 해요(QA-16). */}
+      <div className="page-toolbar tasks-toolbar">
         <Segments
           value={status}
           onChange={(value) =>
@@ -349,56 +415,37 @@ function TaskList({
             { value: "archived", label: t("보관함") },
           ]}
         />
+        <FilterMenu
+          groups={filterGroups}
+          onClear={() => {
+            setPriorities([]);
+            setMeetingIds([]);
+            setScopes([]);
+          }}
+        />
+        <Button
+          variant="outline"
+          aria-expanded={weekOpen}
+          aria-controls="tasks-week-strip"
+          onClick={toggleWeek}
+        >
+          <Icon name="calendar" size={16} />
+          {t("주간 달력")}
+        </Button>
         <SearchInput
           value={query}
           onChange={(value) => setParam("q", value || null)}
           placeholder={t("할 일에서 찾기")}
         />
       </div>
-      <div className="tasks-filters">
-        <label>
-          {t("우선순위")}
-          <SelectField
-            className="native-select"
-            value={priority}
-            onChange={(event) => setPriority(event.target.value)}
-          >
-            <option value="all">{t("전체")}</option>
-            {Object.entries(priorityLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </SelectField>
-        </label>
-        <label>
-          {t("기록")}
-          <SelectField
-            className="native-select"
-            value={meetingId}
-            onChange={(event) => setMeetingId(event.target.value)}
-          >
-            <option value="all">{t("모든 기록")}</option>
-            <option value="direct">{t("직접 추가")}</option>
-            {meetings.map((meeting) => (
-              <option key={meeting.id} value={meeting.id}>
-                {meeting.title}
-              </option>
-            ))}
-          </SelectField>
-        </label>
-        {collaborative && (
-          <label>
-            {t("담당자")}
-            <SelectField value={scope} className="native-select" onChange={(event) => setScope(event.target.value)}>
-              <option value="all">{t("전체")}</option>
-              <option value={userId}>{t("내 할 일")}</option>
-              <option value="unassigned">{t("담당자 없음")}</option>
-              {members.filter((member) => member.userId !== userId).map((member) => (
-                <option key={member.userId} value={member.userId}>{member.name || member.email}</option>
-              ))}
-            </SelectField>
-          </label>
+      <div id="tasks-week-strip" className="tasks-week" hidden={!weekOpen}>
+        {weekOpen && (
+          <WeekStrip
+            data={data}
+            researchId={researchId}
+            filterDay={day}
+            onFilterDay={setDay}
+          />
         )}
       </div>
       {day && (

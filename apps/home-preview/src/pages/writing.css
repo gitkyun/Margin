@@ -108,10 +108,11 @@
     word-break: var(--text-word-break, keep-all);
     overflow-wrap: anywhere;
     font: inherit;
-    font-size: var(--typography-title2-fontSize);
-    line-height: var(--typography-title2-lineHeight);
+    /* 글 제목은 상세 화면 제목(결정 C5): heading2 20/700, 모든 폭에서 같음 */
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
     font-weight: 700;
-    letter-spacing: var(--typography-title2-letterSpacing);
+    letter-spacing: var(--typography-heading2-letterSpacing);
     color: var(--text);
     border-radius: var(--radius-8);
   }
@@ -346,11 +347,6 @@
   }
 
   @media (max-width: 767px) {
-    .document-title-input {
-      font-size: var(--typography-heading1-fontSize);
-      line-height: 1.3;
-      letter-spacing: var(--typography-heading1-letterSpacing);
-    }
     .writing-paper {
       padding: var(--spacing-24) var(--spacing-20) 64px;
       border-radius: var(--radius-12);
