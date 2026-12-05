@@ -64,8 +64,22 @@ describe("assistantStarters (IA v2 06 §2.6)", () => {
     ]);
   });
 
-  it("홈: 남은 할 일이 있으면 이번 주 정리", () => {
-    expect(ids("/r/r")).toEqual(["week", "next-step", "prepare-feedback"]);
+  it("홈(프레임 993:698): 질문 다듬기 · 피드백 나누기 · 보내기 전 점검을 앞에 둔다", () => {
+    const starters = assistantStarters("/r/r", base, R);
+    expect(starters.map((s) => s.id)).toEqual([
+      "questions",
+      "split-feedback",
+      "doc-before-send",
+    ]);
+    expect(starters[0]).toMatchObject({
+      icon: "help",
+      detail: "가져갈 것 1개 남음",
+    });
+    expect(starters[1]?.detail).toBe("카톡·메일을 붙여 넣으면 나눠 드려요");
+    expect(starters[2]).toMatchObject({
+      mode: "review_writing",
+      detail: "고칠 것 1개 연결됨",
+    });
   });
 
   it("기록이 거의 없으면 어디서나 파일 올리기를 권하고, 세 개를 넘지 않는다", () => {

@@ -60,9 +60,7 @@ export function TopBar({
         <Link
           to={inResearch ? `/r/${researchId}` : "/r"}
           className="brand"
-          aria-label={
-            incomingOnly ? t("마진 받은 검토 요청") : t("마진 홈")
-          }
+          aria-label={incomingOnly ? t("마진 받은 검토 요청") : t("마진 홈")}
         >
           <BrandMark />
           <BrandWordmark />
@@ -112,14 +110,21 @@ export function TopBar({
       </div>
       <div className="ia-topbar-actions">
         <Hint label={searchLabel} shortcut="⌘K" position="bottom-end">
+          {/* 피그마 프레임 993:316: 220px 찾기 칸 모양 버튼(눌러서 찾기 창을 엶) + ⌘K 표시 */}
           <button
             type="button"
-            className="ia-search ia-topbar-icon"
+            className="ia-search"
             onClick={onSearch}
             aria-label={searchLabel}
             aria-keyshortcuts="Meta+K Control+K"
           >
-            <Icon name="search" size={18} />
+            <Icon name="search" size={16} />
+            <span className="ia-search-text" aria-hidden="true">
+              {t("찾기")}
+            </span>
+            <kbd className="ia-search-kbd" aria-hidden="true">
+              ⌘K
+            </kbd>
           </button>
         </Hint>
         <Hint
@@ -169,7 +174,9 @@ function ResearchSwitcher({
         <DropdownMenuLabel>{t("연구 전환")}</DropdownMenuLabel>
         <div className="research-switch-list" role="presentation">
           {data.researches
-            .filter((r) => !r.deletedAt && (!r.archivedAt || r.id === researchId))
+            .filter(
+              (r) => !r.deletedAt && (!r.archivedAt || r.id === researchId),
+            )
             .map((r) => (
               <DropdownMenuItem
                 key={r.id}
@@ -177,19 +184,25 @@ function ResearchSwitcher({
                 onSelect={() => navigate(`/r/${r.id}`)}
               >
                 <Icon name="book" size={17} />
-                <span className="research-switch-name" title={r.name}>{r.name}</span>
+                <span className="research-switch-name" title={r.name}>
+                  {r.name}
+                </span>
               </DropdownMenuItem>
             ))}
           <DropdownMenuItem onSelect={() => navigate("/r/new")}>
             <Icon name="plus" size={17} />
-            <span className="research-switch-action">{t("새 연구 만들기")}</span>
+            <span className="research-switch-action">
+              {t("새 연구 만들기")}
+            </span>
           </DropdownMenuItem>
         </div>
         <div className="research-switch-footer" role="presentation">
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => navigate("/r")}>
             <Icon name="grid" size={17} />
-            <span className="research-switch-footer-label">{t("모든 연구 보기")}</span>
+            <span className="research-switch-footer-label">
+              {t("모든 연구 보기")}
+            </span>
           </DropdownMenuItem>
         </div>
       </DropdownMenuContent>

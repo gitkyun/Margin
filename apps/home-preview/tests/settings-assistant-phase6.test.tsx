@@ -1,10 +1,22 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
-import { cleanup, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
-import { formatCredits, remainingCreditLabel, useAIUsage, type AICredits } from "@/lib/ai-usage";
+import {
+  formatCredits,
+  remainingCreditLabel,
+  useAIUsage,
+  type AICredits,
+} from "@/lib/ai-usage";
 import { researchModelLabel } from "@/lib/assistant-presentation";
 import {
   AssistantRuns,
@@ -17,12 +29,12 @@ import { UsageDetails } from "@/pages/SettingsPage";
 import { useWorkspace } from "@/lib/workspace";
 
 vi.mock("@/lib/workspace", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@/lib/workspace")>(),
+  ...(await importOriginal<typeof import("@/lib/workspace")>()),
   useWorkspace: vi.fn(),
 }));
 
 vi.mock("@/lib/navigation-guard", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@/lib/navigation-guard")>(),
+  ...(await importOriginal<typeof import("@/lib/navigation-guard")>()),
   useNavigationGuard: vi.fn(),
 }));
 
@@ -94,12 +106,19 @@ describe("SET-04 / AST-07: remainingCreditLabel", () => {
       remainingCreditLabel({ ...base, balance: 24900, grant: 10000 }),
     ).toBe("월 기본분 · 75% 남음");
     expect(
-      remainingCreditLabel({ ...base, balance: 9900, grant: 10000, used: 20000 }),
+      remainingCreditLabel({
+        ...base,
+        balance: 9900,
+        grant: 10000,
+        used: 20000,
+      }),
     ).toBe("월 기본분 · 0% 남음");
   });
 
   it("설정에서 월 기본분 비율과 추가 잔액, 사용 가능량을 따로 표시한다", () => {
-    vi.mocked(useWorkspace).mockReturnValue({ mode: "connected" } as ReturnType<typeof useWorkspace>);
+    vi.mocked(useWorkspace).mockReturnValue({ mode: "connected" } as ReturnType<
+      typeof useWorkspace
+    >);
     vi.mocked(useAIUsage).mockReturnValueOnce({
       data: { credits: { ...base, balance: 24900, grant: 10000 } },
       isError: false,
@@ -107,8 +126,13 @@ describe("SET-04 / AST-07: remainingCreditLabel", () => {
     } as ReturnType<typeof useAIUsage>);
     wrap(<UsageDetails />);
     expect(screen.getByText("월 기본분 · 75% 남음")).toBeTruthy();
-    expect(screen.getByText("추가 지급 잔액").nextElementSibling?.textContent).toBe(formatCredits(10000));
-    expect(screen.getByText("지금 쓸 수 있는 크레딧").nextElementSibling?.textContent).toBe(formatCredits(24900));
+    expect(
+      screen.getByText("추가 지급 잔액").nextElementSibling?.textContent,
+    ).toBe(formatCredits(10000));
+    expect(
+      screen.getByText("지금 쓸 수 있는 크레딧").nextElementSibling
+        ?.textContent,
+    ).toBe(formatCredits(24900));
   });
 
   it("지급량이 0이면 비율을 계산하지 않고 미지급 안내를 반환한다", () => {
@@ -118,9 +142,9 @@ describe("SET-04 / AST-07: remainingCreditLabel", () => {
   });
 
   it("숫자가 유효하지 않으면 조회 실패 안내를 반환한다", () => {
-    expect(
-      remainingCreditLabel({ ...base, allowance: Number.NaN }),
-    ).toBe("크레딧 정보를 불러오지 못했어요.");
+    expect(remainingCreditLabel({ ...base, allowance: Number.NaN })).toBe(
+      "크레딧 정보를 불러오지 못했어요.",
+    );
   });
 });
 
@@ -176,17 +200,24 @@ it("새 대화는 확인을 닫으면 질문을 보존하고 버리기를 선택
     mode: "connected",
   } as ReturnType<typeof useWorkspace>);
   wrap(<ResearchAssistant />);
-  const question = screen.getByRole("textbox", { name: "연구 도우미에게 질문" });
-  const newConversation = screen.getByRole("button", { name: "새 대화" });
+  const question = screen.getByRole("textbox", {
+    name: "연구 도우미에게 질문",
+  });
+  // 빈 대화에는 닫기만 있고(프레임 993:634), 질문을 쓰기 시작하면 새 대화 버튼이 나온다.
+  expect(screen.queryByRole("button", { name: "새 대화" })).toBeNull();
   fireEvent.change(question, { target: { value: "아직 보내지 않은 질문" } });
+  const newConversation = screen.getByRole("button", { name: "새 대화" });
   fireEvent.click(newConversation);
-  const confirmation = () => screen.getByRole("alertdialog", { name: "작성 중인 질문을 버릴까요?" });
+  const confirmation = () =>
+    screen.getByRole("alertdialog", { name: "작성 중인 질문을 버릴까요?" });
   fireEvent.click(within(confirmation()).getByRole("button", { name: "취소" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   expect((question as HTMLTextAreaElement).value).toBe("아직 보내지 않은 질문");
 
   fireEvent.click(newConversation);
-  fireEvent.click(within(confirmation()).getByRole("button", { name: "질문 버리기" }));
+  fireEvent.click(
+    within(confirmation()).getByRole("button", { name: "질문 버리기" }),
+  );
   await waitFor(() => expect((question as HTMLTextAreaElement).value).toBe(""));
 });
 
@@ -268,10 +299,9 @@ describe("AST-02: 제안 탭 일괄 정리 및 부분 실패 재시도", () => {
     await waitFor(() => {
       expect(onBatchAdopt).toHaveBeenCalledTimes(1);
     });
-    expect(onBatchAdopt.mock.calls[0][0].map((c: SavedAICandidate) => c.id)).toEqual([
-      "c-1",
-      "c-2",
-    ]);
+    expect(
+      onBatchAdopt.mock.calls[0][0].map((c: SavedAICandidate) => c.id),
+    ).toEqual(["c-1", "c-2"]);
 
     // 실패 항목 안내와 실패 항목만 재시도 버튼이 나타난다
     expect(await screen.findByText(/두 번째 제안: 일시적 오류/)).toBeTruthy();
@@ -280,9 +310,9 @@ describe("AST-02: 제안 탭 일괄 정리 및 부분 실패 재시도", () => {
     await waitFor(() => {
       expect(onBatchAdopt).toHaveBeenCalledTimes(2);
     });
-    expect(onBatchAdopt.mock.calls[1][0].map((c: SavedAICandidate) => c.id)).toEqual([
-      "c-2",
-    ]);
+    expect(
+      onBatchAdopt.mock.calls[1][0].map((c: SavedAICandidate) => c.id),
+    ).toEqual(["c-2"]);
   });
 });
 

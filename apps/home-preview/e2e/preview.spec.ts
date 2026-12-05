@@ -38,9 +38,8 @@ test("할 일 목록에 가상 연구의 할 일이 보인다", async ({ page })
     .getByRole("link", { name: new RegExp(RESEARCH) })
     .first()
     .click();
-  await page
-    .getByRole("link", { name: "할 일 전체 보기", exact: true })
-    .click();
+  // 홈에는 '할 일 전체 보기'가 없어요(프레임 993:285). 할 일 화면 주소로 갑니다.
+  await page.goto(`${new URL(page.url()).pathname}/tasks`);
   // 연구 홈에도 같은 제목의 링크가 있어서, 할 일 화면에 도착한 뒤 목록 행 안에서 찾아요.
   await expect(page).toHaveURL(/\/tasks$/);
   // IA v2 할 일 화면(T1)의 공통 줄(TaskRow)
@@ -218,7 +217,7 @@ test("일정 단계는 키보드로 순서를 저장하고 편집·현재 단계
   await expect(cards.nth(1).getByRole("heading")).toHaveText("연구 설계 수정");
   await page.goto(home);
   await page
-    .locator(".rh-phase-track")
+    .locator(".hm-flow-track")
     .getByRole("link", { name: /연구 설계 수정/ })
     .click();
   await expect(cards.nth(1)).toBeFocused();
@@ -268,11 +267,11 @@ test("사이드 창을 전환하거나 닫아도 각 창에서 고른 보기가 
     name: "연구 도우미",
     exact: true,
   });
-  const log = rail.getByRole("button", { name: "결정·질문", exact: true });
+  // 프레임 993:726: 아이콘 줄에는 결정·질문 칸이 없어요. 원고 창에서 고른 보기가 다른 창을 다녀와도 남는지 봅니다.
+  const log = rail.getByRole("button", { name: "원고", exact: true });
   const panel = page.locator("#margin-panel");
-  // 12-02: 연구 도우미 창의 보기 탭은 뺐어요. 결정·질문 창에서 고른 보기가 다른 창을 다녀와도 남는지 봅니다.
   await log.click();
-  const questions = panel.getByRole("radio", { name: /^질문/ });
+  const questions = panel.getByRole("radio", { name: /^논문 찾기/ });
   await questions.click();
   await expect(questions).toHaveAttribute("aria-checked", "true");
   await assistant.click();
@@ -296,8 +295,8 @@ test("글·자료 창에서 찾아 훑어보고, 준비 중인 미팅에 자료�
     .first()
     .click();
   // 준비 중인 다음 미팅 화면 위에서 창을 엽니다(06 §5).
-  await page.getByRole("link", { name: "기록 열기" }).first().click();
-  await expect(page).toHaveURL(/\/meetings\/[^/]+$/);
+  await page.locator(".hm-meeting-title a").first().click();
+  await expect(page).toHaveURL(/\/meetings\/[^/?]+\?tab=prepare$/);
   const rail = page.getByRole("toolbar", { name: "옆 창 열기" });
   await rail.getByRole("button", { name: "원고", exact: true }).click();
   const panel = page.locator("#margin-panel");
@@ -332,7 +331,7 @@ test("글·자료 창에서 찾아 훑어보고, 준비 중인 미팅에 자료�
   ).toBeDisabled();
 });
 
-test("휴대폰 홈의 바로가기 줄은 층을 그 세그먼트로 열고 뒤로 가기로 닫는다(03 §1, 02 §6)", async ({
+test("휴대폰에서 주소로 연 원고 층은 그 세그먼트로 열리고 뒤로 가기로 닫는다(02 §6)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -341,8 +340,8 @@ test("휴대폰 홈의 바로가기 줄은 층을 그 세그먼트로 열고 뒤
     .getByRole("link", { name: /연구 도구 사용 경험/ })
     .first()
     .click();
-  const shortcuts = page.getByRole("navigation", { name: "바로가기" });
-  await shortcuts.getByRole("link", { name: "원고" }).click();
+  // 홈의 바로가기 줄은 프레임 993:285에 없어 뺐어요(03 §1). 같은 층을 주소로 엽니다.
+  await page.goto(`${new URL(page.url()).pathname}?panel=materials`);
   const tab = page
     .getByRole("navigation", { name: "주요 메뉴" })
     .getByRole("button", { name: "연구 도우미" });
@@ -352,10 +351,9 @@ test("휴대폰 홈의 바로가기 줄은 층을 그 세그먼트로 열고 뒤
     "aria-selected",
     "true",
   );
-  await expect(page).not.toHaveURL(/panel=/);
   await page.goBack();
   await expect(tab).toHaveAttribute("aria-pressed", "false");
-  await expect(shortcuts).toBeVisible();
+  await expect(page.locator(".hm-home")).toBeVisible();
 });
 
 test("피드백 상세에서 수정 방법을 직접 쓰고, 할 일로 만들고, 선택을 취소했다가 다시 고른다(06 §6.2)", async ({
@@ -367,9 +365,8 @@ test("피드백 상세에서 수정 방법을 직접 쓰고, 할 일로 만들�
     .getByRole("link", { name: /연구 도구 사용 경험/ })
     .first()
     .click();
-  await page
-    .getByRole("link", { name: "할 일 전체 보기", exact: true })
-    .click();
+  // 홈에는 '할 일 전체 보기'가 없어요(프레임 993:285). 할 일 화면 주소로 갑니다.
+  await page.goto(`${new URL(page.url()).pathname}/tasks`);
   await expect(page).toHaveURL(/\/tasks$/);
   await page.getByRole("tab", { name: /피드백/ }).click();
   await page
