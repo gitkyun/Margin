@@ -52,7 +52,7 @@ function MenuItems({
   );
 }
 
-/** 우클릭·길게 누르기 메뉴. 동작이 없으면 브라우저 기본 메뉴를 그대로 둡니다. */
+/** 우클릭·길게 누르기 메뉴. 동작이 없으면 브라우저 기본 메뉴를 그대로 둡니다(Trigger를 끄면 기본 메뉴가 나와요). */
 export function RowContextMenu({
   actions,
   disabled = false,
@@ -62,10 +62,10 @@ export function RowContextMenu({
   disabled?: boolean;
   children: ReactNode;
 }) {
-  if (!actions.length) return <>{children}</>;
+  // 동작이 없어도 같은 트리를 유지해요(감싸개를 빼면 안쪽 줄이 다시 마운트되어 퇴장 움직임이 멈춰요).
   return (
     <ContextMenu.Root>
-      <ContextMenu.Trigger asChild disabled={disabled}>
+      <ContextMenu.Trigger asChild disabled={disabled || !actions.length}>
         {children}
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
