@@ -15,12 +15,14 @@ import {
   type AIResult,
   type EntityKind,
   type EntityMap,
+  type HiddenReviewResult,
   type Material,
   type MaterialVersion,
   type ReviewRound,
   type WorkspaceData,
 } from "./domain";
 import { localizeServerMessage } from "@/lib/server-messages";
+import { aiErrorMessage, readRetryAfter } from "@/lib/ai-errors";
 import {
   normalizeRoadmap,
   ROADMAP_MODE,
@@ -143,8 +145,19 @@ export async function rpc<T>(
   return data as T;
 }
 export async function loadConnected(): Promise<WorkspaceData> {
-  const data = await rpc<WorkspaceData>("rms_bootstrap");
-  return { ...emptyWorkspace(), ...data };
+  // 공유가 중지돼 볼 수 없는 검토 요청에 담긴 수정 결과(QA-32). 함수가 아직 배포되지
+  // 않았거나 실패해도 기록 불러오기는 막지 않아요.
+  const [data, hiddenReviewResults] = await Promise.all([
+    rpc<WorkspaceData>("rms_bootstrap"),
+    rpc<HiddenReviewResult[]>("rms_hidden_review_results").catch(() => []),
+  ]);
+  return {
+    ...emptyWorkspace(),
+    ...data,
+    hiddenReviewResults: Array.isArray(hiddenReviewResults)
+      ? hiddenReviewResults
+      : [],
+  };
 }
 export class UploadConnectionError extends Error {
   uploadedVersion: MaterialVersion;
@@ -357,17 +370,26 @@ async function postAI(
     markAINotConfigured();
     throw new AINotConfiguredError();
   }
-  if (!response.ok)
+  if (!response.ok) {
+    const code =
+      typeof payload?.error?.code === "string" ? payload.error.code : undefined;
     // 오류 코드를 함께 넘겨 화면이 근거가 바뀐 경우(SOURCE_CHANGED)에 [다시 보내기]를 둘 수 있게 합니다.
+    // 분당 요청 제한(RATE_LIMITED)은 크레딧 소진과 다른 문구로, 서버가 준 대기 시간과 함께 보여 줍니다.
     throw new AIRequestError(
-      localizeServerMessage(
+      aiErrorMessage(
+        code,
         payload?.error?.message ??
           payload?.message ??
           payload?.error ??
           t("AI 요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요."),
+        readRetryAfter(
+          payload?.error?.retryAfter ??
+            response.headers?.get?.("Retry-After"),
+        ),
       ),
-      typeof payload?.error?.code === "string" ? payload.error.code : undefined,
+      code,
     );
+  }
   return payload;
 }
 export function snapshotForResult(

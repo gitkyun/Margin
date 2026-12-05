@@ -350,11 +350,11 @@ export function ProfessorSuggestionPage() {
             [
               t("학생"),
               <div className="dsx-inline-row">
-                <Badge tone="green">{t("반영함")}</Badge>
+                <Badge tone="positive">{t("반영함")}</Badge>
                 <Badge tone="neutral">{t("반영 안 함")}</Badge>
               </div>,
             ],
-            [t("교수"), <Badge tone="green">{t("반영함(학생 표시)")}</Badge>],
+            [t("교수"), <Badge tone="positive">{t("반영함(학생 표시)")}</Badge>],
           ]}
         />
       </DocSection>

@@ -127,6 +127,19 @@
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
+  /* 목록의 제목은 한 줄 말줄임, 전체는 상세에서 봐요(09-states C17, QA-63). */
+  .task-line-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .task-line-feedback .task-line-text strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   /* 우선순위 점은 제목 뒤에 둬서 제목 시작선이 줄마다 같게 둡니다. */
   .task-line-text strong > .priority-dot {
     order: 1;

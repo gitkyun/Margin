@@ -99,6 +99,7 @@ import { EmptyState, LoadingState } from "./common";
 import { useWorkspace } from "@/lib/workspace";
 import { useAnnounceShell } from "@/lib/shell-presence";
 import { friendlyError } from "@/lib/supabase";
+import { offlineBannerText } from "@/lib/offline-copy";
 import { useExperience } from "@/lib/experience";
 import { queryDown } from "@/design/responsive";
 import { AnimatedList, Segments } from "./experience";
@@ -1099,7 +1100,7 @@ function ShellBanners({
     return (
       <div className="preview-banner offline-banner" role="status">
         <Icon name="warning" size={15} />
-        <span>{t("인터넷 연결이 끊겼어요. 연결되면 다시 저장해 주세요.")}</span>
+        <span>{offlineBannerText(preview)}</span>
       </div>
     );
   return (

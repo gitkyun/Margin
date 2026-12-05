@@ -500,9 +500,9 @@ export function CitationPanel({
                             !stale &&
                             (row.bib.verdict === "mismatch" ||
                               row.bib.verdict === "not-found")
-                              ? "amber"
+                              ? "cautionary"
                               : !stale && row.bib.verdict === "match"
-                                ? "green"
+                                ? "positive"
                                 : "neutral"
                           }
                         >

@@ -54,7 +54,7 @@ import { EmptyState, StatusBadge, InlineEmpty } from "@/components/common";
 import { Icon } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace";
 import { useNavigationGuard } from "@/lib/navigation-guard";
-import { friendlyError } from "@/lib/supabase";
+import { friendlyError, friendlyErrorWith } from "@/lib/supabase";
 import {
   formatDate,
   meetingLabels,
@@ -81,7 +81,7 @@ import {
 } from "./shared";
 import { Checkbox } from "@montage-ui/core";
 import { Tabs } from "@/components/ui/tabs";
-import { entryFromSelection } from "@/lib/memo-selection";
+import { entryFromSelection, titleFromText } from "@/lib/memo-selection";
 import { revealSection } from "@/lib/section-scroll";
 import type { AudioSource } from "@/lib/domain";
 
@@ -629,7 +629,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       return stored;
     } catch (e) {
       setMemoState("error");
-      setMemoError(`${friendlyError(e)} ${t("입력한 메모는 그대로 있어요.")}`);
+      setMemoError(friendlyErrorWith(e, t("입력한 메모는 그대로 있어요.")));
       return null;
     } finally {
       memoPending.current = false;
@@ -860,7 +860,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           ...record,
           origin: "manual",
           meetingId: meeting.id,
-          title: draft?.title ?? text.slice(0, 40),
+          title: draft?.title ?? titleFromText(text, 40),
           body: text,
           notes: "",
           status: "unprocessed",
@@ -893,7 +893,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
         const stored = await save("tasks", {
           ...record,
           origin: "manual",
-          title: text.split(/\r?\n/)[0]!.slice(0, 80),
+          title: titleFromText(text),
           description: text.length > 80 ? text : "",
           status: "todo",
           dueDate: null,
@@ -1375,9 +1375,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                               <StatusBadge
                                 tone={
                                   task.status === "done"
-                                    ? "green"
+                                    ? "positive"
                                     : task.status === "doing"
-                                      ? "blue"
+                                      ? "active"
                                       : "neutral"
                                 }
                               >
@@ -1527,7 +1527,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                       void save("tasks", {
                         ...record,
                         origin: "manual",
-                        title: text.split(/\r?\n/)[0]!.slice(0, 80),
+                        title: titleFromText(text),
                         description: text.length > 80 ? text : "",
                         status: "todo",
                         dueDate: null,

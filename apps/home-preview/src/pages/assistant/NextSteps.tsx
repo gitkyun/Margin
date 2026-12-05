@@ -3,7 +3,7 @@ import type { NextStep } from "@/lib/assistant-next";
 
 /**
  * 답 아래 '이어서'(IA v2 06 §2.4). 요청 종류별로 정해 둔 칩이고, 누르면 입력창이 채워질 뿐 보내지 않습니다.
- * [글로 저장]은 저장 창을, [수정 제안 받기]는 열어 둔 글의 수정 제안 창을 엽니다.
+ * [글로 저장]은 저장 창을, [문장 점검]은 열어 둔 글의 문장 점검 창을 엽니다.
  */
 export function NextSteps({
   steps,

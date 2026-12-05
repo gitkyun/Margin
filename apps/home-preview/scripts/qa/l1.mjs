@@ -15,6 +15,10 @@ const colorFunctions = new Set(["rgb", "rgba", "hsl", "hsla"]);
 const hexColor = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 const timeLiteral = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:ms|s)$/i;
 const varReference = /\bvar\(\s*(--[\w-]+)(?=\s*[,)]|\s*$)/gi;
+// docs/design/patterns.md §너비 기준: Montage 기준점만 쓰고, 예외는 대화상자 버튼 줄의 479 하나.
+const mediaWidths = { max: new Set([479, 767, 991, 1199, 1599]), min: new Set([768, 992, 1200, 1600]) };
+const mediaFeature = /\(\s*(min|max)-width\s*:\s*([^)]+?)\s*\)/gi;
+const mediaRange = /\(\s*width\s*(<=|>=|<|>)\s*([^)]+?)\s*\)/gi;
 
 function variableName(node) {
   return node.type === "function" && node.value.toLowerCase() === "var"
@@ -34,12 +38,45 @@ function visitValue(value, onNode) {
   });
 }
 
+// 권장 반투명 패턴 rgba(var(--…-rgb), var(--opacity-…))처럼 인자가 모두 var()이면 토큰 색으로 봅니다.
+function isTokenColor(node) {
+  const args = node.nodes.filter(({ type }) => !["space", "div", "comment"].includes(type));
+  return args.length > 0 && args.every((part) => variableName(part));
+}
+
 function isColorLiteral(node) {
   return (node.type === "word" && hexColor.test(node.value))
-    || (node.type === "function" && colorFunctions.has(node.value.toLowerCase()));
+    || (node.type === "function" && colorFunctions.has(node.value.toLowerCase()) && !isTokenColor(node));
+}
+
+/** 미디어 쿼리의 너비 조건 중 표준 기준점이 아닌 것을 돌려줍니다. */
+export function nonstandardMediaWidths(params) {
+  const found = [];
+  const check = (kind, raw, text) => {
+    const px = /^(\d+(?:\.\d+)?)px$/i.exec(raw.trim());
+    if (!px || !mediaWidths[kind].has(Number(px[1]))) found.push(text.replace(/\s+/g, " "));
+  };
+  for (const match of params.matchAll(mediaFeature)) check(match[1].toLowerCase(), match[2], match[0]);
+  for (const match of params.matchAll(mediaRange)) {
+    const px = /^(\d+(?:\.\d+)?)px$/i.exec(match[2].trim());
+    if (!px) {
+      found.push(match[0].replace(/\s+/g, " "));
+      continue;
+    }
+    // width < 768 은 max-width 767, width > 767 은 min-width 768과 같습니다.
+    const value = Number(px[1]);
+    const [kind, width] = { "<=": ["max", value], "<": ["max", value - 1], ">=": ["min", value], ">": ["min", value + 1] }[match[1]];
+    check(kind, `${width}px`, match[0]);
+  }
+  return found;
 }
 
 function inspectCss(root, report, defined) {
+  root.walkAtRules("media", (rule) => {
+    for (const value of nonstandardMediaWidths(rule.params)) {
+      report("S-MEDIA-01", rule.source.start.line, `@media ${value}`);
+    }
+  });
   root.walkRules((rule) => {
     for (const match of rule.selector.matchAll(darkTheme)) {
       const line = rule.source.start.line + rule.selector.slice(0, match.index).split("\n").length - 1;
@@ -240,6 +277,28 @@ export function compareBaseline(findings, baseline) {
   });
 }
 
+/** 기준선에 있지만 지금은 없는(이미 고친) 항목. 기준선은 줄기만 해야 합니다. */
+export function staleBaseline(findings, baseline) {
+  const current = new Map();
+  for (const finding of findings) {
+    const key = baselineKey(finding);
+    current.set(key, (current.get(key) ?? 0) + 1);
+  }
+  return baseline.flatMap((entry) => {
+    const extra = entry.count - (current.get(baselineKey(entry)) ?? 0);
+    return extra > 0 ? [{ ...entry, extra }] : [];
+  });
+}
+
+/** 기준선 줄이기: 고친 만큼만 빼고, 새로 생긴 위반은 넣지 않습니다. */
+export function shrinkBaseline(findings, baseline) {
+  const current = new Map(buildBaseline(findings).map((entry) => [baselineKey(entry), entry.count]));
+  return baseline.flatMap((entry) => {
+    const count = Math.min(entry.count, current.get(baselineKey(entry)) ?? 0);
+    return count > 0 ? [{ ...entry, count }] : [];
+  });
+}
+
 export function reviewKokonut(manifest, sources) {
   return manifest.components.flatMap(({ localSource, sourceSha256 }) => {
     const source = sources.get(localSource);
@@ -259,8 +318,12 @@ export function reviewKokonut(manifest, sources) {
 function run() {
   const start = performance.now();
   const args = process.argv.slice(2);
-  const update = args.length === 1 && args[0] === "--update-baseline";
-  if (args.length && !update) throw new Error("사용법: node scripts/qa/l1.mjs [--update-baseline]");
+  // --update-baseline: 고친 항목만 기준선에서 뺍니다(늘리지 않음).
+  // --rebuild-baseline: 새 규칙을 넣을 때처럼 기준선을 현재 상태로 다시 만듭니다. PR에서 기준선 diff를 검토받습니다.
+  const mode = args.length === 1 && ["--update-baseline", "--rebuild-baseline"].includes(args[0]) ? args[0] : undefined;
+  if (args.length && !mode) {
+    throw new Error("사용법: node scripts/qa/l1.mjs [--update-baseline | --rebuild-baseline]");
+  }
   const app = fileURLToPath(new URL("../../", import.meta.url));
   const read = (file) => ({ file, source: readFileSync(join(app, file), "utf8") });
   const readJson = (file) => JSON.parse(read(file).source);
@@ -287,15 +350,19 @@ function run() {
 
   const findings = inspectSources(sources, { montageCss: montageFiles.map(read), runtimeVars });
   const baselineFile = `${rulesPath}/baseline.json`;
-  const baseline = update ? buildBaseline(findings) : readJson(baselineFile);
+  const saved = readJson(baselineFile);
+  const baseline = mode === "--rebuild-baseline" ? buildBaseline(findings)
+    : mode === "--update-baseline" ? shrinkBaseline(findings, saved) : saved;
   const results = compareBaseline(findings, baseline);
+  const stale = staleBaseline(findings, baseline);
   const manifest = readJson("../../docs/design/kokonut-source-manifest-20261116.json");
   const kokonutSources = new Map(sources.map(({ file, source }) => [`apps/home-preview/${file}`, source]));
   results.push(...reviewKokonut(manifest, kokonutSources));
-  if (update) {
+  if (mode) {
     writeFileSync(join(app, baselineFile), `[${baseline.length ? "\n" : ""}${baseline
       .map((entry) => `  ${JSON.stringify(entry)}`).join(",\n")}${baseline.length ? "\n" : ""}]\n`);
-    console.log(`기준선 갱신: ${findings.length}건`);
+    const total = (entries) => entries.reduce((sum, { count }) => sum + count, 0);
+    console.log(`기준선 ${mode === "--rebuild-baseline" ? "다시 만듦" : "줄임"}: ${total(saved)}건 → ${total(baseline)}건`);
   }
 
   console.log(`소스 ${sources.length}개 · Montage CSS ${montageFiles.length}개`);
@@ -308,10 +375,15 @@ function run() {
       console.log(`  ${verdict} ${file}:${line} ${JSON.stringify(value)}`);
     }
   }
+  if (stale.length) {
+    console.log(`\nSTALE 기준선에 남은 고친 항목 — ${stale.reduce((sum, { extra }) => sum + extra, 0)}건`);
+    for (const { rule, file, value, extra } of stale) console.log(`  STALE ${rule} ${file} ×${extra} ${JSON.stringify(value)}`);
+    console.log("  → npm run qa:l1 -- --update-baseline 으로 기준선을 줄이고 함께 커밋하세요.");
+  }
   const failures = results.filter(({ verdict }) => verdict === "FAIL").length;
   const reviews = results.filter(({ verdict }) => verdict === "REVIEW").length;
-  console.log(`\n기준선 대비 FAIL ${failures} · REVIEW ${reviews} · ${(performance.now() - start).toFixed(0)} ms`);
-  process.exitCode = failures ? 1 : 0;
+  console.log(`\n기준선 대비 FAIL ${failures} · STALE ${stale.length} · REVIEW ${reviews} · ${(performance.now() - start).toFixed(0)} ms`);
+  process.exitCode = failures || stale.length ? 1 : 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

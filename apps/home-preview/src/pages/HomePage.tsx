@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AnimatePresence } from "motion/react";
 import { Checkbox } from "@montage-ui/core";
 import { useWorkspace } from "@/lib/workspace";
+import { remainingFeedback } from "@/lib/feedback-progress";
 import { revealInline, useInlineOverflow } from "@/lib/inline-overflow";
 import {
   formatDate,
@@ -25,6 +26,7 @@ import {
   type ReviewNotification,
 } from "@/lib/notifications";
 import { reviewDecision } from "@/lib/home-inbox";
+import { feedbackTask, reviewFeedbackIds } from "@/lib/review-task";
 import { Button } from "@/components/ui/button";
 import { Tabs } from "@/components/ui/tabs";
 import { Icon } from "@/components/icons";
@@ -702,17 +704,15 @@ function HomeLists({
     if (makingTask) return;
     setMakingTask(event.id);
     try {
-      await save("tasks", {
-        ...recordBase(researchId),
-        origin: "manual",
-        title,
-        description: event.excerpt ?? "",
-        status: "todo",
-        dueDate: null,
-        priority: "normal",
-        visibility: "private",
-        feedbackIds: [],
-      } as Task);
+      // 알림의 차수 → 검토 항목 → 수정 결과가 다룬 피드백에 이어요(QA-30).
+      await save(
+        "tasks",
+        feedbackTask(researchId, {
+          title,
+          description: event.excerpt ?? "",
+          feedbackIds: reviewFeedbackIds(data, event.itemId),
+        }),
+      );
       toast.success(
         t("할 일로 추가했어요."),
       );
@@ -724,10 +724,8 @@ function HomeLists({
   }
 
   const openTasks = ordered.first.length + ordered.rest.length;
-  const openFeedback = feedback.filter((item) =>
-    !item.archivedAt &&
-    (item.status === "unprocessed" || item.status === "in_progress"),
-  );
+  // 교수가 '추가 수정 필요'로 돌려보낸 피드백도 남은 것으로 셉니다(QA-03).
+  const openFeedback = remainingFeedback(feedback, data);
   const alertCount = updates.length + unreadEvents;
   const row = (task: Task) => (
     <TaskRow

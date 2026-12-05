@@ -19,8 +19,8 @@ export const sharingLabels = {
 } as const;
 export const sharingTone = {
   draft: "neutral",
-  shared: "blue",
-  stopped: "amber",
+  shared: "active",
+  stopped: "cautionary",
 } as const;
 export function timeText(value?: string) {
   if (!value) return "";
@@ -147,9 +147,9 @@ export function ResponseStatus({ response }: { response?: ReviewResponse }) {
       }
       tone={
         response?.result === "changes_requested"
-          ? "amber"
+          ? "cautionary"
           : response?.result === "confirmed"
-            ? "green"
+            ? "positive"
             : "neutral"
       }
     >

@@ -415,7 +415,7 @@ function RecordingPanelView({
         <h3>
           <Icon name="mic" size={18} /> {t("녹음과 받아쓴 글")}
         </h3>
-        <StatusBadge tone={state === "recording" ? "red" : "neutral"}>
+        <StatusBadge tone={state === "recording" ? "negative" : "neutral"}>
           {state === "recording"
             ? t("녹음 중")
             : state === "paused"

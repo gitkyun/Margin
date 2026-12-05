@@ -37,8 +37,8 @@ interface ProjectInvitesProps {
 }
 
 const STATUS_TONE = {
-  pending: "amber",
-  accepted: "green",
+  pending: "cautionary",
+  accepted: "positive",
   expired: "neutral",
   revoked: "neutral",
 } as const;

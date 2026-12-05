@@ -102,18 +102,38 @@ export function parseStatus(
   };
 }
 
+type StatusReply = {
+  body: string;
+  createdAt: string;
+  deletedAt?: string;
+  userId?: string;
+};
+
 /**
- * 답글 중 마지막 처리 답글이 현재 상태예요. 제안 댓글이 그 뒤에 고쳐졌으면(규칙 5)
+ * 처리 답글로 셀 답글인지. 처리 상태는 검토를 보낸 쪽(학생)만 남겨요(QA-66).
+ * 교수님이 답글 첫머리에 같은 꼬리표를 적어도 상태로 세지 않아요. 서버도 같은 규칙으로 막아요
+ * (`rms_guard_suggestion_status`).
+ */
+export function isStatusReply(
+  reply: StatusReply,
+  canSetStatus: (userId: string | undefined) => boolean,
+): boolean {
+  return !reply.deletedAt && !!parseStatus(reply.body) && canSetStatus(reply.userId);
+}
+
+/**
+ * 답글 중 보낸 쪽이 남긴 마지막 처리 답글이 현재 상태예요. 제안 댓글이 그 뒤에 고쳐졌으면(규칙 5)
  * 학생 처리는 '다시 확인 필요'로 돌아가 open이 돼요.
  */
 export function currentStatus(
   suggestion: { editedAt?: string; createdAt: string },
-  replies: ReadonlyArray<{ body: string; createdAt: string; deletedAt?: string }>,
+  replies: ReadonlyArray<StatusReply>,
+  canSetStatus: (userId: string | undefined) => boolean,
 ): { status: SuggestionStatus; reason?: string } {
   const editedAt = suggestion.editedAt ?? suggestion.createdAt;
   let latest: { status: SuggestionStatus; reason?: string; at: string } | null = null;
   for (const reply of replies) {
-    if (reply.deletedAt) continue;
+    if (!isStatusReply(reply, canSetStatus)) continue;
     const parsed = parseStatus(reply.body);
     if (!parsed) continue;
     if (!latest || reply.createdAt >= latest.at)

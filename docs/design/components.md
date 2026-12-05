@@ -23,28 +23,30 @@ npm --prefix apps/home-preview run dev
 
 ## 컴포넌트
 
+화면 연결의 파일 수는 2026-12-05에 다시 셌다(`src`에서 `design-system/`·`components/ui/`·테스트를 뺀 앱 파일 중 그 부품을 가져오는 파일 수, QA-23).
+
 | 이름 | 파일 | 상태 | 화면 연결 |
 |---|---|---|---|
-| Button | `components/ui/button.tsx` | 유리 변형 `glass`·`glass-primary` 추가 | 85개 파일 |
+| Button | `components/ui/button.tsx` | 유리 변형 `glass`·`glass-primary` 추가 | 103개 파일 |
 | Action Button | `components/ui/action-button.tsx` | 새로 | 초대 링크 복사(`InviteLinkButton` → 설정·검토 요청) |
 | Button Group | `components/ui/button-group.tsx` | 새로 | 시안. 글 선택 막대는 같은 재질로 CSS 적용 |
-| Segmented Control | `components/ui/segmented.tsx` | 새로(Montage SegmentedControl 대체) | `Segments` 19개 파일 |
+| Segmented Control | `components/ui/segmented.tsx` | 새로(Montage SegmentedControl 대체) | 6개 파일(`Segments` 쓰는 곳 18개 파일) |
 | Tabs | `components/ui/tabs.tsx` | 그대로 | 7개 파일 |
-| Badge | `components/ui/badge.tsx` | 새로(Montage ContentBadge 대체) | `StatusBadge` 17개 파일 |
+| Badge | `components/ui/badge.tsx` | 새로(Montage ContentBadge 대체). 톤은 역할 이름만: `neutral`·`active`·`positive`·`cautionary`·`negative`(2026-12-05, 색 이름·보라 톤 없앰) | 7개 파일(`StatusBadge` 쓰는 곳 16개 파일) |
 | Asset | `components/ui/asset.tsx` | 새로(토스 TDS Asset의 Frame·Content·Union) | 시안(목록 앞 파일·도우미 제안) |
 | Glass Surface | `components/ui/glass.tsx` | 새로 | 시안(떠 있는 녹음기·답 막대) |
 | Slide to Confirm | `components/SlideToConfirm.tsx` | 모양 개편(흰 원판 → 끄는 동안 유리 렌즈) | 연구 완전 삭제, 검토 공유 중지 |
 | Accordion | `components/ui/accordion.tsx` | 새로(Base UI Accordion) | 시안. 공개 FAQ는 페이즈 6 작업 파일과 겹쳐 보류 |
-| Dialog | `components/ui/dialog.tsx` | 면을 두꺼운 유리로 | 29개 파일 |
-| Menu | `components/ui/dropdown-menu.tsx` | 면을 보통 유리로 | 18개 파일 |
-| Select | `components/experience.tsx` `Choice` | 목록 면을 보통 유리로 | 19개 파일 |
+| Dialog | `components/ui/dialog.tsx` | 면을 두꺼운 유리로 | 40개 파일 |
+| Menu | `components/ui/dropdown-menu.tsx` | 면을 보통 유리로 | 17개 파일 |
+| Select | `components/experience.tsx` `Choice` | 목록 면을 보통 유리로 | 24개 파일 |
 | Checkbox · Switch | Montage | 평상시 그대로. 누름·손잡이 유리는 [glass.md](glass.md)가 기준 | |
 | Input · Field | `components/ui/input.tsx`, `common.tsx` `Field` | 그대로 | |
 | Tooltip | `components/ui/hint.tsx` | 그대로 | |
 | Empty · Toast | `common.tsx` `EmptyState`, sonner | 그대로 | |
-| Callout | `components/ui/callout.tsx` | 새로 | 적용 후보: 검토 링크 범위·만료 안내 |
+| Callout | `components/ui/callout.tsx` | 새로 | 1개 파일(`common.tsx` 안에서 감싸 씀). 적용 후보: 검토 링크 범위·만료 안내 |
 | Chip · TagGroup | `components/ui/chip.tsx` | 새로 | 적용 후보: 할 일 필터·연구 키워드 |
-| Skeleton · SkeletonText | `components/ui/skeleton.tsx` | 새로 | 적용 후보: 미팅 요약·자료 목록 불러오기 |
+| Skeleton · SkeletonText | `components/ui/skeleton.tsx` | 새로 | 4개 파일(자료 찾기·참고문헌). 적용 후보: 미팅 요약 불러오기 |
 | Progress Circle | `components/ui/progress-circle.tsx` | 새로 | 적용 후보: 업로드·전사 진행 |
 | Notification Badge | `components/ui/notification-badge.tsx` | 새로 | 적용 후보: 알림 버튼·읽지 않은 피드백 |
 

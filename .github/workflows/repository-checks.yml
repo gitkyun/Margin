@@ -34,6 +34,10 @@ jobs:
         working-directory: apps/home-preview
       - run: npm run typecheck && npm test && npm run test:backend
         working-directory: apps/home-preview
+      # 디자인 규칙 L1: 기준선보다 늘어난 위반(FAIL)이나 고쳤는데 기준선에 남은 항목(STALE)이 있으면 실패합니다.
+      - name: Design rules (qa:l1)
+        run: npm run qa:l1
+        working-directory: apps/home-preview
       - run: npm run build
         working-directory: apps/home-preview
         env:
@@ -68,8 +72,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: apps/home-preview
       # 실제 서버와 계정을 쓰지 않습니다(미리보기 모드 + 가로챈 서버 응답).
+      # 다시 돌려서 통과한 테스트(flaky)는 실행 요약과 경고로 남깁니다(e2e/support/flaky-reporter.ts).
       - run: npm run test:e2e
         working-directory: apps/home-preview
+        env:
+          TZ: Asia/Seoul
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:

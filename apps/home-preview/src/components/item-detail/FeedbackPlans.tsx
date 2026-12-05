@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DialogBody } from "@/components/ui/dialog";
@@ -28,6 +28,8 @@ import {
 } from "@/pages/student/shared";
 import { RevisionSuggestions } from "@/pages/student/RevisionSuggestions";
 import { isAISourceStale } from "@/pages/student/ai-source";
+import { useAIUnavailable } from "@/lib/ai-unavailable";
+import { AIUnavailableNote } from "@/components/ai/AIUnavailableNote";
 
 /**
  * 항목 상세의 수정 방법 구획(IA v2 06 §6.2): 저장한 방법 · [직접 쓰기] · [연구 도우미에게 제안받기].
@@ -50,6 +52,8 @@ export function FeedbackPlans({
   const [aiRun, setAiRun] = useState(0);
   const [aiOpen, setAiOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const aiUnavailable = useAIUnavailable();
+  const aiUnavailableId = useId();
   const saved = plans.filter((plan) => plan.status === "saved");
   const cancelled = plans.filter((plan) => plan.status === "cancelled");
   const aiStale =
@@ -207,13 +211,21 @@ export function FeedbackPlans({
           variant="ghost"
           size="sm"
           aria-expanded={aiOpen}
+          // 연구 도우미를 쓸 수 없으면 처음부터 꺼 두고 이유를 보여 줍니다. [직접 쓰기]는 그대로예요(QA-44).
+          disabled={!!aiUnavailable}
+          aria-describedby={aiUnavailable ? aiUnavailableId : undefined}
           onClick={() => (aiOpen && !aiStale ? setAiOpen(false) : openAI())}
         >
           <Icon name="sparkles" variant="fill" size={15} />
           {t("연구 도우미에게 제안받기")}
         </Button>
       </div>
-      {aiOpen && aiInput && (
+      <AIUnavailableNote
+        id={aiUnavailableId}
+        className="item-detail-empty"
+        reason={aiUnavailable}
+      />
+      {aiOpen && aiInput && !aiUnavailable && (
         <div className="item-detail-suggestions">
           <RevisionSuggestions
             key={aiRun}

@@ -2,12 +2,20 @@ import { useMemo, type ComponentProps } from "react";
 import Markdown from "react-markdown";
 import { WebGroundedText, type WebGroundingData } from "./WebGroundedText";
 import AICitations from "@/components/kokonut/ai-citations";
+import { Icon } from "@/components/icons";
 import { t } from "@/lib/i18n";
 import type { AIContext } from "@/lib/domain";
+import {
+  sourceIcon,
+  sourceKindLabel,
+  sourceTitle,
+} from "@/lib/ai-source-links";
 interface AssistantMessageTextProps {
   text: string;
   contexts: AIContext[];
   onOpenSources?: (index?: number) => void;
+  /** 근거 기록으로 가는 앱 안 주소. 없으면 링크 없이 보낸 근거 보기로 엽니다. */
+  sourceHref?: (context: AIContext) => string | undefined;
   webGrounding?: WebGroundingData;
 }
 const CITATION_PATTERN = /\[근거\s*(\d+)\]/g;
@@ -26,19 +34,6 @@ const ALLOWED_ELEMENTS = [
   "blockquote",
   "a",
 ];
-function contextKindLabel(kind: AIContext["kind"]): string {
-  if (kind === "meetings") return t("미팅 메모");
-  if (kind === "feedback") return t("피드백");
-  if (kind === "documents") return t("문서");
-  if (kind === "versions") return t("파일 버전");
-  if (kind === "attachments") return t("첨부 자료");
-  if (kind === "tasks") return t("할 일");
-  if (kind === "phases") return t("연구 단계");
-  if (kind === "milestones") return t("주요 목표");
-  if (kind === "questions") return t("질문");
-  if (kind === "decisions") return t("결정");
-  return t("자료");
-}
 export function citationsToLinks(text: string): string {
   return text.replace(
     CITATION_PATTERN,
@@ -50,6 +45,7 @@ export function AssistantMessageText({
   text,
   contexts,
   onOpenSources,
+  sourceHref,
   webGrounding,
 }: AssistantMessageTextProps) {
   const markdown = useMemo(() => citationsToLinks(text), [text]);
@@ -67,13 +63,22 @@ export function AssistantMessageText({
       <div className="ai-message-body">
         <AICitations
           parts={cited.map((index) => ({ text: "", cite: [String(index)] }))}
-          sources={cited.map((index) => ({
-            id: String(index),
-            title: contexts[index].title,
-            url: `#source-${index + 1}`,
-            site: contextKindLabel(contexts[index].kind),
-            snippet: contexts[index].text?.trim(),
-          }))}
+          sources={cited.map((index) => {
+            const context = contexts[index];
+            const kind = sourceKindLabel(context.kind);
+            return {
+              id: String(index),
+              title: sourceTitle(context),
+              // 앱 안 기록 주소. 갈 곳이 없으면 빈 주소로 두고 누르면 보낸 근거를 보여 줍니다.
+              url: sourceHref?.(context) ?? "",
+              site: kind,
+              meta: context.page
+                ? `${kind} · ${t("{page}쪽", { page: context.page })}`
+                : kind,
+              icon: <Icon name={sourceIcon(context.kind)} size={12} />,
+              snippet: context.text?.trim(),
+            };
+          })}
           onOpenSource={(id) => onOpenSources?.(Number(id))}
           renderAnswer={(citation) => (
             <div className="ai-markdown">

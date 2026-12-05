@@ -11,7 +11,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import { useWorkspace } from "@/lib/workspace";
-import { friendlyError } from "@/lib/supabase";
+import { friendlyErrorWith } from "@/lib/supabase";
+import { microphoneErrorMessage } from "@/lib/recording-errors";
 import { uploadPrivate } from "@/lib/experience";
 import { recordBase, type Recording } from "@/lib/domain";
 import {
@@ -451,13 +452,7 @@ export function RecordingProvider({
       if (media.current && media.current.state !== "inactive")
         media.current.stop();
       generation.current++;
-      setError(
-        (e as Error).name === "NotAllowedError"
-          ? t(
-              "마이크 권한이 꺼져 있어요. 브라우저의 사이트 설정에서 마이크를 허용한 뒤 다시 시도해 주세요.",
-            )
-          : (e as Error).message,
-      );
+      setError(microphoneErrorMessage(e));
       setState("idle");
     }
   }
@@ -585,7 +580,14 @@ export function RecordingProvider({
       );
     } catch (e) {
       setError(
-        `${friendlyError(e)} ${uploaded.current ? t("음성 파일은 이미 올라갔고, 이 화면의 내용도 그대로 있어요. ‘저장 다시 시도’를 누르면 파일은 다시 올리지 않고 나머지만 저장해요.") : t("녹음과 받아쓴 글은 이 화면에 그대로 있어요.")}`,
+        friendlyErrorWith(
+          e,
+          uploaded.current
+            ? t(
+                "음성 파일은 이미 올라갔고, 이 화면의 내용도 그대로 있어요. ‘저장 다시 시도’를 누르면 파일은 다시 올리지 않고 나머지만 저장해요.",
+              )
+            : t("녹음과 받아쓴 글은 이 화면에 그대로 있어요."),
+        ),
       );
       setState("review");
     }

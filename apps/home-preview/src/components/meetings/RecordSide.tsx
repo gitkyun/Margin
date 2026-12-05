@@ -271,9 +271,10 @@ export function RecordSide({
           <>
             {t("피드백·할 일")}
             <span className="record-side-count">
+              {/* 제목대로 피드백과 할 일을 함께 셉니다(QA-64). */}
               {t("남은 {left} / 전체 {total}", {
-                left: items.remaining,
-                total: items.tasks.length,
+                left: items.remaining + items.openFeedback,
+                total: items.tasks.length + items.feedback.length,
               })}
             </span>
           </>

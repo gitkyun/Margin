@@ -686,7 +686,7 @@ export function SavedTranscript({
               return (
                 <p key={i}>
                   {!part.final && (
-                    <StatusBadge tone="amber">{t("미확정")}</StatusBadge>
+                    <StatusBadge tone="cautionary">{t("미확정")}</StatusBadge>
                   )}{" "}
                   <span
                     className={unsure ? "speech-uncertain" : undefined}
