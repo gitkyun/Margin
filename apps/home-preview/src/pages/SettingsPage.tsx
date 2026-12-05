@@ -351,7 +351,7 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
                 <div>
                   <div className="profile-heading-title">
                     <h2>{t("내 프로필")}</h2>
-                    <StatusBadge tone={mode === "preview" ? "neutral" : "blue"}>
+                    <StatusBadge tone={mode === "preview" ? "neutral" : "active"}>
                       {mode === "preview" ? t("미리보기") : t("연결됨")}
                     </StatusBadge>
                   </div>
@@ -939,9 +939,9 @@ export function ResearchSettingsPage({
                     <StatusBadge
                       tone={
                         m.role === "owner"
-                          ? "blue"
+                          ? "active"
                           : m.status === "pending"
-                            ? "amber"
+                            ? "cautionary"
                             : "neutral"
                       }
                     >

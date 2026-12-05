@@ -268,7 +268,9 @@ export function UncitedSection({
                     data-stale={!current || undefined}
                   >
                     <div className="citation-claim-head">
-                      <Badge tone="amber">{reasonLabels[row.reason]()}</Badge>
+                      <Badge tone="cautionary">
+                        {reasonLabels[row.reason]()}
+                      </Badge>
                       <p className="citation-meta">{t("AI 판단")}</p>
                     </div>
                     <p className="citation-uncited-text">{row.text}</p>

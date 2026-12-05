@@ -427,7 +427,7 @@ export function RoadmapProposalDialog({
                     {t("자동 계산 초안")}
                   </StatusBadge>
                 ) : (
-                  <StatusBadge tone="blue">{t("AI 제안")}</StatusBadge>
+                  <StatusBadge tone="active">{t("AI 제안")}</StatusBadge>
                 )}
                 <span>
                   {t("투고일 {date} 기준", {

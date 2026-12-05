@@ -268,7 +268,7 @@ export function AssistantSuggestions({
                 <StatusBadge>
                   {modeLabels[item.mode ?? ""] ?? t("AI 제안")}
                 </StatusBadge>
-                <StatusBadge tone="amber">{t("대기 중")}</StatusBadge>
+                <StatusBadge tone="cautionary">{t("대기 중")}</StatusBadge>
               </div>
               {source && (
                 <small className="panel-frame-note">
@@ -375,9 +375,9 @@ export function AssistantRuns({
             <StatusBadge
               tone={
                 run.status === "complete"
-                  ? "green"
+                  ? "positive"
                   : run.status === "failed"
-                    ? "red"
+                    ? "negative"
                     : "neutral"
               }
             >
