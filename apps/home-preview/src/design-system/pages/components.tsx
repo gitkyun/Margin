@@ -389,7 +389,7 @@ export function BadgePage() {
         <DoDont
           doContent={<span className="dsx-inline-row is-tight"><Badge>카톡 피드백</Badge><Badge tone="cautionary">오늘</Badge></span>}
           doText="출처는 회색, 판단이 필요한 기한만 색."
-          dontContent={<span className="dsx-inline-row is-tight"><Badge tone="negative" live>오늘</Badge><Badge tone="active" live>진행</Badge><Badge tone="positive" live>AI</Badge></span>}
+          dontContent={<span className="dsx-inline-row is-tight"><Badge tone="negative" live>오늘</Badge><Badge tone="active" live>진행</Badge><Badge tone="active" live>AI</Badge></span>}
           dontText="live를 여러 개 두지 않아요. 흐르는 빛은 지금 진행 중인 단 하나에만 써요."
         />
       </DocSection>

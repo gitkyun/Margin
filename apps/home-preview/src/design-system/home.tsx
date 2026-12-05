@@ -815,7 +815,7 @@ function ManifestoAndPrinciples() {
                   </div>
                 ) : (
                   <div className="pd-demo-signal-bad">
-                    <Badge tone="negative">카톡</Badge>
+                    <Badge>카톡</Badge>
                     <Badge tone="active">한글 파일</Badge>
                     <Badge tone="positive">미팅</Badge>
                     <Badge tone="cautionary">메모</Badge>

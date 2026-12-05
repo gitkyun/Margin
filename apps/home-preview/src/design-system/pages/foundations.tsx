@@ -593,7 +593,7 @@ background: var(--mark-fill-cite);  /* 인용할 곳 (보라) */`}
           doText="색은 상태의 뜻에만 써요. 같은 색이 화면마다 같은 뜻을 가져요."
           dontContent={
             <div className="dsx-inline-row">
-              <Badge tone="negative">카톡</Badge>
+              <Badge>카톡</Badge>
               <Badge tone="active">한글 파일</Badge>
               <Badge tone="positive">미팅</Badge>
             </div>

@@ -115,7 +115,7 @@ export function MotionPage({ go }: { go?: (route: string) => void }) {
               <Badge tone="cautionary" live>
                 오늘
               </Badge>
-              <Badge tone="positive" live>
+              <Badge tone="active" live>
                 AI
               </Badge>
             </div>
