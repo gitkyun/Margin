@@ -8,6 +8,7 @@ import type { AIContext, AIInput, WorkspaceData } from "@/lib/domain";
 import { modeLabels } from "@/lib/experience";
 import { koreanScore } from "@/lib/hangul-search";
 import { t } from "@/lib/i18n";
+import { sourceIcon } from "@/lib/ai-source-links";
 
 export interface ComposerCommand {
   id: Exclude<
@@ -358,12 +359,8 @@ function contextKindLabel(kind: AIContext["kind"]): string {
   }
 }
 
-function contextIcon(kind: AIContext["kind"]): string {
-  if (kind === "meetings") return "calendar";
-  if (kind === "feedback") return "chat";
-  if (kind === "tasks") return "check";
-  return "file";
-}
+/** 근거 종류 아이콘은 답의 근거 목록과 같은 규칙을 씁니다. */
+const contextIcon = sourceIcon;
 
 /** 기록 칩 아래에 종류와 알고 있는 쪽 수를 보여 줘요. */
 function contextMeta(context: AIContext): string {

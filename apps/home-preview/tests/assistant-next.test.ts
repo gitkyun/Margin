@@ -64,6 +64,14 @@ describe("이어서 (IA v2 06 §2.4)", () => {
     expect(ids({ mode: "review_writing" }, true)).toEqual(["suggest_edits"]);
   });
 
+  it("본문 안 수정 제안 칩은 글 화면의 [문장 점검]과 같은 이름이다(DR-NAV-01)", () => {
+    const [chip] = nextSteps(
+      { mode: "review_writing" },
+      { canSuggestEdits: true },
+    );
+    expect(chip.label).toBe("문장 점검");
+  });
+
   it("웹 검색·일정 확인 답에는 이어서가 없다", () => {
     expect(ids({ mode: "ask_research", draft: true, webSearch: true })).toEqual(
       [],

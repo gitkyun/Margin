@@ -126,7 +126,7 @@
   {"rule":"S-COMP-01","file":"src/pages/PlanningPage.tsx","value":"<button>","count":1},
   {"rule":"S-COMP-01","file":"src/pages/PublicPages.tsx","value":"<button>","count":2},
   {"rule":"S-COMP-01","file":"src/pages/ResearchAssistant.tsx","value":"<button>","count":3},
-  {"rule":"S-COMP-01","file":"src/pages/ResearchAssistant.tsx","value":"<input>","count":2},
+  {"rule":"S-COMP-01","file":"src/pages/ResearchAssistant.tsx","value":"<input>","count":1},
   {"rule":"S-COMP-01","file":"src/pages/SettingsPage.tsx","value":"<button>","count":2},
   {"rule":"S-COMP-01","file":"src/pages/assistant/AssistantPanel.tsx","value":"<button>","count":1},
   {"rule":"S-COMP-01","file":"src/pages/assistant/NextSteps.tsx","value":"<button>","count":1},

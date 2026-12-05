@@ -31,7 +31,6 @@ import {
 } from "@/components/ai/ComposerCommands";
 import { useAIUsage } from "@/lib/ai-usage";
 import {
-  AI_NOT_CONFIGURED_MESSAGE,
   AINotConfiguredError,
   useAINotConfigured,
 } from "@/lib/ai-availability";
@@ -70,7 +69,7 @@ import { SaveDraftDialog, type DraftSource } from "./assistant/SaveDraftDialog";
 import { toast } from "sonner";
 import { useExperience, uploadPrivate, privateBlob } from "@/lib/experience";
 import { Hint } from "@/components/ui/hint";
-import { readPDFText } from "@/lib/pdf-text";
+import { canReadWithAI, readPDFText } from "@/lib/pdf-text";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import { useFileDrop, ASSISTANT_ACCEPT } from "@/lib/use-file-drop";
 import {
@@ -87,6 +86,15 @@ import {
   type Task,
 } from "@/lib/domain";
 import { useOpenDetail } from "@/lib/item-detail";
+import { sourceHref, sourceTarget } from "@/lib/ai-source-links";
+import {
+  ATTACHMENT_TEXT_MAX,
+  assertAttachmentText,
+  attachmentExt,
+  attachmentMime,
+} from "@/lib/attachment-limits";
+import { aiUnavailableReason } from "@/lib/ai-unavailable";
+import { AIUnavailableNote } from "@/components/ai/AIUnavailableNote";
 import { keepSummary, summaryProposalOf } from "@/lib/meeting-summary";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
@@ -284,7 +292,6 @@ export function ResearchAssistant({
     runId = useRef(""),
     sequence = useRef(0),
     fileInput = useRef<HTMLInputElement>(null),
-    photoInput = useRef<HTMLInputElement>(null),
     scrollRef = useRef<HTMLDivElement>(null),
     stickToBottom = useRef(true),
     end = useRef<HTMLDivElement>(null),
@@ -310,6 +317,12 @@ export function ResearchAssistant({
     pending = pendingSuggestions(data.aiCandidates, researchId),
     messages = conversation?.messages ?? [];
   const linkedContexts = conversation?.contexts ?? [];
+  /**
+   * 답 하나의 근거. 답에 남긴 근거, 없으면 대화에 묶인 근거를 씁니다. 근거 목록과 근거 누르기가 같은 값을 써야
+   * 번호가 어긋나지 않아요(지금 입력창에 붙인 자료는 그 답의 근거가 아니에요).
+   */
+  const messageSources = (message: { contexts?: AIContext[] }) =>
+    message.contexts ?? linkedContexts;
   const effectiveContexts = contexts.length ? contexts : linkedContexts;
   const pendingResume = loadPendingRun(researchId);
   const activeRun = runs.find(
@@ -710,46 +723,27 @@ export function ResearchAssistant({
       let p = previousPending;
       let needsAIMultimodal = false;
       if (file) {
-        const ext = file.name.split(".").at(-1)?.toLowerCase() ?? "";
-        const isImage = ["png", "jpg", "jpeg", "webp"].includes(ext);
-        if (!["pdf", "txt", "md", "png", "jpg", "jpeg", "webp"].includes(ext))
-          throw new Error(
-            t("PDF, TXT, MD 또는 이미지(PNG·JPG·WEBP) 파일만 첨부할 수 있어요."),
-          );
+        // 형식·글자 수 한도는 파일 서버·DB와 같은 공용 값(lib/attachment-limits, QA-27)을 씁니다.
+        const ext = attachmentExt(file.name);
+        const type = attachmentMime(ext);
+        if (!type)
+          throw new Error(t("PDF, TXT, MD 파일만 첨부할 수 있어요."));
         let text = "";
-        const type =
-          ext === "pdf"
-            ? "application/pdf"
-            : ext === "md"
-              ? "text/markdown"
-              : ext === "png"
-                ? "image/png"
-                : ext === "jpg" || ext === "jpeg"
-                  ? "image/jpeg"
-                  : ext === "webp"
-                    ? "image/webp"
-                    : "text/plain";
         const cleanFile = new File([file], file.name, { type });
-        if (isImage) {
-          if (mode !== "connected")
-            throw new Error(
-              t("이미지는 서버에 연결된 상태에서만 AI로 읽을 수 있어요."),
-            );
-          needsAIMultimodal = true;
-          text = EXTRACT_PENDING_MARKER;
-        } else if (ext === "pdf") {
+        if (ext === "pdf") {
           if ((await file.slice(0, 5).text()) !== "%PDF-")
             throw new Error(
               t("PDF 파일을 읽지 못했어요. 올바른 PDF 파일인지 확인해 주세요."),
             );
           try {
-            const extracted = await readPDFText(file);
+            const extracted = await readPDFText(file, ATTACHMENT_TEXT_MAX);
             text = extracted.text;
             if (extracted.unreadablePages.length > 0 && mode === "connected") {
               needsAIMultimodal = true;
             }
           } catch (pdfError) {
-            if (mode === "connected") {
+            // 글자 층이 없거나 읽지 못한 PDF만 AI 문서 읽기로 넘겨요. 길이·쪽수 한도 초과는 그대로 알려요.
+            if (mode === "connected" && canReadWithAI(pdfError)) {
               needsAIMultimodal = true;
               text = EXTRACT_PENDING_MARKER;
             } else {
@@ -759,10 +753,7 @@ export function ResearchAssistant({
         } else {
           text = await file.text();
         }
-        if (text.length > 120000)
-          throw new Error(
-            t("글자 수가 너무 많아요. 12만 자 이하로 나눠서 첨부해 주세요."),
-          );
+        assertAttachmentText(text);
         if (!needsAIMultimodal && !text.trim())
           throw new Error(
             t(
@@ -809,12 +800,13 @@ export function ResearchAssistant({
         const aiText = extracted.answer?.trim();
         if (!aiText) {
           throw new Error(
-            t("문서나 이미지에서 읽을 수 있는 내용을 찾지 못했어요."),
+            t("문서에서 읽을 수 있는 내용을 찾지 못했어요."),
           );
         }
         saved = await save("attachments", {
           ...saved,
-          text: aiText,
+          // 서버도 같은 한도로 막지만, DB가 거절하기 전에 알아듣기 쉬운 문구로 알려요.
+          text: assertAttachmentText(aiText),
           ...(saved.mimeType === "application/pdf"
             ? { textExtractionVersion: 2 as const }
             : {}),
@@ -1529,7 +1521,9 @@ export function ResearchAssistant({
     setAttachmentError("");
     setError("");
   }
-  const unavailable = mode === "preview" || aiNotConfigured;
+  // 'AI 사용 불가' 공용 상태(QA-44): 다른 AI 자리와 같은 판단·문구를 씁니다.
+  const unavailableReason = aiUnavailableReason(mode, aiNotConfigured);
+  const unavailable = !!unavailableReason;
   // 사이드 창: '지금 보는 기록'을 근거 칩으로 저절로 놓습니다(IA v2 06 §2.2).
   // 화면을 옮기면 앞 화면의 칩을 새 대상으로 바꾸고, ×로 뺀 대상은 이 창을 연 동안 다시 놓지 않습니다.
   const viewing = viewingContext(
@@ -1909,16 +1903,27 @@ export function ResearchAssistant({
                     )}
                     <AssistantMessageText
                       text={m.text}
-                      contexts={
-                        m.contexts ?? conversation?.contexts ?? contexts
-                      }
+                      contexts={messageSources(m)}
                       webGrounding={m.webGrounding}
-                      onOpenSources={(index) =>
-                        setViewingSources({
-                          contexts: m.contexts ?? conversation?.contexts ?? [],
-                          index,
-                        })
+                      sourceHref={(context) =>
+                        sourceHref(
+                          sourceTarget(context, data, researchId),
+                          location.pathname,
+                          location.search,
+                        )
                       }
+                      onOpenSources={(index) => {
+                        const list = messageSources(m);
+                        const context =
+                          index === undefined ? undefined : list[index];
+                        const target = context
+                          ? sourceTarget(context, data, researchId)
+                          : null;
+                        // 근거를 누르면 그 기록으로 갑니다. 갈 곳이 없는 근거(첨부 파일·지운 기록)는 보낸 근거를 보여 줘요.
+                        if (target?.kind === "detail") openDetail(target.ref);
+                        else if (target?.kind === "route") navigate(target.to);
+                        else setViewingSources({ contexts: list, index });
+                      }}
                     />
                     <AnswerActions
                       text={m.text}
@@ -2069,16 +2074,11 @@ export function ResearchAssistant({
           )}
           <div ref={end} />
         </div>
-        {unavailable && (
-          <p id={unavailableId} className="assistant-unavailable" role="status">
-            <Icon name="info" size={16} />
-            {aiNotConfigured
-              ? AI_NOT_CONFIGURED_MESSAGE
-              : t(
-                  "지금은 연구 도우미를 쓸 수 없어요. 직접 작성은 그대로 할 수 있어요.",
-                )}
-          </p>
-        )}
+        <AIUnavailableNote
+          id={unavailableId}
+          className="assistant-unavailable"
+          reason={unavailableReason}
+        />
         {/* 12-03: 입력창 위 첨부 상자·제안 줄은 뺐어요. 파일은 + 메뉴와 끌어 놓기로 붙여요. */}
         <div
           className="assistant-composer-wrap"
@@ -2146,18 +2146,6 @@ export function ResearchAssistant({
                   disabled={unavailable || uploading || working}
                   voiceActive={voiceOpen}
                   onAttachFile={() => openComposerFileDialog()}
-                  onAttachPhoto={() => {
-                    if (mode !== "connected") {
-                      toast.info(
-                        t("이미지는 서버에 연결된 상태에서만 AI로 읽을 수 있어요."),
-                      );
-                      return;
-                    }
-                    if (photoInput.current) {
-                      photoInput.current.value = "";
-                      photoInput.current.click();
-                    }
-                  }}
                   onToggleVoice={() => {
                     if (!dictation.supported) {
                       toast.info(
@@ -2477,17 +2465,6 @@ export function ResearchAssistant({
           else if (dropzoneRef && typeof dropzoneRef === "object")
             dropzoneRef.current = node;
           fileInput.current = node;
-        }}
-      />
-      <input
-        ref={photoInput}
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        hidden
-        disabled={uploading || unavailable || working}
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file && !working) void attach(file);
         }}
       />
       <SaveDraftDialog

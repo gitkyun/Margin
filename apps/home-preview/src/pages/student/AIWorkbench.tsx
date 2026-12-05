@@ -10,10 +10,11 @@ import { AIModelSelector } from "@/components/ai/AIModelSelector";
 import { AICreditStatus } from "@/components/ai/AICreditStatus";
 import { useAIUsage } from "@/lib/ai-usage";
 import {
-  AI_NOT_CONFIGURED_MESSAGE,
   AINotConfiguredError,
   useAINotConfigured,
 } from "@/lib/ai-availability";
+import { aiUnavailableReason } from "@/lib/ai-unavailable";
+import { AIUnavailableNote } from "@/components/ai/AIUnavailableNote";
 import { SelectField } from "@/components/experience";
 import { useEffect, useId, useRef, useState } from "react";
 import { useDisabledReason } from "@/components/common";
@@ -67,7 +68,9 @@ export function AIWorkbench({
   // 미리보기·AI 미연결·원문 변경은 위 안내 문장이 이유라서 그 문장과 버튼을 잇습니다.
   const availabilityNoteId = useId(),
     staleNoteId = useId();
-  const aiBlocked = mode === "preview" || aiNotConfigured;
+  // 'AI 사용 불가' 공용 상태(QA-44): 다른 AI 자리와 같은 판단·문구를 씁니다.
+  const aiUnavailable = aiUnavailableReason(mode, aiNotConfigured);
+  const aiBlocked = !!aiUnavailable;
   const sourceReason = useDisabledReason(
     !aiBlocked &&
       !input.sourceText.trim() &&
@@ -295,21 +298,11 @@ export function AIWorkbench({
           ? t("원문과 AI 제안을 구분해 확인하고, 필요한 것만 저장하세요.")
           : t("원문과 AI 제안을 구분해 확인하고, 필요한 것만 선택하세요.")}
       </p>
-      {mode === "preview" ? (
-        <p id={availabilityNoteId} className="student-inline-note">
-          {t("이 미리보기에서는 AI를 실행할 수 없어요.")}
-        </p>
-      ) : (
-        aiNotConfigured && (
-          <p
-            id={availabilityNoteId}
-            className="student-inline-note"
-            role="status"
-          >
-            {AI_NOT_CONFIGURED_MESSAGE}
-          </p>
-        )
-      )}
+      <AIUnavailableNote
+        id={availabilityNoteId}
+        className="student-inline-note"
+        reason={aiUnavailable}
+      />
       {stale && (
         <p id={staleNoteId} className="student-inline-note" role="status">
           {input.mode === "organize_meeting"
