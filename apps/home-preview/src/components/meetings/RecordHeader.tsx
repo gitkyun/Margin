@@ -139,10 +139,10 @@ export function RecordHeader({
             <StatusBadge
               tone={
                 meeting.status === "recorded" || written
-                  ? "green"
+                  ? "positive"
                   : meeting.status === "cancelled"
                     ? "neutral"
-                    : "blue"
+                    : "active"
               }
             >
               {badge}

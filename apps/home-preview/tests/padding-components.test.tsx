@@ -7,7 +7,9 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Badge } from "../src/components/ui/badge";
 import { Callout } from "../src/components/ui/callout";
+import { researchStatusBadge } from "../src/lib/research-card-actions";
 import { Chip, TagGroup } from "../src/components/ui/chip";
 import { NotificationBadge } from "../src/components/ui/notification-badge";
 import { Meter } from "../src/components/ui/patterns";
@@ -186,5 +188,13 @@ describe("Padding component accessibility", () => {
     expect(
       container.querySelectorAll('.ds-skeleton[aria-hidden="true"]'),
     ).toHaveLength(2);
+  });
+
+  it("names badge tones by role so '완료' is green, not blue (QA-23)", () => {
+    const done = researchStatusBadge("completed");
+    render(<Badge tone={done.tone}>{done.label}</Badge>);
+    const badge = screen.getByText("완료").closest(".ds-badge");
+    expect(badge?.getAttribute("data-tone")).toBe("positive");
+    expect(researchStatusBadge("active").tone).toBe("active");
   });
 });

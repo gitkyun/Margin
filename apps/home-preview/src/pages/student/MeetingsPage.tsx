@@ -1373,9 +1373,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                               <StatusBadge
                                 tone={
                                   task.status === "done"
-                                    ? "green"
+                                    ? "positive"
                                     : task.status === "doing"
-                                      ? "blue"
+                                      ? "active"
                                       : "neutral"
                                 }
                               >

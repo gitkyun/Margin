@@ -53,7 +53,11 @@ function PhaseCard({ data }: NodeProps<PhaseNode>) {
       <span className="roadmap-node-period">{data.period}</span>
       <StatusBadge
         tone={
-          data.current ? "blue" : data.status === "done" ? "green" : "neutral"
+          data.current
+            ? "active"
+            : data.status === "done"
+              ? "positive"
+              : "neutral"
         }
       >
         {data.current

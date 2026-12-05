@@ -48,6 +48,7 @@ import { EditorToolbar } from "./writing/EditorToolbar";
 import { WordDiff } from "./writing/WordDiff";
 import { AIReviewHighlight } from "./writing/ai-review";
 import { useWritingReview } from "./writing/WritingReview";
+import { useAIUnavailable } from "@/lib/ai-unavailable";
 import {
   AIAutocompleteGhost,
   WritingAutocomplete,
@@ -654,7 +655,9 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
   });
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [suggesting, setSuggesting] = useState(false);
-  // 연구 도우미 '이어서'의 [수정 제안 받기](06 §2.4)가 이 창을 엽니다.
+  // 'AI 사용 불가' 공용 상태(QA-44): [문장 점검]을 처음부터 끄고 같은 이유를 보여 줍니다.
+  const aiUnavailable = useAIUnavailable();
+  // 연구 도우미 '이어서'의 [문장 점검](06 §2.4)가 이 창을 엽니다.
   useEffect(
     () => registerSuggest(initial.id, () => setSuggestOpen(true)),
     [initial.id],
@@ -1152,10 +1155,14 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         }
         onOpenVersion={openCompare}
         review={{
-          disabled: !!busy || suggesting || !editor?.getText().trim(),
-          hint: t(
-            "고른 부분이나 글 전체에서 고칠 곳을 찾아 본문 안에 제안받아요.",
-          ),
+          disabled:
+            !!aiUnavailable ||
+            !!busy ||
+            suggesting ||
+            !editor?.getText().trim(),
+          hint:
+            aiUnavailable ??
+            t("고른 부분이나 글 전체에서 고칠 곳을 찾아 본문 안에 제안받아요."),
           selection: editor?.state.selection.empty === false,
           // 본문 안 수정 제안(05 §3.6): 보낼 범위와 지시·근거를 확인하는 창을 엽니다.
           onStart: () => setSuggestOpen(true),
@@ -1333,6 +1340,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         }
         feedback={marginFeedback}
         busy={suggesting}
+        unavailable={aiUnavailable}
         onSubmit={(request) => void requestSuggestions(request)}
       />
       <DocInfoDialog

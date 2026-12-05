@@ -141,7 +141,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
           <BackdropArt />
           <div className="dsx-hero-overlay">
             <GlassSurface material="regular" radius={20} className="dsx-hero-pill">
-              <Badge tone="blue" live>
+              <Badge tone="active" live>
                 녹음 중 12:04
               </Badge>
               <strong className="dsx-hero-pill-title">제7차 논문 지도</strong>
@@ -585,17 +585,17 @@ background: var(--mark-fill-cite);  /* 인용할 곳 (보라) */`}
         <DoDont
           doContent={
             <div className="dsx-inline-row">
-              <Badge tone="amber">오늘</Badge>
-              <Badge tone="red">2일 지남</Badge>
-              <Badge tone="green">반영 완료</Badge>
+              <Badge tone="cautionary">오늘</Badge>
+              <Badge tone="negative">2일 지남</Badge>
+              <Badge tone="positive">반영 완료</Badge>
             </div>
           }
           doText="색은 상태의 뜻에만 써요. 같은 색이 화면마다 같은 뜻을 가져요."
           dontContent={
             <div className="dsx-inline-row">
-              <Badge tone="violet">카톡</Badge>
-              <Badge tone="blue">한글 파일</Badge>
-              <Badge tone="green">미팅</Badge>
+              <Badge>카톡</Badge>
+              <Badge tone="active">한글 파일</Badge>
+              <Badge tone="positive">미팅</Badge>
             </div>
           }
           dontText="출처·분류처럼 뜻 없는 구분에 색을 나눠 주지 않아요. 중립 배지 하나로 충분해요."

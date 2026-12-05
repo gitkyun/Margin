@@ -5,7 +5,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.resetModules();
 });
-async function endpoint(calendar = false, modelOutput?: unknown) {
+async function endpoint(
+  calendar = false,
+  modelOutput?: unknown,
+  override?: (url: string) => Response | undefined,
+) {
   let handler: (request: Request) => Promise<Response>;
   const calls: { url: string; body: any; headers: Headers }[] = [];
   vi.stubGlobal("Deno", {
@@ -31,6 +35,8 @@ async function endpoint(calendar = false, modelOutput?: unknown) {
       body = init.body ? JSON.parse(init.body) : undefined,
       headers = new Headers(init.headers);
     calls.push({ url, body, headers });
+    const replaced = override?.(url);
+    if (replaced) return replaced;
     if (url.endsWith("/auth/v1/user"))
       return Response.json({
         id: "33333333-3333-4333-8333-333333333333",
@@ -276,4 +282,75 @@ it("sends only picked citation_uncited candidates and settles the run through th
   const complete = calls.find(({ url }) => url.endsWith("rms_ai_complete"))!;
   expect(complete.body.p_contexts).toEqual([]);
   expect(JSON.stringify(complete.body.p_output)).not.toContain(sentence.text);
+});
+
+it("tells the screen how long to wait on the per-minute limit, apart from monthly credits", async () => {
+  const { handler, calls } = await endpoint(false, undefined, (url) =>
+    url.endsWith("rms_ai_start")
+      ? Response.json(
+          {
+            code: "P0001",
+            message: "AI 사용 한도에 도달했습니다. 잠시 뒤 다시 시도해 주세요.",
+          },
+          { status: 400 },
+        )
+      : undefined,
+  );
+  const response = await handler(
+    new Request("https://test.supabase.co/functions/v1/ai-assist", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer user-token",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        mode: "ask_research",
+        researchId,
+        clientRunId: runId,
+        question: "이번 주에 끝낼 일",
+      }),
+    }),
+  );
+  expect(response.status).toBe(429);
+  expect((await response.json()).error).toMatchObject({
+    code: "RATE_LIMITED",
+    retryAfter: 60,
+  });
+  expect(
+    calls.some((call) => call.url.includes("aiplatform.googleapis.com")),
+  ).toBe(false);
+});
+
+it("sends today's date in Korea time with a research question", async () => {
+  const { handler, calls } = await endpoint(true);
+  const response = await handler(
+    new Request("https://test.supabase.co/functions/v1/ai-assist", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer user-token",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        mode: "ask_research",
+        researchId,
+        clientRunId: runId,
+        question: "이번 주에 끝낼 일",
+      }),
+    }),
+  );
+  expect(response.status).toBe(200);
+  const provider = calls.find((call) =>
+    call.url.includes("aiplatform.googleapis.com"),
+  )!;
+  const payload = JSON.parse(provider.body.contents[0].parts[0].text);
+  const today = new Date(Date.now() + 9 * 3600 * 1000)
+    .toISOString()
+    .slice(0, 10);
+  expect(payload.today.date).toBe(today);
+  expect(payload.today.weekStart <= today && today <= payload.today.weekEnd).toBe(
+    true,
+  );
+  expect(JSON.stringify(provider.body.systemInstruction ?? provider.body)).toContain(
+    "today는 한국 시간",
+  );
 });

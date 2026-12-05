@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Segments } from "@/components/experience";
 import type { Feedback } from "@/lib/domain";
+import { AIUnavailableNote } from "@/components/ai/AIUnavailableNote";
 
 export interface SuggestRequest {
   scope: "selection" | "all";
@@ -22,7 +23,8 @@ export interface SuggestRequest {
 }
 
 /**
- * 수정 제안받기(IA v2 05 §3.6): 보낼 글(고른 부분 / 글 전체)과 지시·근거를 확인하고 보냅니다.
+ * 문장 점검(IA v2 05 §3.6, 본문 안 수정 제안): 보낼 글(고른 부분 / 글 전체)과 지시·근거를 확인하고 보냅니다.
+ * 창 제목은 여는 버튼 이름([문장 점검]·[선택 문장 점검])과 같습니다(DR-NAV-01).
  * 저장한 글을 서버가 읽으므로, 저장하지 않은 변경은 보내기 전에 먼저 저장합니다.
  */
 export function SuggestRequestDialog({
@@ -32,6 +34,7 @@ export function SuggestRequestDialog({
   selectedText = "",
   feedback,
   busy,
+  unavailable = null,
   onSubmit,
 }: {
   open: boolean;
@@ -40,9 +43,12 @@ export function SuggestRequestDialog({
   selectedText?: string;
   feedback: { feedback: Feedback; number: number }[];
   busy: boolean;
+  /** 연구 도우미를 쓸 수 없는 이유(QA-44). 있으면 보내기를 끄고 이유를 보여 줍니다. */
+  unavailable?: string | null;
   onSubmit: (request: SuggestRequest) => void;
 }) {
   const baseId = useId();
+  const unavailableId = `${baseId}-unavailable`;
   const [scope, setScope] = useState<SuggestRequest["scope"]>("all");
   const [question, setQuestion] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
@@ -60,7 +66,9 @@ export function SuggestRequestDialog({
     >
       <DialogContent className="rms-dialog">
         <DialogHeader>
-          <DialogTitle>{t("수정 제안받기")}</DialogTitle>
+          <DialogTitle>
+            {hasSelection ? t("선택 문장 점검") : t("문장 점검")}
+          </DialogTitle>
           <DialogDescription>
             {t(
               "저장한 글을 연구 도우미에게 보내요. 제안은 나만 보고, 적용해야 글이 바뀌어요.",
@@ -70,7 +78,7 @@ export function SuggestRequestDialog({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (busy) return;
+            if (busy || unavailable) return;
             onSubmit({ scope, question: question.trim(), feedbackIds: picked });
           }}
         >
@@ -135,6 +143,7 @@ export function SuggestRequestDialog({
                 })}
               </fieldset>
             )}
+            <AIUnavailableNote id={unavailableId} reason={unavailable} />
           </DialogBody>
           <DialogFooter>
             <Button
@@ -145,7 +154,12 @@ export function SuggestRequestDialog({
             >
               {t("취소")}
             </Button>
-            <Button type="submit" disabled={busy} aria-busy={busy}>
+            <Button
+              type="submit"
+              disabled={busy || !!unavailable}
+              aria-busy={busy}
+              aria-describedby={unavailable ? unavailableId : undefined}
+            >
               {busy ? t("제안받는 중") : t("제안받기")}
             </Button>
           </DialogFooter>

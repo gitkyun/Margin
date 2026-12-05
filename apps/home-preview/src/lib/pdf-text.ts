@@ -1,5 +1,6 @@
 import { loadPdfJs } from "@/lib/pdf-js";
 import { t } from "@/lib/i18n";
+import { ATTACHMENT_TEXT_MAX } from "@/lib/attachment-limits";
 type TextItem = { str: string; hasEOL?: boolean } | { type: string };
 interface PDFTextDocument {
   numPages: number;
@@ -23,10 +24,29 @@ async function loadPDF(blob: Blob) {
     wasmUrl: "/pdfjs/wasm/",
   });
 }
+/**
+ * 길이·쪽수 한도를 넘은 PDF. 글자 층이 없어 못 읽은 경우와 달리 AI로 다시 읽어도 저장 한도를 넘으므로
+ * 문서 읽기(extract_document)로 넘기지 않고 나눠 첨부하라고 알려요(2026-12-05 검수).
+ */
+export class PDFLimitError extends Error {
+  override name = "PDFLimitError";
+}
+
+/** 이 오류 뒤에 AI 문서 읽기로 넘겨도 되는지. 한도 초과는 넘기지 않아요. */
+export function canReadWithAI(error: unknown): boolean {
+  return !(error instanceof PDFLimitError);
+}
+
 /** Read every page. Never silently send only the cover or silently truncate a paper. */
-export async function extractPDFText(doc: PDFTextDocument, maxChars = 48000) {
+/** 기본 한도는 연구 도우미 첨부 본문 한도(DB attachments.text)와 같습니다(QA-27). */
+export async function extractPDFText(
+  doc: PDFTextDocument,
+  maxChars = ATTACHMENT_TEXT_MAX,
+) {
   if (doc.numPages > 500)
-    throw new Error(t("PDF가 너무 길어요. 500쪽 이하로 나눠 첨부해 주세요."));
+    throw new PDFLimitError(
+      t("PDF가 너무 길어요. 500쪽 이하로 나눠 첨부해 주세요."),
+    );
   const sections: string[] = [],
     unreadablePages: number[] = [];
   let length = 0;
@@ -41,8 +61,11 @@ export async function extractPDFText(doc: PDFTextDocument, maxChars = 48000) {
     const section = `[${page}쪽]\n${text}`; // i18n-ignore: source page protocol
     length += section.length + 2;
     if (length > maxChars)
-      throw new Error(
-        t("PDF 본문이 너무 길어요. 읽을 범위를 나누어 첨부해 주세요."),
+      throw new PDFLimitError(
+        t(
+          "PDF 본문이 너무 길어요. {count}자 이하가 되도록 나누어 첨부해 주세요.",
+          { count: maxChars.toLocaleString() },
+        ),
       );
     sections.push(section);
   }

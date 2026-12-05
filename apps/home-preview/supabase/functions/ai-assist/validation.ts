@@ -56,6 +56,10 @@ export interface Candidate {
   /** organize_meeting: 발췌가 나온 원문(메모·내 전사문). 위치는 그 원문 기준 */
   sourceKind?: "memo" | "transcript";
   recordingId?: string;
+  /** organize_meeting: 원문만으로 종류·주체가 애매해 학생 확인이 필요한 후보 */
+  needsConfirmation?: boolean;
+  /** organize_meeting: 학생에게 확인할 점(한 문장) */
+  confirmNote?: string;
   sourceQuote?: string;
   sourceStart?: number;
   sourceEnd?: number;
@@ -70,10 +74,60 @@ export class AIError extends Error {
     public code: string,
     message: string,
     public status = 400,
+    /** RATE_LIMITED: 다시 보낼 수 있을 때까지의 초(알 때만). 화면이 남은 시간을 보여 줍니다. */
+    public retryAfter?: number,
   ) {
     super(message);
     this.name = "AIError";
   }
+}
+/** 미팅 정리(organize_meeting) 응답 스키마. 애매한 후보는 needsConfirmation으로 학생 확인을 요청합니다(QA-35). */
+export const organizeSchema = {
+  type: "OBJECT",
+  properties: {
+    candidates: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          title: { type: "STRING" },
+          body: { type: "STRING" },
+          category: {
+            type: "STRING",
+            enum: ["summary", "feedback", "decision", "question", "task"],
+          },
+          sourceQuote: { type: "STRING" },
+          // 원문만으로 종류·주체를 가르기 애매하면 학생에게 확인한다(PRD AI 판단 기준, QA-35).
+          needsConfirmation: { type: "BOOLEAN" },
+          confirmNote: { type: "STRING" },
+        },
+        required: ["title", "body", "category"],
+      },
+    },
+  },
+  required: ["candidates"],
+};
+/** 학생에게 확인할 점의 최대 글자 수 */
+const CONFIRM_NOTE_LIMIT = 300;
+/**
+ * 문서 읽기(extract_document) 결과 글자 수 한도. 결과는 첨부 파일 본문(attachments.text)으로 저장되므로
+ * DB `rms_save_record`의 `attachments.text` 한도(80,000자)와 같아야 해요. 더 길면 저장이 거절돼
+ * 크레딧만 쓰고 끝나요(2026-12-05 검수). `tests/attachment-limits-contract.test.ts`가 대조합니다.
+ */
+export const EXTRACT_DOCUMENT_TEXT_MAX = 80000;
+/** 제공사의 Retry-After(초 또는 HTTP 날짜)를 1~3600초로 읽습니다. 모르면 undefined. */
+export function retryAfterSeconds(
+  value: string | null,
+  now = Date.now(),
+): number | undefined {
+  if (!value) return undefined;
+  const text = value.trim();
+  const seconds = /^\d+$/.test(text)
+    ? Number(text)
+    : Math.ceil((Date.parse(text) - now) / 1000);
+  return Number.isFinite(seconds) && seconds > 0
+    ? Math.min(Math.ceil(seconds), 3600)
+    : undefined;
 }
 const uuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -817,10 +871,14 @@ export function normalizeOrganize(
       continue;
     }
     if (items.length >= ORGANIZE_LIMIT) continue;
+    const confirmNote = loose(c.confirmNote, CONFIRM_NOTE_LIMIT).trim();
     items.push({
       title,
       category: category as Candidate["category"],
       body: loose(c.body, 10000).trim() || title,
+      ...(c.needsConfirmation === true
+        ? { needsConfirmation: true, ...(confirmNote ? { confirmNote } : {}) }
+        : {}),
       sourceQuote: quote,
       sourceStart: found.at,
       sourceEnd: found.at + quote.length,

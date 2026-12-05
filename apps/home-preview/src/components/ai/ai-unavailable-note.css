@@ -1,0 +1,21 @@
+/* 'AI 사용 불가' 공용 안내(QA-44). 자리마다 붙는 바깥 모양(className)은 그대로 두고 아이콘 정렬만 맞춥니다. */
+@layer margin {
+  .ai-unavailable-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+  }
+  /* 바깥 모양이 따로 없는 자리(창 안·번역 창): 보조 글자 본문 크기 */
+  .ai-unavailable-note.is-plain {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+  .ai-unavailable-note > svg {
+    flex-shrink: 0;
+    margin-top: var(--spacing-2);
+  }
+}

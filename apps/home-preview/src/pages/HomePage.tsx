@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AnimatePresence } from "motion/react";
 import { Checkbox } from "@montage-ui/core";
 import { useWorkspace } from "@/lib/workspace";
+import { remainingFeedback } from "@/lib/feedback-progress";
 import {
   formatDate,
   formatDateTime,
@@ -703,10 +704,8 @@ function HomeLists({
   }
 
   const openTasks = ordered.first.length + ordered.rest.length;
-  const openFeedback = feedback.filter((item) =>
-    !item.archivedAt &&
-    (item.status === "unprocessed" || item.status === "in_progress"),
-  );
+  // 교수가 '추가 수정 필요'로 돌려보낸 피드백도 남은 것으로 셉니다(QA-03).
+  const openFeedback = remainingFeedback(feedback, data);
   const alertCount = updates.length + unreadEvents;
   const row = (task: Task) => (
     <TaskRow

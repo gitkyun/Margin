@@ -13,6 +13,10 @@ import { QuickTaskInput, TaskRow } from "@/components/tasks/TaskRow";
 import { useTaskRowMotion } from "@/components/task-row-motion";
 import { SearchInput } from "@/pages/student/shared";
 import { useWorkspace } from "@/lib/workspace";
+import {
+  feedbackNeedingRevision,
+  remainingFeedback,
+} from "@/lib/feedback-progress";
 import { useTaskCompletion } from "@/lib/use-task-completion";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { seoulToday } from "@/lib/home-meeting";
@@ -38,9 +42,7 @@ const DETAIL_STATE: DetailHistoryState = { layer: "detail", depth: 1 };
 /** 피드백 탭의 기본 필터: 남은 피드백(시작 전·진행 중) */
 const OPEN_FEEDBACK: Feedback["status"][] = ["unprocessed", "in_progress"];
 
-export function remainingFeedback(feedback: Feedback[]): Feedback[] {
-  return feedback.filter((item) => OPEN_FEEDBACK.includes(item.status));
-}
+/** 남은 피드백(교수 '추가 수정 필요' 포함)은 lib/feedback-progress의 remainingFeedback 하나로 셉니다(QA-03). */
 
 /**
  * 할 일 화면(IA v2 T1, 06 §3.1). `할 일 | 피드백` 탭으로 지금의 할 일·피드백 화면을 대신합니다.
@@ -155,12 +157,12 @@ export function TasksHome() {
           setParam("view", value === "all" && !params.has("status") ? null : value)
         }
         options={[
-          { value: "all", label: t("모두"), count: openTasks.length + remainingFeedback(feedback).length },
+          { value: "all", label: t("모두"), count: openTasks.length + remainingFeedback(feedback, data).length },
           { value: "tasks", label: t("할 일"), count: openTasks.length },
           {
             value: "feedback",
             label: t("피드백"),
-            count: remainingFeedback(feedback).length,
+            count: remainingFeedback(feedback, data).length,
           },
         ]}
       />
@@ -258,7 +260,7 @@ function TaskList({
   );
   const sharedQuery = query.trim().toLowerCase();
   const visibleFeedback = includeFeedback && status === "active" && priority === "all" && scope === "all" && !day
-    ? remainingFeedback(feedback).filter((item) =>
+    ? remainingFeedback(feedback, data).filter((item) =>
         !item.archivedAt &&
         (meetingId === "all" || item.meetingId === meetingId) &&
         (!sharedQuery || (item.title + " " + item.body).toLowerCase().includes(sharedQuery)),
@@ -533,12 +535,20 @@ function FeedbackList({
         ) as Feedback["status"][])
     : OPEN_FEEDBACK;
   const [meetingId, setMeetingId] = useState("all");
+  const revise = feedbackNeedingRevision(feedback, data);
   const list = (
     archived
       ? data.feedback.filter(
           (item) => item.researchId === researchId && !!item.archivedAt,
         )
-      : feedback.filter((item) => statuses.includes(item.status))
+      : feedback.filter(
+          (item) =>
+            statuses.includes(item.status) ||
+            // 교수가 '추가 수정 필요'로 돌려보낸 '수정 결과 있음' 피드백은 진행 중과 함께 보여요(QA-03).
+            (item.status === "recorded" &&
+              statuses.includes("in_progress") &&
+              revise.has(item.id)),
+        )
   )
     .filter((item) => meetingId === "all" || item.meetingId === meetingId)
     .filter(

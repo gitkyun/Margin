@@ -23,50 +23,10 @@
     min-height: 42px;
     color: var(--text-secondary);
   }
-  .floating-workspace .sidebar-search {
-    margin: 16px 0 20px;
-    background: var(--surface-muted);
-    border: 1px solid var(--line-strong);
-    box-shadow: none;
-    border-radius: var(--radius-10);
-    min-height: 40px;
-  }
   .floating-workspace .workspace-switch {
     box-shadow: none;
     background: transparent;
     border-color: var(--line);
-  }
-  .sidebar-collapsed .sidebar-brand .brand {
-    visibility: hidden;
-    width: 0;
-    overflow: hidden;
-  }
-  .sidebar-collapsed .sidebar-toggle {
-    position: static;
-    width: 40px;
-    height: 40px;
-    margin: auto;
-    transform: none;
-    opacity: 1;
-  }
-  .sidebar-collapsed .sidebar-search {
-    padding: 10px;
-    justify-content: center;
-  }
-  .sidebar-collapsed .workspace-switch {
-    justify-content: center;
-    padding: 9px;
-  }
-  .sidebar-collapsed .sidebar-toggle svg {
-    transform: none;
-  }
-  .sidebar-collapsed .sidebar-brand {
-    position: relative;
-    padding: 0;
-    justify-content: center;
-  }
-  .sidebar-collapsed .sidebar .nav-item {
-    justify-content: center;
   }
 
   .rms-magic-card {
@@ -187,28 +147,6 @@
     font-size: var(--typography-label1-fontSize);
     letter-spacing: var(--typography-label1-letterSpacing);
   }
-  .card-label {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 22px;
-  }
-  .card-label > svg {
-    color: var(--text-secondary);
-  }
-  .card-label h2 {
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .card-label > a,
-  .card-label > .status-badge {
-    margin-left: auto;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
   .count-chip {
     font-size: var(--typography-caption1-fontSize);
     background: var(--surface-muted);
@@ -217,9 +155,6 @@
     padding: 0 5px;
     font-weight: 500;
     letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .card-label > .count-chip {
-    margin-left: auto;
   }
   .settings-form-actions {
     margin-top: 28px;
@@ -252,37 +187,6 @@
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2-lineHeight);
     letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .experience-list {
-    display: grid;
-    gap: 10px;
-  }
-  .experience-list-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-  }
-  .experience-list-row > div {
-    flex: 1;
-    min-width: 0;
-  }
-  .experience-list-row strong {
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .experience-list-row small {
-    display: block;
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    color: var(--text-secondary);
-    margin-top: 5px;
-    letter-spacing: var(--typography-label2-letterSpacing);
-  }
-  .experience-list-row a {
-    color: var(--brand);
   }
   .bottom-actions {
     display: flex;
@@ -343,59 +247,6 @@
     border-top: 1px solid var(--line);
   }
   /* 문서 목록 격자(.document-grid)는 pages/writing.css에 있습니다. */
-  .document-tile {
-    display: block;
-    min-width: 0;
-    color: var(--text);
-    text-decoration: none;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-16);
-    overflow: hidden;
-    background: var(--surface);
-    transition:
-      transform var(--motion-duration-micro),
-      border-color var(--motion-duration-micro);
-  }
-  .document-tile:hover {
-    border-color: var(--hover-line);
-  }
-  .document-tile > div:last-child {
-    padding: 16px;
-    display: grid;
-    gap: 7px;
-  }
-  .document-tile small,
-  .document-tile-paper > span {
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .document-tile-paper {
-    padding: 26px 24px;
-    min-height: 220px;
-    background: var(--surface-muted);
-    border-bottom: 1px solid var(--line);
-  }
-  .document-tile-paper h3 {
-    font-size: var(--typography-headline1-fontSize);
-    line-height: var(--typography-headline1-lineHeight);
-    margin: 20px 0 10px;
-    letter-spacing: var(--typography-headline1-letterSpacing);
-  }
-  .document-tile-paper p {
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    color: var(--text-secondary);
-    max-height: 98px;
-    overflow: hidden;
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .comparison-selects {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin: 20px 0;
-  }
   .diff-content {
     padding: 24px;
     line-height: 1.9;
@@ -521,22 +372,6 @@
     cursor: pointer;
     letter-spacing: var(--typography-label1-letterSpacing);
   }
-  .goal-row {
-    padding: 18px 0;
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .goal-row h3 {
-    font-size: var(--typography-body2-fontSize);
-    margin: 0 0 7px;
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .goal-row small {
-    color: var(--text-secondary);
-  }
   .connection-picker {
     max-height: 230px;
     overflow: auto;
@@ -647,14 +482,6 @@
     letter-spacing: var(--typography-body2-letterSpacing);
   }
   /* Assistant: selected context, persisted chat, real executions. */
-
-  .message-role {
-    display: block;
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    margin-bottom: 8px;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
 
   .ai-processing {
     display: flex;
@@ -1279,9 +1106,6 @@
     .recording-wave canvas {
       order: 3;
     }
-    .comparison-selects {
-      grid-template-columns: 1fr;
-    }
     .invitation-row {
       align-items: flex-start;
       flex-direction: column;
@@ -1371,15 +1195,6 @@
   }
 
   /* 연구 도우미 대화 줄은 pages/assistant.css(Kokonut 원본 배치)에서만 정해요. */
-  .message-role {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
   .app-shell.floating-workspace .sidebar {
     backdrop-filter: none;
     filter: none;

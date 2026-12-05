@@ -33,6 +33,10 @@ export interface CitationSource {
   site?: string;
   /** The passage that backs the claim, shown in the preview. */
   snippet?: string;
+  /** Margin: an icon for the record kind, shown instead of the monogram. */
+  icon?: React.ReactNode;
+  /** Margin: a short label (record kind) shown instead of the host. */
+  meta?: string;
 }
 
 export interface AnswerPart {
@@ -129,6 +133,9 @@ const hostOf = (url: string) => {
   }
 };
 const siteOf = (source: CitationSource) => source.site ?? hostOf(source.url);
+/** Margin: record sources show their kind, never an internal href like `#source-1`. */
+const metaOf = (source: CitationSource) => source.meta ?? hostOf(source.url);
+const isExternal = (url: string) => /^https?:\/\//i.test(url);
 
 function Monogram({
   source,
@@ -144,8 +151,9 @@ function Monogram({
         "flex size-4 shrink-0 items-center justify-center rounded-(--radius-4) bg-[var(--hover-fill)] font-semibold kn-caption2 text-[var(--text-secondary)] uppercase  ",
         className,
       )}
+      data-source-icon={source.icon ? "" : undefined}
     >
-      {siteOf(source).charAt(0)}
+      {source.icon ?? siteOf(source).charAt(0)}
     </span>
   );
 }
@@ -440,7 +448,7 @@ export default function AICitations({
                       <div className="rounded-(--radius-12) p-2.5" key={source.id}>
                         <div className="flex items-center gap-1.5 kn-caption1 text-[var(--text-tertiary)] ">
                           <Monogram source={source} />
-                          <span className="truncate">{hostOf(source.url)}</span>
+                          <span className="truncate">{metaOf(source)}</span>
                           <span className="ml-auto shrink-0 tabular-nums">
                             {order.indexOf(source.id) + 1}
                           </span>
@@ -503,8 +511,15 @@ export default function AICitations({
                     <li className="pt-1 first:pt-2" key={source.id}>
                       <a
                         className="group/source flex items-center gap-2.5 rounded-(--radius-12) px-2 py-1.5 outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)] "
-                        href={source.url}
+                        // Margin: 갈 주소가 없는 근거(첨부 파일·지운 기록)는 목록 안 자리표로 두고, 누르면 보낸 근거를 엽니다.
+                        href={source.url || `#${listId}-${index + 1}`}
                         onClick={(event) => {
+                          // Margin: ⌘/Ctrl·Shift 클릭은 브라우저가 새 탭·창으로 열게 둡니다.
+                          if (
+                            source.url.startsWith("/") &&
+                            (event.metaKey || event.ctrlKey || event.shiftKey)
+                          )
+                            return;
                           if (onOpenSource) {
                             event.preventDefault();
                             onOpenSource(source.id);
@@ -514,8 +529,8 @@ export default function AICitations({
                         onFocus={() => setHoveredSource(source.id)}
                         onPointerEnter={() => setHoveredSource(source.id)}
                         onPointerLeave={() => setHoveredSource(null)}
-                        rel="noopener noreferrer"
-                        target="_blank"
+                        rel={isExternal(source.url) ? "noopener noreferrer" : undefined}
+                        target={isExternal(source.url) ? "_blank" : undefined}
                       >
                         <span className="w-3 shrink-0 text-right kn-caption1 text-[var(--text-tertiary)] tabular-nums">
                           {index + 1}
@@ -525,7 +540,7 @@ export default function AICitations({
                           {source.title}
                         </span>
                         <span className="hidden shrink-0 kn-caption1 text-[var(--text-tertiary)] sm:inline ">
-                          {hostOf(source.url)}
+                          {metaOf(source)}
                         </span>
                         <ArrowUpRight
                           aria-hidden="true"

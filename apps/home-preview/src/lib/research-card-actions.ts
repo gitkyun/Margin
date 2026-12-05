@@ -1,5 +1,6 @@
 import { t } from "./i18n";
 import { toast } from "sonner";
+import type { BadgeTone } from "@/components/ui/badge";
 import type { Research } from "./domain";
 import { friendlyError } from "./supabase";
 import type { WorkspaceContextValue } from "./workspace-contract";
@@ -117,13 +118,16 @@ export function researchCardActions(
   ];
 }
 
-/** 카드 상태 배지. 투고 D-Day는 카드 아래 줄에 이미 있어 넣지 않아요. */
+/**
+ * 카드 상태 배지. 투고 D-Day는 카드 아래 줄에 이미 있어 넣지 않아요.
+ * 색 역할(docs/design/patterns.md §1): 완료=초록(positive), 진행 중=파랑(active).
+ */
 export function researchStatusBadge(view: ResearchListView): {
   label: string;
-  tone: "green" | "blue" | "neutral" | "red";
+  tone: BadgeTone;
 } {
-  if (view === "trash") return { label: t("휴지통"), tone: "red" };
+  if (view === "trash") return { label: t("휴지통"), tone: "negative" };
   if (view === "archived") return { label: t("보관됨"), tone: "neutral" };
-  if (view === "completed") return { label: t("완료"), tone: "blue" };
-  return { label: t("진행 중"), tone: "green" };
+  if (view === "completed") return { label: t("완료"), tone: "positive" };
+  return { label: t("진행 중"), tone: "active" };
 }
