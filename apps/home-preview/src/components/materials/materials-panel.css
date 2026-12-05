@@ -6,10 +6,6 @@
     gap: var(--spacing-12);
     padding: var(--spacing-8) var(--spacing-16);
   }
-  /* 숨은 파일 칸이 flex 간격 한 칸을 차지해 창 제목이 다른 창보다 12px 내려가지 않게 흐름에서 뺍니다. */
-  .materials-panel > input {
-    position: absolute;
-  }
   .materials-panel-head {
     display: flex;
     align-items: center;

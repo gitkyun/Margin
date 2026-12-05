@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   carryItems,
   daysUntil,
+  homeTasks,
   lastSaid,
   meetingOrdinal,
   previousMeeting,
+  sentReviews,
 } from "@/lib/home-brief";
 
 const meeting = (id: string, date: string, extra: object = {}) =>
@@ -100,5 +102,112 @@ describe("홈 한 장 요약(피그마 프레임 993:285)", () => {
       ["5-2", "left"],
     ]);
     expect(lastSaid(undefined, [], [])).toEqual([]);
+  });
+
+  it("할 일 카드는 가져갈 것에 든 할 일을 빼고 기한 가까운 순(기한 없는 것은 뒤)", () => {
+    const tasks = [
+      { id: "a", dueDate: null, createdAt: "1" },
+      { id: "b", dueDate: "2026-12-09", createdAt: "2" },
+      { id: "c", dueDate: "2026-12-06", createdAt: "3" },
+      { id: "d", dueDate: "2026-12-01", createdAt: "4" },
+    ] as never;
+    expect(homeTasks(tasks, ["d"]).map((task) => task.id)).toEqual([
+      "c",
+      "b",
+      "a",
+    ]);
+  });
+
+  it("교수님께 보낸 것은 초안을 빼고 최근에 보낸 순, 답장 · 확인함 · 읽음 · 응답 전으로 나눈다", () => {
+    const data = {
+      reviews: [
+        {
+          id: "r1",
+          researchId: "r",
+          status: "shared",
+          createdAt: "2026-11-10",
+        },
+        {
+          id: "r2",
+          researchId: "r",
+          status: "shared",
+          createdAt: "2026-11-12",
+        },
+        {
+          id: "r3",
+          researchId: "r",
+          status: "shared",
+          createdAt: "2026-11-20",
+        },
+        {
+          id: "r4",
+          researchId: "r",
+          status: "shared",
+          createdAt: "2026-11-24",
+        },
+        { id: "r5", researchId: "r", status: "draft", createdAt: "2026-11-30" },
+        {
+          id: "x",
+          researchId: "other",
+          status: "shared",
+          createdAt: "2026-11-30",
+        },
+      ],
+      reviewItems: [
+        { id: "i2", requestId: "r2" },
+        { id: "i3", requestId: "r3" },
+      ],
+      rounds: [
+        {
+          id: "o2",
+          requestId: "r2",
+          itemId: "i2",
+          number: 1,
+          createdAt: "2026-11-12",
+        },
+        {
+          id: "o3",
+          requestId: "r3",
+          itemId: "i3",
+          number: 1,
+          createdAt: "2026-11-20",
+        },
+      ],
+      responses: [
+        {
+          id: "p2",
+          roundId: "o2",
+          result: "confirmed",
+          updatedAt: "2026-11-13",
+        },
+      ],
+      reads: [{ roundId: "o3", userId: "prof", lastSeenAt: "2026-11-21" }],
+    } as never;
+    const sent = sentReviews(data, "r", "me", [{ requestId: "r4" }]);
+    expect(
+      sent.map(({ request, state, replies }) => [request.id, state, replies]),
+    ).toEqual([
+      ["r4", "reply", 1],
+      ["r3", "read", 0],
+      ["r2", "confirmed", 0],
+      ["r1", "waiting", 0],
+    ]);
+  });
+});
+
+describe("topRows", () => {
+  it("남은 것을 먼저 3줄까지 고르고 원래 순서를 지킨다", async () => {
+    const { topRows } = await import("@/lib/home-brief");
+    const rows = [
+      { id: 1, open: false },
+      { id: 2, open: true },
+      { id: 3, open: false },
+      { id: 4, open: true },
+      { id: 5, open: false },
+    ];
+    expect(topRows(rows, 3, (row) => row.open).map((row) => row.id)).toEqual([
+      1, 2, 4,
+    ]);
+    expect(topRows(rows.slice(0, 2), 3, (row) => row.open)).toHaveLength(2);
   });
 });

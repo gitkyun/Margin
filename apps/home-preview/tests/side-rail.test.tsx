@@ -29,42 +29,45 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
       </MemoryRouter>,
     );
     const list = items();
-    // 피그마 프레임 993:726: 도우미 · 고칠 것 · 자료 · 의견 보내기 · 설정
-    expect(list).toHaveLength(5);
-    expect(list.map((item) => item.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+    // 연구 도우미 · 할 일 · 결정·질문 · 글·자료 · 의견 보내기 · 화면 배치 · 설정
+    expect(list).toHaveLength(7);
+    expect(list.map((item) => item.tabIndex)).toEqual([
+      0, -1, -1, -1, -1, -1, -1,
+    ]);
 
     list[0]!.focus();
     fireEvent.keyDown(list[0]!, { key: "ArrowDown" });
     expect(document.activeElement).toBe(list[1]);
-    expect(list.map((item) => item.tabIndex)).toEqual([-1, 0, -1, -1, -1]);
+    expect(list.map((item) => item.tabIndex)).toEqual([
+      -1, 0, -1, -1, -1, -1, -1,
+    ]);
 
     fireEvent.keyDown(list[1]!, { key: "ArrowUp" });
     fireEvent.keyDown(list[0]!, { key: "ArrowUp" });
-    expect(document.activeElement).toBe(list[4]);
-    expect(list.map((item) => item.tabIndex)).toEqual([-1, -1, -1, -1, 0]);
+    expect(document.activeElement).toBe(list[6]);
+    expect(list.map((item) => item.tabIndex)).toEqual([
+      -1, -1, -1, -1, -1, -1, 0,
+    ]);
   });
 
-  it("실제 탭(고칠 것·자료)은 눌린 상태를 알리고 같은 탭을 다시 누르면 닫는다", () => {
+  it("실제 탭(할 일·결정·질문)은 눌린 상태를 알리고 같은 탭을 다시 누르면 닫는다", () => {
     const opened: string[] = [];
     render(
       <MemoryRouter initialEntries={["/r/a"]}>
         <SideRail
           researchId="a"
-          openTab="materials"
+          openTab="log"
           onTab={(tab) => opened.push(tab)}
         />
       </MemoryRouter>,
     );
     const tasks = screen.getByRole("button", { name: "할 일" });
-    const materials = screen.getByRole("button", { name: "원고" });
-    expect(tasks.textContent).toContain("고칠 것");
+    const log = screen.getByRole("button", { name: "결정·질문" });
     expect(tasks.getAttribute("aria-pressed")).toBe("false");
-    expect(materials.getAttribute("aria-pressed")).toBe("true");
+    expect(log.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(tasks);
-    fireEvent.click(materials);
-    expect(opened).toEqual(["tasks", "materials"]);
-    // 결정·질문 창은 아이콘 줄에서 빼고 주소(?panel=log)·미팅 기록에서 엽니다.
-    expect(screen.queryByRole("button", { name: "결정·질문" })).toBeNull();
+    fireEvent.click(log);
+    expect(opened).toEqual(["tasks", "log"]);
   });
 
   it("연구 도우미는 화면으로 가는 링크가 아니라 사이드 창 탭이다", () => {
@@ -86,19 +89,37 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
     expect(opened).toEqual(["assistant"]);
   });
 
-  it("프레임처럼 맨 위 밀기·화면 배치 버튼이 없다(창은 창 머리의 닫기로 닫는다)", () => {
-    render(
+  it("맨 위 밀기 버튼은 창이 열렸으면 접기, 닫혔으면 펼치기를 알린다", () => {
+    let toggled = 0;
+    const { rerender } = render(
       <MemoryRouter initialEntries={["/r/a"]}>
         <SideRail
           researchId="a"
           onTab={() => {}}
           panelOpen
-          onTogglePanel={() => {}}
+          onTogglePanel={() => toggled++}
         />
       </MemoryRouter>,
     );
-    expect(screen.queryByRole("button", { name: "사이드 창 접기" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "화면 배치" })).toBeNull();
+    const collapse = screen.getByRole("button", { name: "사이드 창 접기" });
+    expect(collapse.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(collapse);
+    expect(toggled).toBe(1);
+    rerender(
+      <MemoryRouter initialEntries={["/r/a"]}>
+        <SideRail
+          researchId="a"
+          onTab={() => {}}
+          panelOpen={false}
+          onTogglePanel={() => toggled++}
+        />
+      </MemoryRouter>,
+    );
+    expect(
+      screen
+        .getByRole("button", { name: "사이드 창 펼치기" })
+        .getAttribute("aria-expanded"),
+    ).toBe("false");
   });
 
   it("PDF가 열렸을 때만 문맥형 논문 번역·요약 탭을 나타낸다", () => {
@@ -107,10 +128,7 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
       <MemoryRouter initialEntries={["/r/a/docs/m/m1"]}>
         <SideRail
           researchId="a"
-          contextualItems={contextualRailItems({
-            pathname: "/r/a/docs/m/m1",
-            pdf: true,
-          })}
+          contextualItems={contextualRailItems({ pathname: "/r/a/docs/m/m1", pdf: true })}
           openTab="translate"
           onTab={(tab) => opened.push(tab)}
         />

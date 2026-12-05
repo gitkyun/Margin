@@ -131,8 +131,7 @@ describe("experience pages render with an empty research", () => {
       screen.queryByRole("tablist", { name: "연구 도우미 보기" }),
     ).toBeNull();
     expect(screen.queryByRole("tab", { name: /근거/ })).toBeNull();
-    // 빈 대화에는 닫기만 둡니다(프레임 993:634). 새 대화는 대화나 쓰던 질문이 생기면 나와요.
-    expect(screen.queryByRole("button", { name: "새 대화" })).toBeNull();
+    expect(screen.getByRole("button", { name: "새 대화" })).toBeTruthy();
     // 빈 연구에는 확인할 제안이 없으므로 알림 줄도 없어요.
     expect(screen.queryByText(/확인할 제안/)).toBeNull();
   });

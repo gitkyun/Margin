@@ -1,6 +1,5 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { placePanelLeft } from "./support/panel-side";
 import type { Editor } from "@tiptap/react";
 import {
   HANDLED,
@@ -115,11 +114,12 @@ test("원고에서만 인용 탭을 열고 서지를 대조한 뒤 원문 선택
     name: "인용",
     exact: true,
   });
+  const log = rail(page).getByRole("button", {
+    name: "결정·질문",
+    exact: true,
+  });
   await expect(citations).toHaveCount(0);
-  // 프레임 993:726: 결정·질문은 아이콘 줄 칸이 없고 주소(?panel=log)로 열려요.
-  await expect(
-    panel(page).getByRole("heading", { name: "결정·질문", exact: true }),
-  ).toBeVisible();
+  await expect(log).toHaveAttribute("aria-pressed", "true");
   await page.goto(`${base}/writing/${doc.id}`);
   await expect(page).toHaveURL(`${base}/docs/w/${doc.id}`);
   await expect(citations).toBeVisible();
@@ -211,9 +211,7 @@ test("원고에서만 인용 탭을 열고 서지를 대조한 뒤 원문 선택
     .getByRole("link", { name: "홈", exact: true })
     .click();
   await expect(citations).toHaveCount(0);
-  await expect(
-    panel(page).getByRole("heading", { name: "결정·질문", exact: true }),
-  ).toBeVisible();
+  await expect(log).toHaveAttribute("aria-pressed", "true");
 });
 
 test("390px 휴대폰 층에서 인용 탭과 결과를 열고 원고에서 해당 항목을 선택한다", async ({
@@ -632,7 +630,10 @@ for (const phone of [false, true]) {
           pdf.getByText("이 쪽에서 문장 위치를 찾지 못했어요."),
         ).toBeVisible();
         await expect(pdf.locator(".pdf-passage-highlight")).toHaveCount(0);
-        await placePanelLeft(page);
+        await page
+          .getByRole("button", { name: "화면 배치", exact: true })
+          .click();
+        await page.getByRole("menuitemradio", { name: "왼쪽" }).press("Enter");
         await expect
           .poll(async () => {
             const [panelBox, pdfBox, mainBox] = await Promise.all([

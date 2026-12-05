@@ -1,5 +1,13 @@
 import { isHandled } from "./doc-margin";
-import type { Feedback, Meeting, Question, Task } from "./domain";
+import type {
+  Feedback,
+  Meeting,
+  Question,
+  ReviewRequest,
+  Task,
+  WorkspaceData,
+} from "./domain";
+import { reviewListProgress } from "./review-progress";
 
 /**
  * 홈 한 장 요약(피그마 프레임 993:285)에 쓰는 순수 계산입니다.
@@ -132,4 +140,100 @@ function saidState(status: Feedback["status"]): SaidState {
   if (status === "held") return "held";
   if (status === "unchanged") return "unchanged";
   return "reflected";
+}
+
+/** 홈 '할 일' 카드: 가져갈 것에 이미 든 할 일은 빼고 기한 가까운 순(기한 없는 것은 뒤). */
+export function homeTasks(tasks: Task[], carryIds: string[]): Task[] {
+  return tasks
+    .filter((task) => !carryIds.includes(task.id))
+    .sort(
+      (a, b) =>
+        (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999") ||
+        a.createdAt.localeCompare(b.createdAt),
+    );
+}
+
+export type SentState =
+  "reply" | "changes" | "confirmed" | "partial" | "read" | "waiting";
+
+export interface SentItem {
+  request: ReviewRequest;
+  /** 가장 최근에 보낸 때(최근 차수, 없으면 요청을 만든 때) */
+  sentAt: string;
+  state: SentState;
+  /** 내가 아직 안 본 교수님 응답·댓글 수 */
+  replies: number;
+}
+
+/**
+ * 홈 '교수님께 보낸 것' 카드(프레임 993:285 아래 카드). 초안은 빼고 최근에 보낸 순.
+ * 안 본 답장이 있으면 답장, 그다음 응답 결과(추가 수정 · 확인함 · 일부 응답), 응답이 없으면
+ * 교수님이 열어 봤는지(읽음)로 나눕니다.
+ */
+export function sentReviews(
+  data: Pick<
+    WorkspaceData,
+    "reviews" | "reviewItems" | "rounds" | "responses" | "reads"
+  >,
+  researchId: string,
+  userId: string,
+  unread: { requestId: string }[],
+): SentItem[] {
+  return data.reviews
+    .filter(
+      (request) =>
+        request.researchId === researchId &&
+        !request.archivedAt &&
+        request.status !== "draft",
+    )
+    .map((request) => {
+      const rounds = data.rounds.filter(
+        (round) => round.requestId === request.id,
+      );
+      const sentAt =
+        rounds
+          .map((round) => round.createdAt)
+          .sort()
+          .at(-1) ?? request.createdAt;
+      const replies = unread.filter(
+        (event) => event.requestId === request.id,
+      ).length;
+      const progress = reviewListProgress(data, request.id);
+      const read = data.reads.some(
+        (entry) =>
+          entry.userId !== userId &&
+          rounds.some((round) => round.id === entry.roundId),
+      );
+      const state: SentState = replies
+        ? "reply"
+        : progress.state === "changes"
+          ? "changes"
+          : progress.state === "confirmed"
+            ? "confirmed"
+            : progress.state === "partial"
+              ? "partial"
+              : read
+                ? "read"
+                : "waiting";
+      return { request, sentAt, state, replies };
+    })
+    .sort((a, b) => b.sentAt.localeCompare(a.sentAt));
+}
+
+/**
+ * 홈 카드에 보일 줄을 고릅니다(가져갈 것·지난번 말씀은 3줄까지).
+ * 남은 것(open)을 먼저 채우고, 자리가 남으면 끝난 것으로 채운 뒤 원래 순서를 지킵니다.
+ */
+export function topRows<T>(
+  items: T[],
+  max: number,
+  isOpen: (item: T) => boolean,
+): T[] {
+  if (items.length <= max) return items;
+  const picked = new Set<T>(items.filter(isOpen).slice(0, max));
+  for (const item of items) {
+    if (picked.size >= max) break;
+    picked.add(item);
+  }
+  return items.filter((item) => picked.has(item));
 }

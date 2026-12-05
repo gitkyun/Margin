@@ -204,13 +204,9 @@ export function ResearchAssistant({
   // 계정 설정에서 고른 나만의 연구 도우미 이름. 고르지 않았으면 기본 마스코트.
   const agent = readAgentProfile(user.preferences);
   const panelNav = usePanelNav<"suggestions" | "history">("assistant");
-  const panelView = panelNav.stack.includes("suggestions")
-    ? "suggestions"
-    : "chat";
+  const panelView = panelNav.stack.includes("suggestions") ? "suggestions" : "chat";
   const historyOpen = panelNav.view === "history";
-  const [historyChoice, setHistoryChoice] = useState<AIConversation | null>(
-    null,
-  );
+  const [historyChoice, setHistoryChoice] = useState<AIConversation | null>(null);
   const [suggestionRunId, setSuggestionRunId] = useState<string | null>(null);
   const [confirmDialog, confirm] = useConfirm();
   useEffect(() => {
@@ -730,7 +726,8 @@ export function ResearchAssistant({
         // 형식·글자 수 한도는 파일 서버·DB와 같은 공용 값(lib/attachment-limits, QA-27)을 씁니다.
         const ext = attachmentExt(file.name);
         const type = attachmentMime(ext);
-        if (!type) throw new Error(t("PDF, TXT, MD 파일만 첨부할 수 있어요."));
+        if (!type)
+          throw new Error(t("PDF, TXT, MD 파일만 첨부할 수 있어요."));
         let text = "";
         const cleanFile = new File([file], file.name, { type });
         if (ext === "pdf") {
@@ -802,7 +799,9 @@ export function ResearchAssistant({
         });
         const aiText = extracted.answer?.trim();
         if (!aiText) {
-          throw new Error(t("문서에서 읽을 수 있는 내용을 찾지 못했어요."));
+          throw new Error(
+            t("문서에서 읽을 수 있는 내용을 찾지 못했어요."),
+          );
         }
         saved = await save("attachments", {
           ...saved,
@@ -824,11 +823,7 @@ export function ResearchAssistant({
     } catch (e) {
       const message = (e as Error).message;
       // 앞서 올린 파일의 재시도는 새로 고른 파일과 함께 표시하지 않아요.
-      if (
-        !file ||
-        !previousPending ||
-        pendingFile.current !== previousPending
-      ) {
+      if (!file || !previousPending || pendingFile.current !== previousPending) {
         setAttachmentError(message);
       }
       setError(message);
@@ -1760,26 +1755,17 @@ export function ResearchAssistant({
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            {/* 빈 대화(피그마 프레임 993:634)에는 닫기만 둡니다. 대화나 쓰던 질문이 생기면 새 대화·창 크기 버튼이 나와요. */}
-            {(messages.length > 0 ||
-              !!draft.trim() ||
-              panelView !== "chat") && (
-              <>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("새 대화")}
-                  title={t("새 대화")}
-                  disabled={running}
-                  onClick={() => void startNew()}
-                >
-                  <Icon name="plus" size={18} />
-                </Button>
-                <PanelModeActions
-                  onBack={panelNav.canGoBack ? panelNav.back : undefined}
-                />
-              </>
-            )}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("새 대화")}
+              title={t("새 대화")}
+              disabled={running}
+              onClick={() => void startNew()}
+            >
+              <Icon name="plus" size={18} />
+            </Button>
+            <PanelModeActions onBack={panelNav.canGoBack ? panelNav.back : undefined} />
             <Button
               variant="ghost"
               size="icon-sm"
@@ -1820,57 +1806,46 @@ export function ResearchAssistant({
         >
           {running && !messages.length ? null : !messages.length ? (
             <div className="assistant-welcome">
-              {/* 피그마 프레임 993:643: 섹션 머리 + 아이콘 칸 · 제목 · 근거 한 줄 · 화살표 목록 */}
-              {unavailable ? (
-                <p className="assistant-welcome-note">
-                  {agent.name
-                    ? t("{name}에게 물어보세요", { name: agent.name })
-                    : t("이 연구의 미팅 기록·글·자료를 모두 읽고 답해요.")}
-                </p>
-              ) : (
-                <>
-                  <h2 className="assistant-welcome-label">
-                    {t("지금 할 수 있는 일")}
-                  </h2>
-                  <div className="assistant-prompts" role="list">
-                    {/* 지금 화면과 기록에 맞춰 해 볼 만한 것(06 §2.6). 없으면 늘 쓰는 예시 질문. */}
-                    {(starters.length
-                      ? starters
-                      : GENERIC_STARTERS.map((prompt) => ({
-                          id: prompt,
-                          label: prompt,
-                          prompt,
-                        }))
-                    ).map((starter: Starter) => (
-                      <div
-                        key={starter.id}
-                        role="listitem"
-                        className="contents"
+              {/* 12-03 토스증권 옆 창 구성: 마스코트·큰 인사 없이 한 줄 안내 + 섹션 머리 + 목록 행. */}
+              <p className="assistant-welcome-note">
+                {agent.name
+                  ? t("{name}에게 물어보세요", { name: agent.name })
+                  : t("이 연구의 미팅 기록·글·자료를 모두 읽고 답해요.")}
+              </p>
+              {!unavailable && (
+                <h2 className="assistant-welcome-label">
+                  {t("이렇게 물어볼 수 있어요")}
+                </h2>
+              )}
+              {!unavailable && (
+                <div className="assistant-prompts" role="list">
+                  {/* 지금 화면과 기록에 맞춰 해 볼 만한 것(06 §2.6). 없으면 늘 쓰는 예시 질문. */}
+                  {(starters.length
+                    ? starters
+                    : GENERIC_STARTERS.map((prompt) => ({
+                        id: prompt,
+                        label: prompt,
+                        prompt,
+                      }))
+                  ).map((starter: Starter) => (
+                    <div key={starter.id} role="listitem" className="contents">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectComposerCommand(starter.mode);
+                          setDraft(starter.prompt);
+                          composerRef.current?.focus();
+                        }}
                       >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            selectComposerCommand(starter.mode);
-                            setDraft(starter.prompt);
-                            composerRef.current?.focus();
-                          }}
-                        >
-                          <span
-                            className="assistant-prompt-icon"
-                            aria-hidden="true"
-                          >
-                            <Icon name={starter.icon ?? "chat"} size={20} />
-                          </span>
-                          <span className="assistant-prompt-copy">
-                            <span>{starter.label}</span>
-                            {starter.detail && <small>{starter.detail}</small>}
-                          </span>
-                          <Icon name="chevron-right" size={16} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </>
+                        <span className="assistant-prompt-icon" aria-hidden="true">
+                          <Icon name="chat" size={16} />
+                        </span>
+                        <span>{starter.label}</span>
+                        <Icon name="chevron-right" size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           ) : (
@@ -2104,63 +2079,7 @@ export function ResearchAssistant({
           className="assistant-unavailable"
           reason={unavailableReason}
         />
-        {/* 피그마 프레임 993:698: 입력창 위 빠른 동작 셋(녹음 · 카톡 붙여넣기 · 한글 파일) */}
-        {!unavailable && (
-          <div
-            className="assistant-quick"
-            role="group"
-            aria-label={t("빠른 입력")}
-          >
-            <Button
-              type="button"
-              variant="secondary"
-              size="xs"
-              aria-pressed={voiceOpen}
-              disabled={uploading || working}
-              onClick={() => {
-                if (!dictation.supported) {
-                  toast.info(
-                    t("이 브라우저에서는 음성 입력을 지원하지 않아요."),
-                  );
-                  return;
-                }
-                if (voiceOpen) dictation.stop();
-                setVoiceOpen((open) => !open);
-              }}
-            >
-              <Icon name="mic" size={14} />
-              {t("녹음")}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="xs"
-              disabled={uploading || working}
-              onClick={() => {
-                selectComposerCommand(undefined);
-                setDraft((current) =>
-                  current.trim()
-                    ? current
-                    : t("받은 카톡 피드백을 할 일로 나눠 줘:\n"),
-                );
-                composerRef.current?.focus();
-              }}
-            >
-              <Icon name="chat" size={14} />
-              {t("카톡 붙여넣기")}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="xs"
-              disabled={uploading || working}
-              onClick={() => openComposerFileDialog()}
-            >
-              <Icon name="file" size={14} />
-              {t("한글 파일")}
-            </Button>
-          </div>
-        )}
+        {/* 12-03: 입력창 위 첨부 상자·제안 줄은 뺐어요. 파일은 + 메뉴와 끌어 놓기로 붙여요. */}
         <div
           className="assistant-composer-wrap"
           // 끌어 놓기 이벤트만 받습니다(전체 속성을 펴면 키 입력·초점 처리가 입력창과 겹쳐요).
@@ -2248,11 +2167,7 @@ export function ResearchAssistant({
                   ? {
                       ...activeCommand,
                       icon: (
-                        <Icon
-                          name={activeCommand.icon}
-                          size={14}
-                          variant="fill"
-                        />
+                        <Icon name={activeCommand.icon} size={14} variant="fill" />
                       ),
                     }
                   : null
@@ -2267,7 +2182,7 @@ export function ResearchAssistant({
               placeholder={
                 webSearch
                   ? t("웹에서 확인할 내용을 적어 주세요")
-                  : t("피드백을 붙여 넣거나 물어보세요")
+                  : t("질문을 적거나 / 로 요청 고르기")
               }
               models={models.filter(isAIModelAvailable).map((model) => ({
                 name: researchModelLabel(model),
@@ -2360,9 +2275,11 @@ export function ResearchAssistant({
                   {
                     id: uid(),
                     text: text.trim(),
-                    mode: (isWeb || isCal || isDraft
-                      ? "ask_research"
-                      : (command?.id ?? task)) as AIInput["mode"],
+                    mode: (
+                      isWeb || isCal || isDraft
+                        ? "ask_research"
+                        : (command?.id ?? task)
+                    ) as AIInput["mode"],
                     webSearch: isWeb,
                     calendar: isCal,
                     draft: isDraft,
@@ -2382,10 +2299,11 @@ export function ResearchAssistant({
                   !isCal &&
                   (options.command?.id === "draft" || drafting);
                 const success = await send(text, {
-                  mode: (isWeb || isCal || isDraft
-                    ? "ask_research"
-                    : (options.command?.id ??
-                      "ask_research")) as AIInput["mode"],
+                  mode: (
+                    isWeb || isCal || isDraft
+                      ? "ask_research"
+                      : (options.command?.id ?? "ask_research")
+                  ) as AIInput["mode"],
                   model: picked?.id,
                   thinking: options.effort ?? selection.thinking,
                   fromComposer: true,
@@ -2430,16 +2348,12 @@ export function ResearchAssistant({
             )}
           {webSearch && (
             <p className="assistant-web-scope">
-              {t(
-                "웹 검색에는 질문만 보내요. 선택한 연구 기록과 이전 대화는 보내지 않아요.",
-              )}
+              {t("웹 검색에는 질문만 보내요. 선택한 연구 기록과 이전 대화는 보내지 않아요.")}
             </p>
           )}
           {calendar && (
             <p className="assistant-web-scope">
-              {t(
-                "일정 확인에는 이 연구의 일정만 사용해요. 선택한 파일은 보내지 않아요.",
-              )}
+              {t("일정 확인에는 이 연구의 일정만 사용해요. 선택한 파일은 보내지 않아요.")}
             </p>
           )}
           {webSearch && (
@@ -2455,20 +2369,12 @@ export function ResearchAssistant({
               )}
             </p>
           )}
-          {/* 빈 대화에서는 프레임(993:720)처럼 안내 한 줄만, 답을 받은 뒤에는 이번 사용량을 보여 줘요. */}
-          {!unavailable &&
-            (lastRunId ? (
-              <AIComposerUsage
-                runId={lastRunId}
-                usedCredits={lastUsedCredits}
-              />
-            ) : (
-              <p className="assistant-footnote">
-                {t(
-                  "도우미가 나눈 항목은 내가 고르기 전까지 할 일이 되지 않아요.",
-                )}
-              </p>
-            ))}
+          {!unavailable && (
+            <AIComposerUsage
+              runId={lastRunId || undefined}
+              usedCredits={lastUsedCredits}
+            />
+          )}
           {voiceOpen && (
             <AIVoice
               demo={false}
@@ -2517,37 +2423,35 @@ export function ResearchAssistant({
                 : undefined,
             }}
           />
-        ) : (
-          error && (
-            <div className="rms-error" role="alert">
-              <span className="margin-error-content">
-                <AssistantMascot state="attention" size={36} />
-                <span>{error}</span>
-              </span>
-              {staleSource?.message === error ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={working}
-                  onClick={resendWithLatest}
-                >
-                  {t("다시 보내기")}
-                </Button>
-              ) : (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    pendingFile.current ? void attach() : void send()
-                  }
-                >
-                  {pendingFile.current
-                    ? t("등록 다시 시도")
-                    : t("질문 다시 보내기")}
-                </Button>
-              )}
-            </div>
-          )
+        ) : error && (
+          <div className="rms-error" role="alert">
+            <span className="margin-error-content">
+              <AssistantMascot state="attention" size={36} />
+              <span>{error}</span>
+            </span>
+            {staleSource?.message === error ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={working}
+                onClick={resendWithLatest}
+              >
+                {t("다시 보내기")}
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  pendingFile.current ? void attach() : void send()
+                }
+              >
+                {pendingFile.current
+                  ? t("등록 다시 시도")
+                  : t("질문 다시 보내기")}
+              </Button>
+            )}
+          </div>
         )}
       </section>
       <input
