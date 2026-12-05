@@ -614,6 +614,15 @@ export interface WorkspaceData {
   responses: ReviewResponse[];
   comments: ReviewComment[];
   reads: ReviewRead[];
+  /**
+   * 이 계정이 받는 교수로 지정됐지만 공유가 중지돼 지금 볼 수 없는 검토 요청에 담긴
+   * 수정 결과(QA-32). 화면이 '아직 검토 요청 전'으로 잘못 보이지 않게 씁니다.
+   */
+  hiddenReviewResults?: HiddenReviewResult[];
+}
+export interface HiddenReviewResult {
+  resultId: ID;
+  status: ReviewRequest["status"];
 }
 export interface AppUser {
   preferences?: Record<string, string | boolean>;

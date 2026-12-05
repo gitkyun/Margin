@@ -50,6 +50,7 @@ import {
 } from "@/lib/scholar/citation-share";
 // 창의 모양(공개 미리보기·수정 결과 고르기)은 검토 화면과 같은 스타일 파일에 있습니다. 이 파일은 창을 열 때만 불러옵니다.
 import "@/pages/reviews/reviews.css";
+import { stripChatHeader } from "@/lib/memo-selection";
 
 /**
  * 검토 요청 만들기 창(01 §3.3 `new=review`). 예전 검토 요청 화면에 있던 창을 그대로 옮겼습니다:
@@ -128,7 +129,10 @@ export function ReviewComposeDialog({
     const ids = [...new Set(initialResultIds)].filter((id) =>
       results.some((r) => r.id === id),
     );
-    const first = results.find((r) => r.id === ids[0])?.title ?? t("수정 결과");
+    // 카톡 머리가 붙은 제목이 검토 제목으로 따라오지 않게 해요(QA-60).
+    const first = stripChatHeader(
+      results.find((r) => r.id === ids[0])?.title ?? t("수정 결과"),
+    );
     setSelected(ids);
     setEmail(professors[0] ?? "");
     setTitle(

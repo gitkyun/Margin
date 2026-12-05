@@ -106,6 +106,9 @@ import { ReviewNotifyBar } from "./ReviewNotifyBar";
 import { ColumnResizer } from "./ColumnResizer";
 import { useResponseWidth } from "./column-width";
 import { firstLine, splitPageReferences } from "./review-text";
+import { reviewDecision } from "@/lib/home-inbox";
+import { feedbackTask, reviewFeedbackIds } from "@/lib/review-task";
+import { unchangedSinceRound } from "@/lib/recheck-change";
 
 /** 맥에서는 ⌘, 그 밖에서는 Ctrl을 안내해요. */
 /** 댓글 id → PDF 핀 번호. 댓글 속 위치 표시를 PDF의 같은 번호 배지로 보여 줘요. */
@@ -512,6 +515,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     recheck,
     setSharing,
     markRead,
+    save,
+    remove,
   } = context;
   const request = data.reviews.find((r) => r.id === requestId);
   const back = useBackState();
@@ -658,6 +663,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   );
   // 근거 문제는 창 안의 경고 문장이 알려 주므로 그 문장과 버튼을 잇습니다.
   const recheckIssue = privateResult ? evidenceIssue(privateResult, data) : "";
+  const recheckUnchanged = unchangedSinceRound(rounds[0], privateResult);
   const evidenceWarningId = useId();
   const recheckReason = useDisabledReason(
     !busy &&
@@ -1036,6 +1042,32 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       next.delete("round");
       setParams(next);
     }
+  };
+  const addResponseTask = async () => {
+    if (!request || !item || !response) return;
+    const task = feedbackTask(request.researchId, {
+      title: reviewDecision({
+        kind: "response",
+        tone: "amber",
+        title: item.title,
+      }).taskTitle,
+      description: response.comment,
+      feedbackIds: reviewFeedbackIds(data, item.id),
+    });
+    await runBusy("task", async () => {
+      try {
+        const saved = await save("tasks", task);
+        toast.success(t("할 일을 추가했어요."), {
+          duration: 6000,
+          action: {
+            label: t("되돌리기"),
+            onClick: () => void remove("tasks", saved.id),
+          },
+        });
+      } catch (failure) {
+        toast.error(errorText(failure));
+      }
+    });
   };
   const loadHistory = async () => {
     if (!round) return;
@@ -1579,17 +1611,31 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       교수 결과와 학생의 수정 결과 상태는 합치지 않고 길만 이어 줍니다. */}
                   {canManageSending &&
                     response?.result === "changes_requested" &&
-                    privateResult && (
-                      <span className="review-fit-button">
-                        <Button asChild variant="outline" size="sm">
-                          <Link
-                            to={`/r/${request.researchId}/results/${privateResult.id}`}
-                            state={back(request.title)}
+                    (privateResult || item) && (
+                      <span className="review-fit-button review-response-actions">
+                        {privateResult && (
+                          <Button asChild variant="outline" size="sm">
+                            <Link
+                              to={`/r/${request.researchId}/results/${privateResult.id}`}
+                              state={back(request.title)}
+                            >
+                              {t("수정 결과에서 고치기")}
+                              <Icon name="arrow-right" size={14} />
+                            </Link>
+                          </Button>
+                        )}
+                        {/* 홈 알림·항목 상세와 같은 방식으로 할 일을 만들고 피드백에 이어요(QA-30). */}
+                        {item && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={!!busy}
+                            onClick={addResponseTask}
                           >
-                            {t("수정 결과에서 고치기")}
-                            <Icon name="arrow-right" size={14} />
-                          </Link>
-                        </Button>
+                            <Icon name="plus" size={14} />
+                            {busy === "task" ? t("추가하는 중") : t("할 일 추가")}
+                          </Button>
+                        )}
                       </span>
                     )}
                   {canRespond ? (
@@ -2110,6 +2156,28 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           {privateResult ? (
             <>
               <DialogBody>
+                {/* 지난 차수와 같은 버전·설명이면 고칠 곳을 먼저 권해요. 보내기는 막지 않아요(QA-41). */}
+                {recheckUnchanged && (
+                  <>
+                    <p className="review-evidence-warning" role="status">
+                      {t(
+                        "{number}차 검토와 버전·설명이 같아요. 고친 내용을 수정 결과에 먼저 적어 두면 교수님이 바뀐 점을 알 수 있어요. 그대로 보내도 돼요.",
+                        { number: rounds[0]?.number ?? 1 },
+                      )}
+                    </p>
+                    <span className="review-fit-button">
+                      <Button asChild variant="outline" size="sm">
+                        <Link
+                          to={`/r/${request.researchId}/results/${privateResult.id}`}
+                          state={back(request.title)}
+                        >
+                          {t("수정 결과에서 고치기")}
+                          <Icon name="arrow-right" size={14} />
+                        </Link>
+                      </Button>
+                    </span>
+                  </>
+                )}
                 <div className="review-preview-item">
                   <span className="meta">
                     {t("{number}차 검토에 담길 수정 결과", {
@@ -2141,13 +2209,15 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       {recheckIssue}
                     </p>
                   )}
-                  <TextLink
-                    to={`/r/${request.researchId}/results/${privateResult.id}`}
-                    state={back(request.title)}
-                  >
-                    {t("수정 결과에서 고치기")}
-                    <Icon name="arrow-right" size={14} />
-                  </TextLink>
+                  {!recheckUnchanged && (
+                    <TextLink
+                      to={`/r/${request.researchId}/results/${privateResult.id}`}
+                      state={back(request.title)}
+                    >
+                      {t("수정 결과에서 고치기")}
+                      <Icon name="arrow-right" size={14} />
+                    </TextLink>
+                  )}
                 </div>
                 <label className="review-recheck-confirmation">
                   <Checkbox

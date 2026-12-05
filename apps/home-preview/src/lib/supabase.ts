@@ -22,6 +22,10 @@ export function assertConnected() {
     );
   return supabase;
 }
+/** 화면 문구(한국어·일본어)가 들어 있는지. 영어 원문만 있는 메시지를 가려내요. */
+const LOCALIZED = /[\u3131-\u318e\uac00-\ud7a3\u3040-\u30ff\u4e00-\u9fff]/u;
+const KEPT_NOTE = () => t("입력한 내용은 그대로 있어요.");
+
 export function friendlyError(error: unknown): string {
   const raw =
     error instanceof Error
@@ -29,7 +33,14 @@ export function friendlyError(error: unknown): string {
       : typeof error === "string"
         ? error
         : t("요청을 처리하지 못했어요. 다시 시도해 주세요.");
+  const name = error instanceof Error ? error.name : "";
   const message = localizeServerMessage(raw);
+  // 브라우저 저장 공간(IndexedDB·localStorage)이 가득 찼을 때 (QA-40)
+  if (
+    name === "QuotaExceededError" ||
+    /quota|storage.*full|disk.*full/i.test(message)
+  )
+    return `${t("브라우저 저장 공간이 가득 차서 저장하지 못했어요. 쓰지 않는 탭이나 사이트 데이터를 정리한 뒤 다시 시도해 주세요.")} ${KEPT_NOTE()}`;
   if (/fetch|network|Failed to|Load failed/i.test(message))
     return t(
       "서버에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.",
@@ -44,9 +55,19 @@ export function friendlyError(error: unknown): string {
     return t(
       "다른 창에서 내용이 바뀌었어요. 지금 쓴 내용을 복사해 둔 뒤 새로고침해 주세요.",
     );
-  return message.length > 220
-    ? t("요청을 처리하지 못했어요. 입력한 내용은 그대로 있어요.")
-    : message;
+  // 모르는 영어 원문은 그대로 보여 주지 않아요 (QA-40)
+  if (message.length > 220 || !LOCALIZED.test(message))
+    return `${t("예상하지 못한 문제로 요청을 마치지 못했어요. 잠시 뒤 다시 시도해 주세요.")} ${KEPT_NOTE()}`;
+  return message;
+}
+
+/**
+ * friendlyError에 그 화면만의 보존 안내를 붙여요. 일반 보존 안내가 이미
+ * 들어 있으면 같은 말이 두 번 나오지 않게 빼고 붙여요.
+ */
+export function friendlyErrorWith(error: unknown, note: string): string {
+  const message = friendlyError(error).replace(` ${KEPT_NOTE()}`, "");
+  return `${message} ${note}`;
 }
 
 /** Verify the current password without replacing the app's active session. */
