@@ -12,7 +12,7 @@
 
 | 부품 | 실제 연결 | 제품 기능에 따른 차이 |
 | --- | --- | --- |
-| [profile-dropdown](https://kokonutui.com/r/profile-dropdown.json) | `WorkspaceShell.tsx` | 계정 전환·상태 변경 제외. 한 계정과 실제 설정/로그아웃 연결. 사이드바 아래에서 위로 열리도록 위치만 연결. |
+| [profile-dropdown](https://kokonutui.com/r/profile-dropdown.json) | **지금 앱에서 안 씀**(2026-12-02 `AccountMenuPanel.tsx`로 대체, 디자인 시스템 카탈로그 `design-system/pages/kokonut-components.tsx`에만 남음). 도입 당시: `WorkspaceShell.tsx` | 계정 전환·상태 변경 제외. 한 계정과 실제 설정/로그아웃 연결. 사이드바 아래에서 위로 열리도록 위치만 연결. |
 | [switch-button](https://kokonutui.com/r/switch-button.json) | `ThemeSwitch.tsx` | 원본 SVG·View Transitions. 기존 테마 제공자의 data-theme와 연결. |
 | [ai-prompt](https://kokonutui.com/r/ai-prompt.json) | `ResearchAssistant.tsx` | 원본 입력창의 실제 모델·깊이·명령·첨부·중단/대기 연결. 후속 사용자 요청으로 최대 760px 가변 폭, 이전 모델/깊이 두 칩, 왼쪽 음성, 위 추천/아래 사용량으로 명시적 조정. |
 | [ai-input-search](https://kokonutui.com/r/ai-input-search.json) | `ResearchAssistant.tsx` | 근거가 있거나 요청 종류를 고른 경우 원본 검색 입력창. 원본 두 입력창을 한 부품으로 재조립하지 않음. |
@@ -88,5 +88,5 @@
 | 부품 | IA v2 전 | 지금(IA v2) |
 | --- | --- | --- |
 | 연구 도우미 부품(ai-prompt·ai-input-search·ai-message-queue·ai-attachment·ai-voice·ai-tool-calls·ai-citations, 모델·깊이 두 칩) | 전체 화면 `ResearchAssistant.tsx` | **[4·5단계 적용]** 오른쪽 사이드 창 안에서만 그림(`components/assistant/AssistantSidePanel.tsx` → `pages/ResearchAssistant.tsx`). 예전 전체 화면과 `variant`는 5단계(#158)에 지움. 입력창·메시지·대기 줄·첨부·음성·모델·깊이 부품과 그 구조·치수·동작은 바꾸지 않았고, 원본과의 차이는 바깥 틀뿐: 페이지 머리 대신 창 머리(제목·대화 기록·새 대화·닫기 아이콘), 대화 영역 높이를 창 높이에 맞춤, 대화·제안·실행 내역을 창 안의 보기로 둠(휴대폰 층에서는 [⋯] 메뉴). 기본 폭 312px에서 입력창이 넘치지 않음을 확인해 360px 예외는 쓰지 않음([10](ia-v2/10-build-plan.md) §7 V7). 파일 위치(`components/shell/panels/assistant/*`)로는 옮기지 않았고 지금 경로가 기준임 |
-| profile-dropdown(계정 메뉴) | 사이드바 아래에서 위로 열림 | **[0단계 적용]** 상단 줄 오른쪽 끝 아바타(32px)에서 아래로 열림([02](ia-v2/02-shell.md) §3.6). 원본과의 차이: `placement` 옵션 하나를 더해 `"bottom"`일 때 패널을 버튼의 오른쪽 위 모서리에 붙이고 `clip-path` 자라는 방향만 아래로 바꿈(구조·치수·모션 값은 원본 그대로). 여는 버튼의 이름·이메일·화살표는 `shell.css`에서 숨겨 아바타만 보임 |
+| profile-dropdown(계정 메뉴) | 사이드바 아래에서 위로 열림 | **2026-12-02부터 연결 안 됨**: 계정 메뉴는 패딩 부품 `AccountMenuPanel.tsx`(Kokonut 대체, 081967f)이고 이 부품은 카탈로그에만 남음. 아래는 그 전 기록. **[0단계 적용]** 상단 줄 오른쪽 끝 아바타(32px)에서 아래로 열림([02](ia-v2/02-shell.md) §3.6). 원본과의 차이: `placement` 옵션 하나를 더해 `"bottom"`일 때 패널을 버튼의 오른쪽 위 모서리에 붙이고 `clip-path` 자라는 방향만 아래로 바꿈(구조·치수·모션 값은 원본 그대로). 여는 버튼의 이름·이메일·화살표는 `shell.css`에서 숨겨 아바타만 보임 |
 | ai-handoff · ai-loading · 입력창 안 ai-context-meter 고리 | 쓰지 않음 | 계속 쓰지 않음([06](ia-v2/06-assistant.md) §1) |

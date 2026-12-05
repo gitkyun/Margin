@@ -844,6 +844,14 @@ test('Wave 2 Slice 1: new materials default to private, keep existing shared vis
  assert.equal(await call('rms_can_read_record',[sharedMeetingId]),true)
  assert.equal(await call('rms_can_read_record',[privVerId]),false)
  assert.equal(await call('rms_can_read_file',[privPath]),false)
+ // 4-1) 2026-12-05 통합 검수 QA-04: 공동연구자가 그 공유 미팅의 메모를 고쳐 저장할 수 있어야 한다(연결은 그대로)
+ const sharedMeeting=(await call('rms_bootstrap')).meetings.find(m=>m.id===sharedMeetingId)
+ assert.ok(sharedMeeting,'공동연구자에게 공유 미팅이 보여야 한다')
+ const savedByCoauthor=await save('meetings',{...sharedMeeting,memo:'공동연구자가 덧붙인 메모'})
+ assert.equal(savedByCoauthor.memo,'공동연구자가 덧붙인 메모')
+ assert.deepEqual(savedByCoauthor.versionIds,[privVerId])
+ // 연결을 새로 바꾸는 것은 여전히 막는다: 공동연구자가 못 읽는 버전을 새로 붙일 수 없다
+ await failure(()=>save('meetings',{...savedByCoauthor,versionIds:[privVerId,'d0000000-0000-4000-8000-00000000dead']}),'22023')
 
  // 5) private 자료로 교수 검토 스냅샷을 공유해도 지정 교수만 스냅샷 파일을 읽을 수 있고, 원본 Material은 private 유지
  await as(ids.student)
