@@ -80,30 +80,13 @@ test("전체 할 일에서 기록 출처로 거르고, 빈 검색을 해제한 �
   await expect(task.getByRole("link")).toBeInViewport();
 });
 
-test("홈의 지난 미팅을 누르면 해당 미팅의 기록을 연다", async ({ page }) => {
-  await openSample(page);
-  await page.getByRole("tab", { name: "최근 미팅" }).click();
-  await page.getByRole("link", { name: /제5차 논문 지도/ }).click();
-  await expect(page).toHaveURL(/\/meetings\/[0-9a-f-]{36}\?tab=record$/);
-  await expect(page.getByRole("heading", { name: "제5차 논문 지도" })).toBeVisible();
-  await expect(page.locator("#meeting-recording")).toBeVisible();
-});
-
-test("옛 홈 알림에서 상단 전체 알림 창을 열고 홈으로 돌아온다", async ({
-  page,
-}) => {
+test("홈의 지난번 말씀을 누르면 홈 위에 그 피드백 상세를 연다", async ({ page }) => {
   const base = await openSample(page);
-  await page.goto(base + "?tab=alerts");
-  await page.getByRole("link", { name: "알림 전체 보기" }).click();
-  const sheet = page.getByRole("dialog", { name: "알림", exact: true });
-  await expect(sheet).toBeVisible();
-  await expect(page).toHaveURL(/\?tab=alerts$/);
-  await page.keyboard.press("Escape");
-  await expect(sheet).toBeHidden();
-  await expect(page.getByRole("tab", { name: /알림/ })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  const said = page.locator(".hm-said .hm-said-text").first();
+  await expect(said).toBeVisible();
+  await said.click();
+  await expect(page).toHaveURL(new RegExp(`${base}\\?detail=feedback:`));
+  await expect(page.locator(".hm-home")).toBeVisible();
 });
 
 test("완료한 할 일을 같은 탭에서 새로고침한 뒤 완료 직전 상태로 되돌린다", async ({

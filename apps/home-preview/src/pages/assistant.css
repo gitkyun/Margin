@@ -2174,7 +2174,10 @@
   }
   .assistant-welcome h2 {
     margin: var(--spacing-16) 0 var(--spacing-4);
-    font-size: var(--typography-heading2-fontSize, var(--typography-title3-fontSize));
+    font-size: var(
+      --typography-heading2-fontSize,
+      var(--typography-title3-fontSize)
+    );
     line-height: var(--typography-heading2-lineHeight, 1.35);
     letter-spacing: var(--typography-heading2-letterSpacing, -0.02em);
   }
@@ -2205,7 +2208,8 @@
     color: var(--text);
     text-align: start;
     white-space: normal;
-    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+    transition: background-color var(--motion-duration-micro)
+      var(--motion-ease-standard);
   }
   .assistant-prompts button > span {
     flex: 1;
@@ -2292,5 +2296,67 @@
   .assistant-prompts button > svg:last-child {
     opacity: 1;
     color: var(--text-tertiary);
+  }
+}
+
+/* 피그마 프레임 993:634(옆 창 빈 대화): 섹션 머리 → 40px 아이콘 칸 · 제목 · 근거 한 줄 · 화살표,
+   줄 사이 1px 선. 입력창 위 빠른 동작 알약 셋과 아래 안내 한 줄. */
+@layer margin {
+  .assistant-welcome .assistant-welcome-label {
+    margin: var(--spacing-8) 0 var(--spacing-4);
+    padding-top: var(--spacing-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .assistant-prompts > [role="listitem"] + [role="listitem"] > button {
+    border-top: 1px solid var(--line-strong);
+  }
+  .assistant-prompts button {
+    min-height: 62px;
+    margin-inline: calc(var(--spacing-8) * -1);
+    padding: var(--spacing-10) var(--spacing-8);
+    border-radius: var(--radius-12);
+  }
+  .assistant-prompts button > .assistant-prompt-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-12);
+  }
+  .assistant-prompts button > .assistant-prompt-copy {
+    display: grid;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+  .assistant-prompt-copy > span,
+  .assistant-prompt-copy > small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .assistant-prompt-copy > span {
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 500;
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .assistant-prompt-copy > small {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 400;
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .assistant-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-6);
+    padding-top: var(--spacing-16);
+  }
+  .assistant-footnote {
+    margin: var(--spacing-8) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: 1.125rem;
   }
 }

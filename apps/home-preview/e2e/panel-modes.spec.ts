@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { placePanelLeft } from "./support/panel-side";
 
 async function openResearch(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
@@ -40,7 +41,7 @@ test("1440px에서 기본 → 넓게 → 집중 → Esc 두 번 뒤 원고의 �
   const editor = page.locator(".rms-document-editor");
   await expect(editor).toBeVisible();
   if (!(await panel(page).isVisible())) {
-    await rail(page).getByRole("button", { name: "사이드 창 펼치기" }).click();
+    await rail(page).getByRole("button", { name: "할 일", exact: true }).click();
   }
   await expectPanelWidth(page, 440);
   const paragraphs = Array.from(
@@ -82,7 +83,7 @@ test("1440px에서 기본 → 넓게 → 집중 → Esc 두 번 뒤 원고의 �
   await action(page, "크게 보기").click();
   await expect(main(page)).toHaveAttribute("inert", "");
   await expect(main(page)).toBeHidden();
-  await expectPanelWidth(page, 1380);
+  await expectPanelWidth(page, 1376);
   const topbar = page.locator(".ia-topbar");
   await expect(topbar).toBeVisible();
   await topbar.getByRole("link", { name: "홈", exact: true }).click({ trial: true });
@@ -120,7 +121,7 @@ test("1280px에서 넓게 폭은 580px까지이며 별도 키에 저장한다", 
   await expect(main(page)).toBeVisible();
   await expect
     .poll(async () => (await main(page).boundingBox())?.width)
-    .toBe(640);
+    .toBe(636);
   expect(
     await page.evaluate(() => localStorage.getItem("margin-panel-width-wide")),
   ).toBe(String(cap));
@@ -147,7 +148,7 @@ test("1100px에서는 넓게 창이 본문을 밀지 않고 화면 안에 겹친
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(1100);
   await action(page, "크게 보기").click();
-  await expectPanelWidth(page, 1040);
+  await expectPanelWidth(page, 1036);
   const topbar = page.locator(".ia-topbar");
   await topbar.getByRole("link", { name: "홈", exact: true }).click({ trial: true });
   expect((await panel(page).boundingBox())!.y).toBeGreaterThanOrEqual((await topbar.boundingBox())!.height);
@@ -159,22 +160,14 @@ test("왼쪽 창의 집중 보기는 레일 옆에 펼쳐지고 탭을 바꾸면
 }) => {
   const base = await openResearch(page, 1440, 900);
   await page.goto(`${base}?panel=tasks`);
-  await rail(page).getByRole("button", { name: "화면 배치" }).click();
-  await page.getByRole("menuitemradio", { name: "왼쪽" }).click();
-  await expect(shell(page)).toHaveAttribute("data-panel-side", "left");
+  await placePanelLeft(page);
   await action(page, "넓게 보기").click();
   await expectPanelWidth(page, 560);
-  await rail(page)
-    .getByRole("button", { name: "결정·질문", exact: true })
-    .click();
+  await rail(page).getByRole("button", { name: "원고", exact: true }).click();
   await expect(shell(page)).toHaveAttribute("data-panel-mode", "wide");
   await action(page, "크게 보기").click();
-  await expectPanelWidth(page, 1380);
-  expect((await panel(page).boundingBox())?.x).toBe(60);
-  await rail(page).getByRole("button", { name: "화면 배치" }).click();
-  await expect(page.getByRole("menuitemradio", { name: "왼쪽" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("menuitemradio", { name: "왼쪽" })).toBeHidden();
+  await expectPanelWidth(page, 1376);
+  expect((await panel(page).boundingBox())?.x).toBe(64);
   await expect(shell(page)).toHaveAttribute("data-panel-mode", "focus");
   await rail(page).getByRole("button", { name: "할 일", exact: true }).click();
   await expect(shell(page)).toHaveAttribute("data-panel-mode", "default");

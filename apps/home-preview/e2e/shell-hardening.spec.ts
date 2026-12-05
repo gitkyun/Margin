@@ -111,10 +111,9 @@ test("RQA-001: Dock 높이가 바뀌면 --dock-height와 토스트 위치가 함
 test("RQA-001 데스크톱 1440: 토스트는 Dock 없이 우하단 24px 간격에 있다", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openResearch(page);
-  await page.locator('button[aria-label$=" 완료"]').first().click().catch(async () => {
-    await page.getByRole("link", { name: "할 일 전체 보기", exact: true }).click();
-    await page.locator('button[aria-label$=" 완료"]').first().click();
-  });
+  // 홈에는 할 일 완료 버튼이 없어요(프레임 993:285). 할 일 화면에서 하나를 끝내 토스트를 띄웁니다.
+  await page.goto(new URL(page.url()).pathname.replace(/\/$/, "") + "/tasks");
+  await page.locator("main").getByRole("checkbox", { name: / 완료$/ }).first().click();
   const toast = page.locator("[data-sonner-toast]").first();
   await settleToast(page);
   const r = await toast.evaluate((el) => {
@@ -223,9 +222,12 @@ test("RQA-005 1280 패널 600: 일본어 TopBar 메뉴는 스크롤바가 보이
     const n = document.querySelector<HTMLElement>(".ia-nav")!;
     return { scrollWidth: n.scrollWidth, clientWidth: n.clientWidth, overflowX: getComputedStyle(n).overflowX, scrollbar: getComputedStyle(n).scrollbarWidth };
   });
-  expect(nav.overflowX).toBe("auto");
-  // 숨겨진 부분이 있다면 스크롤바 표시(thin)로 드러나야 한다(완전히 숨기지 않음)
-  if (nav.scrollWidth > nav.clientWidth + 1) expect(nav.scrollbar).toBe("thin");
+  // 프레임 993:285 이후 상단 줄은 화면 전체 폭이라 1280에서도 메뉴가 넘치지 않을 수 있어요.
+  // 숨겨진 부분이 있다면 가로 스크롤 + 스크롤바 표시(thin)로 드러나야 한다(완전히 숨기지 않음)
+  if (nav.scrollWidth > nav.clientWidth + 1) {
+    expect(nav.overflowX).toBe("auto");
+    expect(nav.scrollbar).toBe("thin");
+  }
   await page.evaluate(() => { document.querySelector<HTMLElement>(".ia-nav")!.scrollLeft = 9999; });
   expect(await isPointerReachable(page, ".ia-nav .ia-nav-item:last-child")).toBe(true);
 });

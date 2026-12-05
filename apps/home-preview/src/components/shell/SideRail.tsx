@@ -7,28 +7,11 @@ import {
   type ReactNode,
 } from "react";
 import { useLocation } from "react-router-dom";
-import { toast } from "sonner";
 import { t } from "@/lib/i18n";
-import { friendlyError } from "@/lib/supabase";
-import { useWorkspace } from "@/lib/workspace";
-import {
-  savePanelSide,
-  setPanelSide,
-  usePanelSide,
-  type PanelSide,
-} from "@/lib/panel-side";
+import { usePanelSide } from "@/lib/panel-side";
 import { Icon } from "../icons";
 import { useOpenSettings } from "../settings/SettingsDialog";
 import { Hint } from "../ui/hint";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-
 
 export type RailTab = SidePanelTab;
 
@@ -57,10 +40,6 @@ export function SideRail({
   openTab = null,
   onTab,
   contextualItems = [],
-  panelWidth = null,
-  onResetPanelWidth,
-  panelOpen = false,
-  onTogglePanel,
   onFeedback,
 }: SideRailProps) {
   const side = usePanelSide();
@@ -109,35 +88,7 @@ export function SideRail({
       onKeyDown={onKeyDown}
       onFocus={onFocus}
     >
-      {onTogglePanel && (
-        <div className="ia-rail-push">
-          <Hint
-            label={panelOpen ? t("사이드 창 접기") : t("사이드 창 펼치기")}
-            position={side === "left" ? "right-center" : "left-center"}
-          >
-            <button
-              type="button"
-              className="ia-rail-item ia-rail-push-button"
-              aria-label={
-                panelOpen ? t("사이드 창 접기") : t("사이드 창 펼치기")
-              }
-              aria-expanded={panelOpen}
-              aria-controls="margin-panel"
-              onClick={onTogglePanel}
-            >
-              {/* 창을 레일 쪽으로 밀어 넣는 방향(오른쪽 배치면 ≫) */}
-              <Icon
-                name={
-                  (side === "left") === panelOpen
-                    ? "chevrons-left"
-                    : "chevrons-right"
-                }
-                size={16}
-              />
-            </button>
-          </Hint>
-        </div>
-      )}
+      {/* 프레임에는 맨 위 밀기 버튼이 없어요. 창은 창 머리의 닫기(✕)로 닫아요. */}
       {onTab && (
         <>
           <RailButton
@@ -157,21 +108,19 @@ export function SideRail({
               onClick={() => onTab(tab)}
             />
           ))}
+          {/* 피그마 프레임 993:726: 도우미 · 고칠 것 · 자료. 읽어 주는 이름은 여는 창 제목(할 일 · 원고, QA-12)과 같게 둡니다.
+              결정·질문 창은 주소(?panel=log)와 미팅 기록에서 엽니다. */}
           <RailButton
             icon="tasks"
-            label={t("할 일")}
+            label={t("고칠 것")}
+            name={t("할 일")}
             pressed={openTab === "tasks"}
             onClick={() => onTab("tasks")}
           />
           <RailButton
-            icon="flag"
-            label={t("결정·질문")}
-            pressed={openTab === "log"}
-            onClick={() => onTab("log")}
-          />
-          <RailButton
             icon="folder"
-            label={t("원고")}
+            label={t("자료")}
+            name={t("원고")}
             pressed={openTab === "materials"}
             onClick={() => onTab("materials")}
           />
@@ -197,10 +146,6 @@ export function SideRail({
         </a>
       )}
       <div className="ia-rail-squares">
-        <LayoutMenu
-          panelWidth={panelWidth}
-          onResetPanelWidth={onResetPanelWidth}
-        />
         {researchId && (
           <Hint
             label={t("설정")}
@@ -270,72 +215,5 @@ function RailButton({
     >
       <RailFace icon={icon} label={label} active={pressed} />
     </button>
-  );
-}
-
-/**
- * 화면 배치 빠른 메뉴(02 §4.1 아래 묶음). 사이드 창 위치와 너비처럼 화면 표시만 다루고,
- * 연구 정보·사람·삭제 같은 연구 설정은 옆의 [설정]이 맡습니다.
- * 위치는 바로 틀에 보이고 계정에 저장해요. 저장에 실패하면 원래 위치로 되돌립니다.
- */
-function LayoutMenu({
-  panelWidth,
-  onResetPanelWidth,
-}: {
-  panelWidth: number | null;
-  onResetPanelWidth?: () => void;
-}) {
-  const { mode } = useWorkspace();
-  const side = usePanelSide();
-  const openSettings = useOpenSettings();
-  const choose = async (next: PanelSide) => {
-    if (next === side) return;
-    setPanelSide(next);
-    if (mode !== "connected") return;
-    try {
-      await savePanelSide(next);
-    } catch (error) {
-      setPanelSide(side);
-      toast.error(friendlyError(error));
-    }
-  };
-  return (
-    <DropdownMenu value={side}>
-      <DropdownMenuTrigger>
-        <button
-          type="button"
-          className="ia-rail-item ia-rail-square"
-          aria-label={t("화면 배치")}
-          aria-haspopup="menu"
-          title={t("화면 배치")}
-        >
-          <Icon name="panel" size={18} />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        side={side === "left" ? "right" : "left"}
-        align="end"
-        className="ia-layout-menu"
-      >
-        <DropdownMenuLabel>{t("사이드 창 위치")}</DropdownMenuLabel>
-        <DropdownMenuItem value="right" onSelect={() => void choose("right")}>
-          {t("오른쪽")}
-        </DropdownMenuItem>
-        <DropdownMenuItem value="left" onSelect={() => void choose("left")}>
-          {t("왼쪽")}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {panelWidth !== null && onResetPanelWidth && (
-          <DropdownMenuItem onSelect={onResetPanelWidth}>
-            <Icon name="refresh" size={16} />
-            {t("기본 너비로")}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem onSelect={() => openSettings("display")}>
-          <Icon name="settings" size={16} />
-          {t("화면 설정 모두 보기")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }
