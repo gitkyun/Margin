@@ -8,7 +8,7 @@
 - 화면 배치·메뉴·주소를 바꾸는 작업은 [IA v2 설계서](docs/design/ia-v2/00-README.md)를 먼저 읽는다.
 - 현재 GitHub 저장소는 공동작업 원본이다. `main`에서 직접 작업하지 않고 목적별 브랜치와 PR을 사용한다. 강제 push·이력 재작성 금지.
 - 변경마다 `CHANGELOG.md`의 Unreleased에 사용자에게 보이는 변경·버그·제약을 간결히 기록한다. 작업 이유와 검증은 PR에 적는다.
-- 앱 변경은 typecheck, test, test:backend, test:sites, build를 검사한다. 서버 권한 변경은 익명·다른 사용자·교수 접근을 검증한다.
+- 앱 변경은 typecheck, test, test:backend, test:sites, build, qa:l1(디자인 규칙, CI 차단)을 검사한다. 서버 권한 변경은 익명·다른 사용자·교수 접근을 검증한다.
 - 코드 검사·배포 성공·실제 브라우저·실제 마이크·실제 AI 호출을 구분한다. 미실행 검사를 성공으로 보고하지 않는다. PR에는 [검수 프로토콜](docs/review-protocol.md) §3의 변경 등급별 증거를 붙인다.
 - 개발 에이전트는 자기 PR을 최종 검수하지 않는다. 독립 검수자가 [코드 검수 기준](docs/code-review-rubric.md)·[화면 검수 기준](docs/design/design-review-rubric.md)으로 판정하고, P0·P1 확정 결함(FAIL)이 있는 PR은 사용자 예외 승인 없이 병합하지 않는다(2026-12-04).
 
