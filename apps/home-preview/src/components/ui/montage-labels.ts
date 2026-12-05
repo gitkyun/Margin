@@ -33,6 +33,7 @@ const FIXED: Record<string, () => string> = {
   "Close tooltip": () => t("도움말 닫기"),
   "Close snackbar": () => t("알림 닫기"),
   "Close toast": () => t("알림 닫기"),
+  Notifications: () => t("알림"),
   "file upload": () => t("파일 올리기"),
 };
 

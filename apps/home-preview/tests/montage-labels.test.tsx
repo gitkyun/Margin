@@ -47,6 +47,7 @@ describe("Montage 원본 영어 접근성 이름을 한국어로(QA-46)", () => 
     expect(koreanMontageLabel("Previous month")).toBe("이전 달");
     expect(koreanMontageLabel("Next month")).toBe("다음 달");
     expect(koreanMontageLabel("Select day")).toBe("날짜 고르기");
+    expect(koreanMontageLabel("Notifications")).toBe("알림");
     expect(koreanMontageLabel("2026 Year")).toBe("2026년");
     expect(koreanMontageLabel("이미 한국어")).toBeUndefined();
     const box = document.createElement("div");
