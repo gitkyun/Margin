@@ -71,9 +71,23 @@ export function AccountMenuPanel({
     return () => window.removeEventListener("resize", place);
   }, [open]);
 
+  // 패널은 자리(pos)를 잰 뒤에야 그려지므로, 첫 항목 초점은 패널이 생긴 다음 한 번만 옮겨요
+  // (2026-12-05 통합 검수 QA-02: 키보드로 열면 초점이 단추에 남아 ↓·Esc가 듣지 않았음).
+  const focusedOnOpen = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      focusedOnOpen.current = false;
+      return;
+    }
+    if (!pos || focusedOnOpen.current) return;
+    const first = panelRef.current?.querySelector<HTMLElement>("[data-menu-item]");
+    if (!first) return;
+    first.focus({ preventScroll: true });
+    focusedOnOpen.current = true;
+  }, [open, pos]);
+
   useEffect(() => {
     if (!open) return;
-    panelRef.current?.querySelector<HTMLElement>("[data-menu-item]")?.focus({ preventScroll: true });
     const onDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (panelRef.current?.contains(target) || triggerRef.current?.contains(target)) return;

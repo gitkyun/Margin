@@ -111,3 +111,56 @@ export function feedbackProgress(input: FeedbackProgressInput): ProgressStep[] {
     reviewStep(input),
   ];
 }
+
+/** 교수 응답 계산에 쓰는 기록들 */
+export interface ReviewLinks {
+  results: RevisionResult[];
+  reviewItems: ReviewItem[];
+  rounds: ReviewRound[];
+  responses: ReviewResponse[];
+}
+
+/**
+ * 교수의 최신 차수 응답이 '추가 수정 필요'인 피드백 id.
+ * 학생이 수정 결과를 남겨 상태가 '수정 결과 있음'이어도, 교수가 다시 고치라고 했으면
+ * 남은 피드백으로 돌아와야 합니다(명세 2.3·7.1, 2026-12-05 통합 검수 QA-03).
+ * 교수 결과는 학생 상태를 바꾸지 않고 따로 계산합니다(상태를 합치지 않는다는 제품 조건).
+ */
+export function feedbackNeedingRevision(
+  feedback: Feedback[],
+  links: ReviewLinks,
+): Set<string> {
+  const ids = new Set<string>();
+  for (const item of feedback) {
+    const results = links.results.filter(
+      (result) => !result.archivedAt && result.feedbackIds.includes(item.id),
+    );
+    if (!results.length) continue;
+    const step = reviewStep({
+      feedback: item,
+      plans: [],
+      tasks: [],
+      results,
+      reviewItems: links.reviewItems,
+      rounds: links.rounds,
+      responses: links.responses,
+    });
+    if (step.value === t("추가 수정 필요")) ids.add(item.id);
+  }
+  return ids;
+}
+
+/** 남은 피드백: 시작 전·진행 중, 또는 교수가 '추가 수정 필요'로 돌려보낸 것 */
+export function remainingFeedback(
+  feedback: Feedback[],
+  links: ReviewLinks,
+): Feedback[] {
+  const revise = feedbackNeedingRevision(feedback, links);
+  return feedback.filter(
+    (item) =>
+      !item.archivedAt &&
+      (item.status === "unprocessed" ||
+        item.status === "in_progress" ||
+        (item.status === "recorded" && revise.has(item.id))),
+  );
+}
