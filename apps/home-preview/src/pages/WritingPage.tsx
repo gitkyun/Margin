@@ -135,7 +135,7 @@ export function WritingPage() {
       <EmptyState
         title={t("글을 열 수 없어요")}
         description={t(
-          "보관했거나 볼 수 없는 글이에요. 글·자료 목록에서 다시 골라 주세요.",
+          "보관했거나 볼 수 없는 글이에요. 원고 목록에서 다시 골라 주세요.",
         )}
       />
     </div>

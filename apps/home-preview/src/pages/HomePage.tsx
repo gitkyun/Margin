@@ -755,7 +755,7 @@ function HomeLists({
               tasks: t("할 일"),
               alerts: t("알림"),
               meetings: t("최근 미팅"),
-              docs: t("최근 글·자료"),
+              docs: t("최근 원고"),
             }[key],
             count:
               key === "tasks"

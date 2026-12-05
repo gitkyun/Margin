@@ -114,7 +114,7 @@ export function MeetingsPage() {
     }
     if (result.reason === "pdf")
       toast.info(
-        t("PDF는 글·자료에 올린 뒤 연구 도우미에게 읽게 할 수 있어요."),
+        t("PDF는 원고에 올린 뒤 연구 도우미에게 읽게 할 수 있어요."),
         {
           action: {
             label: t("자료로 올리기"),
