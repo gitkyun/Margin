@@ -6,6 +6,7 @@ import {
   useId,
   type ReactNode,
   type ReactElement,
+  type SyntheticEvent,
 } from "react";
 import {
   FallbackView,
@@ -14,8 +15,9 @@ import {
   FallbackViewText,
 } from "@montage-ui/core";
 import { Link } from "react-router-dom";
+import { chainHandlers, useInvalidMessage } from "@/lib/form-validation";
 import { Icon } from "./icons";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Callout } from "@/components/ui/callout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -200,7 +202,6 @@ export function TextLink({
     </Link>
   );
 }
-type BadgeTone = "neutral" | "blue" | "green" | "amber" | "red";
 /**
  * 상태 표시. 모양은 마진 Badge(components/ui/badge.tsx)가 맡습니다(2026-12-02).
  * 학생 작업 상태는 옅은 채움(soft), 교수 결과는 선(outline) + 아이콘으로 모양을 나눕니다
@@ -255,8 +256,14 @@ export function Field({
           id?: string;
           "aria-describedby"?: string;
           "aria-invalid"?: boolean;
+          value?: unknown;
+          onInvalid?: (event: SyntheticEvent) => void;
+          onInput?: (event: SyntheticEvent) => void;
         }>)
       : null;
+  // 화면이 준 오류가 먼저, 없으면 브라우저 검사(필수 칸 등) 오류를 칸 아래에 보여 줍니다(QA-43).
+  const invalid = useInvalidMessage(child?.props.value);
+  const shown = error || invalid.message || undefined;
   const id = child?.props.id ?? generated,
     hintId = `${id}-hint`,
     errorId = `${id}-error`;
@@ -272,17 +279,19 @@ export function Field({
             "aria-describedby":
               [
                 child.props["aria-describedby"],
-                error ? errorId : undefined,
+                shown ? errorId : undefined,
                 hint ? hintId : undefined,
               ]
                 .filter(Boolean)
                 .join(" ") || undefined,
-            ...(error ? { "aria-invalid": true } : {}),
+            ...(shown ? { "aria-invalid": true } : {}),
+            onInvalid: chainHandlers(child.props.onInvalid, invalid.onInvalid),
+            onInput: chainHandlers(child.props.onInput, invalid.onInput),
           })
         : children}
-      {error && (
+      {shown && (
         <p id={errorId} className="field-error" role="alert">
-          {error}
+          {shown}
         </p>
       )}
       {hint && (

@@ -53,7 +53,7 @@ export function canInsertInto(documentId: string): boolean {
 }
 
 /**
- * 연구 도우미 '이어서'의 [수정 제안 받기](IA v2 06 §2.4): 열려 있는 글 편집기가 본문 안 수정 제안 창 열기를 맡겨 둡니다.
+ * 연구 도우미 '이어서'의 [문장 점검](IA v2 06 §2.4): 열려 있는 글 편집기가 본문 안 수정 제안 창 열기를 맡겨 둡니다.
  * 보내기 전에 범위와 지시를 고르는 창은 글 화면의 것 그대로입니다.
  */
 type OpenSuggest = () => void;

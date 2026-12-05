@@ -643,6 +643,7 @@ export function SignupPage() {
                 )}
               </p>
               <form
+                noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
                   // 입력 부품이 minLength를 넘기지 않아 3자도 통과했어요(감사 B1).

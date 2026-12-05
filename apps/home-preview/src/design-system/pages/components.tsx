@@ -342,8 +342,8 @@ export function TabsPage() {
 
 /* ───────────────────────── Badge ───────────────────────── */
 export function BadgePage() {
-  const tones = ["neutral", "blue", "green", "amber", "red", "violet"] as const;
-  const names: Record<(typeof tones)[number], string> = { neutral: "카톡 피드백", blue: "진행 중", green: "고쳤어요", amber: "오늘", red: "2일 지남", violet: "AI 정리" };
+  const tones = ["neutral", "active", "positive", "cautionary", "negative"] as const;
+  const names: Record<(typeof tones)[number], string> = { neutral: "카톡 피드백", active: "진행 중", positive: "고쳤어요", cautionary: "오늘", negative: "2일 지남" };
   return (
     <DocPage
       eyebrow="컴포넌트 · 표시"
@@ -351,9 +351,9 @@ export function BadgePage() {
       description="상태를 짧게 붙이는 표시예요. 색은 뜻이 정해져 있어요. 진행 중인 것 하나(녹음·AI 정리)에만 빛이 흐르는 live를 써요."
       hero={
         <div className="dsx-inline-row is-md is-center">
-          <Badge tone="red" live size="md">녹음 중 12:04</Badge>
-          <Badge tone="amber" size="md">오늘</Badge>
-          <Badge tone="green" size="md">고쳤어요</Badge>
+          <Badge tone="negative" live size="md">녹음 중 12:04</Badge>
+          <Badge tone="cautionary" size="md">오늘</Badge>
+          <Badge tone="positive" size="md">고쳤어요</Badge>
         </div>
       }
     >
@@ -362,14 +362,13 @@ export function BadgePage() {
           <Specimens items={tones.map((t) => ({ label: t, node: <Badge tone={t}>{names[t]}</Badge> }))} />
         </Preview>
         <SpecTable
-          head={["색", "뜻"]}
+          head={["톤(역할)", "뜻"]}
           rows={[
-            ["neutral", "출처·분류처럼 뜻 없는 구분(카톡·한글 파일·미팅)"],
-            ["blue", "지금 진행 중, 지금 위치"],
-            ["green", "끝남·반영됨"],
-            ["amber", "기한이 오늘·곧"],
-            ["red", "지남·오류"],
-            ["violet", "AI가 만든 것(사람이 고르기 전)"],
+            ["neutral", "출처·분류처럼 뜻 없는 구분(카톡·한글 파일·미팅), 시작 전·보관"],
+            ["active", "지금 진행 중, 새 소식(파랑)"],
+            ["positive", "완료·확정·반영됨(초록)"],
+            ["cautionary", "기한이 오늘·곧, 보류·미확정(주황)"],
+            ["negative", "지남·오류·삭제(빨강)"],
           ]}
         />
       </DocSection>
@@ -377,25 +376,25 @@ export function BadgePage() {
         <Preview backdrop="art" switchable>
           <Specimens
             items={[
-              { label: "soft", node: <Badge tone="blue">진행 중</Badge> },
-              { label: "solid", node: <Badge tone="blue" variant="solid">3</Badge> },
-              { label: "outline · 교수 결과", node: <Badge tone="green" variant="outline" icon={<Icon name="check" />}>교수 확인</Badge> },
+              { label: "soft", node: <Badge tone="active">진행 중</Badge> },
+              { label: "solid", node: <Badge tone="active" variant="solid">3</Badge> },
+              { label: "outline · 교수 결과", node: <Badge tone="positive" variant="outline" icon={<Icon name="check" />}>교수 확인</Badge> },
               { label: "glass", node: <Badge variant="glass">2 / 5 단계</Badge> },
-              { label: "live", node: <Badge tone="blue" live>정리하는 중</Badge> },
+              { label: "live", node: <Badge tone="active" live>정리하는 중</Badge> },
             ]}
           />
         </Preview>
       </DocSection>
       <DocSection title="쓰는 법">
         <DoDont
-          doContent={<span className="dsx-inline-row is-tight"><Badge>카톡 피드백</Badge><Badge tone="amber">오늘</Badge></span>}
+          doContent={<span className="dsx-inline-row is-tight"><Badge>카톡 피드백</Badge><Badge tone="cautionary">오늘</Badge></span>}
           doText="출처는 회색, 판단이 필요한 기한만 색."
-          dontContent={<span className="dsx-inline-row is-tight"><Badge tone="red" live>오늘</Badge><Badge tone="blue" live>진행</Badge><Badge tone="violet" live>AI</Badge></span>}
+          dontContent={<span className="dsx-inline-row is-tight"><Badge tone="negative" live>오늘</Badge><Badge tone="active" live>진행</Badge><Badge tone="active" live>AI</Badge></span>}
           dontText="live를 여러 개 두지 않아요. 흐르는 빛은 지금 진행 중인 단 하나에만 써요."
         />
       </DocSection>
       <DocSection title="마진에서 쓰는 곳">
-        <UsedIn items={[{ where: "StatusBadge(17개 파일)", file: "components/common.tsx → ui/badge.tsx" }]} />
+        <UsedIn items={[{ where: "StatusBadge(16개 파일)", file: "components/common.tsx → ui/badge.tsx" }]} />
       </DocSection>
     </DocPage>
   );
@@ -454,7 +453,7 @@ export function SurfacePage() {
         <>
           <BackdropArt />
           <GlassSurface material="regular" radius={20} className="dsx-glass-recorder-demo">
-            <Badge tone="red" live>녹음 중</Badge>
+            <Badge tone="negative" live>녹음 중</Badge>
             <span className="dsx-recorder-time">12:04</span>
             <span className="dsx-spacer" />
             <Button variant="glass" size="icon-sm" aria-label="일시 정지"><Icon name="pause" /></Button>

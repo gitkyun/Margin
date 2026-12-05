@@ -141,6 +141,9 @@
     align-items: center;
     gap: var(--spacing-4);
     align-self: flex-start;
+    /* 누름 영역 24px(A11Y-02, QA-26). 늘어난 2px씩은 바깥 여백에서 덜어 배치는 그대로입니다. */
+    min-height: 24px;
+    margin-block: -2px;
     padding: 0;
     border: 0;
     background: none;

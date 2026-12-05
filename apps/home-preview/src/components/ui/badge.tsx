@@ -3,15 +3,19 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import "./badge.css";
 
+/**
+ * 톤은 색 이름이 아니라 역할 이름만 받습니다(docs/design/patterns.md §1 색 역할).
+ * active=진행·지금·새 소식(브랜드 파랑), positive=완료·확정(초록),
+ * cautionary=보류·주의·미확정(주황), negative=오류·삭제·지남(빨강), neutral=시작 전·취소·보관.
+ */
 export type BadgeTone =
-  "neutral" | "blue" | "green" | "amber" | "red" | "violet";
+  "neutral" | "active" | "positive" | "cautionary" | "negative";
 
 const accentColors = {
-  blue: "semantic.foreground.brand.primary",
-  green: "semantic.foreground.positive.primary",
-  amber: "semantic.foreground.cautionary.primary",
-  red: "semantic.foreground.negative.primary",
-  violet: "semantic.foreground.accent.violet",
+  active: "semantic.foreground.brand.primary",
+  positive: "semantic.foreground.positive.primary",
+  cautionary: "semantic.foreground.cautionary.primary",
+  negative: "semantic.foreground.negative.primary",
 } as const;
 
 export type BadgeProps = {
@@ -32,7 +36,7 @@ export type BadgeProps = {
 };
 
 /**
- * 상태 배지. 색은 상태의 뜻에만 씁니다(파랑=진행·지금, 초록=완료, 주황=기한·주의, 빨강=지남·오류).
+ * 상태 배지. 색은 상태의 뜻에만 씁니다(위 BadgeTone 설명).
  * Liquid Glass UI GlassBadge의 흐르는 빛은 live에서만 씁니다.
  */
 export function Badge({

@@ -141,7 +141,7 @@ export function LoginPage({
               </Button>
             </>
           ) : (
-            <form onSubmit={submit}>
+            <form noValidate onSubmit={submit}>
               {!configured && (
                 <div className="signed-in-notice" role="note">
                   <Icon name="info" size={23} />
@@ -402,16 +402,16 @@ export function ResearchSelectPage() {
                     </span>
                   </div>
                   {summary.pending > 0 ? (
-                    <StatusBadge tone="amber">
+                    <StatusBadge tone="cautionary">
                       {t("응답 전 {count}개", { count: summary.pending })}
                     </StatusBadge>
                   ) : (
                     summary.total > 0 && (
-                      <StatusBadge tone="green">{t("모두 응답함")}</StatusBadge>
+                      <StatusBadge tone="positive">{t("모두 응답함")}</StatusBadge>
                     )
                   )}
                   {events.length > 0 && (
-                    <StatusBadge tone="blue">
+                    <StatusBadge tone="active">
                       {t("새 알림 {count}개", { count: events.length })}
                     </StatusBadge>
                   )}

@@ -185,3 +185,17 @@ export function lastLayerSegment(): LayerSegment {
 export function rememberLayerSegment(segment: LayerSegment): void {
   if (LAYER_SEGMENTS.some((tab) => tab === segment)) write(LAYER_KEY, segment);
 }
+
+/**
+ * 아이콘 줄 탭을 눌렀을 때(QA-61, 02 §4.3). 항목 상세가 사이드 창 자리를 덮고 있으면
+ * 상세를 닫고 그 탭을 보여 줍니다(이미 열린 탭이어도 닫지 않음). 상세가 없으면 열린 탭은 닫고
+ * 다른 탭은 엽니다.
+ */
+export function railTabPress(
+  open: SidePanelTab | null,
+  pressed: SidePanelTab,
+  detailOpen: boolean,
+): { closeDetail: boolean; next: SidePanelTab | null } {
+  if (detailOpen) return { closeDetail: true, next: pressed };
+  return { closeDetail: false, next: open === pressed ? null : pressed };
+}

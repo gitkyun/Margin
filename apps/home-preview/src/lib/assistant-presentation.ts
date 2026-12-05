@@ -74,7 +74,7 @@ export const workMessages: Record<AIInput["mode"], string> = {
   suggest_edits: t("글에서 고칠 곳을 찾아 수정 제안을 준비하고 있어요."),
   plan_research: t("남은 할 일과 다음 미팅 준비를 살펴보고 있어요."),
   read_material: t("선택한 자료 구간을 읽고 있어요."),
-  ask_research: t("선택한 기록을 바탕으로 답변을 준비하고 있어요."),
+  ask_research: t("이 연구의 기록을 바탕으로 답변을 준비하고 있어요."),
   check_feedback: t("미해결 피드백이 원고에 반영됐는지 대조하고 있어요."),
   transcribe_recording: t("녹음 파일에서 화자와 시간표를 구분해 전사하고 있어요."),
   extract_document: t("문서와 그림의 내용을 읽고 있어요."),

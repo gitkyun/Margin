@@ -419,7 +419,7 @@ function BentoSection({ go }: { go: (route: string) => void }) {
             <div className="pd-paper">
               <div className="pd-paper-top">
                 <span className="pd-paper-line">2.3 선행연구 비교 기준</span>
-                {feedbackAdded ? <Badge tone="amber">고칠 것 #7-1</Badge> : null}
+                {feedbackAdded ? <Badge tone="cautionary">고칠 것 #7-1</Badge> : null}
               </div>
               <button
                 type="button"
@@ -808,17 +808,17 @@ function ManifestoAndPrinciples() {
                     <div>
                       <span className="pd-demo-signal-title">제7차 논문 지도</span>
                       <div className="pd-demo-signal-badges">
-                        <Badge tone="amber">오늘 1건</Badge>
-                        <Badge tone="green">반영 2건</Badge>
+                        <Badge tone="cautionary">오늘 1건</Badge>
+                        <Badge tone="positive">반영 2건</Badge>
                       </div>
                     </div>
                   </div>
                 ) : (
                   <div className="pd-demo-signal-bad">
-                    <Badge tone="violet">카톡</Badge>
-                    <Badge tone="blue">한글 파일</Badge>
-                    <Badge tone="green">미팅</Badge>
-                    <Badge tone="amber">메모</Badge>
+                    <Badge>카톡</Badge>
+                    <Badge tone="active">한글 파일</Badge>
+                    <Badge tone="positive">미팅</Badge>
+                    <Badge tone="cautionary">메모</Badge>
                     <span>중요한 날짜가 묻힘</span>
                   </div>
                 )}

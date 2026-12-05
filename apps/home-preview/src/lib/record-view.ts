@@ -47,6 +47,10 @@ export function recordItems(
     ),
     tasks,
     remaining: tasks.filter((task) => task.status !== "done").length,
+    /** 남은 피드백: 시작 전·진행 중(홈의 남은 피드백과 같은 기준, QA-64) */
+    openFeedback: feedback.filter(
+      (item) => item.status === "unprocessed" || item.status === "in_progress",
+    ).length,
   };
 }
 

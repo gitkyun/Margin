@@ -73,3 +73,22 @@ export function reviewMatchesShare(
 ): boolean {
   return share === "all" || review.status === share;
 }
+
+/**
+ * 받는 교수로 지정됐지만 공유가 중지돼 볼 수 없는 요청에 담긴 수정 결과인지(QA-32).
+ * 그렇다면 '아직 검토 요청 전'이 아니므로 새 요청 만들기를 내밀지 않아요.
+ */
+export function inHiddenReview(
+  hidden: ReadonlyArray<Pick<ReviewItem, "resultId">> | undefined,
+  resultIds: readonly string[],
+): boolean {
+  return !!hidden?.some((entry) => resultIds.includes(entry.resultId));
+}
+
+/** 보기 나누기에 쓰는 '요청에 담긴 수정 결과' 목록. 볼 수 없는 요청에 담긴 것도 포함해요. */
+export function requestedResultItems(data: {
+  reviewItems: Pick<ReviewItem, "resultId">[];
+  hiddenReviewResults?: Pick<ReviewItem, "resultId">[];
+}): Pick<ReviewItem, "resultId">[] {
+  return [...data.reviewItems, ...(data.hiddenReviewResults ?? [])];
+}

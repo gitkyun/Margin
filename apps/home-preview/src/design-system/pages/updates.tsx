@@ -63,7 +63,7 @@ export function UpdatesPage({ go }: { go?: (route: string) => void }) {
         <DocSection key={rel.version + rel.title} id={`sec-${rel.version.replace(".", "-")}`} title={`${rel.date} · ${rel.version}`}>
           <div className="dsx-update-card">
             <div className="dsx-update-head">
-              <Badge tone="blue">{rel.tag}</Badge>
+              <Badge tone="active">{rel.tag}</Badge>
               <h3>{rel.title}</h3>
             </div>
             <ul className="dsx-update-list">

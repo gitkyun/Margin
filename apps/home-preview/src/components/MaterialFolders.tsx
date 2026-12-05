@@ -330,6 +330,7 @@ export function MaterialFolders({
           </DialogHeader>
           {draft && (
             <form
+              noValidate
               onSubmit={async (e) => {
                 e.preventDefault();
                 setBusy(true);

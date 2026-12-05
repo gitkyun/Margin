@@ -25,11 +25,11 @@ import { useWorkspace } from "@/lib/workspace";
 import { useTaskCompletion } from "@/lib/use-task-completion";
 import { taskRecordId } from "@/lib/task-groups";
 import { friendlyError } from "@/lib/supabase";
+import { createInstantSaver, type Patch } from "@/lib/instant-save";
 import {
   feedbackLabels,
   formatDate,
   priorityLabels,
-  recordBase,
   responseLabels,
   taskLabels,
   type Decision,
@@ -60,6 +60,9 @@ import {
   latestRound,
   timeText,
 } from "@/pages/reviews/helpers";
+import { inHiddenReview } from "@/lib/results-section";
+import { commentDisplayText } from "@/lib/comment-display";
+import { feedbackTask } from "@/lib/review-task";
 import "./item-detail.css";
 
 const KIND_LABEL: Record<DetailKind, string> = {
@@ -278,17 +281,35 @@ export function ItemDetail({
 }
 
 /** 바로 저장하고, 실패하면 되돌려 알립니다(06 §6.1). */
+/**
+ * 누르는 즉시 저장. 같은 기록의 저장을 차례로 잇고 최신 기록 위에 바꾼 칸만 얹어,
+ * 빠르게 여러 번 바꿔도 "다른 창에서 바뀌었어요" 거짓 충돌이 나지 않게 합니다(QA-01, lib/instant-save).
+ */
 function useInstantSave() {
   const { save } = useWorkspace();
-  return async function <K extends keyof typeof COLLECTION>(
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  const savers = useRef(
+    new Map<
+      keyof typeof COLLECTION,
+      ReturnType<typeof createInstantSaver<AnyRecord>>
+    >(),
+  );
+  return function <K extends keyof typeof COLLECTION>(
     kind: K,
-    value: AnyRecord,
+    record: AnyRecord,
+    patch: Patch<AnyRecord>,
   ) {
-    try {
-      await save(COLLECTION[kind], value as never);
-    } catch (error) {
-      toast.error(friendlyError(error));
+    let saver = savers.current.get(kind);
+    if (!saver) {
+      saver = createInstantSaver<AnyRecord>(
+        (value) =>
+          saveRef.current(COLLECTION[kind], value as never) as Promise<AnyRecord>,
+        (error) => toast.error(friendlyError(error)),
+      );
+      savers.current.set(kind, saver);
     }
+    return saver(record, patch);
   };
 }
 
@@ -588,7 +609,7 @@ function AddTaskButton({
   documentId?: string;
   label?: string;
 }) {
-  const { save, remove } = useWorkspace();
+  const { data, save, remove } = useWorkspace();
   const [busy, setBusy] = useState(false);
   return (
     <Button
@@ -598,18 +619,16 @@ function AddTaskButton({
       onClick={async () => {
         setBusy(true);
         try {
-          const task = await save("tasks", {
-            ...recordBase(researchId),
-            origin: "manual",
-            title: title.trim().slice(0, 80),
-            description: "",
-            status: "todo",
-            dueDate: null,
-            priority: "normal",
-            visibility: "private",
-            feedbackIds,
-            documentId,
-          } as Task);
+          // 볼 수 있는 피드백만 잇습니다. 남의 비공개 피드백이 섞이면 서버가 저장을 거부해요.
+          const visible = new Set(data.feedback.map((entry) => entry.id));
+          const task = await save(
+            "tasks",
+            feedbackTask(researchId, {
+              title,
+              feedbackIds: feedbackIds?.filter((id) => visible.has(id)),
+              documentId,
+            }),
+          );
           toast.success(t("할 일을 추가했어요."), {
             duration: 6000,
             action: {
@@ -635,6 +654,9 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
   const completion = useTaskCompletion(save);
   const instant = useInstantSave();
   const [resultDraft, setResultDraft] = useState<RevisionResult | null>(null);
+  // 기한 칸은 타이핑하는 동안 화면에만 두고, 입력을 마치면 저장합니다(QA-01).
+  const [dueDraft, setDueDraft] = useState(task.dueDate ?? "");
+  useEffect(() => setDueDraft(task.dueDate ?? ""), [task.dueDate]);
   const feedback = data.feedback.filter(
     (item) => task.feedbackIds.includes(item.id) && !item.archivedAt,
   );
@@ -691,7 +713,7 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
         <TitleField
           label={t("할 일 제목")}
           value={task.title}
-          onSave={(title) => void instant("task", { ...task, title })}
+          onSave={(title) => void instant("task", task, { title })}
         />
       </div>
       <div className="item-detail-fields">
@@ -717,8 +739,7 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
             label={t("우선순위")}
             value={task.priority}
             onChange={(value) =>
-              void instant("task", {
-                ...task,
+              void instant("task", task, {
                 priority: value as Task["priority"],
               })
             }
@@ -735,13 +756,17 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
           <DateField
             size="medium"
             aria-label={t("기한")}
-            value={task.dueDate ?? ""}
-            onChange={(value) =>
-              void instant("task", {
-                ...task,
-                dueDate: value || null,
-              })
-            }
+            value={dueDraft}
+            onChange={setDueDraft}
+            onCommit={(value, savable) => {
+              // 입력을 마쳤을 때만 저장합니다(QA-01). 덜 쓴 날짜면 저장된 값으로 되돌려요.
+              if (!savable) {
+                setDueDraft(task.dueDate ?? "");
+                return;
+              }
+              if ((value || null) === (task.dueDate ?? null)) return;
+              void instant("task", task, { dueDate: value || null });
+            }}
           />
         </label>
       </div>
@@ -772,10 +797,11 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
               size="icon-xs"
               aria-label={t("‘{title}’ 연결 빼기", { title: item.title })}
               onClick={() =>
-                void instant("task", {
-                  ...task,
-                  feedbackIds: task.feedbackIds.filter((id) => id !== item.id),
-                })
+                void instant("task", task, (latest) => ({
+                  feedbackIds: (latest as Task).feedbackIds.filter(
+                    (id) => id !== item.id,
+                  ),
+                }))
               }
             >
               <Icon name="close" size={14} />
@@ -795,10 +821,9 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
                 value=""
                 onChange={(id) => {
                   if (id)
-                    void instant("task", {
-                      ...task,
-                      feedbackIds: [...task.feedbackIds, id],
-                    });
+                    void instant("task", task, (latest) => ({
+                      feedbackIds: [...(latest as Task).feedbackIds, id],
+                    }));
                 }}
                 options={otherFeedback.map((item) => ({
                   value: item.id,
@@ -904,8 +929,7 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
             placeholder={t("고르지 않음")}
             value={task.documentId ?? ""}
             onChange={(value) =>
-              void instant("task", {
-                ...task,
+              void instant("task", task, {
                 documentId: value || undefined,
                 sectionAnchor: undefined,
               })
@@ -927,8 +951,7 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
               placeholder={t("글 맨 위")}
               value={anchor}
               onChange={(value) =>
-                void instant("task", {
-                  ...task,
+                void instant("task", task, {
                   sectionAnchor: value || undefined,
                 })
               }
@@ -1026,6 +1049,13 @@ function ReviewSection({
             )}
           </div>
         </>
+      ) : inHiddenReview(data.hiddenReviewResults, resultIds) ? (
+        // 공유가 중지돼 볼 수 없는 요청에 담겨 있어요. '요청 전'으로 보이지 않게 해요(QA-32).
+        <p className="item-detail-empty">
+          {t(
+            "공유가 중지된 검토 요청에 담긴 수정 결과예요. 지금은 이 계정에서 검토 내용을 볼 수 없어요.",
+          )}
+        </p>
       ) : (
         <>
           <p className="item-detail-empty">
@@ -1094,7 +1124,7 @@ function FeedbackBody({
       <TitleField
         label={t("피드백 제목")}
         value={feedback.title}
-        onSave={(title) => void instant("feedback", { ...feedback, title })}
+        onSave={(title) => void instant("feedback", feedback, { title })}
       />
       <div className="item-detail-fields">
         <label>
@@ -1103,8 +1133,7 @@ function FeedbackBody({
             label={t("상태")}
             value={feedback.status}
             onChange={(value) =>
-              void instant("feedback", {
-                ...feedback,
+              void instant("feedback", feedback, {
                 status: value as Feedback["status"],
               })
             }
@@ -1321,8 +1350,7 @@ function QuestionBody({
           checked={resolved}
           disabled={!editable}
           onCheckedChange={() =>
-            void instant("question", {
-              ...question,
+            void instant("question", question, {
               status: resolved ? "open" : "resolved",
             })
           }
@@ -1373,7 +1401,7 @@ function ResultBody({
       <TitleField
         label={t("수정 결과 제목")}
         value={result.title}
-        onSave={(title) => void instant("result", { ...result, title })}
+        onSave={(title) => void instant("result", result, { title })}
       />
       <div className="item-detail-actions">
         <Button
@@ -1474,7 +1502,7 @@ function ResultBody({
                           {comment.authorName}
                           {comment.resolved ? ` · ${t("해결됨")}` : ""}
                         </small>
-                        {comment.body}
+                        {commentDisplayText(comment.body)}
                       </li>
                     ))}
                   </ul>

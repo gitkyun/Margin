@@ -319,7 +319,7 @@ export function useMaterialUpload(researchId: string) {
               )
         }
       >
-        <form className="material-registration-form" onSubmit={register}>
+        <form noValidate className="material-registration-form" onSubmit={register}>
           <DialogBody>
             {!target && (
               <Segments

@@ -8,13 +8,13 @@ test("보관한 연구의 휴지통 이동을 되돌리면 보관함으로 돌�
   await page.goto("/r");
   const action = page.getByRole("button", { name: new RegExp(`${RESEARCH} 더보기`) });
   await action.click();
-  await page.getByRole("menuitemradio", { name: "보관", exact: true }).click();
+  await page.getByRole("menuitem", { name: "보관", exact: true }).click();
   await expect(
     page.getByText("연구를 보관했어요. 보관함에서 복원할 수 있어요."),
   ).toBeVisible();
   await page.goto("/r?view=archived");
   await action.click();
-  await page.getByRole("menuitemradio", { name: "휴지통으로 옮기기" }).click();
+  await page.getByRole("menuitem", { name: "휴지통으로 옮기기" }).click();
   const dialog = page.getByRole("dialog", { name: "연구를 휴지통으로 옮길까요?" });
   await dialog.getByRole("button", { name: "휴지통으로 옮기기" }).click();
   await expect(action).toHaveCount(0);
@@ -44,7 +44,7 @@ const cases: {
         .getByRole("button", { name: new RegExp(`${RESEARCH} 더보기`) })
         .click();
       await page
-        .getByRole("menuitemradio", { name: "휴지통으로 옮기기" })
+        .getByRole("menuitem", { name: "휴지통으로 옮기기" })
         .click();
     },
   },
@@ -79,7 +79,7 @@ const cases: {
         .getByRole("button", { name: "올리기", exact: true })
         .first()
         .click();
-      await page.getByRole("menuitemradio", { name: "웹 링크 추가" }).click();
+      await page.getByRole("menuitem", { name: "웹 링크 추가" }).click();
     },
   },
   {

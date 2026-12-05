@@ -577,6 +577,10 @@
       {
         "file": "**/tokens.css",
         "reason": "색 토큰을 정의하는 파일"
+      },
+      {
+        "value": "rgb()·rgba()·hsl()·hsla()의 인자가 모두 var(--…)",
+        "reason": "권장 반투명 패턴 rgba(var(--semantic-…-rgb), var(--opacity-…))(docs/design/README.md)"
       }
     ],
     "severity": "block"
@@ -742,6 +746,52 @@
       "baseline": "위반 증가 금지"
     },
     "exceptions": [],
+    "severity": "block"
+  },
+  {
+    "id": "S-MEDIA-01",
+    "area": "Layout & Iconography",
+    "type": "A",
+    "layer": "L1",
+    "title": "미디어 쿼리 너비는 표준 기준점만 사용",
+    "source": [
+      "docs/design/patterns.md §너비 기준"
+    ],
+    "target": "src/**/*.css의 @media 너비 조건(min-width·max-width·width 범위)",
+    "expect": {
+      "allow": [
+        "max-width 767·991·1199·1599",
+        "min-width 768·992·1200·1600"
+      ]
+    },
+    "exceptions": [
+      {
+        "value": "max-width 479",
+        "reason": "대화상자 버튼 줄 예외(patterns.md)"
+      }
+    ],
+    "severity": "block"
+  },
+  {
+    "id": "S-IMPORT-01",
+    "area": "Components",
+    "type": "A",
+    "layer": "L1",
+    "title": "Montage 원본은 공용 부품(src/components/ui) 안에서만 가져오기",
+    "source": [
+      "통합 품질 검수 2026-12-05 QA-46",
+      "docs/design/padding-guidelines.md"
+    ],
+    "target": "src/**/*.tsx의 import … from \"@montage-ui/core\"",
+    "expect": {
+      "baseline": "ui/ 밖의 새 import 증가 금지"
+    },
+    "exceptions": [
+      {
+        "file": "src/components/ui/**",
+        "reason": "Montage 원본을 감싸 한국어 접근성 이름·역할을 넣는 래퍼"
+      }
+    ],
     "severity": "block"
   },
   {

@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n";
 import { keepParticle } from "@/lib/keep-particle";
+import { commentDisplayText } from "@/lib/comment-display";
 import type {
   AppUser,
   ReviewRequest,
@@ -131,7 +132,7 @@ export function reviewNotifications(
           : t("{name}님이 댓글을 남겼어요.", {
               name: comment.authorName || t("검토 참여자"),
             }),
-        excerpt: comment.body,
+        excerpt: commentDisplayText(comment.body) || undefined,
         tone: "blue",
         createdAt: comment.createdAt,
       });

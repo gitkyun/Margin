@@ -2,12 +2,14 @@ import { t } from "@/lib/i18n";
 import { EXPANDING_CLASS } from "@/lib/expand-home";
 import { formatClock } from "@/lib/time-format";
 import { cadenceRule, nextCadenceDate, readCadence } from "@/lib/recurrence";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { AnimatePresence } from "motion/react";
 import { Checkbox } from "@montage-ui/core";
 import { useWorkspace } from "@/lib/workspace";
+import { remainingFeedback } from "@/lib/feedback-progress";
+import { revealInline, useInlineOverflow } from "@/lib/inline-overflow";
 import {
   formatDate,
   formatDateTime,
@@ -24,6 +26,7 @@ import {
   type ReviewNotification,
 } from "@/lib/notifications";
 import { reviewDecision } from "@/lib/home-inbox";
+import { feedbackTask, reviewFeedbackIds } from "@/lib/review-task";
 import { Button } from "@/components/ui/button";
 import { Tabs } from "@/components/ui/tabs";
 import { Icon } from "@/components/icons";
@@ -103,6 +106,20 @@ export function HomePage() {
     }
   }
   const research = data.researches.find((item) => item.id === researchId);
+  // 연구 흐름 카드: 지금 단계가 줄 밖에 있으면 그 단계까지 가로로 옮기고, 넘친 쪽을 흐리게 알립니다(QA-62).
+  const phaseTrack = useRef<HTMLOListElement>(null);
+  const phaseSignature = `${research?.currentPhaseId ?? ""}|${data.phases
+    .filter((phase) => phase.researchId === researchId && !phase.archivedAt)
+    .map((phase) => `${phase.id}:${phase.status}`)
+    .join(",")}`;
+  useLayoutEffect(() => {
+    const track = phaseTrack.current;
+    const step = track
+      ?.querySelector('[aria-current="step"]')
+      ?.closest<HTMLElement>("li");
+    if (track && step) revealInline(track, step);
+  }, [phaseSignature]);
+  const phaseOverflow = useInlineOverflow(phaseTrack, phaseSignature);
   if (!research) return <EmptyState title={t("연구를 찾을 수 없어요")} />;
   const base = `/r/${researchId}`;
   const checklistHidden =
@@ -234,7 +251,12 @@ export function HomePage() {
               </Link>
             </div>
             {phases.length ? (
-              <ol className="rh-phase-track hm-phase-track">
+              <ol
+                ref={phaseTrack}
+                className="rh-phase-track hm-phase-track margin-scroll-fade"
+                data-overflow-start={phaseOverflow.start || undefined}
+                data-overflow-end={phaseOverflow.end || undefined}
+              >
                 {phases.map((phase, index) => (
                   <li
                     key={phase.id}
@@ -682,17 +704,15 @@ function HomeLists({
     if (makingTask) return;
     setMakingTask(event.id);
     try {
-      await save("tasks", {
-        ...recordBase(researchId),
-        origin: "manual",
-        title,
-        description: event.excerpt ?? "",
-        status: "todo",
-        dueDate: null,
-        priority: "normal",
-        visibility: "private",
-        feedbackIds: [],
-      } as Task);
+      // 알림의 차수 → 검토 항목 → 수정 결과가 다룬 피드백에 이어요(QA-30).
+      await save(
+        "tasks",
+        feedbackTask(researchId, {
+          title,
+          description: event.excerpt ?? "",
+          feedbackIds: reviewFeedbackIds(data, event.itemId),
+        }),
+      );
       toast.success(
         t("할 일로 추가했어요."),
       );
@@ -704,10 +724,8 @@ function HomeLists({
   }
 
   const openTasks = ordered.first.length + ordered.rest.length;
-  const openFeedback = feedback.filter((item) =>
-    !item.archivedAt &&
-    (item.status === "unprocessed" || item.status === "in_progress"),
-  );
+  // 교수가 '추가 수정 필요'로 돌려보낸 피드백도 남은 것으로 셉니다(QA-03).
+  const openFeedback = remainingFeedback(feedback, data);
   const alertCount = updates.length + unreadEvents;
   const row = (task: Task) => (
     <TaskRow

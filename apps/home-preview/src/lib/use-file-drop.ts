@@ -9,19 +9,14 @@ import {
 } from "react-dropzone";
 import { MAX_UPLOAD_BYTES } from "@/lib/file-storage";
 import { t } from "@/lib/i18n";
+import { assistantAccept } from "@/lib/attachment-limits";
 
 export const PDF_ACCEPT: Accept = {
   "application/pdf": [".pdf"],
 };
 
-export const ASSISTANT_ACCEPT: Accept = {
-  "application/pdf": [".pdf"],
-  "text/plain": [".txt"],
-  "text/markdown": [".md"],
-  "image/png": [".png"],
-  "image/jpeg": [".jpg", ".jpeg"],
-  "image/webp": [".webp"],
-};
+/** 연구 도우미 첨부: 서버가 받는 형식만(lib/attachment-limits, QA-27). 이미지는 서버가 받지 않아 고를 수 없어요. */
+export const ASSISTANT_ACCEPT: Accept = assistantAccept();
 
 export interface UseFileDropOptions {
   accept?: Accept;
@@ -106,6 +101,8 @@ export function useFileDrop({
   const getInputProps = useCallback(
     <T extends DropzoneInputProps>(props?: T): T =>
       dropzone.getInputProps({
+        // react-dropzone 원본의 영어 이름("file upload") 대신(QA-46)
+        "aria-label": t("파일 올리기"),
         ...props,
         onClick: (event: React.MouseEvent<HTMLInputElement>) => {
           (event.target as HTMLInputElement).value = "";

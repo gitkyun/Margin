@@ -57,6 +57,7 @@ import {
 import { Checkbox } from "@montage-ui/core";
 import { DateField } from "@/components/ui/date-field";
 import { useAINotConfigured } from "@/lib/ai-availability";
+import { aiUnavailableReason } from "@/lib/ai-unavailable";
 import { RoadmapProposalDialog } from "./planning/RoadmapProposal";
 import { RoadmapTimeline } from "./planning/RoadmapTimeline";
 import { MilestoneTimeline } from "./planning/MilestoneTimeline";
@@ -118,12 +119,9 @@ export function PlanningPage() {
     [proposalKind, setProposalKind] = useState<"ai" | "even">("ai");
   const aiNotConfigured = useAINotConfigured();
   // 연구 도우미를 쓸 수 없으면 제안을 꾸며 내지 않고 이유를 보여 줍니다.
+  // 'AI 사용 불가' 공용 상태(QA-44): 다른 AI 자리와 같은 판단·문구를 씁니다.
   const proposalHint = useDisabledReason(
-    w.mode === "preview"
-      ? t("이 미리보기에서는 AI를 실행할 수 없어요.")
-      : aiNotConfigured
-        ? t("연구 도우미가 아직 연결되지 않아 계획을 제안받을 수 없어요.")
-        : "",
+    aiUnavailableReason(w.mode, aiNotConfigured) ?? "",
   );
   const research = data.researches.find((r) => r.id === researchId)!,
     phases = data.phases
@@ -276,7 +274,7 @@ export function PlanningPage() {
         <>
           <div className="planning-summary">
             <StatusBadge
-              tone="blue"
+              tone="active"
               icon={<Icon name="flag" variant="fill" size={14} />}
             >
               {phases.find((p) => p.id === research.currentPhaseId)?.title ??
@@ -399,9 +397,9 @@ export function PlanningPage() {
                         <StatusBadge
                           tone={
                             research.currentPhaseId === p.id
-                              ? "blue"
+                              ? "active"
                               : p.status === "done"
-                                ? "green"
+                                ? "positive"
                                 : "neutral"
                           }
                         >
@@ -670,6 +668,7 @@ export function PlanningPage() {
           </DialogHeader>
           {phase && (
             <form
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault();
                 void run(async () => {
@@ -790,6 +789,7 @@ export function PlanningPage() {
           </DialogHeader>
           {milestone && (
             <form
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault();
                 void run(async () => {
@@ -1004,7 +1004,7 @@ export function PollPage() {
         }`}
         actions={
           <>
-            <StatusBadge tone={p.status === "confirmed" ? "green" : "blue"}>
+            <StatusBadge tone={p.status === "confirmed" ? "positive" : "active"}>
               {p.status === "confirmed" ? t("확정") : p.status === "cancelled" ? t("취소") : t("조율 중")}
             </StatusBadge>
             {canConfirm && p.status === "open" && (
@@ -1080,13 +1080,13 @@ export function PollPage() {
                 </div>
               </label>
               {p.status === "confirmed" && p.selectedOptionId === o.id && (
-                <StatusBadge tone="green">{t("확정된 시간")}</StatusBadge>
+                <StatusBadge tone="positive">{t("확정된 시간")}</StatusBadge>
               )}
               <div className="poll-responses">
                 {p.participants.map((m) => (
                   <StatusBadge
                     key={m.userId}
-                    tone={m.available.includes(o.id) ? "green" : "neutral"}
+                    tone={m.available.includes(o.id) ? "positive" : "neutral"}
                     icon={
                       <Icon
                         name={m.available.includes(o.id) ? "check" : "user"}

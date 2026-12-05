@@ -223,7 +223,7 @@ export function TaskRow({
                   aria-label={t("우선순위 높음")}
                 />
               )}
-              {task.title}
+              <span className="task-line-title">{task.title}</span>
             </strong>
             {(due || source) && (
               <small>

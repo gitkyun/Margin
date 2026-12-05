@@ -458,6 +458,7 @@ export function MaterialInfoDialog({
           </DialogDescription>
         </DialogHeader>
         <form
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             if (busy) return;

@@ -91,7 +91,7 @@ export function VoiceTonePage({ go }: { go?: (route: string) => void }) {
         description="보이스는 화면이 바뀌어도 늘 같아요."
       >
         <div className="dsx-voice-card">
-          <Badge tone="blue">마진 보이스</Badge>
+          <Badge tone="active">마진 보이스</Badge>
           <strong>연구를 함께 정리해 주는 차분한 조교</strong>
           <p>
             정확하고 짧으며 사용자를 재촉하지 않아요. 과한 응원이나 감탄을 붙이지 않고, 지금
@@ -800,7 +800,7 @@ export function FeedbackFoundationPage({ go }: { go?: (route: string) => void })
 
         <div className="dsx-fb-preview-panel" role="region" aria-label="선택한 피드백 부품 미리보기">
           <div className="dsx-fb-preview-head">
-            <Badge tone="blue">
+            <Badge tone="active">
               {FEEDBACK_PICKER_ROWS.find((r) => r.key === picked)?.component}
             </Badge>
             <span>{FEEDBACK_PICKER_ROWS.find((r) => r.key === picked)?.rule}</span>
@@ -1099,7 +1099,7 @@ export function InclusiveDesignPage({ go }: { go?: (route: string) => void }) {
               <label htmlFor="dsx-a11y-sample">미팅 이름</label>
               <Input id="dsx-a11y-sample" fieldSize="medium" placeholder="예: 제8차 논문 지도" />
             </div>
-            <Badge tone="green">
+            <Badge tone="positive">
               <IconCircleCheckFill width={14} height={14} aria-hidden="true" />
               완료됨
             </Badge>
@@ -1149,7 +1149,7 @@ export function InclusiveDesignPage({ go }: { go?: (route: string) => void }) {
               <button type="button" className="dsx-a11y-hit" aria-label="항목 완료 표시">
                 <IconCheck width={20} height={20} aria-hidden="true" />
               </button>
-              <Badge tone="red">2일 지남</Badge>
+              <Badge tone="negative">2일 지남</Badge>
             </div>
           }
           doText="40×40px 누름 영역과 동작을 설명하는 접근성 이름을 두고, 상태는 색과 글자를 함께 보여 줘요."
@@ -1293,7 +1293,7 @@ export function I18nPage({ go }: { go?: (route: string) => void }) {
               {row.ja}
             </span>,
             `${row.jaLen}자`,
-            <Badge key={`${row.ko}-r`} tone={row.jaLen / row.koLen >= 2 ? "amber" : "blue"}>
+            <Badge key={`${row.ko}-r`} tone={row.jaLen / row.koLen >= 2 ? "cautionary" : "active"}>
               {row.ratio}
             </Badge>,
           ])}

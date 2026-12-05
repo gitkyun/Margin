@@ -42,7 +42,7 @@ test("화면 배치 메뉴로 사이드 창을 왼쪽으로 옮기고 화면 설
 
   await rail.getByRole("button", { name: "화면 배치" }).click();
   await page
-    .getByRole("menuitemradio", { name: "화면 설정 모두 보기" })
+    .getByRole("menuitem", { name: "화면 설정 모두 보기" })
     .click();
   await expect(page).toHaveURL(/settings=display/);
 });

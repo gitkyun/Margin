@@ -51,3 +51,14 @@ export function formatPdfTextLines(items: readonly unknown[]): string {
   if (current.trim().length > 0) lines.push(current.trim());
   return lines.join("\n").trim();
 }
+
+/**
+ * 고쳐 쓰기 제안을 남길 수 있는 화면에서, 지금 쪽에 글자 층이 없으면(스캔 PDF) 보여 줄 안내.
+ * 교수 수정 제안 기획 규칙 2(docs/product/spec-professor-suggestions-2026-12-02.md 6절).
+ */
+export function shouldShowScannedPdfNotice(
+  canSuggest: boolean,
+  pageStatus: "ready" | "empty_scan" | "failed" | undefined,
+): boolean {
+  return canSuggest && pageStatus === "empty_scan";
+}

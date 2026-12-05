@@ -351,7 +351,7 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
                 <div>
                   <div className="profile-heading-title">
                     <h2>{t("내 프로필")}</h2>
-                    <StatusBadge tone={mode === "preview" ? "neutral" : "blue"}>
+                    <StatusBadge tone={mode === "preview" ? "neutral" : "active"}>
                       {mode === "preview" ? t("미리보기") : t("연결됨")}
                     </StatusBadge>
                   </div>
@@ -359,6 +359,7 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
                 </div>
               </div>
               <form
+                noValidate
                 onSubmit={async (e) => {
                   e.preventDefault();
                   if (busy || !name.trim()) return;
@@ -724,6 +725,7 @@ export function ResearchSettingsPage({
               <section className="settings-section">
                 <h2>{t("기본 정보")}</h2>
                 <form
+                  noValidate
                   onSubmit={(e) => {
                     e.preventDefault();
                     void perform(async () => {
@@ -939,9 +941,9 @@ export function ResearchSettingsPage({
                     <StatusBadge
                       tone={
                         m.role === "owner"
-                          ? "blue"
+                          ? "active"
                           : m.status === "pending"
-                            ? "amber"
+                            ? "cautionary"
                             : "neutral"
                       }
                     >
@@ -1005,6 +1007,7 @@ export function ResearchSettingsPage({
               ) : (
                 owner && (
                   <form
+                    noValidate
                     onSubmit={(e) => {
                       e.preventDefault();
                       void perform(async () => {
@@ -1284,6 +1287,7 @@ function PasswordSettings() {
       <h3>{t("비밀번호 변경")}</h3>
       <p>{t("현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿔요.")}</p>
       <form
+        noValidate
         onSubmit={async (e) => {
           e.preventDefault();
           if (busy) return;

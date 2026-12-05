@@ -355,7 +355,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
             email: invite.email,
           })}
         </p>
-        <form onSubmit={(event) => void signUp(event, invite.email)}>
+        <form noValidate onSubmit={(event) => void signUp(event, invite.email)}>
           <label className="field">
             {t("이름")}
             <Input

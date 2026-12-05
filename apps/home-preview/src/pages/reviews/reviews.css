@@ -912,6 +912,12 @@
     overflow: hidden;
     border-radius: var(--radius-8);
   }
+  /* ‘추가 수정 필요’ 아래 [수정 결과에서 고치기]·[할 일 추가] 한 줄(QA-30) */
+  .review-response-actions {
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    margin-block: var(--spacing-12);
+  }
   .review-comment-form > button,
   .review-fit-button > a {
     max-width: 100%;

@@ -15,10 +15,14 @@ import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import type { MaterialVersion } from "@/lib/domain";
 import { isImeComposing } from "@/lib/ime";
 import { findPdfPassage } from "@/lib/pdf-passage";
-import { formatPdfTextLines } from "@/lib/pdf-text-lines";
+import {
+  formatPdfTextLines,
+  shouldShowScannedPdfNotice,
+} from "@/lib/pdf-text-lines";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Hint } from "@/components/ui/hint";
 import { Icon } from "./icons";
@@ -859,6 +863,14 @@ export function PdfViewer({
         <p className="pdf-passage-notice" role="status">
           {t("이 쪽에서 문장 위치를 찾지 못했어요.")}
         </p>
+      )}
+      {shouldShowScannedPdfNotice(
+        !!onSuggestSelection,
+        pageTexts[page]?.status,
+      ) && (
+        <Callout className="pdf-scan-notice">
+          {t("이 PDF는 글자를 고를 수 없어요. 의견으로 남겨 주세요.")}
+        </Callout>
       )}
       <div className="pdf-canvas-host" ref={host}>
         {error ? (

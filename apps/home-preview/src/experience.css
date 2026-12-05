@@ -341,9 +341,6 @@
     overflow-x: hidden;
     box-shadow: var(--semantic-elevation-shadow-normal-small);
   }
-  .floating-workspace .sidebar-brand {
-    padding: 0 4px 18px;
-  }
   .floating-workspace .brand {
     font-size: var(--typography-heading1-fontSize);
     letter-spacing: var(--typography-heading1-letterSpacing);
@@ -370,44 +367,6 @@
     flex: 1;
     letter-spacing: var(--typography-label1-letterSpacing);
   }
-  .floating-workspace .workspace-symbol {
-    height: 25px;
-    width: 25px;
-    background: var(--surface-muted);
-    border-radius: var(--radius-8);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-  }
-  .sidebar-search {
-    display: flex;
-    width: 100%;
-    min-height: 38px;
-    gap: 9px;
-    align-items: center;
-    padding: 7px 10px;
-    border: 1px solid var(--line);
-    background: transparent;
-    border-radius: var(--radius-10);
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    margin-bottom: 19px;
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .sidebar-search kbd {
-    margin-left: auto;
-    border: 1px solid var(--line);
-    font-size: var(--typography-caption1-fontSize);
-    padding: 0 4px;
-    border-radius: var(--radius-4);
-    white-space: nowrap;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .floating-workspace .nav-list {
-    gap: 4px;
-    padding: 0;
-  }
   .floating-workspace .nav-item {
     border-radius: var(--radius-10);
     min-height: 42px;
@@ -430,63 +389,9 @@
     background: color-mix(in srgb, var(--surface) 65%, transparent);
     color: var(--text);
   }
-  .assistant-nav {
-    margin-top: 15px !important;
-    border-top: 1px solid var(--line) !important;
-    border-radius: var(--radius-0) var(--radius-0) var(--radius-10) var(--radius-10) !important;
-    padding-top: 16px !important;
-  }
-  .floating-workspace .sidebar-bottom {
-    margin-top: auto;
-    padding-top: 22px;
-  }
-  .floating-workspace .profile-button {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    padding: 10px 9px;
-    margin-top: 10px;
-    gap: 9px;
-    background: var(--surface);
-  }
-  .floating-workspace .profile-button strong {
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .floating-workspace .profile-button small {
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
   .avatar {
     background: var(--surface-muted);
     color: var(--text-secondary);
-  }
-  .sidebar-usage {
-    display: block;
-    margin: 12px 0 0;
-    padding: 11px 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    color: var(--text-secondary);
-  }
-  .sidebar-usage > div {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .sidebar-usage strong {
-    font-size: var(--typography-caption1-fontSize);
-    margin-left: auto;
-    font-weight: 500;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .sidebar-usage small {
-    display: block;
-    font-size: var(--typography-caption1-fontSize);
-    margin-top: 8px;
-    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .sidebar-usage progress,
   .usage-progress {
@@ -531,24 +436,6 @@
     width: 100%;
     margin: 0 auto;
   }
-  .floating-workspace .breadcrumbs {
-    min-width: 0;
-    gap: 13px;
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .floating-workspace .breadcrumbs > a {
-    max-width: 260px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .floating-workspace .breadcrumbs > strong {
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    white-space: nowrap;
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
   .floating-workspace .icon-button {
     min-width: 36px;
     min-height: 36px;
@@ -559,48 +446,6 @@
   .floating-workspace .surface {
     box-shadow: none;
     border-radius: var(--radius-12);
-  }
-  .floating-workspace.sidebar-collapsed {
-    --rail-width: 66px;
-  }
-  .floating-workspace.sidebar-collapsed .sidebar {
-    padding: 17px 8px 10px;
-  }
-  .floating-workspace.sidebar-collapsed .sidebar-brand {
-    padding: 0 6px 18px;
-  }
-  .sidebar-collapsed .workspace-switch > strong,
-  .sidebar-collapsed .workspace-switch > .workspace-symbol + strong + svg,
-  .sidebar-collapsed .sidebar-search > span,
-  .sidebar-collapsed .sidebar-search > kbd,
-  .sidebar-collapsed .sidebar-usage,
-  .sidebar-collapsed .sidebar-toggle,
-  .sidebar-collapsed .profile-button > span:not(.avatar),
-  .sidebar-collapsed .profile-button > svg {
-    display: none;
-  }
-  .floating-workspace.sidebar-collapsed .workspace-switch {
-    justify-content: center;
-    padding: 7px;
-    position: relative;
-  }
-  .floating-workspace.sidebar-collapsed .sidebar-search {
-    justify-content: center;
-    padding: 8px;
-  }
-  .floating-workspace.sidebar-collapsed .nav-item {
-    justify-content: center;
-    padding: 11px;
-  }
-  .floating-workspace.sidebar-collapsed .profile-button {
-    justify-content: center;
-    padding: 8px 3px;
-  }
-  .floating-workspace.sidebar-collapsed .sidebar-brand strong {
-    display: none;
-  }
-  .sidebar-collapsed .workspace-switch:hover {
-    outline: 1px solid var(--brand);
   }
   /* 설정·계정 설정
      틀: 화면 루트는 main 안쪽 폭을 그대로 쓰고(최대 폭·가운데 정렬 없음), 머리는 PageHeader.
@@ -710,17 +555,6 @@
   /* 꺼진 버튼의 이유 한 줄은 버튼 줄 바로 아래(8)에 붙입니다. */
   .settings-page .settings-section form > .disabled-reason {
     margin-top: calc(var(--spacing-8) - var(--spacing-20));
-  }
-  /* 지도교수 추가 줄: 입력 칸과 버튼을 한 줄에 둡니다. */
-  .settings-section form.advisor-add {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    max-width: 480px;
-  }
-  .settings-section form.advisor-add > :first-child {
-    flex: 1;
-    min-width: 0;
   }
   /* 초대 링크 복사 버튼과 그 옆 안내 한 줄. 좁으면 안내가 아래로 내려갑니다. */
   .invite-hint {
@@ -948,29 +782,6 @@
   .record-layout[hidden] {
     display: none !important;
   }
-  @media (min-width: 768px) {
-    .floating-workspace.sidebar-collapsed .sidebar {
-      overflow: visible;
-    }
-    .floating-workspace.sidebar-collapsed .nav-item {
-      position: relative;
-    }
-    .floating-workspace.sidebar-collapsed .nav-item:hover:after,
-    .floating-workspace.sidebar-collapsed .nav-item:focus-visible:after {
-      content: attr(title);
-      position: absolute;
-      left: 59px;
-      top: 7px;
-      background: var(--text);
-      color: var(--surface);
-      font-size: var(--typography-caption1-fontSize);
-      padding: 6px 10px;
-      border-radius: var(--radius-8);
-      z-index: var(--z-toast);
-      white-space: nowrap;
-      letter-spacing: var(--typography-caption1-letterSpacing);
-    }
-  }
   @media (max-width: 1199px) {
     .signup-layout {
       padding: 0 32px;
@@ -1012,9 +823,6 @@
     .settings-page .settings-layout > nav::-webkit-scrollbar {
       display: none;
     }
-    .floating-workspace .breadcrumbs > a {
-      max-width: 180px;
-    }
   }
   @media (max-width: 767px) {
     .floating-workspace,
@@ -1038,26 +846,8 @@
       padding: 0 16px;
       height: 60px;
     }
-    .floating-workspace .mobile-menu {
-      display: flex;
-    }
-    .floating-workspace .breadcrumbs {
-      gap: 9px;
-    }
     /* 휴대폰 폭은 연구 이름이 '연..'으로 잘리고 현재 위치가 오른쪽 버튼 밑으로 넘쳤어요.
        연구 이름은 메뉴 안에 있으니 여기서는 현재 위치만 보이고, 길면 말줄임합니다. */
-    .floating-workspace .breadcrumbs:has(> strong) > a,
-    .floating-workspace .breadcrumbs:has(> strong) > svg {
-      display: none;
-    }
-    .floating-workspace .breadcrumbs > a {
-      max-width: 170px;
-    }
-    .floating-workspace .breadcrumbs > strong {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
     /* 휴대폰 연구 메뉴: Montage Modal(full) 안에서 사이드바 내용을 세로로 채웁니다. */
     .rms-mobile-sheet .margin-sheet-body {
       display: flex;
@@ -1066,12 +856,6 @@
       min-height: 0;
       padding: 0 16px 15px;
       overflow-y: auto;
-    }
-    .rms-mobile-sheet .sidebar-toggle {
-      display: none;
-    }
-    .rms-mobile-sheet .sidebar-brand {
-      padding: 0 0 25px;
     }
     .rms-mobile-sheet .workspace-switch {
       min-height: 46px;
@@ -1087,11 +871,6 @@
       line-height: var(--typography-label1-lineHeight);
       letter-spacing: var(--typography-label1-letterSpacing);
     }
-    .rms-mobile-sheet .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
     .rms-mobile-sheet .nav-item {
       min-height: 44px;
       display: flex;
@@ -1102,15 +881,6 @@
     .rms-mobile-sheet .nav-item.active {
       color: var(--semantic-foreground-brand-primary);
       background: var(--selected-fill);
-    }
-    .rms-mobile-sheet .sidebar-bottom {
-      margin-top: auto;
-    }
-    .sidebar-collapsed .rms-mobile-sheet .nav-item > span,
-    .sidebar-collapsed .rms-mobile-sheet .profile-button > span,
-    .sidebar-collapsed .rms-mobile-sheet .workspace-switch > strong,
-    .sidebar-collapsed .rms-mobile-sheet .sidebar-usage {
-      display: block;
     }
     .signup-layout {
       display: block;
@@ -1162,21 +932,6 @@
       font-size: var(--typography-title1-fontSize);
       letter-spacing: var(--typography-title1-letterSpacing);
     }
-    .sidebar-search kbd {
-      font-size: var(--typography-caption1-fontSize);
-      letter-spacing: var(--typography-caption1-letterSpacing);
-    }
-  }
-  /* 동작 줄이기 전역 규칙은 styles.css 한 곳에 둡니다. */
-
-  .floating-workspace.sidebar-collapsed .sidebar-brand .brand {
-    display: none;
-  }
-  .floating-workspace.sidebar-collapsed .sidebar-toggle {
-    display: flex;
-  }
-  .floating-workspace.sidebar-collapsed .sidebar-brand {
-    justify-content: center;
   }
   /* Keep both frames on the same grid row; old fixed-shell offsets do not apply. */
   @media (min-width: 768px) {
@@ -1193,48 +948,12 @@
       margin-left: 0;
       width: 100%;
     }
-    .floating-workspace .sidebar-brand {
-      padding-bottom: 14px;
-    }
     .floating-workspace .workspace-switch {
       margin-bottom: 10px;
-    }
-    .floating-workspace .sidebar-search {
-      margin-bottom: 13px;
-    }
-    .floating-workspace .nav-list {
-      min-height: 0;
-      overflow-y: auto;
-      flex: 1;
-      gap: 2px;
     }
     .floating-workspace .nav-item {
       min-height: 40px;
       padding: 8px 12px;
-    }
-    .floating-workspace .assistant-nav {
-      margin-top: 10px !important;
-      padding-top: 12px !important;
-    }
-    .floating-workspace .sidebar-bottom {
-      flex-shrink: 0;
-      padding-top: 12px;
-    }
-    .floating-workspace .sidebar-bottom .nav-item {
-      min-height: 36px;
-      padding: 7px 12px;
-    }
-    .floating-workspace .sidebar-usage {
-      padding: 9px 10px;
-      margin-top: 8px;
-    }
-    .floating-workspace .profile-button {
-      min-height: 50px;
-      margin-top: 8px;
-      padding: 8px;
-    }
-    .floating-workspace .mobile-menu {
-      display: none;
     }
   }
   @media (max-width: 767px) {

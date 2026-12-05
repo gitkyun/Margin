@@ -42,18 +42,10 @@
     border-radius: var(--radius-0);
     box-shadow: none;
   }
-  .floating-workspace .sidebar-brand {
-    padding: var(--spacing-2) var(--spacing-2) var(--spacing-14);
-  }
   .floating-workspace .brand {
     font-size: var(--typography-headline2-fontSize);
     letter-spacing: var(--typography-headline2-letterSpacing);
     gap: 9px;
-  }
-  .floating-workspace .sidebar-toggle {
-    min-width: 28px;
-    min-height: 28px;
-    color: var(--text-tertiary);
   }
   .floating-workspace .workspace-switch {
     min-height: 40px;
@@ -67,32 +59,9 @@
   .floating-workspace .workspace-switch > svg {
     color: var(--text-tertiary);
   }
-  .floating-workspace .workspace-symbol {
-    width: 22px;
-    height: 22px;
-    border-radius: var(--radius-8);
-  }
-  .sidebar-search {
-    min-height: 34px;
-    padding: var(--spacing-6) 9px;
-    margin-bottom: var(--spacing-14);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    border-radius: var(--radius-10);
-    border: 1px solid var(--line-strong);
-    background: color-mix(in srgb, var(--surface) 55%, transparent);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .sidebar-search kbd {
-    color: var(--text-secondary);
-    background: var(--surface);
-  }
   /* 휴대폰 연구 메뉴(시트): 연구 전환 버튼과 찾기 칸이 맞닿지 않게 띄웁니다. */
   .rms-mobile-sheet .workspace-switch {
     margin-bottom: var(--spacing-8);
-  }
-  .floating-workspace .nav-list {
-    gap: 1px;
   }
   .floating-workspace .nav-item {
     min-height: 34px;
@@ -122,57 +91,6 @@
     border: 0;
     box-shadow: var(--raise-shadow);
   }
-  .floating-workspace .assistant-nav {
-    margin-top: var(--spacing-10) !important;
-    padding-top: calc(
-      (40px - var(--typography-label1Reading-lineHeight)) / 2
-    ) !important;
-    border-top: 0 !important;
-    border-radius: var(--radius-8) !important;
-    position: relative;
-  }
-  .floating-workspace .assistant-nav::before {
-    content: "";
-    position: absolute;
-    top: -6px;
-    left: 10px;
-    right: 10px;
-    height: 1px;
-    background: var(--line-strong);
-  }
-  .floating-workspace .sidebar-bottom {
-    padding-top: var(--spacing-14);
-    gap: 1px;
-  }
-  .sidebar-usage {
-    margin: var(--spacing-10) 0 0;
-    padding: var(--spacing-10) 11px;
-    border: 0;
-    border-radius: var(--radius-10);
-    background: var(--surface);
-    box-shadow: var(--raise-shadow);
-  }
-  .sidebar-usage strong {
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .floating-workspace .profile-button {
-    margin-top: var(--spacing-8);
-    padding: 7px var(--spacing-8);
-    border: 0;
-    border-radius: var(--radius-10);
-    background: transparent;
-  }
-  .floating-workspace .profile-button:hover {
-    background: color-mix(in srgb, var(--text) 5%, transparent);
-  }
-  .floating-workspace .profile-button .avatar {
-    width: 28px;
-    height: 28px;
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
   .floating-workspace .main-shell {
     border: 1px solid var(--line);
     border-radius: var(--radius-16);
@@ -187,22 +105,6 @@
     /* 반투명이면 스크롤할 때 본문 글자가 비칩니다. */
     background: var(--surface);
     z-index: var(--z-sticky);
-  }
-  .floating-workspace .breadcrumbs {
-    gap: var(--spacing-8);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
-  }
-  .floating-workspace .breadcrumbs > a {
-    color: var(--text-secondary);
-  }
-  .floating-workspace .breadcrumbs > svg {
-    color: var(--line-strong);
-  }
-  .floating-workspace .breadcrumbs > strong {
-    font-size: var(--typography-label2-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .floating-workspace .topbar .icon-button {
     min-width: 32px;
@@ -221,16 +123,6 @@
   /* 본문 여백은 맨 아래 "화면 틀"에서 정합니다. */
   .floating-workspace .workspace-content {
     max-width: 1320px;
-  }
-  .floating-workspace.sidebar-collapsed {
-    --rail-width: 60px;
-  }
-  .floating-workspace.sidebar-collapsed .sidebar {
-    padding: var(--spacing-10) var(--spacing-8) var(--spacing-8);
-  }
-  .floating-workspace.sidebar-collapsed .assistant-nav::before {
-    left: 6px;
-    right: 6px;
   }
 
   .count-chip {
@@ -257,23 +149,6 @@
     border-radius: var(--radius-12);
     background: var(--surface);
     box-shadow: none;
-  }
-  .card-label h2 {
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .card-label > svg {
-    color: var(--text-tertiary);
-  }
-  .card-label > a {
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .card-label > a:hover {
-    color: var(--text);
   }
 
   /* ── Upload progress ticks (disarto upload) ────────────── */
@@ -341,67 +216,11 @@
     border-radius: var(--radius-16);
     padding: var(--spacing-12) var(--spacing-10) var(--spacing-10);
   }
-  /* 사이드바 묶음 이름(지도 흐름, 연구 작업). 접힌 레일에서는 얇은 선으로 바뀝니다. */
-  .app-shell.floating-workspace .nav-group {
-    display: contents;
-  }
-  .app-shell.floating-workspace .nav-group-label {
-    margin: 0;
-    padding: var(--spacing-12) var(--spacing-12) var(--spacing-4);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .app-shell.floating-workspace.sidebar-collapsed .nav-group-label {
-    height: 1px;
-    margin: var(--spacing-8) var(--spacing-8);
-    padding: 0;
-    overflow: hidden;
-    background: var(--line);
-    font-size: 0;
-  }
-  /*
-   * 768~1199px에서 펼친 메뉴: 본문을 밀지 않고 그 위에 뜹니다.
-   * 격자의 첫 칸은 레일 폭(60px)으로 남겨 본문이 움직이지 않게 합니다.
-   */
-  .app-shell.floating-workspace.sidebar-floating {
-    grid-template-columns: 60px minmax(0, 1fr);
-  }
-  .app-shell.floating-workspace.sidebar-floating .sidebar {
-    position: fixed;
-    top: 8px;
-    left: 8px;
-    z-index: calc(var(--z-sidebar) + 1);
-    width: 232px;
-    height: calc(100dvh - 16px);
-    box-shadow: var(--shadow-pop);
-  }
-  .app-shell.floating-workspace.sidebar-floating .main-shell {
-    grid-column: 2;
-  }
-  .sidebar-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-sidebar);
-    border: 0;
-    /* 펼친 메뉴가 본문을 덮고 있다는 것을 알 수 있게 뒤를 어둡게 합니다. */
-    background: var(--semantic-effect-dimmer-primary);
-    cursor: default;
-  }
   /*
    * 접힌 메뉴의 펼치기 버튼은 맨 위 자리에 그대로 둡니다. 예전 고정 셸 규칙
    * (styles.css의 .sidebar-brand > .icon-button)이 버튼을 띠 밖으로 띄워
    * 연구 전환·검색 칸과 겹쳤습니다.
    */
-  .app-shell.floating-workspace.sidebar-collapsed
-    .sidebar-brand
-    > .sidebar-toggle {
-    position: static;
-    margin: 0 auto;
-    border: 0;
-    background: transparent;
-  }
   .app-shell.floating-workspace .nav-item {
     border: 0;
     box-shadow: none;
@@ -473,14 +292,10 @@
   /* Accessibility pass, 2026-11-08 (docs/design/ui-quality.md).
    Brand text on brand tints uses --brand so it reads at 4.5:1+. */
   .app-shell.floating-workspace .nav-item.active,
-  .tone-blue {
+  .tone-active {
     color: var(--brand);
   }
   /* Text links in the shell chrome get at least a 24px target (WCAG 2.5.8). */
-  .floating-workspace .breadcrumbs > a {
-    min-height: 24px;
-    line-height: 24px;
-  }
   .preview-banner > a {
     display: inline-flex;
     flex-wrap: wrap;
@@ -495,6 +310,7 @@
   /* On phones the preview-banner link is icon-only: keep a 24px square target. */
   .preview-banner > a {
     min-width: 24px;
+    min-height: 24px;
     justify-content: center;
   }
   /* Long content (interaction QA, 2026-11-09) ------------------------------ */
@@ -536,7 +352,10 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-8);
-    margin-bottom: var(--spacing-24);
+    /* 누름 영역 24px(A11Y-02, QA-26). 늘어난 2px씩은 바깥 여백에서 덜어 머리 위치는 그대로입니다. */
+    min-height: 24px;
+    margin-top: -2px;
+    margin-bottom: calc(var(--spacing-24) - 2px);
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);

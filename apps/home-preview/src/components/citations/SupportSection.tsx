@@ -31,9 +31,9 @@ export function supportVerdictLabel(verdict: SupportVerdict) {
 }
 
 const verdictTone: Record<SupportVerdict, BadgeTone> = {
-  supported: "green",
-  partial: "amber",
-  contradicted: "red",
+  supported: "positive",
+  partial: "cautionary",
+  contradicted: "negative",
   review: "neutral",
 };
 

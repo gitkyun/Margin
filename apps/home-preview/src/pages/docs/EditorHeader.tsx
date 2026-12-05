@@ -219,7 +219,7 @@ export function EditorHeader({
                     <Icon name="more" size={16} />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" label={t("글 메뉴")}>
                   {outlineInMenu && (
                     <DropdownMenuItem onSelect={() => onOutlineOpenChange?.(true)}>
                       <Icon name="list" size={16} />

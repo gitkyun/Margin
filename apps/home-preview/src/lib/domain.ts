@@ -614,6 +614,15 @@ export interface WorkspaceData {
   responses: ReviewResponse[];
   comments: ReviewComment[];
   reads: ReviewRead[];
+  /**
+   * 이 계정이 받는 교수로 지정됐지만 공유가 중지돼 지금 볼 수 없는 검토 요청에 담긴
+   * 수정 결과(QA-32). 화면이 '아직 검토 요청 전'으로 잘못 보이지 않게 씁니다.
+   */
+  hiddenReviewResults?: HiddenReviewResult[];
+}
+export interface HiddenReviewResult {
+  resultId: ID;
+  status: ReviewRequest["status"];
 }
 export interface AppUser {
   preferences?: Record<string, string | boolean>;
@@ -628,6 +637,10 @@ export interface AICandidate {
   /** 미팅 정리: 발췌가 나온 원문. 위치(sourceStart~End)는 그 원문 기준(IA v2 08 §5.2) */
   sourceKind?: "memo" | "transcript";
   recordingId?: string;
+  /** 미팅 정리: 원문만으로 종류·주체가 애매해 학생 확인이 필요한 제안(QA-35) */
+  needsConfirmation?: boolean;
+  /** 미팅 정리: 학생에게 확인할 점(한 문장) */
+  confirmNote?: string;
   sourceQuote?: string;
   sourceStart?: number;
   sourceEnd?: number;

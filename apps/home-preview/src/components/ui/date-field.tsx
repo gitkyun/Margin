@@ -1,7 +1,8 @@
-import type { AriaAttributes, Ref } from "react";
+import { useRef, type AriaAttributes, type Ref } from "react";
 import { t } from "@/lib/i18n";
 import { DatePicker, TimePicker } from "@montage-ui/core";
 import { timeFieldFormat } from "@/lib/time-format";
+import { useMontagePickerLabels } from "./montage-labels";
 
 /**
  * 날짜·시각 입력. 달력과 시각 목록은 Montage DatePicker·TimePicker가 맡습니다.
@@ -29,10 +30,25 @@ export function toTimeKey(value: PickerValue): string {
   return date ? `${pad(date.getHours())}:${pad(date.getMinutes())}` : "";
 }
 
-/** `YYYY-MM-DD`를 그날 0시(현지)로 */
+/** `YYYY-MM-DD`를 그날 0시(현지)로. 두 자리 연도가 1900년대로 바뀌지 않게 setFullYear를 씁니다. */
 export function fromDateKey(key: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(key);
-  return match ? new Date(+match[1], +match[2] - 1, +match[3]) : null;
+  if (!match) return null;
+  const date = new Date(2000, 0, 1);
+  date.setFullYear(+match[1], +match[2] - 1, +match[3]);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+/**
+ * 저장해도 되는 날짜인지. 키보드로 연도를 고치는 동안 Montage는 `0020`·`1900`처럼 덜 쓴 연도도
+ * 날짜로 내보내므로(2026-12-05 배포본 검수: 기한이 사라지거나 1900년이 됨), 1970~2199년만 받습니다.
+ */
+export function isSavableDateKey(key: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+  if (!match) return false;
+  const year = +match[1];
+  return year >= 1970 && year <= 2199;
 }
 
 /** `HH:mm`을 오늘 그 시각(현지)으로 */
@@ -60,12 +76,27 @@ type FieldProps = {
 export function DateField({
   value,
   onChange,
+  onCommit,
   size = "large",
   ...props
-}: FieldProps) {
+}: FieldProps & {
+  /**
+   * 입력을 마쳤을 때 한 번만 부릅니다: 달력에서 고름, 칸을 떠남, Enter.
+   * 누르는 즉시 저장하는 칸(항목 상세의 기한)은 onChange 대신 이것으로 저장해야
+   * 키보드로 연도를 고치는 동안의 덜 쓴 값이 저장되지 않습니다(2026-12-05 QA-01).
+   * 칸을 비웠으면 ""로 부릅니다. 저장할 수 있는지는 `savable`로 알려 줍니다(1970~2199년).
+   */
+  onCommit?: (value: string, savable: boolean) => void;
+}) {
+  const latest = useRef(value);
+  latest.current = value;
+  const commit = (key: string) =>
+    onCommit?.(key, key === "" || isSavableDateKey(key));
+  const labels = useMontagePickerLabels(t("날짜 고르기"));
   return (
     <DatePicker
       {...props}
+      {...labels}
       status={
         props["aria-invalid"] === true || props["aria-invalid"] === "true"
           ? "negative"
@@ -76,7 +107,16 @@ export function DateField({
       format="YYYY.MM.DD"
       placeholder="YYYY.MM.DD"
       value={fromDateKey(value)}
-      onChange={(date) => onChange(toDateKey(date))}
+      onChange={(date) => {
+        const key = toDateKey(date);
+        latest.current = key;
+        onChange(key);
+      }}
+      onChangeComplete={(date) => commit(toDateKey(date))}
+      onBlur={() => commit(latest.current)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") commit(latest.current);
+      }}
     />
   );
 }
@@ -87,9 +127,11 @@ export function TimeField({
   size = "large",
   ...props
 }: FieldProps) {
+  const labels = useMontagePickerLabels(t("시각 고르기"));
   return (
     <TimePicker
       {...props}
+      {...labels}
       status={
         props["aria-invalid"] === true || props["aria-invalid"] === "true"
           ? "negative"

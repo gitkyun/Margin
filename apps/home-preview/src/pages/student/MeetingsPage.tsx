@@ -54,7 +54,7 @@ import { EmptyState, StatusBadge, InlineEmpty, PageHeader } from "@/components/c
 import { Icon } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace";
 import { useNavigationGuard } from "@/lib/navigation-guard";
-import { friendlyError } from "@/lib/supabase";
+import { friendlyError, friendlyErrorWith } from "@/lib/supabase";
 import {
   formatDate,
   meetingLabels,
@@ -81,7 +81,8 @@ import {
 } from "./shared";
 import { Checkbox } from "@montage-ui/core";
 import { Tabs } from "@/components/ui/tabs";
-import { entryFromSelection } from "@/lib/memo-selection";
+import { entryFromSelection, titleFromText } from "@/lib/memo-selection";
+import { revealSection } from "@/lib/section-scroll";
 import type { AudioSource } from "@/lib/domain";
 
 export function MeetingsPage() {
@@ -292,7 +293,7 @@ export function MeetingsPage() {
             : t("날짜는 나중에 정해도 돼요.")
         }
       >
-        <form onSubmit={create}>
+        <form noValidate onSubmit={create}>
           <DialogBody>
             <LabeledInput
               label={t("미팅 이름")}
@@ -389,6 +390,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       : viewMode === "prepare"
         ? "prepare"
         : "record";
+  // 준비 중인 미팅은 녹음 바로가기(?tab=record·?mode=record)로 들어와도 준비를 펼쳐 둡니다.
+  // 미팅하면서 목표·물어볼 질문을 봐야 하기 때문이에요(2026-12-05 리뷰). 제목이 밀리는 문제(QA-61)는
+  // 기록 구획이 이미 보이면 움직이지 않는 revealSection으로 줄입니다.
   const [prepareOpen, setPrepareOpen] = useState(
     () => !written && (viewMode === "prepare" || meeting.status === "preparing"),
   );
@@ -417,10 +421,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
             ? "meeting-prepare"
             : null;
     if (!targetId) return;
+    // 구획 시작이 이미 보이면 움직이지 않아 제목·탭이 화면에 남습니다(QA-61).
     const timer = window.setTimeout(() => {
-      document
-        .getElementById(targetId)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      revealSection(document.getElementById(targetId));
     }, 60);
     return () => window.clearTimeout(timer);
   }, [params, wantsTranscript]);
@@ -637,7 +640,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       return stored;
     } catch (e) {
       setMemoState("error");
-      setMemoError(`${friendlyError(e)} ${t("입력한 메모는 그대로 있어요.")}`);
+      setMemoError(friendlyErrorWith(e, t("입력한 메모는 그대로 있어요.")));
       return null;
     } finally {
       memoPending.current = false;
@@ -868,7 +871,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           ...record,
           origin: "manual",
           meetingId: meeting.id,
-          title: draft?.title ?? text.slice(0, 40),
+          title: draft?.title ?? titleFromText(text, 40),
           body: text,
           notes: "",
           status: "unprocessed",
@@ -901,7 +904,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
         const stored = await save("tasks", {
           ...record,
           origin: "manual",
-          title: text.split(/\r?\n/)[0]!.slice(0, 80),
+          title: titleFromText(text),
           description: text.length > 80 ? text : "",
           status: "todo",
           dueDate: null,
@@ -971,9 +974,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           ? "meeting-decisions"
           : "meeting-recording";
     window.setTimeout(() => {
-      document
-        .getElementById(targetId)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      revealSection(document.getElementById(targetId));
     }, 50);
   }
   function beginPreparation() {
@@ -1245,9 +1246,10 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           void changeTab("record").then(() =>
             window.setTimeout(
               () =>
-                document
-                  .getElementById("meeting-recording")
-                  ?.scrollIntoView({ block: "start" }),
+                revealSection(
+                  document.getElementById("meeting-recording"),
+                  "auto",
+                ),
               50,
             ),
           );
@@ -1384,9 +1386,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                               <StatusBadge
                                 tone={
                                   task.status === "done"
-                                    ? "green"
+                                    ? "positive"
                                     : task.status === "doing"
-                                      ? "blue"
+                                      ? "active"
                                       : "neutral"
                                 }
                               >
@@ -1449,7 +1451,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                           <h3>{t("물어볼 질문")}</h3>
                           <Button
                             variant="ghost"
-                            size="sm"
+                            size="icon-sm"
                             onClick={() => openEntry("question")}
                             aria-label={t("질문 추가")}
                           >
@@ -1536,7 +1538,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                       void save("tasks", {
                         ...record,
                         origin: "manual",
-                        title: text.split(/\r?\n/)[0]!.slice(0, 80),
+                        title: titleFromText(text),
                         description: text.length > 80 ? text : "",
                         status: "todo",
                         dueDate: null,
@@ -2012,7 +2014,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           "여기서 고르거나 빼도 기존 할 일과 자료는 바뀌지 않아요. 새로 적은 할 일은 저장할 때 만들어져요.",
         )}
       >
-        <form onSubmit={storePreparation}>
+        <form noValidate onSubmit={storePreparation}>
           <DialogBody>
             <label className="field">
               <span className="field-name">
@@ -2196,6 +2198,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
         title={t("미팅 정보 편집")}
       >
         <form
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             void metaForm.perform(async () => {
@@ -2377,7 +2380,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           "결정 사항은 그대로 두고, 할 일 목록에 새 할 일을 만들어요. 기한과 우선순위는 할 일 화면에서 정할 수 있어요.",
         )}
       >
-        <form noValidate onSubmit={storeTaskFrom}>
+        <form noValidate data-own-validation onSubmit={storeTaskFrom}>
           <DialogBody>
             <LabeledInput
               label={t("할 일 이름")}
@@ -2414,6 +2417,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
         )}
       >
         <form
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             void questionForm.perform(async () => {

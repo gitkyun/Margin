@@ -63,7 +63,7 @@ export function MilestoneTimeline({
                   <small>{formatDate(milestone.dueDate)}</small>
                 </span>
                 <StatusBadge
-                  tone={done ? "green" : overdue ? "amber" : "neutral"}
+                  tone={done ? "positive" : overdue ? "cautionary" : "neutral"}
                 >
                   {done ? t("완료") : overdue ? t("기한 지남") : t("예정")}
                 </StatusBadge>

@@ -7,6 +7,7 @@ import {
 } from "./hangul-search";
 import { goShortcutLabel } from "./go-shortcuts";
 import { t } from "./i18n";
+import { commentDisplayText } from "@/lib/comment-display";
 
 /** 검색 보조어. 한국어로 치는 말과 일본어로 치는 말을 함께 둡니다(화면에 보이지 않음). */
 const KEYWORDS = {
@@ -213,7 +214,7 @@ export function bodyEntries(
   const comments = (data.comments ?? []).flatMap((c) => {
     const round = rounds.get(c.roundId);
     if (!round || c.deletedAt) return [];
-    const excerpt = bodyExcerpt(c.body ?? "", query);
+    const excerpt = bodyExcerpt(commentDisplayText(c.body ?? ""), query);
     if (!excerpt) return [];
     const review = reviews.get(round.requestId)!;
     const params = new URLSearchParams({ round: round.id, item: round.itemId, comment: c.id });
