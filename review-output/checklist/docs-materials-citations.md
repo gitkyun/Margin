@@ -291,7 +291,7 @@
 - [ ] DM-253 머리 "인용", 창 크기 버튼, "닫기" (`CitationPanel.tsx:333`)
 - [ ] DM-254 요약 "본문 인용 {citations}개 · 참고문헌 {references}개" — 본문을 고치면 바로 갱신 (`CitationPanel.tsx:353`)
 - [ ] DM-255 참고문헌 제목 없음/목록 없음 안내 (`CitationPanel.tsx:360`)
-- [ ] DM-256 "서지 점검 시작"/"서지 다시 점검" (외부 API) — 항목별 결과가 하나씩 뜨고 [서버 저장](비공개); 새로고침 후 결과 유지 (`CitationPanel.tsx:370`, `CitationPanel.tsx:232`)
+- [ ] DM-256 "서지 점검 시작"/"서지 다시 점검" (외부 API) — 항목별 결과가 하나씩 뜨고 [서버 저장, 비공개]; 새로고침 후 결과 유지 (`CitationPanel.tsx:370`, `CitationPanel.tsx:232`)
 - [ ] DM-257 "실패한 항목만 다시" (외부 API) (`CitationPanel.tsx:377`)
 - [ ] DM-258 점검 중 "서지 점검 중 {done}/{total}" + "중단" → "서지 점검을 중단했어요." (`CitationPanel.tsx:387`)
 - [ ] DM-259 저장 실패 안내 "일부 결과를 저장하지 못했어요…" (`CitationPanel.tsx:401`)
