@@ -590,7 +590,7 @@ function AddTaskButton({
   documentId?: string;
   label?: string;
 }) {
-  const { save, remove } = useWorkspace();
+  const { data, save, remove } = useWorkspace();
   const [busy, setBusy] = useState(false);
   return (
     <Button
@@ -600,9 +600,15 @@ function AddTaskButton({
       onClick={async () => {
         setBusy(true);
         try {
+          // 볼 수 있는 피드백만 잇습니다. 남의 비공개 피드백이 섞이면 서버가 저장을 거부해요.
+          const visible = new Set(data.feedback.map((entry) => entry.id));
           const task = await save(
             "tasks",
-            feedbackTask(researchId, { title, feedbackIds, documentId }),
+            feedbackTask(researchId, {
+              title,
+              feedbackIds: feedbackIds?.filter((id) => visible.has(id)),
+              documentId,
+            }),
           );
           toast.success(t("할 일을 추가했어요."), {
             duration: 6000,

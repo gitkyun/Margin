@@ -226,6 +226,7 @@ describe("QA-31 제안·핀 꼬리표를 보이지 않게 한다", () => {
 describe("QA-30 교수 응답에서 만든 할 일을 피드백에 잇는다", () => {
   it("차수의 항목 → 수정 결과 → 피드백 id를 찾는다", () => {
     const data = reviewData();
+    data.feedback.push({ id: "fb1" } as never);
     expect(reviewFeedbackIds(data, "item")).toEqual(["fb1"]);
     expect(reviewFeedbackIds(data, "missing")).toEqual([]);
   });
@@ -396,5 +397,25 @@ describe("QA-63 긴 목록은 50줄씩 그린다", () => {
     const more = pageGroups(groups, (group) => group.tasks, LIST_PAGE * 3);
     expect(more.hidden).toBe(0);
     expect(more.groups.map((entry) => entry.items.length)).toEqual([3, 120, 1]);
+  });
+});
+
+describe("리뷰 지적 보완 (2026-12-05)", () => {
+  it("볼 수 없는 피드백 id는 할 일 연결에서 뺍니다", () => {
+    const ids = reviewFeedbackIds(
+      {
+        reviewItems: [{ id: "item1", resultId: "res1" }],
+        results: [{ id: "res1", feedbackIds: ["fb-mine", "fb-hidden"] }],
+        feedback: [{ id: "fb-mine" }],
+      } as never,
+      "item1",
+    );
+    expect(ids).toEqual(["fb-mine"]);
+  });
+
+  it("오전·오후가 없는 시각 표시는 사람이 쓴 제목으로 보고 그대로 둡니다", () => {
+    expect(stripChatHeader("[14:00] 교수님 면담")).toBe("[14:00] 교수님 면담");
+    expect(stripChatHeader("[중요] [10:30] 발표 준비")).toBe("[중요] [10:30] 발표 준비");
+    expect(stripChatHeader("[김교수] [오후 3:13] 비교 기준")).toBe("비교 기준");
   });
 });
