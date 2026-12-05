@@ -61,7 +61,7 @@ export function CommandPalettePage() {
 export function ListPatternPage() {
   const [done, setDone] = useState([false, false, true]);
   const rows = [
-    { title: "비교 기준을 세 개로 줄인 이유 한 문장 쓰기", meta: "카톡 피드백 · 제6차 미팅", due: <Badge tone="amber">오늘</Badge> },
+    { title: "비교 기준을 세 개로 줄인 이유 한 문장 쓰기", meta: "카톡 피드백 · 제6차 미팅", due: <Badge tone="cautionary">오늘</Badge> },
     { title: "2장 표에 빠진 출처 확인하기", meta: "한글 파일 · 표 2-1", due: <span>미팅 전</span> },
     { title: "참여자 모집 문구 초안 쓰기", meta: "제6차 미팅", due: <span>11월 24일</span> },
   ];

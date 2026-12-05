@@ -27,7 +27,7 @@ import { numberPins, parsePin } from "./pdf-pin";
 import {
   countOccurrences,
   currentStatus,
-  parseStatus,
+  isStatusReply,
   parseSuggestion,
   serializeStatus,
   serializeSuggestion,
@@ -336,9 +336,12 @@ function CommentThread({
   onPage,
   userId,
   renderSuggestion,
+  canSetStatus,
 }: {
   comment: ReviewComment;
   replies: ReviewComment[];
+  /** 처리 답글을 남길 수 있는 사람(보낸 쪽)인지. 그 사람의 처리 답글만 카드 상태로 바뀌어요. */
+  canSetStatus: (userId: string | undefined) => boolean;
   /** 수정 제안 댓글이면 카드를 돌려줘요. 아니면 null. */
   renderSuggestion?: (comment: ReviewComment, replies: ReviewComment[]) => ReactNode;
   canWrite: boolean;
@@ -358,7 +361,7 @@ function CommentThread({
       ? (renderSuggestion?.(comment, replies) ?? null)
       : null;
   const visibleReplies = suggestionCard
-    ? replies.filter((reply) => !parseStatus(reply.body))
+    ? replies.filter((reply) => !isStatusReply(reply, canSetStatus))
     : replies;
   // 작성자 · 시간 · (수정됨)을 한 줄에 맞춰요. 답글도 같은 줄 구조를 써요.
   const authorLine = (value: ReviewComment, reply = false) => (
@@ -544,6 +547,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const canManageSending = permissions.canManageSending;
   const canRead = permissions.canRead;
   const canWrite = permissions.canWrite;
+  const canComment = permissions.canComment;
   const canRespond =
     permissions.canRespondLatest && !!round && isLatestRound(data, round);
   const version =
@@ -610,6 +614,38 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const suggestionCount = comments.filter(
     (c) => !c.deletedAt && !c.parentId && !!parseSuggestion(c.body),
   ).length;
+  // 수정 제안의 처리 상태는 보낸 쪽만 남겨요(QA-66). 지정 교수와 이 요청에 응답한 적 있는 교수의
+  // 답글은 꼬리표가 있어도 상태로 세지 않아요. 서버 트리거도 같은 규칙으로 막아요.
+  const reviewerIds = new Set(
+    [
+      request?.professorId,
+      ...data.responses
+        .filter((r) =>
+          data.rounds.some((x) => x.id === r.roundId && x.requestId === requestId),
+        )
+        .map((r) => r.userId),
+    ].filter((id): id is string => !!id),
+  );
+  const canSetSuggestionStatus = (id: string | undefined) =>
+    !!id && !reviewerIds.has(id);
+  // 최신 차수의 제안을 모두 처리했으면 [다시 확인 요청]을 앞에 둬요(교수 제안 기획 4절 학생 5).
+  const latestSuggestions = data.comments.filter(
+    (c) =>
+      c.roundId === rounds[0]?.id &&
+      !c.deletedAt &&
+      !c.parentId &&
+      !!parseSuggestion(c.body),
+  );
+  const allSuggestionsHandled =
+    latestSuggestions.length > 0 &&
+    latestSuggestions.every(
+      (c) =>
+        currentStatus(
+          c,
+          data.comments.filter((r) => r.parentId === c.id),
+          canSetSuggestionStatus,
+        ).status !== "open",
+    );
   const ownResponse = response?.userId === user.id ? response : undefined;
   const draft = round
     ? (responseDrafts[round.id] ?? {
@@ -755,7 +791,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       replies={comments.filter(
         (reply) => reply.parentId === record.id && !reply.deletedAt,
       )}
-      canWrite={canWrite}
+      canWrite={canComment}
+      canSetStatus={canSetSuggestionStatus}
       busy={!!busy}
       userId={user.id}
       onReply={(parent) => {
@@ -850,7 +887,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   };
   const submitComment = async (event: FormEvent) => {
     event.preventDefault();
-    if (!round || !canWrite || !commentDrafts[round.id]?.trim()) return;
+    if (!round || !canComment || !commentDrafts[round.id]?.trim()) return;
     const saved = await doAction(
       "comment",
       () =>
@@ -884,7 +921,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     status: "applied" | "declined",
     reason = "",
   ) => {
-    if (!round || !canWrite) return;
+    if (!round || !canComment || !canSetSuggestionStatus(user.id)) return;
     void doAction(
       `suggest-${target.id}`,
       () =>
@@ -913,14 +950,16 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   };
   const suggestionViewer: "student" | "professor" | "reader" = isProfessor
     ? "professor"
-    : canWrite
+    : canComment && canSetSuggestionStatus(user.id)
       ? "student"
       : "reader";
   const renderSuggestion = (record: ReviewComment, replies: ReviewComment[]) => {
     const suggestion = parseSuggestion(record.body);
     if (!suggestion) return null;
-    const state = currentStatus(record, replies);
-    const statusReply = [...replies].reverse().find((reply) => parseStatus(reply.body));
+    const state = currentStatus(record, replies, canSetSuggestionStatus);
+    const statusReply = [...replies]
+      .reverse()
+      .find((reply) => isStatusReply(reply, canSetSuggestionStatus));
     const docId = suggestionViewer === "student" ? manuscriptMatch(suggestion.quote) : null;
     return (
       <SuggestionCard
@@ -954,6 +993,22 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       />
     );
   };
+  // 제안을 모두 처리했으면 이 버튼을 차수 선택보다 앞에 둬요(allSuggestionsHandled).
+  const recheckButton = canManageSending && request?.status === "shared" && (
+    <Button
+      variant="outline"
+      disabled={!!busy || !privateResult}
+      onClick={() => {
+        recheckKey.current = uid();
+        setRecheckConfirmed(false);
+        setError("");
+        setRecheckOpen(true);
+      }}
+    >
+      <Icon name="refresh" size={15} />
+      {t("다시 확인 요청")}
+    </Button>
+  );
   const copyLink = async () => {
     if (!canManageSending) return;
     try {
@@ -1317,6 +1372,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 <h2>{round.title}</h2>
               </div>
               <div className="review-round-actions">
+                {allSuggestionsHandled && recheckButton}
                 {/* 옆 버튼과 같은 높이(40)가 되도록 medium 선택 상자를 씁니다. */}
                 <div className="review-round-picker">
                   <span aria-hidden="true">{t("검토")}</span>
@@ -1334,21 +1390,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     }))}
                   />
                 </div>
-                {canManageSending && request.status === "shared" && (
-                  <Button
-                    variant="outline"
-                    disabled={!!busy || !privateResult}
-                    onClick={() => {
-                      recheckKey.current = uid();
-                      setRecheckConfirmed(false);
-                      setError("");
-                      setRecheckOpen(true);
-                    }}
-                  >
-                    <Icon name="refresh" size={15} />
-                    {t("다시 확인 요청")}
-                  </Button>
-                )}
+                {!allSuggestionsHandled && recheckButton}
               </div>
             </div>
             {round.id !== rounds[0]?.id && (
@@ -1444,7 +1486,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       <strong>{version.fileName}</strong>
                       <span>{t("보낸 당시 파일")}</span>
                     </div>
-                    {pinMode && canWrite && (
+                    {pinMode && canComment && (
                       <div className="review-pin-bar" role="status">
                         <span>{t("PDF에서 위치를 누르세요")}</span>
                         <Button
@@ -1477,7 +1519,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             },
                           ];
                         })}
-                        pinMode={pinMode && canWrite}
+                        pinMode={pinMode && canComment}
                         onSuggestSelection={
                           isProfessor && canWrite
                             ? (pick) => {
@@ -1852,11 +1894,18 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       onSubmit={(value) => void submitSuggestion(value)}
                     />
                   )}
-                  {canWrite && (
+                  {canComment && (
                     <form
                       className="review-comment-form"
                       onSubmit={submitComment}
                     >
+                      {request.status === "stopped" && (
+                        <p className="review-comments-help">
+                          {t(
+                            "공유를 중지한 동안 남긴 댓글은 다시 공유하면 교수님도 볼 수 있어요.",
+                          )}
+                        </p>
+                      )}
                       {version && (
                         <div className="review-pin-bar">
                           <Button

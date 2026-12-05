@@ -480,7 +480,7 @@
   /* Accessibility pass, 2026-11-08 (docs/design/ui-quality.md).
    Brand text on brand tints uses --brand so it reads at 4.5:1+. */
   .app-shell.floating-workspace .nav-item.active,
-  .tone-blue {
+  .tone-active {
     color: var(--brand);
   }
   /* Text links in the shell chrome get at least a 24px target (WCAG 2.5.8). */

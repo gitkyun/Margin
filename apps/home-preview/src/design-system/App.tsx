@@ -225,7 +225,7 @@ function screenEntry(key: string): Entry {
             <p>{s.summary}</p>
           </div>
           <div className="dsx-screen-actions">
-            <Badge tone="violet">시안 · 가상 데이터</Badge>
+            <Badge>시안 · 가상 데이터</Badge>
             <a className="ds-text-action" href={`#/frame/${key}`} target="_blank" rel="noreferrer">
               실제 크기로 보기
             </a>
@@ -736,8 +736,8 @@ function Catalog() {
                     }}
                   >
                     <span>{e.title}</span>
-                    {e.tag === "new" ? <Badge tone="blue">신규</Badge> : null}
-                    {e.tag === "renewed" ? <Badge tone="green">개편</Badge> : null}
+                    {e.tag === "new" ? <Badge tone="active">신규</Badge> : null}
+                    {e.tag === "renewed" ? <Badge tone="positive">개편</Badge> : null}
                   </a>
                 ))}
               </div>

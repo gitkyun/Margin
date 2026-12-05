@@ -15,7 +15,7 @@ import {
 } from "@montage-ui/core";
 import { Link } from "react-router-dom";
 import { Icon } from "./icons";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Callout } from "@/components/ui/callout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -193,7 +193,6 @@ export function TextLink({
     </Link>
   );
 }
-type BadgeTone = "neutral" | "blue" | "green" | "amber" | "red";
 /**
  * 상태 표시. 모양은 마진 Badge(components/ui/badge.tsx)가 맡습니다(2026-12-02).
  * 학생 작업 상태는 옅은 채움(soft), 교수 결과는 선(outline) + 아이콘으로 모양을 나눕니다

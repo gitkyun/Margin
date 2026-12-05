@@ -429,7 +429,7 @@ export function ReviewComposeDialog({
             <>
               <DialogBody className="review-public-preview">
                 <div className="review-preview-heading">
-                  <StatusBadge tone="blue">
+                  <StatusBadge tone="active">
                     {t("교수에게 공개될 내용")}
                   </StatusBadge>
                   <h3>{title}</h3>

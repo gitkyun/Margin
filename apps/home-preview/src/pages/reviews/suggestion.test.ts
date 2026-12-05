@@ -3,6 +3,7 @@ import { parsePin } from "./pdf-pin";
 import {
   countOccurrences,
   currentStatus,
+  isStatusReply,
   parseStatus,
   parseSuggestion,
   serializeStatus,
@@ -12,6 +13,7 @@ import {
 } from "./suggestion";
 
 describe("suggestion", () => {
+  const anyone = () => true;
   const s = { quote: "참여자들은", replacement: "연구 참여자는", reason: "용어 통일" };
 
   it("위치 표시와 함께 저장하고 다시 읽어요", () => {
@@ -45,12 +47,12 @@ describe("suggestion", () => {
     expect(parseStatus("일반 답글")).toBeNull();
     const at = (m: number) => `2026-12-02T10:0${m}:00.000Z`;
     const replies = [
-      { body: "[suggest-status:declined] 이유", createdAt: at(1) },
-      { body: "[suggest-status:applied]", createdAt: at(2) },
-      { body: "고마워요", createdAt: at(3) },
+      { body: "[suggest-status:declined] 이유", createdAt: at(1), userId: "s" },
+      { body: "[suggest-status:applied]", createdAt: at(2), userId: "s" },
+      { body: "고마워요", createdAt: at(3), userId: "s" },
     ];
-    expect(currentStatus({ createdAt: at(0) }, replies)).toEqual({ status: "applied" });
-    expect(currentStatus({ createdAt: at(0) }, [])).toEqual({ status: "open" });
+    expect(currentStatus({ createdAt: at(0) }, replies, anyone)).toEqual({ status: "applied" });
+    expect(currentStatus({ createdAt: at(0) }, [], anyone)).toEqual({ status: "open" });
   });
 
   it("교수님이 처리 뒤에 제안을 고치면 다시 확인할 상태가 돼요", () => {
@@ -59,7 +61,25 @@ describe("suggestion", () => {
       currentStatus(
         { createdAt: "2026-12-02T10:00:00.000Z", editedAt: "2026-12-02T10:05:00.000Z" },
         replies,
+        anyone,
       ),
+    ).toEqual({ status: "open" });
+  });
+
+  it("처리 상태는 보낸 쪽 답글만 세요. 교수님이 꼬리표를 적어도 상태가 바뀌지 않아요 (QA-66)", () => {
+    const at = (m: number) => `2026-12-02T10:0${m}:00.000Z`;
+    const senderOnly = (id: string | undefined) => id === "student";
+    const replies = [
+      { body: "[suggest-status:declined] 겹쳐요", createdAt: at(1), userId: "student" },
+      { body: "[suggest-status:applied]", createdAt: at(2), userId: "professor" },
+    ];
+    expect(currentStatus({ createdAt: at(0) }, replies, senderOnly)).toEqual({
+      status: "declined",
+      reason: "겹쳐요",
+    });
+    expect(isStatusReply(replies[1], senderOnly)).toBe(false);
+    expect(
+      currentStatus({ createdAt: at(0) }, [replies[1]], senderOnly),
     ).toEqual({ status: "open" });
   });
 

@@ -103,19 +103,19 @@ export function MotionPage({ go }: { go?: (route: string) => void }) {
               <Button variant="default" size="sm">
                 저장하기
               </Button>
-              <Badge tone="green">저장됨</Badge>
+              <Badge tone="positive">저장됨</Badge>
             </div>
           }
           doText="행동에 대한 피드백(누름, 위치 이동, 상태 완료)에만 짧은 전환을 쓰고, prefers-reduced-motion에서는 즉시 전환해요."
           dontContent={
             <div className="dsx-inline-row">
-              <Badge tone="blue" live>
+              <Badge tone="active" live>
                 새 소식
               </Badge>
-              <Badge tone="amber" live>
+              <Badge tone="cautionary" live>
                 오늘
               </Badge>
-              <Badge tone="violet" live>
+              <Badge tone="positive" live>
                 AI
               </Badge>
             </div>
@@ -302,8 +302,8 @@ export function StatePage({ go }: { go?: (route: string) => void }) {
         <div className="dsx-filter-bar">
           <div className="dsx-inline-row is-tight">
             <Badge tone="neutral">상호작용 3종</Badge>
-            <Badge tone="blue">옵션 4종</Badge>
-            <Badge tone="green">현재 테마: {isDark ? "다크" : "라이트"}</Badge>
+            <Badge tone="active">옵션 4종</Badge>
+            <Badge tone="positive">현재 테마: {isDark ? "다크" : "라이트"}</Badge>
           </div>
           <Button
             size="sm"
@@ -340,7 +340,7 @@ export function StatePage({ go }: { go?: (route: string) => void }) {
                         row.branch === "상호작용"
                           ? "neutral"
                           : row.branch === "옵션"
-                            ? "blue"
+                            ? "active"
                             : "neutral"
                       }
                     >
