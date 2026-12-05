@@ -1106,6 +1106,9 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       <EditorHeader
         titleField={
           <>
+            {/* 제목 칸은 고칠 수 있는 textarea라 화면 낭독기의 제목 이동으로 찾을 수 없어요.
+                같은 제목을 화면 낭독기에만 읽히는 h1로 하나 더 둡니다(2026-12-05 배포본 확인). */}
+            <h1 className="sr-only">{title.trim() || t("제목 없음")}</h1>
             {/* 긴 제목은 줄을 바꿔 다 보이게 자동 높이 textarea로 둡니다.
                 제목은 한 줄 값이라 Enter는 줄바꿈을 넣지 않고, 붙여넣은 줄바꿈은 공백으로 바꿔요. */}
             <textarea
