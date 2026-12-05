@@ -293,7 +293,7 @@ export function IconographyPage({ go }: { go?: (route: string) => void }) {
               "16px 이하",
               <code key="r6">fill</code>,
               <span key="e6" className="dsx-icon-rule-demo">
-                <Badge tone="green">
+                <Badge tone="positive">
                   <IconCircleCheckFill width={14} height={14} aria-hidden="true" />
                   반영 완료
                 </Badge>

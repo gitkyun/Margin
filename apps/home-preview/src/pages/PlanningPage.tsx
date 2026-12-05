@@ -274,7 +274,7 @@ export function PlanningPage() {
         <>
           <div className="planning-summary">
             <StatusBadge
-              tone="blue"
+              tone="active"
               icon={<Icon name="flag" variant="fill" size={14} />}
             >
               {phases.find((p) => p.id === research.currentPhaseId)?.title ??
@@ -397,9 +397,9 @@ export function PlanningPage() {
                         <StatusBadge
                           tone={
                             research.currentPhaseId === p.id
-                              ? "blue"
+                              ? "active"
                               : p.status === "done"
-                                ? "green"
+                                ? "positive"
                                 : "neutral"
                           }
                         >
@@ -1002,7 +1002,7 @@ export function PollPage() {
         }`}
         actions={
           <>
-            <StatusBadge tone={p.status === "confirmed" ? "green" : "blue"}>
+            <StatusBadge tone={p.status === "confirmed" ? "positive" : "active"}>
               {p.status === "confirmed" ? t("확정") : p.status === "cancelled" ? t("취소") : t("조율 중")}
             </StatusBadge>
             {canConfirm && p.status === "open" && (
@@ -1078,13 +1078,13 @@ export function PollPage() {
                 </div>
               </label>
               {p.status === "confirmed" && p.selectedOptionId === o.id && (
-                <StatusBadge tone="green">{t("확정된 시간")}</StatusBadge>
+                <StatusBadge tone="positive">{t("확정된 시간")}</StatusBadge>
               )}
               <div className="poll-responses">
                 {p.participants.map((m) => (
                   <StatusBadge
                     key={m.userId}
-                    tone={m.available.includes(o.id) ? "green" : "neutral"}
+                    tone={m.available.includes(o.id) ? "positive" : "neutral"}
                     icon={
                       <Icon
                         name={m.available.includes(o.id) ? "check" : "user"}

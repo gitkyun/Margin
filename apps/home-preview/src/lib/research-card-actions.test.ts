@@ -64,9 +64,13 @@ describe("research card actions", () => {
     expect(researchListView("completed")).toBe("completed");
     expect(researchStatusBadge("completed")).toEqual({
       label: "완료",
-      tone: "blue",
+      tone: "positive",
+    });
+    expect(researchStatusBadge("active")).toEqual({
+      label: "진행 중",
+      tone: "active",
     });
     expect(researchStatusBadge("archived").tone).toBe("neutral");
-    expect(researchStatusBadge("trash").tone).toBe("red");
+    expect(researchStatusBadge("trash").tone).toBe("negative");
   });
 });

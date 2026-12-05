@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { fromDateKey, fromTimeKey, toDateKey, toTimeKey } from "./date-field";
+import {
+  fromDateKey,
+  fromTimeKey,
+  isSavableDateKey,
+  toDateKey,
+  toTimeKey,
+} from "./date-field";
 
 describe("date field value keys", () => {
   it("keeps the local calendar day when converting a date key both ways", () => {
@@ -17,5 +23,17 @@ describe("date field value keys", () => {
     expect(toDateKey("not a date")).toBe("");
     expect(fromDateKey("")).toBeNull();
     expect(fromTimeKey("")).toBeNull();
+  });
+
+  it("does not turn a two-digit year into the 1900s (2026-12-05 QA-01)", () => {
+    expect(fromDateKey("0020-12-15")?.getFullYear()).toBe(20);
+  });
+
+  it("only saves complete dates between 1970 and 2199", () => {
+    expect(isSavableDateKey("2026-12-15")).toBe(true);
+    expect(isSavableDateKey("0020-12-15")).toBe(false);
+    expect(isSavableDateKey("1900-12-23")).toBe(false);
+    expect(isSavableDateKey("2026-12")).toBe(false);
+    expect(isSavableDateKey("")).toBe(false);
   });
 });

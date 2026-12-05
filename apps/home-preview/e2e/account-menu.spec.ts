@@ -120,3 +120,26 @@ test("서버 로그아웃이 실패해도 기기 세션이 종료되면 로그�
   await page.keyboard.up("Enter");
   await expect(page).toHaveURL(/\/login/);
 });
+
+test("키보드로 연 계정 메뉴는 첫 항목에 초점이 가고 ↓·Esc가 동작한다 (2026-12-05 QA-02)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signInAs(page, OWNER);
+  const server = await mockServer(page);
+  server.rpc("rms_bootstrap", () => WORKSPACE);
+  await page.goto(`/r/${RESEARCH_ID}`);
+  const trigger = page.locator(".kokonut-profile-trigger");
+  await expect(trigger).toBeVisible();
+  // .focus()로 항목에 바로 초점을 주지 않고, 사용자처럼 단추에서 Enter로 엽니다.
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const menu = page.getByRole("menu", { name: "계정 메뉴" });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "설정" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(menu.getByRole("menuitem", { name: "사용 안내" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+});

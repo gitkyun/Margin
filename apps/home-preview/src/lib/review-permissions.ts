@@ -11,6 +11,12 @@ export interface ReviewPermissions {
   canRead: boolean;
   /** 공유 중인 검토에서 댓글·응답 등 쓰기 동작을 할 수 있는지 */
   canWrite: boolean;
+  /**
+   * 댓글·답글·해결·내 댓글 고치기를 할 수 있는지. 서버(`rms_comment`·`rms_can_read_round`)와 같은
+   * 규칙이에요: 보낸 쪽은 공유를 중지한 동안에도 쓸 수 있고, 지정 교수는 공유 중일 때만 써요
+   * (QA-67). 공유가 중지되면 교수는 읽지도 못하니 보낸 쪽 댓글이 교수에게 새지 않아요.
+   */
+  canComment: boolean;
   /** 최신 차수일 때 교수 검토 응답 폼을 표시하고 제출할 수 있는지 */
   canRespondLatest: boolean;
 }
@@ -30,6 +36,7 @@ export function reviewPermissions(
       isAssignedProfessor: false,
       canRead: false,
       canWrite: false,
+      canComment: false,
       canRespondLatest: false,
     };
   }
@@ -57,6 +64,7 @@ export function reviewPermissions(
     isAssignedProfessor,
     canRead,
     canWrite,
+    canComment: canRead,
     canRespondLatest,
   };
 }

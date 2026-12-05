@@ -11,20 +11,17 @@ span.ds-badge {
   overflow: hidden;
 }
 
-.ds-badge[data-tone="blue"] {
+.ds-badge[data-tone="active"] {
   --badge-accent: var(--semantic-foreground-brand-primary);
 }
-.ds-badge[data-tone="green"] {
+.ds-badge[data-tone="positive"] {
   --badge-accent: var(--semantic-foreground-positive-primary);
 }
-.ds-badge[data-tone="amber"] {
+.ds-badge[data-tone="cautionary"] {
   --badge-accent: var(--semantic-foreground-cautionary-primary);
 }
-.ds-badge[data-tone="red"] {
+.ds-badge[data-tone="negative"] {
   --badge-accent: var(--semantic-foreground-negative-primary);
-}
-.ds-badge[data-tone="violet"] {
-  --badge-accent: var(--semantic-foreground-accent-violet);
 }
 
 .ds-badge[data-variant="solid"] {

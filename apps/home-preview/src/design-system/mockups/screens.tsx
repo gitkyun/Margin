@@ -88,7 +88,7 @@ export function HomeMock() {
     ["6-3", "왜 이 세 기준인지 한 문장으로 설명할 수 있어야 해요.", false],
   ];
   const taskRows: [string, string, ReactNode][] = [
-    ["비교 기준을 세 개로 줄인 이유 한 문장 쓰기", "카톡 피드백 · 6-3", <Badge key="a" tone="amber">오늘</Badge>],
+    ["비교 기준을 세 개로 줄인 이유 한 문장 쓰기", "카톡 피드백 · 6-3", <Badge key="a" tone="cautionary">오늘</Badge>],
     ["2장 표에 빠진 출처 확인하기", "한글 파일 · 표 2-1", "미팅 전"],
     ["참여자 모집 문구 초안 쓰기", "제6차 미팅", "11월 30일"],
   ];
@@ -119,7 +119,7 @@ export function HomeMock() {
             <DateTile date={MEETING_DATE} />
             <div className="mk-meeting-title">
               <p className="mk-kicker">
-                <Badge tone="blue">다음 미팅</Badge>
+                <Badge tone="active">다음 미팅</Badge>
                 토요일 오후 2시 · 연구실 302호 · 박교수님
               </p>
               <h2 id="mk-next">제7차 논문 지도</h2>
@@ -199,14 +199,14 @@ export function HomeMock() {
                   lead={<Asset icon="file" shape="square" size="md" acc={<AssetAccDot tone="brand" />} accPosition="top-right" />}
                   title="2장 이론적 배경 초안"
                   meta="11월 24일 보냄 · 박교수님이 읽음"
-                  trail={<Badge tone="blue" dot>답장 1</Badge>}
+                  trail={<Badge tone="active" dot>답장 1</Badge>}
                 />
               </li>
               <li>
                 <ListRow as="a" href="#" lead={<Asset icon="file" shape="square" size="md" />} title="인터뷰 질문지 v2" meta="11월 20일 보냄" trail="읽음" />
               </li>
               <li>
-                <ListRow as="a" href="#" lead={<Asset icon="file" shape="square" size="md" acc={<AssetAccCheck />} />} title="연구계획서 심사 자료" meta="11월 12일 보냄" trail={<Badge tone="green">확인함</Badge>} />
+                <ListRow as="a" href="#" lead={<Asset icon="file" shape="square" size="md" acc={<AssetAccCheck />} />} title="연구계획서 심사 자료" meta="11월 12일 보냄" trail={<Badge tone="positive">확인함</Badge>} />
               </li>
             </ul>
           </Section>
@@ -231,7 +231,7 @@ export function MeetingMock() {
       overlay={
         <div className="mk-float">
           <GlassSurface material="regular" radius={20} className="mk-recorder">
-            <Badge tone="red" live>녹음 중</Badge>
+            <Badge tone="negative" live>녹음 중</Badge>
             <span className="mk-timer">12:04</span>
             <span className="mk-wave" aria-hidden="true">
               {Array.from({ length: 18 }, (_, i) => (
@@ -256,7 +256,7 @@ export function MeetingMock() {
         <header className="mk-meeting-page-head">
           <div>
             <h1 className="mk-title">
-              제7차 논문 지도 <Badge tone="blue" dot>진행 중</Badge>
+              제7차 논문 지도 <Badge tone="active" dot>진행 중</Badge>
             </h1>
             <p className="mk-meta">
               <Icon name="calendar" size={16} />
@@ -618,7 +618,7 @@ export function ProfessorMock() {
                 <p>비교 기준이 너무 많아요. 셋으로 줄여 보세요.</p>
                 <small>→ 2.3에서 방법·참여 맥락·자료의 세부 수준 셋으로 줄였어요.</small>
               </div>
-              <Badge tone="green">반영</Badge>
+              <Badge tone="positive">반영</Badge>
             </li>
             <li data-done>
               <span className="mk-no">6-2</span>
@@ -626,7 +626,7 @@ export function ProfessorMock() {
                 <p>표 2-1에 출처를 다 달아 주세요.</p>
                 <small>→ 12개 행에 출처를 달았어요.</small>
               </div>
-              <Badge tone="green">반영</Badge>
+              <Badge tone="positive">반영</Badge>
             </li>
             <li>
               <span className="mk-no">6-3</span>
@@ -634,7 +634,7 @@ export function ProfessorMock() {
                 <p>왜 이 세 기준인지 한 문장으로 설명할 수 있어야 해요.</p>
                 <small>→ 아래 형광펜 문장으로 써 봤어요. 이대로 괜찮을까요?</small>
               </div>
-              <Badge tone="amber">질문</Badge>
+              <Badge tone="cautionary">질문</Badge>
             </li>
           </ol>
         </section>

@@ -219,3 +219,88 @@ describe("교수 검토 행동별 권한 판정 (U10-01)", () => {
     expect(screen.getByText("교수님 응답은 여기에 보여요.")).toBeTruthy();
   });
 });
+
+function addSuggestion(data: WorkspaceData, statusAuthor?: string) {
+  const at = (m: number) => `2026-11-22T06:0${m}:00Z`;
+  data.comments.push({
+    id: "c-suggest",
+    roundId: "round-1",
+    userId: "prof-1",
+    authorName: "신정훈",
+    body: '[p.1 @ 10%,10%][suggest]\n수정 제안: 참여자들은 → 연구 참여자는\n{"quote":"참여자들은","replacement":"연구 참여자는"}',
+    resolved: false,
+    createdAt: at(1),
+  });
+  if (statusAuthor)
+    data.comments.push({
+      id: "c-status",
+      roundId: "round-1",
+      userId: statusAuthor,
+      authorName: statusAuthor === "prof-1" ? "신정훈" : "김학생",
+      body: "[suggest-status:applied]",
+      parentId: "c-suggest",
+      resolved: false,
+      createdAt: at(2),
+    });
+}
+
+function firstRoundAction(container: HTMLElement) {
+  return container.querySelector(".review-round-actions")?.firstElementChild;
+}
+
+describe("교수 수정 제안 처리와 공유 중지 댓글 (QA-66·QA-67)", () => {
+  it("교수님이 처리 꼬리표를 답글로 적어도 제안 상태는 바뀌지 않는다", () => {
+    const data = buildWorkspace({ includeResearch: true, includeProfessorMember: false });
+    addSuggestion(data, "prof-1");
+    const { container } = renderReviewPage({
+      userId: "student-1",
+      email: "student@example.com",
+      name: "김학생",
+      data,
+      embedded: true,
+    });
+    expect(screen.getByRole("button", { name: "반영했어요" })).toBeTruthy();
+    expect(screen.queryByText("반영함")).toBeNull();
+    // 처리하지 않은 제안이 있으면 [다시 확인 요청]은 차수 선택 뒤에 있어요.
+    expect(firstRoundAction(container)?.textContent).not.toContain("다시 확인 요청");
+  });
+
+  it("학생이 제안을 모두 처리하면 [다시 확인 요청]이 맨 앞에 온다", () => {
+    const data = buildWorkspace({ includeResearch: true, includeProfessorMember: false });
+    addSuggestion(data, "student-1");
+    const { container } = renderReviewPage({
+      userId: "student-1",
+      email: "student@example.com",
+      name: "김학생",
+      data,
+      embedded: true,
+    });
+    expect(screen.getByText("반영함")).toBeTruthy();
+    expect(firstRoundAction(container)?.textContent).toContain("다시 확인 요청");
+  });
+
+  it("공유를 중지해도 보낸 쪽은 서버 규칙대로 댓글을 남길 수 있고, 교수는 열 수 없다", () => {
+    const data = buildWorkspace({ includeResearch: true, includeProfessorMember: false });
+    data.reviews[0].status = "stopped";
+    const sender = reviewPermissions(data.reviews[0], "student-1", data);
+    expect(sender.canWrite).toBe(false);
+    expect(sender.canComment).toBe(true);
+    const professor = reviewPermissions(data.reviews[0], "prof-1", data);
+    expect(professor.canRead).toBe(false);
+    expect(professor.canComment).toBe(false);
+
+    renderReviewPage({
+      userId: "student-1",
+      email: "student@example.com",
+      name: "김학생",
+      data,
+      embedded: true,
+    });
+    expect(screen.getByLabelText("검토 댓글")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "공유를 중지한 동안 남긴 댓글은 다시 공유하면 교수님도 볼 수 있어요.",
+      ),
+    ).toBeTruthy();
+  });
+});
