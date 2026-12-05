@@ -25,6 +25,7 @@ import {
   type ReviewNotification,
 } from "@/lib/notifications";
 import { reviewDecision } from "@/lib/home-inbox";
+import { feedbackTask, reviewFeedbackIds } from "@/lib/review-task";
 import { Button } from "@/components/ui/button";
 import { Tabs } from "@/components/ui/tabs";
 import { Icon } from "@/components/icons";
@@ -683,17 +684,15 @@ function HomeLists({
     if (makingTask) return;
     setMakingTask(event.id);
     try {
-      await save("tasks", {
-        ...recordBase(researchId),
-        origin: "manual",
-        title,
-        description: event.excerpt ?? "",
-        status: "todo",
-        dueDate: null,
-        priority: "normal",
-        visibility: "private",
-        feedbackIds: [],
-      } as Task);
+      // 알림의 차수 → 검토 항목 → 수정 결과가 다룬 피드백에 이어요(QA-30).
+      await save(
+        "tasks",
+        feedbackTask(researchId, {
+          title,
+          description: event.excerpt ?? "",
+          feedbackIds: reviewFeedbackIds(data, event.itemId),
+        }),
+      );
       toast.success(
         t("할 일로 추가했어요."),
       );

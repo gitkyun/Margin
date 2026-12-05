@@ -32,6 +32,8 @@ import {
   type WorkspaceData,
 } from "@/lib/domain";
 import type { DetailHistoryState } from "@/lib/item-detail";
+import { ListMoreButton } from "@/components/ListMoreButton";
+import { LIST_PAGE, pageGroups } from "@/lib/list-page";
 import "@/components/tasks/tasks.css";
 import { handleListKeys } from "@/lib/list-keys";
 
@@ -243,6 +245,8 @@ function TaskList({
   const [scope, setScope] = useState("all");
   const [day, setDay] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
+  // 할 일이 아주 많으면 50줄씩 그려요(09-states C19, QA-63).
+  const [limit, setLimit] = useState(LIST_PAGE);
   const members = data.members.filter(
     (member) => member.researchId === researchId && member.status === "active",
   );
@@ -304,6 +308,7 @@ function TaskList({
         : true,
   );
   const groups = groupTasks(shown, today);
+  const page = pageGroups(groups, (group) => group.tasks, limit);
   const finishedToday =
     status === "active"
       ? doneToday(filtered, today).filter((task) => !lingering(task))
@@ -418,7 +423,7 @@ function TaskList({
       )}
       {groups.length || visibleFeedback.length ? (
         <div className="tasks-groups" onKeyDown={handleListKeys}>
-          {groups.map((group) => (
+          {page.groups.map(({ group, items }) => (
             <section
               key={group.key}
               className="tasks-group"
@@ -429,7 +434,7 @@ function TaskList({
                 <span>{group.tasks.length}</span>
               </h2>
               <AnimatePresence initial={false}>
-                {group.tasks.map((task) => (
+                {items.map((task) => (
                   <TaskRow
                     key={task.id}
                     task={task}
@@ -443,6 +448,10 @@ function TaskList({
               </AnimatePresence>
             </section>
           ))}
+          <ListMoreButton
+            hidden={page.hidden}
+            onMore={() => setLimit((value) => value + LIST_PAGE)}
+          />
           {visibleFeedback.length > 0 && (
             <section className="tasks-group" aria-labelledby="work-feedback">
               <h2 id="work-feedback">{t("피드백")}<span>{visibleFeedback.length}</span></h2>

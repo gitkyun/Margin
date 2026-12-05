@@ -15,6 +15,7 @@ import {
   type AIResult,
   type EntityKind,
   type EntityMap,
+  type HiddenReviewResult,
   type Material,
   type MaterialVersion,
   type ReviewRound,
@@ -144,8 +145,19 @@ export async function rpc<T>(
   return data as T;
 }
 export async function loadConnected(): Promise<WorkspaceData> {
-  const data = await rpc<WorkspaceData>("rms_bootstrap");
-  return { ...emptyWorkspace(), ...data };
+  // 공유가 중지돼 볼 수 없는 검토 요청에 담긴 수정 결과(QA-32). 함수가 아직 배포되지
+  // 않았거나 실패해도 기록 불러오기는 막지 않아요.
+  const [data, hiddenReviewResults] = await Promise.all([
+    rpc<WorkspaceData>("rms_bootstrap"),
+    rpc<HiddenReviewResult[]>("rms_hidden_review_results").catch(() => []),
+  ]);
+  return {
+    ...emptyWorkspace(),
+    ...data,
+    hiddenReviewResults: Array.isArray(hiddenReviewResults)
+      ? hiddenReviewResults
+      : [],
+  };
 }
 export class UploadConnectionError extends Error {
   uploadedVersion: MaterialVersion;

@@ -30,7 +30,6 @@ import {
   feedbackLabels,
   formatDate,
   priorityLabels,
-  recordBase,
   responseLabels,
   taskLabels,
   type Decision,
@@ -61,6 +60,9 @@ import {
   latestRound,
   timeText,
 } from "@/pages/reviews/helpers";
+import { inHiddenReview } from "@/lib/results-section";
+import { commentDisplayText } from "@/lib/comment-display";
+import { feedbackTask } from "@/lib/review-task";
 import "./item-detail.css";
 
 const KIND_LABEL: Record<DetailKind, string> = {
@@ -607,7 +609,7 @@ function AddTaskButton({
   documentId?: string;
   label?: string;
 }) {
-  const { save, remove } = useWorkspace();
+  const { data, save, remove } = useWorkspace();
   const [busy, setBusy] = useState(false);
   return (
     <Button
@@ -617,18 +619,16 @@ function AddTaskButton({
       onClick={async () => {
         setBusy(true);
         try {
-          const task = await save("tasks", {
-            ...recordBase(researchId),
-            origin: "manual",
-            title: title.trim().slice(0, 80),
-            description: "",
-            status: "todo",
-            dueDate: null,
-            priority: "normal",
-            visibility: "private",
-            feedbackIds,
-            documentId,
-          } as Task);
+          // 볼 수 있는 피드백만 잇습니다. 남의 비공개 피드백이 섞이면 서버가 저장을 거부해요.
+          const visible = new Set(data.feedback.map((entry) => entry.id));
+          const task = await save(
+            "tasks",
+            feedbackTask(researchId, {
+              title,
+              feedbackIds: feedbackIds?.filter((id) => visible.has(id)),
+              documentId,
+            }),
+          );
           toast.success(t("할 일을 추가했어요."), {
             duration: 6000,
             action: {
@@ -1049,6 +1049,13 @@ function ReviewSection({
             )}
           </div>
         </>
+      ) : inHiddenReview(data.hiddenReviewResults, resultIds) ? (
+        // 공유가 중지돼 볼 수 없는 요청에 담겨 있어요. '요청 전'으로 보이지 않게 해요(QA-32).
+        <p className="item-detail-empty">
+          {t(
+            "공유가 중지된 검토 요청에 담긴 수정 결과예요. 지금은 이 계정에서 검토 내용을 볼 수 없어요.",
+          )}
+        </p>
       ) : (
         <>
           <p className="item-detail-empty">
@@ -1495,7 +1502,7 @@ function ResultBody({
                           {comment.authorName}
                           {comment.resolved ? ` · ${t("해결됨")}` : ""}
                         </small>
-                        {comment.body}
+                        {commentDisplayText(comment.body)}
                       </li>
                     ))}
                   </ul>

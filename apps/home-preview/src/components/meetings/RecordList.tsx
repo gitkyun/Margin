@@ -36,6 +36,7 @@ import { useNavigate } from "react-router-dom";
 import { Choice, Segments } from "@/components/experience";
 import { parseReviewShare, reviewMatchesShare } from "@/lib/results-section";
 import { ResultsSection } from "./ResultsSection";
+import { reviewListProgress } from "@/lib/review-progress";
 import "./record-list.css";
 import { handleListKeys } from "@/lib/list-keys";
 
@@ -493,31 +494,31 @@ function RecordLine({
   data: ReturnType<typeof useWorkspace>["data"];
 }) {
   if (row.kind === "review") {
-    const items = data.reviewItems.filter(
-      (item) => item.requestId === row.review.id,
-    );
-    const rounds = data.rounds.filter((round) =>
-      items.some((item) => item.id === round.itemId),
-    );
-    const answered = items.filter((item) =>
-      rounds.some(
-        (round) =>
-          round.itemId === item.id &&
-          data.responses.some((response) => response.roundId === round.id),
-      ),
-    ).length;
+    // 항목마다 최근 차수의 응답만 셉니다. 아이콘도 결과마다 달라요(QA-42).
+    const progress = reviewListProgress(data, row.review.id);
     const state =
       row.review.status === "stopped"
         ? t("공유 중지")
         : row.review.status === "draft"
           ? t("초안")
-          : t("공유 중 · 응답 {answered}/{total}", {
-              answered,
-              total: items.length,
-            });
+          : progress.state === "changes"
+            ? t("공유 중 · 응답 {answered}/{total} · 추가 수정 필요", {
+                answered: progress.answered,
+                total: progress.total,
+              })
+            : t("공유 중 · 응답 {answered}/{total}", {
+                answered: progress.answered,
+                total: progress.total,
+              });
     return (
       <Link className="record-line" to={`/reviews/${row.review.id}`}>
-        <Icon name="check-circle" variant="fill" size={16} />
+        {progress.state === "changes" ? (
+          <Icon name="warning" size={16} />
+        ) : progress.state === "confirmed" ? (
+          <Icon name="check-circle" variant="fill" size={16} />
+        ) : (
+          <Icon name="check-circle" size={16} />
+        )}
         <span className="record-line-copy">
           <strong>{row.review.title}</strong>
           <small>

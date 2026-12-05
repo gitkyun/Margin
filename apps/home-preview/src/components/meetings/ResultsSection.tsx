@@ -14,6 +14,7 @@ import {
   parseResultView,
   resultCounts,
   resultRows,
+  requestedResultItems,
   type ResultView,
 } from "@/lib/results-section";
 
@@ -28,10 +29,11 @@ export function ResultsSection({ researchId }: { researchId: string }) {
   const [open, setOpen] = useState(true);
   const view = parseResultView(params.get("results"));
   const query = params.get("q") ?? "";
-  const counts = resultCounts(data.results, data.reviewItems, researchId);
+  const requested = requestedResultItems(data);
+  const counts = resultCounts(data.results, requested, researchId);
   const rows = resultRows(
     data.results,
-    data.reviewItems,
+    requested,
     researchId,
     view,
     query,
