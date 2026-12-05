@@ -244,7 +244,8 @@ test("연결이 끊기면 상단 띠 하나만 연결 끊김으로 바뀐다", a
   await expect(page.locator(".preview-banner")).toHaveCount(1);
   await context.setOffline(true);
   await expect(
-    page.getByText("인터넷 연결이 끊겼어요. 연결되면 다시 저장해 주세요."),
+    // 미리보기 모드는 실제로 이 브라우저에 저장되므로 그 사실을 알립니다(QA-65).
+    page.getByText("인터넷 연결이 끊겼어요. 미리보기 내용은 이 브라우저에 계속 저장돼요."),
   ).toBeVisible();
   await expect(page.locator(".preview-banner")).toHaveCount(1);
   await context.setOffline(false);
