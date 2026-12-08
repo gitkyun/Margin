@@ -472,101 +472,97 @@
 
     /* 08 마진 플로우: 음성 파형 → 기록 → 피드백 → 할 일 → 원고. 입자가 흩어졌다 다시 모이며 모양이 바뀝니다. */
     thread(root, e) {
-      const cv = e.canvas, ctx = cv.getContext('2d');
+      // 카드 한 장이 녹음 → 받아쓴 글 → 피드백 → 할 일 → 원고로 모양을 바꿉니다(토스식 실제 화면 조각).
+      // 같은 줄이 형광펜을 받고, 체크박스가 되고, 원고 문단으로 들어가서 "모아서 다음 연구가 되는" 흐름을 보여 줘요.
       const h2 = $('h2', e.head);
       const caps = $$('li', e.caps), labels = $$('span', e.line);
-      const N = mobile ? 1200 : 2600, BW = 640, BH = 380;
-      const rnd = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
-      // 제목 아래 끝 위치는 장면 무대 기준으로 크기가 바뀔 때만 잽니다(매 프레임 읽으면 강제 레이아웃).
+      const wrap = e.card, card = $('.tcard', wrap);
+      const tags = $$('[data-tag]', wrap), time = $('[data-time]', wrap);
+      const waveEl = $('[data-wave]', wrap), rows = $$('[data-row]', wrap), doc = $('[data-doc]', wrap);
+      const ins = $('ins', doc), glow = $('.tcard-glow', wrap), ghosts = $$('.tcard-ghost', wrap);
+      const BARS = 44;
+      const bars = Array.from({ length: BARS }, () => { const b = document.createElement('i'); waveEl.appendChild(b); return b; });
+      const rnd = i => { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); };
+      const part = r => ({ who: $('.who', r), box: $('.box', r), say: $('.say', r), todo: $('.todo', r), mark: $('mark', r) });
+      const R = rows.map(part);
+      const CW = 600, CH = 372; // 카드 기준 크기
       const stg = $('.stage', root);
-      let h2Rel = 0, capsRel = 0;
+      let h2Rel = 0, capsRel = 0, rowH = 0;
       const size = () => {
-        cv.width = W * DPR; cv.height = H * DPR;
         const st = stg ? stg.getBoundingClientRect().top : 0;
         h2Rel = h2.getBoundingClientRect().bottom - st;
         capsRel = e.caps.getBoundingClientRect().top - st;
+        rows[1].style.height = ''; rowH = rows[1].offsetHeight;
+        const top = h2Rel + 24, bottom = capsRel > top ? capsRel - 24 : H * 0.7;
+        const sc = Math.min(1, (W * 0.9) / CW, Math.max(140, bottom - top) / CH);
+        wrap.style.top = `${top}px`; wrap.style.height = `${Math.max(0, bottom - top)}px`;
+        wrap.style.setProperty('--sc', sc.toFixed(3));
       };
       size(); onResize(size);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
-      const off = document.createElement('canvas'); off.width = BW; off.height = BH;
-      const o = off.getContext('2d', { willReadFrequently: true });
-      const rr = (x, y, w, h, r) => { o.beginPath(); o.roundRect(x, y, w, h, r); };
-      const line = (x, y, w, t = 12) => { rr(x, y, w, t, t / 2); o.fill(); };
-      const SHAPES = [
-        null, // 0: 음성 파형(매 프레임 계산)
-        () => { // 1: 기록 메모
-          o.lineWidth = 7; rr(150, 52, 340, 276, 30); o.stroke();
-          line(190, 104, 150, 16); line(190, 150, 250); line(190, 182, 210); line(190, 214, 236); line(190, 246, 160);
-          o.beginPath(); o.arc(440, 112, 14, 0, 7); o.fill();
-        },
-        () => { // 2: 피드백 말풍선 + 형광펜
-          o.lineWidth = 7; rr(120, 60, 400, 210, 34); o.stroke();
-          o.beginPath(); o.moveTo(200, 268); o.lineTo(186, 326); o.lineTo(250, 268); o.closePath(); o.fill();
-          rr(160, 104, 230, 34, 8); o.fill(); line(160, 160, 300); line(160, 192, 250); line(160, 224, 180);
-          o.font = '800 64px Pretendard, sans-serif'; o.fillText('“', 452, 128);
-        },
-        () => { // 3: 할 일 목록
-          o.lineWidth = 7;
-          [70, 160, 250].forEach((y, i) => {
-            rr(150, y, 50, 50, 14); i < 2 ? o.fill() : o.stroke();
-            line(232, y + 19, [250, 200, 230][i], 14);
-          });
-        },
-        () => { // 4: 원고 문서(접힌 모서리) + 버전
-          o.lineWidth = 7;
-          o.beginPath(); o.moveTo(190, 30); o.lineTo(400, 30); o.lineTo(452, 82); o.lineTo(452, 352); o.lineTo(190, 352); o.closePath(); o.stroke();
-          o.beginPath(); o.moveTo(400, 30); o.lineTo(400, 82); o.lineTo(452, 82); o.stroke();
-          line(222, 84, 140, 18); for (let k = 0; k < 6; k++) line(222, 134 + k * 30, k === 5 ? 120 : 196);
-          rr(470, 280, 64, 40, 20); o.fill();
-        },
-      ];
-      const sample = draw => {
-        o.clearRect(0, 0, BW, BH); o.fillStyle = o.strokeStyle = '#000'; draw();
-        const d = o.getImageData(0, 0, BW, BH).data, pts = [];
-        for (let y = 0; y < BH; y += 2) for (let x = 0; x < BW; x += 2) if (d[(y * BW + x) * 4 + 3] > 120) pts.push([x, y]);
-        const out = [];
-        for (let i = 0; i < N; i++) out.push(pts[Math.floor(rnd(i, 7 + SHAPES.indexOf(draw)) * pts.length)]);
-        out.sort((a, b) => a[0] - b[0] + (a[1] - b[1]) * 0.05);
-        return out;
-      };
-      let T = null;
-      const build = () => { T = SHAPES.map(f => (f ? sample(f) : null)); };
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(build); else build();
-      const wave = (i, t) => {
-        const bars = 52, j = Math.floor((i / N) * bars), v = rnd(i, 3) - 0.5;
-        const x = 70 + (j / (bars - 1)) * 500;
-        const amp = 30 + 120 * Math.abs(Math.sin(j * 0.55 + t * 2.1) * Math.cos(j * 0.21 - t * 1.3)) * (0.5 + 0.5 * Math.sin(j * 0.13 + t));
-        return [x + (rnd(i, 5) - 0.5) * 4, 190 + v * amp * 2];
-      };
-      const COLORS = ['#9cc3ff', '#6aa8ff', '#3d8bff', '#1f6ff2'];
-      return (p, time) => {
-        const t = reduce ? 0 : time / 1000;
+      const HUES = ['#e8f1ff', '#eaf0ff', '#fff4d6', '#e6f7ee', '#e8f1ff'];
+      return (p, now) => {
+        const t = reduce ? 0 : now / 1000;
         blurIn(h2, seg(p, 0.01, 0.1));
         const f = clamp((p - 0.12) / 0.74) * 4;
         caps.forEach((li, i) => { const k = clamp(1 - Math.abs(f - i) * 2.4); li.style.opacity = eo(k) * seg(p, 0.06, 0.12); li.style.transform = `translateY(${(f - i) * -14}px)`; });
-        e.fill.style.setProperty('--k', f / 4);
         labels.forEach((l, i) => { l.classList.toggle('on', Math.round(f) === i); l.classList.toggle('done', i < f); });
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        if (!T) return 'light';
-        // 그림 영역: 제목 아래 ~ 설명 위 사이에 맞춤
-        const top = h2Rel + 28, bottom = (capsRel > top ? capsRel : H - (H * 0.09 + 34 + 70)) - 28;
-        const sc = Math.min(W * 0.84 / BW, Math.max(120, bottom - top) / BH), bw = BW * sc, ox = W / 2 - bw / 2, oy = (top + bottom) / 2 - (BH * sc) / 2;
-        const base = Math.min(3, Math.floor(f)), lt = f - base;
-        const show = eo(seg(p, 0, 0.08));
-        const sz = (mobile ? 2.2 : 2.6) * DPR;
-        for (let c = 0; c < 4; c++) {
-          ctx.fillStyle = COLORS[c];
-          for (let i = c; i < N; i += 4) {
-            const A = base === 0 ? wave(i, t) : T[base][i], B = T[base + 1][i];
-            const dl = rnd(i, 11) * 0.45, k = eio(clamp((lt - dl) / 0.55));
-            const burst = Math.sin(Math.PI * k) * (30 + 90 * rnd(i, 13)), ang = rnd(i, 17) * 6.283;
-            let x = lerp(A[0], B[0], k) + Math.cos(ang) * burst, y = lerp(A[1], B[1], k) + Math.sin(ang) * burst;
-            x += Math.sin(t * 1.3 + i) * 0.8; y += Math.cos(t * 1.1 + i * 0.7) * 0.8;
-            const sy = oy + y * sc + (1 - show) * 40;
-            ctx.fillRect((ox + x * sc) * DPR, sy * DPR, sz, sz);
+
+        // 카드 등장과 단계별 바탕 빛
+        const show = eo(seg(p, 0.02, 0.1));
+        wrap.style.opacity = show;
+        card.style.translate = `0 ${(1 - show) * 36}px`;
+        const step = Math.min(4, Math.round(f));
+        // 지난 기록이 카드 뒤에 한 장씩 쌓임
+        ghosts.forEach((g, i) => { const k = eo(seg(f, 0.7 + i * 1.2, 1.2 + i * 1.2)) * show; g.style.opacity = k * (i ? 0.45 : 0.7); g.style.translate = `0 ${-k * (i ? 34 : 18)}px`; });
+        if (glow && glow.dataset.step !== String(step)) { glow.dataset.step = step; glow.style.background = `radial-gradient(closest-side, ${HUES[step]}, transparent)`; }
+
+        // 머리 이름표: 지금 단계만
+        tags.forEach((tg, i) => { const k = eo(clamp(1 - Math.abs(f - i) * 2.2)); tg.style.opacity = k; tg.style.translate = `0 ${(f - i) * -10}px`; });
+        if (time) { const s = 12 * 60 + 4 + Math.floor(t); time.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; time.style.opacity = eo(clamp(1 - f * 1.6)); }
+
+        // 0 음성: 파형이 움직이다 줄 높이로 눌리며 사라짐
+        const w = 1 - eo(seg(f, 0.3, 0.85));
+        waveEl.style.opacity = w;
+        if (w > 0) bars.forEach((b, j) => {
+          const amp = Math.abs(Math.sin(j * 0.55 + t * 2.4) * Math.cos(j * 0.21 - t * 1.5)) * (0.55 + 0.45 * rnd(j));
+          b.style.transform = `scaleY(${(0.08 + 0.92 * amp) * (0.15 + 0.85 * w)})`;
+        });
+
+        // 1 받아쓴 글: 세 줄이 차례로 올라옴
+        // 2 피드백: 교수님 말씀 두 줄에 형광펜, 내 말은 흐려짐
+        // 3 할 일: 내 말 줄은 접히고, 말씀 두 줄이 체크박스 할 일로 바뀌어 차례로 체크
+        // 4 원고: 할 일이 위로 빠지고 원고 문단이 들어오며 고친 곳에 밑줄
+        const hl = eo(seg(f, 1.35, 1.85));
+          const k4 = eo(seg(f, 3.3, 3.8));
+        rows.forEach((r, i) => {
+          const a = eo(seg(f, 0.45 + i * 0.12, 0.95 + i * 0.12));
+          const P = R[i];
+          let op = a * (1 - k4);
+          if (i === 1) {
+            op *= 1 - 0.62 * hl;
+            const c = eo(seg(f, 2.25, 2.7));
+            r.style.height = rowH ? `${(1 - c) * rowH}px` : '';
+            op *= 1 - c;
           }
-        }
+          r.style.opacity = op;
+          r.style.translate = `0 ${(1 - a) * 18 - k4 * 14}px`;
+          if (P.mark) P.mark.style.backgroundSize = `${hl * 100}% 100%`;
+          if (P.box) {
+            // 원래 문장이 먼저 빠지고(앞 절반) 할 일이 들어옴(뒤 절반): 두 문장이 겹쳐 보이지 않게
+            const out = eo(seg(f, 2.3, 2.55)), inn = eo(seg(f, 2.55, 2.85));
+            P.who.style.opacity = 1 - out; P.who.style.maxWidth = `${(1 - out) * 64}px`; P.who.style.paddingInline = `${(1 - out) * 10}px`;
+            P.box.style.opacity = inn; P.box.style.scale = String(0.6 + 0.4 * inn); P.box.style.marginLeft = `${(inn - 1) * 12}px`;
+            P.say.style.opacity = 1 - out; P.say.style.filter = out > 0 && out < 1 ? `blur(${out * 4}px)` : 'none';
+            P.todo.style.opacity = inn; P.todo.style.translate = `${(1 - inn) * 12}px 0`;
+            const chk = eo(seg(f, 2.85 + (i ? 0.18 : 0), 3.05 + (i ? 0.18 : 0)));
+            P.box.style.setProperty('--c', chk.toFixed(3));
+            P.todo.classList.toggle('done', chk > 0.98);
+          }
+        });
+        doc.style.opacity = k4;
+        doc.style.translate = `0 ${(1 - k4) * 16}px`;
+        if (ins) ins.style.backgroundSize = `${eo(seg(f, 3.65, 3.98)) * 100}% 2px, ${eo(seg(f, 3.65, 3.98)) * 100}% 100%`;
         return 'light';
       };
     },

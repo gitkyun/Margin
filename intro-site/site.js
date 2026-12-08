@@ -261,7 +261,7 @@
         <div class="footer-cols">
           <div><h4>서비스</h4><a href="${u('service/meeting.html')}">미팅 기록</a><a href="${u('index.html#s-todo')}">할 일</a><a href="${u('service/manuscript.html')}">원고 버전</a><a href="${u('lab/advisor.html')}">교수 검토</a><a href="${u('service/manuscript.html#s3')}">연구 도우미</a></div>
           <div><h4>연구실</h4><a href="${u('lab/advisor.html')}">교수 검토 화면</a><a href="${u('lab/advisor.html#a4')}">여러 학생 한눈에</a><a href="${CONTACT}?subject=${encodeURIComponent('도입 문의')}">도입 문의</a></div>
-          <div><h4>마진</h4><a href="${u('index.html#top')}">마진 소개</a><a href="${u('newsroom.html')}">소식</a><a href="${APP}">마진 시작하기</a></div>
+          <div><h4>마진</h4><a href="${u('index.html#top')}">마진 소개</a><a href="${u('newsroom.html')}">소식</a><a href="${APP}">마진 시작하기</a><a href="/design-system">디자인 시스템</a></div>
           <div><h4>정책</h4><a class="footer-strong" href="${PRIVACY}">개인정보 처리방침</a><a href="${u('terms.html')}">이용약관</a></div>
         </div>
         <p class="footer-legal">마진은 논문 지도 기록, 수정 작업, 원고 버전과 교수 검토를 이어 보는 연구 공간입니다.<br />© 2026 Margin. All rights reserved.</p>
