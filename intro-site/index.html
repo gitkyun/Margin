@@ -18,19 +18,19 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="intro-assets/symbol-blue.svg" />
   <link rel="preload" href="intro-assets/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="style.css?v=20261209f" />
-  <link rel="stylesheet" href="padding.css?v=20261209f" />
-  <link rel="stylesheet" href="mock.css?v=20261209f" />
+  <link rel="stylesheet" href="style.css?v=20261209g" />
+  <link rel="stylesheet" href="padding.css?v=20261209g" />
+  <link rel="stylesheet" href="mock.css?v=20261209g" />
   <!-- 스크립트가 꺼져 있으면 스크롤 연출 없이 모든 글을 보여 줍니다 -->
   <noscript><style>.asset-copy,.record-copy p,.steps li,.adv-steps li,.bound-steps li,.wave-copy2,.split,[data-reveal],.daily-title.light,.thread-caps li,.thread-head,.ui [data-at]{opacity:1!important;transform:none!important}.adv-steps li,.bound-steps li{position:static!important}.bound-steps li>*{opacity:1!important;transform:none!important}</style></noscript>
   <script src="vendor/lenis.min.js" defer></script>
-  <script src="site.js?v=20261209f" defer></script>
-  <script src="media.js?v=20261209f" defer></script>
-  <script src="glyph-field.js?v=20261209f" defer></script>
-  <script src="scenes.js?v=20261209f" defer></script>
-  <script src="conf.js?v=20261209f" defer></script>
-  <script src="vendor/motion.js?v=20261209f" defer></script>
-  <script src="mock.js?v=20261209f" defer></script>
+  <script src="site.js?v=20261209g" defer></script>
+  <script src="media.js?v=20261209g" defer></script>
+  <script src="glyph-field.js?v=20261209g" defer></script>
+  <script src="scenes.js?v=20261209g" defer></script>
+  <script src="conf.js?v=20261209g" defer></script>
+  <script src="vendor/motion.js?v=20261209g" defer></script>
+  <script src="mock.js?v=20261209g" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -349,7 +349,34 @@
     <!-- ============ 08 마진 플로우: 흩어진 기록이 모여 다음 원고가 됨 (입자 변형) ============ -->
     <section class="scene" data-scene="thread" style="--len: 360vh" data-rail-label="연구 흐름">
       <div class="stage thread">
-        <canvas class="thread-canvas" data-el="canvas" aria-hidden="true"></canvas>
+        <div class="tcard-wrap" data-el="card" aria-hidden="true">
+          <i class="tcard-glow"></i>
+          <i class="tcard-ghost"></i><i class="tcard-ghost"></i>
+          <div class="tcard">
+            <div class="tcard-top">
+              <span class="tcard-tag" data-tag="0"><i class="rec"></i>제7차 미팅 · 녹음 중</span>
+              <span class="tcard-tag" data-tag="1">받아쓴 글 · 18분</span>
+              <span class="tcard-tag" data-tag="2">교수님 말씀 2</span>
+              <span class="tcard-tag" data-tag="3">할 일 2</span>
+              <span class="tcard-tag" data-tag="4">원고 · 버전 7</span>
+              <span class="tcard-time" data-time>12:04</span>
+            </div>
+            <div class="tcard-body">
+              <div class="twave" data-wave></div>
+              <ul class="trows">
+                <li class="trow" data-row="0"><span class="who">교수님</span><span class="box"></span><span class="txt"><span class="say"><mark>선행연구 비교 기준을 세 가지로 좁혀 보세요</mark></span><span class="todo">비교 기준 세 가지로 좁히기</span></span></li>
+                <li class="trow" data-row="1"><span class="who me">나</span><span class="txt"><span class="say">참여자 경험을 기록한 방식으로 나눠 볼게요</span></span></li>
+                <li class="trow" data-row="2"><span class="who">교수님</span><span class="box"></span><span class="txt"><span class="say"><mark>2장 표는 출처를 다시 확인해 주세요</mark></span><span class="todo">2장 표 출처 다시 확인</span></span></li>
+              </ul>
+              <div class="tdoc" data-doc>
+                <b>2.3 선행연구 비교 기준</b>
+                <p>서로 다른 연구가 참여자의 경험을 어떻게 기록했는지 비교하기 위해 <ins>기록 방식 · 시점 · 주체의 세 가지 기준</ins>을 세웠다.</p>
+                <p class="dim">표 2의 출처는 원문과 다시 대조했다.</p>
+                <span class="tdoc-foot"><i></i>피드백 2건 반영 · 방금 저장</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="thread-head" data-el="head">
           <h2 class="center" data-words>흩어진 기록을 모아<br /><span class="grad">다음 연구가 되도록</span></h2>
         </div>
