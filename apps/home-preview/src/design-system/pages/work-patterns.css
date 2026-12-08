@@ -1,0 +1,1057 @@
+/* 마진 업무 패턴·공통 패턴 문서 전용 예시 화면 스타일(/design-system.html). */
+@layer margin {
+  /* ── SEED식 큰 회색 미리보기 무대 ── */
+  .wp-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-32);
+    padding: var(--spacing-24);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-24);
+    background: var(--semantic-background-neutral-secondary);
+    min-height: 280px;
+    align-content: start;
+  }
+
+  .wp-stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-10);
+  }
+
+  .wp-stage-eyebrow {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+  }
+
+  .wp-stage-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+
+  .wp-stage-caption {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  /* ── 무대 안 불투명 앱 면(본문·카드·목록·PDF·원고는 유리를 쓰지 않음) ── */
+  .wp-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16);
+    min-width: 0;
+    padding: var(--spacing-20);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .wp-sheet > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .wp-stage .empty-state {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-inline: var(--spacing-8);
+  }
+
+  .wp-stage .empty-state [data-role="fallback-view-text"],
+  .wp-stage .empty-state [data-role="fallback-view-text-description"] {
+    max-width: 100%;
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
+
+  .wp-sheet-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+  }
+
+  .wp-sheet-title-group {
+    display: grid;
+    gap: var(--spacing-4);
+    min-width: 0;
+  }
+
+  .wp-sheet-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .wp-sheet-title {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: var(--typography-headline2-weight-bold);
+    line-height: var(--typography-headline2-lineHeight);
+    letter-spacing: var(--typography-headline2-letterSpacing);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-sheet-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+
+  .wp-sheet-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+
+  .wp-sheet-sub h4,
+  .wp-sheet-sub strong {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .wp-sheet-note {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-sheet-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-8);
+    padding-top: var(--spacing-12);
+    border-top: 1px solid var(--line);
+  }
+
+  .wp-sheet-foot-note {
+    flex: 1 1 200px;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-divider {
+    height: 1px;
+    background: var(--line);
+  }
+
+  .wp-people {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+
+  .wp-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .wp-mono-tag {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--dimension-32);
+    height: var(--dimension-24);
+    padding-inline: var(--spacing-6);
+    border-radius: var(--radius-8);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 1. 미팅 기록 ── */
+  .wp-note-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .wp-note-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--spacing-10);
+    padding: var(--spacing-10) 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-note-list time {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wp-float-wrap {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--spacing-4);
+  }
+
+  .wp-recorder {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-10);
+    padding: var(--spacing-10) var(--spacing-14);
+    max-width: 100%;
+  }
+
+  .wp-timer {
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: var(--typography-headline2-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wp-wave {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    width: 84px;
+    height: var(--dimension-24);
+  }
+
+  .wp-wave-bar {
+    --wp-bar-h: 50%;
+    flex: 1;
+    height: var(--wp-bar-h);
+    border-radius: var(--radius-full);
+    background: var(--danger);
+    opacity: var(--opacity-61);
+    transition: height var(--motion-duration-enter) var(--motion-ease-standard);
+  }
+
+  .wp-wave[data-paused] .wp-wave-bar {
+    height: 20%;
+    background: var(--text-tertiary);
+    opacity: var(--opacity-43);
+  }
+
+  .wp-transcript-box {
+    display: grid;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12) var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+
+  .wp-transcript-line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--spacing-10);
+    align-items: baseline;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-transcript-line time {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 2. 검토 요청 ── */
+  .wp-recap-list {
+    display: grid;
+    gap: var(--spacing-6);
+    margin: 0;
+    padding: var(--spacing-12);
+    list-style: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+
+  .wp-recap-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-size: var(--typography-label1-fontSize);
+    color: var(--text);
+  }
+
+  .wp-recap-text {
+    min-width: 0;
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-field-stack {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+
+  .wp-field-label {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+  }
+
+  .wp-field-error {
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  /* ── 3. 파일 올리기 대기열 ── */
+  .wp-tray {
+    display: grid;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--semantic-background-neutral-primary);
+    overflow: hidden;
+  }
+
+  .wp-tray-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    padding: var(--spacing-10) var(--spacing-14);
+    border-bottom: 1px solid var(--line);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+
+  .wp-tray-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .wp-tray-list {
+    display: grid;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: var(--spacing-12);
+    list-style: none;
+  }
+
+  /* ── 4. PDF 보기 ── */
+  .wp-pdf-shell {
+    display: grid;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+    overflow: hidden;
+  }
+
+  .wp-pdf-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-12);
+    border-bottom: 1px solid var(--line);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+
+  .wp-pdf-file {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-width: 0;
+    color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: var(--typography-label2-weight-bold);
+  }
+
+  .wp-pdf-file span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wp-pdf-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+
+  .wp-pdf-sep {
+    width: 1px;
+    height: var(--dimension-16);
+    margin-inline: var(--spacing-4);
+    background: var(--line);
+  }
+
+  .wp-pdf-readout {
+    padding-inline: var(--spacing-4);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .wp-pdf-canvas {
+    display: grid;
+    justify-items: center;
+    min-width: 0;
+    padding: var(--spacing-20);
+    background: var(--semantic-background-neutral-secondary);
+  }
+
+  .wp-pdf-paper {
+    position: relative;
+    display: grid;
+    gap: var(--spacing-12);
+    width: 100%;
+    min-width: 0;
+    max-width: 540px;
+    padding: var(--spacing-24);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+  }
+
+  .wp-pdf-paper[data-zoom="85"] {
+    max-width: 460px;
+  }
+
+  .wp-pdf-paper[data-zoom="115"] {
+    max-width: 620px;
+  }
+
+  .wp-pdf-paper-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wp-pdf-paper h4 {
+    margin: 0;
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: var(--typography-headline2-weight-bold);
+    line-height: var(--typography-headline2-lineHeight);
+  }
+
+  .wp-pdf-paper p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2Reading-fontSize);
+    line-height: var(--typography-body2Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-pdf-highlight {
+    padding: var(--spacing-2) var(--spacing-4);
+    border-radius: var(--radius-4);
+    background: var(--selected-fill);
+    color: var(--text);
+  }
+
+  .wp-pdf-selection-wrap {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
+    padding-top: var(--spacing-4);
+  }
+
+  .wp-pdf-selection-wrap .ds-button-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  .wp-pdf-disclosure {
+    padding: var(--spacing-10) var(--spacing-16);
+    border-top: 1px solid var(--line);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .wp-pdf-text-body {
+    margin: var(--spacing-8) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label1Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  /* ── 5. 검토 의견 (핀 + 댓글 스레드) ── */
+  .wp-comments-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--spacing-16);
+    align-items: start;
+  }
+
+  .wp-pin-doc {
+    display: grid;
+    gap: var(--spacing-12);
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .wp-pin-passage {
+    display: grid;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-pin-passage[data-active] {
+    border-color: var(--selected-line);
+    background: var(--selected-fill);
+    color: var(--text);
+  }
+
+  .wp-pin-passage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+
+  .wp-pin-badge {
+    display: inline-grid;
+    place-items: center;
+    width: var(--dimension-20);
+    height: var(--dimension-20);
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    color: var(--semantic-static-white);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: var(--typography-caption2-weight-bold);
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+
+  .wp-thread-stack {
+    display: grid;
+    gap: var(--spacing-10);
+  }
+
+  .wp-thread {
+    display: grid;
+    gap: var(--spacing-8);
+    padding: var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .wp-thread[data-active] {
+    border-color: var(--selected-line);
+  }
+
+  .wp-thread[data-resolved] {
+    background: var(--semantic-surface-neutral-secondary);
+  }
+
+  .wp-thread-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-6);
+    font-size: var(--typography-caption1-fontSize);
+    color: var(--text-secondary);
+  }
+
+  .wp-thread-head strong {
+    color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+  }
+
+  .wp-thread-body {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-thread-reply {
+    display: grid;
+    gap: var(--spacing-4);
+    padding: var(--spacing-8) var(--spacing-12);
+    border-left: 2px solid var(--line-strong);
+    background: var(--semantic-surface-neutral-secondary);
+    border-radius: var(--radius-8);
+  }
+
+  .wp-thread-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+
+  .wp-reply-form {
+    display: grid;
+    gap: var(--spacing-8);
+    padding-top: var(--spacing-4);
+  }
+
+  /* ── 6 & 7. CompareView · WordDiff (문서 무대 안 스타일) ── */
+  .wp-stage .compare-view {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .wp-stage .compare-view-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-10);
+  }
+
+  .wp-stage .compare-view-head h2 {
+    flex: 1 1 180px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: var(--typography-headline2-weight-bold);
+    line-height: var(--typography-headline2-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-stage .compare-view-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+
+  .wp-stage .compare-view-note {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-stage .compare-view-meta {
+    display: grid;
+    gap: var(--spacing-6);
+    margin: 0;
+    padding: var(--spacing-12) var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+  }
+
+  .wp-stage .compare-view-meta > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+
+  .wp-stage .compare-view-meta dt {
+    min-width: 68px;
+    color: var(--text-secondary);
+    font-weight: var(--typography-caption1-weight-bold);
+  }
+
+  .wp-stage .compare-view-meta dd {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--text);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .wp-stage .text-comparison {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+    overflow: hidden;
+  }
+
+  .wp-stage .diff-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-14);
+    padding: var(--spacing-8) var(--spacing-14);
+    border-bottom: 1px solid var(--line);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  .wp-stage .diff-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+
+  .wp-stage .diff-legend i {
+    display: inline-block;
+    width: var(--spacing-10);
+    height: var(--spacing-10);
+    border-radius: var(--radius-4);
+  }
+
+  .wp-stage .diff-legend i.removed {
+    background: color-mix(in srgb, var(--danger) 30%, var(--surface));
+  }
+
+  .wp-stage .diff-legend i.added {
+    background: color-mix(in srgb, var(--success) 30%, var(--surface));
+  }
+
+  .wp-stage .diff-content {
+    padding: var(--spacing-14) var(--spacing-16);
+    color: var(--text);
+    font-size: var(--typography-body2Reading-fontSize);
+    line-height: var(--typography-body2Reading-lineHeight);
+    white-space: pre-wrap;
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
+
+  .wp-stage .diff-content ins {
+    padding-inline: var(--spacing-2);
+    border-radius: var(--radius-4);
+    background: color-mix(in srgb, var(--success) 18%, transparent);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .wp-stage .diff-content del {
+    padding-inline: var(--spacing-2);
+    border-radius: var(--radius-4);
+    background: color-mix(in srgb, var(--danger) 16%, transparent);
+    color: var(--text-secondary);
+    text-decoration-color: var(--danger);
+  }
+
+  .wp-suggestion-wrap {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .wp-suggestion-wrap .suggestion-card {
+    margin-top: 0;
+  }
+
+  /* ── 8. 연구 도우미 입력창 ── */
+  .wp-assistant-shell {
+    display: grid;
+    gap: var(--spacing-12);
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .wp-assistant-context {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  /* ── 공통 패턴: 명령 팔레트 미리보기 ── */
+  .wp-palette-surface {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: var(--spacing-12);
+    display: grid;
+    gap: var(--spacing-10);
+  }
+
+  .wp-palette-search {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .wp-palette-search-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wp-palette-group {
+    display: grid;
+    gap: var(--spacing-2);
+  }
+
+  .wp-palette-group-title {
+    margin: 0;
+    padding: var(--spacing-4) var(--spacing-8);
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+  }
+
+  .wp-palette-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wp-palette-help {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-6) var(--spacing-14);
+    margin: 0;
+    padding-top: var(--spacing-10);
+    border-top: 1px solid var(--line);
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  .wp-palette-help span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+
+  /* ── 흐름 단계 (3~5개 번호 목록) ── */
+  .wp-flow {
+    display: grid;
+    margin: var(--spacing-16) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: wp-step;
+  }
+
+  .wp-flow li {
+    display: grid;
+    grid-template-columns: var(--dimension-32) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--spacing-14);
+    padding: var(--spacing-16) 0;
+    border-bottom: 1px solid var(--line);
+    counter-increment: wp-step;
+  }
+
+  .wp-flow li::before {
+    content: counter(wp-step);
+    display: grid;
+    place-items: center;
+    width: var(--dimension-28);
+    height: var(--dimension-28);
+    border: 1px solid var(--selected-line);
+    border-radius: var(--radius-full);
+    background: var(--selected-fill);
+    color: var(--brand);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wp-flow-copy {
+    display: grid;
+    gap: var(--spacing-4);
+    min-width: 0;
+  }
+
+  .wp-flow-copy strong {
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: var(--typography-body2-weight-bold);
+    line-height: var(--typography-body2-lineHeight);
+  }
+
+  .wp-flow-copy span {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  /* ── 언제 쓰나 · 쓰지 않나 2열 카드 ── */
+  .wp-usage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-16);
+  }
+
+  .wp-usage-card {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-12);
+    padding: var(--spacing-20);
+    border: 1px solid var(--line);
+    border-top-width: 2px;
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .wp-usage-card.is-do {
+    border-top-color: var(--success);
+  }
+
+  .wp-usage-card.is-dont {
+    border-top-color: var(--danger);
+  }
+
+  .wp-usage-head {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin: 0;
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .wp-usage-card.is-do .wp-usage-head {
+    color: var(--success);
+  }
+
+  .wp-usage-card.is-dont .wp-usage-head {
+    color: var(--danger);
+  }
+
+  .wp-usage-list {
+    display: grid;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding-inline-start: var(--spacing-20);
+    list-style: disc;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  /* ── 좁은 폭(모바일) 대응: Montage 표준 기준점 767px만 사용 ── */
+  @media (max-width: 767px) {
+    .wp-stage {
+      padding: var(--spacing-16);
+      border-radius: var(--radius-20);
+    }
+
+    .wp-sheet {
+      padding: var(--spacing-16);
+    }
+
+    .wp-comments-grid,
+    .wp-usage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wp-pdf-canvas {
+      padding: var(--spacing-12);
+    }
+
+    .wp-pdf-paper {
+      padding: var(--spacing-16);
+    }
+
+    .wp-pdf-sep {
+      display: none;
+    }
+
+    .wp-pdf-selection-wrap .ds-button-group {
+      border-radius: var(--radius-16);
+    }
+
+    .wp-pdf-selection-wrap .ds-button-group-separator {
+      display: none;
+    }
+
+    .wp-usedin .dsx-usedin li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--spacing-6);
+    }
+
+    .wp-usedin .dsx-usedin code {
+      max-width: 100%;
+      word-break: break-all;
+    }
+
+    .wp-note-list li {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .wp-note-list time {
+      grid-column: 2;
+    }
+
+    .wp-recap-list li {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .wp-recap-list li > :last-child {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wp-wave-bar {
+      transition: none;
+    }
+  }
+}
