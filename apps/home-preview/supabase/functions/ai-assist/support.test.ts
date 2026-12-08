@@ -41,6 +41,30 @@ describe("splitSourceSentences", () => {
     ]);
   });
 
+  it("숫자로 끝나고 다음 문장이 숫자로 시작하면 나누고, PDF가 띄운 소수(3 . 5)는 유지한다", () => {
+    expect(
+      splitSourceSentences(
+        "[1쪽]\nThe survey ran in 2024. 120 participants completed the study.",
+      ).sentences.map((s) => s.text),
+    ).toEqual([
+      "The survey ran in 2024.",
+      "120 participants completed the study.",
+    ]);
+    expect(
+      splitSourceSentences(
+        "[1쪽]\nTraining took 3 . 5 days. We used Adam.",
+      ).sentences.map((s) => s.text),
+    ).toEqual(["Training took 3 . 5 days.", "We used Adam."]);
+    expect(
+      splitSourceSentences(
+        "[1쪽]\nThe score was 3 . 5. 120 participants completed the study.",
+      ).sentences.map((s) => s.text),
+    ).toEqual([
+      "The score was 3 . 5.",
+      "120 participants completed the study.",
+    ]);
+  });
+
   it("쪽 표식이 없으면 쪽을 비우고, 상한에서 자른다", () => {
     const { sentences, truncated } = splitSourceSentences(
       "First sentence here. Second sentence here. Third sentence here.",
