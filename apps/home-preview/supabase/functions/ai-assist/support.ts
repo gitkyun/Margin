@@ -68,8 +68,8 @@ function splitPage(text: string): string[] {
   const merged: string[] = [];
   for (const piece of pieces) {
     const last = merged[merged.length - 1];
-    // PDF 글자 추출이 소수를 "3 . 5"처럼 띄우므로, 숫자 뒤 마침표 다음이 숫자면 같은 문장입니다.
-    const decimal = last !== undefined && /\d\s?\.$/u.test(last) && /^\d/u.test(piece);
+    // PDF 글자 추출이 소수를 "3 . 5"처럼 띄운 경우만 같은 문장으로 잇고, "2024. 120" 같은 문장 경계는 유지합니다.
+    const decimal = last !== undefined && /\d\s+\.$/u.test(last) && /^\d/u.test(piece);
     if (
       last !== undefined &&
       (decimal || ABBREVIATION.test(last) || last.length < 12)
