@@ -18,7 +18,7 @@ test("serves existing static assets without a fallback", async () => {
   assert.deepEqual(calls, ["/assets/app.js"]);
 });
 
-test("falls back to index.html for an unknown app route", async () => {
+test("falls back to the app shell (/app) for an unknown app route", async () => {
   const calls = [];
   const response = await worker.fetch(
     new Request("https://example.test/flow/step-two?source=share", {
@@ -29,8 +29,8 @@ test("falls back to index.html for an unknown app route", async () => {
         fetch: async (request) => {
           const url = new URL(request.url);
           calls.push(url.pathname + url.search);
-          return new Response(url.pathname === "/index.html" ? "app" : "missing", {
-            status: url.pathname === "/index.html" ? 200 : 404,
+          return new Response(url.pathname === "/app" ? "app" : "missing", {
+            status: url.pathname === "/app" ? 200 : 404,
           });
         },
       },
@@ -38,7 +38,7 @@ test("falls back to index.html for an unknown app route", async () => {
   );
 
   assert.equal(response.status, 200);
-  assert.deepEqual(calls, ["/flow/step-two?source=share", "/index.html"]);
+  assert.deepEqual(calls, ["/flow/step-two?source=share", "/app"]);
 });
 
 test("does not turn missing API or write requests into the app shell", async () => {
@@ -62,12 +62,13 @@ test("does not turn missing API or write requests into the app shell", async () 
 });
 
 test("emits the files required by Sites packaging", async () => {
-  await access(new URL("../dist/client/index.html", import.meta.url));
+  await access(new URL("../dist/client/index.html", import.meta.url)); // 소개 사이트(intro-site/)
+  await access(new URL("../dist/client/app.html", import.meta.url)); // 앱 틀
   await access(new URL("../dist/server/index.js", import.meta.url));
   await access(new URL("../dist/.openai/hosting.json", import.meta.url));
 });
 
-test("Pages rewrites app routes to / so deep links are not redirected", async () => {
+test("Pages rewrites app routes to /app so deep links are not redirected", async () => {
   const { readFile } = await import("node:fs/promises");
   const rules = (await readFile(new URL("../public/_redirects", import.meta.url), "utf8"))
     .split("\n")
@@ -82,5 +83,7 @@ test("Pages rewrites app routes to / so deep links are not redirected", async ()
     // Pages redirects /index.html to / (308), so a rewrite to /index.html sends deep links to the landing page.
     assert.notEqual(to, "/index.html", `${from} must not rewrite to /index.html`);
     assert.equal(status, "200", `${from} must be a rewrite, not a redirect`);
+    // 사이트 뿌리(/)는 소개 사이트라서 앱 주소는 앱 틀(app.html → /app)로 다시 씁니다.
+    assert.equal(to, "/app", `${from} must rewrite to the app shell /app`);
   }
 });

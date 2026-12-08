@@ -7,7 +7,10 @@
   const here = document.currentScript.src;
   const base = here.slice(0, here.lastIndexOf('/') + 1); // site.js가 있는 폴더 = 사이트 뿌리
   const u = p => (/^(https?:|#|mailto:)/.test(p) ? p : base + p);
-  const APP = 'https://margin-research.pages.dev/'; // 마진 서비스(시작하기)
+  // 같은 주소(margin-research.pages.dev)의 서비스 앱으로 갑니다. 로그인해 둔 사람은 내 연구로, 처음 온 사람은 가입으로.
+  const signedIn = (() => { try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch { return false; } })();
+  const APP = signedIn ? '/r' : '/signup';
+  const PRIVACY = '/privacy'; // 서비스 앱의 '자료와 개인정보' 화면
   // 도입 문의 받는 주소. 실제 주소가 정해지면 여기 한 곳만 바꾸면 됩니다(lab/advisor.html의 문의 단추도 함께).
   const CONTACT = 'mailto:hello@margin.example';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,8 +44,8 @@
     gnb.innerHTML = `
       <div class="gnb-in">
         <a class="logo" href="${u('index.html')}" aria-label="마진 처음으로">
-          <img src="${u('assets/symbol-blue.svg')}" alt="" width="22" height="23" />
-          <img src="${u('assets/wordmark-blue.svg')}" alt="마진" width="58" height="18" />
+          <img src="${u('intro-assets/symbol-blue.svg')}" alt="" width="22" height="23" />
+          <img src="${u('intro-assets/wordmark-blue.svg')}" alt="마진" width="58" height="18" />
         </a>
         <nav class="gnb-nav" aria-label="주요 메뉴">
           ${MENU.map((m, i) => m.groups
@@ -246,6 +249,7 @@
   });
 
   /* ---------- 하단 ---------- */
+  document.querySelectorAll('[data-app]').forEach(a => { a.href = APP; });
   const foot = document.querySelector('footer[data-site-footer]');
   if (foot) {
     document.querySelectorAll('[data-contact]').forEach(a => { a.href = CONTACT; });
@@ -258,7 +262,7 @@
           <div><h4>서비스</h4><a href="${u('service/meeting.html')}">미팅 기록</a><a href="${u('index.html#s-todo')}">할 일</a><a href="${u('service/manuscript.html')}">원고 버전</a><a href="${u('lab/advisor.html')}">교수 검토</a><a href="${u('service/manuscript.html#s3')}">연구 도우미</a></div>
           <div><h4>연구실</h4><a href="${u('lab/advisor.html')}">교수 검토 화면</a><a href="${u('lab/advisor.html#a4')}">여러 학생 한눈에</a><a href="${CONTACT}?subject=${encodeURIComponent('도입 문의')}">도입 문의</a></div>
           <div><h4>마진</h4><a href="${u('index.html#top')}">마진 소개</a><a href="${u('newsroom.html')}">소식</a><a href="${APP}">마진 시작하기</a></div>
-          <div><h4>정책</h4><a class="footer-strong" href="${u('privacy.html')}">개인정보 처리방침</a><a href="${u('terms.html')}">이용약관</a></div>
+          <div><h4>정책</h4><a class="footer-strong" href="${PRIVACY}">개인정보 처리방침</a><a href="${u('terms.html')}">이용약관</a></div>
         </div>
         <p class="footer-legal">마진은 논문 지도 기록, 수정 작업, 원고 버전과 교수 검토를 이어 보는 연구 공간입니다.<br />© 2026 Margin. All rights reserved.</p>
         <p class="footer-big" aria-hidden="true">Meeting to Manuscript</p>

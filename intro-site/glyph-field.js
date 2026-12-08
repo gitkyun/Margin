@@ -45,7 +45,7 @@
   window.MarginGlyph = { PALETTES, rampColor, hash, drawMark, markForTone };
 
   /* ---------------- 하단 필드 + 마스코트 ---------------- */
-  const MASCOT_SRC = new URL('assets/mascot-idle.png', document.currentScript ? document.currentScript.src : location.href).href;
+  const MASCOT_SRC = new URL('intro-assets/mascot-idle.png', document.currentScript ? document.currentScript.src : location.href).href;
   const CROP = { x: 130, y: 210, w: 760, h: 670 };
   const EYES = [{ x: 535, y: 485, rx: 58, ry: 80 }, { x: 680, y: 452, rx: 53, ry: 75 }];
 

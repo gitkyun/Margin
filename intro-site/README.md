@@ -1,9 +1,10 @@
 # 마진 소개 사이트
 
-마진 서비스를 소개하는 정적 사이트예요. 토스 홈처럼 스크롤에 맞춰 장면이 바뀌는 홈과 내부 페이지 6개로 이뤄져 있어요.
+마진 서비스를 소개하는 정적 사이트예요. 토스 홈처럼 스크롤에 맞춰 장면이 바뀌는 홈과 내부 페이지 5개로 이뤄져 있어요.
 
-- 운영 주소: https://margin-intro.pages.dev (Cloudflare Pages 프로젝트 `margin-intro`)
-- 서비스 앱(“시작하기”가 가는 곳): https://margin-research.pages.dev
+- 운영 주소: **https://margin-research.pages.dev** 의 첫 화면(`/`)과 소개 페이지들. 서비스 앱과 같은 주소에서 함께 배포돼요.
+- 서비스 앱은 같은 주소의 `/login`, `/signup`, `/r/…`에 있어요. “시작하기”는 처음 온 사람은 `/signup`, 로그인해 둔 사람은 `/r`로 보내요(`site.js`의 `APP`).
+- 예전 주소 https://margin-intro.pages.dev 는 새 주소로 넘겨요.
 - 빌드 도구 없음: HTML·CSS·JS 파일을 그대로 올려요. 외부 라이브러리는 `vendor/`의 Lenis(부드러운 스크롤)와 Motion 두 개뿐이에요.
 
 ## 페이지
@@ -15,14 +16,15 @@
 | `/service/manuscript` | `service/manuscript.html` | 원고 버전(탭 3개, `#s1`~`#s3`로 바로 열림) |
 | `/lab/advisor` | `lab/advisor.html` | 교수 검토(어두운 페이지) |
 | `/newsroom` | `newsroom.html` | 소식 |
-| `/privacy`, `/terms` | `privacy.html`, `terms.html` | 개인정보 처리방침, 이용약관(토스 약관 페이지 구성, 시범 운영 기준) |
+| `/terms` | `terms.html` | 이용약관(토스 약관 페이지 구성, 시범 운영 기준) |
+| `/privacy` | (서비스 앱) | 개인정보는 서비스 앱의 '자료와 개인정보' 화면을 써요. 하단 링크가 그쪽으로 가요. |
 
 배포 서버는 주소에서 `.html`을 떼요(`/service/meeting.html` → `/service/meeting`). 스크립트에서 주소를 비교할 때는 둘 다 같은 모양으로 맞춰야 해요.
 
 ## 폴더
 
 ```
-index.html, newsroom.html, privacy.html, terms.html
+index.html, newsroom.html, terms.html
 service/, lab/          내부 페이지
 style.css               홈과 공통(상단 바·하단). 끝의 v7·v8·v9 블록이 최신 규칙
 inner.css               내부 페이지
@@ -35,7 +37,7 @@ media.js                사진·영상 목록(여기 한 곳만 고치면 바뀜
 conf.js                 홈 '원고 도움' 카드 3장(그래프·구체)
 glyph-field.js          하단·밤하늘 점 무늬와 마스코트
 vendor/                 Lenis 1.3.30, Motion(각 라이선스 포함)
-assets/                 로고, 글꼴, 마스코트, 공유 미리보기(og.png)
+intro-assets/           로고, 글꼴, 마스코트, 공유 미리보기(og.png)
 media/                  사진과 화면 캡처(영상은 R2, 아래 참고)
 tools/                  목업 생성·영상 인코딩·캡처·점검 스크립트
 docs/                   기획 정리와 작업 기록
@@ -84,17 +86,25 @@ CSS·JS를 바꾸면 모든 HTML의 `?v=20261209f` 같은 버전 값을 함께 �
 
 ## 배포
 
-`main`에 병합해도 자동 배포되지 않아요(서비스 앱만 자동 배포). 아래처럼 영상과 작업 폴더를 뺀 사본을 만들어 올려요.
+`main`에 병합하면 서비스 앱과 함께 **자동 배포**돼요(GitHub Actions → Cloudflare Pages 프로젝트 `margin-research`). 따로 올릴 것이 없어요.
+
+어떻게 합쳐지나요(`apps/home-preview/scripts/prepare-public-pages.mjs`):
+
+- 앱을 빌드한 뒤, 앱 틀 `index.html`을 `app.html`로 옮기고 이 폴더의 페이지·이미지를 사이트 뿌리에 복사해요. 그래서 `/`는 이 폴더의 `index.html`이에요.
+- `tools/`, `docs/`, `*.md`, 영상(`*.mp4`)은 복사하지 않아요. 영상은 R2에서 받아요.
+- 앱 주소(`/login`, `/r/*` …)는 `apps/home-preview/public/_redirects`가 `/app`(= `app.html`)으로 다시 써요.
+- 앱 빌드 결과와 파일 이름이 겹치면 빌드가 멈춰요. 그래서 로고·글꼴 폴더 이름이 `assets/`가 아니라 `intro-assets/`예요(`/assets/`는 앱이 1년 캐시로 쓰는 자리).
+- 보안 정책(CSP)은 `apps/home-preview/public/_headers` 한 곳이에요. R2 영상 주소가 `media-src`와 `connect-src`에 들어 있어요. 영상 버킷 주소를 바꾸면 여기도 바꿔요.
+
+로컬에서 실제 배포와 같은 모양으로 보려면:
 
 ```sh
-cd intro-site
-rsync -a --prune-empty-dirs --include='*/' --exclude='tools/***' --exclude='docs/***' --exclude='media/screens/_원본/***' \
-  --exclude='*.mp4' --include='vendor/*-LICENSE.md' --exclude='*.md' --include='*.html' --include='*.css' --include='*.js' \
-  --include='assets/***' --include='media/**.jpg' --include='media/**.png' --include='media/**.svg' --exclude='*' ./ /tmp/margin-intro-dist/
-npx wrangler pages deploy /tmp/margin-intro-dist --project-name margin-intro
+cd apps/home-preview
+npm run build
+npx wrangler pages dev dist/client --port 8792
 ```
 
-배포 뒤 확인할 것: 7개 주소가 200인지, 콘솔 오류가 없는지(`node tools/qa/smoke.mjs https://margin-intro.pages.dev/`), 홈 영상이 재생되는지.
+배포 뒤 확인할 것: 소개 페이지와 앱 주소가 200인지, 콘솔 오류가 없는지(`node tools/qa/smoke.mjs https://margin-research.pages.dev/`), 홈 영상이 재생되는지.
 
 ## 점검 스크립트
 
