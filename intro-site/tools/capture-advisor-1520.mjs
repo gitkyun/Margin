@@ -1,6 +1,6 @@
 // 교수 검토 화면 (2026-12-08): 소개 페이지 브라우저 틀(16:10, 위 막대 34px)의 화면 칸 비율 1.69에 맞춰 1520×900으로 촬영
 import { createRequire } from 'node:module';
-const require = createRequire('/Users/kyun/Downloads/스튜디오26-2/신정훈 교수님/Margin-repo/apps/home-preview/package.json');
+const require = createRequire(new URL('../../apps/home-preview/package.json', import.meta.url));
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
 const HIDE = '.preview-banner,.review-preview-banner{display:none!important}';

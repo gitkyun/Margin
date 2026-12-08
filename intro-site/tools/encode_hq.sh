@@ -1,7 +1,9 @@
 #!/bin/zsh
 # 2026-12-09 원본 화질 웹 영상: 4K crf 16 / 1440p crf 17 (x264 slow). 스크롤 영상은 4프레임마다 기준 프레임.
 set -e
-P="/Users/kyun/Downloads/스튜디오26-2/신정훈 교수님/마진-소개-페이지"; M="$P/media"; B="/Users/kyun/Downloads/스튜디오26-2/신정훈 교수님/마진-브랜드필름-3D"
+# 원본 영상은 저장소에 없습니다. 원본 폴더를 환경 변수로 지정하세요.
+#   SRC=원본_작업폴더 FILM=브랜드필름_폴더 OUT=출력폴더 zsh encode_hq.sh
+P="${SRC:?SRC에 원본 작업 폴더를 지정하세요}"; M="${OUT:-$P/media}"; B="${FILM:?FILM에 브랜드필름 폴더를 지정하세요}"
 COM=(-an -c:v libx264 -preset slow -profile:v high -pix_fmt yuv420p -movflags +faststart)
 SCRUB=(-g 4 -keyint_min 4 -bf 0)
 run(){ # 이름 입력 필터 스크럽여부
