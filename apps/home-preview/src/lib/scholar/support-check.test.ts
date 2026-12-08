@@ -1,7 +1,26 @@
-import { describe, expect, it } from "vitest";
-import type { Material, MaterialVersion } from "@/lib/domain";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { AIResult, Material, MaterialVersion } from "@/lib/domain";
 import { readManuscript } from "./citation-check";
-import { findSourcePdf, pdfMaterials, withoutReferenceList } from "./support-check";
+import {
+  checkSupport,
+  findSourcePdf,
+  pdfMaterials,
+  withoutReferenceList,
+} from "./support-check";
+
+const mocks = vi.hoisted(() => ({
+  getDocument: vi.fn(),
+  executeAI: vi.fn(),
+}));
+vi.mock("@/lib/pdf-js", () => ({
+  loadPdfJs: async () => ({ getDocument: mocks.getDocument }),
+}));
+vi.mock("@/lib/repository", () => ({
+  executeAI: mocks.executeAI,
+}));
+afterEach(() => {
+  vi.resetAllMocks();
+});
 
 describe("readManuscript claims", () => {
   it("참고문헌마다 그 항목을 인용한 본문 문장을 모은다", () => {
@@ -76,4 +95,125 @@ it("원문 자동 확보본을 인용 근거에서 제외하고 직접 올린 �
   expect(findSourcePdf(data, "r1", { materialId: "a" })).toBeNull();
   expect(pdfMaterials(data, "r1")).toHaveLength(0);
   expect(findSourcePdf({ ...data, versions: [automatic, uploaded] }, "r1", { materialId: "a" })?.version).toEqual(uploaded);
+});
+
+describe("checkSupport scope", () => {
+  const paper = material("p1", { title: "Sample Paper" });
+  const pdfVersion = version("p1v1", "p1", 1);
+  const claim = "피드백을 받은 학생의 68%가 수정했다(Kim, 2024).";
+
+  function mockPdf(pages: string[]) {
+    const doc = {
+      numPages: pages.length,
+      async getPage(page: number) {
+        return {
+          async getTextContent() {
+            return {
+              items: pages[page - 1]
+                ? [{ str: pages[page - 1], hasEOL: true }]
+                : [],
+            };
+          },
+        };
+      },
+    };
+    const destroy = vi.fn().mockResolvedValue(undefined);
+    mocks.getDocument.mockReturnValue({
+      promise: Promise.resolve(doc),
+      destroy,
+    });
+    return { destroy };
+  }
+
+  function mockAI(scope: "full" | "partial") {
+    const response: AIResult = {
+      candidates: [],
+      model: "gemini-4-hydrogen",
+      createdAt: "2026-12-09T00:00:00Z",
+      support: {
+        scope,
+        sentenceCount: 1,
+        claims: [
+          {
+            claimId: "c1",
+            verdict: "supported",
+            subclaims: [
+              {
+                text: "68%가 수정했다",
+                status: "supported",
+                note: "",
+                evidence: [
+                  {
+                    index: 1,
+                    page: 1,
+                    text: "In total, 68% of participants revised their drafts.",
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    };
+    mocks.executeAI.mockResolvedValue(response);
+  }
+
+  async function runCheck() {
+    return checkSupport({
+      researchId: "r1",
+      material: paper,
+      version: pdfVersion,
+      claims: [claim],
+      openFile: async () => new Blob(["%PDF-1.4"]),
+    });
+  }
+
+  it("혼합 PDF에서 읽지 못한 쪽이 있으면 서버가 full을 돌려줘도 일부로 표시하고 누락 쪽을 남긴다", async () => {
+    const { destroy } = mockPdf([
+      "In total, 68% of participants revised their drafts.",
+      "",
+    ]);
+    mockAI("full");
+
+    const result = await runCheck();
+
+    expect(result.scope).toBe("partial");
+    expect(result.unreadablePages).toEqual([2]);
+    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(mocks.executeAI.mock.calls[0][0].sourceText).toContain("[1쪽]");
+  });
+
+  it("정상 PDF는 서버가 full을 돌려주면 전문으로 표시하고 누락 쪽을 남기지 않는다", async () => {
+    mockPdf([
+      "In total, 68% of participants revised their drafts.",
+      "Follow-up interviews confirmed the same pattern.",
+    ]);
+    mockAI("full");
+
+    const result = await runCheck();
+
+    expect(result.scope).toBe("full");
+    expect(result.unreadablePages).toBeUndefined();
+  });
+
+  it("글자 수 상한을 넘겨 잘린 PDF는 서버가 full을 돌려줘도 일부로 표시하고 누락 쪽을 남기지 않는다", async () => {
+    mockPdf(["A".repeat(115_000)]);
+    mockAI("full");
+
+    const result = await runCheck();
+
+    expect(mocks.executeAI.mock.calls[0][0].sourceText).toHaveLength(110_000);
+    expect(result.scope).toBe("partial");
+    expect(result.unreadablePages).toBeUndefined();
+  });
+
+  it("문장 수 상한으로 서버가 partial을 돌려주면 일부로 표시하고 누락 쪽을 남기지 않는다", async () => {
+    mockPdf(["First sentence here. Second sentence here."]);
+    mockAI("partial");
+
+    const result = await runCheck();
+
+    expect(result.scope).toBe("partial");
+    expect(result.unreadablePages).toBeUndefined();
+  });
 });

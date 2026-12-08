@@ -110,6 +110,7 @@ export function SupportSection({
     label: item.title,
   }));
   const support = row.support;
+  const unreadablePages = support?.unreadablePages ?? [];
   const current = new Map(claims.map((text) => [claimHash(text), text]));
   const shown = support?.claims.filter(({ hash }) => current.has(hash)) ?? [];
   const changed = !!support && shown.length < Math.min(claims.length, SUPPORT_CLAIM_LIMIT);
@@ -217,6 +218,14 @@ export function SupportSection({
           {t("원고 문장이 바뀌어 일부 결과를 가렸어요. 다시 대조해 주세요.")}
         </p>
       )}
+      {support && shown.length > 0 && unreadablePages.length > 0 && (
+        <p className="citation-secondary">
+          {t(
+            "텍스트를 읽지 못한 쪽: {pages}. 이 쪽의 그림·내용은 확인되지 않았어요.",
+            { pages: unreadablePages.join(", ") },
+          )}
+        </p>
+      )}
       {support && shown.length > 0 && (
         <ul className="citation-claims">
           {shown.map((claim) => {
@@ -230,9 +239,12 @@ export function SupportSection({
                     {supportVerdictLabel(claim.verdict)}
                   </Badge>
                   <p className="citation-meta">
-                  {t("AI 판단 · 근거 {count}문장 · 원문 범위: {scope}", {
-                    count: sentences,
-                      scope: support.scope === "full" ? t("전문") : t("일부"),
+                    {t("AI 판단 · 근거 {count}문장 · 원문 범위: {scope}", {
+                      count: sentences,
+                      scope:
+                        support.scope === "full" && !unreadablePages.length
+                          ? t("전문")
+                          : t("일부"),
                     })}
                   </p>
                 </div>

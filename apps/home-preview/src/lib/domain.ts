@@ -519,6 +519,8 @@ export interface CitationSupport {
     subclaims: SupportResult["claims"][number]["subclaims"];
   }[];
   scope: SupportResult["scope"];
+  /** 텍스트를 읽지 못한 PDF 쪽 번호(누락 쪽이 있을 때만 저장) */
+  unreadablePages?: number[];
   runId?: ID;
   model: string;
   checkedAt: string;
