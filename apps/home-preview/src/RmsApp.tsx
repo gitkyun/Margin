@@ -51,6 +51,22 @@ function LegacyRedirect() {
   return <Navigate to={target ?? "/r"} replace />;
 }
 
+/**
+ * 배포본에서는 사이트 뿌리(`/`)가 소개 사이트(intro-site/)이고, 앱은 `/app`으로 다시 씁니다
+ * (scripts/prepare-public-pages.mjs가 앱 틀에 표시를 넣음). 앱 안에서 `/`로 이동하면 소개 사이트를
+ * 새로 불러옵니다. 개발 서버·e2e 빌드에는 표시가 없어 예전 첫 화면(LandingPage)을 그대로 씁니다.
+ */
+const ROOT_IS_INTRO =
+  typeof document !== "undefined" &&
+  !!document.querySelector('meta[name="margin-root-intro"]');
+
+function RootPage({ signedIn }: { signedIn: boolean }) {
+  useEffect(() => {
+    if (ROOT_IS_INTRO) window.location.replace("/");
+  }, []);
+  return ROOT_IS_INTRO ? <InitialLoading /> : <LandingPage signedIn={signedIn} />;
+}
+
 /** 예전 주소면 새 주소로 옮기고, 아니면 지금 화면을 그대로 띄웁니다(할 일·피드백 한 건 → 항목 상세). */
 function LegacyOr({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -173,7 +189,7 @@ function WorkspaceRoutes() {
           path="/login"
           element={<LoginPage authenticated={configured} />}
         />
-        <Route path="/" element={<LandingPage signedIn />} />
+        <Route path="/" element={<RootPage signedIn />} />
         <Route
           path="/r/new"
           element={
@@ -388,7 +404,7 @@ export function App() {
                               : t("페이지를 찾을 수 없어요"));
     document.title = t("{name} · 마진", { name });
   }, [location.pathname, workspaceVisible]);
-  if (location.pathname === "/") return <LandingPage signedIn={!!session} />;
+  if (location.pathname === "/") return <RootPage signedIn={!!session} />;
   if (location.pathname === "/signup") {
     if (!configured) return <SignupPage />;
     // 이미 로그인한 계정이 초대 링크를 열면(초대 없이 가입했거나 초대가 만료됐던 경우)

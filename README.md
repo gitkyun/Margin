@@ -4,7 +4,7 @@
 
 논문 지도 기록, 수정 작업, 원고 버전과 교수 검토를 이어 보는 대학원생용 연구 공간입니다.
 
-[서비스 열기](https://margin-research.pages.dev) · [소개 사이트](https://margin-intro.pages.dev) · [처음이라면](docs/start-here.md) · [작업 규칙](CONTRIBUTING.md) · [변경 내역](CHANGELOG.md)
+[마진 열기](https://margin-research.pages.dev) · [처음이라면](docs/start-here.md) · [작업 규칙](CONTRIBUTING.md) · [변경 내역](CHANGELOG.md)
 
 ![Margin 홈 화면: 다음 미팅까지 남은 날, 할 일, 교수님께 보낸 것](intro-site/media/screens/desk-home.png)
 
@@ -16,16 +16,18 @@
 | 원고를 고칠 때 | 지난 말씀이 어느 문단에 반영됐는지, 무엇이 남았는지 이어서 보여 줘요. |
 | 교수님 검토 | 수정한 부분만 모아 보내고, 교수님 답장을 같은 자리에서 받아요. |
 
-자세한 소개는 [소개 사이트](https://margin-intro.pages.dev)에서 볼 수 있어요.
+자세한 소개는 [margin-research.pages.dev](https://margin-research.pages.dev) 첫 화면에서 볼 수 있어요.
 
 ## 이 저장소에 있는 것
 
 | 폴더 | 내용 | 배포 주소 |
 | --- | --- | --- |
-| [`apps/home-preview`](apps/home-preview) | 서비스 앱(React, Supabase) | margin-research.pages.dev (main에 합쳐지면 자동 배포) |
-| [`intro-site`](intro-site) | 소개 사이트(정적 HTML) | margin-intro.pages.dev (수동 배포, [안내](intro-site/README.md)) |
+| [`apps/home-preview`](apps/home-preview) | 서비스 앱(React, Supabase) | margin-research.pages.dev 의 `/login`, `/r/…` 등 |
+| [`intro-site`](intro-site) | 소개 페이지(정적 HTML, [안내](intro-site/README.md)) | margin-research.pages.dev 의 첫 화면 `/`와 소개 페이지 |
 | [`docs`](docs) | 제품·디자인·구조·배포 기준 문서 | [문서 목록](docs/README.md) |
 | `scripts`, `.github` | 저장소 검사, 배포, PR·이슈 양식 | |
+
+두 폴더는 한 주소로 함께 배포돼요. `main`에 합쳐지면 자동으로 올라가요.
 
 ## 함께 작업하기
 
