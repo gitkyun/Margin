@@ -3,6 +3,7 @@ import {
   comparisonCsv,
   comparisonDocument,
   defaultColumns,
+  failRow,
   mergeRow,
   newComparison,
   nextColumnId,
@@ -49,6 +50,51 @@ describe("선행연구 비교표", () => {
     expect(merged.cells.k1.value).toBe("내가 쓴 값");
     expect(merged.cells.k2.value).toBe("질문");
     expect(merged.cells.k3.state).toBe("absent");
+  });
+
+  it("요청 중 지시가 바뀐 열·추가된 열은 기존 칸을 유지하고 삭제된 열은 남기지 않는다", () => {
+    const value = base();
+    const requested = [
+      { id: "k1", name: "연구 목적", instruction: "이전 지시" },
+      { id: "k2", name: "연구 질문", instruction: "" },
+      { id: "k3", name: "연구 방법", instruction: "" },
+    ];
+    const currentColumns = [
+      { id: "k1", name: "연구 목적", instruction: "새 지시" },
+      { id: "k2", name: "연구 질문", instruction: "" },
+      { id: "k4", name: "이론적 틀", instruction: "" },
+    ];
+    const row = {
+      ...value.rows[0],
+      cells: {
+        k1: { state: "pending" as const, value: "", evidence: [] },
+        k2: { state: "pending" as const, value: "", evidence: [] },
+        k4: { state: "pending" as const, value: "", evidence: [] },
+      },
+    };
+    const merged = mergeRow(
+      row,
+      currentColumns,
+      {
+        checkedAt: "t",
+        cells: {
+          k1: { state: "extracted", value: "이전 지시 결과", evidence: [] },
+          k2: { state: "extracted", value: "질문 결과", evidence: [] },
+          k3: { state: "extracted", value: "삭제된 열 결과", evidence: [] },
+        },
+      },
+      requested,
+    );
+    expect(merged.cells.k1).toEqual({ state: "pending", value: "", evidence: [] });
+    expect(merged.cells.k2.value).toBe("질문 결과");
+    expect("k3" in merged.cells).toBe(false);
+    expect(merged.cells.k4).toEqual({ state: "pending", value: "", evidence: [] });
+
+    const failed = failRow(row, currentColumns, requested);
+    expect(failed.cells.k1.state).toBe("pending");
+    expect(failed.cells.k2.state).toBe("failed");
+    expect("k3" in failed.cells).toBe(false);
+    expect(failed.cells.k4.state).toBe("pending");
   });
 
   it("CSV는 BOM을 붙이고 쉼표·따옴표를 감싼다, 글로 저장은 표를 만든다", () => {

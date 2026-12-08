@@ -36,11 +36,13 @@ import {
   comparisonDocument,
   extractRow,
   failRow,
+  mergeRow,
   newComparison,
   nextColumnId,
   paperTitle,
   pendingRows,
   uploadedPdf,
+  type ComparisonRowExtract,
 } from "@/lib/scholar/compare";
 import "./comparison.css";
 
@@ -192,17 +194,22 @@ type Selected = { row: number; column: string } | null;
 
 /** 비교표: 옆 창에서 열 설정·실행·셀 상세, '크게 보기'로 넓혀 봐요. */
 export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
-  const { data, save, openFile } = useWorkspace();
+  const { data, mode, save, openFile, refresh } = useWorkspace();
   const stored = data.comparisons.find((item) => item.id === comparisonId);
   const [draft, setDraft] = useState<Comparison | null>(null);
-  const comparison = draft ?? stored;
+  const comparison = draft?.id === comparisonId ? draft : stored;
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [selected, setSelected] = useState<Selected>(null);
   const [columnEdit, setColumnEdit] = useState<ComparisonColumn | null>(null);
   const [edit, setEdit] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
   const latest = useRef<Comparison | undefined>(comparison);
-  latest.current = comparison;
+  const queue = useRef(Promise.resolve());
+  if (latest.current?.id !== comparisonId) {
+    latest.current = comparison;
+  } else if (draft?.id !== comparisonId && stored) {
+    latest.current = stored;
+  }
   // 표는 집중 보기로 엽니다(기획서 6.4). 이 화면이 바꾼 경우에만 나갈 때 되돌립니다.
   const panelMode = useContext(PanelModeContext);
   const modeRef = useRef(panelMode);
@@ -216,7 +223,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
     };
   }, []);
   // 진행 중인 채우기는 화면을 떠나면 멈춥니다(창을 다시 열면 남은 논문부터 이어서).
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => () => controller.current?.abort(), [comparisonId]);
   if (!comparison)
     return (
       <div className="panel-empty">
@@ -225,39 +232,54 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
       </div>
     );
 
-  const persist = async (next: Comparison) => {
-    setDraft(next);
-    latest.current = next;
-    try {
-      const saved = await save("comparisons", next, { skipRefresh: true });
-      setDraft(saved);
-      latest.current = saved;
-      return saved;
-    } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : t("비교표를 저장하지 못했어요."));
-      return next;
-    }
+  const commit = (
+    build: (current: Comparison) => Comparison,
+    options?: { skipRefresh?: boolean },
+  ) => {
+    const task = queue.current.then(async () => {
+      const base = latest.current;
+      if (!base || base.id !== comparisonId) return undefined;
+      const next = build(base);
+      if (next === base) return base;
+      setDraft(next);
+      latest.current = next;
+      try {
+        // 예전 persist처럼 저장마다 작업 공간 전체를 다시 불러오지 않아요(채우기는 끝에서 한 번만).
+        const saved = await save("comparisons", next, { skipRefresh: true, ...options });
+        setDraft(saved);
+        latest.current = saved;
+        return saved;
+      } catch (failure) {
+        toast.error(failure instanceof Error ? failure.message : t("비교표를 저장하지 못했어요."));
+        return next;
+      }
+    });
+    queue.current = task.then(() => undefined, () => undefined);
+    return task;
   };
 
   const run = async (onlyFailed = false) => {
-    const rows = pendingRows(comparison, onlyFailed);
-    if (!rows.length || progress) return;
+    const start = latest.current;
+    if (!start || progress) return;
+    const rows = pendingRows(start, onlyFailed);
+    if (!rows.length) return;
     const abort = new AbortController();
     controller.current = abort;
     setProgress({ done: 0, total: rows.length });
     let failed = 0;
+    let persisted = false;
     for (const [index, row] of rows.entries()) {
       if (abort.signal.aborted) break;
       const current = latest.current!;
+      const requestedColumns = current.columns;
       const material = data.materials.find((item) => item.id === row.materialId);
       const version = data.versions.find((item) => item.id === row.versionId);
-      let nextRow;
+      let extracted: ComparisonRowExtract | null = null;
       try {
         if (!material || !version) throw new Error("missing");
-        nextRow = await extractRow({
+        extracted = await extractRow({
           researchId: current.researchId,
-          row: current.rows.find((item) => item.materialId === row.materialId) ?? row,
-          columns: current.columns,
+          columns: requestedColumns,
           material,
           version,
           openFile,
@@ -266,14 +288,31 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
       } catch {
         if (abort.signal.aborted) break;
         failed++;
-        nextRow = failRow(row, current.columns);
       }
-      const after = latest.current!;
-      await persist({
-        ...after,
-        rows: after.rows.map((item) => (item.materialId === row.materialId ? nextRow : item)),
-      });
+      if (abort.signal.aborted) break;
+      await commit(
+        (after) => ({
+          ...after,
+          rows: after.rows.map((item) =>
+            item.materialId === row.materialId
+              ? extracted
+                ? mergeRow(item, after.columns, extracted, requestedColumns)
+                : failRow(item, after.columns, requestedColumns)
+              : item,
+          ),
+        }),
+        { skipRefresh: true },
+      );
+      persisted = true;
       setProgress({ done: index + 1, total: rows.length });
+    }
+    if (mode === "connected" && persisted) {
+      // 다시 불러오기가 실패해도 진행 표시는 풀어야 다음 채우기를 할 수 있어요.
+      try {
+        await refresh?.();
+      } catch {
+        /* 저장은 끝났고, 화면은 다음 불러오기에서 맞춰져요. */
+      }
     }
     controller.current = null;
     setProgress(null);
@@ -282,38 +321,43 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
   };
 
   const saveColumn = async (column: ComparisonColumn) => {
-    const exists = comparison.columns.some(({ id }) => id === column.id);
-    await persist({
-      ...comparison,
-      columns: exists
-        ? comparison.columns.map((item) => (item.id === column.id ? column : item))
-        : [...comparison.columns, column],
-      // 지시가 바뀐 열은 다시 채워야 하므로 고치지 않은 칸을 비웁니다.
-      rows: comparison.rows.map((row) => ({
-        ...row,
-        cells: {
-          ...row.cells,
-          [column.id]:
-            row.cells[column.id]?.state === "edited"
-              ? row.cells[column.id]
-              : { state: row.versionId ? "pending" : "no-source", value: "", evidence: [] },
-        },
-      })),
+    await commit((current) => {
+      const exists = current.columns.some(({ id }) => id === column.id);
+      return {
+        ...current,
+        columns: exists
+          ? current.columns.map((item) => (item.id === column.id ? column : item))
+          : [...current.columns, column],
+        // 지시가 바뀐 열은 다시 채워야 하므로 고치지 않은 칸을 비웁니다.
+        rows: current.rows.map((row) => ({
+          ...row,
+          cells: {
+            ...row.cells,
+            [column.id]:
+              row.cells[column.id]?.state === "edited"
+                ? row.cells[column.id]
+                : { state: row.versionId ? "pending" : "no-source", value: "", evidence: [] },
+          },
+        })),
+      };
     });
     setColumnEdit(null);
   };
 
   const removeColumn = async (id: string) => {
-    if (comparison.columns.length <= 1) return;
-    await persist({
-      ...comparison,
-      columns: comparison.columns.filter((column) => column.id !== id),
-      rows: comparison.rows.map((row) => {
-        const { [id]: _removed, ...cells } = row.cells;
-        return { ...row, cells };
-      }),
+    await commit((current) => {
+      if (current.columns.length <= 1) return current;
+      return {
+        ...current,
+        columns: current.columns.filter((column) => column.id !== id),
+        rows: current.rows.map((row) => {
+          const { [id]: _removed, ...cells } = row.cells;
+          return { ...row, cells };
+        }),
+      };
     });
     setSelected(null);
+    setEdit(null);
   };
 
   const download = () => {
@@ -484,20 +528,30 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
                 <Button
                   size="sm"
                   onClick={async () => {
+                    const nextValue = edit.trim();
+                    const targetRow = cellRow.materialId;
+                    const targetColumn = selected.column;
                     setEdit(null);
-                    await persist({
-                      ...comparison,
-                      rows: comparison.rows.map((row, index) =>
-                        index === selected.row
-                          ? {
-                              ...row,
-                              cells: {
-                                ...row.cells,
-                                [selected.column]: { ...cell, state: "edited", value: edit.trim() },
-                              },
-                            }
-                          : row,
-                      ),
+                    await commit((current) => {
+                      if (!current.columns.some(({ id }) => id === targetColumn)) return current;
+                      return {
+                        ...current,
+                        rows: current.rows.map((row) =>
+                          row.materialId === targetRow
+                            ? {
+                                ...row,
+                                cells: {
+                                  ...row.cells,
+                                  [targetColumn]: {
+                                    ...(row.cells[targetColumn] ?? cell),
+                                    state: "edited",
+                                    value: nextValue,
+                                  },
+                                },
+                              }
+                            : row,
+                        ),
+                      };
                     });
                   }}
                 >

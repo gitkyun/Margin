@@ -133,41 +133,74 @@ export function pendingRows(comparison: Comparison, onlyFailed = false) {
   );
 }
 
-/** 사용자가 고친 셀은 다시 실행해도 덮어쓰지 않습니다. */
+export type ComparisonRowExtract = Pick<
+  ComparisonRow,
+  "cells" | "scope" | "runId" | "checkedAt"
+>;
+
+const sameColumn = (a: ComparisonColumn, b: ComparisonColumn) =>
+  a.id === b.id &&
+  a.name === b.name &&
+  a.instruction === b.instruction &&
+  Boolean(a.research) === Boolean(b.research);
+
+const fallbackCell = (row: ComparisonRow): ComparisonCell => ({
+  state: row.versionId ? "pending" : "no-source",
+  value: "",
+  evidence: [],
+});
+
+/** 사용자가 고친 셀과 요청 이후 바뀐·추가된 열은 덮어쓰지 않고, 삭제된 열은 남기지 않습니다. */
 export function mergeRow(
   row: ComparisonRow,
   columns: readonly ComparisonColumn[],
-  result: Pick<ComparisonRow, "cells" | "scope" | "runId" | "checkedAt">,
+  result: ComparisonRowExtract,
+  requestedColumns: readonly ComparisonColumn[] = columns,
 ): ComparisonRow {
+  const requestedById = new Map(requestedColumns.map((column) => [column.id, column]));
+  let applied = false;
+  const cells = Object.fromEntries(
+    columns.map((column) => {
+      const current = row.cells[column.id];
+      if (current?.state === "edited") return [column.id, current];
+      const requested = requestedById.get(column.id);
+      if (!requested || !sameColumn(requested, column)) {
+        return [column.id, current ?? fallbackCell(row)];
+      }
+      applied = true;
+      return [
+        column.id,
+        result.cells[column.id] ?? { state: "absent", value: "", evidence: [] },
+      ];
+    }),
+  );
   return {
     ...row,
-    scope: result.scope,
-    runId: result.runId,
-    checkedAt: result.checkedAt,
-    cells: Object.fromEntries(
-      columns.map(({ id }) => [
-        id,
-        row.cells[id]?.state === "edited"
-          ? row.cells[id]
-          : (result.cells[id] ?? { state: "absent", value: "", evidence: [] }),
-      ]),
-    ),
+    ...(applied
+      ? { scope: result.scope, runId: result.runId, checkedAt: result.checkedAt }
+      : {}),
+    cells,
   };
 }
 
 export function failRow(
   row: ComparisonRow,
   columns: readonly ComparisonColumn[],
+  requestedColumns: readonly ComparisonColumn[] = columns,
 ): ComparisonRow {
+  const requestedById = new Map(requestedColumns.map((column) => [column.id, column]));
   return {
     ...row,
     cells: Object.fromEntries(
-      columns.map(({ id }) => [
-        id,
-        row.cells[id]?.state === "edited"
-          ? row.cells[id]
-          : { state: "failed", value: "", evidence: [] },
-      ]),
+      columns.map((column) => {
+        const current = row.cells[column.id];
+        if (current?.state === "edited") return [column.id, current];
+        const requested = requestedById.get(column.id);
+        if (!requested || !sameColumn(requested, column)) {
+          return [column.id, current ?? fallbackCell(row)];
+        }
+        return [column.id, { state: "failed", value: "", evidence: [] }];
+      }),
     ),
   };
 }
@@ -175,7 +208,6 @@ export function failRow(
 /** 논문 한 편의 원문을 읽어 열마다 값과 근거 문장을 받습니다. */
 export async function extractRow({
   researchId,
-  row,
   columns,
   material,
   version,
@@ -183,13 +215,12 @@ export async function extractRow({
   signal,
 }: {
   researchId: ID;
-  row: ComparisonRow;
   columns: readonly ComparisonColumn[];
   material: Material;
   version: MaterialVersion;
   openFile(version: MaterialVersion): Promise<Blob>;
   signal?: AbortSignal;
-}): Promise<ComparisonRow> {
+}): Promise<ComparisonRowExtract> {
   if (!isUploadedPdf(material, version))
     throw new Error(t("직접 올린 PDF에서만 비교표를 채울 수 있어요."));
   const blob = await openFile(version);
@@ -216,7 +247,7 @@ export async function extractRow({
   );
   const compare = result.compare;
   if (!compare) throw new Error(t("비교표 결과를 받지 못했어요."));
-  return mergeRow(row, columns, {
+  return {
     scope: body.length > SOURCE_LIMIT ? "partial" : compare.scope,
     runId: result.runId,
     checkedAt: new Date().toISOString(),
@@ -230,7 +261,7 @@ export async function extractRow({
         } satisfies ComparisonCell,
       ]),
     ),
-  });
+  };
 }
 
 export function cellLabel(state: ComparisonCell["state"]) {
