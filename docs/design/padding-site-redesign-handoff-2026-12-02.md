@@ -31,7 +31,7 @@
 - `apps/home-preview/src/components/kokonut/` 수정 금지(Kokonut 원본 유지 정책).
 - `Margin-phase6` 작업 트리에 이미 수정되어 있는 11개 앱 파일(`TopBar.tsx`, `shell.css`, `HomePage.tsx`, `home.css`, `ResearchAssistant.tsx`, `assistant.css`, `assistant-side-panel.css`, `ai-prompt.tsx`, `public-site.css`, `i18n/ja/*`)을 되돌리거나 삭제하지 말 것.
 - `docs/` 문서 안에 저장소 외부 경로를 마크다운 링크(`[text](file://...)`)로 작성하지 말 것(저장소 검사 실패 원인).
-- 원본 영상 파일(`/Users/kyun/Downloads/padding-intro-remotion/out/padding-intro.*`) 삭제 금지.
+- 원본 영상 파일(작성자 로컬의 `padding-intro-remotion/out/padding-intro.*`) 삭제 금지.
 - 직접 실행하지 않은 검증을 통과했다고 보고하지 말 것.
 - 디자인 시스템 문서 내부에 임의 hex 색상을 남발하지 말고 `@montage-ui/core`의 `--semantic-*`, `--typography-*`, `--spacing-*`, `--radius-*`, `--dimension-*` 토큰을 우선 사용할 것.
 

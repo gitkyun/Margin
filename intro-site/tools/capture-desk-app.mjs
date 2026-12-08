@@ -1,6 +1,6 @@
 // 마진 소개 페이지 아이맥 화면 4장 (실제 앱 main, 오프라인 미리보기 + 캡처 전용 예시 데이터)
 import { createRequire } from 'node:module';
-const require = createRequire('/Users/kyun/Downloads/스튜디오26-2/신정훈 교수님/Margin-repo/apps/home-preview/package.json');
+const require = createRequire(new URL('../../apps/home-preview/package.json', import.meta.url));
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
 const HIDE = '.preview-banner{display:none!important}';
