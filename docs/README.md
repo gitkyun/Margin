@@ -22,6 +22,7 @@
 - [개발](development.md): 실행·검사·폴더·브랜치 정리
 - [구조와 권한](architecture.md): 저장·공유·서버 경계
 - [배포](deployment.md): GitHub Actions, 환경변수, 복구
+- [소개 사이트](../intro-site/README.md): margin-intro.pages.dev 정적 사이트의 구조·수정·영상(R2)·배포
 
 ## 제품
 

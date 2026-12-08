@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="미팅 기록부터 원고 수정, 교수 검토까지 마진 하나로 이어집니다." />
+  <meta name="theme-color" content="#ffffff" />
+  <title>마진 | 미팅부터 원고까지</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="마진" />
+  <meta property="og:title" content="마진 | 미팅부터 원고까지" />
+  <meta property="og:description" content="미팅 기록부터 원고 수정, 교수 검토까지 마진 하나로 이어집니다." />
+  <meta property="og:url" content="https://margin-intro.pages.dev/" />
+  <meta property="og:image" content="https://margin-intro.pages.dev/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/symbol-blue.svg" />
+  <link rel="preload" href="assets/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css?v=20261209f" />
+  <link rel="stylesheet" href="padding.css?v=20261209f" />
+  <link rel="stylesheet" href="mock.css?v=20261209f" />
+  <!-- 스크립트가 꺼져 있으면 스크롤 연출 없이 모든 글을 보여 줍니다 -->
+  <noscript><style>.asset-copy,.record-copy p,.steps li,.adv-steps li,.bound-steps li,.wave-copy2,.split,[data-reveal],.daily-title.light,.thread-caps li,.thread-head,.ui [data-at]{opacity:1!important;transform:none!important}.adv-steps li,.bound-steps li{position:static!important}.bound-steps li>*{opacity:1!important;transform:none!important}</style></noscript>
+  <script src="vendor/lenis.min.js" defer></script>
+  <script src="site.js?v=20261209f" defer></script>
+  <script src="media.js?v=20261209f" defer></script>
+  <script src="glyph-field.js?v=20261209f" defer></script>
+  <script src="scenes.js?v=20261209f" defer></script>
+  <script src="conf.js?v=20261209f" defer></script>
+  <script src="vendor/motion.js?v=20261209f" defer></script>
+  <script src="mock.js?v=20261209f" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+
+  <!-- 상단 바와 메가 메뉴는 site.js가 그립니다. 아래로 스크롤하면 숨고, 위로 올리면 다시 나타납니다 -->
+  <header class="gnb" data-gnb></header>
+
+  <!-- 왼쪽 진행 막대: 채워지는 선 + 장면 눈금 + 지금 장면 이름 -->
+  <nav class="progress" aria-label="장면 위치" data-rail>
+    <span class="progress-track"><i class="progress-fill" data-fill></i></span>
+    <span class="progress-label" data-label></span>
+  </nav>
+
+  <main id="main">
+
+    <!-- ============ 01 첫 화면 영상 → 모니터 화면이 켜지며 빠져나옴 → 연구 기록 한곳에 ============ -->
+    <section id="top" class="scene" data-scene="intro" style="--len: 1000vh" data-rail-label="첫 화면">
+      <span id="s-record" class="anchor-mark" style="top: 64%" aria-hidden="true"></span>
+      <div class="stage">
+        <div class="intro-frame" data-el="frame">
+          <!-- 스크롤에 맞춰 재생. 마지막 장면의 모니터 화면 위치는 scenes.js의 SCREEN 값 -->
+          <div class="slot fill" data-media="introFilm" data-el="film"></div>
+          <!-- 영상 속 아이맥 흰 화면에 마진 홈 화면을 프레임마다 원근에 맞춰 붙입니다(scenes.js의 IMAC 추적표).
+               이미지는 media.js의 deskHome을 그대로 쓰므로, 그 항목만 바꾸면 새 홈 화면이 들어갑니다. -->
+          <div class="imac-screen" data-el="imac" aria-hidden="true"><img alt="" decoding="async" /></div>
+          <!-- 맨 위에서 스크롤하기 전까지 자연스럽게 반복 재생 -->
+          <div class="slot fill intro-idle" data-media="introIdle" data-el="idle"></div>
+          <h1 class="hero-line" data-el="hero">
+            <span>미팅부터 원고까지</span><span>마침내</span><span class="grad-light">마진 하나로</span>
+          </h1>
+        </div>
+
+        <!-- 영상 속 모니터 화면에서 켜진 뒤, 테두리 없이 빠져나와 오른쪽 자리로 이동 -->
+        <div class="desk" data-el="desk">
+          <div class="desk-screen" data-el="screen">
+            <div class="slot fill on" data-media="deskHome"></div>
+            <div class="slot fill" data-media="deskMeeting"></div>
+            <div class="slot fill" data-media="deskWriting"></div>
+            <div class="slot fill" data-media="deskSend"></div>
+          </div>
+          <div class="slot toast" data-media="toastA" data-el="toast"></div>
+        </div>
+
+        <div class="asset-copy" data-el="asset">
+          <h2 class="h-lg" data-words>흩어진 연구 기록을<br />한곳에서 단순하게</h2>
+          <ol class="acc" data-el="acc">
+            <li class="acc-item">
+              <h3>미팅 기록 모아보기</h3>
+              <div class="acc-body">
+                <p>날짜별 미팅과 교수님 피드백을 한 화면에서 이어 볼 수 있어요. <br />지난 미팅에서 무슨 말을 들었는지 다시 찾지 않아도 돼요.</p>
+                <a class="pill-btn" href="service/meeting.html">기록 보기<i aria-hidden="true"></i></a>
+              </div>
+            </li>
+            <li class="acc-item">
+              <h3>AI로 피드백 정리하기</h3>
+              <div class="acc-body">
+                <p>요청할 때만 AI가 피드백을 정리하고 수정 방안을 여러 개 제안해요. <br />고를지 말지는 언제나 직접 정해요.</p>
+                <a class="pill-btn" href="service/manuscript.html#s3">연구 도우미<i aria-hidden="true"></i></a>
+              </div>
+            </li>
+            <li class="acc-item">
+              <h3>보존 파일 버전 보기</h3>
+              <div class="acc-body">
+                <p>검토에 쓴 원고 파일은 그때 모습 그대로 남아요. <br />새 버전을 올려도 이전 검토가 본 원고를 열 수 있어요.</p>
+                <a class="pill-btn" href="service/manuscript.html#s2">버전 보기<i aria-hidden="true"></i></a>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 누구나 탄탄한 원고로 (일반 스크롤 + 등장) ============ -->
+    <section class="flow" data-rail-label="원고 도움">
+      <div class="flow-head">
+        <h2 class="h-xl center" data-words data-reveal>글쓰기 요령이 없어도<br />누구나 <span class="grad">탄탄한 원고로</span></h2>
+        <p class="sub center" data-reveal>수많은 피드백 앞에서 <span class="chip-inline">막막함</span>은 사라지고</p>
+      </div>
+      <div class="cards3 light">
+        <article class="card" data-reveal>
+          <div class="card-media">
+            <!-- 받은 피드백이 할 일로: 말풍선 → 목록이 차례로 생기고 체크 -->
+            <div class="home-ui dm-stage" data-mock="homeTodo">
+<div class="dm" role="group" aria-label="받은 피드백이 할 일로 바뀌는 화면 예시">
+  <div class="dm-scene pd h1" data-aw="360" data-aw-m="360">
+    <div class="h-wrap">
+      <div class="ds-glass h1-msg" data-material="regular" data-in><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 32px;">박</span><div><small>카톡 · 지도교수님</small><p>비교 기준이 너무 많아요. 셋으로 줄여 보세요.</p></div></div>
+      <section class="mk-sheet h1-todo" data-in>
+        <header class="ds-section-head"><h2 class="ds-section-title">할 일</h2><span class="ds-section-count h1-n">3</span><span class="ds-section-action"><span class="ds-badge css-ep30lf" data-tone="cautionary" data-variant="soft" data-size="sm"><span data-role="content-badge-text">오늘</span></span></span></header>
+        <ul class="ds-list">
+          <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead h-cb"><button type="button" role="checkbox" aria-label="비교 기준 셋으로 줄이기" aria-checked="false" data-tight="false" data-component="checkbox" class="css-1rc6b5s"><span data-role="checkbox-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" class="css-0"><path d="M19.6699 6.58096C20.1776 7.08864 20.1776 7.91175 19.6699 8.41943L10.6699 17.4194C10.1622 17.9271 9.33913 17.9271 8.83144 17.4194L4.33144 12.9194C3.82376 12.4118 3.82376 11.5886 4.33144 11.081C4.83913 10.5733 5.66224 10.5733 6.16992 11.081L9.75068 14.6617L17.8314 6.58096C18.3391 6.07327 19.1622 6.07327 19.6699 6.58096Z" fill="currentColor"></path></svg></span><div data-component="with-interaction" role="presentation" class="css-15pv3kh"></div></button></span><span class="ds-row-body"><span class="ds-row-title">비교 기준 셋으로 줄이기</span><span class="ds-row-meta">지도교수님 피드백 · 6-1</span></span></div></li>
+          <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead h-cb"><button type="button" role="checkbox" aria-label="표 2-1에 출처 달기" aria-checked="false" data-tight="false" data-component="checkbox" class="css-1rc6b5s"><span data-role="checkbox-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" class="css-0"><path d="M19.6699 6.58096C20.1776 7.08864 20.1776 7.91175 19.6699 8.41943L10.6699 17.4194C10.1622 17.9271 9.33913 17.9271 8.83144 17.4194L4.33144 12.9194C3.82376 12.4118 3.82376 11.5886 4.33144 11.081C4.83913 10.5733 5.66224 10.5733 6.16992 11.081L9.75068 14.6617L17.8314 6.58096C18.3391 6.07327 19.1622 6.07327 19.6699 6.58096Z" fill="currentColor"></path></svg></span><div data-component="with-interaction" role="presentation" class="css-15pv3kh"></div></button></span><span class="ds-row-body"><span class="ds-row-title">표 2-1에 출처 달기</span><span class="ds-row-meta">지도교수님 피드백 · 6-2</span></span></div></li>
+          <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead h-cb"><button type="button" role="checkbox" aria-label="기준 고른 이유 한 문장" aria-checked="false" data-tight="false" data-component="checkbox" class="css-1rc6b5s"><span data-role="checkbox-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" class="css-0"><path d="M19.6699 6.58096C20.1776 7.08864 20.1776 7.91175 19.6699 8.41943L10.6699 17.4194C10.1622 17.9271 9.33913 17.9271 8.83144 17.4194L4.33144 12.9194C3.82376 12.4118 3.82376 11.5886 4.33144 11.081C4.83913 10.5733 5.66224 10.5733 6.16992 11.081L9.75068 14.6617L17.8314 6.58096C18.3391 6.07327 19.1622 6.07327 19.6699 6.58096Z" fill="currentColor"></path></svg></span><div data-component="with-interaction" role="presentation" class="css-15pv3kh"></div></button></span><span class="ds-row-body"><span class="ds-row-title">기준 고른 이유 한 문장</span><span class="ds-row-meta">지도교수님 피드백 · 6-3</span></span></div></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+</div>
+            <span class="card-go" aria-hidden="true"></span>
+          </div>
+          <h3>받은 피드백을<br />바로 할 일로 바꿔 보여 드려요</h3>
+          <a class="card-link" href="#s-todo">할 일 보기</a>
+        </article>
+        <article class="card" data-reveal>
+          <div class="card-media">
+            <!-- 수정 전후: 지운 말에 줄이 그어지고 새 말이 써지고, 전/후 표시가 넘어감 -->
+            <div class="home-ui dm-stage" data-mock="homeDiff">
+<div class="dm" role="group" aria-label="수정 전후를 비교하는 화면 예시">
+  <div class="dm-scene pd h2" data-aw="360" data-aw-m="360">
+    <div class="h-wrap">
+      <section class="mk-sheet h2-sheet" data-in>
+        <header class="h2-top">
+          <div role="radiogroup" aria-label="보기" class="ds-segmented" data-size="small" data-ready="true">
+            <span class="ds-segmented-lens" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="true" class="ds-segmented-item" data-value="before"><span class="ds-segmented-item-content"><span class="ds-segmented-item-label">수정 전</span></span></button>
+            <button type="button" role="radio" aria-checked="false" class="ds-segmented-item" data-value="after"><span class="ds-segmented-item-content"><span class="ds-segmented-item-label">수정 후</span></span></button>
+          </div>
+          <span class="h2-ver"><span class="ds-badge css-hnf4su" data-tone="neutral" data-variant="soft" data-size="sm"><span data-role="content-badge-text">v6</span></span><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" class="css-0"><path d="M21.1364 12.6362C21.4879 12.2848 21.4879 11.7149 21.1364 11.3635L14.1365 4.36346C13.785 4.01199 13.2151 4.01199 12.8637 4.36346C12.5122 4.71493 12.5122 5.28478 12.8637 5.63625L18.3272 11.0999H3.50009C3.00304 11.0999 2.6001 11.5028 2.6001 11.9999C2.6001 12.4969 3.00304 12.8999 3.50009 12.8999H18.3272L12.8637 18.3635C12.5122 18.7149 12.5122 19.2848 12.8637 19.6363C13.2151 19.9877 13.785 19.9877 14.1365 19.6362L21.1364 12.6362Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg><span class="ds-badge css-1l3x3e1" data-tone="active" data-variant="soft" data-size="sm"><span data-role="content-badge-text">v7</span></span></span>
+        </header>
+        <article class="diff-content h2-doc">
+          <p class="mk-overline">2.3 선행연구 비교 기준</p>
+          <p>비교 기준은 <del>방법, 참여 맥락, 자료, 시기, 분석 단위로</del> <ins>방법 · 참여 맥락 · 자료 세 가지로</ins> 정했다. 세 기준으로 연구마다 포착한 경험을 견주어 본다.</p>
+        </article>
+        <footer class="h2-foot" data-in><span class="mk-no">6-1</span>교수님 말씀 반영<span class="ds-badge css-1kzuc74" data-tone="positive" data-variant="soft" data-size="sm"><span data-role="content-badge-text">반영</span></span></footer>
+      </section>
+    </div>
+  </div>
+</div>
+</div>
+            <span class="card-go" aria-hidden="true"></span>
+          </div>
+          <h3>무엇을 고쳤는지<br />수정 전후를 나란히 보여 드려요</h3>
+          <a class="card-link" href="#s-review">원고 비교</a>
+        </article>
+        <article class="card" data-reveal>
+          <div class="card-media">
+            <!-- 다음 미팅 준비: D-day 숫자가 굴러가고 준비 막대가 차오름 -->
+            <div class="home-ui dm-stage" data-mock="homePrep">
+<div class="dm" role="group" aria-label="다음 미팅에 가져갈 것을 준비하는 화면 예시">
+  <div class="dm-scene pd h3" data-aw="360" data-aw-m="360">
+    <div class="h-wrap">
+      <section class="mk-sheet h3-sheet" data-in>
+        <div class="h3-next">
+          <time class="ds-date" datetime="2026-12-05"><span class="ds-date-month">12월</span><span class="ds-date-day">5</span><span class="ds-date-week">금</span></time>
+          <div><p class="mk-kicker"><span class="ds-badge css-1l3x3e1" data-tone="active" data-variant="soft" data-size="sm"><span data-role="content-badge-text">다음 미팅</span></span></p><p class="h3-name">제8차 논문 지도</p><p class="h3-when">다음 미팅까지 <b>3일</b> · 오후 2시</p></div>
+        </div>
+        <div class="mk-sub h3-sub"><h3>가져갈 것</h3><span class="ds-meter"><span data-component="progress-indicator" role="meter" aria-valuemax="3" aria-valuemin="0" aria-valuenow="3" aria-label="준비" class="ds-meter-track css-1a7bdiw h3-track" style="--progress-indicator-transform: translateX(0%);"></span><span><b class="h3-n">3</b> / 3 준비</span></span></div>
+        <ul class="ds-list">
+          <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead h-cb"><button type="button" role="checkbox" aria-label="선행연구 비교표" aria-checked="false" data-tight="false" data-component="checkbox" class="css-1rc6b5s"><span data-role="checkbox-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" class="css-0"><path d="M19.6699 6.58096C20.1776 7.08864 20.1776 7.91175 19.6699 8.41943L10.6699 17.4194C10.1622 17.9271 9.33913 17.9271 8.83144 17.4194L4.33144 12.9194C3.82376 12.4118 3.82376 11.5886 4.33144 11.081C4.83913 10.5733 5.66224 10.5733 6.16992 11.081L9.75068 14.6617L17.8314 6.58096C18.3391 6.07327 19.1622 6.07327 19.6699 6.58096Z" fill="currentColor"></path></svg></span><div data-component="with-interaction" role="presentation" class="css-15pv3kh"></div></button></span><span class="ds-row-body"><span class="ds-row-title">선행연구 비교표</span></span><span class="ds-row-trail">파일</span></div></li>
+          <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead h-cb"><button type="button" role="checkbox" aria-label="인터뷰 질문지" aria-checked="false" data-tight="false" data-component="checkbox" class="css-1rc6b5s"><span data-role="checkbox-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" class="css-0"><path d="M19.6699 6.58096C20.1776 7.08864 20.1776 7.91175 19.6699 8.41943L10.6699 17.4194C10.1622 17.9271 9.33913 17.9271 8.83144 17.4194L4.33144 12.9194C3.82376 12.4118 3.82376 11.5886 4.33144 11.081C4.83913 10.5733 5.66224 10.5733 6.16992 11.081L9.75068 14.6617L17.8314 6.58096C18.3391 6.07327 19.1622 6.07327 19.6699 6.58096Z" fill="currentColor"></path></svg></span><div data-component="with-interaction" role="presentation" class="css-15pv3kh"></div></button></span><span class="ds-row-body"><span class="ds-row-title">인터뷰 질문지</span></span><span class="ds-row-trail">파일</span></div></li>
+          <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead h-cb"><button type="button" role="checkbox" aria-label="기준을 셋으로 줄여도 될지" aria-checked="false" data-tight="false" data-component="checkbox" class="css-1rc6b5s"><span data-role="checkbox-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" class="css-0"><path d="M19.6699 6.58096C20.1776 7.08864 20.1776 7.91175 19.6699 8.41943L10.6699 17.4194C10.1622 17.9271 9.33913 17.9271 8.83144 17.4194L4.33144 12.9194C3.82376 12.4118 3.82376 11.5886 4.33144 11.081C4.83913 10.5733 5.66224 10.5733 6.16992 11.081L9.75068 14.6617L17.8314 6.58096C18.3391 6.07327 19.1622 6.07327 19.6699 6.58096Z" fill="currentColor"></path></svg></span><div data-component="with-interaction" role="presentation" class="css-15pv3kh"></div></button></span><span class="ds-row-body"><span class="ds-row-title">기준을 셋으로 줄여도 될지</span></span><span class="ds-row-trail"><span class="ds-badge css-ep30lf" data-tone="cautionary" data-variant="soft" data-size="sm"><span data-role="content-badge-text">여쭤보기</span></span></span></div></li>
+        </ul>
+      </section>
+      <div class="ds-glass m-note h3-done" data-material="regular" data-in><span class="margin-mascot" style="--mascot-size: 36px;" aria-hidden="true"><img src="assets/mascot/13_completed.webp" alt="" width="192" height="192" decoding="async" draggable="false" /></span><div><b>준비를 마쳤어요</b><small>가져갈 것 3개를 챙겼어요</small></div></div>
+    </div>
+  </div>
+</div>
+</div>
+            <span class="card-go" aria-hidden="true"></span>
+          </div>
+          <h3>다음 미팅에서 물어볼 것을<br />미리 정리해 드려요</h3>
+          <a class="card-link" href="#s-todo">미팅 준비</a>
+        </article>
+      </div>
+
+      <!-- 자신감 섹션: 토스 "처음 보는 주식 용어 앞에서" 구성을 따름. 떠다니는 용어 구름 → 한 줄 제목 → 어두운 카드 3장 -->
+      <div class="conf">
+        <div class="cloud" aria-hidden="true">
+          <span style="--x:-118px;--y:-6px;--d:0s" class="dim">메타분석</span>
+          <span style="--x:-70px;--y:-46px;--d:.6s" class="mid">신뢰도</span>
+          <span style="--x:-10px;--y:-70px;--d:1.1s" class="dim">IRB</span>
+          <span style="--x:46px;--y:-50px;--d:.3s" class="mid">타당도</span>
+          <span style="--x:106px;--y:-62px;--d:1.5s" class="dim">각주</span>
+          <span style="--x:-52px;--y:-14px;--d:.9s" class="hi">선행연구</span>
+          <span style="--x:38px;--y:-20px;--d:.2s" class="hi">가설</span>
+          <span style="--x:112px;--y:-16px;--d:1.3s" class="mid">변인</span>
+          <span style="--x:-104px;--y:28px;--d:.5s" class="dim">APA</span>
+          <span style="--x:-30px;--y:22px;--d:1.7s" class="hi">표본</span>
+          <span style="--x:44px;--y:26px;--d:.8s" class="mid">분석 틀</span>
+          <span style="--x:116px;--y:30px;--d:.1s" class="dim">코딩</span>
+          <span style="--x:-64px;--y:58px;--d:1.2s" class="dim">연구 문제</span>
+          <span style="--x:30px;--y:62px;--d:.4s" class="dim">인용</span>
+        </div>
+        <h2 class="conf-title" data-reveal>처음 받는 지도 피드백 앞에서도 자신감이 생기죠</h2>
+        <div class="dk3">
+          <article class="dk" data-reveal>
+            <div class="dk-media">
+              <div class="tp" data-typer>
+                <div class="tp-top"><span class="tp-kicker" data-kicker>2.3 선행연구 비교 기준</span><span class="tp-sel">학술체<i></i></span></div>
+                <p class="tp-src" data-src></p>
+                <p class="tp-out"><span data-typed></span><i class="caret"></i></p>
+                <span class="tp-state">다듬는 중 <b>II</b></span>
+              </div>
+              <span class="card-go" aria-hidden="true"></span>
+            </div>
+            <a class="dk-hit" href="service/manuscript.html#s3" aria-label="연구 도우미 자세히 보기"></a>
+            <h3>고칠 문장은<br />연구 도우미가 바로 다듬어요</h3>
+            <p>원고 맥락을 읽고 학술체에 맞는 문장을 제안해요.</p>
+          </article>
+          <article class="dk" data-reveal>
+            <div class="dk-media">
+              <div class="ph" data-chart>
+                <div class="ph-top"><b>매주 · 수정 모아보기</b><i class="tog" aria-hidden="true"></i></div>
+                <div class="ph-tabs"><span>1주</span><span class="on">1달</span><span>3달</span><span>1년</span></div>
+                <svg class="ph-chart" viewBox="0 0 200 96" preserveAspectRatio="none" aria-hidden="true"><path class="ph-area" /><path class="ph-line" /><g class="ph-bars"></g></svg>
+                <div class="ph-foot"><small>고친 문장</small><b><span class="roll" data-count="233">233</span>문장</b></div>
+              </div>
+              <span class="card-go" aria-hidden="true"></span>
+            </div>
+            <a class="dk-hit" href="service/manuscript.html#s1" aria-label="수정 기록 자세히 보기"></a>
+            <h3>쌓이는 수정 기록으로<br />내 속도를 알 수 있어요</h3>
+            <p>매주 얼마나 고쳤는지 그래프로 이어서 보여 줘요.</p>
+          </article>
+          <article class="dk" data-reveal>
+            <div class="dk-media dk-orb">
+              <canvas class="orb" data-orb aria-hidden="true"></canvas>
+              <span class="orb-tag blue" style="--tx:58%;--ty:16%"><b>6-1 반영</b><em>비교 기준 셋으로</em></span>
+              <span class="orb-tag red" style="--tx:44%;--ty:46%"><b>6-3 남음</b><em>기준 고른 이유</em></span>
+              <span class="orb-pin blue" style="--px:57%;--py:34%"></span>
+              <span class="orb-pin red" style="--px:41%;--py:62%"></span>
+              <span class="orb-pill"><i></i><span>이번 학기 피드백 <b>42</b>개를 잇는 중</span></span>
+              <span class="card-go" aria-hidden="true"></span>
+            </div>
+            <a class="dk-hit" href="service/meeting.html#s2" aria-label="피드백 정리 자세히 보기"></a>
+            <h3>흩어진 피드백이<br />한 원고 위에 모여요</h3>
+            <p>교수님 말씀은 원고 위치와 함께 남고, 반영 여부가 보여요.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 매일 하는 원고 수정도 → 이제는 마진으로 ============ -->
+    <section class="scene" data-scene="daily" style="--len: 800vh" data-rail-label="원고 수정">
+      <div class="stage daily">
+        <div class="slot fill" data-media="dailyFilm" data-el="film"></div>
+        <div class="daily-veil" data-el="veil" aria-hidden="true"></div>
+        <h2 class="h-xl center daily-title" data-el="t1" data-words>매일 하는 원고 수정도</h2>
+        <h2 class="h-xl center daily-title light" data-el="t2" data-words>이제는 마진으로</h2>
+        <div class="slot fill daily-still" data-media="dailyStill" data-el="obj"></div>
+        <!-- 첫머리는 고해상도 사진(daily-still), 끝은 영상 속 휴대폰(AI라 글자가 깨짐)을 우리 목업이 따라가며 덮고 다음 장면 자리로 -->
+        <div class="phone-wrap daily-phone" data-el="phone" aria-hidden="true">
+          <div class="phone"><div class="screen"><div class="slot fill on" data-media="phoneT1"></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 할 일 · 다음 미팅 (폰 + 오른쪽 단계) ============ -->
+    <section id="s-todo" class="scene" data-scene="todo" style="--len: 340vh" data-rail-label="할 일">
+      <div class="stage todo">
+        <div class="phone-wrap todo-phone" data-el="phone">
+          <div class="phone">
+            <div class="screen">
+              <div class="slot fill on" data-media="phoneT1" data-screen="0"></div>
+              <div class="slot fill" data-media="phoneT2" data-screen="1"></div>
+            </div>
+          </div>
+          <div class="phone-shadow"></div>
+        </div>
+        <div class="slot fly-thumb" data-media="flyThumb" data-el="thumb"></div>
+        <ol class="steps" data-el="steps">
+          <li>
+            <h3>고칠 일은 알아서 모아 주고</h3>
+            <p>미팅에서 나온 피드백마다 할 일이 생기고,<br />어떤 말에서 시작했는지도 함께 남아요.</p>
+          </li>
+          <li>
+            <h3>다음 미팅 준비도 알아서 척척</h3>
+            <p>끝낸 일과 남은 일, 물어볼 것을<br />다음 미팅 전에 정리해 드려요.</p>
+            <a class="pill-btn" href="https://margin-research.pages.dev/">마진에서 준비하기<i aria-hidden="true"></i></a>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 06 원고 버전과 교수 검토 (타이핑 + 카드 흐름) ============ -->
+    <section id="s-review" class="scene" data-scene="review" style="--len: 500vh" data-rail-label="원고 버전">
+      <div class="stage review">
+        <div class="type-block" data-el="type">
+          <h2 class="h-lg center">
+            <span class="type-line" data-type="원고 버전과 교수 검토"></span>
+            <span class="type-line" data-type="이것마저도 마진으로"></span>
+          </h2>
+          <p class="body center" data-el="typeSub">파일을 새 버전으로 올려도 이전 검토가 보던 원고는 그대로 남아요.</p>
+        </div>
+        <div class="slot type-obj" data-media="flyThumb" data-el="typeObj"></div>
+
+        <div class="stream" data-el="stream">
+          <article class="vcard"><div class="slot" data-media="version1"></div><b>연구계획서</b><span>v1 · 첫 제출</span></article>
+          <article class="vcard"><div class="slot" data-media="version2"></div><b>연구계획서</b><span>v2 · 1차 검토 반영</span></article>
+          <article class="vcard"><div class="slot" data-media="version3"></div><b>2장 선행연구</b><span>v3 · 비교 기준 정리</span></article>
+          <article class="vcard"><div class="slot" data-media="version4"></div><b>3장 연구 방법</b><span>v1 · 표본 설계</span></article>
+          <article class="vcard"><div class="slot" data-media="version5"></div><b>3장 연구 방법</b><span>v2 · 2차 검토 반영</span></article>
+          <article class="vcard"><div class="slot" data-media="version6"></div><b>4장 분석 결과</b><span>v1 · 초안</span></article>
+        </div>
+
+        <div class="split" data-el="dash">
+          <div class="slot float-card" data-media="reviewDash"></div>
+          <div class="split-copy">
+            <span class="eyebrow">교수 검토</span>
+            <h3 class="h-md">검토 링크 하나로<br />교수님 응답까지 한곳에</h3>
+            <p class="split-desc">학생이 보낸 링크에서 교수님이 남긴 답과 <br />다시 볼 부분이 한 화면에 모여요.</p>
+          </div>
+        </div>
+        <div class="split" data-el="cal">
+          <div class="slot float-card blue" data-media="calendarCard"></div>
+          <div class="split-copy">
+            <span class="eyebrow">다음 미팅</span>
+            <h3 class="h-md">다음 미팅에 맞춰<br />준비할 일을 알려 드려요</h3>
+            <p class="split-desc">미팅 날짜가 정해지면 남은 피드백과 할 일을 <br />날짜에 맞춰 차례로 챙겨 드려요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============ 08 마진 플로우: 흩어진 기록이 모여 다음 원고가 됨 (입자 변형) ============ -->
+    <section class="scene" data-scene="thread" style="--len: 360vh" data-rail-label="연구 흐름">
+      <div class="stage thread">
+        <canvas class="thread-canvas" data-el="canvas" aria-hidden="true"></canvas>
+        <div class="thread-head" data-el="head">
+          <h2 class="center" data-words>흩어진 기록을 모아<br /><span class="grad">다음 연구가 되도록</span></h2>
+        </div>
+        <ol class="thread-caps" data-el="caps">
+          <li><b>미팅의 목소리가</b><span>녹음을 켜 두면 말한 것과 들은 것이 남아요</span></li>
+          <li><b>몇 줄의 기록이 되고</b><span>긴 대화에서 꼭 남길 말만 추려요</span></li>
+          <li><b>피드백으로 정리되고</b><span>교수님 말씀은 원고 위치와 함께 묶여요</span></li>
+          <li><b>할 일로 나뉘어</b><span>무엇부터 고칠지 순서가 생겨요</span></li>
+          <li><b>다음 원고가 됩니다</b><span>고친 버전은 검토한 그대로 남아요</span></li>
+        </ol>
+        <div class="thread-line" data-el="line" aria-hidden="true">
+          <i class="thread-fill" data-el="fill"></i>
+          <span>음성</span><span>기록</span><span>피드백</span><span>할 일</span><span>원고</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 09 교수님께 (큰 화면 + 왼쪽 단계) ============ -->
+    <section id="s-advisor" class="scene" data-scene="advisor" style="--len: 400vh" data-rail-label="교수 검토">
+      <div class="stage advisor">
+        <!-- 첫 화면 아코디언과 같은 구성: 왼쪽 제목 + 항목 3개(스크롤로 하나씩 펼침), 오른쪽 검토 화면 -->
+        <div class="advisor-copy" data-el="copy">
+          <span class="eyebrow">지도교수님을 위해</span>
+          <h2 class="h-lg" data-words>함께 연구를 만드는<br />든든한 지도 파트너로</h2>
+          <ol class="adv-acc" data-el="acc">
+            <li class="acc-item">
+              <h3>검토 링크 하나로 여는 화면</h3>
+              <div class="acc-body"><p>학생이 보낸 링크를 열면 이번 차수의 원고와 <br />질문이 함께 보여요. 따로 가입하지 않아도 돼요.</p><a class="pill-btn" href="lab/advisor.html#a1">검토 링크<i aria-hidden="true"></i></a></div>
+            </li>
+            <li class="acc-item">
+              <h3>바뀐 문장만 골라 보는 검토</h3>
+              <div class="acc-body"><p>지난 검토 이후 달라진 곳만 모아 <br />확인할 부분을 줄여 줘요.</p><a class="pill-btn" href="lab/advisor.html#a2">바뀐 문장 보기<i aria-hidden="true"></i></a></div>
+            </li>
+            <li class="acc-item">
+              <h3>한 번의 응답으로 다음 단계까지</h3>
+              <div class="acc-body"><p>남긴 의견은 학생의 할 일로 이어지고, <br />다시 확인할 때 이력이 남아요.</p><a class="pill-btn" href="lab/advisor.html">교수 검토 보기<i aria-hidden="true"></i></a></div>
+            </li>
+          </ol>
+        </div>
+        <div class="browser" data-el="browser">
+          <div class="browser-bar"><i></i><i></i><i></i></div>
+          <div class="slot fill" data-media="advisorScreen"></div>
+          <div class="slot advisor-modal" data-media="advisorModal" data-el="modal"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 10 경계 없이 (검은 막대 → 전체 화면 → 어두운 실사) ============ -->
+    <section class="scene" data-scene="bound" style="--len: 1590vh" data-rail-label="경계 없이">
+      <div class="stage bound">
+        <div class="bound-row" data-el="row">
+          <span class="bound-word" data-el="wl">미팅과 원고</span>
+          <span class="bound-gap" data-el="gap"></span>
+          <span class="bound-word" data-el="wr">경계 없이</span>
+        </div>
+        <div class="bound-card" data-el="card">
+        <div class="bound-pill" data-el="pill">
+          <div class="slot fill dark" data-media="studioFilm" data-el="film"></div>
+          <div class="bound-shade" data-el="shade"></div>
+          <p class="bound-inner" data-el="inner">미팅에서 탈고까지<br />연구의 모든 순간 곁에</p>
+        </div>
+        <ol class="bound-steps" data-el="steps">
+          <li><span class="tag">미팅 기록</span><h3>어느 자리에서도<br />놓치지 않는 기록</h3><p>연구실, 화상 미팅, 복도에서 나눈 짧은 대화까지 남겨요.</p><a class="pill-btn dark" href="service/meeting.html">자세히 보기<i aria-hidden="true"></i></a></li>
+          <li><span class="tag">할 일</span><h3>스스로 챙기는<br />수정 계획</h3><p>무엇부터 고칠지 순서를 정하고 끝낸 일을 표시해요.</p><a class="pill-btn dark" href="#s-todo">자세히 보기<i aria-hidden="true"></i></a></li>
+          <li><span class="tag">원고 버전</span><h3>검토한 그대로<br />남겨 두는 원고</h3><p>어느 버전을 누구에게 보였는지 차수별로 남아요.</p><a class="pill-btn dark" href="service/manuscript.html">자세히 보기<i aria-hidden="true"></i></a></li>
+          <li><span class="tag">교수 검토</span><h3>한눈에 보는<br />이번 차수 검토</h3><p>교수님 응답과 다시 확인할 부분을 한 화면에 모아요.</p><a class="pill-btn dark" href="lab/advisor.html">자세히 보기<i aria-hidden="true"></i></a></li>
+          <li><span class="tag">다음 미팅</span><h3>미팅 전에 정리되는<br />질문과 진행 상황</h3><p>지난 미팅 이후 한 일과 물어볼 것을 한 장으로 준비해요.</p><a class="pill-btn dark" href="service/meeting.html#s3">자세히 보기<i aria-hidden="true"></i></a></li>
+        </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 11 마진이 바꾼 연구 일상 → 위젯 격자 → 창 영상 확대 → 밤하늘 · 마스코트 ============ -->
+    <section id="s-life" class="scene" data-scene="life" style="--len: 800vh" data-rail-label="이야기">
+      <div class="stage life" data-el="stage">
+        <div class="life-head" data-el="head">
+          <h2 class="h-xxl" data-words>마진이 <span class="grad">바꾼 연구 일상</span></h2>
+          <p class="body">실험실의 배양 접시에서, 현장 조사에서, 데이터 분석 화면에서. 전공은 달라도 미팅 뒤의 시간이 달라졌어요.<br />흩어지던 말과 파일이 한곳에 모이니, 다음 할 일이 먼저 보여요.</p>
+        </div>
+        <div class="life-grid" data-el="grid">
+          <div class="lcol"><div class="lw" data-el="w1"><span class="lw-ico" aria-hidden="true"></span><small>이번 학기 미팅 기록</small><b>12<em>회</em></b></div><div class="lcard slot" data-media="life1"></div><div class="lw lw-blue" data-el="w4"><small>교수님 답장</small><b class="sm">2장 이론적 배경<br />초안에 답했어요</b></div></div>
+          <div class="lcol"><div class="lw lw-route" data-el="w2"><b>미팅</b><i></i><b>원고</b><small>오늘 2시 · 연구실 302호</small></div><div class="lcard lcard-main" data-el="mainSpot"></div><div class="lw" data-el="w5"><small>다음 미팅까지</small><b class="blue">D-2</b></div></div>
+          <div class="lcol"><div class="lw" data-el="w3"><small>이번 주 고친 것</small><b>5<em>/ 8</em></b><span class="lw-bar"><i></i></span></div><div class="lcard slot" data-media="life3"></div><div class="lw lw-grid" data-el="w6"><small>정리한 인용</small><b>24<em>편</em></b></div></div>
+          <div class="lcol"><div class="lw lw-violet" data-el="w7"><small>보존된 원고 버전</small><b>v7</b></div><div class="lcard slot" data-media="life4"></div><div class="lw" data-el="w8"><small>연구 도우미 제안</small><b class="sm">방안 3개 중<br />1개 반영</b></div></div>
+        </div>
+        <div class="life-main" data-el="main"><div class="slot fill" data-media="lifeMain" data-el="film"></div></div>
+        <div class="night" data-el="night"></div>
+        <canvas class="night-field" data-glyph-field data-palette="dark" data-layout="none" data-density="sky" data-el="field" aria-hidden="true"></canvas>
+        <p class="night-copy" data-el="nightCopy" data-words>어디서 연구하든 마침내 마진 하나로.<br />우리가 만든 변화가 한 편의 논문이 될 때까지.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 하단 ============ -->
+  <!-- 하단은 site.js가 그립니다(모든 페이지 공통). 마스코트가 카드 위로 살짝 튀어나와 숨 쉬듯 움직입니다 -->
+  <footer id="footer" class="footer" data-site-footer></footer>
+</body>
+</html>

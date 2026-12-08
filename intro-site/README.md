@@ -1,0 +1,123 @@
+# 마진 소개 사이트
+
+마진 서비스를 소개하는 정적 사이트예요. 토스 홈처럼 스크롤에 맞춰 장면이 바뀌는 홈과 내부 페이지 6개로 이뤄져 있어요.
+
+- 운영 주소: https://margin-intro.pages.dev (Cloudflare Pages 프로젝트 `margin-intro`)
+- 서비스 앱(“시작하기”가 가는 곳): https://margin-research.pages.dev
+- 빌드 도구 없음: HTML·CSS·JS 파일을 그대로 올려요. 외부 라이브러리는 `vendor/`의 Lenis(부드러운 스크롤)와 Motion 두 개뿐이에요.
+
+## 페이지
+
+| 주소 | 파일 | 내용 |
+| --- | --- | --- |
+| `/` | `index.html` | 홈. 장면 11개(첫 화면 영상 → 연구 기록 → 원고 도움 → 원고 수정 → 할 일 → 원고 버전 → 연구 흐름 → 교수 검토 → 경계 없이 → 이야기) |
+| `/service/meeting` | `service/meeting.html` | 미팅 기록 |
+| `/service/manuscript` | `service/manuscript.html` | 원고 버전(탭 3개, `#s1`~`#s3`로 바로 열림) |
+| `/lab/advisor` | `lab/advisor.html` | 교수 검토(어두운 페이지) |
+| `/newsroom` | `newsroom.html` | 소식 |
+| `/privacy`, `/terms` | `privacy.html`, `terms.html` | 개인정보 처리방침, 이용약관(토스 약관 페이지 구성, 시범 운영 기준) |
+
+배포 서버는 주소에서 `.html`을 떼요(`/service/meeting.html` → `/service/meeting`). 스크립트에서 주소를 비교할 때는 둘 다 같은 모양으로 맞춰야 해요.
+
+## 폴더
+
+```
+index.html, newsroom.html, privacy.html, terms.html
+service/, lab/          내부 페이지
+style.css               홈과 공통(상단 바·하단). 끝의 v7·v8·v9 블록이 최신 규칙
+inner.css               내부 페이지
+padding.css, mock.css   화면 목업용 디자인 시스템(패딩) CSS
+site.js                 모든 페이지 공통: 상단 바·메가 메뉴·휴대폰 메뉴·하단·Lenis·같은 페이지 링크
+scenes.js               홈 장면 연출(스크롤 진행도 p 0~1에 따라 움직임)
+inner.js                내부 페이지: 탭·숫자·목차·소식 분류
+mock.js                 목업 안의 움직임(커서·클릭·체크)
+media.js                사진·영상 목록(여기 한 곳만 고치면 바뀜)
+conf.js                 홈 '원고 도움' 카드 3장(그래프·구체)
+glyph-field.js          하단·밤하늘 점 무늬와 마스코트
+vendor/                 Lenis 1.3.30, Motion(각 라이선스 포함)
+assets/                 로고, 글꼴, 마스코트, 공유 미리보기(og.png)
+media/                  사진과 화면 캡처(영상은 R2, 아래 참고)
+tools/                  목업 생성·영상 인코딩·캡처·점검 스크립트
+docs/                   기획 정리와 작업 기록
+```
+
+## 로컬에서 보기
+
+```sh
+cd intro-site
+python3 -m http.server 4804 --bind 127.0.0.1
+```
+
+http://localhost:4804 를 열어요. 영상은 어디서 열든 R2에서 받아요. 영상 원본을 `media/`에 둔 컴퓨터에서 로컬 파일로 보려면 주소 끝에 `?local`을 붙여요.
+
+## 고치는 곳
+
+| 바꾸려는 것 | 파일 |
+| --- | --- |
+| 문구 | 각 HTML. 해요체, 마진 슬로건 ‘흩어진 기록을 모아, 다음 연구가 되도록’은 바꾸지 않아요 |
+| 상단 메뉴·하단 링크·문의 메일·시작하기 주소 | `site.js` 맨 위 `MENU`, `CONTACT`, `APP` |
+| 사진·영상 | `media.js`(`src`, `alt`). 바꾼 파일은 `?v=` 값을 올려 캐시를 비워요 |
+| 장면 타이밍 | `scenes.js`의 각 장면 함수. `seg(p, 시작, 끝)` 숫자만 고치면 돼요 |
+| 장면 길이 | `index.html`의 `style="--len: 800vh"` |
+| 진행 막대·메뉴로 들어올 때 멈출 자리 | `scenes.js`의 `LAND`(장면 진행도) |
+| 화면 목업 | `tools/mocks/*.html`을 고친 뒤 `python3 tools/build-mocks.py`로 HTML에 다시 넣어요 |
+| 교수 검토 장면 이미지 | `python3 tools/fix_advisor_images.py`(원본은 `media/screens/_원본/`에 보관, 저장소에는 올리지 않음) |
+
+CSS·JS를 바꾸면 모든 HTML의 `?v=20261209f` 같은 버전 값을 함께 올려야 방문자 브라우저가 새 파일을 받아요.
+
+## 영상(R2)
+
+영상은 용량이 커서 저장소에 넣지 않고 Cloudflare R2 공개 버킷 `margin-intro-media`에 둬요.
+주소: `https://pub-70c7cda51f844db5acc65c84baf8db9a.r2.dev/media/파일이름`
+
+| 파일 | 쓰는 곳 |
+| --- | --- |
+| `intro-idle-v3-{1440p,4k}-hq.mp4`, `intro-film-v3-{1440p,4k}-hq.mp4` | 첫 화면 대기 반복, 스크롤 재생 |
+| `daily-film-v3-{1440p,4k}-hq.mp4` | 원고 수정 장면 |
+| `studio-film-2d-v005-{1440p,4k}-hq.mp4` | 경계 없이 장면 |
+| `life-main-v3-{1440p,4k}-hq.mp4`, `life-petri.mp4`, `life-pixel.mp4`, `life-flower.mp4` | 이야기 장면 |
+
+- 화면이 작은 기기는 1440p, 큰 화면은 4K를 받아요(`media.js`의 `small`).
+- 스크롤 재생 영상은 키프레임 4장마다, B프레임 없이 인코딩해야 거꾸로 스크롤해도 끊기지 않아요(`tools/encode_hq.sh`).
+- 올리기: `wrangler r2 object put margin-intro-media/media/파일이름 --file 파일 --remote`
+- 서비스의 원고·녹음 버킷 `margin-files`는 절대 공개하지 않아요. 소개 사이트 영상은 반드시 `margin-intro-media`에만 올려요.
+
+## 배포
+
+`main`에 병합해도 자동 배포되지 않아요(서비스 앱만 자동 배포). 아래처럼 영상과 작업 폴더를 뺀 사본을 만들어 올려요.
+
+```sh
+cd intro-site
+rsync -a --prune-empty-dirs --include='*/' --exclude='tools/***' --exclude='docs/***' --exclude='media/screens/_원본/***' \
+  --exclude='*.mp4' --include='vendor/*-LICENSE.md' --exclude='*.md' --include='*.html' --include='*.css' --include='*.js' \
+  --include='assets/***' --include='media/**.jpg' --include='media/**.png' --include='media/**.svg' --exclude='*' ./ /tmp/margin-intro-dist/
+npx wrangler pages deploy /tmp/margin-intro-dist --project-name margin-intro
+```
+
+배포 뒤 확인할 것: 7개 주소가 200인지, 콘솔 오류가 없는지(`node tools/qa/smoke.mjs https://margin-intro.pages.dev/`), 홈 영상이 재생되는지.
+
+## 점검 스크립트
+
+`tools/qa/`에 있어요. 저장소의 `apps/home-preview`에 설치된 Playwright를 써요(`cd apps/home-preview && npm ci` 한 번).
+
+- `smoke.mjs [주소]`: 7개 페이지를 데스크톱·휴대폰 크기로 열고 끝까지 스크롤하며 오류를 모아요.
+- `inter.mjs [주소]`: 키보드로 메가 메뉴 돌기, 태블릿 터치, 어두운 페이지 휴대폰 메뉴, 진행 막대 착지, 상단 바 밝기를 확인해요.
+
+## 지켜 온 기준
+
+- 토스는 장면 순서·스크롤 연출·상단 바 수치(높이 64/휴대폰 56px, 좌우 여백 160/128/108/48px, 흐림 20·30px)만 참고했어요. 토스의 코드·이미지·영상·문구는 가져오지 않았어요.
+- 상단 바: 데스크톱은 내리면 숨고 올리면 나타나요. 휴대폰은 숨기지 않아요. 상단 바 밝기는 바로 아래 장면을 따라요(첫 화면은 영상이 밝아 밝은 상단 바).
+- 부드러운 스크롤(Lenis)은 마우스·트랙패드가 있는 데스크톱에서만, ‘동작 줄이기’ 설정이면 끔.
+- 투명해진 링크·버튼은 클릭과 키보드 초점을 받지 않게 숨겨요(`visibility`).
+
+## 기록과 남은 일
+
+- [기획 정리(2026-12-06)](docs/기획정리_2026-12-06.md): 토스 페이지 구조 분석과 장면 설계
+- [작업 기록(2026-12-05~06)](docs/작업기록_2026-12-05~06.md): 첫 장면, 카드, 목업을 만든 과정
+- 2026-12-09: Neon 적대적 검토 4건(스크롤 엔진·상단 바와 접근성·내부 페이지·디자인과 문구)을 반영했어요.
+
+남은 일
+
+- 문의 메일 `hello@margin.example`은 자리 표시예요. 실제 주소가 정해지면 `site.js`의 `CONTACT`만 바꿔요.
+- 개인정보 처리방침·이용약관은 시범 운영 기준 안내문이에요. 정식 서비스 전에 법률 검토가 필요해요.
+- 소식 기사 7건은 상세 글이 없어 링크 없이 보여 줘요.

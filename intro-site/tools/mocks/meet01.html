@@ -1,0 +1,28 @@
+<!-- page: service/meeting.html stage: "ip-media rv" -->
+<div class="dm" role="group" aria-label="받아쓴 글 화면 예시: 말한 사람을 나누고 군말을 덜어 냄">
+  <div class="dm-scene pd m1" data-aw="900" data-aw-m="360">
+    <section class="mk-sheet m1-sheet" data-in>
+      <header class="m1-head">
+        <div class="m1-title"><h3>받아쓴 글</h3><span class="m1-meta">제7차 논문 지도</span></div>
+        <div role="radiogroup" aria-label="보기" class="ds-segmented" data-size="small" data-ready="true">
+          <span class="ds-segmented-lens" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" class="ds-segmented-item" data-value="clean"><span class="ds-segmented-item-content"><span class="ds-segmented-item-label">다듬은 글</span></span></button>
+          <button type="button" role="radio" aria-checked="false" class="ds-segmented-item" data-value="raw"><span class="ds-segmented-item-content"><span class="ds-segmented-item-label">원문</span></span></button>
+        </div>
+      </header>
+      <ol class="m1-lines">
+        <li data-in>{{av 박 neutral 32}}<div><p class="m1-who">박교수님 <time>03:12</time></p><p class="m1-say"><span class="m1-f">음, </span>비교 기준은 <span class="m1-f">그러니까 </span>세 개로 가는 게 좋겠어요.</p></div></li>
+        <li data-in>{{av 김 brand 32}}<div><p class="m1-who">김민지 <time>03:20</time></p><p class="m1-say">네, 그럼 ‘자료의 세부 수준’은 정의부터 먼저 쓸게요<span class="m1-f">, 어</span>.</p></div></li>
+        <li data-in>{{av 박 neutral 32}}<div><p class="m1-who">박교수님 <time>03:31</time></p><p class="m1-say">그리고 질적 <span class="m1-term"><s>코팅</s><mark>코딩</mark></span> 절차는 3장으로 옮겨 주세요.</p></div></li>
+      </ol>
+    </section>
+    <div class="ds-glass mk-recorder m1-rec" data-material="regular" data-in style="--ds-radius: var(--radius-20);">
+      {{badge negative 받아쓰는_중 live}}<span class="mk-timer">52:04</span>
+      <span class="mk-wave" aria-hidden="true"><i style="height:30%"></i><i style="height:67%"></i><i style="height:44%"></i><i style="height:81%"></i><i style="height:58%"></i><i style="height:35%"></i><i style="height:72%"></i><i style="height:49%"></i><i style="height:86%"></i><i style="height:63%"></i><i style="height:40%"></i><i style="height:77%"></i></span>
+    </div>
+    <ul class="m1-chips" aria-label="AI 다듬기 결과">
+      <li class="ds-glass" data-material="regular" data-in>{{i check-circle 20 fill}}군말 3개 덜어 냄</li>
+      <li class="ds-glass" data-material="regular" data-in>{{i check-circle 20 fill}}용어 1개 바로잡음</li>
+    </ul>
+  </div>
+</div>

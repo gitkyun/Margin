@@ -1,0 +1,21 @@
+// 교수 검토 화면 (2026-12-08): 소개 페이지 브라우저 틀(16:10, 위 막대 34px)의 화면 칸 비율 1.69에 맞춰 1520×900으로 촬영
+import { createRequire } from 'node:module';
+const require = createRequire('/Users/kyun/Downloads/스튜디오26-2/신정훈 교수님/Margin-repo/apps/home-preview/package.json');
+const { chromium } = require('playwright');
+const OUT = process.argv[2];
+const HIDE = '.preview-banner,.review-preview-banner{display:none!important}';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 1520, height: 900 }, deviceScaleFactor: 2, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+const pg = await ctx.newPage();
+await pg.clock.install({ time: new Date('2026-12-07T11:10:00+09:00') });
+const go = async (u) => { await pg.goto(u, { waitUntil: 'networkidle' }); await pg.addStyleTag({ content: HIDE }); await pg.waitForTimeout(1200); };
+await pg.goto('http://localhost:5230/r', { waitUntil: 'networkidle' });
+const R = 'http://localhost:5230' + await pg.locator('a[href^="/r/"]').first().getAttribute('href');
+await go(R);
+const rv = await pg.evaluate(() => document.querySelector('a[href^="/reviews/"]').getAttribute('href'));
+await go('http://localhost:5230' + rv + '?as=professor');
+await pg.getByText('수정 내용 확인', { exact: true }).last().click().catch(() => console.log('radio miss'));
+await pg.locator('textarea').last().fill('비교 기준 열이 잘 드러났어요. 표 2-1의 출처만 한 번 더 확인해 주세요.').catch(() => console.log('comment miss'));
+await pg.mouse.move(0, 0); await pg.waitForTimeout(500);
+await pg.screenshot({ path: `${OUT}/advisor-screen.png` });
+await b.close(); console.log('done');

@@ -1,0 +1,5 @@
+# 영상은 R2(margin-intro-media)에 두고 저장소에는 넣지 않아요
+media/**/*.mp4
+media/**/*.mov
+media/**/*.webm
+media/screens/_원본/

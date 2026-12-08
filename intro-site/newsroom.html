@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="마진의 새 기능과 연구실 이야기." />
+  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="소식 | 마진" />
+  <meta property="og:description" content="마진의 새 기능과 연구실 이야기." />
+  <meta property="og:url" content="https://margin-intro.pages.dev/newsroom.html" />
+  <meta property="og:image" content="https://margin-intro.pages.dev/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>소식 | 마진</title>
+  <link rel="icon" href="assets/symbol-blue.svg" />
+  <link rel="stylesheet" href="style.css?v=20261209f" />
+  <link rel="stylesheet" href="inner.css?v=20261209f" />
+  <noscript><style>.rv{opacity:1!important;transform:none!important}.stat .spark i{transform:none!important}</style></noscript>
+  <script src="vendor/lenis.min.js" defer></script>
+  <script src="site.js?v=20261209f" defer></script>
+  <script src="media.js?v=20261209f" defer></script>
+  <script src="inner.js?v=20261209f" defer></script>
+  <script src="glyph-field.js?v=20261209f" defer></script>
+</head>
+<!-- 토스 뉴스룸 구성: 큰 제목 + 분류 버튼 → 대표 소식 → 소식 카드 3열. 글은 예시이며 실제 소식으로 바꿔 주세요. -->
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="gnb" data-gnb></header>
+
+  <main id="main" class="ip">
+    <section class="ip-hero wrap">
+      <div class="nr-head">
+        <h1 class="ip-title" data-chars style="margin:0">소식</h1>
+        <div class="chips" role="group" aria-label="소식 분류">
+          <button class="chip" type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button class="chip" type="button" data-filter="update" aria-pressed="false">업데이트</button>
+          <button class="chip" type="button" data-filter="story" aria-pressed="false">연구실 이야기</button>
+          <button class="chip" type="button" data-filter="notice" aria-pressed="false">알림</button>
+        </div>
+      </div>
+
+      <article class="nr-top rv" data-cat="update">
+        <div class="slot" data-media="newsTop"></div>
+        <div>
+          <small>업데이트 · 2026.12.01</small>
+          <h2>교수님이 링크 하나로 검토하는<br />'교수 검토' 화면을 열었어요</h2>
+          <p>지난 검토 이후 바뀐 문장만 골라 보고, 문장 옆에 바로 답할 수 있어요.</p>
+        </div>
+      </article>
+
+      <div class="nr-grid">
+        <article class="nr-card rv" data-cat="update"><div class="slot" data-media="news1"></div><h3>미팅이 끝나면 바로 받는 세 줄 요약</h3><small>업데이트 · 2026.11.24</small></article>
+        <article class="nr-card rv" style="--d:80" data-cat="story"><div class="slot" data-media="news2"></div><h3>피드백 86개를 한 학기에 정리한 석사 2학기 이야기</h3><small>연구실 이야기 · 2026.11.18</small></article>
+        <article class="nr-card rv" style="--d:160" data-cat="update"><div class="slot" data-media="news3"></div><h3>수정 전후 비교가 문장 단위로 더 정확해졌어요</h3><small>업데이트 · 2026.11.10</small></article>
+        <article class="nr-card rv" data-cat="notice"><div class="slot" data-media="news4"></div><h3>겨울방학 동안 연구실 도입 상담을 받아요</h3><small>알림 · 2026.11.03</small></article>
+        <article class="nr-card rv" style="--d:80" data-cat="story"><div class="slot" data-media="news5"></div><h3>미팅 전날 밤이 짧아진 연구실의 한 학기</h3><small>연구실 이야기 · 2026.10.27</small></article>
+        <article class="nr-card rv" style="--d:160" data-cat="notice"><div class="slot" data-media="news6"></div><h3>개인정보 처리방침이 바뀌어요</h3><small>알림 · 2026.10.20</small></article>
+      </div>
+      <p class="nr-empty" hidden>아직 소식이 없어요.</p>
+    </section>
+    <div style="height:clamp(120px,18vh,180px)"></div>
+  </main>
+
+  <footer data-site-footer></footer>
+</body>
+</html>
