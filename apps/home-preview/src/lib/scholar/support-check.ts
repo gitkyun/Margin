@@ -108,7 +108,7 @@ export async function checkSupport({
   const picked = claims.slice(0, SUPPORT_CLAIM_LIMIT);
   if (!picked.length) throw new Error(t("이 참고문헌을 인용한 본문 문장이 없어요."));
   const blob = await openFile(version);
-  const { text } = await readPDFText(blob, 400_000);
+  const { text, unreadablePages } = await readPDFText(blob, 400_000);
   const body = withoutReferenceList(text);
   const sourceText = body.length > SOURCE_LIMIT ? body.slice(0, SOURCE_LIMIT) : body;
   const result = await executeAI(
@@ -138,7 +138,11 @@ export async function checkSupport({
         subclaims: found?.subclaims ?? [],
       };
     }),
-    scope: body.length > SOURCE_LIMIT ? "partial" : support.scope,
+    scope:
+      unreadablePages.length > 0 || body.length > SOURCE_LIMIT
+        ? "partial"
+        : support.scope,
+    ...(unreadablePages.length > 0 ? { unreadablePages } : {}),
     runId: result.runId,
     model: result.model,
     checkedAt: new Date().toISOString(),
