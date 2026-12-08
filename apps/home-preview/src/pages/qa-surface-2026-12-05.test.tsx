@@ -2,7 +2,14 @@
 // 2026-12-05 통합 검수 '화면 표면' 묶음(QA-10~17, C5, QA-50·51·52·56)의 회귀 시험입니다.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { SHELL_MENUS } from "@/components/shell/shell-menus";
 import { PageHeader } from "@/components/common";
@@ -34,9 +41,15 @@ describe("QA-12 메뉴 이름 = 화면 제목", () => {
   it("원고 메뉴 이름이 원고 화면 h1·옆 창 레일 이름과 같다", () => {
     const docs = SHELL_MENUS.find((menu) => menu.key === "docs")!;
     expect(docs.label).toBe("원고");
-    expect(read("docs/DocsPage.tsx")).toContain(`<PageHeader\n        title={t("${docs.label}")}`);
-    expect(read("../components/shell/SideRail.tsx")).toContain(`label={t("${docs.label}")}`);
-    expect(read("../components/materials/MaterialsPanel.tsx")).toContain(`{t("${docs.label}")}`);
+    expect(read("docs/DocsPage.tsx")).toContain(
+      `<PageHeader\n        title={t("${docs.label}")}`,
+    );
+    expect(read("../components/shell/SideRail.tsx")).toContain(
+      `label={t("${docs.label}")}`,
+    );
+    expect(read("../components/materials/MaterialsPanel.tsx")).toContain(
+      `{t("${docs.label}")}`,
+    );
   });
 });
 
@@ -71,7 +84,9 @@ describe("QA-15 검토 화면 읽기 열", () => {
     expect(shouldStackReviewColumns(1000, true)).toBe(false);
     const fitted = fitResponseWidth(560, 1000);
     expect(fitted).toBe(maxResponseWidth(1000));
-    expect(1000 - 48 - 12 - 16 - fitted).toBeGreaterThanOrEqual(READING_MIN_WIDTH);
+    expect(1000 - 48 - 12 - 16 - fitted).toBeGreaterThanOrEqual(
+      READING_MIN_WIDTH,
+    );
     // 992–1199(경계선 없음)는 CSS가 고정한 310으로 판정한다.
     expect(FIXED_RESPONSE_WIDTH).toBe(310);
     expect(shouldStackReviewColumns(942, false)).toBe(false);
@@ -99,7 +114,9 @@ describe("QA-15 검토 화면 읽기 열", () => {
   it("카드 안 카드를 만들지 않는다(PDF 칸 안 보기·저장된 응답에 테두리 없음)", () => {
     const css = read("reviews/reviews.css");
     expect(css).toMatch(/\.review-pdf-section \.pdf-viewer \{\s*border: 0;/);
-    expect(css).toMatch(/\.review-saved-response \{\s*padding: var\(--spacing-16\);\s*border-radius/);
+    expect(css).toMatch(
+      /\.review-saved-response \{\s*padding: var\(--spacing-16\);\s*border-radius/,
+    );
     expect(css).not.toMatch(/radius-16/);
   });
 });
@@ -124,10 +141,12 @@ describe("QA-11·C5 제목 단계", () => {
 });
 
 describe("QA-10·17 홈 다음 미팅 카드", () => {
-  it("카드 바탕은 중립 면, 날짜 칸은 정사각형 연한 중립 채움", () => {
+  it("카드 바탕은 중립 면, 날짜 칸은 프레임 993:384대로 72×84 테두리 칸", () => {
     const css = read("home/home.css");
     expect(css).not.toContain("color-mix");
-    expect(css).toMatch(/\.hm-date-tile \{[^}]*width: 64px;[^}]*height: 64px;[^}]*--surface-muted/s);
+    expect(css).toMatch(
+      /\.hm-date-tile \{[^}]*width: 72px;[^}]*height: 84px;[^}]*--line-strong/s,
+    );
     expect(css).toMatch(/\.hm-meeting-title \{[^}]*title3-fontSize/s);
   });
 });
@@ -207,7 +226,9 @@ describe("QA-14 ⋯에서 연 팝오버의 키보드 길(리뷰 지적 2)", () =
     act(() => more.focus());
     await waitFor(() => expect(document.activeElement).toBe(inside));
     fireEvent.keyDown(inside, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("button", { name: "1장 서론" })).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "1장 서론" })).toBeNull(),
+    );
     expect(document.activeElement).toBe(more);
   });
 });

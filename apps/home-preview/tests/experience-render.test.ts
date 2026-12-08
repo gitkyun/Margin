@@ -92,12 +92,17 @@ describe("experience pages render with an empty research", () => {
   it("home shows actual empty states without invented totals", async () => {
     const { HomePage } = await import("../src/pages/HomePage");
     await page(HomePage);
-    expect(screen.getByRole("heading", { name: "테스트 연구" })).toBeTruthy();
-    // 기록이 하나도 없는 연구(IA v2 03 §9)
+    // 피그마 프레임 993:285: 머리는 오늘 날짜와 다음 미팅까지 남은 날. 연구 이름 머리·시작 체크리스트는 없어요.
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "다음 미팅을 잡아 볼까요",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "테스트 연구" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /시작하기/ })).toBeNull();
+    // 기록이 하나도 없는 연구(IA v2 03 §9): 주 행동은 다음 미팅 잡기 하나입니다.
     expect(screen.getByText("아직 기록이 없어요.")).toBeTruthy();
-    // 빈 연구에는 시작 체크리스트가 0/4로 보이고 주 행동은 다음 미팅 잡기 하나입니다(IA v2 03 §3의 7번).
-    expect(screen.getByRole("heading", { name: /시작하기/ })).toBeTruthy();
-    expect(screen.getByText("0 / 4")).toBeTruthy();
     expect(
       screen
         .getAllByRole("link", { name: /다음 미팅 잡기/ })
@@ -159,7 +164,9 @@ describe("experience pages render with an empty research", () => {
       await import("../src/pages/ResearchAssistant");
     // 12-02: 대화 | 제안 | 실행 내역 탭을 없앴어요. 기록은 머리의 아이콘, 제안은 있을 때만 입력창 위 한 줄.
     await page(ResearchAssistant, "/r/r1");
-    expect(screen.queryByRole("tablist", { name: "연구 도우미 보기" })).toBeNull();
+    expect(
+      screen.queryByRole("tablist", { name: "연구 도우미 보기" }),
+    ).toBeNull();
     expect(screen.queryByRole("tab", { name: /근거/ })).toBeNull();
     expect(screen.getByRole("button", { name: "새 대화" })).toBeTruthy();
     // 빈 연구에는 확인할 제안이 없으므로 알림 줄도 없어요.

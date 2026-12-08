@@ -1,499 +1,613 @@
 @layer margin {
-  /* 본문 너비에 맞춰 할 일과 연구 흐름을 배치합니다. */
-  /* 접는 기준은 화면 루트가 아니라 본문 판 폭(셸의 `ia-pane` 컨테이너)으로 정합니다(02 §1.1, 03 §1). */
+  /* 연구 홈(피그마 프레임 993:285): 머리(오늘·D-day | 연구 흐름) + 다음 미팅 한 장.
+     접는 기준은 화면 루트가 아니라 본문 판 폭(셸의 `ia-pane` 컨테이너)으로 정합니다(02 §1.1). */
   .hm-home {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-20);
+    gap: var(--spacing-32);
     width: 100%;
-    max-width: 1040px;
+    max-width: 896px;
     margin-inline: auto;
+    padding-block: var(--spacing-8);
   }
+
+  /* 머리: 왼쪽 오늘 날짜와 다음 미팅까지 남은 날, 오른쪽 연구 흐름(400px) */
   .hm-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-12) var(--spacing-24);
-  }
-  .hm-workspace,
-  .hm-context {
     display: grid;
-    align-items: start;
-    gap: var(--spacing-12);
-    min-width: 0;
+    align-items: end;
+    gap: var(--spacing-20) var(--spacing-32);
   }
-  /* 판 폭 '넓음' 이상(864px)에서 두 열(03 §1). 1280 + 312 창(판 880)도 두 열입니다. */
   @container ia-pane (min-width: 864px) {
-    .hm-workspace {
-      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
-      gap: var(--spacing-20);
+    .hm-head {
+      grid-template-columns: minmax(0, 1fr) 400px;
     }
   }
   .hm-head-copy {
     min-width: 0;
-    flex: 1 1 320px;
   }
-  /* 홈 예외(Q-11): 화면에서 가장 큰 줄은 다음 미팅 제목이고, 연구 이름은 그보다 작게 둡니다(DR-HIER-04). */
-  .hm-head h1 {
-    display: -webkit-box;
-    margin: 0;
-    overflow: hidden;
-    color: var(--text);
-    font-size: var(--typography-headline1-fontSize);
-    font-weight: 700;
-    line-height: var(--typography-headline1-lineHeight);
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-  .hm-head-copy p {
-    margin: var(--spacing-4) 0 0;
-    overflow: hidden;
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .hm-chips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--spacing-8);
-    flex: none;
-  }
-  .hm-chips .rh-countdown {
-    min-height: 32px;
-    align-items: center;
-    padding: 0 var(--spacing-12);
-  }
-  .hm-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    min-height: 32px;
-    padding: 0 var(--spacing-12);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-full);
-    background: var(--surface);
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  /* 휴대폰 바로가기 줄(03 §1) */
-  .hm-shortcuts {
-    display: none;
-  }
-  @media (max-width: 767px) {
-    .hm-shortcuts {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--spacing-8);
-    }
-  }
-  .hm-shortcut {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-6);
-    min-height: 44px;
-    padding: 0 var(--spacing-12);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .hm-shortcut:hover {
-    background: var(--hover-fill);
-  }
-  .hm-shortcut > svg {
-    color: var(--text-secondary);
-  }
-  .hm-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    min-width: 0;
-    padding: var(--spacing-16) var(--spacing-20);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface);
-  }
-  /* 강조 카드: 중립 면 + 브랜드 선 1px 하나(patterns §1-1, DR-SPACE-07). 색을 섞어 채우지 않습니다. */
-  .hm-meeting {
-    border-color: var(--selected-line);
-  }
-  .hm-meeting-head {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-16);
-  }
-  .hm-meeting-head > div:last-child {
-    min-width: 0;
-  }
-  /* 날짜 칸: 정사각형, 옅은 면만(테두리 없음, patterns §1-2, DR-ALIGN-05) */
-  .hm-date-tile {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 64px;
-    width: 64px;
-    height: 64px;
-    border-radius: var(--radius-12);
-    background: var(--surface-muted);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-  }
-  .hm-date-tile strong {
-    color: var(--text);
-    font-size: var(--typography-heading2-fontSize);
-    line-height: var(--typography-heading2-lineHeight);
-  }
-  .hm-meeting-goal {
-    margin: var(--spacing-4) 0;
-    color: var(--text);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-    overflow-wrap: anywhere;
-  }
-  .hm-meeting-goal strong {
-    margin-inline-end: var(--spacing-4);
-    color: var(--brand);
-  }
-  .hm-prep-tasks {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
-    margin: 0;
-    padding: var(--spacing-8) 0 0;
-    border-top: 1px solid var(--line);
-    list-style: none;
-  }
-  .hm-prep-tasks li {
-    display: flex;
-    gap: var(--spacing-8);
-    align-items: center;
-    min-height: 32px;
-    overflow-wrap: anywhere;
-  }
-  .hm-flow .rh-phase-track li::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    border-radius: var(--radius-4);
-    background: var(--line);
-  }
-  .hm-flow .rh-phase-track .rh-phase-current::after,
-  .hm-flow .rh-phase-track .rh-phase-done::after {
-    background: var(--brand);
-  }
-  .hm-flow .rh-phase-track a {
-    margin-top: var(--spacing-8);
-  }
-  @media (max-width: 767px) {
-    .hm-home {
-      gap: var(--spacing-12);
-    }
-    .hm-head-copy p,
-    .hm-stage-chip {
-      display: none;
-    }
-    .hm-card {
-      padding: var(--spacing-12);
-    }
-  }
-  .hm-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-8);
-  }
-  .hm-card-head h2,
-  .hm-label {
-    margin: 0;
+  .hm-today {
     color: var(--text-secondary);
     font-size: var(--typography-label2-fontSize);
     font-weight: 600;
-  }
-  .hm-notice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-12);
-    padding: var(--spacing-16) var(--spacing-20);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface);
-  }
-  .hm-notice p {
-    flex: 1 1 240px;
-    margin: 0;
-    color: var(--text);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
+    letter-spacing: var(--typography-label2-letterSpacing);
     line-height: var(--typography-body2-lineHeight);
-    word-break: keep-all;
   }
-  .hm-when {
+  .hm-head h1 {
     margin: 0;
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-  }
-  /* 홈에서 가장 중요한 한 줄(03 §2·§4, DR-HIER-04): 다음 미팅 제목을 화면에서 가장 크게 */
-  .hm-meeting-title {
-    margin: 0;
+    padding-top: var(--spacing-4);
     color: var(--text);
-    font-size: var(--typography-title3-fontSize);
-    line-height: var(--typography-title3-lineHeight);
-    letter-spacing: var(--typography-title3-letterSpacing);
+    font-size: var(--typography-title1-fontSize);
     font-weight: 700;
+    letter-spacing: var(--typography-title1-letterSpacing);
+    line-height: 2.5rem;
     word-break: keep-all;
     overflow-wrap: anywhere;
+    text-wrap: balance;
   }
-  .hm-meeting-title a {
-    color: inherit;
-    text-decoration: none;
+  .hm-head h1 em {
+    color: var(--brand);
+    font-style: normal;
   }
-  .hm-summary {
-    margin: 0;
+
+  /* 연구 흐름: 이름 + [열기], 아래로 단계 막대(지난 단계 옅은 파랑 · 지금 파랑 · 다음 회색) */
+  .hm-flow {
+    display: grid;
+    gap: var(--spacing-10);
+    min-width: 0;
+  }
+  .hm-flow-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 22px;
+  }
+  .hm-flow-head h2 {
     color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    letter-spacing: var(--typography-caption1-letterSpacing);
     line-height: var(--typography-body2-lineHeight);
   }
-  .hm-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--spacing-8);
-    margin-top: var(--spacing-4);
-  }
-  .hm-text-links {
-    display: inline-flex;
-    gap: var(--spacing-6);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-  }
-  .hm-text-links a,
   .hm-more {
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-2);
-    /* 누름 영역 24px(A11Y-02, QA-26). 글자 줄(20px)보다 큰 2px씩은 위아래 바깥 여백으로 덜어 배치는 그대로 둡니다. */
-    min-height: 24px;
-    margin-block: -2px;
+    min-height: 30px;
+    margin: calc(var(--spacing-4) * -1) calc(var(--spacing-6) * -1);
+    padding: var(--spacing-4) var(--spacing-6);
+    border-radius: var(--radius-8);
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
+    font-weight: 500;
     letter-spacing: var(--typography-label1-letterSpacing);
     line-height: var(--typography-label1-lineHeight);
-    text-decoration: none;
   }
-  .hm-more-end {
-    align-self: flex-end;
-    margin-top: calc(var(--spacing-8) - 2px);
-  }
-  .hm-more-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--spacing-12);
-    margin-top: var(--spacing-8);
-  }
-  .hm-lists-actions {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: var(--spacing-12);
-    margin-inline-start: auto;
-  }
-  .hm-poll {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    padding-top: var(--spacing-8);
-    border-top: 1px solid var(--line);
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-    text-decoration: none;
-  }
-  /* 탭 넷이 좁은 판에 다 들어가지 않으면 탭 줄만 가로로 넘깁니다(페이지는 넘치지 않게). */
-  .hm-lists-head > :first-child {
-    min-width: 0;
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .hm-lists-head > :first-child::-webkit-scrollbar {
-    display: none;
-  }
-  @media (max-width: 480px) {
-    .hm-lists-head .margin-tabs-list {
-      gap: var(--spacing-2);
-    }
-    .hm-lists-head .margin-tabs .margin-tabs-list .margin-tabs-tab {
-      padding-inline: var(--spacing-8);
-    }
-    .hm-lists-head .margin-tab-count {
-      margin-left: var(--spacing-4);
-      padding-inline: var(--spacing-4);
-    }
-  }
-  .hm-lists-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-8);
-  }
-  .hm-list {
-    display: flex;
-    flex-direction: column;
-  }
-  .hm-subhead {
-    margin: var(--spacing-8) 0 0;
-    color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-  }
-  .hm-row {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    min-height: 44px;
-    padding: var(--spacing-6) var(--spacing-4);
-    border-bottom: 1px solid var(--line);
+  .hm-more:hover {
+    background: var(--hover-fill);
     color: var(--text);
-    text-decoration: none;
   }
-  .hm-row-main {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
+  .hm-flow-track {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--spacing-4);
+  }
+  .hm-flow-track a {
+    display: grid;
+    gap: var(--spacing-8);
     min-width: 0;
-    color: inherit;
-    text-decoration: none;
+    min-height: 32px;
+    border-radius: var(--radius-4);
   }
-  .hm-row-main strong {
+  .hm-flow-bar {
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--surface-muted);
+  }
+  .hm-flow-track [data-state="done"] .hm-flow-bar {
+    background: var(--primary);
+    opacity: 0.35;
+  }
+  .hm-flow-track [data-state="current"] .hm-flow-bar {
+    background: var(--primary);
+  }
+  .hm-flow-name {
     overflow: hidden;
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 500;
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    line-height: 1.25rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .hm-row-main small {
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
-    line-height: var(--typography-label2-lineHeight);
-  }
-  .hm-dot {
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: var(--radius-full);
-  }
-  .hm-row.is-unread .hm-dot {
-    background: var(--brand);
-  }
-  .hm-add {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-6);
-    min-height: 44px;
-    padding: 0 var(--spacing-4);
-    border: 0;
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-    cursor: pointer;
-  }
-  .hm-add:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-  .hm-empty {
-    margin: 0;
-    padding: var(--spacing-12) 0;
+  .hm-flow-track [data-state="later"] .hm-flow-name {
     color: var(--text-tertiary);
+  }
+  .hm-flow-track [data-state="current"] .hm-flow-name {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .hm-flow-track a:hover .hm-flow-name {
+    color: var(--text);
+  }
+  .hm-flow-empty {
+    color: var(--brand);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+  }
+
+  /* 다음 미팅 한 장: 흰 면, 20px 모서리, 옅은 테두리 */
+  .hm-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-20);
+    background: var(--surface);
+  }
+  .hm-meeting-top {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-20);
+    padding: var(--spacing-24) var(--spacing-24) var(--spacing-20);
+  }
+  .hm-meeting-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    min-width: 0;
+  }
+  .hm-meeting-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+  }
+  .hm-meeting-title {
+    min-width: 0;
+    color: var(--text);
+    font-size: var(--typography-title3-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-title3-letterSpacing);
+    line-height: var(--typography-title3-lineHeight);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .hm-meeting-title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .hm-meeting-top > .rh-lead-action {
+    align-self: center;
+  }
+  .hm-meeting-goal {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    min-width: 0;
+    color: var(--text);
     font-size: var(--typography-body2-fontSize);
     letter-spacing: var(--typography-body2-letterSpacing);
     line-height: var(--typography-body2-lineHeight);
+    overflow-wrap: anywhere;
   }
-  .hm-empty-block {
+  .hm-goal-badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 20px;
+    padding: 0 var(--spacing-6);
+    border-radius: var(--radius-8);
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    line-height: 1;
+  }
+  .hm-muted,
+  .hm-col-empty {
+    color: var(--text-secondary);
+  }
+  .hm-meeting-links {
+    display: flex;
+    gap: var(--spacing-8);
+    padding: 0 var(--spacing-24) var(--spacing-20);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+  }
+  .hm-meeting-links a {
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  /* 날짜 칸: 72×84, 테두리, 월 · 일 · 요일(주말 빨강) */
+  .hm-date-tile {
+    display: flex;
+    flex: 0 0 72px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 84px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-14);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .hm-date-tile strong {
+    margin-block: calc(var(--spacing-2) * -1);
+    color: var(--text);
+    font-size: var(--typography-title1-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-title1-letterSpacing);
+    line-height: 2.375rem;
+  }
+  .hm-date-tile [data-weekend] {
+    color: var(--danger);
+    font-weight: 500;
+  }
+
+  /* 아래 두 칸: 가져갈 것 | 지난번 말씀 */
+  .hm-meeting-cols {
+    display: grid;
+    border-top: 1px solid var(--line-strong);
+  }
+  @container ia-pane (min-width: 720px) {
+    .hm-meeting-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hm-col + .hm-col {
+      border-inline-start: 1px solid var(--line-strong);
+    }
+  }
+  @container ia-pane (max-width: 719px) {
+    .hm-col + .hm-col {
+      border-top: 1px solid var(--line-strong);
+    }
+  }
+  .hm-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-10);
+    min-width: 0;
+    padding: var(--spacing-20) var(--spacing-24);
+  }
+  .hm-col-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-8);
+    gap: var(--spacing-12);
   }
-  .hm-milestone {
-    margin: 0;
+  .hm-col-head h3 {
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .hm-col-meta,
+  .hm-progress {
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
+    font-weight: 500;
+    line-height: var(--typography-body2-lineHeight);
+    white-space: nowrap;
   }
-  .hm-phase-track {
-    margin: 0;
+  .hm-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-size: var(--typography-label2-fontSize);
   }
-
-  .hm-text-links a:hover,
-  .hm-more:hover {
+  .hm-progress-bar {
+    position: relative;
+    width: 48px;
+    height: 4px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--surface-muted);
+  }
+  .hm-progress-bar > span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--primary);
+  }
+  .hm-col-empty {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .hm-col-empty a {
+    color: var(--brand);
+  }
+  .hm-carry,
+  .hm-said {
+    display: grid;
+    gap: var(--spacing-2);
+  }
+  .hm-carry li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    min-height: 36px;
+    min-width: 0;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .hm-carry li > span,
+  .hm-said-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hm-carry li[data-done] > span {
+    color: var(--text-secondary);
+  }
+  .hm-said li {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 36px;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .hm-said-no {
+    display: inline-flex;
+    justify-content: center;
+    height: 22px;
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 700;
+    line-height: 22px;
+  }
+  .hm-said-text {
     color: var(--text);
   }
-}
+  .hm-said-text:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .hm-said li:not([data-state="left"]) .hm-said-text {
+    color: var(--text-secondary);
+  }
+  .hm-said-state {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .hm-said [data-state="reflected"] .hm-said-state {
+    color: var(--success);
+  }
+  .hm-said [data-state="left"] .hm-said-state {
+    color: var(--warning);
+  }
 
-/* ── 목록 시작선 통일(W7m B): 할 일 행과 피드백·알림 행의 앞 요소를 같은 24px 칸에,
-   글자 시작선도 같게(4 + 24 + 12 = 40px), 구분선도 같은 규칙으로. ── */
-@layer margin {
-  .hm-list .task-line {
-    min-height: 56px;
-    padding-inline: var(--spacing-4);
-    border-bottom: 1px solid var(--line);
-  }
-  .hm-list .hm-row {
-    gap: var(--spacing-12);
-    min-height: 56px;
-  }
-  .hm-list .hm-row > svg:first-child {
-    box-sizing: content-box;
-    flex: none;
-    padding: var(--spacing-4);
-  }
-  @media (max-width: 767px) {
-    /* 탭 줄 아래로 꺾인 '전체 보기'는 오른쪽에 혼자 떠 있지 않게 왼쪽 시작선에 맞춘다. */
-    .hm-lists-actions {
-      margin-inline-start: var(--spacing-4);
+  /* 휴대폰: 버튼은 제목 아래 한 줄로 */
+  @container ia-pane (max-width: 559px) {
+    .hm-meeting-top {
+      align-items: flex-start;
+      padding: var(--spacing-20) var(--spacing-16) var(--spacing-16);
+      gap: var(--spacing-12);
     }
-    .hm-card {
+    .hm-date-tile {
+      flex-basis: 56px;
+      width: 56px;
+      height: 68px;
+    }
+    .hm-date-tile strong {
+      font-size: var(--typography-title3-fontSize);
+      line-height: var(--typography-title3-lineHeight);
+    }
+    .hm-meeting-line > .rh-lead-action {
+      width: 100%;
+    }
+    .hm-col {
       padding: var(--spacing-16);
     }
-    .hm-notice {
+  }
+
+  /* 아래 두 카드(프레임 993:285 아래 줄): 할 일 · 교수님께 보낸 것 */
+  .hm-below {
+    display: grid;
+    gap: var(--spacing-20);
+  }
+  @container ia-pane (min-width: 720px) {
+    .hm-below {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      /* 두 카드의 아래 끝을 맞춥니다(프레임). */
+      align-items: stretch;
+    }
+  }
+  .hm-mini {
+    gap: var(--spacing-8);
+    padding: var(--spacing-20) var(--spacing-24) var(--spacing-24);
+  }
+  .hm-mini-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+  }
+  .hm-mini-head h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    line-height: var(--typography-headline1-lineHeight);
+  }
+  .hm-mini-count {
+    margin-left: var(--spacing-4);
+    color: var(--text-tertiary);
+  }
+  .hm-mini-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .hm-mini-list .task-line {
+    padding-inline: 0;
+  }
+  .hm-mini-list .task-line + .task-line {
+    border-top: 1px solid var(--line);
+  }
+  .hm-add-field {
+    /* 카드 높이가 늘어나도 할 일 추가 칸은 카드 아래에 붙습니다. */
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 44px;
+    padding: 0 var(--spacing-12) 0 var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+    color: var(--text-tertiary);
+    cursor: text;
+    font: inherit;
+    font-size: var(--typography-label1-fontSize);
+    text-align: start;
+  }
+  .hm-add-field:hover:not(:disabled) {
+    border-color: var(--line-strong);
+    color: var(--text-secondary);
+  }
+  .hm-add-field:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  .hm-add-field:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .hm-sent {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hm-sent li + li {
+    border-top: 1px solid var(--line);
+  }
+  .hm-sent-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    min-height: 64px;
+    padding: var(--spacing-10) 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .hm-sent-row:hover strong {
+    text-decoration: underline;
+  }
+  .hm-sent-icon {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+  .hm-sent-dot {
+    position: absolute;
+    top: calc(var(--spacing-2) * -1);
+    right: calc(var(--spacing-2) * -1);
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--surface);
+    border-radius: var(--radius-full);
+    background: var(--brand);
+  }
+  .hm-sent-check {
+    position: absolute;
+    right: calc(var(--spacing-4) * -1);
+    bottom: calc(var(--spacing-4) * -1);
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--surface);
+    border-radius: var(--radius-full);
+    background: var(--success);
+    color: var(--surface);
+  }
+  .hm-sent-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+  .hm-sent-copy strong {
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-body2-lineHeight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hm-sent-copy small {
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .hm-sent-badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 22px;
+    padding: 0 var(--spacing-8);
+    border-radius: var(--radius-8);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+  }
+  .hm-sent-badge {
+    gap: var(--spacing-4);
+  }
+  .hm-sent-badge[data-tone="brand"]::before {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: currentColor;
+    content: "";
+  }
+  .hm-sent-badge[data-tone="brand"] {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .hm-sent-badge[data-tone="success"] {
+    background: var(--semantic-surface-positive-primary);
+    color: var(--success);
+  }
+  .hm-sent-badge[data-tone="warning"] {
+    background: var(--semantic-surface-cautionary-primary);
+    color: var(--warning);
+  }
+  .hm-sent-text {
+    flex: none;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+  }
+  @container ia-pane (max-width: 559px) {
+    .hm-mini {
       padding: var(--spacing-16);
     }
   }
