@@ -1,0 +1,18 @@
+#!/bin/zsh
+# 2026-12-09 원본 화질 웹 영상: 4K crf 16 / 1440p crf 17 (x264 slow). 스크롤 영상은 4프레임마다 기준 프레임.
+set -e
+P="/Users/kyun/Downloads/스튜디오26-2/신정훈 교수님/마진-소개-페이지"; M="$P/media"; B="/Users/kyun/Downloads/스튜디오26-2/신정훈 교수님/마진-브랜드필름-3D"
+COM=(-an -c:v libx264 -preset slow -profile:v high -pix_fmt yuv420p -movflags +faststart)
+SCRUB=(-g 4 -keyint_min 4 -bf 0)
+run(){ # 이름 입력 필터 스크럽여부
+  local name=$1 src=$2 vf=$3 sc=$4; local extra=(); [[ $sc == 1 ]] && extra=($SCRUB)
+  ffmpeg -v error -y -i "$src" -vf "${vf}scale=3840:2160:flags=lanczos" $COM $extra -crf 16 "$M/$name-4k-hq.mp4"
+  ffmpeg -v error -y -i "$src" -vf "${vf}scale=2560:1440:flags=lanczos" $COM $extra -crf 17 "$M/$name-1440p-hq.mp4"
+  echo "done $name $(du -m "$M/$name-4k-hq.mp4" | cut -f1)MB / $(du -m "$M/$name-1440p-hq.mp4" | cut -f1)MB"
+}
+run intro-idle-v3 "$P/생성-준비/V2-반복영상_2026-12-08/intro-idle-v3_master_3840x2160_24fps.mp4" "" 0
+run intro-film-v3 "$P/원본/영상/intro-film_topaz_2026-12-08T15_23_38.mp4" "" 1
+run life-main-v2 "$P/원본/영상/life-main_minimax_2026-12-08T15_31_03.mp4" "crop=3824:2151:0:20," 1
+run daily-film-v3 "$P/생성-준비/책상-휴대폰-전환_v3_2026-12-08/책상-휴대폰-전환_v3_topaz_중복제거_20fps_master.mp4" "" 1
+run studio-film-2d-v005 "$B/renders/film_2d_v005_4k/studio-film-2d-v005_4k_25fps_master.mp4" "" 1
+echo ALL_DONE

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="녹음 버튼 하나로 지도 미팅을 문장으로 남기고, 요약·피드백·할 일까지 정리해요." />
+  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="미팅 기록 | 마진" />
+  <meta property="og:description" content="녹음 버튼 하나로 지도 미팅을 문장으로 남기고, 요약·피드백·할 일까지 정리해요." />
+  <meta property="og:url" content="https://margin-intro.pages.dev/service/meeting.html" />
+  <meta property="og:image" content="https://margin-intro.pages.dev/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>미팅 기록 | 마진</title>
+  <link rel="icon" href="../assets/symbol-blue.svg" />
+  <link rel="stylesheet" href="../style.css?v=20261209f" />
+  <link rel="stylesheet" href="../inner.css?v=20261209f" />
+  <noscript><style>.rv{opacity:1!important;transform:none!important}.stat .spark i{transform:none!important}</style></noscript>
+  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../site.js?v=20261209f" defer></script>
+  <script src="../media.js?v=20261209f" defer></script>
+  <link rel="stylesheet" href="../padding.css?v=20261209f" />
+  <link rel="stylesheet" href="../mock.css?v=20261209f" />
+  <script src="../inner.js?v=20261209f" defer></script>
+  <script src="../vendor/motion.js?v=20261209f" defer></script>
+  <script src="../mock.js?v=20261209f" defer></script>
+  <script src="../glyph-field.js?v=20261209f" defer></script>
+</head>
+<!-- 토스 '자산 관리' 페이지 구성: 첫 화면 → 01 가운데 정렬 → 02 왼쪽 번호 + 기능 목록 → 03 전에는/이제는 → 수치 → 더 읽어보기 -->
+<body data-section="서비스">
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="gnb" data-gnb></header>
+
+  <main id="main" class="ip">
+    <section class="ip-hero wrap">
+      <p class="ip-label rv">미팅 기록</p>
+      <div class="ip-hero-row">
+        <h1 class="ip-title" data-chars>지도 미팅의 모든 말을<br />놓치지 않게</h1>
+        <p class="ip-desc rv" style="--d:200">녹음 버튼 하나면 교수님 말씀이 문장으로 남아요. <br />미팅이 끝나면 요약과 피드백, 할 일까지 정리돼 있죠.</p>
+      </div>
+      <div class="ip-media slot rv" style="--d:300" data-media="meetHero"></div>
+      <div class="ip-acts"><button class="ip-act" type="button" data-share>공유하기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="3.5" r="1.8"/><circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M5.6 7.1l4.8-2.7M5.6 8.9l4.8 2.7"/></svg></button></div>
+    </section>
+
+    <section id="s1" class="ip-sec center wrap">
+      <span class="ip-no">01</span>
+      <h2 class="ip-h2" data-chars>말은 그대로,<br />문장은 깔끔하게</h2>
+      <p class="ip-lead rv">말하는 사람을 나눠 받아쓰고, '음', '그러니까' 같은 군말은 덜어 내요. <br />헷갈리는 전문 용어는 내 연구 분야에 맞춰 바로잡아 둬요.</p>
+      <div class="ip-media rv dm-stage" data-mock="meet01">
+<div class="dm" role="group" aria-label="받아쓴 글 화면 예시: 말한 사람을 나누고 군말을 덜어 냄">
+  <div class="dm-scene pd m1" data-aw="900" data-aw-m="360">
+    <section class="mk-sheet m1-sheet" data-in>
+      <header class="m1-head">
+        <div class="m1-title"><h3 role="none">받아쓴 글</h3><span class="m1-meta">제7차 논문 지도</span></div>
+        <div role="radiogroup" aria-label="보기" class="ds-segmented" data-size="small" data-ready="true">
+          <span class="ds-segmented-lens" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" class="ds-segmented-item" data-value="clean"><span class="ds-segmented-item-content"><span class="ds-segmented-item-label">다듬은 글</span></span></button>
+          <button type="button" role="radio" aria-checked="false" class="ds-segmented-item" data-value="raw"><span class="ds-segmented-item-content"><span class="ds-segmented-item-label">원문</span></span></button>
+        </div>
+      </header>
+      <ol class="m1-lines">
+        <li data-in><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 32px;">박</span><div><p class="m1-who">박교수님 <time>03:12</time></p><p class="m1-say"><span class="m1-f">음, </span>비교 기준은 <span class="m1-f">그러니까 </span>세 개로 가는 게 좋겠어요.</p></div></li>
+        <li data-in><span class="ds-avatar" data-tone="brand" aria-hidden="true" style="--_s: 32px;">김</span><div><p class="m1-who">김민지 <time>03:20</time></p><p class="m1-say">네, 그럼 ‘자료의 세부 수준’은 정의부터 먼저 쓸게요<span class="m1-f">, 어</span>.</p></div></li>
+        <li data-in><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 32px;">박</span><div><p class="m1-who">박교수님 <time>03:31</time></p><p class="m1-say">그리고 질적 <span class="m1-term"><s>코팅</s><mark>코딩</mark></span> 절차는 3장으로 옮겨 주세요.</p></div></li>
+      </ol>
+    </section>
+    <div class="ds-glass mk-recorder m1-rec" data-material="regular" data-in style="--ds-radius: var(--radius-20);">
+      <span class="ds-badge css-139sds8" data-tone="negative" data-variant="soft" data-size="sm" data-live="true"><span class="ds-badge-dot" aria-hidden="true"></span><span data-role="content-badge-text">받아쓰는 중</span></span><span class="mk-timer">52:04</span>
+      <span class="mk-wave" aria-hidden="true"><i style="height:30%"></i><i style="height:67%"></i><i style="height:44%"></i><i style="height:81%"></i><i style="height:58%"></i><i style="height:35%"></i><i style="height:72%"></i><i style="height:49%"></i><i style="height:86%"></i><i style="height:63%"></i><i style="height:40%"></i><i style="height:77%"></i></span>
+    </div>
+    <ul class="m1-chips" aria-label="AI 다듬기 결과">
+      <li class="ds-glass" data-material="regular" data-in><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M2.10004 11.9996C2.10004 6.53199 6.5324 2.09961 12 2.09961C17.4676 2.09961 21.9 6.53199 21.9 11.9996C21.9 17.4672 17.4676 21.8996 12 21.8996C6.5324 21.8996 2.10004 17.4672 2.10004 11.9996ZM16.6467 9.87545C16.9924 9.51829 16.9831 8.94852 16.6259 8.60283C16.2688 8.25713 15.699 8.26642 15.3533 8.62357L10.6774 13.4545L8.64757 11.3517C8.30236 10.9941 7.73261 10.984 7.37498 11.3292C7.01736 11.6745 7.0073 12.2442 7.3525 12.6018L10.029 15.3746C10.1984 15.5501 10.4319 15.6493 10.6759 15.6495C10.9199 15.6497 11.1535 15.5508 11.3232 15.3754L16.6467 9.87545Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>군말 3개 덜어 냄</li>
+      <li class="ds-glass" data-material="regular" data-in><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M2.10004 11.9996C2.10004 6.53199 6.5324 2.09961 12 2.09961C17.4676 2.09961 21.9 6.53199 21.9 11.9996C21.9 17.4672 17.4676 21.8996 12 21.8996C6.5324 21.8996 2.10004 17.4672 2.10004 11.9996ZM16.6467 9.87545C16.9924 9.51829 16.9831 8.94852 16.6259 8.60283C16.2688 8.25713 15.699 8.26642 15.3533 8.62357L10.6774 13.4545L8.64757 11.3517C8.30236 10.9941 7.73261 10.984 7.37498 11.3292C7.01736 11.6745 7.0073 12.2442 7.3525 12.6018L10.029 15.3746C10.1984 15.5501 10.4319 15.6493 10.6759 15.6495C10.9199 15.6497 11.1535 15.5508 11.3232 15.3754L16.6467 9.87545Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>용어 1개 바로잡음</li>
+    </ul>
+  </div>
+</div>
+</div>
+      <div class="ip-acts"><button class="ip-act" type="button" data-share="s1">공유하기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="3.5" r="1.8"/><circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M5.6 7.1l4.8-2.7M5.6 8.9l4.8 2.7"/></svg></button></div>
+    </section>
+
+    <section id="s2" class="ip-sec wrap">
+      <div class="ip-split">
+        <span class="ip-no">02</span>
+        <div class="ip-list">
+          <article class="ip-item rv">
+            <h3>미팅이 끝나면 바로 받는 '세 줄 요약'</h3>
+            <p>한 시간 이야기를 세 줄로 줄여 보여 드려요. <br />무엇을 정했고, 무엇이 남았는지 한눈에 확인할 수 있어요.</p>
+            <div class="ip-shot tall dm-stage" data-mock="meet02a">
+<div class="dm" role="group" aria-label="미팅이 끝난 뒤 세 줄 요약 화면 예시">
+  <div class="dm-scene pd m2a" data-aw="420" data-aw-m="340" data-ah="696">
+    <div class="dm-phone" data-in>
+      <div class="dm-screen">
+        <div class="dm-status"><b>9:41</b><span></span></div>
+        <div class="m2a-app">
+          <span class="mk-back"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" class="css-0"><path d="M16.1365 3.36297C16.488 3.71444 16.488 4.28429 16.1365 4.63576L8.77289 11.9994L16.1365 19.363C16.488 19.7144 16.488 20.2843 16.1365 20.6358C15.785 20.9872 15.2152 20.9872 14.8637 20.6358L6.8637 12.6358C6.51223 12.2843 6.51223 11.7144 6.8637 11.363L14.8637 3.36297C15.2152 3.0115 15.785 3.0115 16.1365 3.36297Z" fill="currentColor"></path></svg>미팅 목록</span>
+          <h3 class="m2a-title" role="none">제7차 논문 지도 <span class="ds-badge css-1kzuc74" data-tone="positive" data-variant="soft" data-size="sm"><span data-role="content-badge-text">기록 완료</span></span></h3>
+          <p class="m2a-meta"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" class="css-0"><path d="M9.39985 2.4C9.39985 1.90294 8.99691 1.5 8.49986 1.5C8.0028 1.5 7.59986 1.90294 7.59986 2.4V3.49978H6.91468C6.38483 3.49977 5.93363 3.49975 5.56321 3.53002C5.17405 3.56182 4.79545 3.63145 4.43352 3.81586C3.88785 4.0939 3.44421 4.53754 3.16618 5.08321C2.98177 5.44514 2.91213 5.82374 2.88034 6.2129C2.85007 6.58331 2.85009 7.03446 2.8501 7.5643V17.7352C2.85009 18.265 2.85007 18.7163 2.88034 19.0867C2.91213 19.4758 2.98177 19.8544 3.16618 20.2164C3.44421 20.762 3.88785 21.2057 4.43352 21.4837C4.79545 21.6681 5.17405 21.7377 5.56321 21.7695C5.93361 21.7998 6.38476 21.7998 6.91459 21.7998H17.0855C17.6153 21.7998 18.0665 21.7998 18.4369 21.7695C18.8261 21.7377 19.2047 21.6681 19.5666 21.4837C20.1123 21.2057 20.5559 20.762 20.834 20.2164C21.0184 19.8544 21.088 19.4758 21.1198 19.0867C21.1501 18.7163 21.15 18.2651 21.15 17.7353V7.56438C21.15 7.03455 21.1501 6.58331 21.1198 6.2129C21.088 5.82374 21.0184 5.44514 20.834 5.08321C20.5559 4.53754 20.1123 4.0939 19.5666 3.81586C19.2047 3.63145 18.8261 3.56182 18.4369 3.53002C18.0665 3.49975 17.6153 3.49977 17.0855 3.49978H16.3998V2.40002C16.3998 1.90297 15.9969 1.50002 15.4998 1.50002C15.0028 1.50002 14.5998 1.90297 14.5998 2.40002V3.49978H9.39985V2.4ZM14.5998 6.40002V5.29978H9.39985V6.4C9.39985 6.89706 8.99691 7.3 8.49986 7.3C8.0028 7.3 7.59986 6.89706 7.59986 6.4V5.29978H6.55011C5.73555 5.29978 5.54172 5.31088 5.41019 5.35361C5.07531 5.46242 4.81276 5.72498 4.70395 6.05986C4.66122 6.19138 4.65011 6.38521 4.65011 7.19978V9.24976H19.3501V7.19978C19.3501 6.38521 19.339 6.19138 19.2962 6.05986C19.1874 5.72498 18.9249 5.46242 18.59 5.35361C18.4585 5.31088 18.2646 5.29978 17.4501 5.29978H16.3998V6.40002C16.3998 6.89708 15.9969 7.30002 15.4998 7.30002C15.0028 7.30002 14.5998 6.89708 14.5998 6.40002ZM19.3501 11.0498H4.65011V18.0998C4.65011 18.9143 4.66122 19.1082 4.70395 19.2397C4.81276 19.5746 5.07531 19.8371 5.41019 19.9459C5.54172 19.9887 5.73555 19.9998 6.55011 19.9998H17.4501C18.2646 19.9998 18.4585 19.9887 18.59 19.9459C18.9249 19.8371 19.1874 19.5746 19.2962 19.2397C19.339 19.1082 19.3501 18.9143 19.3501 18.0998V11.0498Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>11월 28일 · 52분 · 연구실 302호</p>
+          <section class="mk-sheet m2a-sum">
+            <div class="mk-sub"><h3 role="none">세 줄 요약</h3><span class="mk-sub-note">방금 정리됨</span></div>
+            <ol>
+              <li><button type="button" class="m2a-btn" aria-expanded="false"><span class="mk-no">1</span><span class="m2a-line" data-in>비교 기준은 세 개로 줄이기로 했어요.</span></button><span class="dsx-ai-bar" aria-hidden="true"></span><span class="m2a-quote">“비교 기준은 세 개로 가는 게 좋겠어요.” · 03:12</span></li>
+              <li><button type="button" class="m2a-btn" aria-expanded="false"><span class="mk-no">2</span><span class="m2a-line" data-in>‘자료의 세부 수준’부터 정의해요.</span></button><span class="dsx-ai-bar" aria-hidden="true"></span><span class="m2a-quote">“정의부터 먼저 쓸게요.” · 03:20</span></li>
+              <li><button type="button" class="m2a-btn" aria-expanded="false"><span class="mk-no">3</span><span class="m2a-line" data-in>인터뷰 대상은 2학기 이상으로 좁혀요.</span></button><span class="dsx-ai-bar" aria-hidden="true"></span><span class="m2a-quote">“2학기 이상으로 좁혀도 돼요.” · 10:05</span></li>
+            </ol>
+            <p class="m2a-badges" data-in><span class="ds-badge css-1l3x3e1" data-tone="active" data-variant="soft" data-size="sm"><span data-role="content-badge-text">정한 것 2</span></span><span class="ds-badge css-ep30lf" data-tone="cautionary" data-variant="soft" data-size="sm"><span data-role="content-badge-text">남은 것 1</span></span></p>
+          </section>
+          <ul class="ds-list m2a-rows" data-in>
+            <li><div class="ds-row" data-lead="true"><span class="ds-row-lead"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M12.0001 4.1501C7.66464 4.1501 4.15009 7.66466 4.15009 12.0001C4.15009 16.3355 7.66464 19.8501 12.0001 19.8501C13.3613 19.8501 14.6392 19.5044 15.7533 18.8966C15.9574 18.7853 16.1967 18.7572 16.4211 18.8184L18.5355 19.3951C18.9953 19.5205 19.2801 19.5972 19.4892 19.6341C19.5636 19.6473 19.6106 19.6517 19.637 19.6531C19.643 19.6484 19.6484 19.643 19.6531 19.6371C19.6516 19.6107 19.6472 19.5636 19.6341 19.4893C19.5972 19.2802 19.5204 18.9953 19.395 18.5356L18.8184 16.4211C18.7572 16.1968 18.7852 15.9575 18.8965 15.7533C19.5043 14.6392 19.85 13.3614 19.85 12.0001C19.85 7.66466 16.3355 4.1501 12.0001 4.1501ZM2.3501 12.0001C2.3501 6.67055 6.67053 2.3501 12.0001 2.3501C17.3296 2.3501 21.65 6.67055 21.65 12.0001C21.65 13.5384 21.2894 14.9948 20.6476 16.2873L21.1419 18.0998C21.2538 18.5099 21.3536 18.8758 21.4067 19.1763C21.4604 19.4809 21.4971 19.867 21.3498 20.2526C21.1569 20.7579 20.7578 21.157 20.2525 21.3499C19.8669 21.4971 19.4808 21.4605 19.1763 21.4067C18.8757 21.3537 18.5099 21.2539 18.0998 21.142L16.2872 20.6476C14.9948 21.2895 13.5384 21.6501 12.0001 21.6501C6.67053 21.6501 2.3501 17.3296 2.3501 12.0001Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg></span><span class="ds-row-body"><span class="ds-row-title">피드백</span></span><span class="ds-row-trail">5개 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" class="css-0"><path d="M7.86321 3.36272C7.51174 3.7142 7.51174 4.28405 7.86321 4.63552L15.2268 11.9991L7.86321 19.3627C7.51174 19.7142 7.51174 20.284 7.86321 20.6355C8.21469 20.987 8.78453 20.987 9.13601 20.6355L17.136 12.6355C17.4875 12.284 17.4875 11.7142 17.136 11.3627L9.13601 3.36272C8.78453 3.01125 8.21469 3.01125 7.86321 3.36272Z" fill="currentColor"></path></svg></span></div></li>
+            <li><div class="ds-row" data-lead="true"><span class="ds-row-lead"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M16.6463 9.87555C16.992 9.51839 16.9827 8.94862 16.6255 8.60292C16.2684 8.25723 15.6986 8.26652 15.3529 8.62367L10.677 13.4546L8.64715 11.3518C8.30194 10.9942 7.73218 10.9841 7.37455 11.3293C7.01693 11.6746 7.00686 12.2443 7.35207 12.6019L10.0285 15.3747C10.198 15.5502 10.4315 15.6494 10.6755 15.6496C10.9195 15.6498 11.1531 15.5509 11.3228 15.3755L16.6463 9.87555Z" fill="currentColor"></path><path d="M8.2624 2.59961C7.45435 2.5996 6.79349 2.59959 6.25642 2.64347C5.7005 2.68889 5.19842 2.78577 4.72954 3.02468C3.9957 3.39859 3.39908 3.99522 3.02517 4.72905C2.78626 5.19794 2.68938 5.70001 2.64396 6.25593C2.60008 6.793 2.60009 7.45384 2.6001 8.26188V15.7373C2.60009 16.5454 2.60008 17.2062 2.64396 17.7433C2.68938 18.2992 2.78626 18.8013 3.02517 19.2702C3.39908 20.004 3.9957 20.6006 4.72954 20.9745C5.19842 21.2134 5.7005 21.3103 6.25642 21.3557C6.79349 21.3996 7.45434 21.3996 8.26239 21.3996H15.7378C16.5459 21.3996 17.2067 21.3996 17.7438 21.3557C18.2997 21.3103 18.8018 21.2134 19.2707 20.9745C20.0045 20.6006 20.6011 20.004 20.975 19.2702C21.2139 18.8013 21.3108 18.2992 21.3562 17.7433C21.4001 17.2062 21.4001 16.5454 21.4001 15.7373V8.26191C21.4001 7.45385 21.4001 6.793 21.3562 6.25593C21.3108 5.70001 21.2139 5.19794 20.975 4.72905C20.6011 3.99522 20.0045 3.39859 19.2707 3.02468C18.8018 2.78577 18.2997 2.68889 17.7438 2.64347C17.2067 2.59959 16.5459 2.5996 15.7378 2.59961H8.2624ZM5.54672 4.6285C5.71957 4.54043 5.95839 4.47382 6.40299 4.43749C6.8581 4.40031 7.44517 4.39961 8.3001 4.39961H15.7001C16.555 4.39961 17.1421 4.40031 17.5972 4.43749C18.0418 4.47382 18.2806 4.54043 18.4535 4.6285C18.8486 4.82983 19.1699 5.15109 19.3712 5.54623C19.4593 5.71908 19.5259 5.95791 19.5622 6.4025C19.5994 6.85761 19.6001 7.44468 19.6001 8.29961V15.6996C19.6001 16.5545 19.5994 17.1416 19.5622 17.5967C19.5259 18.0413 19.4593 18.2801 19.3712 18.453C19.1699 18.8481 18.8486 19.1694 18.4535 19.3707C18.2806 19.4588 18.0418 19.5254 17.5972 19.5617C17.1421 19.5989 16.555 19.5996 15.7001 19.5996H8.3001C7.44517 19.5996 6.8581 19.5989 6.40299 19.5617C5.95839 19.5254 5.71957 19.4588 5.54672 19.3707C5.15158 19.1694 4.83032 18.8481 4.62898 18.453C4.54092 18.2801 4.47431 18.0413 4.43798 17.5967C4.4008 17.1416 4.4001 16.5545 4.4001 15.6996V8.29961C4.4001 7.44468 4.4008 6.85761 4.43798 6.4025C4.47431 5.95791 4.54092 5.71908 4.62898 5.54623C4.83032 5.15109 5.15158 4.82983 5.54672 4.6285Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg></span><span class="ds-row-body"><span class="ds-row-title">할 일</span></span><span class="ds-row-trail">3개 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" class="css-0"><path d="M7.86321 3.36272C7.51174 3.7142 7.51174 4.28405 7.86321 4.63552L15.2268 11.9991L7.86321 19.3627C7.51174 19.7142 7.51174 20.284 7.86321 20.6355C8.21469 20.987 8.78453 20.987 9.13601 20.6355L17.136 12.6355C17.4875 12.284 17.4875 11.7142 17.136 11.3627L9.13601 3.36272C8.78453 3.01125 8.21469 3.01125 7.86321 3.36272Z" fill="currentColor"></path></svg></span></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="ds-glass m-note m2a-pop" data-material="regular" data-in><span class="margin-mascot" style="--mascot-size: 36px;" aria-hidden="true"><img src="../assets/mascot/13_completed.webp" alt="" width="192" height="192" decoding="async" draggable="false" /></span><div><b>미팅이 끝났어요</b><small>세 줄 요약을 만들었어요</small></div></div>
+  </div>
+</div>
+</div>
+          </article>
+          <article class="ip-item rv">
+            <h3>흩어진 말을 묶어 주는 '피드백 정리'</h3>
+            <p>"비교 기준을 줄이자", "선행연구를 하나 더" 같은 말을 <br />원고의 어느 절에 대한 것인지 찾아 묶어 둬요.</p>
+            <div class="ip-shot dm-stage" data-mock="meet02b">
+<div class="dm" role="group" aria-label="흩어진 피드백을 원고의 절별로 묶는 화면 예시">
+  <div class="dm-scene pd m2b" data-aw="660" data-aw-m="360">
+    <div class="m2b-quotes" aria-hidden="true">
+      <p class="ds-glass m2b-q" data-material="regular" data-to="0"><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 24px;">박</span>“비교 기준을 셋으로 줄이자”</p>
+      <p class="ds-glass m2b-q" data-material="regular" data-to="2"><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 24px;">박</span>“인터뷰는 2학기 이상만”</p>
+      <p class="ds-glass m2b-q" data-material="regular" data-to="1"><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 24px;">박</span>“‘세부 수준’ 정의부터”</p>
+      <p class="ds-glass m2b-q" data-material="regular" data-to="3"><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 24px;">박</span>“표 2-1은 본문 앞으로”</p>
+    </div>
+    <section class="mk-sheet m2b-card" data-in>
+      <header class="ds-section-head"><h2 class="ds-section-title" role="none">피드백</h2><span class="ds-section-count">4</span><span class="ds-section-action"><span class="m2b-ai"><span class="margin-mascot is-working" style="--mascot-size: 24px;" aria-hidden="true"><img src="../assets/mascot/05_working.webp" alt="" width="192" height="192" decoding="async" draggable="false" /></span>절별로 묶음</span></span></header>
+      <div class="m2b-g">
+        <p class="m2b-where"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" class="css-0"><path d="M7.85034 13.4994C7.85034 13.0023 8.25328 12.5994 8.75034 12.5994H12.7503C13.2474 12.5994 13.6503 13.0023 13.6503 13.4994C13.6503 13.9964 13.2474 14.3994 12.7503 14.3994H8.75034C8.25328 14.3994 7.85034 13.9964 7.85034 13.4994Z" fill="currentColor"></path><path d="M7.85034 16.9999C7.85034 16.5028 8.25328 16.0999 8.75034 16.0999H12.7503C13.2474 16.0999 13.6503 16.5028 13.6503 16.9999C13.6503 17.4969 13.2474 17.8999 12.7503 17.8999H8.75034C8.25328 17.8999 7.85034 17.4969 7.85034 16.9999Z" fill="currentColor"></path><path d="M13.2793 2.1525C13.0564 2.09897 12.8293 2.0995 12.6375 2.09993L12.5873 2.10001H7.91468C7.38481 2.1 6.93364 2.09998 6.56321 2.13025C6.17405 2.16205 5.79545 2.23168 5.43352 2.41609C4.88785 2.69413 4.44421 3.13777 4.16618 3.68344C3.98177 4.04537 3.91213 4.42397 3.88034 4.81313C3.85007 5.18354 3.85009 5.63469 3.8501 6.16453V17.8354C3.85009 18.3652 3.85007 18.8165 3.88034 19.1869C3.91213 19.5761 3.98177 19.9547 4.16618 20.3166C4.44421 20.8623 4.88785 21.3059 5.43352 21.5839C5.79545 21.7683 6.17405 21.838 6.56321 21.8698C6.93362 21.9 7.38478 21.9 7.91462 21.9H16.0855C16.6153 21.9 17.0665 21.9 17.4369 21.8698C17.8261 21.838 18.2047 21.7683 18.5666 21.5839C19.1123 21.3059 19.5559 20.8623 19.834 20.3166C20.0184 19.9547 20.088 19.5761 20.1198 19.1869C20.1501 18.8165 20.1501 18.3653 20.15 17.8355V9.66231L20.1501 9.61213C20.1506 9.42025 20.1511 9.19319 20.0975 8.97019C20.051 8.77631 19.9742 8.59097 19.87 8.42097C19.7502 8.22543 19.5893 8.06525 19.4533 7.92989L19.4177 7.89446L14.355 2.83216L14.3196 2.79663C14.1842 2.66067 14.024 2.49977 13.8285 2.37996C13.6585 2.2758 13.4732 2.19904 13.2793 2.1525ZM12.6004 3.90025C12.5961 3.90025 12.5917 3.90025 12.5873 3.90025H7.95007C7.37516 3.90025 6.99812 3.90095 6.70976 3.92451C6.43192 3.94721 6.31657 3.98657 6.25068 4.02014C6.0437 4.1256 5.87543 4.29388 5.76997 4.50086C5.73639 4.56675 5.69703 4.68209 5.67433 4.95994C5.65077 5.24829 5.65007 5.62534 5.65007 6.20025V17.8002C5.65007 18.3752 5.65077 18.7522 5.67433 19.0406C5.69703 19.3184 5.73639 19.4337 5.76997 19.4996C5.87543 19.7066 6.0437 19.8749 6.25068 19.9804C6.31657 20.0139 6.43192 20.0533 6.70976 20.076C6.99812 20.0995 7.37516 20.1002 7.95007 20.1002H16.05C16.6249 20.1002 17.002 20.0995 17.2903 20.076C17.5682 20.0533 17.6835 20.0139 17.7494 19.9804C17.9564 19.8749 18.1247 19.7066 18.2301 19.4996C18.2637 19.4337 18.3031 19.3184 18.3258 19.0406C18.3493 18.7522 18.35 18.3752 18.35 17.8002V9.89996L15.0707 9.89996C14.8163 9.89999 14.5743 9.90001 14.3703 9.88335C14.1479 9.86517 13.8928 9.82279 13.6378 9.69287C13.2803 9.51071 12.9897 9.22005 12.8075 8.86254C12.6776 8.60756 12.6352 8.35245 12.617 8.13005C12.6004 7.9261 12.6004 7.68407 12.6004 7.42977L12.6004 3.90025ZM17.0773 8.09995L14.4004 5.42334V7.99995C14.4004 8.05518 14.4452 8.09995 14.5004 8.09995H17.0773Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>2.3 선행연구 비교 기준</p>
+        <ol class="mk-recap"><li class="m2b-i" data-in><span class="mk-no">7-1</span><span class="mk-recap-text">비교 기준을 셋으로 줄이기</span></li><li class="m2b-i" data-in><span class="mk-no">7-2</span><span class="mk-recap-text">‘자료의 세부 수준’ 먼저 정의</span></li></ol>
+      </div>
+      <div class="m2b-g">
+        <p class="m2b-where"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" class="css-0"><path d="M7.85034 13.4994C7.85034 13.0023 8.25328 12.5994 8.75034 12.5994H12.7503C13.2474 12.5994 13.6503 13.0023 13.6503 13.4994C13.6503 13.9964 13.2474 14.3994 12.7503 14.3994H8.75034C8.25328 14.3994 7.85034 13.9964 7.85034 13.4994Z" fill="currentColor"></path><path d="M7.85034 16.9999C7.85034 16.5028 8.25328 16.0999 8.75034 16.0999H12.7503C13.2474 16.0999 13.6503 16.5028 13.6503 16.9999C13.6503 17.4969 13.2474 17.8999 12.7503 17.8999H8.75034C8.25328 17.8999 7.85034 17.4969 7.85034 16.9999Z" fill="currentColor"></path><path d="M13.2793 2.1525C13.0564 2.09897 12.8293 2.0995 12.6375 2.09993L12.5873 2.10001H7.91468C7.38481 2.1 6.93364 2.09998 6.56321 2.13025C6.17405 2.16205 5.79545 2.23168 5.43352 2.41609C4.88785 2.69413 4.44421 3.13777 4.16618 3.68344C3.98177 4.04537 3.91213 4.42397 3.88034 4.81313C3.85007 5.18354 3.85009 5.63469 3.8501 6.16453V17.8354C3.85009 18.3652 3.85007 18.8165 3.88034 19.1869C3.91213 19.5761 3.98177 19.9547 4.16618 20.3166C4.44421 20.8623 4.88785 21.3059 5.43352 21.5839C5.79545 21.7683 6.17405 21.838 6.56321 21.8698C6.93362 21.9 7.38478 21.9 7.91462 21.9H16.0855C16.6153 21.9 17.0665 21.9 17.4369 21.8698C17.8261 21.838 18.2047 21.7683 18.5666 21.5839C19.1123 21.3059 19.5559 20.8623 19.834 20.3166C20.0184 19.9547 20.088 19.5761 20.1198 19.1869C20.1501 18.8165 20.1501 18.3653 20.15 17.8355V9.66231L20.1501 9.61213C20.1506 9.42025 20.1511 9.19319 20.0975 8.97019C20.051 8.77631 19.9742 8.59097 19.87 8.42097C19.7502 8.22543 19.5893 8.06525 19.4533 7.92989L19.4177 7.89446L14.355 2.83216L14.3196 2.79663C14.1842 2.66067 14.024 2.49977 13.8285 2.37996C13.6585 2.2758 13.4732 2.19904 13.2793 2.1525ZM12.6004 3.90025C12.5961 3.90025 12.5917 3.90025 12.5873 3.90025H7.95007C7.37516 3.90025 6.99812 3.90095 6.70976 3.92451C6.43192 3.94721 6.31657 3.98657 6.25068 4.02014C6.0437 4.1256 5.87543 4.29388 5.76997 4.50086C5.73639 4.56675 5.69703 4.68209 5.67433 4.95994C5.65077 5.24829 5.65007 5.62534 5.65007 6.20025V17.8002C5.65007 18.3752 5.65077 18.7522 5.67433 19.0406C5.69703 19.3184 5.73639 19.4337 5.76997 19.4996C5.87543 19.7066 6.0437 19.8749 6.25068 19.9804C6.31657 20.0139 6.43192 20.0533 6.70976 20.076C6.99812 20.0995 7.37516 20.1002 7.95007 20.1002H16.05C16.6249 20.1002 17.002 20.0995 17.2903 20.076C17.5682 20.0533 17.6835 20.0139 17.7494 19.9804C17.9564 19.8749 18.1247 19.7066 18.2301 19.4996C18.2637 19.4337 18.3031 19.3184 18.3258 19.0406C18.3493 18.7522 18.35 18.3752 18.35 17.8002V9.89996L15.0707 9.89996C14.8163 9.89999 14.5743 9.90001 14.3703 9.88335C14.1479 9.86517 13.8928 9.82279 13.6378 9.69287C13.2803 9.51071 12.9897 9.22005 12.8075 8.86254C12.6776 8.60756 12.6352 8.35245 12.617 8.13005C12.6004 7.9261 12.6004 7.68407 12.6004 7.42977L12.6004 3.90025ZM17.0773 8.09995L14.4004 5.42334V7.99995C14.4004 8.05518 14.4452 8.09995 14.5004 8.09995H17.0773Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>3.2 연구 참여자</p>
+        <ol class="mk-recap"><li class="m2b-i" data-in><span class="mk-no">7-3</span><span class="mk-recap-text">인터뷰 대상 2학기 이상으로</span></li></ol>
+      </div>
+      <div class="m2b-g">
+        <p class="m2b-where"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><g><path fill="currentColor" fill-rule="evenodd" d="M19 3a3.75 3.75 0 0 1 3.75 3.75v10.5A3.75 3.75 0 0 1 19 21H5a3.75 3.75 0 0 1-3.745-3.557l-.005-.193V6.75A3.75 3.75 0 0 1 5 3zM2.75 15.5v1.75l.012.23A2.25 2.25 0 0 0 5 19.5h2.25v-4zm6 0v4H19a2.25 2.25 0 0 0 2.25-2.25V15.5zm-6-1.5h4.5v-4h-4.5zm6 0h12.5v-4H8.75zM5 4.5a2.25 2.25 0 0 0-2.25 2.25V8.5h4.5v-4zm3.75 4h12.5V6.75A2.25 2.25 0 0 0 19 4.5H8.75z" clip-rule="evenodd"/></g></svg>표 2-1</p>
+        <ol class="mk-recap"><li class="m2b-i" data-in><span class="mk-no">7-4</span><span class="mk-recap-text">표를 본문 앞으로 옮기기</span></li></ol>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+          </article>
+          <article class="ip-item rv">
+            <h3>피드백을 한 번에 '할 일'로</h3>
+            <p>정리된 피드백은 누르면 할 일이 돼요. 마감과 우선순위도 <br />미팅에서 나온 말을 바탕으로 먼저 채워 드려요.</p>
+            <small>* 할 일은 언제든 고치거나 지울 수 있어요.</small>
+            <div class="ip-shot dm-stage" data-mock="meet02c">
+<div class="dm" role="group" aria-label="피드백을 할 일로 보내는 화면 예시">
+  <div class="dm-scene pd m2c" data-aw="680" data-aw-m="360">
+    <section class="mk-sheet m2c-fb" data-in>
+      <header class="ds-section-head"><h2 class="ds-section-title" role="none">피드백</h2><span class="ds-section-count">3</span></header>
+      <ol class="mk-recap">
+        <li><span class="mk-no">7-1</span><span class="mk-recap-text">비교 기준을 셋으로 줄이기</span></li>
+        <li><span class="mk-no">7-3</span><span class="mk-recap-text">인터뷰 대상 2학기 이상으로</span></li>
+        <li><span class="mk-no">7-4</span><span class="mk-recap-text">표 2-1을 본문 앞으로</span></li>
+      </ol>
+      <footer class="m2c-foot"><button type="button" data-slot="button" data-variant="default" data-size="default" class="css-zp29gv"><span>할 일로 보내기</span><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M21.1364 12.6362C21.4879 12.2848 21.4879 11.7149 21.1364 11.3635L14.1365 4.36346C13.785 4.01199 13.2151 4.01199 12.8637 4.36346C12.5122 4.71493 12.5122 5.28478 12.8637 5.63625L18.3272 11.0999H3.50009C3.00304 11.0999 2.6001 11.5028 2.6001 11.9999C2.6001 12.4969 3.00304 12.8999 3.50009 12.8999H18.3272L12.8637 18.3635C12.5122 18.7149 12.5122 19.2848 12.8637 19.6363C13.2151 19.9877 13.785 19.9877 14.1365 19.6362L21.1364 12.6362Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg><div data-component="with-interaction" role="presentation" class="css-n78vlh"></div></button></footer>
+    </section>
+    <section class="mk-sheet m2c-todo" data-in>
+      <header class="ds-section-head"><h2 class="ds-section-title" role="none">할 일</h2><span class="ds-section-count m2c-n">3</span><span class="ds-section-action"><button type="button" class="ds-text-action" tabindex="-1">모두 보기<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M7.86321 3.36272C7.51174 3.7142 7.51174 4.28405 7.86321 4.63552L15.2268 11.9991L7.86321 19.3627C7.51174 19.7142 7.51174 20.284 7.86321 20.6355C8.21469 20.987 8.78453 20.987 9.13601 20.6355L17.136 12.6355C17.4875 12.284 17.4875 11.7142 17.136 11.3627L9.13601 3.36272C8.78453 3.01125 8.21469 3.01125 7.86321 3.36272Z" fill="currentColor"></path></svg></button></span></header>
+      <p class="m2c-empty">아직 할 일이 없어요.</p>
+      <ul class="ds-list">
+        <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead"><button type="button" role="checkbox" aria-checked="false" aria-label="비교 기준을 세 개로 줄여 2.3 고치기" data-tight="false" data-component="checkbox" class="css-1rc6b5s"><span data-role="checkbox-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" class="css-0"><path d="M19.6699 6.58096C20.1776 7.08864 20.1776 7.91175 19.6699 8.41943L10.6699 17.4194C10.1622 17.9271 9.33913 17.9271 8.83144 17.4194L4.33144 12.9194C3.82376 12.4118 3.82376 11.5886 4.33144 11.081C4.83913 10.5733 5.66224 10.5733 6.16992 11.081L9.75068 14.6617L17.8314 6.58096C18.3391 6.07327 19.1622 6.07327 19.6699 6.58096Z" fill="currentColor"></path></svg></span><div data-component="with-interaction" role="presentation" class="css-15pv3kh"></div></button></span><span class="ds-row-body"><span class="ds-row-title">비교 기준을 세 개로 줄여 2.3 고치기</span><span class="ds-row-meta">제7차 미팅 · 7-1</span></span><span class="ds-row-trail"><span class="ds-badge css-ep30lf" data-tone="cautionary" data-variant="soft" data-size="sm"><span data-role="content-badge-text">오늘</span></span></span></div></li>
+        <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead"><button type="button" role="checkbox" aria-checked="false" aria-label="참여자 모집 문구 2학기 이상으로" data-tight="false" data-component="checkbox" class="css-1rc6b5s"><span data-role="checkbox-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" class="css-0"><path d="M19.6699 6.58096C20.1776 7.08864 20.1776 7.91175 19.6699 8.41943L10.6699 17.4194C10.1622 17.9271 9.33913 17.9271 8.83144 17.4194L4.33144 12.9194C3.82376 12.4118 3.82376 11.5886 4.33144 11.081C4.83913 10.5733 5.66224 10.5733 6.16992 11.081L9.75068 14.6617L17.8314 6.58096C18.3391 6.07327 19.1622 6.07327 19.6699 6.58096Z" fill="currentColor"></path></svg></span><div data-component="with-interaction" role="presentation" class="css-15pv3kh"></div></button></span><span class="ds-row-body"><span class="ds-row-title">참여자 모집 문구 2학기 이상으로</span><span class="ds-row-meta">제7차 미팅 · 7-3</span></span><span class="ds-row-trail">12월 3일</span></div></li>
+        <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead"><button type="button" role="checkbox" aria-checked="false" aria-label="표 2-1을 본문 앞으로 옮기기" data-tight="false" data-component="checkbox" class="css-1rc6b5s"><span data-role="checkbox-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" class="css-0"><path d="M19.6699 6.58096C20.1776 7.08864 20.1776 7.91175 19.6699 8.41943L10.6699 17.4194C10.1622 17.9271 9.33913 17.9271 8.83144 17.4194L4.33144 12.9194C3.82376 12.4118 3.82376 11.5886 4.33144 11.081C4.83913 10.5733 5.66224 10.5733 6.16992 11.081L9.75068 14.6617L17.8314 6.58096C18.3391 6.07327 19.1622 6.07327 19.6699 6.58096Z" fill="currentColor"></path></svg></span><div data-component="with-interaction" role="presentation" class="css-15pv3kh"></div></button></span><span class="ds-row-body"><span class="ds-row-title">표 2-1을 본문 앞으로 옮기기</span><span class="ds-row-meta">제7차 미팅 · 7-4</span></span><span class="ds-row-trail">미팅 전</span></div></li>
+      </ul>
+    </section>
+    <div class="ds-glass m-toast m2c-toast" data-material="regular" data-in><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M2.10004 11.9996C2.10004 6.53199 6.5324 2.09961 12 2.09961C17.4676 2.09961 21.9 6.53199 21.9 11.9996C21.9 17.4672 17.4676 21.8996 12 21.8996C6.5324 21.8996 2.10004 17.4672 2.10004 11.9996ZM16.6467 9.87545C16.9924 9.51829 16.9831 8.94852 16.6259 8.60283C16.2688 8.25713 15.699 8.26642 15.3533 8.62357L10.6774 13.4545L8.64757 11.3517C8.30236 10.9941 7.73261 10.984 7.37498 11.3292C7.01736 11.6745 7.0073 12.2442 7.3525 12.6018L10.029 15.3746C10.1984 15.5501 10.4319 15.6493 10.6759 15.6495C10.9199 15.6497 11.1535 15.5508 11.3232 15.3754L16.6467 9.87545Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>할 일 3개를 만들었어요<button type="button" class="m-toast-act" tabindex="-1">되돌리기</button></div>
+  </div>
+</div>
+</div>
+          </article>
+        </div>
+      </div>
+      <div class="ip-acts"><button class="ip-act" type="button" data-share="s2">공유하기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="3.5" r="1.8"/><circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M5.6 7.1l4.8-2.7M5.6 8.9l4.8 2.7"/></svg></button></div>
+    </section>
+
+    <section id="s3" class="ip-sec wrap">
+      <div class="ip-split">
+        <span class="ip-no">03</span>
+        <div>
+          <h2 class="ip-h2" data-chars>다음 미팅이<br />두렵지 않도록</h2>
+          <ul class="ip-pairs">
+            <li class="rv"><em class="bad">전에는</em><div><h3>"지난번에 뭐라고 하셨더라"</h3><p>메모장과 녹음 파일을 뒤지다 미팅 전날 밤이 지나갔어요.</p></div></li>
+            <li class="rv" style="--d:120"><em class="good">이제는</em><div><h3>지난 피드백과 반영 여부를 한 장에</h3><p>무엇을 고쳤고 무엇이 남았는지, 다음 미팅에서 드릴 질문까지 정리돼 있어요.</p></div></li>
+          </ul>
+          <div class="ip-shot tall rv dm-stage" data-mock="meet03">
+<div class="dm" role="group" aria-label="다음 미팅 준비 화면 예시: 지난 피드백 반영 여부">
+  <div class="dm-scene pd m3" data-aw="420" data-aw-m="340" data-ah="696">
+    <div class="dm-phone" data-in>
+      <div class="dm-screen">
+        <div class="dm-status"><b>9:41</b><span></span></div>
+        <div class="m3-app">
+          <p class="mk-overline">12월 3일 수요일</p>
+          <h3 class="mk-display m3-display" role="none">다음 미팅까지 <em>2일</em></h3>
+          <section class="mk-sheet m3-next" data-in>
+            <time class="ds-date" datetime="2026-12-05"><span class="ds-date-month">12월</span><span class="ds-date-day">5</span><span class="ds-date-week">금</span></time>
+            <div><p class="mk-kicker"><span class="ds-badge css-1l3x3e1" data-tone="active" data-variant="soft" data-size="sm"><span data-role="content-badge-text">다음 미팅</span></span></p><p class="m3-name">제8차 논문 지도</p><p class="m3-when">오후 2시 · 연구실 302호</p></div>
+          </section>
+          <section class="mk-sheet m3-recap" data-in>
+            <div class="mk-sub"><h3 role="none">지난번 말씀</h3><span class="ds-meter"><span data-component="progress-indicator" role="meter" aria-valuemax="4" aria-valuemin="0" aria-valuenow="3" aria-label="반영" class="ds-meter-track css-1a7bdiw m3-track" style="--progress-indicator-transform: translateX(-25%);"></span><span><b class="m3-n">3</b> / 4 반영</span></span></div>
+            <ol class="mk-recap">
+              <li class="m3-flip"><span class="mk-no">7-1</span><span class="mk-recap-text">비교 기준을 셋으로</span><span class="mk-recap-state"><span class="m3-left">남음</span><span class="m3-right">반영</span></span></li>
+              <li class="m3-flip"><span class="mk-no">7-2</span><span class="mk-recap-text">‘세부 수준’ 정의</span><span class="mk-recap-state"><span class="m3-left">남음</span><span class="m3-right">반영</span></span></li>
+              <li class="m3-flip"><span class="mk-no">7-3</span><span class="mk-recap-text">모집 대상 좁히기</span><span class="mk-recap-state"><span class="m3-left">남음</span><span class="m3-right">반영</span></span></li>
+              <li class="m3-open"><span class="mk-no">7-4</span><span class="mk-recap-text">표 2-1 앞으로</span><button type="button" class="mk-recap-state m3-todo" aria-pressed="false"><span class="m3-left">남음</span><span class="m3-right">반영</span></button></li>
+            </ol>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="ds-glass m-note m3-pdf" data-material="regular" data-in><span class="ds-asset" data-shape="square" data-tone="neutral" aria-hidden="true" style="--_w: 40px; --_h: 40px; --_scale: 0.5;"><span class="ds-asset-frame"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M7.85034 13.4994C7.85034 13.0023 8.25328 12.5994 8.75034 12.5994H12.7503C13.2474 12.5994 13.6503 13.0023 13.6503 13.4994C13.6503 13.9964 13.2474 14.3994 12.7503 14.3994H8.75034C8.25328 14.3994 7.85034 13.9964 7.85034 13.4994Z" fill="currentColor"></path><path d="M7.85034 16.9999C7.85034 16.5028 8.25328 16.0999 8.75034 16.0999H12.7503C13.2474 16.0999 13.6503 16.5028 13.6503 16.9999C13.6503 17.4969 13.2474 17.8999 12.7503 17.8999H8.75034C8.25328 17.8999 7.85034 17.4969 7.85034 16.9999Z" fill="currentColor"></path><path d="M13.2793 2.1525C13.0564 2.09897 12.8293 2.0995 12.6375 2.09993L12.5873 2.10001H7.91468C7.38481 2.1 6.93364 2.09998 6.56321 2.13025C6.17405 2.16205 5.79545 2.23168 5.43352 2.41609C4.88785 2.69413 4.44421 3.13777 4.16618 3.68344C3.98177 4.04537 3.91213 4.42397 3.88034 4.81313C3.85007 5.18354 3.85009 5.63469 3.8501 6.16453V17.8354C3.85009 18.3652 3.85007 18.8165 3.88034 19.1869C3.91213 19.5761 3.98177 19.9547 4.16618 20.3166C4.44421 20.8623 4.88785 21.3059 5.43352 21.5839C5.79545 21.7683 6.17405 21.838 6.56321 21.8698C6.93362 21.9 7.38478 21.9 7.91462 21.9H16.0855C16.6153 21.9 17.0665 21.9 17.4369 21.8698C17.8261 21.838 18.2047 21.7683 18.5666 21.5839C19.1123 21.3059 19.5559 20.8623 19.834 20.3166C20.0184 19.9547 20.088 19.5761 20.1198 19.1869C20.1501 18.8165 20.1501 18.3653 20.15 17.8355V9.66231L20.1501 9.61213C20.1506 9.42025 20.1511 9.19319 20.0975 8.97019C20.051 8.77631 19.9742 8.59097 19.87 8.42097C19.7502 8.22543 19.5893 8.06525 19.4533 7.92989L19.4177 7.89446L14.355 2.83216L14.3196 2.79663C14.1842 2.66067 14.024 2.49977 13.8285 2.37996C13.6585 2.2758 13.4732 2.19904 13.2793 2.1525ZM12.6004 3.90025C12.5961 3.90025 12.5917 3.90025 12.5873 3.90025H7.95007C7.37516 3.90025 6.99812 3.90095 6.70976 3.92451C6.43192 3.94721 6.31657 3.98657 6.25068 4.02014C6.0437 4.1256 5.87543 4.29388 5.76997 4.50086C5.73639 4.56675 5.69703 4.68209 5.67433 4.95994C5.65077 5.24829 5.65007 5.62534 5.65007 6.20025V17.8002C5.65007 18.3752 5.65077 18.7522 5.67433 19.0406C5.69703 19.3184 5.73639 19.4337 5.76997 19.4996C5.87543 19.7066 6.0437 19.8749 6.25068 19.9804C6.31657 20.0139 6.43192 20.0533 6.70976 20.076C6.99812 20.0995 7.37516 20.1002 7.95007 20.1002H16.05C16.6249 20.1002 17.002 20.0995 17.2903 20.076C17.5682 20.0533 17.6835 20.0139 17.7494 19.9804C17.9564 19.8749 18.1247 19.7066 18.2301 19.4996C18.2637 19.4337 18.3031 19.3184 18.3258 19.0406C18.3493 18.7522 18.35 18.3752 18.35 17.8002V9.89996L15.0707 9.89996C14.8163 9.89999 14.5743 9.90001 14.3703 9.88335C14.1479 9.86517 13.8928 9.82279 13.6378 9.69287C13.2803 9.51071 12.9897 9.22005 12.8075 8.86254C12.6776 8.60756 12.6352 8.35245 12.617 8.13005C12.6004 7.9261 12.6004 7.68407 12.6004 7.42977L12.6004 3.90025ZM17.0773 8.09995L14.4004 5.42334V7.99995C14.4004 8.05518 14.4452 8.09995 14.5004 8.09995H17.0773Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg></span></span><div><b>한 장으로 보기</b><small>교수님께 보낼 PDF</small></div></div>
+  </div>
+</div>
+</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ip-stats">
+      <div class="wrap">
+        <h2 class="ip-h2" data-chars>한 학기 동안<br />마진에 쌓이는 것들</h2>
+        <div class="grid">
+          <div class="stat"><p>기록된 지도 미팅</p><b data-count="14" data-unit="회">14<small>회</small></b><span class="spark" aria-hidden="true"><i style="--h:30;--k:0"></i><i style="--h:45;--k:1"></i><i style="--h:40;--k:2"></i><i style="--h:62;--k:3"></i><i style="--h:70;--k:4"></i><i style="--h:100;--k:5"></i></span></div>
+          <div class="stat"><p>정리된 피드백</p><b data-count="86" data-unit="개">86<small>개</small></b><span class="spark" aria-hidden="true"><i style="--h:20;--k:0"></i><i style="--h:38;--k:1"></i><i style="--h:52;--k:2"></i><i style="--h:60;--k:3"></i><i style="--h:84;--k:4"></i><i style="--h:100;--k:5"></i></span></div>
+          <div class="stat"><p>끝낸 할 일</p><b data-count="71" data-unit="개">71<small>개</small></b><span class="spark" aria-hidden="true"><i style="--h:18;--k:0"></i><i style="--h:30;--k:1"></i><i style="--h:48;--k:2"></i><i style="--h:58;--k:3"></i><i style="--h:76;--k:4"></i><i style="--h:100;--k:5"></i></span></div>
+          <div class="stat"><p>남겨 둔 원고 버전</p><b data-count="9" data-unit="개">9<small>개</small></b><span class="spark" aria-hidden="true"><i style="--h:22;--k:0"></i><i style="--h:34;--k:1"></i><i style="--h:44;--k:2"></i><i style="--h:56;--k:3"></i><i style="--h:78;--k:4"></i><i style="--h:100;--k:5"></i></span></div>
+        </div>
+        <p class="ip-note">* 한 학기를 가정한 예시 수치예요.</p>
+      </div>
+    </section>
+
+    <section class="ip-more wrap">
+      <h2>더 읽어보기</h2>
+      <div class="grid">
+        <a class="more-card rv" href="manuscript.html"><div class="slot" data-media="meetMore1"></div><small>원고 버전</small><h3>고친 문장이 모두 남아<br />어제의 원고로 언제든 돌아가요</h3><div class="tags"><span>수정 전후 비교</span><span>보존 파일</span></div></a>
+        <a class="more-card rv" style="--d:120" href="../lab/advisor.html"><div class="slot" data-media="meetMore2"></div><small>교수 검토</small><h3>바뀐 문장만 골라 보는<br />교수님의 검토 화면</h3><div class="tags"><span>검토 링크</span><span>검토 이력</span></div></a>
+      </div>
+    </section>
+  </main>
+
+  <footer data-site-footer></footer>
+</body>
+</html>

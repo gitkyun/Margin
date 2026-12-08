@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="학생이 보낸 링크 하나로, 바뀐 문장만 골라 검토하는 교수님의 화면." />
+  <meta name="theme-color" content="#101114" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="교수 검토 | 마진" />
+  <meta property="og:description" content="학생이 보낸 링크 하나로, 바뀐 문장만 골라 검토하는 교수님의 화면." />
+  <meta property="og:url" content="https://margin-intro.pages.dev/lab/advisor.html" />
+  <meta property="og:image" content="https://margin-intro.pages.dev/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>교수 검토 | 마진</title>
+  <link rel="icon" href="../assets/symbol-blue.svg" />
+  <link rel="stylesheet" href="../style.css?v=20261209f" />
+  <link rel="stylesheet" href="../inner.css?v=20261209f" />
+  <noscript><style>.rv{opacity:1!important;transform:none!important}.stat .spark i{transform:none!important}</style></noscript>
+  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../site.js?v=20261209f" defer></script>
+  <script src="../media.js?v=20261209f" defer></script>
+  <link rel="stylesheet" href="../padding.css?v=20261209f" />
+  <link rel="stylesheet" href="../mock.css?v=20261209f" />
+  <script src="../inner.js?v=20261209f" defer></script>
+  <script src="../vendor/motion.js?v=20261209f" defer></script>
+  <script src="../mock.js?v=20261209f" defer></script>
+  <script src="../glyph-field.js?v=20261209f" defer></script>
+</head>
+<!-- 토스 비즈니스 '토스페이' 페이지 구성(어두운 화면): 첫 화면 → 스크롤에 따라 밝아지는 문단 → 왼쪽 목차 + 점 머리말 구간들 → 보안 접는 목록 → 시작 3단계 → 더 읽어보기 -->
+<body data-theme="dark" data-section="연구실">
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="gnb" data-gnb></header>
+
+  <main id="main" class="ip">
+    <section class="ip-hero wrap">
+      <p class="ip-label rv">교수 검토</p>
+      <div class="ip-hero-row">
+        <h1 class="ip-title" data-chars>링크 하나로 여는<br />가벼운 지도</h1>
+        <p class="ip-desc rv" style="--d:200">가입하지 않아도 학생이 보낸 링크를 열면 끝이에요. <br />지난번과 달라진 문장만 골라 보고, 그 자리에서 답해 주세요.</p>
+      </div>
+      <div class="ip-media slot rv" style="--d:300" data-media="advHero"></div>
+      <div class="ip-acts">
+        <button class="ip-act" type="button" data-share>공유하기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="3.5" r="1.8"/><circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M5.6 7.1l4.8-2.7M5.6 8.9l4.8 2.7"/></svg></button>
+        <a class="ip-act" href="../index.html#s-advisor">서비스 바로가기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a>
+      </div>
+    </section>
+
+    <section class="ip-sec wrap">
+      <p class="fill-words" data-fill>학생이 원고를 보내면 교수님은 처음부터 다시 읽곤 했어요. 마진의 검토 화면은 지난 검토 이후 <strong>바뀐 문장과 남은 질문만</strong> 먼저 보여 드려요. 읽는 시간은 줄고, 답은 원고 바로 옆에 남아요.</p>
+    </section>
+
+    <div class="ip-doc wrap">
+      <nav class="toc" data-toc aria-label="이 페이지 목차">
+        <a href="#a1">검토 링크</a>
+        <a href="#a2">바뀐 문장만 보기</a>
+        <a href="#a3">검토 이력</a>
+        <a href="#a4">여러 학생 한눈에</a>
+        <a href="#a5">안전하게</a>
+        <a href="#a6">시작하기</a>
+      </nav>
+      <div>
+        <section id="a1" class="doc-sec">
+          <span class="dot-eye">검토 링크</span>
+          <h2 class="ip-h2" data-chars>가입 없이, 링크로 바로</h2>
+          <p class="ip-lead rv">학생이 '검토 요청'을 누르면 교수님 메일로 링크가 가요. 링크를 열면 원고, 지난 피드백, 학생의 질문이 한 화면에 있어요.</p>
+          <div class="ip-media dark rv dm-stage" data-mock="adv1">
+<div class="dm" role="group" aria-label="메일의 검토 링크를 열면 가입 없이 원고가 열리는 화면 예시">
+  <div class="dm-scene pd a1" data-theme="dark" data-aw="860" data-aw-m="360">
+    <section class="mk-sheet a1-mail" data-in>
+      <p class="a1-from"><span class="margin-brand-mark" aria-hidden="true"><img alt="" width="160" height="170" src="../assets/symbol-blue.svg"></span>마진 · 받은편지함 · 방금</p>
+      <h3 role="none">김민지 학생이 ‘2장 이론적 배경’ 검토를 부탁했어요</h3>
+      <p class="a1-desc">지난 미팅 뒤 고친 문장 12개와 질문 1개가 함께 왔어요.</p>
+      <div class="a1-cta"><button type="button" data-slot="button" data-variant="default" data-size="default" class="css-zp29gv"><span>검토 링크 열기</span><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M21.1364 12.6362C21.4879 12.2848 21.4879 11.7149 21.1364 11.3635L14.1365 4.36346C13.785 4.01199 13.2151 4.01199 12.8637 4.36346C12.5122 4.71493 12.5122 5.28478 12.8637 5.63625L18.3272 11.0999H3.50009C3.00304 11.0999 2.6001 11.5028 2.6001 11.9999C2.6001 12.4969 3.00304 12.8999 3.50009 12.8999H18.3272L12.8637 18.3635C12.5122 18.7149 12.5122 19.2848 12.8637 19.6363C13.2151 19.9877 13.785 19.9877 14.1365 19.6362L21.1364 12.6362Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg><div data-component="with-interaction" role="presentation" class="css-n78vlh"></div></button></div>
+      <p class="a1-note">가입하지 않아도 열려요 · 12월 13일까지</p>
+    </section>
+    <div class="mk-sheet a1-win" data-in>
+      <header class="mk-prof-top"><span class="mk-logo"><span class="margin-brand-mark" aria-hidden="true"><img alt="" width="160" height="170" src="../assets/symbol-blue.svg"></span><span class="margin-wordmark" role="img" aria-label="마진(Margin)"><img class="margin-theme-light" alt="" width="421" height="132" src="../assets/wordmark-blue.svg"><img class="margin-theme-dark" alt="" width="421" height="132" src="../assets/wordmark-white.svg"></span></span><span class="mk-prof-from"><span class="ds-avatar" data-tone="brand" aria-hidden="true" style="--_s: 24px;">김</span>김민지가 보낸 원고 · 12월 6일</span><span class="mk-prof-note">가입하지 않아도 읽고 답할 수 있어요</span></header>
+      <main class="mk-prof-main" role="none">
+        <p class="mk-overline">대학원생 연구 기록 경험 · 제8차 논문 지도 전</p>
+        <h1 class="mk-display" role="none">2장 이론적 배경</h1>
+        <section class="mk-prof-recap">
+          <h2 role="none">지난번 말씀과 반영</h2>
+          <ol>
+            <li data-done data-in><span class="mk-no">7-1</span><div><p>비교 기준을 셋으로 줄여 보세요.</p><small>→ 방법·참여 맥락·자료의 세부 수준 셋으로 줄였어요.</small></div><span class="ds-badge css-1kzuc74" data-tone="positive" data-variant="soft" data-size="sm"><span data-role="content-badge-text">반영</span></span></li>
+            <li data-done data-in><span class="mk-no">7-2</span><div><p>‘자료의 세부 수준’부터 정의해 주세요.</p><small>→ 2.3 첫 문단에 정의를 넣었어요.</small></div><span class="ds-badge css-1kzuc74" data-tone="positive" data-variant="soft" data-size="sm"><span data-role="content-badge-text">반영</span></span></li>
+            <li data-in><span class="mk-no">7-4</span><div><p>표 2-1을 본문 앞으로 옮겨 주세요.</p><small>→ 옮겨도 될지 여쭤보고 싶어요.</small></div><span class="ds-badge css-ep30lf" data-tone="cautionary" data-variant="soft" data-size="sm"><span data-role="content-badge-text">질문</span></span></li>
+          </ol>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+</div>
+          <div class="ip-acts"><button class="ip-act" type="button" data-share="a1">공유하기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="3.5" r="1.8"/><circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M5.6 7.1l4.8-2.7M5.6 8.9l4.8 2.7"/></svg></button></div>
+        </section>
+
+        <section id="a2" class="doc-sec">
+          <span class="dot-eye">바뀐 문장만 보기</span>
+          <h2 class="ip-h2" data-chars>지난번과 달라진 곳부터</h2>
+          <p class="ip-lead rv">고친 문장은 표시되어 있고, 고치지 않은 피드백은 '남음'으로 따로 모여요. 문장 옆에 바로 의견을 달면 학생의 할 일로 이어져요.</p>
+          <div class="ip-media dark rv dm-stage" data-mock="adv2">
+<div class="dm" role="group" aria-label="바뀐 문장만 골라 보고 문장에 의견을 남기는 검토 화면 예시">
+  <div class="dm-scene pd a2" data-theme="dark" data-aw="820" data-aw-m="360">
+    <div class="mk-sheet a2-win" data-in>
+      <header class="a2-top"><div><p class="mk-overline">김민지 · 2장 이론적 배경</p><h3 role="none">v7 · 지난번 원고와 비교</h3></div>
+        <div role="radiogroup" aria-label="보기 방식" class="ds-segmented" data-size="small" data-ready="true">
+          <span class="ds-segmented-lens" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" class="ds-segmented-item" data-value="all"><span class="ds-segmented-item-content"><span class="ds-segmented-item-label">전체</span></span></button>
+          <button type="button" role="radio" aria-checked="false" class="ds-segmented-item" data-value="chg"><span class="ds-segmented-item-content"><span class="ds-segmented-item-label">바뀐 곳만</span><small class="segment-count">2</small></span></button>
+        </div>
+      </header>
+      <article class="mk-paper is-plain a2-doc">
+        <p class="a2-same">2.1절에서는 대학원생이 지도 미팅을 기록하는 방식을 살펴보았다. 기록은 대부분 개인 메모와 녹음 파일로 흩어져 있었다.</p>
+        <p class="a2-chg">선행연구는 <mark class="mk-mark">방법, 참여 맥락, 자료의 세부 수준 세 가지로 좁혀</mark> 비교하였다. <span class="ds-badge css-1kzuc74" data-tone="positive" data-variant="soft" data-size="sm"><span data-role="content-badge-text">7-1 반영</span></span></p>
+        <p class="a2-same">기존 연구는 인터뷰와 관찰 자료를 중심으로 참여자의 경험을 설명하였다.</p>
+        <p class="a2-chg"><mark class="mk-mark">‘자료의 세부 수준’은 요약·발화·장면 가운데 어느 단위까지 기록했는지를 뜻한다.</mark> <span class="ds-badge css-1kzuc74" data-tone="positive" data-variant="soft" data-size="sm"><span data-role="content-badge-text">7-2 반영</span></span></p>
+        <p class="mk-unchanged a2-unch">2.4 이후는 지난번과 같아요</p>
+      </article>
+      <div class="mk-sheet a2-cmt" data-in><p class="a2-who"><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 24px;">박</span>박교수님 · 문장에 남긴 의견</p><p class="a2-typed">좋아졌어요. 표 2-1만 본문 앞으로 옮겨 주세요.</p><div class="a2-send"><button type="button" data-slot="button" data-variant="glass-primary" data-size="sm" class="ds-glass-button" data-tint="brand"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M9.49915 3.94938C8.73148 3.53441 8.10174 3.194 7.59663 2.97613C7.11041 2.7664 6.54452 2.57747 5.97617 2.69973C5.22447 2.86143 4.59575 3.37349 4.28527 4.07691C4.05051 4.60876 4.12099 5.20117 4.22796 5.71978C4.33909 6.25853 4.545 6.94415 4.79601 7.77992L6.06333 11.9999L4.796 16.2198C4.545 17.0556 4.33909 17.7412 4.22796 18.28C4.12099 18.7986 4.05051 19.391 4.28527 19.9228C4.59575 20.6262 5.22447 21.1383 5.97617 21.3C6.54452 21.4223 7.11041 21.2333 7.59663 21.0236C8.10173 20.8057 8.73146 20.4653 9.4991 20.0504L20.3589 14.1802C20.7523 13.9675 21.1007 13.7792 21.3646 13.6037C21.6293 13.4277 21.9462 13.1792 22.1238 12.7921C22.3545 12.2891 22.3545 11.7106 22.1238 11.2076C21.9462 10.8205 21.6293 10.572 21.3646 10.396C21.1007 10.2205 20.7523 10.0322 20.3589 9.81955L9.49915 3.94938ZM5.90624 5.21858C5.75233 4.7061 6.29547 4.26374 6.76619 4.51818L20.4444 11.9118C20.4689 11.9251 20.4786 11.9378 20.4841 11.9475C20.4912 11.9599 20.4969 11.978 20.4969 11.9998C20.4969 12.0217 20.4912 12.0397 20.4841 12.0521C20.4786 12.0618 20.4689 12.0745 20.4444 12.0878L6.76619 19.4814C6.29547 19.7359 5.75233 19.2935 5.90624 18.781L7.67244 12.8999H12.9998C13.4969 12.8999 13.8998 12.4969 13.8998 11.9999C13.8998 11.5028 13.4969 11.0999 12.9998 11.0999H7.67248L5.90624 5.21858Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>학생에게 보내기</button></div></div>
+    </div>
+    <div class="ds-glass m-toast a2-toast" data-material="regular" data-in><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" class="css-0"><path d="M2.10004 11.9996C2.10004 6.53199 6.5324 2.09961 12 2.09961C17.4676 2.09961 21.9 6.53199 21.9 11.9996C21.9 17.4672 17.4676 21.8996 12 21.8996C6.5324 21.8996 2.10004 17.4672 2.10004 11.9996ZM16.6467 9.87545C16.9924 9.51829 16.9831 8.94852 16.6259 8.60283C16.2688 8.25713 15.699 8.26642 15.3533 8.62357L10.6774 13.4545L8.64757 11.3517C8.30236 10.9941 7.73261 10.984 7.37498 11.3292C7.01736 11.6745 7.0073 12.2442 7.3525 12.6018L10.029 15.3746C10.1984 15.5501 10.4319 15.6493 10.6759 15.6495C10.9199 15.6497 11.1535 15.5508 11.3232 15.3754L16.6467 9.87545Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>학생의 할 일로 보냈어요</div>
+  </div>
+</div>
+</div>
+        </section>
+
+        <section id="a3" class="doc-sec">
+          <div class="doc-two">
+            <div>
+              <span class="dot-eye">검토 이력</span>
+              <h2 class="ip-h2" data-chars>한 학기 지도가<br />한 줄로 이어져요</h2>
+            </div>
+            <p class="ip-lead rv">언제 어떤 피드백을 드렸고, 학생이 그것을 어떻게 반영했는지 시간순으로 남아요. 학위 심사 전에 지도 과정을 돌아볼 때도 편해요.</p>
+          </div>
+          <div class="ip-media dark rv dm-stage" data-mock="adv3">
+<div class="dm" role="group" aria-label="한 학기 지도 이력 예시: 피드백과 반영이 시간순으로 이어짐">
+  <div class="dm-scene pd a3" data-theme="dark" data-aw="860" data-aw-m="360">
+    <div class="a3-sum" data-in>
+      <div><p>드린 피드백</p><b><span class="a3-c1">24</span><small>개</small></b></div>
+      <div><p>반영한 피드백</p><b><span class="a3-c2">21</span><small>개</small></b></div>
+      <div><p>반영까지 평균</p><b><span class="a3-c3">4</span><small>일</small></b></div>
+    </div>
+    <div class="a3-map">
+      <span class="a3-lab" style="top:28%"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" class="css-0"><path d="M12.0001 4.1501C7.66464 4.1501 4.15009 7.66466 4.15009 12.0001C4.15009 16.3355 7.66464 19.8501 12.0001 19.8501C13.3613 19.8501 14.6392 19.5044 15.7533 18.8966C15.9574 18.7853 16.1967 18.7572 16.4211 18.8184L18.5355 19.3951C18.9953 19.5205 19.2801 19.5972 19.4892 19.6341C19.5636 19.6473 19.6106 19.6517 19.637 19.6531C19.643 19.6484 19.6484 19.643 19.6531 19.6371C19.6516 19.6107 19.6472 19.5636 19.6341 19.4893C19.5972 19.2802 19.5204 18.9953 19.395 18.5356L18.8184 16.4211C18.7572 16.1968 18.7852 15.9575 18.8965 15.7533C19.5043 14.6392 19.85 13.3614 19.85 12.0001C19.85 7.66466 16.3355 4.1501 12.0001 4.1501ZM2.3501 12.0001C2.3501 6.67055 6.67053 2.3501 12.0001 2.3501C17.3296 2.3501 21.65 6.67055 21.65 12.0001C21.65 13.5384 21.2894 14.9948 20.6476 16.2873L21.1419 18.0998C21.2538 18.5099 21.3536 18.8758 21.4067 19.1763C21.4604 19.4809 21.4971 19.867 21.3498 20.2526C21.1569 20.7579 20.7578 21.157 20.2525 21.3499C19.8669 21.4971 19.4808 21.4605 19.1763 21.4067C18.8757 21.3537 18.5099 21.2539 18.0998 21.142L16.2872 20.6476C14.9948 21.2895 13.5384 21.6501 12.0001 21.6501C6.67053 21.6501 2.3501 17.3296 2.3501 12.0001Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>피드백</span><span class="a3-lab" style="top:76%"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" class="css-0"><path d="M16.5466 9.77594C16.8923 9.41878 16.883 8.84901 16.5259 8.50331C16.1687 8.15762 15.599 8.16691 15.2533 8.52406L10.5773 13.355L8.54751 11.2522C8.2023 10.8946 7.63255 10.8845 7.27492 11.2297C6.9173 11.5749 6.90724 12.1447 7.25244 12.5023L9.9289 15.2751C10.0984 15.4506 10.3318 15.5498 10.5758 15.55C10.8198 15.5502 11.0534 15.4513 11.2231 15.2759L16.5466 9.77594Z" fill="currentColor"></path><path d="M11.9 2C6.43236 2 2 6.43238 2 11.9C2 17.3676 6.43236 21.8 11.9 21.8C17.3676 21.8 21.7999 17.3676 21.7999 11.9C21.7999 6.43238 17.3676 2 11.9 2ZM3.79999 11.9C3.79999 7.42649 7.42647 3.8 11.9 3.8C16.3735 3.8 19.9999 7.42649 19.9999 11.9C19.9999 16.3735 16.3735 20 11.9 20C7.42647 20 3.79999 16.3735 3.79999 11.9Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>반영</span>
+      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="a3-track" d="M90 28 H1000" vector-effect="non-scaling-stroke"/><path class="a3-track" d="M90 76 H1000" vector-effect="non-scaling-stroke"/><path class="a3-link" d="M120 28 C120 52 160 52 160 76" vector-effect="non-scaling-stroke"/><path class="a3-link" d="M210 28 C210 52 260 52 260 76" vector-effect="non-scaling-stroke"/><path class="a3-link" d="M330 28 C330 52 360 52 360 76" vector-effect="non-scaling-stroke"/><path class="a3-link" d="M420 28 C420 52 490 52 490 76" vector-effect="non-scaling-stroke"/><path class="a3-link" d="M550 28 C550 52 590 52 590 76" vector-effect="non-scaling-stroke"/><path class="a3-link" d="M750 28 C750 52 800 52 800 76" vector-effect="non-scaling-stroke"/><path class="a3-link" d="M840 28 C840 52 880 52 880 76" vector-effect="non-scaling-stroke"/></svg>
+      <button class="a3-n" type="button" style="left:12%;top:28%" data-tip="9월 8일 · 제2차 미팅|연구 질문 범위 좁히기|9월 12일 v4에서 반영" aria-label="9월 8일 · 제2차 미팅 피드백: 연구 질문 범위 좁히기. 9월 12일 v4에서 반영"></button><button class="a3-n is-ok" type="button" style="left:16%;top:76%" data-tip="9월 12일 v4에서 반영|연구 질문 범위 좁히기|9월 8일 · 제2차 미팅 피드백" aria-label="9월 12일 v4에서 반영: 연구 질문 범위 좁히기"></button><button class="a3-n" type="button" style="left:21%;top:28%" data-tip="9월 22일 · 제3차 미팅|핵심 개념 정의 추가|9월 27일 v6에서 반영" aria-label="9월 22일 · 제3차 미팅 피드백: 핵심 개념 정의 추가. 9월 27일 v6에서 반영"></button><button class="a3-n is-ok" type="button" style="left:26%;top:76%" data-tip="9월 27일 v6에서 반영|핵심 개념 정의 추가|9월 22일 · 제3차 미팅 피드백" aria-label="9월 27일 v6에서 반영: 핵심 개념 정의 추가"></button><button class="a3-n" type="button" style="left:33%;top:28%" data-tip="10월 6일 · 카톡 피드백|표 1-1 출처 넣기|10월 8일 v8에서 반영" aria-label="10월 6일 · 카톡 피드백: 표 1-1 출처 넣기. 10월 8일 v8에서 반영"></button><button class="a3-n is-ok" type="button" style="left:36%;top:76%" data-tip="10월 8일 v8에서 반영|표 1-1 출처 넣기|10월 6일 · 카톡 피드백" aria-label="10월 8일 v8에서 반영: 표 1-1 출처 넣기"></button><button class="a3-n" type="button" style="left:42%;top:28%" data-tip="10월 20일 · 제4차 미팅|연구 방법 절차 다시 쓰기|10월 30일 v11에서 반영" aria-label="10월 20일 · 제4차 미팅 피드백: 연구 방법 절차 다시 쓰기. 10월 30일 v11에서 반영"></button><button class="a3-n is-ok" type="button" style="left:49%;top:76%" data-tip="10월 30일 v11에서 반영|연구 방법 절차 다시 쓰기|10월 20일 · 제4차 미팅 피드백" aria-label="10월 30일 v11에서 반영: 연구 방법 절차 다시 쓰기"></button><button class="a3-n" type="button" style="left:55%;top:28%" data-tip="11월 3일 · 제5차 미팅|면담 질문 순서 바꾸기|11월 7일 v14에서 반영" aria-label="11월 3일 · 제5차 미팅 피드백: 면담 질문 순서 바꾸기. 11월 7일 v14에서 반영"></button><button class="a3-n is-ok" type="button" style="left:59%;top:76%" data-tip="11월 7일 v14에서 반영|면담 질문 순서 바꾸기|11월 3일 · 제5차 미팅 피드백" aria-label="11월 7일 v14에서 반영: 면담 질문 순서 바꾸기"></button><button class="a3-n" type="button" style="left:66%;top:28%" data-tip="11월 17일 · 제6차 미팅|선행연구 하나 더 찾기|아직 남아 있어요" aria-label="11월 17일 · 제6차 미팅 피드백: 선행연구 하나 더 찾기. 아직 남아 있어요"></button><button class="a3-n" type="button" style="left:75%;top:28%" data-tip="11월 28일 · 제7차 미팅|비교 기준을 세 개로 줄이기|12월 3일 v26에서 반영" aria-label="11월 28일 · 제7차 미팅 피드백: 비교 기준을 세 개로 줄이기. 12월 3일 v26에서 반영"></button><button class="a3-n is-ok" type="button" style="left:80%;top:76%" data-tip="12월 3일 v26에서 반영|비교 기준을 세 개로 줄이기|11월 28일 · 제7차 미팅 피드백" aria-label="12월 3일 v26에서 반영: 비교 기준을 세 개로 줄이기"></button><button class="a3-n" type="button" style="left:84%;top:28%" data-tip="11월 28일 · 제7차 미팅|‘자료의 세부 수준’ 먼저 정의|12월 4일 v27에서 반영" aria-label="11월 28일 · 제7차 미팅 피드백: ‘자료의 세부 수준’ 먼저 정의. 12월 4일 v27에서 반영"></button><button class="a3-n is-ok" type="button" style="left:88%;top:76%" data-tip="12월 4일 v27에서 반영|‘자료의 세부 수준’ 먼저 정의|11월 28일 · 제7차 미팅 피드백" aria-label="12월 4일 v27에서 반영: ‘자료의 세부 수준’ 먼저 정의"></button>
+      <span class="a3-mon" style="left:12%">9월</span><span class="a3-mon" style="left:35%">10월</span><span class="a3-mon" style="left:58%">11월</span><span class="a3-mon" style="left:82%">12월</span>
+      <div class="ds-glass a3-tip" data-material="regular" aria-hidden="true"><small></small><b></b><span></span></div>
+    </div>
+  </div>
+</div>
+</div>
+        </section>
+
+        <section id="a4" class="doc-sec">
+          <span class="dot-eye">여러 학생 한눈에</span>
+          <h2 class="ip-h2" data-chars>연구실 학생들의 원고를<br />한 화면에서</h2>
+          <p class="ip-lead rv">검토를 기다리는 원고, 마감이 가까운 원고, 오래 소식이 없는 원고를 나눠 보여 드려요. 누구에게 먼저 답할지 고민하지 않아도 돼요.</p>
+          <div class="ip-media dark rv dm-stage" data-mock="adv4">
+<div class="dm" role="group" aria-label="연구실 학생 원고를 상태별로 한 화면에서 보는 예시">
+  <div class="dm-scene pd a4" data-theme="dark" data-aw="900" data-aw-m="360">
+    <div class="a4-cols">
+      <section class="mk-sheet a4-col" data-in><header class="ds-section-head"><button type="button" class="a4-h" aria-pressed="false"><span class="a4-dot is-blue"></span><span class="ds-section-title">검토 기다림</span><span class="ds-section-count a4-c1">3</span></button></header>
+        <ul class="ds-list">
+          <li class="a4-new"><div class="ds-row" data-lead="true"><span class="ds-row-lead"><span class="ds-avatar" data-tone="brand" aria-hidden="true" style="--_s: 32px;">김</span></span><span class="ds-row-body"><span class="ds-row-title">김민지 · 2장 이론적 배경</span><span class="ds-row-meta">방금 · 고친 문장 12</span></span><span class="ds-row-trail"><span class="ds-badge css-1l3x3e1" data-tone="active" data-variant="soft" data-size="sm"><span class="ds-badge-dot" aria-hidden="true"></span><span data-role="content-badge-text">새 요청</span></span></span></div></li>
+          <li><div class="ds-row" data-lead="true"><span class="ds-row-lead"><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 32px;">이</span></span><span class="ds-row-body"><span class="ds-row-title">이도윤 · 연구계획서</span><span class="ds-row-meta">3일 전</span></span></div></li>
+          <li><div class="ds-row" data-lead="true"><span class="ds-row-lead"><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 32px;">박</span></span><span class="ds-row-body"><span class="ds-row-title">박서연 · 4장 결과</span><span class="ds-row-meta">5일 전</span></span></div></li>
+        </ul></section>
+      <section class="mk-sheet a4-col" data-in><header class="ds-section-head"><button type="button" class="a4-h" aria-pressed="false"><span class="a4-dot is-red"></span><span class="ds-section-title">마감 임박</span><span class="ds-section-count a4-c2">2</span></button></header>
+        <ul class="ds-list">
+          <li><div class="ds-row" data-lead="true"><span class="ds-row-lead"><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 32px;">최</span></span><span class="ds-row-body"><span class="ds-row-title">최하준 · 심사본</span><span class="ds-row-meta">심사 12월 9일</span></span><span class="ds-row-trail"><span class="ds-badge css-139sds8" data-tone="negative" data-variant="soft" data-size="sm"><span data-role="content-badge-text">D-3</span></span></span></div></li>
+          <li><div class="ds-row" data-lead="true"><span class="ds-row-lead"><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 32px;">정</span></span><span class="ds-row-body"><span class="ds-row-title">정유나 · 학회 발표문</span><span class="ds-row-meta">제출 12월 12일</span></span><span class="ds-row-trail"><span class="ds-badge css-hnf4su" data-tone="neutral" data-variant="soft" data-size="sm"><span data-role="content-badge-text">D-6</span></span></span></div></li>
+        </ul></section>
+      <section class="mk-sheet a4-col" data-in><header class="ds-section-head"><button type="button" class="a4-h" aria-pressed="false"><span class="a4-dot is-gray"></span><span class="ds-section-title">소식 없음</span><span class="ds-section-count a4-c3">1</span></button></header>
+        <ul class="ds-list">
+          <li><div class="ds-row" data-lead="true"><span class="ds-row-lead"><span class="ds-avatar" data-tone="neutral" aria-hidden="true" style="--_s: 32px;">한</span></span><span class="ds-row-body"><span class="ds-row-title">한지우 · 3장 연구 방법</span><span class="ds-row-meta">3주째 새 기록 없음</span></span></div></li>
+        </ul></section>
+    </div>
+    <p class="ds-glass m-note a4-rec" data-material="regular" data-in><span class="margin-mascot" style="--mascot-size: 28px;" aria-hidden="true"><img src="../assets/mascot/08_idea.webp" alt="" width="192" height="192" decoding="async" draggable="false" /></span><span>먼저 답할 순서 · 최하준 → 김민지 → 이도윤</span></p>
+  </div>
+</div>
+</div>
+        </section>
+
+        <section id="a5" class="doc-sec">
+          <div class="doc-two">
+            <div>
+              <span class="dot-eye">안전하게</span>
+              <h2 class="ip-h2" data-chars>원고는 연구자의 것</h2>
+            </div>
+            <p class="ip-lead rv">아직 발표하지 않은 연구가 밖으로 새지 않도록, 링크를 여는 사람과 기간을 학생이 정해요.</p>
+          </div>
+          <div style="margin-top:44px">
+            <div class="acc open"><button type="button">본인 확인 후 열리는 검토 링크<i aria-hidden="true"></i></button><div class="acc-panel"><div><p>링크를 처음 열 때 학교 메일로 한 번 확인해요. 확인한 기기에서는 다시 묻지 않아요.</p></div></div></div>
+            <div class="acc"><button type="button">기간이 지나면 닫히는 링크<i aria-hidden="true"></i></button><div class="acc-panel"><div><p>학생이 정한 기간이 지나면 링크는 자동으로 닫히고, 필요하면 다시 열 수 있어요.</p></div></div></div>
+            <div class="acc"><button type="button">학습에 쓰이지 않는 원고<i aria-hidden="true"></i></button><div class="acc-panel"><div><p>원고와 피드백은 연구 도우미의 학습 자료로 쓰이지 않아요. 계정을 지우면 원고도 함께 지워져요.</p></div></div></div>
+          </div>
+        </section>
+
+        <section id="a6" class="doc-sec">
+          <span class="dot-eye">시작하기</span>
+          <h2 class="ip-h2" data-chars>연구실에 들이는 세 걸음</h2>
+          <ol class="steps3">
+            <li class="rv"><b>01</b><h3>학생이 원고를 올려요</h3><p>쓰던 파일을 그대로 올리면 절과 문장이 나뉘어 정리돼요.</p></li>
+            <li class="rv" style="--d:100"><b>02</b><h3>검토 요청을 보내요</h3><p>교수님 메일 주소만 적으면 검토 링크가 가요.</p></li>
+            <li class="rv" style="--d:200"><b>03</b><h3>링크에서 답해요</h3><p>달아 주신 의견은 학생의 할 일로 바로 이어져요.</p></li>
+          </ol>
+          <div class="ip-acts">
+            <a class="ip-act" href="mailto:hello@margin.example">연구실 도입 문의 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="ip-more wrap">
+      <h2>더 읽어보기</h2>
+      <div class="grid">
+        <a class="more-card rv" href="../service/meeting.html"><div class="slot" data-media="advMore1"></div><small>미팅 기록</small><h3>지도 미팅의 모든 말을<br />놓치지 않게</h3><div class="tags"><span>받아쓰기</span><span>세 줄 요약</span></div></a>
+        <a class="more-card rv" style="--d:120" href="../service/manuscript.html"><div class="slot" data-media="advMore2"></div><small>원고 버전</small><h3>고친 문장은 남기고<br />원고는 앞으로</h3><div class="tags"><span>수정 전후 비교</span><span>연구 도우미</span></div></a>
+      </div>
+    </section>
+  </main>
+
+  <footer data-site-footer></footer>
+</body>
+</html>

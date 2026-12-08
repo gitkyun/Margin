@@ -1,0 +1,24 @@
+<!-- page: service/meeting.html stage: "ip-shot" -->
+<div class="dm" role="group" aria-label="피드백을 할 일로 보내는 화면 예시">
+  <div class="dm-scene pd m2c" data-aw="680" data-aw-m="360">
+    <section class="mk-sheet m2c-fb" data-in>
+      <header class="ds-section-head"><h2 class="ds-section-title">피드백</h2><span class="ds-section-count">3</span></header>
+      <ol class="mk-recap">
+        <li><span class="mk-no">7-1</span><span class="mk-recap-text">비교 기준을 셋으로 줄이기</span></li>
+        <li><span class="mk-no">7-3</span><span class="mk-recap-text">인터뷰 대상 2학기 이상으로</span></li>
+        <li><span class="mk-no">7-4</span><span class="mk-recap-text">표 2-1을 본문 앞으로</span></li>
+      </ol>
+      <footer class="m2c-foot">{{btn default 할_일로_보내기 arrow-right}}</footer>
+    </section>
+    <section class="mk-sheet m2c-todo" data-in>
+      <header class="ds-section-head"><h2 class="ds-section-title">할 일</h2><span class="ds-section-count m2c-n">3</span><span class="ds-section-action"><button type="button" class="ds-text-action" tabindex="-1">모두 보기{{i chevron-right 20}}</button></span></header>
+      <p class="m2c-empty">아직 할 일이 없어요.</p>
+      <ul class="ds-list">
+        <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead">{{cb off}}</span><span class="ds-row-body"><span class="ds-row-title">비교 기준을 세 개로 줄여 2.3 고치기</span><span class="ds-row-meta">제7차 미팅 · 7-1</span></span><span class="ds-row-trail">{{badge cautionary 오늘}}</span></div></li>
+        <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead">{{cb off}}</span><span class="ds-row-body"><span class="ds-row-title">참여자 모집 문구 2학기 이상으로</span><span class="ds-row-meta">제7차 미팅 · 7-3</span></span><span class="ds-row-trail">12월 3일</span></div></li>
+        <li data-in><div class="ds-row" data-lead="true"><span class="ds-row-lead">{{cb off}}</span><span class="ds-row-body"><span class="ds-row-title">표 2-1을 본문 앞으로 옮기기</span><span class="ds-row-meta">제7차 미팅 · 7-4</span></span><span class="ds-row-trail">미팅 전</span></div></li>
+      </ul>
+    </section>
+    <div class="ds-glass m-toast m2c-toast" data-material="regular" data-in>{{i check-circle 20 fill}}할 일 3개를 만들었어요<button type="button" class="m-toast-act" tabindex="-1">되돌리기</button></div>
+  </div>
+</div>

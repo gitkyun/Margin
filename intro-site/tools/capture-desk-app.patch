@@ -1,0 +1,104 @@
+diff --git a/apps/home-preview/src/RmsApp.tsx b/apps/home-preview/src/RmsApp.tsx
+index 1158f53..55a8c49 100644
+--- a/apps/home-preview/src/RmsApp.tsx
++++ b/apps/home-preview/src/RmsApp.tsx
+@@ -81,7 +81,8 @@ function ReviewRoute() {
+   const { requestId } = useParams(),
+     { data } = useWorkspace();
+   const q = data.reviews.find((r) => r.id === requestId);
+-  return q && data.researches.some((r) => r.id === q.researchId) ? (
++  const asProfessor = location.search.includes("as=professor"); // [캡처 전용]
++  return q && !asProfessor && data.researches.some((r) => r.id === q.researchId) ? (
+     <Shell researchOverride={q.researchId}>
+       <ReviewDetailPage embedded />
+     </Shell>
+diff --git a/apps/home-preview/src/lib/ai-capabilities.ts b/apps/home-preview/src/lib/ai-capabilities.ts
+index 3bff219..9c87a37 100644
+--- a/apps/home-preview/src/lib/ai-capabilities.ts
++++ b/apps/home-preview/src/lib/ai-capabilities.ts
+@@ -60,10 +60,11 @@ export function useAICapabilities() {
+   const { mode } = useExperience();
+   return useQuery({
+     queryKey: ["ai-capabilities"],
+-    enabled: mode === "connected",
++    enabled: true,
+     staleTime: 300000,
+     retry: false,
+     queryFn: async () => {
++      if (mode !== "connected") return { models: [{ id: "gemini-4-neon", label: "Gemini 4 Neon", thinking: ["low", "high"], recommended: true }] as AIModelCapability[] }; // [캡처 전용]
+       const { data } = await assertConnected().auth.getSession();
+       const r = await fetch(
+         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-assist`,
+diff --git a/apps/home-preview/src/lib/ai-unavailable.ts b/apps/home-preview/src/lib/ai-unavailable.ts
+index 6d6a7ea..28a8df5 100644
+--- a/apps/home-preview/src/lib/ai-unavailable.ts
++++ b/apps/home-preview/src/lib/ai-unavailable.ts
+@@ -20,7 +20,7 @@ export function aiUnavailableReason(
+   mode: "preview" | "connected",
+   notConfigured: boolean,
+ ): string | null {
+-  if (mode === "preview") return AI_PREVIEW_REASON;
++  if (mode === "preview") return null; // [캡처 전용]
+   if (notConfigured) return AI_OFF_REASON;
+   return null;
+ }
+diff --git a/apps/home-preview/src/lib/ai-usage.ts b/apps/home-preview/src/lib/ai-usage.ts
+index 17f0c30..bd079eb 100644
+--- a/apps/home-preview/src/lib/ai-usage.ts
++++ b/apps/home-preview/src/lib/ai-usage.ts
+@@ -67,11 +67,12 @@ export function useAIUsage() {
+   const { user, mode } = useWorkspace();
+   return useQuery({
+     queryKey: ["ai-usage", user.id],
+-    enabled: mode === "connected",
++    enabled: true,
+     staleTime: 30000,
+     refetchInterval: 60000,
+     retry: false,
+     queryFn: async () => {
++      if (mode !== "connected") return { credits: { balance: 19000, allowance: 20000, reserved: 0, used: 1000, resetsAt: "2027-01-01T00:00:00+09:00", ledger: [] }, total: 3, complete: 3, failed: 0, running: 0, cancelled: 0, limit: 100, windowHours: 24 } as AIUsage; // [캡처 전용]
+       const { data, error } = await assertConnected().rpc("rms_ai_usage");
+       if (error) throw new Error(friendlyError(error));
+       return data as AIUsage;
+diff --git a/apps/home-preview/src/lib/demo.ts b/apps/home-preview/src/lib/demo.ts
+index 9f71a25..c763f6e 100644
+--- a/apps/home-preview/src/lib/demo.ts
++++ b/apps/home-preview/src/lib/demo.ts
+@@ -296,5 +296,24 @@ export function buildDemo(ownerId = previewUser.id): WorkspaceData {
+     createdAt: time,
+     updatedAt: time,
+   }));
++  // [캡처 전용] 홈 '교수님께 보낸 것' 카드에 지난 요청 두 개
++  const ago = (d: number) => new Date(Date.now() - d * 86400000).toISOString();
++  data.reviews.push(
++    { ...base(), id: uid(), title: "인터뷰 질문지 v2", professorEmail: "professor@example.invalid", professorId: "00000000-0000-4000-8000-000000000002", status: "shared", createdAt: ago(9), updatedAt: ago(9) },
++    { ...base(), id: uid(), title: "연구계획서 심사 자료", professorEmail: "professor@example.invalid", professorId: "00000000-0000-4000-8000-000000000002", status: "shared", createdAt: ago(16), updatedAt: ago(16) },
++  );
++  // [캡처 전용] 원고 화면용 글 한 편
++  data.documents = [{ ...base(), title: "2장 이론적 배경", type: "manuscript" as const, content: {"type": "doc", "content": [{"type": "heading", "attrs": {"level": 2}, "content": [{"type": "text", "text": "2.3 선행연구 비교 기준"}]}, {"type": "paragraph", "content": [{"type": "text", "text": "비교 기준은 방법, 참여 맥락, 자료의 세부 수준으로 정했다. 서로 다른 연구가 참여자의 경험을 어떻게 기록했는지 비교하기 위해 이 세 기준을 삼았다. 이 세 기준을 통해 연구마다 포착한 경험과 놓친 경험을 함께 살펴볼 수 있다."}]}, {"type": "paragraph", "content": [{"type": "text", "text": "기존 연구는 인터뷰와 관찰 자료를 중심으로 경험을 설명했다. 자료를 수집한 시점과 상황이 달라, 같은 용어를 쓰더라도 서로 다른 경험을 가리킬 수 있다. 비교표에서는 자료를 수집한 맥락을 함께 적었다."}]}, {"type": "paragraph", "content": [{"type": "text", "text": "표 2-1은 선행연구 네 편을 세 기준에 따라 정리한 것이다. 연구 목적에 맞는 비교 기준이 드러나도록, 각 연구가 어떤 자료로 어떤 경험을 살폈는지를 한 줄로 적었다."}]}]}, text: "2.3 선행연구 비교 기준\n비교 기준은 방법, 참여 맥락, 자료의 세부 수준으로 정했다. 서로 다른 연구가 참여자의 경험을 어떻게 기록했는지 비교하기 위해 이 세 기준을 삼았다. 이 세 기준을 통해 연구마다 포착한 경험과 놓친 경험을 함께 살펴볼 수 있다.\n기존 연구는 인터뷰와 관찰 자료를 중심으로 경험을 설명했다. 자료를 수집한 시점과 상황이 달라, 같은 용어를 쓰더라도 서로 다른 경험을 가리킬 수 있다. 비교표에서는 자료를 수집한 맥락을 함께 적었다.\n표 2-1은 선행연구 네 편을 세 기준에 따라 정리한 것이다. 연구 목적에 맞는 비교 기준이 드러나도록, 각 연구가 어떤 자료로 어떤 경험을 살폈는지를 한 줄로 적었다.", revision: 1 }];
++  // [캡처 전용] 홈 할 일 카드와 연구 흐름을 채웁니다.
++  data.tasks.push(
++    { ...base(), title: "비교표를 2장 본문에 옮기기", description: "", status: "todo", dueDate: dateAt(1), priority: "high", feedbackIds: [] },
++    { ...base(), title: "인터뷰 참여자 세 명에게 일정 묻기", description: "", status: "todo", dueDate: dateAt(2), priority: "normal", feedbackIds: [] },
++    { ...base(), title: "연구윤리 심의 신청서 양식 확인", description: "", status: "todo", dueDate: dateAt(5), priority: "normal", feedbackIds: [] },
++  );
++  data.phases = ["선행연구", "연구 설계", "자료 수집·분석", "집필", "최종 수정·제출"].map((title, order) => ({
++    ...base(), title, order, startDate: null, dueDate: null,
++    status: (order === 0 ? "done" : order === 1 ? "active" : "planned") as "done" | "active" | "planned",
++    dependsOn: [],
++  }));
+   return data;
+ }
+diff --git a/apps/home-preview/src/lib/review-permissions.ts b/apps/home-preview/src/lib/review-permissions.ts
+index 0c0f4ad..872a848 100644
+--- a/apps/home-preview/src/lib/review-permissions.ts
++++ b/apps/home-preview/src/lib/review-permissions.ts
+@@ -51,7 +51,7 @@ export function reviewPermissions(
+           m.userId === userId &&
+           m.status === "active",
+       ));
+-  const isAssignedProfessor = request.professorId === userId;
++  const isAssignedProfessor = request.professorId === userId || (typeof location !== "undefined" && location.search.includes("as=professor")); // [캡처 전용]
+   const canManageSending = canManageResearch && !isAssignedProfessor;
+   const canRead =
+     !research?.deletedAt &&
