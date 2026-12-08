@@ -122,6 +122,43 @@ describe("experience pages render with an empty research", () => {
       screen.getByRole("link", { name: /원고/ }).getAttribute("href"),
     ).toBe("/r/r1/docs");
   });
+  it("an open document has a page heading even though its title is an editable box", async () => {
+    const { WritingPage } = await import("../src/pages/WritingPage");
+    // 제목 칸은 textarea라 제목 이동(h1)으로 찾을 수 없었어요(2026-12-05 배포본 확인).
+    const now = new Date().toISOString();
+    const before = state.workspace.data.documents;
+    state.workspace.data.documents = [
+      {
+        id: "d1",
+        researchId: "r1",
+        createdAt: now,
+        updatedAt: now,
+        title: "서론 초안",
+        type: "manuscript",
+        content: { type: "doc", content: [{ type: "paragraph" }] },
+        text: "",
+        revision: 1,
+      },
+    ];
+    try {
+      await page(
+        WritingPage,
+        "/r/r1/docs/w/d1",
+        "/r/:researchId/docs/w/:documentId",
+      );
+      const heading = await screen.findByRole("heading", { level: 1 });
+      expect(heading.textContent).toBe("서론 초안");
+      expect(heading.className).toContain("sr-only");
+      fireEvent.change(screen.getByRole("textbox", { name: "문서 제목" }), {
+        target: { value: "   " },
+      });
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+        "제목 없음",
+      );
+    } finally {
+      state.workspace.data.documents = before;
+    }
+  });
   it("assistant panel has no view tabs; history is an icon and suggestions open from a strip", async () => {
     const { ResearchAssistant } =
       await import("../src/pages/ResearchAssistant");
