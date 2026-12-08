@@ -610,9 +610,13 @@
   /* ── Preview · 미리보기/코드 탭 · 복사 버튼 ── */
   .dsx-preview {
     margin: var(--spacing-16) 0 0;
-    border-radius: var(--radius-16);
+    border-radius: var(--radius-20);
     box-shadow: inset 0 0 0 1px var(--line);
     overflow: hidden;
+  }
+
+  .dsx-page-head + .dsx-preview {
+    margin-top: var(--spacing-32);
   }
 
   .dsx-preview-bar {
@@ -699,12 +703,21 @@
   }
 
   .dsx-stage {
+    --dsx-stage-scale: 1;
     position: relative;
     display: grid;
-    min-height: var(--dsx-stage-min-h, 168px);
-    padding: var(--spacing-32) var(--spacing-24);
+    min-height: var(--dsx-stage-min-h, 280px);
+    padding: var(--spacing-40) var(--spacing-32);
     overflow: hidden;
     isolation: isolate;
+  }
+
+  .dsx-stage[data-compact] {
+    padding: var(--spacing-24);
+  }
+
+  .dsx-stage[data-backdrop="plain"] {
+    background: var(--semantic-background-neutral-primary);
   }
 
   .dsx-stage[data-backdrop="canvas"] {
@@ -720,6 +733,14 @@
     justify-content: center;
     align-self: center;
     gap: var(--spacing-16);
+    min-width: 0;
+  }
+
+  .dsx-stage[data-scaled] .dsx-stage-content {
+    transform: scale(var(--dsx-stage-scale, 1));
+    transform-origin: center;
+    max-width: calc(100% / var(--dsx-stage-scale, 1));
+    margin-inline: auto;
   }
 
   .dsx-stage[data-align="start"] .dsx-stage-content {
@@ -732,6 +753,10 @@
     width: 100%;
     max-width: 560px;
     margin: 0 auto;
+  }
+
+  .dsx-stage[data-stack][data-scaled] .dsx-stage-content {
+    max-width: min(560px, calc(100% / var(--dsx-stage-scale, 1)));
   }
 
   .dsx-preview figcaption {
@@ -911,7 +936,13 @@
     margin-top: var(--spacing-16);
   }
 
+  .dsx-dodont + .dsx-dodont {
+    margin-top: var(--spacing-24);
+  }
+
   .dsx-dodont figure {
+    display: grid;
+    grid-template-rows: 1fr auto;
     margin: 0;
   }
 
@@ -920,7 +951,7 @@
     place-items: center;
     min-height: 172px;
     padding: var(--spacing-24);
-    border-radius: var(--radius-16);
+    border-radius: var(--radius-20);
     background: var(--semantic-background-neutral-secondary);
   }
 
@@ -995,39 +1026,158 @@
   .dsx-anatomy-figure {
     display: grid;
     place-items: center;
-    min-height: 200px;
-    border-radius: var(--radius-16);
+    min-height: 220px;
+    padding: var(--spacing-32) var(--spacing-24);
+    border-radius: var(--radius-20);
     background: var(--semantic-background-neutral-secondary);
   }
 
-  .dsx-anatomy ol {
+  .dsx-anatomy > ol {
     display: grid;
-    gap: var(--spacing-10);
+    gap: var(--spacing-12);
     margin: 0;
     padding: 0;
     list-style: none;
     counter-reset: part;
     font-size: var(--typography-label1-fontSize);
+    line-height: 1.55;
+    color: var(--text-secondary);
   }
 
-  .dsx-anatomy li {
+  .dsx-anatomy > ol > li {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--spacing-10);
     counter-increment: part;
+    word-break: var(--text-word-break, keep-all);
   }
 
-  .dsx-anatomy li::before {
+  .dsx-anatomy > ol > li::before {
     content: counter(part);
     display: grid;
+    flex: none;
     place-items: center;
     width: 22px;
     height: 22px;
+    margin-top: 1px;
     border-radius: var(--radius-full);
     background: var(--text);
     color: var(--semantic-background-neutral-primary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: var(--typography-caption1-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 구성(Anatomy) 번호 지시선 */
+  .dsx-anatomy-diagram {
+    display: inline-grid;
+    justify-items: center;
+    max-width: 100%;
+  }
+
+  .dsx-anatomy-diagram.is-full {
+    display: grid;
+    width: 100%;
+  }
+
+  .dsx-pin-rail {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    width: 100%;
+    padding-inline: var(--spacing-12);
+  }
+
+  .dsx-pin-rail.is-center {
+    justify-content: center;
+  }
+
+  .dsx-pin-rail.is-around {
+    justify-content: space-around;
+  }
+
+  .dsx-pin-rail.is-bottom {
+    align-items: flex-start;
+  }
+
+  .dsx-pin-tag {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dsx-pin-tag > b {
+    display: grid;
+    place-items: center;
+    width: var(--dimension-20);
+    height: var(--dimension-20);
+    border-radius: var(--radius-full);
+    background: var(--text);
+    color: var(--semantic-background-neutral-primary);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: var(--typography-caption2-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .dsx-pin-tag::after {
+    content: "";
+    display: block;
+    width: 1px;
+    height: var(--spacing-12);
+    background: var(--line-strong);
+  }
+
+  .dsx-pin-rail.is-bottom .dsx-pin-tag {
+    flex-direction: column-reverse;
+  }
+
+  .dsx-anatomy-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: var(--spacing-12);
+    width: 100%;
+  }
+
+  .dsx-pin-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: var(--spacing-4);
+  }
+
+  .dsx-pin-col.is-inset {
+    padding-block: var(--spacing-32);
+  }
+
+  .dsx-pin-col-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .dsx-pin-col-tag::before {
+    content: "";
+    display: block;
+    width: var(--spacing-10);
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  .dsx-pin-col-tag > b {
+    display: grid;
+    place-items: center;
+    width: var(--dimension-20);
+    height: var(--dimension-20);
+    border-radius: var(--radius-full);
+    background: var(--text);
+    color: var(--semantic-background-neutral-primary);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: var(--typography-caption2-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
   }
 
   .dsx-pin {
@@ -1083,6 +1233,191 @@
     color: var(--text-tertiary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: var(--typography-caption1-weight-medium);
+  }
+
+  /* ── PropertyBlock · HierarchyTable · 대화상자 무대 예시 ── */
+  .dsx-prop-block + .dsx-prop-block {
+    margin-top: var(--spacing-32);
+  }
+
+  .dsx-prop-block > .dsx-subhead {
+    margin: 0 0 var(--spacing-6);
+  }
+
+  .dsx-prop-desc {
+    max-width: 680px;
+    margin: 0 0 var(--spacing-12);
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsx-prop-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: var(--spacing-24) var(--spacing-32);
+    width: 100%;
+  }
+
+  .dsx-prop-row[data-stack] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-20);
+  }
+
+  .dsx-prop-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-10);
+    min-width: 0;
+  }
+
+  .dsx-prop-row[data-stack] .dsx-prop-item {
+    align-items: stretch;
+    gap: var(--spacing-8);
+  }
+
+  .dsx-prop-node {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dsx-prop-row[data-stack] .dsx-prop-node {
+    display: block;
+    width: 100%;
+  }
+
+  .dsx-prop-label {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-medium);
+    text-align: center;
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsx-prop-row[data-stack] .dsx-prop-label {
+    text-align: left;
+  }
+
+  .dsx-stage[data-backdrop="art"] .dsx-prop-label {
+    padding: var(--spacing-2) var(--spacing-10);
+    border-radius: var(--radius-full);
+    background: var(--glass-fill);
+    color: var(--text);
+  }
+
+  .dsx-table-cell-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .dsx-prop-detail {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption2-fontSize);
+    text-align: center;
+  }
+
+  .dsx-prop-row[data-stack] .dsx-prop-detail {
+    text-align: left;
+  }
+
+  .dsx-hierarchy {
+    margin-top: var(--spacing-16);
+  }
+
+  .dsx-hierarchy .dsx-table-wrap[data-reflow] {
+    container-type: inline-size;
+  }
+
+  .dsx-hierarchy-count {
+    color: var(--text);
+    font-weight: var(--typography-label1-weight-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .dsx-dialog-stage-wrap {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-16);
+    width: 100%;
+  }
+
+  .dsx-dialog-stage-card {
+    display: grid;
+    gap: var(--spacing-16);
+    width: min(100%, 440px);
+    padding: var(--spacing-24);
+  }
+
+  .dsx-dialog-stage-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+  }
+
+  .dsx-dialog-stage-head h3 {
+    margin: 0;
+    font-size: var(--typography-heading2-fontSize);
+    font-weight: var(--typography-heading2-weight-bold);
+    color: var(--text);
+  }
+
+  .dsx-dialog-stage-head p {
+    margin: var(--spacing-4) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: 1.5;
+  }
+
+  .dsx-dialog-stage-note {
+    margin: 0;
+    padding: var(--spacing-12) var(--spacing-14);
+    border-radius: var(--radius-12);
+    border: 1px solid var(--line);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: 1.55;
+  }
+
+  .dsx-tabs-stage-box {
+    width: min(100%, 480px);
+  }
+
+  .dsx-tabs-anatomy-box {
+    width: min(100%, 248px);
+  }
+
+  .dsx-controls-hero {
+    display: grid;
+    gap: var(--spacing-20);
+    width: min(100%, 340px);
+  }
+
+  .dsx-controls-pair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-24) var(--spacing-32);
+  }
+
+  .dsx-empty-card {
+    width: 100%;
+    padding: var(--spacing-16);
+    border-radius: var(--radius-16);
+    border: 1px solid var(--line);
+    background: var(--semantic-background-neutral-primary);
   }
 
   .dsx-grid-2 {
@@ -3476,6 +3811,25 @@
 
     .dsx-grid-demo {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .dsx-stage {
+      padding: var(--spacing-24) var(--spacing-16);
+    }
+
+    .dsx-stage[data-scaled] .dsx-stage-content {
+      transform: none;
+      max-width: 100%;
+    }
+
+    .dsx-anatomy-figure {
+      padding: var(--spacing-20) var(--spacing-16);
+    }
+
+    .dsx-prop-row {
+      gap: var(--spacing-20) var(--spacing-20);
     }
   }
 

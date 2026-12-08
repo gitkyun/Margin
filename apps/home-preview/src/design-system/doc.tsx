@@ -41,7 +41,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 /**
  * 디자인 시스템 문서 틀.
  * 파운데이션(SEED 틀): 한두 줄 소개 → 개념 → 토큰 표(클릭 복사) → 사용 규칙(Do/Don't) → 예시 → 관련 문서
- * 컴포넌트(Montage + TDS + SEED): 한 줄 정의 → 미리보기·코드 탭 → 구성 → 변형·크기·상태 → Do/Don't → 속성 표 → 쓰는 곳
+ * 컴포넌트(SEED 틀): 제목·설명 → 큰 미리보기 무대 → 구성(Anatomy) → 속성(PropertyBlock) → 가이드라인(HierarchyTable·Do/Don't) → 접근성 → 관련 부품
  */
 export function DocPage({
   eyebrow,
@@ -119,16 +119,17 @@ export function NarrowState({
 type Backdrop = "plain" | "canvas" | "art";
 type PreviewTab = "preview" | "code";
 
-/** 미리보기 틀. 선택형 `code`가 있으면 미리보기/코드 탭과 복사 버튼을 함께 제공해요. */
+/** 미리보기 틀. 기본은 SEED식 밝은 회색 무대이며, `scale`로 부품을 크게 보여 줄 수 있어요. */
 export function Preview({
   children,
   caption,
   code,
-  backdrop: initial = "plain",
+  backdrop: initial = "canvas",
   switchable = false,
   align = "center",
-  minHeight = 168,
+  minHeight = 280,
   stack = false,
+  scale = 1,
 }: {
   children: ReactNode;
   caption?: ReactNode;
@@ -138,6 +139,7 @@ export function Preview({
   align?: "center" | "start";
   minHeight?: number;
   stack?: boolean;
+  scale?: number;
 }) {
   const [backdrop, setBackdrop] = useState<Backdrop>(initial);
   const [tab, setTab] = useState<PreviewTab>("preview");
@@ -152,6 +154,7 @@ export function Preview({
 
   const trimmedCode = code?.trim() ?? "";
   const showBar = switchable || Boolean(trimmedCode);
+  const scaled = scale !== 1;
 
   async function handleCopy() {
     if (!trimmedCode) return;
@@ -235,7 +238,14 @@ export function Preview({
           data-backdrop={backdrop}
           data-align={align}
           data-stack={stack || undefined}
-          style={{ "--dsx-stage-min-h": `${minHeight}px` } as CSSProperties}
+          data-scaled={scaled || undefined}
+          data-compact={minHeight === 0 || undefined}
+          style={
+            {
+              "--dsx-stage-min-h": `${minHeight}px`,
+              ...(scaled ? { "--dsx-stage-scale": String(scale) } : {}),
+            } as CSSProperties
+          }
         >
           {backdrop === "art" ? <BackdropArt /> : null}
           <div className="dsx-stage-content">{children}</div>
@@ -336,8 +346,14 @@ export function SpecTable({
             <tr key={i} role={reflow ? "row" : undefined}>
               {row.map((cell, j) => (
                 <td key={j} role={reflow ? "cell" : undefined}>
-                  {reflow && j > 0 ? <span className="dsx-table-cell-label" aria-hidden="true">{head[j]}</span> : null}
-                  {cell}
+                  {reflow && j > 0 ? (
+                    <>
+                      <span className="dsx-table-cell-label" aria-hidden="true">{head[j]}</span>
+                      <span className="dsx-table-cell-value">{cell}</span>
+                    </>
+                  ) : (
+                    cell
+                  )}
                 </td>
               ))}
             </tr>
@@ -460,6 +476,96 @@ export function Specimens({ items }: { items: { label: string; node: ReactNode }
           <span>{item.label}</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+export type PropertySpecimen = {
+  label: string;
+  detail?: string;
+  node: ReactNode;
+};
+
+/** 속성 한 항목(제목 · 설명 · 예시 줄, 예시마다 아래에 이름표). */
+export function PropertyBlock({
+  title,
+  description,
+  items,
+  children,
+  backdrop = "canvas",
+  switchable = false,
+  stack = false,
+  scale = 1,
+  minHeight = 200,
+  caption,
+  code,
+}: {
+  title: string;
+  description?: ReactNode;
+  items?: PropertySpecimen[];
+  children?: ReactNode;
+  backdrop?: Backdrop;
+  switchable?: boolean;
+  stack?: boolean;
+  scale?: number;
+  minHeight?: number;
+  caption?: ReactNode;
+  code?: string;
+}) {
+  return (
+    <div className="dsx-prop-block">
+      <h3 className="dsx-subhead">{title}</h3>
+      {description ? <p className="dsx-prop-desc">{description}</p> : null}
+      <Preview
+        backdrop={backdrop}
+        switchable={switchable}
+        stack={stack}
+        scale={scale}
+        minHeight={minHeight}
+        caption={caption}
+        code={code}
+      >
+        {items ? (
+          <div className="dsx-prop-row" data-stack={stack || undefined}>
+            {items.map((item) => (
+              <div key={item.label} className="dsx-prop-item">
+                <div className="dsx-prop-node">{item.node}</div>
+                <span className="dsx-prop-label">{item.label}</span>
+                {item.detail ? (
+                  <small className="dsx-prop-detail">{item.detail}</small>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : (
+          children
+        )}
+      </Preview>
+    </div>
+  );
+}
+
+export type HierarchyRow = {
+  level: string;
+  variant: ReactNode;
+  count: string;
+  usage: ReactNode;
+};
+
+/** 강조 단계 · 변형 · 화면 안 개수 · 쓰임 4열 위계 표 */
+export function HierarchyTable({ rows }: { rows: HierarchyRow[] }) {
+  return (
+    <div className="dsx-hierarchy">
+      <SpecTable
+        reflow
+        head={["강조 단계", "변형", "화면 안 개수", "쓰임"]}
+        rows={rows.map((row) => [
+          row.level,
+          row.variant,
+          <span className="dsx-hierarchy-count">{row.count}</span>,
+          row.usage,
+        ])}
+      />
     </div>
   );
 }
