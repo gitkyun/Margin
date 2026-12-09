@@ -204,7 +204,7 @@ ol, ul { list-style: none; }
 .daily-wipe { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 3; pointer-events: none; }
 
 /* ---------- 05 할 일 ---------- */
-.todo { background: #f3eee7 url("media/daily-frost.jpg") center / cover no-repeat; }
+.stage.todo { background: #f3eee7 url("media/daily-frost.jpg") center / cover no-repeat; }
 .todo-phone { left: 0; top: 0; }
 .fly-thumb { position: absolute; width: 96px; aspect-ratio: 1; border-radius: 16px; left: 0; top: 0; z-index: 4; box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .3); opacity: 0; }
 .fly-thumb .slot-label span { display: none; }
