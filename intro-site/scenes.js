@@ -328,7 +328,10 @@
     daily(root, e) {
       // 영상 속 휴대폰 추적표 [영상 초, 가운데 x, 가운데 y, 바깥 테두리 높이] (1920×1080 기준, 20fps 매 프레임, 4.0초~끝). 도구/track_phone.py로 만듦
       const TRACK = [[4.0,937.1,578.4,124.9],[4.05,937.4,576.8,127.2],[4.1,937.9,575.2,131.0],[4.15,938.4,573.0,137.4],[4.2,939.0,571.6,146.2],[4.25,939.6,570.2,155.9],[4.3,940.1,569.0,166.3],[4.35,940.6,568.0,178.2],[4.4,940.9,567.0,189.2],[4.45,941.0,566.0,201.0],[4.5,941.0,565.0,212.5],[4.55,941.0,564.0,226.1],[4.6,941.0,562.8,241.6],[4.65,941.0,561.6,258.1],[4.7,941.0,560.6,277.0],[4.75,941.1,559.6,296.1],[4.8,941.3,558.6,321.9],[4.85,941.6,557.6,346.4],[4.9,942.0,557.4,374.2],[4.95,942.0,556.2,403.4],[5.0,942.6,554.4,438.7],[5.05,942.7,553.4,469.8],[5.1,942.7,551.6,513.1],[5.15,942.7,549.6,555.7],[5.2,942.6,548.4,599.2],[5.25,942.3,547.8,635.4],[5.3,942.4,546.4,673.7],[5.35,942.0,547.0,691.9],[5.4,942.0,544.0,728.3],[5.45,942.0,544.0,743.2],[5.5,943.0,545.0,758.3],[5.55,943.0,545.0,766.0],[5.6,943.0,541.0,766.0],[5.65,943.0,541.0,766.0],[5.7,943.0,541.0,766.0]];
-      const P0 = 0.28, P1 = 0.92;      // 영상 스크롤 구간(사진이 화면 가득 커진 뒤)
+      const P0 = 0.28, P1 = 0.92;      // 영상 원래 스크롤 구간(사진이 화면 가득 커진 뒤)
+      // 영상은 4.6초 뒤로 스스로 하얘지므로(AI 생성), 그 전에 멈추고 흐린 책상(서리 유리, media/daily-frost.jpg)으로 넘깁니다.
+      // 같은 서리 유리가 할 일 장면의 바탕이라 이어 보입니다. 재생 속도는 예전과 같게 둡니다.
+      const HOLD = 4.6, PH = P0 + (P1 - P0) * HOLD / 5.75, F0 = PH + 0.01, F1 = 0.9;
       const XF = 0.35, ON = 4.4;       // 사진→영상 겹침(영상 초), 목업이 나타나기 시작하는 영상 초(손이 휴대폰을 놓은 뒤, 88프레임)
       const COVER = 1.03;              // 목업을 영상 속 휴대폰보다 3% 크게(테두리가 비치지 않게)
       let pw = 0, ph = 0;
@@ -342,7 +345,7 @@
         // 영상 시간(초). 스크롤 재생과 같은 식으로 계산합니다.
         const fv = e.film.querySelector('video');
         const dur = fv && fv.duration ? fv.duration : 5.75;
-        const vt = seg(p, P0, P1) * (dur - 0.05);
+        const vt = seg(p, P0, PH) * Math.min(HOLD, dur - 0.05);
         // 사진: 화면 60% 높이에 절반 크기로 떠오름(0.8배 → 1배) → 제목이 사라지며 화면 가득 커짐 → 영상이 움직이기 시작하면 영상으로 겹쳐 넘어감
         // 사진 상자는 영상과 같은 크기(화면을 덮는 16:9)로 두고, 작을 때는 사진 전체가 화면 폭 안에 들어오게 줄임(세로 화면에서 양옆이 잘린 모서리가 보이지 않게)
         const s = Math.max(W / 1920, H / 1080), vw = 1920 * s, vh = 1080 * s, vx = (W - vw) / 2, vy = (H - vh) / 2;
@@ -354,16 +357,17 @@
         e.obj.style.filter = BLUR && o < 1 ? `blur(${(1 - o) * 8}px)` : 'none';
         e.obj.style.visibility = o > 0 && cross < 1 ? 'visible' : 'hidden';
         e.film.style.opacity = g >= 1 ? 1 : 0;   // 사진이 화면 가득 커진 뒤에만 아래에 깔림
-        e.film.style.transform = 'none';
-        e.film.style.filter = 'none';
-        // 목업이 다음 자리로 옮겨 가기 전에 영상을 흰색으로 덮음(영상 끝의 AI 휴대폰이 드러나지 않게. 모바일은 자리가 달라 꼭 필요)
-        e.veil.style.opacity = eo(seg(p, 0.92, 0.935));
-        scrub(e.film, seg(p, P0, P1));
+        // 멈춘 영상이 초점을 잃듯 흐려지며 살짝 다가오고, 그 위로 서리 유리가 덮임
+        const fr = eio(seg(p, F0, F1));
+        e.film.style.transform = fr ? `scale(${lerp(1, 1.06, fr)})` : 'none';
+        e.film.style.filter = BLUR && fr ? `blur(${fr * 24}px)` : 'none';
+        e.veil.style.opacity = eo(seg(p, F0 + 0.02, F1));
+        scrub(e.film, seg(p, P0, PH) * Math.min(1, HOLD / dur));
         blurIn(e.t2, seg(p, 0.31, 0.38));
         e.t2.style.opacity = 1 - eo(seg(p, 0.5, 0.55));
         // 우리 휴대폰: 추적표를 보간해 영상 속 휴대폰 위에 그대로 겹침
         // 영상이 실제로 그린 프레임 시간을 따라감(이동 중에는 목표 시간보다 늦게 그려져, 목표 시간을 쓰면 휴대폰이 영상보다 앞서 움직였음)
-        const ft = fv && fv.duration && p < P1 ? shownTime(fv) : vt;
+        const ft = fv && fv.duration && p < PH ? shownTime(fv) : vt;
         let kf = TRACK[0];
         if (ft >= TRACK[TRACK.length - 1][0]) kf = TRACK[TRACK.length - 1];
         else for (let n = 1; n < TRACK.length; n++) if (TRACK[n][0] >= ft) {
@@ -371,7 +375,7 @@
           kf = [ft, lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u)]; break;
         }
         const tcx0 = vx + kf[1] * s, tcy0 = vy + kf[2] * s, sv = (kf[3] * s) / (ph || 1) * COVER;
-        const move = eio(seg(p, 0.93, 1));
+        const move = eio(seg(p, F0, 1));
         const tcx = W / 2, tcy = mobile ? H * 0.34 : H * 0.52, ts = mobile ? 0.72 : 1.12;
         const sc = lerp(sv, ts, move), pcx = lerp(tcx0, tcx, move), pcy = lerp(tcy0, tcy, move);
         e.phone.style.transform = `translate(${pcx - pw / 2}px, ${pcy - ph / 2}px) scale(${sc})`;
@@ -744,7 +748,8 @@
         e.main.style.borderRadius = lerp(32, 0, C) + 'px';
         e.main.style.opacity = C > 0 ? 1 : ap;
         scrub(e.film, seg(p, 0.4, 0.72));
-        e.film.style.transform = `scale(${lerp(1, 1.12, seg(p, 0.56, 0.74))})`;
+        // 영상 1.9~4.1초(p 0.5~0.61)에 카메라가 창을 지나며 양옆 창틀이 세로 줄 두 개로 남으므로, 그 구간에 1.4배로 당겨 화면 밖으로 밀어냄
+        e.film.style.transform = `scale(${lerp(1, 1.4, eio(seg(p, 0.5, 0.61))) * lerp(1, 1.06, seg(p, 0.62, 0.74))})`;
         // 밤 · 문구 · 마스코트(glyph-field.js의 stage 모드가 그림)
         e.night.style.opacity = eo(seg(p, 0.68, 0.78));
         blurIn(e.nightCopy, seg(p, 0.74, 0.86));
