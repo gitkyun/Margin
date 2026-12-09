@@ -1128,3 +1128,21 @@ body[data-theme="dark"] .ip ~ .footer::before { content: ""; position: absolute;
   .split-copy .scene-more { margin-top: 18px; }
   .thread-more { bottom: max(14px, 2svh); }
 }
+
+/* =====================================================================
+   v11 (2026-12-09): 흰 페이지용 밝은 하단
+   원고 버전·미팅 기록·소식·약관처럼 흰 바탕으로 끝나는 페이지는 남색 대신
+   흰 바탕 → 옅은 파랑으로 이어지는 하단과 밝은 도트 필드(glyph-field light)를 씁니다.
+   ===================================================================== */
+.footer.is-light { color: var(--ink, #191f28); background: linear-gradient(180deg, #ffffff 0%, #f4f7fd 45%, #eaf1ff 100%); }
+.footer.is-light .footer-in { background: #ffffff; border-color: rgba(2, 32, 71, .08); box-shadow: 0 40px 90px -44px rgba(2, 32, 71, .28), 0 0 0 1px rgba(2, 32, 71, .04); }
+.footer.is-light .footer-lead { color: #191f28; }
+.footer.is-light .footer-cols h4 { color: #6b7684; }
+.footer.is-light .footer-cols a { color: #333d4b; }
+.footer.is-light .footer-cols a:hover { color: #191f28; }
+.footer.is-light .footer-cols a.footer-strong { color: #191f28; }
+.footer.is-light .footer-cols .soon { color: #8b95a1; }
+.footer.is-light .footer-cols .soon small { color: #8b95a1; }
+.footer.is-light .footer-legal { color: #6b7684; }
+.footer.is-light .footer-big { color: rgba(2, 32, 71, .06); }
+.footer.is-light a:focus-visible { outline: 2px solid #3182f6; outline-offset: 2px; border-radius: 4px; }
