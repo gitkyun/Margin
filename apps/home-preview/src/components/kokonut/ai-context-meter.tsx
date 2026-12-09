@@ -297,7 +297,7 @@ function Breakdown({
               <span className="ml-auto text-[var(--text-tertiary)] tabular-nums ">
                 {formatTokens(segment.tokens)}
               </span>
-              <span className="w-9 text-right text-[var(--text-tertiary)] tabular-nums ">
+              <span className="w-11 whitespace-nowrap text-right text-[var(--text-tertiary)] tabular-nums ">
                 {((segment.tokens / limit) * 100).toFixed(1)}%
               </span>
             </li>
@@ -309,7 +309,7 @@ function Breakdown({
           <span className="ml-auto text-[var(--text-tertiary)] tabular-nums ">
             {formatTokens(free)}
           </span>
-          <span className="w-9 text-right text-[var(--text-tertiary)] tabular-nums ">
+          <span className="w-11 whitespace-nowrap text-right text-[var(--text-tertiary)] tabular-nums ">
             {((free / limit) * 100).toFixed(1)}%
           </span>
         </li>

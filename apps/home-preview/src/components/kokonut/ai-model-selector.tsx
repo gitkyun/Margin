@@ -254,7 +254,7 @@ function EffortTrack({
               "relative flex flex-1 items-center justify-center kn-caption1 transition-colors duration-(--motion-duration-micro)",
               index === value
                 ? "font-medium text-[var(--text)] "
-                : "text-[var(--text-tertiary)] ",
+                : "text-[var(--text-secondary)] ",
             )}
             key={level.id}
           >
