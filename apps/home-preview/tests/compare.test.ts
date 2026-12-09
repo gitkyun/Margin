@@ -107,4 +107,16 @@ describe("선행연구 비교표", () => {
     expect(doc.content.content[0].type).toBe("table");
     expect(doc.text).toContain("원문 미확보");
   });
+
+  it("다시 채워 모든 쪽을 읽으면 이전의 읽지 못한 쪽 기록을 지운다", () => {
+    const value = base();
+    const row = { ...value.rows[0], scope: "partial" as const, unreadablePages: [2] };
+    const merged = mergeRow(row, value.columns, { scope: "full", checkedAt: "t", cells: {} });
+    expect(merged.scope).toBe("full");
+    expect(merged.unreadablePages).toBeUndefined();
+    const again = mergeRow(row, value.columns, {
+      scope: "partial", unreadablePages: [3], checkedAt: "t", cells: {},
+    });
+    expect(again.unreadablePages).toEqual([3]);
+  });
 });

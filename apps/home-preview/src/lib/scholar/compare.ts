@@ -135,7 +135,7 @@ export function pendingRows(comparison: Comparison, onlyFailed = false) {
 
 export type ComparisonRowExtract = Pick<
   ComparisonRow,
-  "cells" | "scope" | "runId" | "checkedAt"
+  "cells" | "scope" | "unreadablePages" | "runId" | "checkedAt"
 >;
 
 const sameColumn = (a: ComparisonColumn, b: ComparisonColumn) =>
@@ -174,11 +174,14 @@ export function mergeRow(
       ];
     }),
   );
+  if (!applied) return { ...row, cells };
+  const { unreadablePages: _previous, ...rest } = row;
   return {
-    ...row,
-    ...(applied
-      ? { scope: result.scope, runId: result.runId, checkedAt: result.checkedAt }
-      : {}),
+    ...rest,
+    scope: result.scope,
+    ...(result.unreadablePages?.length ? { unreadablePages: result.unreadablePages } : {}),
+    runId: result.runId,
+    checkedAt: result.checkedAt,
     cells,
   };
 }
@@ -224,7 +227,7 @@ export async function extractRow({
   if (!isUploadedPdf(material, version))
     throw new Error(t("직접 올린 PDF에서만 비교표를 채울 수 있어요."));
   const blob = await openFile(version);
-  const { text } = await readPDFText(blob, 400_000);
+  const { text, unreadablePages = [] } = await readPDFText(blob, 400_000);
   const body = withoutReferenceList(text);
   const sourceText = body.length > SOURCE_LIMIT ? body.slice(0, SOURCE_LIMIT) : body;
   const result = await executeAI(
@@ -248,7 +251,9 @@ export async function extractRow({
   const compare = result.compare;
   if (!compare) throw new Error(t("비교표 결과를 받지 못했어요."));
   return {
-    scope: body.length > SOURCE_LIMIT ? "partial" : compare.scope,
+    scope:
+      unreadablePages.length > 0 || body.length > SOURCE_LIMIT ? "partial" : compare.scope,
+    ...(unreadablePages.length > 0 ? { unreadablePages } : {}),
     runId: result.runId,
     checkedAt: new Date().toISOString(),
     cells: Object.fromEntries(

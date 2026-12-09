@@ -475,3 +475,80 @@ describe("ComparisonView 자동 채우기 동시 편집 회귀", () => {
     });
   });
 });
+
+describe("ComparisonView 읽지 못한 PDF 쪽", () => {
+  it("읽지 못한 쪽이 있으면 행을 '일부'로 저장·표시하고 칸 상세에 쪽 번호를 알린다", async () => {
+    const { getSaved } = createHarness();
+    mocks.readPDFText.mockResolvedValueOnce({
+      text: "[1쪽]\nWe surveyed 214 graduate students about feedback uptake.",
+      unreadablePages: [2],
+    });
+    mocks.executeAI.mockResolvedValueOnce(
+      aiResponse([
+        {
+          columnId: "k1",
+          status: "found",
+          value: "AI가 추출한 목적",
+          evidence: [{ index: 1, page: 1, text: "We surveyed 214 graduate students." }],
+        },
+      ]),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "칸 채우기 · 1편" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "모두 채웠어요" })).toBeTruthy(),
+    );
+
+    expect(getSaved().rows[0]).toMatchObject({ scope: "partial", unreadablePages: [2] });
+    const table = screen.getByRole("region", { name: "비교표" });
+    expect(within(table).getByText("일부")).toBeTruthy();
+
+    fireEvent.click(within(within(table).getAllByRole("cell")[0]).getByRole("button"));
+    const detail = screen.getByRole("region", { name: "칸 상세" });
+    expect(
+      within(detail).getByText(
+        "텍스트를 읽지 못한 쪽: 2. 이 쪽의 그림·내용은 확인되지 않았어요.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("본문이 길어 일부만 읽은 행은 칸 상세에 그 이유를 알린다", async () => {
+    createHarness();
+    mocks.readPDFText.mockResolvedValueOnce({ text: "[1쪽]\n" + "가".repeat(130_000) });
+    mocks.executeAI.mockResolvedValueOnce(
+      aiResponse([{ columnId: "k1", status: "found", value: "목적", evidence: [] }]),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "칸 채우기 · 1편" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "모두 채웠어요" })).toBeTruthy(),
+    );
+
+    const table = screen.getByRole("region", { name: "비교표" });
+    expect(within(table).getByText("일부")).toBeTruthy();
+    fireEvent.click(within(within(table).getAllByRole("cell")[0]).getByRole("button"));
+    expect(
+      within(screen.getByRole("region", { name: "칸 상세" })).getByText(
+        "원문 일부만 읽어 채웠어요. 본문이 길면 앞부분만 읽어요.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("모든 쪽을 읽으면 '일부' 표시가 없다", async () => {
+    const { getSaved } = createHarness();
+    mocks.executeAI.mockResolvedValueOnce(
+      aiResponse([{ columnId: "k1", status: "found", value: "목적", evidence: [] }]),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "칸 채우기 · 1편" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "모두 채웠어요" })).toBeTruthy(),
+    );
+
+    expect(getSaved().rows[0].scope).toBe("full");
+    expect(getSaved().rows[0].unreadablePages).toBeUndefined();
+    expect(
+      within(screen.getByRole("region", { name: "비교표" })).queryByText("일부"),
+    ).toBeNull();
+  });
+});

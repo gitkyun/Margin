@@ -547,6 +547,8 @@ export interface ComparisonRow {
   title: string;
   cells: Record<string, ComparisonCell>;
   scope?: "full" | "partial";
+  /** 텍스트를 읽지 못한 PDF 쪽. 있으면 scope는 "partial"입니다. */
+  unreadablePages?: number[];
   runId?: ID;
   checkedAt?: string;
 }
