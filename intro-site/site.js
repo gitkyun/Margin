@@ -19,7 +19,7 @@
   const MENU = [
     { key: 'service', label: '서비스', groups: [
       { title: '미팅을 놓치지 않고', items: [['미팅 기록', 'service/meeting.html'], ['녹음 · 받아쓰기', 'service/meeting.html#s1'], ['미팅 요약', 'service/meeting.html#s2'], ['다음 미팅 준비', 'service/meeting.html#s3']] },
-      { title: '피드백을 할 일로 바꾸며', items: [['피드백 정리', 'service/meeting.html#s2'], ['할 일', 'index.html#s-todo'], ['연구 도우미', 'service/manuscript.html#s3']] },
+      { title: '피드백을 할 일로 바꾸며', items: [['피드백 정리', 'service/meeting.html#s2'], ['할 일', 'service/meeting.html#s2'], ['연구 도우미', 'service/manuscript.html#s3']] },
       { title: '원고를 단단하게 만들고', items: [['원고 버전', 'service/manuscript.html'], ['수정 전후 비교', 'service/manuscript.html#s1'], ['보존 파일', 'service/manuscript.html#s2']] },
       { title: '교수님과 함께 가는', items: [['교수 검토', 'lab/advisor.html'], ['검토 링크', 'lab/advisor.html#a1'], ['검토 이력', 'lab/advisor.html#a3']] },
     ] },
@@ -220,11 +220,13 @@
   /* ---------- 같은 페이지 링크(#…) ---------- */
   // 브라우저 기본 이동 대신 한 번만 부드럽게 이동하고, 키보드 초점도 그 자리로 옮깁니다.
   // 홈의 장면은 장면 맨 처음(빈 화면)이 아니라 첫 내용이 보이는 자리로 보냅니다(scenes.js의 MARGIN_LAND).
+  // 화면 두 장보다 멀면 부드럽게 굴리지 않고 바로 옮깁니다(홈은 장면이 길어, 굴리면 사이 장면 연출이 한꺼번에 스쳐 지나가 엉뚱한 곳으로 가는 것처럼 보였음).
   const jump = el => {
     const land = window.MARGIN_LAND ? window.MARGIN_LAND(el) : null;
-    if (window.lenis) window.lenis.scrollTo(land != null ? land : el, { duration: 1.1, force: true });
-    else if (land != null) scrollTo({ top: land, behavior: still ? 'auto' : 'smooth' });
-    else el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    const top = land != null ? land : el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+    const far = still || Math.abs(top - scrollY) > innerHeight * 2;
+    if (window.lenis) window.lenis.scrollTo(top, far ? { immediate: true, force: true } : { duration: 1.1, force: true });
+    else scrollTo({ top, behavior: far ? 'auto' : 'smooth' });
     if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '-1');
     el.focus({ preventScroll: true });
   };
@@ -259,7 +261,7 @@
       <div class="footer-in footer-card">
         <p class="footer-lead">미팅부터 원고까지<br />마침내 마진 하나로.</p>
         <div class="footer-cols">
-          <div><h4>서비스</h4><a href="${u('service/meeting.html')}">미팅 기록</a><a href="${u('index.html#s-todo')}">할 일</a><a href="${u('service/manuscript.html')}">원고 버전</a><a href="${u('lab/advisor.html')}">교수 검토</a><a href="${u('service/manuscript.html#s3')}">연구 도우미</a></div>
+          <div><h4>서비스</h4><a href="${u('service/meeting.html')}">미팅 기록</a><a href="${u('service/meeting.html#s2')}">할 일</a><a href="${u('service/manuscript.html')}">원고 버전</a><a href="${u('lab/advisor.html')}">교수 검토</a><a href="${u('service/manuscript.html#s3')}">연구 도우미</a></div>
           <div><h4>연구실</h4><a href="${u('lab/advisor.html')}">교수 검토 화면</a><a href="${u('lab/advisor.html#a4')}">여러 학생 한눈에</a><a href="${CONTACT}?subject=${encodeURIComponent('도입 문의')}">도입 문의</a></div>
           <div><h4>마진</h4><a href="${u('index.html#top')}">마진 소개</a><a href="${u('newsroom.html')}">소식</a><a href="${APP}">마진 시작하기</a><a href="/design-system">디자인 시스템</a></div>
           <div><h4>정책</h4><a class="footer-strong" href="${PRIVACY}">개인정보 처리방침</a><a href="${u('terms.html')}">이용약관</a></div>
