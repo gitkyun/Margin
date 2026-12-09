@@ -194,7 +194,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
     {
       route: "foundations/layout",
       title: "레이아웃·그리드",
-      description: `대시보드형·콘텐츠형, 375·768·1200·1440 기준점, Dimension ${DIMENSION_TOKENS.length}단계`,
+      description: `대시보드형·콘텐츠형, 768·992·1200·1600 기준점, Dimension ${DIMENSION_TOKENS.length}단계`,
       preview: (
         <div className="dsf-a-mini-layout" aria-hidden="true">
           <span />
@@ -1915,7 +1915,7 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
     <DocPage
       eyebrow="파운데이션 · 레이아웃·그리드"
       title="레이아웃·그리드"
-      description={`대시보드형 작업 화면과 콘텐츠형 문서 화면의 배치 규칙, 너비 기준점(375·768·1200·1440), 대화상자 버튼 줄과 Montage 크기(dimension) ${DIMENSION_TOKENS.length}단계를 정의해요.`}
+      description={`대시보드형 작업 화면과 콘텐츠형 문서 화면의 배치 규칙, 너비 기준점(Montage 768·992·1200·1600), 대화상자 버튼 줄과 Montage 크기(dimension) ${DIMENSION_TOKENS.length}단계를 정의해요.`}
     >
       <Preview
         backdrop="canvas"
@@ -1923,7 +1923,7 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
         caption={
           layoutKind === "dashboard"
             ? "대시보드형(마진 작업 화면): 본문은 최대 폭을 지키며 남는 공간에서 가운데 정렬하고, 1200px 이상에서 사이드 창과 아이콘 레일을 고정해요."
-            : "콘텐츠형(소개 화면 · 패딩 문서): 12열 그리드, 기본 최대 폭 1040px(넓은 탐색 화면 1280px). 좁은 화면에서는 4열로 접혀요."
+            : "콘텐츠형(소개 화면 · 패딩 문서): 12열 그리드, 기본 최대 폭 1060px(넓게 1400px). 좁은 화면에서는 4열로 접혀요."
         }
       >
         <div className="dsf-a-stage-col">
@@ -1939,7 +1939,7 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
               ]}
             />
             <span className="dsf-a-muted">
-              {layoutKind === "dashboard" ? "375 · 768 · 1200 · 1440 기준" : "기본 최대 폭 1040px · 넓은 화면 1280px"}
+              {layoutKind === "dashboard" ? "768 · 992 · 1200 · 1600 기준" : "기본 최대 폭 1060px · 넓게 1400px"}
             </span>
           </div>
 
@@ -1972,7 +1972,7 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
             <div className="dsf-a-lay-dash">
               <div className="dsf-a-lay-topbar">
                 <span>콘텐츠형 12열 그리드</span>
-                <span className="dsf-a-muted">max-width 1040px / 1280px</span>
+                <span className="dsf-a-muted">max-width 1060px / 1400px</span>
               </div>
               <div className="dsx-grid-demo" aria-hidden="true">
                 {Array.from({ length: 12 }, (_, i) => (
@@ -1993,7 +1993,7 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
           <li>
             <div>
               <strong>작업 화면은 대시보드형, 문서는 콘텐츠형을 써요</strong>
-              <span>마진 작업 화면은 본문 최대 폭을 두고 남는 공간에서 가운데 정렬해요. 소개 화면과 패딩 문서는 12열 그리드(1040px/1280px)를 써요.</span>
+              <span>마진 작업 화면은 본문 최대 폭을 두고 남는 공간에서 가운데 정렬해요. 소개 화면과 패딩 문서는 12열 그리드(최대 1060px/1400px)를 써요.</span>
             </div>
           </li>
           <li>
@@ -2022,8 +2022,8 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
             정렬해요. 사이드 창을 열고 닫아도 같은 규칙으로 다시 배치돼요.
           </li>
           <li>
-            <strong>콘텐츠형 (소개 화면 · 패딩 문서)</strong>: 12열, 최대 폭 1040px 기본, 넓은 탐색
-            화면만 1280px예요.
+            <strong>콘텐츠형 (소개 화면 · 패딩 문서)</strong>: 12열, 최대 폭 1060px 기본, 넓은 화면은
+            1400px예요(Montage containerStyle, CONTAINER_MAX_WIDTH).
           </li>
           <li>
             <strong>줄 안 배치</strong>: 오토레이아웃처럼 정해요. 왼쪽 묶음 / 오른쪽 묶음(
@@ -2064,19 +2064,20 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
       <DocSection
         id="sec-breakpoints"
         title="너비 기준점과 12열 그리드"
-        description="마진 화면은 375 · 768 · 1200 · 1440 네 기준점으로 배치를 바꿔요. 768 아래에서는 왼쪽 메뉴를 상단·하단 내비게이션으로 합쳐요."
+        description="마진 화면은 Montage 기준점 768 · 992 · 1200 · 1600(src/design/responsive.ts)으로 배치를 바꿔요. 1440은 Figma 프레임 폭이지 기준점이 아니에요."
       >
         <SpecTable reflow
           head={["너비 기준점", "역할", "화면 배치 변화"]}
           rows={[
-            ["375px", "모바일", "한 열 흐름, 왼쪽 메뉴를 상단·하단 내비게이션으로 합침"],
-            ["768px", "태블릿", "768px 이상부터 사이드 탐색 표시, 좁은 사이드 창은 겹침 서랍"],
-            ["1200px", "사이드 창 고정", "본문 옆에 사이드 창(연구 도우미·할 일·결정·자료)과 아이콘 레일 고정"],
-            ["1440px", "넓은 데스크톱", "최대 폭을 유지하며 남는 공간에서 가운데 정렬"],
+            ["768px 미만 (xs)", "휴대폰", "한 열 흐름. 메뉴는 아래 탭, 사이드 창은 탭처럼 여닫는 층(WorkspaceShell PHONE_QUERY)"],
+            ["768px (sm)", "태블릿", "왼쪽 메뉴 표시, 사이드 창은 본문 위에 겹쳐 떠요"],
+            ["992px (md)", "좁은 데스크톱", "992px 미만에서는 왼쪽 메뉴 폭·본문 여백을 줄여요"],
+            ["1200px (lg)", "사이드 창 고정", "1200px 이상에서 사이드 창이 본문을 밀어 나란히 놓여요(OVERLAY_PANEL_QUERY)"],
+            ["1600px (xl)", "넓은 데스크톱", "사이드 창 400px, 홈 열 배치를 넓혀요. 본문은 최대 폭을 지켜 가운데 정렬"],
           ]}
         />
 
-        <Preview backdrop="canvas" minHeight={140} caption="콘텐츠형 12열 그리드(기본 최대 폭 1040px, 넓은 탐색 화면 1280px). 좁은 화면에서는 4열로 접혀요.">
+        <Preview backdrop="canvas" minHeight={140} caption="콘텐츠형 12열 그리드(기본 최대 폭 1060px, 넓게 1400px). 좁은 화면에서는 4열로 접혀요.">
           <div className="dsx-grid-demo" aria-hidden="true">
             {Array.from({ length: 12 }, (_, i) => (
               <span key={i}>{i + 1}</span>

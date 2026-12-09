@@ -388,7 +388,8 @@ export function IconographyPage({ go }: { go?: (route: string) => void }) {
                   ) : (
                     <IconPin width={18} height={18} aria-hidden="true" />
                   )}
-                  <span>{pinned ? "고정됨 (fill)" : "고정 해제 (line)"}</span>
+                  <span>고정</span>
+                  <span aria-hidden="true">{pinned ? "(fill)" : "(line)"}</span>
                 </button>,
                 "고정한 연구, 선택한 탭, 완료한 할 일",
               ],
