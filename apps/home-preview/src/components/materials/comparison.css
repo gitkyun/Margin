@@ -216,7 +216,7 @@
     font-weight: 500;
   }
   .compare-table th[scope="row"] .compare-research {
-    margin-inline-start: var(--spacing-6);
+    background: var(--surface-muted);
     white-space: nowrap;
   }
   .compare-table td button {

@@ -512,6 +512,28 @@ describe("ComparisonView 읽지 못한 PDF 쪽", () => {
     ).toBeTruthy();
   });
 
+  it("본문이 길어 일부만 읽은 행은 칸 상세에 그 이유를 알린다", async () => {
+    createHarness();
+    mocks.readPDFText.mockResolvedValueOnce({ text: "[1쪽]\n" + "가".repeat(130_000) });
+    mocks.executeAI.mockResolvedValueOnce(
+      aiResponse([{ columnId: "k1", status: "found", value: "목적", evidence: [] }]),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "칸 채우기 · 1편" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "모두 채웠어요" })).toBeTruthy(),
+    );
+
+    const table = screen.getByRole("region", { name: "비교표" });
+    expect(within(table).getByText("일부")).toBeTruthy();
+    fireEvent.click(within(within(table).getAllByRole("cell")[0]).getByRole("button"));
+    expect(
+      within(screen.getByRole("region", { name: "칸 상세" })).getByText(
+        "원문 일부만 읽어 채웠어요. 본문이 길면 앞부분만 읽어요.",
+      ),
+    ).toBeTruthy();
+  });
+
   it("모든 쪽을 읽으면 '일부' 표시가 없다", async () => {
     const { getSaved } = createHarness();
     mocks.executeAI.mockResolvedValueOnce(

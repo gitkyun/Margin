@@ -486,7 +486,12 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
               <tr key={row.materialId}>
                 <th scope="row">
                   {row.title}
-                  {row.scope === "partial" && <span className="compare-research">{t("일부")}</span>}
+                  {row.scope === "partial" && (
+                    <>
+                      {" "}
+                      <span className="compare-research">{t("일부")}</span>
+                    </>
+                  )}
                 </th>
                 {comparison.columns.map((column) => {
                   const value = row.cells[column.id];
@@ -570,6 +575,10 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
                   {t("텍스트를 읽지 못한 쪽: {pages}. 이 쪽의 그림·내용은 확인되지 않았어요.", {
                     pages: cellRow.unreadablePages.join(", "),
                   })}
+                </p>
+              ) : cellRow.scope === "partial" ? (
+                <p className="compare-ai">
+                  {t("원문 일부만 읽어 채웠어요. 본문이 길면 앞부분만 읽어요.")}
                 </p>
               ) : null}
               {cell.state === "extracted" && <p className="compare-ai">{t("AI 판단")}</p>}
