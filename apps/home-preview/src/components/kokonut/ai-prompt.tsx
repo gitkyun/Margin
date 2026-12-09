@@ -643,16 +643,16 @@ function ModelMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className={cn(ghostButton, "glass-model-trigger group pr-2")} type="button">
+        <button className={cn(ghostButton, "glass-model-trigger group min-w-0 pr-2")} title={selected} type="button">
           <span className="flex items-center [&_svg]:size-3.5">
             {getModelIcon(selected)}
           </span>
           {/* Only the name swaps; the chevron stays put. */}
-          <span className="relative inline-grid">
+          <span className="relative inline-grid min-w-0">
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span
                 animate={{ opacity: 1, filter: "blur(0px)" }}
-                className="col-start-1 row-start-1 whitespace-nowrap font-medium"
+                className="col-start-1 row-start-1 truncate font-medium"
                 exit={{ opacity: 0, filter: "blur(2px)" }}
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 key={selected}
@@ -731,7 +731,7 @@ function EffortMenu({
       <DropdownMenuTrigger asChild>
         <button
           aria-label={t("답변 깊이: {value} · 바꾸기", { value })}
-          className={ghostButton}
+          className={cn(ghostButton, "shrink-0")}
           type="button"
         >
           <EffortBars count={efforts.length} level={level} />

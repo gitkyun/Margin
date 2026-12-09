@@ -576,7 +576,7 @@ export default function AIMessageQueue({
               />
             </div>
           </div>
-          <p className="flex h-7 items-center gap-1 px-2 kn-caption2 text-[var(--text-tertiary)] ">
+          <p className="flex h-7 items-center gap-1 px-2 kn-caption2 text-[var(--text-secondary)] ">
             {running ? (
               <>
                 <CornerDownLeft aria-hidden="true" className="size-3" />
@@ -604,7 +604,7 @@ function AgentBlock({ entry }: { entry: AgentEntry }) {
     entry.status === "done" || (entry.live === true && entry.reply !== "");
   return (
     <div className="space-y-1.5">
-      <div className="flex h-5 items-center gap-2 kn-caption1 text-[var(--text-tertiary)] ">
+      <div className="flex h-5 items-center gap-2 kn-caption1 text-[var(--text-secondary)] ">
         {working ? (
           <>
             <Pulse />
