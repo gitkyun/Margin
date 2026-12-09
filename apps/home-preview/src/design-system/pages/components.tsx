@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Checkbox, Switch } from "@montage-ui/core";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { CompactCombobox } from "@/components/ui/compact-select";
+import { CompactCombobox, CompactSelect } from "@/components/ui/compact-select";
 import { t } from "@/lib/i18n";
 import { ActionButton } from "@/components/ui/action-button";
 import { SegmentedControl } from "@/components/ui/segmented";
@@ -15,6 +15,7 @@ import {
   ButtonGroupSeparator,
 } from "@/components/ui/button-group";
 import { Accordion } from "@/components/ui/accordion";
+import { Disclosure } from "@/components/ui/disclosure";
 import {
   Dialog,
   DialogBody,
@@ -59,7 +60,6 @@ import {
   Preview,
   PropertyBlock,
   RelatedDocs,
-  Specimens,
   SpecTable,
   SubHead,
   UsedIn,
@@ -428,71 +428,299 @@ export function ActionButtonPage() {
     <DocPage
       eyebrow="컴포넌트 · 행동"
       title="Action Button"
-      description="한 번 누르면 결과가 버튼 위에 나타나는 버튼이에요. 화살표 물방울이 본체로 합쳐지며 실행 중을 알리고, 끝나면 체크로 바뀐 뒤 잠시 후 돌아와요. 링크 복사·보내기·AI 정리처럼 결과가 바로 나오는 행동에 써요."
-      hero={
+      description="한 번 누르면 진행·완료·오류 결과가 버튼 위에 바로 나타나는 비동기 실행 버튼이에요. 대기에서 진행·체크·다시 시도로 아이콘만 바뀌고 버튼 너비는 흔들리지 않아요. 초대 링크 복사, 교수님께 보내기, AI 정리처럼 결과가 바로 나오는 한 번짜리 행동에 써요."
+    >
+      <Preview
+        scale={1.25}
+        minHeight={280}
+        caption="버튼을 눌러 대기 → 진행 → 완료 상태 전환을 확인해 보세요."
+        code={`<ActionButton
+  onAction={() => sendToProfessor(draft)}
+  pendingLabel="보내는 중"
+  doneLabel="보냈어요"
+  icon="send"
+  size="lg"
+>
+  교수님께 보내기
+</ActionButton>`}
+      >
         <div className="dsx-inline-row is-lg is-center">
-          <ActionButton onAction={() => wait(1400)} pendingLabel="보내는 중" doneLabel="보냈어요" icon="send" size="lg">
+          <ActionButton
+            onAction={() => wait(1400)}
+            pendingLabel="보내는 중"
+            doneLabel="보냈어요"
+            icon="send"
+            size="lg"
+          >
             교수님께 보내기
           </ActionButton>
         </div>
-      }
-    >
-      <DocSection title="상태" description="눌러서 확인해 보세요. 실패하면 빨갛게 바뀌고 다시 누를 수 있어요.">
-        <Preview>
-          <Specimens
-            items={[
-              { label: "성공", node: <ActionButton onAction={() => wait(1200)} pendingLabel="복사하는 중" doneLabel="복사했어요" icon="link">초대 링크 복사</ActionButton> },
-              {
-                label: "실패",
-                node: (
-                  <ActionButton
-                    onAction={async () => {
-                      await wait(900);
-                      throw new Error("x");
-                    }}
-                    pendingLabel="정리하는 중"
-                    errorLabel="다시 시도"
-                    icon="sparkles"
-                  >
-                    AI로 정리하기
-                  </ActionButton>
-                ),
-              },
-              { label: "사용 불가", node: <ActionButton onAction={() => {}} disabled>보내기</ActionButton> },
-            ]}
-          />
-        </Preview>
-      </DocSection>
-      <DocSection title="종류와 크기">
-        <Preview>
-          <Specimens
-            items={[
-              { label: "primary · sm", node: <ActionButton size="sm" onAction={() => wait(800)}>저장</ActionButton> },
-              { label: "secondary · md", node: <ActionButton variant="secondary" onAction={() => wait(800)}>내보내기</ActionButton> },
-              { label: "assistive · lg", node: <ActionButton variant="assistive" size="lg" onAction={() => wait(800)}>다시 정리</ActionButton> },
-            ]}
-          />
-        </Preview>
-      </DocSection>
-      <DocSection title="쓰는 법">
-        <DoDont
-          doContent={<ActionButton onAction={() => wait(900)} doneLabel="복사했어요" icon="link">링크 복사</ActionButton>}
-          doText="결과가 1-3초 안에 나오는 한 번짜리 행동이에요."
-          dontContent={<ActionButton onAction={() => wait(900)}>저장</ActionButton>}
-          dontText="폼 제출에는 쓰지 않아요. 오류를 칸마다 알려야 하므로 일반 Button과 칸 오류를 써요."
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="네 상태(대기·진행·완료·오류)의 글자를 한 그리드 칸에 겹쳐 두고 현재 상태만 보여 주어 버튼 폭이 흔들리지 않아요."
+      >
+        <Anatomy
+          figure={
+            <div className="dsx-anatomy-diagram">
+              <PinRail pins={[1, 2]} align="around" />
+              <ActionButton
+                onAction={() => wait(1200)}
+                pendingLabel="보내는 중"
+                doneLabel="보냈어요"
+                icon="send"
+                size="lg"
+              >
+                교수님께 보내기
+              </ActionButton>
+              <PinRail pins={[3]} position="bottom" align="center" />
+            </div>
+          }
+          parts={[
+            "라벨 칸(children · pendingLabel · doneLabel · errorLabel을 겹쳐 두어 상태가 바뀌어도 너비를 고정해요)",
+            "상태 아이콘(기본 icon에서 진행 스피너, 완료 체크, 오류 다시 시도 아이콘으로 전환돼요)",
+            "몸체(variant와 size에 따라 높이와 바탕색이 정해지고, 실패하면 위험 색으로 바뀌어요)",
+          ]}
         />
       </DocSection>
+
+      <DocSection
+        title="속성"
+        description="실제 ActionButton(components/ui/action-button.tsx)이 제공하는 크기, 변형, 비동기 상태 흐름, 자동 복귀(resetAfter) 옵션이에요."
+      >
+        <PropertyBlock
+          title="크기 (size)"
+          description="sm(32px), md(44px · 기본), lg(52px) 세 단계예요. 각 버튼을 눌러 동작을 확인할 수 있어요."
+          items={[
+            {
+              label: "sm",
+              detail: "32px",
+              node: (
+                <ActionButton size="sm" onAction={() => wait(800)} doneLabel="저장했어요">
+                  저장
+                </ActionButton>
+              ),
+            },
+            {
+              label: "md (기본)",
+              detail: "44px",
+              node: (
+                <ActionButton size="md" onAction={() => wait(800)} doneLabel="보냈어요" icon="send">
+                  보내기
+                </ActionButton>
+              ),
+            },
+            {
+              label: "lg",
+              detail: "52px",
+              node: (
+                <ActionButton size="lg" onAction={() => wait(800)} doneLabel="보냈어요" icon="send">
+                  교수님께 보내기
+                </ActionButton>
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="변형 (variant)"
+          description="주 실행은 primary(기본), 보조 강조는 secondary, 링크 복사처럼 가벼운 실행은 assistive를 써요."
+          items={[
+            {
+              label: "primary (기본)",
+              detail: "브랜드 채움",
+              node: (
+                <ActionButton variant="primary" onAction={() => wait(900)} doneLabel="보냈어요" icon="send">
+                  교수님께 보내기
+                </ActionButton>
+              ),
+            },
+            {
+              label: "secondary",
+              detail: "연한 브랜드",
+              node: (
+                <ActionButton variant="secondary" onAction={() => wait(900)} doneLabel="정리했어요" icon="sparkles">
+                  AI로 정리하기
+                </ActionButton>
+              ),
+            },
+            {
+              label: "assistive",
+              detail: "중립 테두리",
+              node: (
+                <ActionButton variant="assistive" onAction={() => wait(900)} doneLabel="복사했어요" icon="link">
+                  초대 링크 복사
+                </ActionButton>
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="상태 흐름 (성공 · 실패 · 완료 유지 · 비활성)"
+          description="onAction이 끝나면 done으로, 예외를 던지면 빨간 error로 바뀌고 resetAfter(기본 1800ms) 뒤 돌아와요. false를 반환하면 결과 표시 없이 바로 돌아가요."
+          items={[
+            {
+              label: "성공 흐름",
+              detail: "1.8초 뒤 복귀",
+              node: (
+                <ActionButton
+                  onAction={() => wait(1200)}
+                  pendingLabel="복사하는 중"
+                  doneLabel="복사했어요"
+                  icon="link"
+                >
+                  초대 링크 복사
+                </ActionButton>
+              ),
+            },
+            {
+              label: "실패 흐름",
+              detail: "다시 누르기 가능",
+              node: (
+                <ActionButton
+                  onAction={async () => {
+                    await wait(900);
+                    throw new Error("x");
+                  }}
+                  pendingLabel="정리하는 중"
+                  errorLabel="다시 시도"
+                  icon="sparkles"
+                >
+                  AI로 정리하기
+                </ActionButton>
+              ),
+            },
+            {
+              label: "resetAfter={0}",
+              detail: "완료 상태 유지",
+              node: (
+                <ActionButton
+                  variant="assistive"
+                  resetAfter={0}
+                  onAction={() => wait(900)}
+                  pendingLabel="내보내는 중"
+                  doneLabel="내보냈어요"
+                  icon="download"
+                >
+                  원고 내보내기
+                </ActionButton>
+              ),
+            },
+            {
+              label: "disabled",
+              detail: "사용 불가",
+              node: (
+                <ActionButton onAction={() => {}} disabled>
+                  보내기
+                </ActionButton>
+              ),
+            },
+          ]}
+        />
+      </DocSection>
+
+      <DocSection
+        title="가이드라인"
+        description="결과가 1-3초 안에 끝나는 단일 실행에만 쓰고, 한 화면에 Action Button은 하나만 둬요."
+      >
+        <SubHead>강조 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "핵심 단일 실행",
+              variant: <code>variant="primary"</code>,
+              count: "화면당 1개",
+              usage: "교수님께 보내기, 검토 링크 발송처럼 한 번 눌러 바로 결과를 확인할 때",
+            },
+            {
+              level: "보조 비동기 실행",
+              variant: <code>variant="secondary"</code>,
+              count: "구역당 1개",
+              usage: "AI로 정리하기, 받아쓴 글 요약처럼 보조 구역에서 실행할 때",
+            },
+            {
+              level: "가벼운 도구 실행",
+              variant: <code>variant="assistive"</code>,
+              count: "필요할 때만",
+              usage: "초대 링크 복사, 원고 내보내기처럼 주 행동을 가리지 않는 실행",
+            },
+            {
+              level: "입력 폼 제출",
+              variant: (
+                <>
+                  <code>Button</code> + <code>loading</code>
+                </>
+              ),
+              count: "폼당 1개",
+              usage: "칸마다 유효성 오류를 표시해야 하는 미팅 생성·정보 저장 폼",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
+        <DoDont
+          doContent={
+            <ActionButton onAction={() => wait(900)} doneLabel="복사했어요" icon="link" variant="assistive">
+              링크 복사
+            </ActionButton>
+          }
+          doText="결과가 1-3초 안에 바로 나오는 한 번짜리 행동에 써요."
+          dontContent={
+            <ActionButton onAction={() => wait(900)}>저장</ActionButton>
+          }
+          dontText="폼 제출에는 쓰지 않아요. 오류를 칸마다 알려야 하므로 일반 Button과 Field 오류를 써요."
+        />
+        <DoDont
+          doContent={
+            <span className="dsx-inline-row">
+              <Button variant="outline">미리 보기</Button>
+              <ActionButton onAction={() => wait(900)} doneLabel="보냈어요" icon="send">
+                교수님께 보내기
+              </ActionButton>
+            </span>
+          }
+          doText="보조 행동은 일반 Button으로 낮추고, 화면의 핵심 실행 하나만 Action Button으로 둬요."
+          dontContent={
+            <span className="dsx-inline-row">
+              <ActionButton size="sm" onAction={() => wait(900)}>링크 복사</ActionButton>
+              <ActionButton size="sm" onAction={() => wait(900)}>교수님께 보내기</ActionButton>
+            </span>
+          }
+          dontText="한 화면에 primary Action Button을 여러 개 나란히 두지 않아요."
+        />
+      </DocSection>
+
       <DocSection title="접근성">
         <SpecTable
           head={["항목", "처리"]}
           rows={[
-            ["실행 중", "aria-busy, 다시 누름 무시"],
-            ["결과 알림", "role=status 영역에 ‘보냈어요’·‘다시 시도해 주세요’"],
-            ["너비", "네 글자를 겹쳐 두어 상태가 바뀌어도 버튼 폭이 흔들리지 않음"],
+            ["실행 중 잠금", "pending 동안 aria-busy='true'를 설정하고 다시 누름을 무시해요."],
+            ["결과 알림", "숨겨진 role='status' aria-live='polite' 영역으로 ‘보냈어요’·‘다시 시도해 주세요’를 낭독해요."],
+            ["너비 고정", "네 상태 문구를 한 칸에 겹쳐 두고 비활성 문구는 aria-hidden='true'로 숨겨 폭 흔들림을 막아요."],
+            ["동작 줄이기", "prefers-reduced-motion 설정에서는 눌림 축소와 스피너 회전을 멈춰요."],
           ]}
         />
-        <Code>{`
-<ActionButton
+      </DocSection>
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/button", title: "Button", description: "폼 제출과 일반 이동·저장에 쓰는 기본 버튼" },
+            { route: "components/slide", title: "Slide to Confirm", description: "연구 완전 삭제처럼 실수를 막아야 하는 밀어서 확인" },
+            { route: "components/feedback", title: "Empty & Toast", description: "링크 만료 안내처럼 버튼에 담기 긴 부가 결과를 함께 알릴 때" },
+            { route: "foundations/feedback", title: "피드백", description: "상황별 진행·완료 피드백 부품 선택 기준" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "초대 링크 생성 · 복사(InviteLinkButton)", file: "components/InviteLinkButton.tsx" },
+            { where: "공용 비동기 실행 버튼 정의", file: "components/ui/action-button.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<ActionButton
   onAction={() => sendToProfessor(draft)}
   pendingLabel="보내는 중"
   doneLabel="보냈어요"
@@ -1417,37 +1645,220 @@ export function SlidePage() {
     <DocPage
       eyebrow="컴포넌트 · 확인"
       title="Slide to Confirm"
-      description="되돌리기 어려운 행동을 손으로 끝까지 밀어야 실행되게 해요. 쉬는 손잡이는 흰 원판, 끄는 동안 맑은 유리 렌즈로 부풀고 뒤로 색이 따라와요."
-      hero={
-        <div className="dsx-box-360">
-          <SlideToConfirm label="밀어서 공유 중지" confirmLabel="공유를 중지하는 중" onConfirm={() => wait(1200)} />
-        </div>
-      }
+      description="연구 완전 삭제나 공유 중지처럼 되돌리기 어려운 행동을 손잡이를 끝까지 밀어야 실행되게 해요. 끄는 동안 유리 손잡이가 부풀고 뒤로 강조색이 따라오며, 중간에 놓으면 처음으로 돌아가요."
     >
-      <DocSection title="종류">
-        <Preview stack>
-          <SlideToConfirm label="밀어서 공유 중지" onConfirm={() => wait(1000)} />
-          <SlideToConfirm tone="danger" label="밀어서 연구 완전 삭제" confirmLabel="삭제하는 중" onConfirm={() => wait(1000)} />
-          <SlideToConfirm label="사용할 수 없음" disabled onConfirm={() => {}} />
-        </Preview>
-      </DocSection>
-      <DocSection title="키보드">
-        <SpecTable
-          head={["키", "동작"]}
-          rows={[
-            ["→ / ←", "10%씩 옮김"],
-            ["Enter·Space 길게", "끝까지 미끄러져 실행"],
-            ["손을 떼면", "처음으로 돌아감(끝까지 밀어야 실행)"],
+      <Preview
+        scale={1.1}
+        minHeight={280}
+        caption="손잡이를 끝까지 밀거나 키보드 → · Enter 길게 누르기로 실행해 보세요."
+        code={`<SlideToConfirm
+  label="밀어서 공유 중지"
+  confirmLabel="공유를 중지하는 중"
+  onConfirm={() => stopSharing(reviewId)}
+/>`}
+      >
+        <div className="dsx-box-360">
+          <SlideToConfirm
+            label="밀어서 공유 중지"
+            confirmLabel="공유를 중지하는 중"
+            onConfirm={() => wait(1200)}
+          />
+        </div>
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="높이 48px 트랙 안에 40px 유리 손잡이와 진행 채움 막대를 두고, 96% 이상 밀어야 확정돼요."
+      >
+        <Anatomy
+          figure={
+            <div className="dsx-anatomy-diagram dsx-box-360">
+              <PinRail pins={[1, 2]} align="around" />
+              <SlideToConfirm label="밀어서 공유 중지" onConfirm={() => wait(1000)} />
+              <PinRail pins={[3]} position="bottom" align="center" />
+            </div>
+          }
+          parts={[
+            "손잡이 렌즈(40px 유리 원판, 끄는 동안 부풀고 실행 중에는 흰 원 안의 스피너로 바뀌어요)",
+            "안내 문구(label을 ‘밀어서 ~’ 형식으로 적고, 실행 중에는 confirmLabel로 바뀌어요)",
+            "트랙과 진행 채움(높이 48px, 손잡이를 따라 tone 색이 채워지며 중간에 놓으면 0%로 돌아가요)",
           ]}
         />
       </DocSection>
-      <DocSection title="마진에서 쓰는 곳">
+
+      <DocSection
+        title="속성"
+        description="실제 SlideToConfirm(components/SlideToConfirm.tsx)이 제공하는 톤(tone), 실행 중 문구(confirmLabel), 비활성(disabled) 옵션이에요."
+      >
+        <PropertyBlock
+          title="톤 (tone)"
+          description="중요한 상태 전환은 default(브랜드 파랑), 영구 삭제처럼 되돌릴 수 없는 파괴 행동은 danger(빨강)를 써요."
+          stack
+          minHeight={220}
+          items={[
+            {
+              label: "default (기본 · 공유 중지 등)",
+              node: (
+                <SlideToConfirm
+                  label="밀어서 공유 중지"
+                  confirmLabel="공유를 중지하는 중"
+                  onConfirm={() => wait(1000)}
+                />
+              ),
+            },
+            {
+              label: "danger (영구 삭제)",
+              node: (
+                <SlideToConfirm
+                  tone="danger"
+                  label="밀어서 연구 완전 삭제"
+                  confirmLabel="삭제하는 중"
+                  onConfirm={() => wait(1000)}
+                />
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="상태 (실행 안내 · 비활성)"
+          description="confirmLabel을 주면 끝까지 민 뒤 비동기 처리 동안 안내 문구가 바뀌어요. disabled 상태에서는 포커스와 끌기가 모두 잠겨요."
+          stack
+          minHeight={200}
+          items={[
+            {
+              label: "confirmLabel 포함 (끝까지 밀어 보세요)",
+              node: (
+                <SlideToConfirm
+                  tone="danger"
+                  label="밀어서 완전히 삭제"
+                  confirmLabel="파일과 기록을 삭제 중"
+                  onConfirm={() => wait(1200)}
+                />
+              ),
+            },
+            {
+              label: "disabled (사용할 수 없음)",
+              node: <SlideToConfirm label="사용할 수 없음" disabled onConfirm={() => {}} />,
+            },
+          ]}
+        />
+      </DocSection>
+
+      <DocSection
+        title="가이드라인"
+        description="복원할 수 없는 확정 행동에만 쓰고, 확인 대화상자 안에서 영향 설명과 취소 버튼과 함께 배치해요."
+      >
+        <SubHead>확인 부품 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "되돌릴 수 없는 삭제",
+              variant: <code>SlideToConfirm tone="danger"</code>,
+              count: "확인창 1개",
+              usage: "휴지통에서 연구와 올린 파일을 완전히 삭제할 때",
+            },
+            {
+              level: "중요한 즉시 중단",
+              variant: <code>SlideToConfirm tone="default"</code>,
+              count: "확인창 1개",
+              usage: "교수님 검토 링크 공유를 즉시 중지할 때",
+            },
+            {
+              level: "복원 가능한 확인",
+              variant: <code>ConfirmAlert (Dialog)</code>,
+              count: "화면당 1개",
+              usage: "휴지통 이동, 초대 취소처럼 예·아니오로 충분할 때",
+            },
+            {
+              level: "일반 비동기 실행",
+              variant: <code>ActionButton</code>,
+              count: "화면당 1개",
+              usage: "초대 링크 복사, 교수님께 보내기처럼 위험이 없는 즉시 실행",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
+        <DoDont
+          doContent={
+            <div className="dsx-full-w">
+              <SlideToConfirm
+                tone="danger"
+                label="밀어서 연구 완전 삭제"
+                confirmLabel="삭제 중"
+                onConfirm={() => wait(900)}
+              />
+            </div>
+          }
+          doText="‘밀어서 연구 완전 삭제’처럼 조작 방법과 실행 결과를 함께 적고, 파괴 행동에는 danger 톤을 써요."
+          dontContent={
+            <div className="dsx-full-w">
+              <SlideToConfirm label="밀어서 확인" onConfirm={() => wait(900)} />
+            </div>
+          }
+          dontText="‘밀어서 확인’처럼 모호하게 쓰거나, 일반 저장·제출 같은 일상 동작에 슬라이드를 강요하지 않아요."
+        />
+        <DoDont
+          doContent={
+            <div className="dsx-dialog-sample dsx-full-w">
+              <strong>연구를 완전히 삭제할까요?</strong>
+              <p>올린 파일과 공동 기록이 모두 지워지고 되돌릴 수 없어요.</p>
+              <SlideToConfirm
+                tone="danger"
+                label="밀어서 완전히 삭제"
+                onConfirm={() => wait(900)}
+              />
+            </div>
+          }
+          doText="확인창 안에서 영향 범위 설명과 취소 버튼과 함께 충분한 너비로 배치해요."
+          dontContent={
+            <div className="dsx-inline-row is-tight">
+              <Button size="sm" variant="outline">이름 바꾸기</Button>
+              <div className="dsx-box-280">
+                <SlideToConfirm tone="danger" label="밀어서 삭제" onConfirm={() => wait(900)} />
+              </div>
+            </div>
+          }
+          dontText="목록 행이나 도구 줄에 좁게 끼워 넣지 않아요. 실수로 스치거나 이동 거리가 부족해져요."
+        />
+      </DocSection>
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["역할 · 진행 낭독", "손잡이에 role='slider', aria-valuemin=0, aria-valuemax=100, aria-valuenow, aria-valuetext(‘{percent}% 밀었어요’)를 제공해요."],
+            ["키보드 이동 (→ / ←)", "→·↑로 25%씩, ←·↓로 되돌리고, Home은 0%, End는 100%로 즉시 실행해요(slide-confirm.ts)."],
+            ["키보드 길게 누르기", "Enter 또는 Space를 0.9초(900ms) 길게 누르면 끝까지 미끄러져 실행되고, 중간에 떼거나 포커스를 잃으면 처음으로 돌아가요."],
+            ["동작 줄이기", "prefers-reduced-motion 설정에서는 손잡이 이동·부풂 전환을 꺼요."],
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/dialog", title: "Dialog", description: "Slide to Confirm을 감싸는 삭제·중지 확인 대화상자" },
+            { route: "components/action-button", title: "Action Button", description: "위험하지 않은 한 번짜리 비동기 실행 버튼" },
+            { route: "components/spinner", title: "Spinner", description: "끝까지 민 뒤 실행 중일 때 손잡이 안에 표시하는 로딩" },
+            { route: "foundations/inclusive-design", title: "포용적 디자인", description: "끌기 조작의 키보드 대체 조작 기준" },
+          ]}
+        />
         <UsedIn
           items={[
-            { where: "연구 완전 삭제", file: "components/PermanentResearchDelete.tsx" },
-            { where: "검토 공유 중지", file: "pages/reviews/ReviewDetailPage.tsx" },
+            { where: "연구 완전 삭제 확인창", file: "components/PermanentResearchDelete.tsx" },
+            { where: "밀어서 확인 부품 · 진행도 계산", file: "components/SlideToConfirm.tsx · lib/slide-confirm.ts" },
+            { where: "검토 공유 중지 확인(적용 후보)", file: "pages/reviews/ReviewDetailPage.tsx" },
           ]}
         />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<SlideToConfirm
+  tone="danger"
+  label="밀어서 완전히 삭제"
+  confirmLabel="삭제 중"
+  onConfirm={removeResearch}
+/>`}</Code>
       </DocSection>
     </DocPage>
   );
@@ -1459,38 +1870,276 @@ export function SurfacePage() {
     <DocPage
       eyebrow="컴포넌트 · 표면"
       title="Glass Surface"
-      description="떠 있는 면을 만드는 바탕 부품이에요(원본의 GlassCard). 떠 있는 녹음기, 파일 올리기 진행, 둘러보기 안내처럼 본문 위에 잠시 떠 있는 것에만 써요."
-      hero={
-        <>
-          <BackdropArt />
-          <GlassSurface material="regular" radius={20} className="dsx-glass-recorder-demo">
-            <Badge tone="negative" live>녹음 중</Badge>
-            <span className="dsx-recorder-time">12:04</span>
-            <span className="dsx-spacer" />
-            <Button variant="glass" size="icon-sm" aria-label="일시 정지"><Icon name="pause" /></Button>
-            <Button variant="glass-primary" size="sm">끝내기</Button>
-          </GlassSurface>
-        </>
-      }
+      description="본문 위에 잠시 떠 있는 층을 만드는 유리 바탕 부품이에요. 떠 있는 녹음기, 파일 올리기 진행 트레이, 둘러보기 안내처럼 떠 있는 곳에만 쓰고 본문 카드나 목록 행에는 쓰지 않아요."
     >
-      <DocSection title="재질" description="얇음·보통·두꺼움. 배경을 바꿔 보세요.">
-        <Preview backdrop="art" switchable minHeight={220}>
-          {(["thin", "regular", "thick"] as const).map((m) => (
-            <GlassSurface key={m} material={m} className="dsx-glass-tier-demo">
-              {m}
-            </GlassSurface>
-          ))}
-        </Preview>
-      </DocSection>
-      <DocSection title="쓰는 곳">
-        <UsedIn
-          items={[
-            { where: "떠 있는 녹음기", file: "components/recording/MiniRecorder.tsx" },
-            { where: "파일 올리기 진행", file: "components/materials/UploadQueueTray.tsx" },
-            { where: "둘러보기 안내", file: "components/home/HomeTour.tsx" },
+      <Preview
+        backdrop="art"
+        switchable
+        scale={1.1}
+        minHeight={280}
+        caption="배경을 그림 · 바탕 · 흰 면으로 바꿔 유리 흐림과 테두리 빛을 확인해 보세요."
+        code={`<GlassSurface material="regular" radius={20}>
+  <Badge tone="negative" live>녹음 중</Badge>
+  <span>12:04</span>
+  <Button variant="glass" size="icon-sm" aria-label="일시 정지">
+    <Icon name="pause" />
+  </Button>
+  <Button variant="glass-primary" size="sm">끝내기</Button>
+</GlassSurface>`}
+      >
+        <GlassSurface material="regular" radius={20} className="dsx-glass-recorder-demo">
+          <Badge tone="negative" live>녹음 중</Badge>
+          <span className="dsx-recorder-time">12:04</span>
+          <span className="dsx-spacer" />
+          <Button variant="glass" size="icon-sm" aria-label="일시 정지">
+            <Icon name="pause" />
+          </Button>
+          <Button variant="glass-primary" size="sm">끝내기</Button>
+        </GlassSurface>
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="CSS backdrop-filter 흐림과 위쪽 반사광, 2겹 안쪽 굴절 테두리, 띄움 그림자로 떠 있는 층을 만들어요."
+      >
+        <Anatomy
+          figure={
+            <div className="dsx-anatomy-diagram">
+              <PinRail pins={[1, 2]} align="around" />
+              <div className="dsx-surface-anatomy-box">
+                <BackdropArt />
+                <GlassSurface material="regular" radius={16} className="dsx-surface-anatomy-card">
+                  <strong>제7차 미팅 녹음 중</strong>
+                  <span>받아쓴 글이 실시간으로 저장되고 있어요</span>
+                </GlassSurface>
+              </div>
+              <PinRail pins={[3]} position="bottom" align="center" />
+            </div>
+          }
+          parts={[
+            "반사광과 굴절 테두리(--glass-sheen · --glass-refract-rim으로 위쪽 빛과 안쪽 2겹 경계를 그려요)",
+            "흐림 바탕(material 단계별 채움 + blur · saturate 160%로 뒤 본문을 부드럽게 흐려요)",
+            "모서리와 그림자(radius 토큰으로 곡률을 정하고, flat을 끄면 띄움 그림자 --glass-shadow를 붙여요)",
           ]}
         />
-        <Code>{`<GlassSurface material="regular" radius={20}>…</GlassSurface>`}</Code>
+      </DocSection>
+
+      <DocSection
+        title="속성"
+        description="실제 GlassSurface(components/ui/glass.tsx)가 제공하는 재질(material), 모서리(radius), 평면 테두리(flat), 태그(as) 옵션이에요."
+      >
+        <PropertyBlock
+          title="재질 단계 (material)"
+          description="thin(8px 흐림)은 얇은 알약·렌즈, regular(14px · 기본)는 떠 있는 막대·트레이, thick(20px)은 글이 많은 대화상자에 써요."
+          backdrop="art"
+          switchable
+          minHeight={240}
+          items={[
+            {
+              label: "thin",
+              detail: "blur 8px · 채움 74%",
+              node: (
+                <GlassSurface material="thin" className="dsx-glass-tier-demo">
+                  thin
+                </GlassSurface>
+              ),
+            },
+            {
+              label: "regular (기본)",
+              detail: "blur 14px · 채움 88%",
+              node: (
+                <GlassSurface material="regular" className="dsx-glass-tier-demo">
+                  regular
+                </GlassSurface>
+              ),
+            },
+            {
+              label: "thick",
+              detail: "blur 20px · 채움 97%",
+              node: (
+                <GlassSurface material="thick" className="dsx-glass-tier-demo">
+                  thick
+                </GlassSurface>
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="모서리 (radius)"
+          description="Montage 모서리 눈금 8 · 10 · 12 · 14 · 16(기본) · 20 · 24 · full만 받아요."
+          backdrop="art"
+          switchable
+          minHeight={200}
+          items={[
+            {
+              label: "radius={8}",
+              node: <GlassSurface radius={8} className="dsx-glass-radius-demo">8px</GlassSurface>,
+            },
+            {
+              label: "radius={12}",
+              node: <GlassSurface radius={12} className="dsx-glass-radius-demo">12px</GlassSurface>,
+            },
+            {
+              label: "radius={16} (기본)",
+              node: <GlassSurface radius={16} className="dsx-glass-radius-demo">16px</GlassSurface>,
+            },
+            {
+              label: "radius={24}",
+              node: <GlassSurface radius={24} className="dsx-glass-radius-demo">24px</GlassSurface>,
+            },
+            {
+              label: 'radius="full"',
+              node: <GlassSurface radius="full" className="dsx-glass-radius-demo">알약</GlassSurface>,
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="그림자 끄기 (flat)"
+          description="기본은 띄움 그림자를 함께 쓰고, 화면 가장자리에 붙은 유리 막대에는 flat으로 굴절 테두리만 남겨요."
+          backdrop="art"
+          switchable
+          minHeight={200}
+          items={[
+            {
+              label: "flat={false} (기본 · 띄움 그림자)",
+              node: (
+                <GlassSurface material="regular" radius={16} className="dsx-glass-tier-demo">
+                  떠 있는 면
+                </GlassSurface>
+              ),
+            },
+            {
+              label: "flat={true} (굴절 테두리만)",
+              node: (
+                <GlassSurface material="regular" radius={16} flat className="dsx-glass-tier-demo">
+                  붙은 막대
+                </GlassSurface>
+              ),
+            },
+          ]}
+        />
+      </DocSection>
+
+      <DocSection
+        title="가이드라인"
+        description="큰 유리 면은 화면당 최대 2개까지만 두고, 본문·원고·카드·목록·입력칸·표는 불투명하게 지켜요."
+      >
+        <SubHead>표면 층위 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "얇은 떠 있는 층",
+              variant: <code>material="thin"</code>,
+              count: "작은 표시만",
+              usage: "상단 보조 알약, 그림 위에 잠깐 띄우는 단계 표시",
+            },
+            {
+              level: "보통 떠 있는 층",
+              variant: <code>material="regular"</code>,
+              count: "화면당 최대 2개",
+              usage: "떠 있는 녹음기, 파일 올리기 진행 트레이, 메뉴·글 선택 막대",
+            },
+            {
+              level: "두꺼운 겹침 층",
+              variant: <code>material="thick"</code>,
+              count: "화면당 1개",
+              usage: "대화상자와 확인창처럼 본문을 가리고 긴 문장을 읽을 때",
+            },
+            {
+              level: "본문 불투명 면",
+              variant: (
+                <>
+                  <code>--surface</code> (유리 없음)
+                </>
+              ),
+              count: "제한 없음",
+              usage: "원고, PDF, 녹취 본문, 목록 행, 카드, 입력칸, 표",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
+        <DoDont
+          doContent={
+            <div className="dsx-elev-dodont">
+              <BackdropArt />
+              <GlassSurface material="regular" radius="full" className="dsx-elev-float-bar">
+                녹음 중 12:04 · 끝내기
+              </GlassSurface>
+            </div>
+          }
+          doText="본문 위에 잠시 떠 있는 녹음기나 도구 막대 하나에만 유리를 써요."
+          dontContent={
+            <div className="dsx-stack-sm">
+              <GlassSurface material="thin" radius={12} className="dsx-elev-dont-row">
+                제7차 논문 지도 · 미팅 목록 행
+              </GlassSurface>
+              <GlassSurface material="thin" radius={12} className="dsx-elev-dont-row">
+                2장 이론적 배경 초안 · 원고 목록 행
+              </GlassSurface>
+            </div>
+          }
+          dontText="본문 카드나 목록 행마다 유리를 깔지 않아요. 읽기 피로가 커지고 떠 있는 층과 구분되지 않아요."
+        />
+        <DoDont
+          doContent={
+            <div className="dsx-surface-dodont-box">
+              <BackdropArt />
+              <GlassSurface material="thick" radius={16} className="dsx-surface-anatomy-card">
+                <strong>교수님께 보내기</strong>
+                <span>글이 많은 확인창은 thick으로 대비를 높여요</span>
+              </GlassSurface>
+            </div>
+          }
+          doText="읽어야 할 문장이 많은 확인창·안내 카드는 thick 재질로 글자 대비를 확보해요."
+          dontContent={
+            <div className="dsx-surface-dodont-box">
+              <BackdropArt />
+              <GlassSurface material="thin" radius={16} className="dsx-surface-anatomy-card">
+                <strong>교수님께 보내기</strong>
+                <span>얇은 유리 위에 긴 본문을 얹으면 뒤 글자와 섞여 보여요</span>
+              </GlassSurface>
+            </div>
+          }
+          dontText="긴 설명이 들어가는 겹침 창에 thin 재질을 쓰지 않아요."
+        />
+      </DocSection>
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["투명도 줄이기", "prefers-reduced-transparency: reduce에서는 모든 유리를 불투명 --surface-raised로 바꾸고 blur·반사광·SVG 변위를 꺼요."],
+            ["동작 줄이기", "prefers-reduced-motion: reduce에서는 크로뮴 SVG 변위 필터(ensureGlassRefractFilter)를 붙이지 않아요."],
+            ["글자 대비", "라이트·다크 모든 단계에서 위 글자가 WCAG AA 4.5:1 이상 대비를 유지해요."],
+            ["시맨틱 태그 (as)", "기본 div 대신 as='aside' · 'section' · 'nav'와 aria-label을 넘겨 랜드마크 역할을 지켜요."],
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "foundations/material", title: "유리 재질", description: "thin · regular · thick 토큰 값과 유리 절제 기준" },
+            { route: "foundations/elevation", title: "그림자·층위", description: "떠 있는 층과 불투명 면의 높이 체계" },
+            { route: "components/button-group", title: "Button Group", description: "글 선택 막대와 PDF 확대에 쓰는 유리 도구 묶음" },
+            { route: "components/dialog", title: "Dialog", description: "thick 유리 재질을 쓰는 대화상자와 확인창" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "공용 유리 표면 부품 정의", file: "components/ui/glass.tsx" },
+            { where: "떠 있는 녹음기(같은 유리 재질 토큰 적용)", file: "components/recording/MiniRecorder.tsx" },
+            { where: "파일 올리기 진행 트레이(같은 유리 재질 토큰 적용)", file: "components/materials/UploadQueueTray.tsx" },
+            { where: "둘러보기 안내(같은 유리 재질 토큰 적용)", file: "components/home/HomeTour.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<GlassSurface as="aside" aria-label="녹음 막대" material="regular" radius={20}>
+  …
+</GlassSurface>`}</Code>
       </DocSection>
     </DocPage>
   );
@@ -1499,50 +2148,304 @@ export function SurfacePage() {
 /* ───────────────────────── Button Group ───────────────────────── */
 export function ButtonGroupPage() {
   const [mark, setMark] = useState(false);
+  const [glassMark, setGlassMark] = useState(true);
+  const [plainMark, setPlainMark] = useState(true);
+
   return (
     <DocPage
       eyebrow="컴포넌트 · 행동"
       title="Button Group"
-      description="관련된 행동 몇 개를 하나의 몸체로 묶어요. 글을 고르면 뜨는 막대, PDF 확대 막대, AI 답변 아래 도구처럼 떠 있는 자리에서는 유리로, 화면에 붙은 자리에서는 옅은 면으로 써요."
-      hero={
-        <>
-          <BackdropArt />
-          <ButtonGroup label="고른 글로 할 일">
-            <ButtonGroupItem icon={<Icon name="feedback" />}>피드백</ButtonGroupItem>
-            <ButtonGroupItem icon={<Icon name="tasks" />}>할 일</ButtonGroupItem>
-            <ButtonGroupSeparator />
-            <ButtonGroupItem icon={<Icon name="edit" />} shortcut="H" pressed={mark} onClick={() => setMark((m) => !m)}>
-              형광펜
-            </ButtonGroupItem>
-          </ButtonGroup>
-        </>
-      }
+      description="관련된 행동 몇 개를 하나의 몸체로 묶는 도구 막대예요. 글 선택 막대나 PDF 확대 막대처럼 떠 있는 자리에서는 한 장 유리(glass)로, AI 답변 아래처럼 본문에 붙은 자리에서는 옅은 불투명 면(plain)으로 써요."
     >
-      <DocSection title="종류">
-        <Preview backdrop="art" switchable>
-          <ButtonGroup label="PDF 보기">
-            <ButtonGroupItem icon={<Icon name="minus" />} aria-label="축소" />
-            <ButtonGroupItem>100%</ButtonGroupItem>
-            <ButtonGroupItem icon={<Icon name="plus" />} aria-label="확대" />
-          </ButtonGroup>
-          <ButtonGroup label="답변 도구" material="plain">
-            <ButtonGroupItem icon={<Icon name="copy" />}>복사</ButtonGroupItem>
-            <ButtonGroupItem icon={<Icon name="tasks" />}>할 일로</ButtonGroupItem>
-            <ButtonGroupItem icon={<Icon name="refresh" />} aria-label="다시 만들기" />
-          </ButtonGroup>
-        </Preview>
-      </DocSection>
-      <DocSection title="키보드">
-        <SpecTable head={["키", "동작"]} rows={[["← →", "묶음 안에서 옮김"], ["Home / End", "처음 / 끝"], ["Tab", "묶음 밖으로"]]} />
-      </DocSection>
-      <DocSection title="마진에서 쓰는 곳">
-        <UsedIn
-          items={[
-            { where: "받아쓴 글·원고 선택 막대", file: "components/recording/SelectionPopover.tsx" },
-            { where: "PDF 확대 막대", file: "components/PdfViewer.tsx" },
-            { where: "AI 답변 도구", file: "pages/assistant/AnswerActions.tsx" },
+      <Preview
+        backdrop="art"
+        switchable
+        scale={1.25}
+        minHeight={280}
+        caption="형광펜 버튼을 눌러 눌린 상태의 유리 렌즈 강조를 확인해 보세요."
+        code={`<ButtonGroup label="고른 글로 할 일">
+  <ButtonGroupItem icon={<Icon name="feedback" />}>피드백</ButtonGroupItem>
+  <ButtonGroupItem icon={<Icon name="tasks" />}>할 일</ButtonGroupItem>
+  <ButtonGroupSeparator />
+  <ButtonGroupItem
+    icon={<Icon name="edit" />}
+    shortcut="H"
+    pressed={mark}
+    onClick={() => setMark((m) => !m)}
+  >
+    형광펜
+  </ButtonGroupItem>
+</ButtonGroup>`}
+      >
+        <ButtonGroup label="고른 글로 할 일">
+          <ButtonGroupItem icon={<Icon name="feedback" />}>피드백</ButtonGroupItem>
+          <ButtonGroupItem icon={<Icon name="tasks" />}>할 일</ButtonGroupItem>
+          <ButtonGroupSeparator />
+          <ButtonGroupItem
+            icon={<Icon name="edit" />}
+            shortcut="H"
+            pressed={mark}
+            onClick={() => setMark((m) => !m)}
+          >
+            형광펜
+          </ButtonGroupItem>
+        </ButtonGroup>
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="항목 높이 32px, 바깥 여백 4px로 묶고, 묶음 전체 호버 부풂 없이 눌린 항목만 유리 렌즈로 강조해요."
+      >
+        <Anatomy
+          figure={
+            <div className="dsx-anatomy-diagram">
+              <PinRail pins={[1, 2, 3]} align="between" />
+              <ButtonGroup label="글 선택 막대 구성" material="plain">
+                <ButtonGroupItem icon={<Icon name="feedback" />}>피드백</ButtonGroupItem>
+                <ButtonGroupSeparator />
+                <ButtonGroupItem icon={<Icon name="edit" />} shortcut="H" pressed>
+                  형광펜
+                </ButtonGroupItem>
+              </ButtonGroup>
+              <PinRail pins={[4]} position="bottom" align="center" />
+            </div>
+          }
+          parts={[
+            "행동 항목(ButtonGroupItem, 높이 32px이며 아이콘·글자 또는 32px 정사각형 아이콘 전용으로 써요)",
+            "구분선(ButtonGroupSeparator, 성질이 다른 도구 사이에 1px×16px 세로선을 넣어요)",
+            "토글 상태와 단축키(pressed로 눌림 강조를 켜고 shortcut으로 kbd와 aria-keyshortcuts를 붙여요)",
+            "묶음 몸체(glass는 떠 있는 한 장 유리, plain은 화면에 붙는 중립 바탕이에요)",
           ]}
         />
+      </DocSection>
+
+      <DocSection
+        title="속성"
+        description="실제 ButtonGroup · ButtonGroupItem · ButtonGroupSeparator(components/ui/button-group.tsx)가 제공하는 재질, 항목 형태, 상태 옵션이에요."
+      >
+        <PropertyBlock
+          title="재질 (material)"
+          description="떠 있는 글 선택·PDF 확대 막대는 glass(기본), 본문이나 AI 답변 아래 붙은 도구 줄은 plain을 써요."
+          backdrop="art"
+          switchable
+          minHeight={220}
+          items={[
+            {
+              label: "glass (기본 · 떠 있는 막대)",
+              node: (
+                <ButtonGroup label="PDF 보기">
+                  <ButtonGroupItem icon={<Icon name="minus" />} aria-label="축소" />
+                  <ButtonGroupItem>100%</ButtonGroupItem>
+                  <ButtonGroupItem icon={<Icon name="plus" />} aria-label="확대" />
+                </ButtonGroup>
+              ),
+            },
+            {
+              label: "plain (화면에 붙은 도구)",
+              node: (
+                <div className="dsx-opaque-surface-chip">
+                  <ButtonGroup label="답변 도구" material="plain">
+                    <ButtonGroupItem icon={<Icon name="copy" />}>복사</ButtonGroupItem>
+                    <ButtonGroupItem icon={<Icon name="tasks" />}>할 일로</ButtonGroupItem>
+                    <ButtonGroupItem icon={<Icon name="refresh" />} aria-label="다시 만들기" />
+                  </ButtonGroup>
+                </div>
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="항목 구성 (아이콘+글자 · 아이콘 전용 · 구분선 · 단축키)"
+          description="children을 비우면 자동으로 32×32px 아이콘 전용 칸이 되고, shortcut을 주면 오른쪽에 단축키가 붙어요."
+          items={[
+            {
+              label: "아이콘 + 글자",
+              node: (
+                <ButtonGroup label="문서 도구" material="plain">
+                  <ButtonGroupItem icon={<Icon name="copy" />}>복사</ButtonGroupItem>
+                  <ButtonGroupItem icon={<Icon name="tasks" />}>할 일로</ButtonGroupItem>
+                </ButtonGroup>
+              ),
+            },
+            {
+              label: "아이콘 전용 (32×32px)",
+              node: (
+                <ButtonGroup label="확대 축소" material="plain">
+                  <ButtonGroupItem icon={<Icon name="minus" />} aria-label="축소" />
+                  <ButtonGroupItem icon={<Icon name="plus" />} aria-label="확대" />
+                </ButtonGroup>
+              ),
+            },
+            {
+              label: "구분선 + 단축키",
+              node: (
+                <ButtonGroup label="선택 문장 도구" material="plain">
+                  <ButtonGroupItem icon={<Icon name="feedback" />}>피드백</ButtonGroupItem>
+                  <ButtonGroupSeparator />
+                  <ButtonGroupItem icon={<Icon name="edit" />} shortcut="H">
+                    형광펜
+                  </ButtonGroupItem>
+                </ButtonGroup>
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="상태 (pressed · disabled)"
+          description="glass 묶음의 pressed 항목은 얇은 유리 렌즈로, plain 묶음은 브랜드 옅은 채움으로 강조돼요. disabled 항목은 화살표 이동에서 건너뛰어요."
+          backdrop="art"
+          switchable
+          minHeight={220}
+          items={[
+            {
+              label: "glass · pressed 토글",
+              node: (
+                <ButtonGroup label="유리 토글 예시">
+                  <ButtonGroupItem
+                    icon={<Icon name="edit" />}
+                    pressed={glassMark}
+                    onClick={() => setGlassMark((v) => !v)}
+                  >
+                    형광펜
+                  </ButtonGroupItem>
+                  <ButtonGroupItem icon={<Icon name="lock" />} disabled>
+                    잠금
+                  </ButtonGroupItem>
+                </ButtonGroup>
+              ),
+            },
+            {
+              label: "plain · pressed 토글",
+              node: (
+                <div className="dsx-opaque-surface-chip">
+                  <ButtonGroup label="평면 토글 예시" material="plain">
+                    <ButtonGroupItem
+                      icon={<Icon name="bold" />}
+                      aria-label="굵게"
+                      pressed={plainMark}
+                      onClick={() => setPlainMark((v) => !v)}
+                    />
+                    <ButtonGroupItem icon={<Icon name="italic" />} aria-label="기울임" />
+                    <ButtonGroupItem icon={<Icon name="undo" />} aria-label="되돌리기" disabled />
+                  </ButtonGroup>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </DocSection>
+
+      <DocSection
+        title="가이드라인"
+        description="같은 맥락의 빠른 행동 2-5개만 묶고, 보기 전환이나 긴 행동 목록에는 다른 부품을 써요."
+      >
+        <SubHead>도구 묶음 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "떠 있는 도구 막대",
+              variant: <code>material="glass"</code>,
+              count: "화면당 1개",
+              usage: "받아쓴 글·원고 글 선택 막대, PDF 위에 떠 있는 확대 막대",
+            },
+            {
+              level: "본문 부착 도구 줄",
+              variant: <code>material="plain"</code>,
+              count: "구역당 1개",
+              usage: "AI 답변 아래 복사·할 일 변환·다시 만들기 도구 줄",
+            },
+            {
+              level: "같은 목록 보기 전환",
+              variant: <code>Segmented Control</code>,
+              count: "목록 위 1개",
+              usage: "목록·달력, 내 할 일·모두처럼 보기 방식을 고를 때",
+            },
+            {
+              level: "더 많은 보조 행동",
+              variant: <code>Menu (DropdownMenu)</code>,
+              count: "행당 1개",
+              usage: "항목이 5개를 넘거나 삭제처럼 자주 쓰지 않는 보조 행동",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
+        <DoDont
+          doContent={
+            <ButtonGroup label="PDF 확대 막대" material="plain">
+              <ButtonGroupItem icon={<Icon name="minus" />} aria-label="축소" />
+              <ButtonGroupItem>100%</ButtonGroupItem>
+              <ButtonGroupItem icon={<Icon name="plus" />} aria-label="확대" />
+            </ButtonGroup>
+          }
+          doText="서로 이어지는 도구 2-5개만 묶고, 아이콘 전용 항목에는 반드시 aria-label을 붙여요."
+          dontContent={
+            <ButtonGroup label="보기 전환 오용" material="plain">
+              <ButtonGroupItem pressed>목록</ButtonGroupItem>
+              <ButtonGroupItem>달력</ButtonGroupItem>
+              <ButtonGroupItem>카드</ButtonGroupItem>
+            </ButtonGroup>
+          }
+          dontText="보기 모드 전환에는 Button Group 대신 Segmented Control을 써요."
+        />
+        <DoDont
+          doContent={
+            <ButtonGroup label="답변 아래 도구" material="plain">
+              <ButtonGroupItem icon={<Icon name="copy" />}>복사</ButtonGroupItem>
+              <ButtonGroupItem icon={<Icon name="tasks" />}>할 일로</ButtonGroupItem>
+            </ButtonGroup>
+          }
+          doText="본문 카드나 AI 답변 아래에 붙은 도구 줄에는 불투명 plain 재질을 써요."
+          dontContent={
+            <ButtonGroup label="본문 유리 오용" material="glass">
+              <ButtonGroupItem icon={<Icon name="copy" />}>복사</ButtonGroupItem>
+              <ButtonGroupItem icon={<Icon name="tasks" />}>할 일로</ButtonGroupItem>
+            </ButtonGroup>
+          }
+          dontText="본문에 고정된 도구 줄에 습관적으로 glass를 씌우지 않아요."
+        />
+      </DocSection>
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["역할 · 이름", "role='toolbar'와 aria-label={label}로 관련 도구 묶음임을 알려 줘요."],
+            ["키보드 이동", "← →로 묶음 안 버튼 사이를 옮기고 Home · End로 처음·끝으로 가요. 버튼마다 Tab 순서에 있어서 Tab은 묶음 안의 다음 버튼으로 가요."],
+            ["상태 · 단축키", "pressed는 aria-pressed, shortcut은 aria-keyshortcuts로 전달하고 보이는 kbd는 aria-hidden='true'로 숨겨요."],
+            ["아이콘 전용 버튼", "children 없이 아이콘만 넣을 때는 반드시 aria-label을 적어요."],
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/button", title: "Button", description: "묶음이 아니라 단일 주·보조 행동을 실행하는 버튼" },
+            { route: "components/segmented", title: "Segmented Control", description: "행동이 아니라 보기 모드를 고르는 슬라이딩 전환" },
+            { route: "components/surface", title: "Glass Surface", description: "떠 있는 유리 막대의 바탕이 되는 유리 표면" },
+            { route: "foundations/material", title: "유리 재질", description: "떠 있는 층과 본문 부착 도구의 유리 사용 기준" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "공용 버튼 묶음 부품 정의", file: "components/ui/button-group.tsx" },
+            { where: "받아쓴 글·원고 선택 막대(같은 역할 · Floating UI)", file: "components/recording/SelectionPopover.tsx" },
+            { where: "PDF 확대 막대(적용 대상)", file: "components/PdfViewer.tsx" },
+            { where: "AI 답변 도구(적용 대상)", file: "pages/ResearchAssistant.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<ButtonGroup label="고른 글로 할 일" material="glass">
+  <ButtonGroupItem icon={<Icon name="feedback" />}>피드백</ButtonGroupItem>
+  <ButtonGroupItem icon={<Icon name="tasks" />}>할 일</ButtonGroupItem>
+  <ButtonGroupSeparator />
+  <ButtonGroupItem icon={<Icon name="edit" />} shortcut="H" pressed={mark} onClick={toggleMark}>
+    형광펜
+  </ButtonGroupItem>
+</ButtonGroup>`}</Code>
       </DocSection>
     </DocPage>
   );
@@ -1550,32 +2453,250 @@ export function ButtonGroupPage() {
 
 /* ───────────────────────── Accordion ───────────────────────── */
 export function AccordionPage() {
+  const faqItems = [
+    {
+      value: "a",
+      title: "교수님도 가입해야 하나요?",
+      content: "아니요. 학생이 보낸 링크로 원고와 지난번 말씀 되짚기를 바로 읽고 답할 수 있어요.",
+    },
+    {
+      value: "b",
+      title: "녹음 파일은 어디에 저장되나요?",
+      content: "연구별 비공개 저장소에 저장되고, 권한이 있는 연구 구성원만 열 수 있어요.",
+    },
+    {
+      value: "c",
+      title: "AI가 피드백을 대신 쓰나요?",
+      content: "아니요. 연구 도우미는 받은 말을 나누어 제안할 뿐이고, 무엇을 할 일로 남길지는 직접 골라요.",
+    },
+  ];
+
   return (
     <DocPage
       eyebrow="컴포넌트 · 펼치기"
       title="Accordion"
-      description="여러 질문 중 몇 개를 펼쳐 보는 목록이에요. 접힌 항목은 옅은 알약, 펼치면 흰 카드로 떠오르며 + 표시가 − 로 돌아가요."
+      description="같은 모양의 질문이나 보조 항목 여러 개 중 필요한 것만 펼쳐 보는 목록이에요. 접힌 항목은 옅은 알약, 펼치면 흰 카드로 떠오르며 머리 줄에 얇은 유리가 붙고 + 기호가 − 로 돌아가요."
     >
-      <DocSection title="기본">
-        <Preview stack minHeight={320}>
-          <Accordion
-            defaultValue={["a"]}
-            items={[
-              { value: "a", title: "교수님도 가입해야 하나요?", content: "아니요. 학생이 보낸 링크로 원고와 되짚기를 바로 읽고 답할 수 있어요." },
-              { value: "b", title: "녹음 파일은 어디에 저장되나요?", content: "연구별 비공개 저장소에 저장되고, 연구 구성원만 열 수 있어요." },
-              { value: "c", title: "AI가 피드백을 대신 쓰나요?", content: "아니요. AI는 받은 말을 나누어 보여 줄 뿐이고, 무엇을 할 일로 남길지는 직접 골라요." },
-            ]}
-          />
-        </Preview>
-      </DocSection>
-      <DocSection title="Disclosure와 고르기">
-        <SpecTable
-          head={["부품", "언제"]}
-          rows={[
-            ["Accordion", "같은 모양의 항목이 여러 개(자주 묻는 질문, 설정 자세히)"],
-            ["Disclosure", "한 덩어리를 접고 펴기(보관 폴더, 받아쓴 글 비교)"],
+      <Preview
+        stack
+        minHeight={320}
+        code={`<Accordion
+  defaultValue={["a"]}
+  items={[
+    { value: "a", title: "교수님도 가입해야 하나요?", content: "아니요. 학생이 보낸 링크로 바로 읽고 답할 수 있어요." },
+    { value: "b", title: "녹음 파일은 어디에 저장되나요?", content: "연구별 비공개 저장소에 저장되고 연구 구성원만 열 수 있어요." },
+  ]}
+/>`}
+      >
+        <Accordion defaultValue={["a"]} items={faqItems} />
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="펼친 항목의 머리 줄만 얇은 유리로 강조하고, 본문 패널은 불투명 바탕을 유지해 긴 글도 편하게 읽어요."
+      >
+        <Anatomy
+          figure={
+            <div className="dsx-anatomy-side">
+              <Accordion
+                defaultValue={["q1"]}
+                items={[
+                  {
+                    value: "q1",
+                    title: "교수님께 보낸 원고는 나중에 바꿀 수 있나요?",
+                    content: "보낸 당시의 원고와 설명은 그대로 보존돼요. 고친 뒤에는 새 차수로 다시 확인을 요청할 수 있어요.",
+                  },
+                  {
+                    value: "q2",
+                    title: "받아쓴 글 원문은 수정할 수 있나요?",
+                    content: "원문과 수정문을 따로 보존해 언제든 비교할 수 있어요.",
+                  },
+                ]}
+              />
+              <PinCol pins={[1, 2, 3]} inset />
+            </div>
+          }
+          parts={[
+            "머리 줄(Trigger, 접히면 옅은 알약이고 펼치면 얇은 유리 광택이 붙는 제목 버튼이에요)",
+            "열림 기호(ds-accordion-sign, +에서 −로 스프링 회전해 펼침 상태를 보여 줘요)",
+            "본문 패널(Panel, 불투명 바탕을 유지하고 넘침 없는 glide 곡선으로 높이가 열려요)",
           ]}
         />
+      </DocSection>
+
+      <DocSection
+        title="속성"
+        description="실제 Accordion(components/ui/accordion.tsx)이 제공하는 동시 펼침(multiple)과 초기 열림(defaultValue) 옵션이에요."
+      >
+        <PropertyBlock
+          title="열림 방식 (multiple)"
+          description="기본(false)은 하나를 열면 이전 항목이 접히고, multiple을 켜면 여러 항목을 동시에 펼쳐 비교할 수 있어요."
+          stack
+          minHeight={280}
+          items={[
+            {
+              label: "multiple={false} (기본 · 하나씩 펼치기)",
+              node: (
+                <Accordion
+                  defaultValue={["s1"]}
+                  items={[
+                    { value: "s1", title: "검토 링크는 얼마나 유지되나요?", content: "학생이 공유를 중지하기 전까지 같은 주소로 확인할 수 있어요." },
+                    { value: "s2", title: "교수님 응답은 어디에 쌓이나요?", content: "항목별 ‘수정 내용 확인’·‘추가 수정 필요’ 기록으로 검토 상세에 남아요." },
+                  ]}
+                />
+              ),
+            },
+            {
+              label: "multiple={true} (여러 항목 함께 비교)",
+              node: (
+                <Accordion
+                  multiple
+                  defaultValue={["m1", "m2"]}
+                  items={[
+                    { value: "m1", title: "제6차 지도 핵심 결정", content: "선행연구 비교 기준을 방법·참여 맥락·세부 수준 세 가지로 좁히기로 했어요." },
+                    { value: "m2", title: "제7차 지도 핵심 결정", content: "2장 표 2-1 출처를 보강하고 인터뷰 질문지를 다음 주까지 올리기로 했어요." },
+                  ]}
+                />
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="초기 열림 (defaultValue)"
+          description="defaultValue를 생략하면 모두 접힌 채 시작하고, 배열에 value를 넘기면 해당 항목을 먼저 펼쳐 둬요."
+          stack
+          minHeight={220}
+          items={[
+            {
+              label: "defaultValue 생략 (모두 접힘)",
+              node: (
+                <Accordion
+                  items={[
+                    { value: "c1", title: "공동연구자가 없으면 어떻게 보이나요?", content: "기록은 기본적으로 나만 보기로 저장돼요." },
+                    { value: "c2", title: "휴지통에 넣은 연구는 언제 사라지나요?", content: "자동으로 영구 삭제되지 않아요. 소유자가 밀어서 확인해야 완전히 지워져요." },
+                  ]}
+                />
+              ),
+            },
+          ]}
+        />
+      </DocSection>
+
+      <DocSection
+        title="가이드라인"
+        description="같은 성격의 항목이 여러 개일 때 쓰고, 한 덩어리 접기에는 Disclosure, 주 구역 이동에는 Tabs를 써요."
+      >
+        <SubHead>접기 · 펼치기 부품 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "여러 항목 하나씩",
+              variant: <code>Accordion (multiple=false)</code>,
+              count: "구역당 1묶음",
+              usage: "자주 묻는 질문, 설정 자세히 보기처럼 같은 모양 항목을 차례로 읽을 때",
+            },
+            {
+              level: "여러 항목 동시 비교",
+              variant: <code>Accordion (multiple=true)</code>,
+              count: "구역당 1묶음",
+              usage: "여러 차수 미팅 요약이나 검토 기준을 동시에 펼쳐 비교할 때",
+            },
+            {
+              level: "한 덩어리 접고 펴기",
+              variant: <code>Disclosure</code>,
+              count: "필요한 곳마다",
+              usage: "보관 폴더, 받아쓴 글 원문 비교처럼 한 덩어리 보조 내용을 접을 때",
+            },
+            {
+              level: "화면 주 구역 전환",
+              variant: <code>Tabs</code>,
+              count: "화면 머리 1줄",
+              usage: "준비·미팅·기록·정리처럼 접는 보조 정보가 아니라 주 구역을 오갈 때",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
+        <DoDont
+          doContent={
+            <div className="dsx-full-w">
+              <Accordion
+                items={[
+                  { value: "d1", title: "녹음 파일은 어디에 저장되나요?", content: "연구별 비공개 저장소에 안전하게 보관돼요." },
+                ]}
+              />
+            </div>
+          }
+          doText="접혀 있어도 무엇이 들어 있는지 바로 알 수 있게 구체적인 질문·주제를 제목으로 적어요."
+          dontContent={
+            <div className="dsx-full-w">
+              <Accordion
+                items={[
+                  { value: "x1", title: "더 보기", content: "녹음 파일 저장 위치와 공유 권한 안내예요." },
+                ]}
+              />
+            </div>
+          }
+          dontText="‘더 보기’나 ‘안내 1’처럼 열어 보기 전엔 내용을 짐작할 수 없는 제목을 쓰지 않아요."
+        />
+        <DoDont
+          doContent={
+            <div className="dsx-full-w">
+              <Disclosure summary="받아쓴 글 원문 비교 보기">
+                <p>수정 전 받아쓴 글 원문과 바뀐 문장을 나란히 비교할 수 있어요.</p>
+              </Disclosure>
+            </div>
+          }
+          doText="한 덩어리 보조 내용을 접고 펼 때는 Accordion 대신 가벼운 Disclosure를 써요."
+          dontContent={
+            <div className="dsx-full-w">
+              <Accordion
+                items={[
+                  { value: "e1", title: "검토 링크 만료 경고 (눌러서 확인)", content: "내일 오후 6시에 만료돼요." },
+                ]}
+              />
+            </div>
+          }
+          dontText="놓치면 안 되는 기한 경고나 오류 메시지를 아코디언 안에 접어 숨기지 않아요. Callout으로 바로 보여 줘요."
+        />
+      </DocSection>
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["키보드 · ARIA", "Base UI Accordion이 aria-expanded, aria-controls, Enter·Space 열닫기와 방향키 이동을 제공해요."],
+            ["페이지 내 검색", "패널에 hiddenUntilFound를 붙여 브라우저 찾기(⌘F · Ctrl+F)로 접힌 본문을 찾아 자동으로 펼칠 수 있어요."],
+            ["동작 줄이기", "prefers-reduced-motion 설정에서는 패널 높이 전환과 +/− 기호 회전 스프링을 즉시 전환(0s)으로 바꿔요."],
+            ["본문 가독성", "펼친 머리 줄에만 얇은 유리를 쓰고 본문 패널은 불투명 바탕을 유지해 대비를 지켜요."],
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/disclosure", title: "Disclosure", description: "보관 폴더와 받아쓴 글 비교처럼 한 덩어리를 접고 펴는 부품" },
+            { route: "components/tabs", title: "Tabs", description: "보조 접힘이 아니라 화면 안 주 구역을 전환할 때" },
+            { route: "components/callout", title: "Callout", description: "접어 숨기지 않고 항상 보여 줘야 하는 주의·오류 안내" },
+            { route: "foundations/motion", title: "움직임", description: "아코디언 높이(glide)와 기호 회전(spring) 곡선 기준" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "공용 아코디언 부품 정의", file: "components/ui/accordion.tsx" },
+            { where: "한 덩어리 접기·펼치기 부품(Disclosure)", file: "components/ui/disclosure.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<Accordion
+  defaultValue={["a"]}
+  items={[
+    { value: "a", title: "교수님도 가입해야 하나요?", content: "아니요. 보낸 링크로 바로 읽고 답할 수 있어요." },
+    { value: "b", title: "녹음 파일은 어디에 저장되나요?", content: "연구별 비공개 저장소에 저장돼요." },
+  ]}
+/>`}</Code>
       </DocSection>
     </DocPage>
   );
@@ -1957,30 +3078,362 @@ export function DialogPage() {
 
 /* ───────────────────────── Menu ───────────────────────── */
 export function MenuPage() {
+  const [sortBy, setSortBy] = useState("recent");
+  const sortLabel: Record<string, string> = {
+    recent: "최근 수정순",
+    order: "미팅 차수순",
+    name: "이름순",
+  };
+
   return (
     <DocPage
       eyebrow="컴포넌트 · 겹침"
       title="Menu"
-      description="버튼에서 이어져 열리는 행동 목록이에요. 면은 보통 유리, 항목 높이 40, 위험한 행동은 맨 아래 선 뒤에 둬요."
-      hero={
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <Button variant="outline" size="sm">
-              <Icon name="more" /> 더 보기
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuLabel>제7차 논문 지도</DropdownMenuLabel>
-            <DropdownMenuItem>이름 바꾸기</DropdownMenuItem>
-            <DropdownMenuItem>링크 복사</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>휴지통으로 옮기기</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      }
+      description="버튼에서 이어져 열리는 떠 있는 행동 목록이에요. 면은 보통 유리 재질, 항목 높이는 40px이며, 삭제나 휴지통 이동처럼 위험한 행동은 맨 아래 구분선 뒤에 둬요."
     >
-      <DocSection title="마진에서 쓰는 곳">
-        <UsedIn items={[{ where: "18개 파일(행 더보기, 계정, 연구 전환)", file: "components/ui/dropdown-menu.tsx" }]} />
+      <Preview
+        backdrop="art"
+        switchable
+        scale={1.1}
+        minHeight={320}
+        caption="위 버튼을 눌러 실제 유리 메뉴를 열어 보거나, 아래 펼쳐진 면에서 배경 흐림을 확인해 보세요."
+        code={`<DropdownMenu>
+  <DropdownMenuTrigger>
+    <Button variant="outline" size="sm">
+      <Icon name="more" /> 더 보기
+    </Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent align="start" label="미팅 작업">
+    <DropdownMenuLabel>제7차 논문 지도</DropdownMenuLabel>
+    <DropdownMenuItem onSelect={rename}>이름 바꾸기</DropdownMenuItem>
+    <DropdownMenuItem onSelect={copyLink}>링크 복사</DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem onSelect={moveToTrash}>휴지통으로 옮기기</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>`}
+      >
+        <div className="dsx-menu-stage-wrap">
+          <DropdownMenu>
+            <DropdownMenuTrigger>
+              <Button variant="outline" size="sm">
+                <Icon name="more" /> 더 보기
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" label="제7차 논문 지도 메뉴">
+              <DropdownMenuLabel>제7차 논문 지도</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={() => toast("이름 바꾸기를 열었어요")}>
+                <Icon name="edit" size={16} />
+                이름 바꾸기
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => toast.success("미팅 링크를 복사했어요")}>
+                <Icon name="link" size={16} />
+                링크 복사
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => toast("휴지통으로 옮겼어요")}>
+                <Icon name="trash" size={16} />
+                휴지통으로 옮기기
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <GlassSurface material="regular" radius={14} className="dsx-menu-preview-card" aria-hidden="true">
+            <span className="dsx-menu-preview-label">제7차 논문 지도</span>
+            <span className="dsx-menu-preview-item">
+              <Icon name="edit" size={16} />
+              이름 바꾸기
+            </span>
+            <span className="dsx-menu-preview-item">
+              <Icon name="link" size={16} />
+              링크 복사
+            </span>
+            <span className="dsx-menu-preview-sep" />
+            <span className="dsx-menu-preview-item">
+              <Icon name="trash" size={16} />
+              휴지통으로 옮기기
+            </span>
+          </GlassSurface>
+        </div>
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="DropdownMenuLabel로 대상을 밝히고, 앞·뒤 아이콘을 넣으면 Montage 아이콘 슬롯에 자동으로 맞춰 정렬돼요."
+      >
+        <Anatomy
+          figure={
+            <div className="dsx-anatomy-side">
+              <GlassSurface material="regular" radius={14} className="dsx-menu-preview-card" aria-hidden="true">
+                <span className="dsx-menu-preview-label">2장 이론적 배경 초안</span>
+                <span className="dsx-menu-preview-item">
+                  <Icon name="edit" size={16} />
+                  이름 바꾸기
+                </span>
+                <span className="dsx-menu-preview-sep" />
+                <span className="dsx-menu-preview-item">
+                  <Icon name="trash" size={16} />
+                  휴지통으로 옮기기
+                </span>
+              </GlassSurface>
+              <PinCol pins={[1, 2, 3, 4]} />
+            </div>
+          }
+          parts={[
+            "문맥 제목(DropdownMenuLabel, 어느 항목의 메뉴인지 맨 위에 짧게 적어요)",
+            "행동 항목(DropdownMenuItem, 높이 40px이며 앞·뒤 아이콘을 자동으로 아이콘 칸에 배치해요)",
+            "구분선(DropdownMenuSeparator, 일반 행동과 위험 행동을 Divider 선으로 분리해요)",
+            "위험 행동과 유리 면(DropdownMenuContent, 보통 유리 면 맨 아래에 파괴 행동을 배치해요)",
+          ]}
+        />
+      </DocSection>
+
+      <DocSection
+        title="속성"
+        description="실제 DropdownMenu(components/ui/dropdown-menu.tsx)가 제공하는 동작·선택 표시(value), 열림 방향(side · align), 아이콘 슬롯과 nonModal 옵션이에요."
+      >
+        <PropertyBlock
+          title="유형 (동작 메뉴 · 선택 표시 value)"
+          description="DropdownMenu와 DropdownMenuItem에 value를 주면 현재 항목에 체크 표시가 붙고, value를 생략하면 일반 동작 항목(role='menuitem')이 돼요."
+          minHeight={200}
+          items={[
+            {
+              label: "동작 메뉴 (value 없음)",
+              detail: "실행 후 자동 닫힘",
+              node: (
+                <DropdownMenu>
+                  <DropdownMenuTrigger>
+                    <Button variant="outline" size="sm">
+                      <Icon name="more" /> 원고 작업
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" label="원고 작업">
+                    <DropdownMenuItem onSelect={() => toast("새 버전으로 남겼어요")}>
+                      <Icon name="history" size={16} />
+                      버전 남기기
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => toast.success("링크를 복사했어요")}>
+                      <Icon name="link" size={16} />
+                      링크 복사
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={() => toast("휴지통으로 옮겼어요")}>
+                      <Icon name="trash" size={16} />
+                      휴지통으로 옮기기
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ),
+            },
+            {
+              label: "선택 표시 메뉴 (value 지정)",
+              detail: `현재: ${sortLabel[sortBy]}`,
+              node: (
+                <DropdownMenu value={sortBy}>
+                  <DropdownMenuTrigger>
+                    <Button variant="outline" size="sm">
+                      정렬: {sortLabel[sortBy]}
+                      <Icon name="chevron-down" size={14} />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" label="정렬 기준">
+                    <DropdownMenuItem value="recent" onSelect={() => setSortBy("recent")}>
+                      최근 수정순
+                    </DropdownMenuItem>
+                    <DropdownMenuItem value="order" onSelect={() => setSortBy("order")}>
+                      미팅 차수순
+                    </DropdownMenuItem>
+                    <DropdownMenuItem value="name" onSelect={() => setSortBy("name")}>
+                      이름순
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="열리는 위치 (side · align)"
+          description="side(top · bottom · left · right, 기본 bottom)와 align(start · center · end, 기본 center)으로 트리거 기준 위치를 맞춰요."
+          minHeight={200}
+          items={[
+            {
+              label: 'side="bottom" · align="start"',
+              node: (
+                <DropdownMenu>
+                  <DropdownMenuTrigger>
+                    <Button variant="outline" size="sm">아래 왼쪽 정렬</Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent side="bottom" align="start" label="아래 왼쪽 메뉴">
+                    <DropdownMenuItem onSelect={() => toast("미팅 기록을 열었어요")}>기록 열기</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => toast("링크를 복사했어요")}>링크 복사</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ),
+            },
+            {
+              label: 'side="bottom" · align="end"',
+              node: (
+                <DropdownMenu>
+                  <DropdownMenuTrigger>
+                    <Button variant="outline" size="sm">아래 오른쪽 정렬</Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent side="bottom" align="end" label="아래 오른쪽 메뉴">
+                    <DropdownMenuItem onSelect={() => toast("미팅 기록을 열었어요")}>기록 열기</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => toast("링크를 복사했어요")}>링크 복사</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ),
+            },
+            {
+              label: 'side="top" · align="start"',
+              node: (
+                <DropdownMenu>
+                  <DropdownMenuTrigger>
+                    <Button variant="outline" size="sm">위로 열기</Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent side="top" align="start" label="위로 열리는 메뉴">
+                    <DropdownMenuItem onSelect={() => toast("교수님 화면을 열었어요")}>
+                      <Icon name="eye" size={16} />
+                      교수님 화면 보기
+                      <Icon name="external" size={14} />
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => toast("PDF로 내보냈어요")}>
+                      <Icon name="download" size={16} />
+                      PDF 내려받기
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ),
+            },
+          ]}
+        />
+      </DocSection>
+
+      <DocSection
+        title="가이드라인"
+        description="보조 행동 3-7개를 접어 둘 때 쓰고, 화면의 주 행동이나 폼 값 선택에는 다른 부품을 써요."
+      >
+        <SubHead>겹침 선택 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "보조 행동 목록",
+              variant: (
+                <>
+                  <code>DropdownMenu</code> (동작 항목)
+                </>
+              ),
+              count: "행 · 카드당 1개",
+              usage: "이름 바꾸기, 링크 복사, 휴지통 이동처럼 자주 누르지 않는 보조 행동",
+            },
+            {
+              level: "정렬 · 전환 선택",
+              variant: (
+                <>
+                  <code>DropdownMenu</code> (<code>value</code> 지정)
+                </>
+              ),
+              count: "도구 줄 1개",
+              usage: "현재 정렬 기준이나 연구를 체크로 확인하며 전환할 때",
+            },
+            {
+              level: "폼 단일 값 선택",
+              variant: <code>Select (Choice)</code>,
+              count: "입력 칸당 1개",
+              usage: "공개 범위처럼 선택한 값을 칸에 유지하고 저장해야 할 때",
+            },
+            {
+              level: "즉시 누르는 도구 2-4개",
+              variant: <code>Button Group</code>,
+              count: "막대당 1개",
+              usage: "글 선택 막대처럼 메뉴를 열지 않고 한 번에 눌러야 할 때",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
+        <DoDont
+          doContent={
+            <GlassSurface material="regular" radius={14} className="dsx-menu-preview-card" aria-hidden="true">
+              <span className="dsx-menu-preview-item">이름 바꾸기</span>
+              <span className="dsx-menu-preview-item">링크 복사</span>
+              <span className="dsx-menu-preview-sep" />
+              <span className="dsx-menu-preview-item">휴지통으로 옮기기</span>
+            </GlassSurface>
+          }
+          doText="삭제·휴지통 같은 위험 행동은 구분선 아래 맨 끝에 분리해 실수를 줄여요."
+          dontContent={
+            <GlassSurface material="regular" radius={14} className="dsx-menu-preview-card" aria-hidden="true">
+              <span className="dsx-menu-preview-item">휴지통으로 옮기기</span>
+              <span className="dsx-menu-preview-item">이름 바꾸기</span>
+              <span className="dsx-menu-preview-item">링크 복사</span>
+            </GlassSurface>
+          }
+          dontText="위험 행동을 맨 위나 일반 행동 사이에 섞어 두지 않아요."
+        />
+        <DoDont
+          doContent={
+            <span className="dsx-inline-row">
+              <Button size="sm">교수님께 보내기</Button>
+              <Button size="icon-sm" variant="outline" aria-label="더 보기">
+                <Icon name="more" />
+              </Button>
+            </span>
+          }
+          doText="화면의 핵심 주 행동은 바깥 Button으로 두고, 보조 행동만 더 보기 메뉴에 넣어요."
+          dontContent={
+            <Button size="sm" variant="outline">
+              <Icon name="more" /> 작업 더 보기
+            </Button>
+          }
+          dontText="교수님께 보내기 같은 핵심 주 행동까지 더 보기 메뉴 안에 숨기지 않아요."
+        />
+      </DocSection>
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["역할 자동 구분", "value가 없으면 role='menuitem', value가 있으면 선택 체크가 붙는 menuitemradio로 구분해요."],
+            ["한국어 메뉴 이름", "DropdownMenuContent의 label(기본 ‘메뉴’)이 Montage 원본 영어(‘Select menu’)를 대체해요."],
+            ["키보드 · 닫기", "↑ ↓로 항목을 옮기고 Enter·Space로 실행한 뒤 자동으로 닫히며, Esc와 바깥 클릭으로 닫을 수 있어요."],
+            ["바깥 조작 허용 (nonModal)", "메뉴가 열린 채 바깥 화면과 함께 조작해야 할 때만 nonModal로 포커스 가두기를 해제해요."],
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/select", title: "Select", description: "행동 실행이 아니라 정해진 값 중 하나를 고르는 선택 상자" },
+            { route: "components/button-group", title: "Button Group", description: "열지 않고 바로 누르는 2-5개 도구 묶음" },
+            { route: "components/dialog", title: "Dialog", description: "휴지통 이동·삭제처럼 메뉴 선택 뒤 확인을 받는 창" },
+            { route: "foundations/material", title: "유리 재질", description: "메뉴·선택 목록에 쓰는 보통 유리(regular) 토큰 기준" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "행 더보기 · 연구 카드 · 원고 탭 메뉴(20개 파일)", file: "components/ui/dropdown-menu.tsx" },
+            { where: "공통 행 작업 메뉴(RowActions · OverflowActions)", file: "components/row-actions/RowActions.tsx" },
+            { where: "상단 바 · 좌측 레일 · 연구 카드 메뉴", file: "components/shell/TopBar.tsx · ResearchCardMenu.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<DropdownMenu>
+  <DropdownMenuTrigger>
+    <Button variant="outline" size="sm">
+      <Icon name="more" /> 더 보기
+    </Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent align="start" label="미팅 작업">
+    <DropdownMenuLabel>제7차 논문 지도</DropdownMenuLabel>
+    <DropdownMenuItem onSelect={rename}>이름 바꾸기</DropdownMenuItem>
+    <DropdownMenuItem onSelect={copyLink}>링크 복사</DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem onSelect={moveToTrash}>휴지통으로 옮기기</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>`}</Code>
       </DocSection>
     </DocPage>
   );
@@ -1988,19 +3441,248 @@ export function MenuPage() {
 
 /* ───────────────────────── Select ───────────────────────── */
 export function SelectPage() {
-  const [v, setV] = useState("professor");
-  const [record, setRecord] = useState("meeting");
+  const [heroScope, setHeroScope] = useState("professor");
+  const [formScope, setFormScope] = useState("professor");
+  const [toolbarFilter, setToolbarFilter] = useState("all");
+  const [compactStatus, setCompactStatus] = useState("review");
+  const [linkedRecord, setLinkedRecord] = useState("m7");
+  const [narrowRecord, setNarrowRecord] = useState("meeting");
+
+  const scopeOptions = [
+    { value: "me", label: "나만 보기" },
+    { value: "professor", label: "지도교수와 공유" },
+    { value: "lab", label: "연구실 전체" },
+  ];
+
+  const recordOptions = [
+    { value: "m7", label: "제7차 미팅 기록 · 선행연구 비교 기준 확정" },
+    { value: "m6", label: "제6차 미팅 기록 · 2장 구성 논의" },
+    { value: "f1", label: "교수님 서면 피드백 · 표 2-1 출처 보강" },
+    { value: "d1", label: "2장 이론적 배경 초안 v3" },
+    { value: "d2", label: "인터뷰 질문지 초안 v2" },
+    { value: "r1", label: "연구계획서 심사 자료" },
+  ];
+
   return (
     <DocPage
       eyebrow="컴포넌트 · 입력"
       title="Select"
-      description="정해진 값 중 하나를 고르는 상자예요. 폼 안은 48, 목록 위 필터는 40이에요. 목록 면은 메뉴와 같은 유리예요."
-      hero={
-        <div className="dsx-box-280">
-          <Choice label="공개 범위" value={v} onChange={setV} options={[{ value: "me", label: "나만" }, { value: "professor", label: "지도교수와 공유" }, { value: "lab", label: "연구실 전체" }]} />
-        </div>
-      }
+      description="정해진 목록에서 값 하나를 고르는 선택 상자예요. 폼 안은 48px(Choice large), 목록 위 필터는 40px(Choice medium · compact), 사이드 패널은 32px(CompactSelect · CompactCombobox)을 쓰고 열리는 목록 면은 메뉴와 같은 보통 유리예요."
     >
+      <Preview
+        backdrop="art"
+        switchable
+        scale={1.1}
+        minHeight={320}
+        caption="선택 상자를 눌러 실제 유리 목록을 열어 보거나, 아래 펼쳐진 목록에서 배경 흐림을 확인해 보세요."
+        code={`<Choice
+  label="공개 범위"
+  value={scope}
+  onChange={setScope}
+  options={[
+    { value: "me", label: "나만 보기" },
+    { value: "professor", label: "지도교수와 공유" },
+    { value: "lab", label: "연구실 전체" },
+  ]}
+/>`}
+      >
+        <div className="dsx-select-stage-wrap">
+          <div className="dsx-select-trigger-surface">
+            <Choice
+              label="공개 범위"
+              value={heroScope}
+              onChange={setHeroScope}
+              options={scopeOptions}
+            />
+          </div>
+          <GlassSurface material="regular" radius={14} className="dsx-menu-preview-card" aria-hidden="true">
+            {scopeOptions.map((option) => (
+              <span
+                key={option.value}
+                className={
+                  option.value === heroScope
+                    ? "dsx-menu-preview-item is-selected"
+                    : "dsx-menu-preview-item"
+                }
+              >
+                {option.label}
+                {option.value === heroScope ? (
+                  <span className="dsx-menu-preview-item-end">
+                    <Icon name="check" size={16} />
+                  </span>
+                ) : null}
+              </span>
+            ))}
+          </GlassSurface>
+        </div>
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="상자 자체는 입력 칸과 맞춰 불투명하게 두고, 열렸을 때 뜨는 목록 면에만 보통 유리 재질을 써요."
+      >
+        <Anatomy
+          figure={
+            <div className="dsx-anatomy-side">
+              <div className="dsx-stack-sm">
+                <Field label="공개 범위">
+                  <Choice
+                    label="공개 범위 구성"
+                    value="professor"
+                    onChange={() => {}}
+                    options={scopeOptions}
+                  />
+                </Field>
+                <GlassSurface material="regular" radius={14} className="dsx-menu-preview-card dsx-full-w" aria-hidden="true">
+                  <span className="dsx-menu-preview-item">나만 보기</span>
+                  <span className="dsx-menu-preview-item is-selected">
+                    지도교수와 공유
+                    <span className="dsx-menu-preview-item-end">
+                      <Icon name="check" size={16} />
+                    </span>
+                  </span>
+                  <span className="dsx-menu-preview-item">연구실 전체</span>
+                </GlassSurface>
+              </div>
+              <PinCol pins={[1, 2, 3, 4]} />
+            </div>
+          }
+          parts={[
+            "라벨(Field와 함께 상자 위에 두고, 접근성 이름은 ‘이름, 현재 값’으로 묶어요)",
+            "선택 상자(불투명 테두리 상자, 현재 고른 값과 오른쪽 펼침 화살표를 보여 줘요)",
+            "유리 목록 면(열리면 보통 유리로 본문 위에 뜨고, 6개 이상 콤보박스는 상단 초성 검색 칸을 함께 열어요)",
+            "선택 표시(현재 값 옆 체크 아이콘으로 열린 목록에서 상태를 바로 확인해요)",
+          ]}
+        />
+      </DocSection>
+
+      <DocSection
+        title="속성"
+        description="실제 Choice(components/experience.tsx)와 CompactSelect · CompactCombobox(components/ui/compact-select.tsx)가 제공하는 크기, 초성 검색, 상태 옵션이에요."
+      >
+        <PropertyBlock
+          title="Choice 크기와 너비 (large · medium · compact)"
+          description="폼 안은 large(48px · 전체 폭), 목록 위 필터는 medium(40px), 입력창 도구 줄처럼 좁은 자리는 compact(40px · 내용 폭)를 써요."
+          stack
+          minHeight={240}
+          items={[
+            {
+              label: 'size="large" · 48px (폼 기본 · 100%)',
+              node: (
+                <Choice
+                  size="large"
+                  label="공개 범위 (폼)"
+                  value={formScope}
+                  onChange={setFormScope}
+                  options={scopeOptions}
+                />
+              ),
+            },
+            {
+              label: 'size="medium" · 40px (목록 위 필터)',
+              node: (
+                <Choice
+                  size="medium"
+                  label="자료 분류"
+                  value={toolbarFilter}
+                  onChange={setToolbarFilter}
+                  options={[
+                    { value: "all", label: "모든 자료" },
+                    { value: "draft", label: "원고 초안" },
+                    { value: "reference", label: "참고문헌" },
+                  ]}
+                />
+              ),
+            },
+            {
+              label: "compact={true} · 40px (내용 너비)",
+              node: (
+                <div className="dsx-inline-row">
+                  <Choice
+                    compact
+                    label="공개 범위 (도구 줄)"
+                    value={formScope}
+                    onChange={setFormScope}
+                    options={scopeOptions}
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="좁은 패널 선택기 (CompactSelect · CompactCombobox)"
+          description="높이 32px 사이드 패널 전용이에요. 항목이 적으면 CompactSelect, 항목이 6개 이상이거나 초성 검색이 필요하면 CompactCombobox를 써요."
+          stack
+          minHeight={220}
+          items={[
+            {
+              label: "CompactSelect · 32px (항목이 적을 때)",
+              node: (
+                <CompactSelect
+                  fullWidth
+                  label="문서 상태"
+                  value={compactStatus}
+                  onChange={setCompactStatus}
+                  options={[
+                    { value: "draft", label: "초안 작성 중" },
+                    { value: "review", label: "교수님 검토 요청" },
+                    { value: "done", label: "반영 완료" },
+                  ]}
+                />
+              ),
+            },
+            {
+              label: "CompactCombobox · 32px (6개 이상 자동 초성 검색 · ‘ㅁㅌ’ 입력 가능)",
+              node: (
+                <CompactCombobox
+                  fullWidth
+                  label="연결할 미팅·원고 기록"
+                  value={linkedRecord}
+                  onChange={setLinkedRecord}
+                  options={recordOptions}
+                />
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="비활성 상태 (disabled)"
+          description="공동연구자가 없거나 권한이 없을 때는 disabled로 선택을 잠그고 이유 안내를 함께 둬요."
+          stack
+          minHeight={200}
+          items={[
+            {
+              label: "Choice · disabled",
+              node: (
+                <Choice
+                  disabled
+                  label="잠긴 공개 범위"
+                  value="me"
+                  onChange={() => {}}
+                  options={scopeOptions}
+                />
+              ),
+            },
+            {
+              label: "CompactSelect · disabled",
+              node: (
+                <CompactSelect
+                  disabled
+                  fullWidth
+                  label="잠긴 문서 상태"
+                  value="done"
+                  onChange={() => {}}
+                  options={[{ value: "done", label: "반영 완료" }]}
+                />
+              ),
+            },
+          ]}
+        />
+      </DocSection>
+
       <NarrowState
         label={t("검토 의견을 남길 때 참고한 미팅 기록 선택")}
         description={t("검색창에 ‘ㅁㅌ’을 입력해 미팅 기록을 찾아보세요.")}
@@ -2009,19 +3691,156 @@ export function SelectPage() {
           fullWidth
           searchable
           label={t("검토 의견을 남길 때 참고한 미팅 기록 선택")}
-          value={record}
-          onChange={setRecord}
+          value={narrowRecord}
+          onChange={setNarrowRecord}
           options={[
             { value: "meeting", label: t("제7차 미팅 기록 · 선행연구 비교 기준과 원고 수정 범위 확인") },
             { value: "feedback", label: t("교수님 서면 피드백 · 수정한 표의 출처 확인") },
           ]}
         />
       </NarrowState>
-      <DocSection title="마진에서 쓰는 곳">
-        <UsedIn items={[
-          { where: "19개 파일", file: "components/experience.tsx Choice" },
-          { where: t("항목 상세 · 피드백과 기록 연결"), file: "components/item-detail/ItemDetail.tsx" },
-        ]} />
+
+      <DocSection
+        title="가이드라인"
+        description="선택지가 3-4개 이상이고 값을 저장할 때 쓰고, 보기 모드 2-3개 전환은 Segmented Control, 행동 실행은 Menu로 나눠요."
+      >
+        <SubHead>선택 부품 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "폼 단일 선택",
+              variant: <code>Choice size="large"</code>,
+              count: "폼 칸당 1개",
+              usage: "공개 범위, 연구 단계, 자료 유형처럼 48px 입력 칸과 높이를 맞출 때",
+            },
+            {
+              level: "목록 위 필터",
+              variant: (
+                <>
+                  <code>Choice</code> (<code>medium</code> · <code>compact</code>)
+                </>
+              ),
+              count: "도구 줄 1-2개",
+              usage: "40px 목록 도구 줄에서 분류·기간 조건을 고를 때",
+            },
+            {
+              level: "사이드 창 단일 선택",
+              variant: <code>CompactSelect</code>,
+              count: "패널 행당 1개",
+              usage: "항목 상세처럼 32px 밀도에서 짧은 선택지를 고를 때",
+            },
+            {
+              level: "긴 목록 · 초성 검색",
+              variant: <code>CompactCombobox</code>,
+              count: "패널 행당 1개",
+              usage: "항목이 6개 이상이거나 미팅·피드백 기록을 검색해 연결할 때",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
+        <DoDont
+          doContent={
+            <SegmentedControl
+              label="할 일 보기"
+              value="mine"
+              onValueChange={() => {}}
+              options={[
+                { value: "mine", label: "내 할 일" },
+                { value: "all", label: "모두" },
+              ]}
+            />
+          }
+          doText="선택지가 두세 개뿐인 보기 전환은 펼쳐야 보이는 Select 대신 Segmented Control로 바로 보여 줘요."
+          dontContent={
+            <div className="dsx-box-280">
+              <Choice
+                size="medium"
+                label="할 일 보기 (비권장)"
+                value="mine"
+                onChange={() => {}}
+                options={[
+                  { value: "mine", label: "내 할 일" },
+                  { value: "all", label: "모두" },
+                ]}
+              />
+            </div>
+          }
+          dontText="자주 전환하는 두 개 보기를 Select 안에 숨기면 클릭이 한 번 더 늘어나요."
+        />
+        <DoDont
+          doContent={
+            <div className="dsx-box-280">
+              <CompactCombobox
+                fullWidth
+                searchable
+                label="참고 미팅 연결"
+                value={linkedRecord}
+                onChange={setLinkedRecord}
+                options={recordOptions}
+              />
+            </div>
+          }
+          doText="항목이 길고 많은 기록 연결에는 초성 검색이 되는 CompactCombobox를 써요."
+          dontContent={
+            <div className="dsx-box-280">
+              <Choice
+                size="medium"
+                label="행동 선택 오용"
+                value="rename"
+                onChange={() => {}}
+                options={[
+                  { value: "rename", label: "이름 바꾸기" },
+                  { value: "trash", label: "휴지통으로 옮기기" },
+                ]}
+              />
+            </div>
+          }
+          dontText="‘이름 바꾸기’·‘삭제’ 같은 행동 실행에는 Select 대신 Menu를 써요."
+        />
+      </DocSection>
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["보이는 글자 포함 이름", "Choice·CompactSelect·CompactCombobox 모두 aria-label을 ‘이름, 현재 값’으로 조합해 WCAG 2.5.3 기준을 지켜요."],
+            ["한국어 팝업 이름", "Choice가 contentProps aria-label로 한국어 칸 이름을 전달해 Montage 영어(‘Select menu’)를 대체해요."],
+            ["키보드 · Esc 격리", "↑ ↓ 이동, Enter 선택, Esc 닫기를 지원하며 CompactCombobox는 Esc 전파를 막아 상위 대화상자가 같이 닫히지 않게 해요."],
+            ["한글 초성 검색", "CompactCombobox는 es-hangul 기반 commandFilter로 ‘ㅁㅌ’ 같은 초성 입력도 일치 항목을 찾아 줘요."],
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/compact-select", title: "Compact Select", description: "사이드 창 32px 전용 CompactSelect와 초성 검색 콤보박스" },
+            { route: "components/menu", title: "Menu", description: "값 저장이 아니라 즉각적인 행동을 실행하는 유리 메뉴" },
+            { route: "components/segmented", title: "Segmented Control", description: "2-4개 보기 모드를 한 번에 눌러 바꾸는 슬라이딩 전환" },
+            { route: "components/input", title: "Input & Field", description: "Select를 폼 라벨·도움말·오류와 묶는 Field 틀" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "공개 범위 · 폼 · 목록 필터 선택(30개 파일)", file: "components/experience.tsx (Choice · SelectField)" },
+            { where: "항목 상세 · 참고문헌 · 로그 패널 선택(5개 파일)", file: "components/ui/compact-select.tsx (CompactSelect · CompactCombobox)" },
+            { where: "항목 상세 · 피드백과 기록 연결", file: "components/item-detail/ItemDetail.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<Field label="공개 범위">
+  <Choice
+    label="공개 범위"
+    value={scope}
+    onChange={setScope}
+    options={[
+      { value: "me", label: "나만 보기" },
+      { value: "professor", label: "지도교수와 공유" },
+      { value: "lab", label: "연구실 전체" },
+    ]}
+  />
+</Field>`}</Code>
       </DocSection>
     </DocPage>
   );
@@ -2520,21 +4339,284 @@ export function InputPage() {
 
 /* ───────────────────────── Tooltip ───────────────────────── */
 export function TooltipPage() {
+  const positions = [
+    ["top-center", "위 가운데"],
+    ["bottom-center", "아래 가운데 (기본)"],
+    ["right-center", "오른쪽 가운데"],
+    ["left-center", "왼쪽 가운데"],
+    ["bottom-end", "아래 오른쪽 끝"],
+  ] as const;
+
   return (
     <DocPage
       eyebrow="컴포넌트 · 표시"
       title="Tooltip"
-      description="아이콘 버튼의 이름과 단축키를 알려 줘요. 첫 줄은 이름, 둘째 줄은 짧은 요약이에요."
-      hero={
-        <Hint label="찾기" detail="연구 안의 미팅·원고·자료" shortcut="⌘K">
-          <Button variant="outline" size="icon" aria-label="찾기">
-            <Icon name="search" />
-          </Button>
-        </Hint>
-      }
+      description="아이콘 버튼의 이름, 한 줄 요약, 단축키를 마우스 올림이나 키보드 초점에서 잠깐 알려 주는 힌트예요. Montage Tooltip 위에 ‘이름 + 요약 + 단축키’ 구성을 얹은 Hint 부품을 써요."
     >
-      <DocSection title="마진에서 쓰는 곳">
-        <UsedIn items={[{ where: "10개 파일(레일 버튼, 도구 막대)", file: "components/ui/hint.tsx" }]} />
+      <Preview
+        scale={1.25}
+        minHeight={280}
+        caption="아이콘 버튼에 마우스를 올리거나 Tab으로 초점을 맞추면 350ms 뒤 실제 툴팁이 열려요."
+        code={`<Hint label="찾기" detail="연구 안의 미팅·원고·자료" shortcut="⌘K">
+  <Button variant="outline" size="icon" aria-label="찾기">
+    <Icon name="search" />
+  </Button>
+</Hint>`}
+      >
+        <div className="dsx-tooltip-stack">
+          <Hint label="찾기" detail="연구 안의 미팅·원고·자료" shortcut="⌘K">
+            <Button variant="outline" size="icon" aria-label="찾기">
+              <Icon name="search" />
+            </Button>
+          </Hint>
+          <div className="dsx-tooltip-bubble" aria-hidden="true">
+            <span className="dsx-tooltip-bubble-body">
+              <strong>찾기</strong>
+              <span>연구 안의 미팅·원고·자료</span>
+            </span>
+            <span className="dsx-tooltip-bubble-kbd">⌘K</span>
+          </div>
+        </div>
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="첫 줄은 아이콘 버튼의 이름과 같게 적고, 필요할 때만 둘째 줄 요약(detail)과 단축키(shortcut)를 덧붙여요."
+      >
+        <Anatomy
+          figure={
+            <div className="dsx-anatomy-diagram">
+              <PinRail pins={[1]} align="center" />
+              <div className="dsx-tooltip-stack">
+                <Button variant="outline" size="icon" aria-label="찾기 구성 예시">
+                  <Icon name="search" />
+                </Button>
+                <div className="dsx-tooltip-bubble" aria-hidden="true">
+                  <span className="dsx-tooltip-bubble-body">
+                    <strong>찾기</strong>
+                    <span>연구 안의 미팅·원고·자료</span>
+                  </span>
+                  <span className="dsx-tooltip-bubble-kbd">⌘K</span>
+                </div>
+              </div>
+              <PinRail pins={[2, 3]} position="bottom" align="around" />
+            </div>
+          }
+          parts={[
+            "기준 버튼(children, 툴팁은 보조 표시일 뿐이므로 버튼 자체에 aria-label을 꼭 남겨요)",
+            "이름과 한 줄 요약(label · detail, detail을 넘기면 첫 줄 label이 굵게 강조돼요)",
+            "단축키(shortcut, ⌘K처럼 같은 동작을 실행하는 키 조합을 오른쪽에 붙여요)",
+          ]}
+        />
+      </DocSection>
+
+      <DocSection
+        title="속성"
+        description="실제 Hint(components/ui/hint.tsx)가 제공하는 내용 구성(label · detail · shortcut), 위치(position 5종), 감싸는 배치(display) 옵션이에요."
+      >
+        <PropertyBlock
+          title="내용 구성 (label · detail · shortcut)"
+          description="각 버튼에 마우스를 올리거나 키보드로 이동해 실제 툴팁 구성을 확인해 보세요."
+          items={[
+            {
+              label: "이름만 (label)",
+              node: (
+                <Hint label="링크 복사">
+                  <Button variant="outline" size="icon" aria-label="링크 복사">
+                    <Icon name="link" />
+                  </Button>
+                </Hint>
+              ),
+            },
+            {
+              label: "이름 + 단축키 (shortcut)",
+              node: (
+                <Hint label="찾기" shortcut="⌘K">
+                  <Button variant="outline" size="icon" aria-label="찾기">
+                    <Icon name="search" />
+                  </Button>
+                </Hint>
+              ),
+            },
+            {
+              label: "이름 + 요약 + 단축키",
+              node: (
+                <Hint label="지금 표시" detail="녹음 중 중요한 순간에 깃발을 남겨요" shortcut="⌘⇧↵">
+                  <Button variant="outline" size="icon" aria-label="지금 표시">
+                    <Icon name="flag" />
+                  </Button>
+                </Hint>
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="열리는 방향 (position)"
+          description="기본은 bottom-center이며, 상단 바·좌측 레일·오른쪽 모서리에 맞춰 다섯 방향 중 하나를 골라요."
+          items={positions.map(([pos, detail]) => ({
+            label: pos,
+            detail,
+            node: (
+              <Hint label={detail} position={pos}>
+                <Button variant="outline" size="sm">
+                  {pos}
+                </Button>
+              </Hint>
+            ),
+          }))}
+        />
+
+        <PropertyBlock
+          title="감싸는 배치 (display)"
+          description="도구 줄 아이콘 버튼은 inline(기본), 좌측 레일이나 메뉴 항목처럼 가로 폭 전체를 채우는 요소는 block을 써요."
+          stack
+          minHeight={180}
+          items={[
+            {
+              label: 'display="inline" (기본 · 아이콘 버튼)',
+              node: (
+                <Hint label="사이드 창 열기" display="inline">
+                  <Button variant="outline" size="icon" aria-label="사이드 창 열기">
+                    <Icon name="panel" />
+                  </Button>
+                </Hint>
+              ),
+            },
+            {
+              label: 'display="block" (전체 폭 메뉴 · 레일 항목)',
+              node: (
+                <div className="dsx-box-280">
+                  <Hint label="미팅 기록" detail="예정된 지도와 지난 받아쓴 글" position="right-center" display="block">
+                    <Button variant="outline" fullWidth>
+                      <Icon name="calendar" />
+                      미팅
+                    </Button>
+                  </Hint>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </DocSection>
+
+      <DocSection
+        title="가이드라인"
+        description="아이콘만 보이는 버튼이나 레일 항목을 보조할 때 쓰고, 꼭 읽어야 하는 안내나 상호작용은 툴팁에 넣지 않아요."
+      >
+        <SubHead>보조 안내 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "아이콘 이름 · 단축키",
+              variant: (
+                <>
+                  <code>Hint</code> (<code>label</code> + <code>shortcut</code>)
+                </>
+              ),
+              count: "아이콘 버튼마다",
+              usage: "찾기(⌘K), 사이드 창 열기, PDF 확대처럼 글자가 없는 아이콘 버튼",
+            },
+            {
+              level: "레일 항목 한 줄 요약",
+              variant: (
+                <>
+                  <code>Hint</code> (<code>detail</code> + <code>display="block"</code>)
+                </>
+              ),
+              count: "레일 항목마다",
+              usage: "좁은 아이콘 레일에서 메뉴 이름과 역할을 짧게 보충할 때",
+            },
+            {
+              level: "항상 보이는 규칙 · 오류",
+              variant: (
+                <>
+                  <code>Field hint</code> · <code>Callout</code>
+                </>
+              ),
+              count: "해당 위치 고정",
+              usage: "공개 범위, 입력 오류, 만료 기한처럼 올리지 않아도 읽어야 할 때",
+            },
+            {
+              level: "눌러서 고르는 목록",
+              variant: (
+                <>
+                  <code>Menu</code> · <code>Dialog</code>
+                </>
+              ),
+              count: "트리거당 1개",
+              usage: "팝업 안에 버튼·링크·입력이 들어가야 할 때",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
+        <DoDont
+          doContent={
+            <Hint label="찾기" shortcut="⌘K">
+              <Button variant="outline" size="icon" aria-label="찾기">
+                <Icon name="search" />
+              </Button>
+            </Hint>
+          }
+          doText="아이콘 전용 버튼에 aria-label과 같은 이름과 단축키를 Hint로 보충해요."
+          dontContent={
+            <Hint label="교수님께 보내기">
+              <Button size="sm">교수님께 보내기</Button>
+            </Hint>
+          }
+          dontText="버튼에 이미 적힌 글자를 그대로 반복하는 툴팁은 달지 않아요."
+        />
+        <DoDont
+          doContent={
+            <div className="dsx-full-w">
+              <Callout tone="warning">검토 링크가 내일 오후 6시에 만료돼요.</Callout>
+            </div>
+          }
+          doText="놓치면 안 되는 기한이나 비활성 이유는 터치 기기에서도 바로 보이게 본문에 둬요."
+          dontContent={
+            <Hint label="링크가 내일 만료되니 지금 연장하거나 새 링크를 만들어 다시 보내 주세요">
+              <Button size="sm" variant="outline" disabled>보내기</Button>
+            </Hint>
+          }
+          dontText="긴 경고 문장이나 버튼 비활성 이유를 hover 전용 툴팁 안에만 숨기지 않아요."
+        />
+      </DocSection>
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["버튼 이름 분리", "Hint는 접근성 이름을 대신하지 않아요. 감싼 아이콘 버튼에는 반드시 aria-label을 함께 적어요."],
+            ["지연과 키보드 초점", "350ms enterDelay · 80ms leaveDelay로 스칠 때 깜빡임을 줄이고, 키보드 포커스에서도 열려요."],
+            ["터치 기기 대응", "모바일에서는 hover가 없으므로 필수 정보나 오류는 Field hint · Callout · DisabledReason으로 본문에 남겨요."],
+            ["트리거 안전 래퍼", "내부 margin-hint-anchor span으로 감싸 NavLink 같은 함수형 className이 깨지지 않게 해요."],
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/hint", title: "Hint", description: "패딩 공용 힌트 요약 문서" },
+            { route: "components/button", title: "Button", description: "아이콘 전용 버튼과 aria-label 규칙" },
+            { route: "components/callout", title: "Callout", description: "마우스를 올리지 않아도 항상 보여야 하는 본문 안내" },
+            { route: "patterns/small", title: "Date · Meter · Kbd", description: "본문이나 목록 안에서 단축키를 보여 주는 Kbd 배지" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "레일 · 상단 바 · 에디터 · PDF 도구 막대(11개 파일)", file: "components/ui/hint.tsx" },
+            { where: "좌측 아이콘 레일 · 상단 바 단축키", file: "components/shell/SideRail.tsx · TopBar.tsx" },
+            { where: "떠 있는 녹음기 · PDF 보기 도구", file: "components/recording/MiniRecorder.tsx · PdfViewer.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<Hint label="찾기" detail="연구 안의 미팅·원고·자료" shortcut="⌘K">
+  <Button variant="outline" size="icon" aria-label="찾기">
+    <Icon name="search" />
+  </Button>
+</Hint>`}</Code>
       </DocSection>
     </DocPage>
   );
@@ -2813,69 +4895,201 @@ toast.info("원고 2장 새 버전을 남겼어요");`}
 
 /* ───────────────────────── Asset ───────────────────────── */
 export function AssetPage() {
+  const toneMeta = [
+    ["neutral", "기본 · 목록 앞"],
+    ["brand", "지금 · 다음"],
+    ["green", "끝남 · 확인"],
+    ["amber", "기한 · 주의"],
+    ["red", "지남 · 오류"],
+    ["violet", "AI · 도우미"],
+  ] as const;
+
   return (
     <DocPage
       eyebrow="컴포넌트 · 표시"
       title="Asset"
-      description="아이콘·이미지·글자를 같은 크기와 모양의 틀에 담아 보여 줘요. 토스 TDS의 Asset(Frame · Content · Union) 구조를 마진 토큰으로 옮겼어요. 목록 앞 아이콘, 파일·사람 표시처럼 틀이 반복되는 곳에 써요."
-      hero={
-        <div className="dsx-inline-row is-xl">
+      description="아이콘·이미지·글자를 같은 크기와 모양의 틀에 담아 보여 줘요. 토스 TDS의 Asset(Frame · Content · Union) 구조를 마진 토큰으로 옮겼으며, 목록 앞 아이콘이나 파일·사람 표시처럼 틀이 반복되는 곳에 써요."
+    >
+      <Preview
+        scale={1.25}
+        minHeight={280}
+        code={`<Asset icon="file" shape="square" size="lg" />
+<Asset icon="calendar" shape="circle" size="lg" tone="brand" />
+<Asset icon="file" shape="square" size="lg" acc={<AssetAccCheck />} />
+<Asset icon="folder" shape="square" size="lg" overlap />`}
+      >
+        <div className="dsx-inline-row is-xl is-center">
           <Asset icon="file" shape="square" size="lg" />
           <Asset icon="calendar" shape="circle" size="lg" tone="brand" />
           <Asset icon="file" shape="square" size="lg" acc={<AssetAccCheck />} />
           <Asset icon="folder" shape="square" size="lg" overlap />
         </div>
-      }
-    >
-      <DocSection title="구성" description="틀(Frame)이 크기·모양·바탕을, 내용(Content)이 아이콘·이미지·글자를, 덧붙임(Union)이 모서리 표시와 겹침을 맡아요.">
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="틀(Frame)이 크기·모양·바탕을, 내용(Content)이 아이콘·이미지·글자를, 덧붙임(Union)이 모서리 표시와 겹침을 맡아요."
+      >
         <Anatomy
-          figure={<Asset icon="file" shape="square" size="lg" acc={<AssetAccDot tone="brand" />} accPosition="top-right" />}
-          parts={["틀(Frame): 모양·크기·바탕", "내용(Content): 아이콘 50% · 글자 · 이미지", "모서리 표시(acc): 새 답장, 확인함"]}
+          figure={
+            <div className="dsx-anatomy-diagram">
+              <PinRail pins={[1, 3]} align="between" />
+              <Asset
+                icon="file"
+                shape="square"
+                size="lg"
+                acc={<AssetAccDot tone="brand" />}
+                accPosition="top-right"
+              />
+              <PinRail pins={[2]} position="bottom" align="center" />
+            </div>
+          }
+          parts={[
+            "틀(Frame: shape · size · tone으로 모양, 크기, 바탕색을 통일해요)",
+            "내용(Content: 아이콘은 scale 비율로 틀의 50%, 글자는 틀 높이의 40% 크기로 가운데에, 이미지는 틀을 가득 채워요)",
+            "덧붙임(Union: acc와 accPosition으로 모서리 체크·점을 붙이거나 overlap으로 여러 장 겹침을 보여 줘요)",
+          ]}
         />
       </DocSection>
-      <DocSection title="모양과 크기" description="sm 32 · md 40 · lg 56. 네모는 모서리 30%, 직사각형·카드는 8.">
-        <Preview>
-          <Specimens
-            items={(["square", "circle", "rect", "card"] as const).flatMap((shape) =>
-              (["sm", "md", "lg"] as const).map((size) => ({
-                label: `${shape} ${size}`,
-                node: <Asset icon="file" shape={shape} size={size} />,
-              })),
-            )}
-          />
-        </Preview>
+
+      <DocSection
+        title="속성"
+        description="실제 Asset(components/ui/asset.tsx)이 제공하는 모양(shape), 크기(size), 톤(tone), 덧붙임(acc · accPosition · overlap) 옵션이에요."
+      >
+        <PropertyBlock
+          title="모양 (shape)"
+          description="네모(square)는 모서리 30%, 원(circle · 기본)은 완전 원형, 가로(rect)와 세로 문서(card)는 8px 모서리를 써요."
+          items={[
+            { label: "square", detail: "32·40·56px", node: <Asset icon="file" shape="square" size="md" /> },
+            { label: "circle (기본)", detail: "32·40·56px", node: <Asset icon="calendar" shape="circle" size="md" /> },
+            { label: "rect", detail: "48×32 · 56×40 · 80×56", node: <Asset icon="image" shape="rect" size="md" /> },
+            { label: "card", detail: "32×44 · 40×56 · 56×76", node: <Asset icon="file" shape="card" size="md" /> },
+          ]}
+        />
+
+        <PropertyBlock
+          title="크기 (size)"
+          description="sm(32px)은 조밀한 행, md(40px · 기본)는 일반 목록 줄, lg(56px)는 요약 카드나 강조 머리에 써요."
+          items={[
+            { label: "square · sm", detail: "32×32", node: <Asset icon="file" shape="square" size="sm" /> },
+            { label: "square · md", detail: "40×40", node: <Asset icon="file" shape="square" size="md" /> },
+            { label: "square · lg", detail: "56×56", node: <Asset icon="file" shape="square" size="lg" /> },
+            { label: "card · sm", detail: "32×44", node: <Asset icon="file" shape="card" size="sm" /> },
+            { label: "card · md", detail: "40×56", node: <Asset icon="file" shape="card" size="md" /> },
+            { label: "card · lg", detail: "56×76", node: <Asset icon="file" shape="card" size="lg" /> },
+          ]}
+        />
+
+        <PropertyBlock
+          title="톤 (tone)"
+          description="기본은 회색(neutral)이에요. 색은 뜻이 있을 때만 써요: 파랑은 지금·다음, 초록은 끝남, 주황은 기한, 빨강은 지남, 보라는 AI."
+          items={toneMeta.map(([tone, detail]) => ({
+            label: tone,
+            detail,
+            node: <Asset icon="calendar" tone={tone} />,
+          }))}
+        />
+
+        <PropertyBlock
+          title="덧붙임과 내용 (acc · accPosition · overlap · children)"
+          description="AssetAccCheck와 AssetAccDot(red · brand · green)을 네 모서리에 붙이거나, overlap으로 묶음을 표현하고 글자를 직접 넣을 수 있어요."
+          items={[
+            {
+              label: "AssetAccCheck",
+              detail: "bottom-right (기본)",
+              node: <Asset icon="file" shape="square" acc={<AssetAccCheck />} />,
+            },
+            {
+              label: "AssetAccDot (red)",
+              detail: "top-right",
+              node: <Asset icon="message" shape="square" acc={<AssetAccDot tone="red" />} accPosition="top-right" />,
+            },
+            {
+              label: "AssetAccDot (brand)",
+              detail: "top-right",
+              node: <Asset icon="file" shape="square" acc={<AssetAccDot tone="brand" />} accPosition="top-right" />,
+            },
+            {
+              label: "overlap={true}",
+              detail: "여러 파일 묶음",
+              node: <Asset icon="folder" shape="square" overlap />,
+            },
+            {
+              label: "글자 내용 (children)",
+              detail: "사람 표시",
+              node: <Asset shape="circle" tone="brand">김</Asset>,
+            },
+          ]}
+        />
       </DocSection>
-      <DocSection title="색" description="기본은 회색이에요. 색은 뜻이 있을 때만 써요: 파랑은 지금·다음, 초록은 끝남, 주황은 기한, 빨강은 지남.">
-        <Preview>
-          <Specimens
-            items={(["neutral", "brand", "green", "amber", "red", "violet"] as const).map((tone) => ({
-              label: tone,
-              node: <Asset icon="calendar" tone={tone} />,
-            }))}
-          />
-        </Preview>
-      </DocSection>
-      <DocSection title="덧붙임">
-        <Preview>
-          <Specimens
-            items={[
-              { label: "확인함", node: <Asset icon="file" shape="square" acc={<AssetAccCheck />} /> },
-              { label: "새 소식", node: <Asset icon="message" shape="square" acc={<AssetAccDot />} accPosition="top-right" /> },
-              { label: "여러 개", node: <Asset icon="folder" shape="square" overlap /> },
-              { label: "글자", node: <Asset shape="circle">김</Asset> },
-            ]}
-          />
-        </Preview>
-      </DocSection>
-      <DocSection title="쓰는 법">
+
+      <DocSection
+        title="가이드라인"
+        description="같은 목록 안에서는 모양·크기·회색 틀을 통일하고, 개별 상태는 바탕색 대신 모서리 표시로 알려요."
+      >
+        <SubHead>표시 틀 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "목록 기본 아이콘 틀",
+              variant: (
+                <>
+                  <code>Asset</code> (<code>neutral</code> · <code>square</code> <code>md</code>)
+                </>
+              ),
+              count: "목록 행마다 1개",
+              usage: "원고, 자료, 미팅 목록 앞 칸을 일정한 크기와 회색 틀로 맞출 때",
+            },
+            {
+              level: "확인 · 새 소식 표시",
+              variant: (
+                <>
+                  <code>Asset</code> + <code>acc</code>
+                </>
+              ),
+              count: "해당 행만",
+              usage: "바탕색을 유지한 채 교수님 확인(체크)이나 새 답장(점)만 덧붙일 때",
+            },
+            {
+              level: "뜻 있는 대표 카드",
+              variant: (
+                <>
+                  <code>Asset</code> (<code>tone="brand"</code> 등 · <code>lg</code>)
+                </>
+              ),
+              count: "구역당 1개",
+              usage: "다음 미팅 요약처럼 화면에서 시선을 모을 단 하나의 대표 항목",
+            },
+            {
+              level: "버튼 위 알림 배지",
+              variant: <code>Notification Badge</code>,
+              count: "버튼당 1개",
+              usage: "목록 아이콘이 아니라 클릭하는 버튼 모서리에 숫자를 띄울 때",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
         <DoDont
           doContent={
             <ul className="ds-list dsx-full-w">
-              <li><ListRow lead={<Asset icon="file" shape="square" />} title="2장 이론적 배경 초안" meta="11월 24일 보냄" /></li>
-              <li><ListRow lead={<Asset icon="file" shape="square" acc={<AssetAccCheck />} />} title="연구계획서 심사 자료" meta="교수님 확인" /></li>
+              <li>
+                <ListRow
+                  lead={<Asset icon="file" shape="square" />}
+                  title="2장 이론적 배경 초안"
+                  meta="11월 24일 보냄"
+                />
+              </li>
+              <li>
+                <ListRow
+                  lead={<Asset icon="file" shape="square" acc={<AssetAccCheck />} />}
+                  title="연구계획서 심사 자료"
+                  meta="교수님 확인"
+                />
+              </li>
             </ul>
           }
-          doText="같은 목록 안에서는 같은 모양·크기·회색 틀. 상태는 모서리 표시로."
+          doText="같은 목록 안에서는 같은 모양·크기·회색 틀을 유지하고 상태만 모서리 표시로 알려요."
           dontContent={
             <span className="dsx-inline-row is-md">
               <Asset icon="file" tone="violet" shape="square" />
@@ -2885,8 +5099,52 @@ export function AssetPage() {
           }
           dontText="항목마다 다른 색·모양·크기를 섞지 않아요. 화면이 어수선해지고 무엇이 중요한지 흐려져요."
         />
-        <Code>{`
-<ListRow
+        <DoDont
+          doContent={
+            <span className="dsx-inline-row is-md">
+              <Asset icon="folder" shape="square" overlap />
+              <span>선행연구 참고 자료 (14)</span>
+            </span>
+          }
+          doText="여러 파일이 묶인 폴더에는 overlap과 개수를 함께 두어 묶음임을 자연스럽게 보여 줘요."
+          dontContent={
+            <span className="dsx-inline-row is-md">
+              <Asset icon="file" shape="square" tone="red" acc={<AssetAccDot tone="brand" />} />
+              <Asset icon="file" shape="square" tone="green" acc={<AssetAccDot tone="red" />} />
+            </span>
+          }
+          dontText="색 틀 위에 또 다른 색 점을 겹치면 어떤 상태가 우선인지 해석하기 어려워요."
+        />
+      </DocSection>
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["장식 기본 숨김", "label을 생략하면 자동으로 aria-hidden='true'가 붙어 옆 제목과 중복 낭독되지 않아요."],
+            ["의미 전달 시", "옆에 설명 글자 없이 단독으로 뜻을 전할 때만 label을 주면 role='img'와 aria-label이 붙어요."],
+            ["모서리 대비", "AssetAccCheck는 진한 불투명 초록 바탕과 흰 체크, 2px --surface 테두리로 틀과 분명히 구분돼요."],
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/badge", title: "Badge", description: "목록 줄 오른쪽에 텍스트로 상태를 알리는 의미 배지" },
+            { route: "components/notification-badge", title: "Notification Badge", description: "클릭하는 아이콘 버튼 모서리에 붙는 새 알림 점·개수" },
+            { route: "patterns/list", title: "Section & List row", description: "Asset을 앞 칸(lead)에 배치하는 표준 목록 줄" },
+            { route: "foundations/iconography", title: "아이콘", description: "Asset 안에서 쓰는 @montage-ui/icon 아이콘 규칙" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "공용 에셋 틀 부품 정의(Asset · AssetAccCheck · AssetAccDot)", file: "components/ui/asset.tsx" },
+            { where: "적용 후보 · 원고·자료·미팅 목록 앞 칸(ListRow lead)", file: "components/ui/patterns.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<ListRow
   lead={<Asset icon="file" shape="square" acc={<AssetAccCheck />} />}
   title="연구계획서 심사 자료"
   meta="교수님 확인"
@@ -3410,55 +5668,246 @@ export function ChipPage() {
 }
 
 export function SkeletonPage() {
+  const [loading, setLoading] = useState(true);
+
   return (
     <DocPage
       eyebrow="컴포넌트 · 불러오기"
       title="Skeleton"
-      description="내용을 기다리는 동안 제목과 본문이 들어갈 자리를 보여 줘요."
-      hero={<div aria-busy="true" className="dsx-box-320"><SkeletonText /></div>}
+      description="내용을 기다리는 동안 제목과 본문이 들어갈 자리를 실제 배치 그대로 미리 보여 주는 로딩 표시예요. 데이터가 도착했을 때 화면이 크게 밀리지 않게 하고, 동작 줄이기 설정에서는 깜빡임(투명도 펄스)을 멈춰요."
     >
-      <DocSection title="구성">
+      <Preview
+        stack
+        minHeight={280}
+        caption="아래 버튼으로 불러오는 중 상태와 실제 미팅 요약이 채워진 상태를 비교해 보세요."
+        code={`<section aria-busy={loading} aria-label="미팅 요약">
+  {loading ? <SkeletonText lines={2} /> : <p>{summary}</p>}
+</section>`}
+      >
+        <div className="dsx-stack-md">
+          <section className="dsx-skeleton-card" aria-busy={loading} aria-label="제7차 미팅 요약">
+            {loading ? (
+              <>
+                <div className="dsx-skeleton-card-head">
+                  <Skeleton width="var(--spacing-40)" circle />
+                  <div className="dsx-skeleton-card-title">
+                    <Skeleton width="48%" height="var(--spacing-16)" radius="var(--radius-8)" />
+                    <Skeleton width="30%" height="var(--spacing-12)" radius="var(--radius-4)" />
+                  </div>
+                </div>
+                <SkeletonText lines={2} />
+              </>
+            ) : (
+              <>
+                <div className="dsx-skeleton-card-head">
+                  <Asset icon="calendar" shape="circle" size="md" tone="brand" />
+                  <div className="dsx-skeleton-card-title">
+                    <span className="dsx-skeleton-real-title">제7차 논문 지도 요약</span>
+                    <span className="dsx-skeleton-real-meta">11월 24일 · 받아쓴 글 정리 완료</span>
+                  </div>
+                </div>
+                <p className="dsx-skeleton-real-body">
+                  2장 선행연구 비교 기준을 세 가지로 정리하고, 다음 미팅 전까지 표 2-1 출처를 보강하기로 했어요.
+                </p>
+              </>
+            )}
+          </section>
+          <div className="dsx-inline-row">
+            <Button size="xs" variant="outline" onClick={() => setLoading((prev) => !prev)}>
+              {loading ? "불러온 결과 보기" : "불러오는 중 보기"}
+            </Button>
+          </div>
+        </div>
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="실제 화면의 원형·사각형·문단 줄 수에 맞춰 Skeleton과 SkeletonText를 조합해요."
+      >
         <Anatomy
-          figure={<Skeleton width="var(--spacing-48)" circle />}
-          parts={["실제 내용이 들어갈 자리를 표시하는 틀", "동작 줄이기 설정에서 멈추는 흐르는 빛"]}
+          figure={
+            <div className="dsx-anatomy-side">
+              <div className="dsx-skeleton-card" aria-busy="true">
+                <div className="dsx-skeleton-card-head">
+                  <Skeleton width="var(--spacing-40)" circle />
+                  <Skeleton width="56%" height="var(--spacing-20)" radius="var(--radius-8)" />
+                </div>
+                <SkeletonText lines={2} />
+              </div>
+              <PinCol pins={[1, 2, 3]} inset />
+            </div>
+          }
+          parts={[
+            "원형 자리(Skeleton circle, 아바타나 원형 에셋 지름에 맞춰요)",
+            "사각형 자리(Skeleton rectangle, 제목·이미지·카드의 width · height · radius를 그대로 따라요)",
+            "여러 줄 본문(SkeletonText, lines 수만큼 8px 간격으로 쌓고 마지막 줄은 66.7%로 줄여요)",
+          ]}
         />
       </DocSection>
-      <DocSection title="모양·크기·상태">
-        <Preview>
-          <Specimens items={[
-            { label: "텍스트 한 줄", node: <Skeleton width="var(--spacing-80)" /> },
-            { label: "원형", node: <Skeleton width="var(--spacing-40)" circle /> },
-            { label: "이미지 자리", node: <Skeleton width="var(--spacing-80)" height="var(--spacing-56)" radius="var(--radius-12)" /> },
-          ]} />
-        </Preview>
-        <SpecTable head={["옵션", "동작"]} rows={[
-          ["width / height / radius", "실제 콘텐츠의 너비·높이·모서리를 따라요."],
-          ["circle", "너비나 높이 중 하나를 지름으로 써서 원을 그려요."],
-          ["SkeletonText lines", "기본 3줄이에요. 여러 줄일 때 마지막 줄은 짧게 표시해요."],
-          ["aria-busy", "불러오는 구역의 부모에 true를 설정하고 콘텐츠가 준비되면 false로 바꿔요. 자리 표시 자체는 낭독에서 숨겨요."],
-        ]} />
+
+      <DocSection
+        title="속성"
+        description="실제 Skeleton과 SkeletonText(components/ui/skeleton.tsx)가 제공하는 형태(variant · circle), 크기(width · height · radius), 줄 수(lines) 옵션이에요."
+      >
+        <PropertyBlock
+          title="형태 (variant · circle)"
+          description="기본은 rectangle(높이 16px)이며, circle을 켜면 원형(기본 지름 32px), variant='text'로 한 줄 글자 자리를 그려요."
+          items={[
+            {
+              label: 'variant="text"',
+              detail: "글자 한 줄",
+              node: (
+                <div className="dsx-opaque-surface-chip">
+                  <Skeleton variant="text" width="var(--spacing-80)" />
+                </div>
+              ),
+            },
+            {
+              label: "circle={true}",
+              detail: "원형 40px",
+              node: (
+                <div className="dsx-opaque-surface-chip">
+                  <Skeleton width="var(--spacing-40)" circle />
+                </div>
+              ),
+            },
+            {
+              label: 'variant="rectangle"',
+              detail: "이미지 · 카드 자리",
+              node: (
+                <div className="dsx-opaque-surface-chip">
+                  <Skeleton
+                    width="var(--spacing-80)"
+                    height="var(--spacing-56)"
+                    radius="var(--radius-12)"
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+
+        <PropertyBlock
+          title="여러 줄 본문 (SkeletonText lines)"
+          description="기본 lines는 3줄이에요. 2줄 이상이면 마지막 줄 너비를 66.7%로 줄여 자연스러운 문단 모양을 만들어요."
+          stack
+          minHeight={220}
+          items={[
+            { label: "lines={1} (한 줄 요약)", node: <div className="dsx-empty-card"><SkeletonText lines={1} /></div> },
+            { label: "lines={2} (미팅 요약 두 줄)", node: <div className="dsx-empty-card"><SkeletonText lines={2} /></div> },
+            { label: "lines={3} (기본 · 참고문헌 목록)", node: <div className="dsx-empty-card"><SkeletonText lines={3} /></div> },
+          ]}
+        />
+
+        <SpecTable
+          head={["옵션", "동작"]}
+          rows={[
+            ["width / height / radius", "실제 콘텐츠의 너비·높이·모서리 토큰을 그대로 따라요."],
+            ["circle", "너비나 높이 중 하나를 지름(기본 --spacing-32)으로 써서 원을 그려요."],
+            ["SkeletonText lines", "기본 3줄이에요. 여러 줄일 때 마지막 줄은 66.667% 너비로 표시해요."],
+            ["aria-busy", "불러오는 구역의 부모에 true를 설정하고 콘텐츠가 준비되면 false로 바꿔요. 자리 표시 자체는 낭독에서 숨겨요."],
+          ]}
+        />
       </DocSection>
-      <DocSection title="쓰는 법">
+
+      <DocSection
+        title="가이드라인"
+        description="도착할 화면의 구조를 미리 알고 있을 때만 쓰고, 작업 진행률이나 빈 결과와 구분해 써요."
+      >
+        <SubHead>불러오기 · 빈 상태 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "구조를 아는 영역 로딩",
+              variant: (
+                <>
+                  <code>Skeleton</code> · <code>SkeletonText</code>
+                </>
+              ),
+              count: "불러올 자리 그대로",
+              usage: "연구 홈, 참고문헌 목록, 미팅 요약처럼 배치를 미리 아는 본문·목록",
+            },
+            {
+              level: "작은 자리 진행률",
+              variant: <code>Progress Circle</code>,
+              count: "행 · 버튼당 1개",
+              usage: "자료 올리기, 음성 받아쓰기처럼 실행 중인 작업의 진행을 표시할 때",
+            },
+            {
+              level: "단일 짧은 대기",
+              variant: <code>Spinner</code>,
+              count: "동작 자리 1개",
+              usage: "버튼 안이나 영역 뼈대를 잡을 필요가 없는 짧은 요청 대기",
+            },
+            {
+              level: "불러온 뒤 0건",
+              variant: <code>EmptyState</code>,
+              count: "빈 화면당 1개",
+              usage: "불러오기가 끝났고 실제로 표시할 기록이 없을 때",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
         <DoDont
-          doContent={<div className="dsx-full-w"><SkeletonText lines={2} /></div>}
-          doText="기록 요약 두 줄을 불러오는 자리에는 두 줄을 둬요."
-          dontContent={<Skeleton width="var(--spacing-56)" circle />}
+          doContent={
+            <div className="dsx-empty-card">
+              <SkeletonText lines={2} />
+            </div>
+          }
+          doText="기록 요약 두 줄을 불러오는 자리에는 실제 줄 수에 맞춰 두 줄을 둬요."
+          dontContent={
+            <div className="dsx-opaque-surface-chip">
+              <Skeleton width="var(--spacing-56)" circle />
+            </div>
+          }
           dontText="기록 요약 자리에 원을 그리면 내용이 도착한 뒤 배치가 크게 바뀌어요."
         />
+        <DoDont
+          doContent={
+            <div className="dsx-empty-card">
+              <InlineEmpty>조건에 맞는 참고문헌이 없어요.</InlineEmpty>
+            </div>
+          }
+          doText="불러오기가 끝나고 결과가 0건이면 즉시 EmptyState나 InlineEmpty로 바꿔요."
+          dontContent={
+            <div className="dsx-empty-card" aria-busy="true">
+              <SkeletonText lines={3} />
+            </div>
+          }
+          dontText="결과가 비어 있거나 오류가 났는데 스켈레톤을 계속 띄워 두지 않아요."
+        />
       </DocSection>
-      <DocSection title="비교">
-        <SpecTable head={["부품", "쓰는 때"]} rows={[
-          ["Skeleton", "아직 내용은 없지만 배치를 알고 있는 목록이나 본문."],
-          ["Progress Circle", "업로드처럼 실행 중인 작업의 진행 상황을 표시할 때."],
-          ["Empty State", "불러오기가 끝났고 실제로 표시할 내용이 없을 때."],
-        ]} />
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["자리 표시 숨김", "Skeleton과 SkeletonText는 자체에 aria-hidden='true'가 붙어 빈 막대를 낭독하지 않아요."],
+            ["부모 상태 알림", "감싸는 구역에 aria-busy={loading}을 두고, 전체 화면 스켈레톤에는 role='status'와 sr-only 문구를 함께 넣어요."],
+            ["동작 줄이기", "prefers-reduced-motion: reduce 설정에서는 깜빡이는(투명도 펄스) 애니메이션을 자동으로 꺼요."],
+          ]}
+        />
       </DocSection>
-      <DocSection title="마진에서 쓰는 곳">
-        <UsedIn items={[{ where: "적용 후보 · 홈의 미팅 요약이나 자료 목록을 불러오는 동안", file: "components/ui/skeleton.tsx" }]} />
-      </DocSection>
-      <DocSection title="코드">
-        <Code>{`
-<section aria-busy={loading} aria-label="미팅 요약">
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/progress-circle", title: "Progress Circle", description: "자료 올리기처럼 작업 진행률이나 실행 여부를 원으로 알릴 때" },
+            { route: "components/spinner", title: "Spinner", description: "진행률을 알 수 없는 짧은 단일 요청 대기 표시" },
+            { route: "components/feedback", title: "Empty & Toast", description: "불러오기가 끝난 뒤 데이터가 0건일 때 보여 주는 빈 화면" },
+            { route: "foundations/gradient", title: "그라디언트", description: "연구 도우미(AI)와 끝 흐림 마스크 규칙" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "연구 홈 첫 화면 스켈레톤(HomeSkeleton)", file: "components/common.tsx" },
+            { where: "참고문헌 목록 · 논문 검색 불러오기(SkeletonText)", file: "components/materials/ReferenceLibrary.tsx · ScholarSearch.tsx" },
+            { where: "참고문헌 조회 로딩 · 공용 스켈레톤 정의", file: "components/materials/ReferenceLookup.tsx · ui/skeleton.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<section aria-busy={loading} aria-label="미팅 요약">
   {loading ? <SkeletonText lines={2} /> : <p>{summary}</p>}
 </section>`}</Code>
       </DocSection>
@@ -3467,58 +5916,228 @@ export function SkeletonPage() {
 }
 
 export function ProgressCirclePage() {
+  const [liveValue, setLiveValue] = useState<number | undefined>(65);
+
   return (
     <DocPage
       eyebrow="컴포넌트 · 진행"
       title="Progress Circle"
-      description="작은 자리에서 작업의 실행 여부나 진행률을 원으로 보여 줘요."
-      hero={<ProgressCircle value={65} size={32} label="자료 올리기" />}
+      description="버튼이나 목록 행 옆 작은 자리에서 작업의 실행 여부나 확정 진행률을 원으로 보여 줘요. 실제 측정한 퍼센트가 있을 때만 value를 넘기고, 진행률을 알 수 없으면 생략해 불확정 상태로 표시해요."
     >
-      <DocSection title="구성">
+      <Preview
+        scale={1.25}
+        minHeight={280}
+        code={`<ProgressCircle size={32} label="자료 올리기" value={65} />`}
+      >
+        <div className="dsx-progress-hero">
+          <ProgressCircle value={65} size={32} label="자료 올리기" />
+          <div className="dsx-progress-hero-copy">
+            <strong>2장 선행연구 초안.pdf</strong>
+            <span>올리는 중 · 65%</span>
+          </div>
+        </div>
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="12시 방향부터 시계 방향으로 브랜드 색 호가 채워지고, 스크린리더에는 label과 현재 퍼센트가 전달돼요."
+      >
         <Anatomy
-          figure={<ProgressCircle value={65} size={32} label="자료 올리기" />}
-          parts={["전체 범위를 표시하는 원", "진행한 만큼 원을 채우는 호", "스크린리더에서 읽을 작업 이름"]}
+          figure={
+            <div className="dsx-anatomy-diagram">
+              <PinRail pins={[1, 2]} align="around" />
+              <ProgressCircle value={65} size={32} label="자료 올리기 구성" />
+              <PinRail pins={[3]} position="bottom" align="center" />
+            </div>
+          }
+          parts={[
+            "바탕 원(Track, 전체 범위 100%를 --semantic-line-neutral-primary 선으로 표시해요)",
+            "진행 호(Value arc, 12시 방향부터 진행한 만큼 브랜드 색으로 채우고 value가 없으면 회전해요)",
+            "작업 이름(label, ‘자료 올리기’처럼 스크린리더가 읽을 진행 대상을 aria-label로 붙여요)",
+          ]}
         />
       </DocSection>
-      <DocSection title="크기와 상태">
-        <Preview>
-          <Specimens items={([16, 20, 24, 32] as const).map((size) => ({
-            label: `${size}px`, node: <ProgressCircle value={65} size={size} label="자료 올리기" />,
-          }))} />
-        </Preview>
-        <Preview>
-          <Specimens items={[
-            { label: "진행률을 모름", node: <ProgressCircle label="자료 불러오기" /> },
-            { label: "0%", node: <ProgressCircle label="자료 올리기" value={0} /> },
-            { label: "65%", node: <ProgressCircle label="자료 올리기" value={65} /> },
-            { label: "100%", node: <ProgressCircle label="자료 올리기" value={100} /> },
-          ]} />
-        </Preview>
-        <SpecTable head={["상태", "표시"]} rows={[
-          ["value 있음", "0-100 범위에서 호를 채우고 진행률을 전달해요."],
-          ["value 생략", "진행 중임을 표시해요. 동작 줄이기 설정에서는 호가 멈춰요."],
-          ["label", "‘자료 올리기’처럼 어떤 작업인지 이름을 붙여요."],
-        ]} />
+
+      <DocSection
+        title="속성"
+        description="실제 ProgressCircle(components/ui/progress-circle.tsx)이 제공하는 크기(size 4종)와 진행 상태(value 유무 · 0-100) 옵션이에요."
+      >
+        <PropertyBlock
+          title="크기 (size)"
+          description="16 · 20 · 24(기본) · 32px 네 단계예요. 문장·배지 옆은 16, 목록 행·버튼 옆은 20, 기본은 24, 강조 카드는 32를 써요."
+          items={([
+            [16, "문장 · 배지 옆"],
+            [20, "목록 행 · 버튼 옆"],
+            [24, "기본"],
+            [32, "카드 · 요약 강조"],
+          ] as const).map(([size, detail]) => ({
+            label: `${size}px`,
+            detail,
+            node: <ProgressCircle value={65} size={size} label="자료 올리기" />,
+          }))}
+        />
+
+        <PropertyBlock
+          title="진행 상태 (불확정 · 0% · 65% · 100%)"
+          description="value를 생략하면 진행률을 모르는 불확정 회전 상태가 되고, 0-100 숫자를 주면 그 비율만큼 호를 채워요."
+          items={[
+            { label: "진행률을 모름", detail: "value 생략", node: <ProgressCircle label="음성 받아쓰기" /> },
+            { label: "0%", detail: "value={0}", node: <ProgressCircle label="자료 올리기" value={0} /> },
+            { label: "65%", detail: "value={65}", node: <ProgressCircle label="자료 올리기" value={65} /> },
+            { label: "100%", detail: "value={100}", node: <ProgressCircle label="자료 올리기" value={100} /> },
+          ]}
+        />
+
+        <PropertyBlock
+          title="실시간 값 전환 확인"
+          description="단계 버튼을 눌러 불확정 회전과 0% · 35% · 65% · 100% 변화를 바로 확인해 보세요."
+          stack
+          minHeight={200}
+        >
+          <div className="dsx-stack-md">
+            <div className="dsx-inline-row is-md is-center">
+              <div className="dsx-progress-hero">
+                <ProgressCircle value={liveValue} size={32} label="자료 올리기 상태" />
+                <div className="dsx-progress-hero-copy">
+                  <strong>{liveValue === undefined ? "음성을 받아쓰고 있어요" : "2장 선행연구 초안.pdf"}</strong>
+                  <span>{liveValue === undefined ? "진행률 미확정" : `${liveValue}%`}</span>
+                </div>
+              </div>
+            </div>
+            <div className="dsx-inline-row is-center">
+              <Button size="xs" variant={liveValue === undefined ? "default" : "outline"} onClick={() => setLiveValue(undefined)}>
+                불확정
+              </Button>
+              {([0, 35, 65, 100] as const).map((pct) => (
+                <Button
+                  key={pct}
+                  size="xs"
+                  variant={liveValue === pct ? "default" : "outline"}
+                  onClick={() => setLiveValue(pct)}
+                >
+                  {pct}%
+                </Button>
+              ))}
+            </div>
+          </div>
+        </PropertyBlock>
+
+        <SpecTable
+          head={["상태", "표시"]}
+          rows={[
+            ["value 있음", "0-100 범위로 자동 보정해 호를 채우고 aria-valuenow로 진행률을 전달해요."],
+            ["value 생략", "진행 중임을 표시해요. 동작 줄이기 설정에서는 회전 호가 멈춰요."],
+            ["label", "‘자료 올리기’처럼 어떤 작업인지 필수 이름으로 붙여요."],
+          ]}
+        />
       </DocSection>
-      <DocSection title="쓰는 법">
+
+      <DocSection
+        title="가이드라인"
+        description="실제로 측정한 진행률만 숫자로 표시하고, 가짜 퍼센트를 만들어 보여 주지 않아요."
+      >
+        <SubHead>진행 표시 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "좁은 자리 확정 진행률",
+              variant: (
+                <>
+                  <code>Progress Circle</code> (<code>value</code> 지정)
+                </>
+              ),
+              count: "행 · 버튼당 1개",
+              usage: "파일 올리기 행이나 첨부 카드 옆에서 실제 업로드 퍼센트를 보여 줄 때",
+            },
+            {
+              level: "좁은 자리 불확정 대기",
+              variant: (
+                <>
+                  <code>Progress Circle</code> (<code>value</code> 생략)
+                </>
+              ),
+              count: "행당 1개",
+              usage: "음성 받아쓰기처럼 남은 비율을 서버에서 받지 못할 때",
+            },
+            {
+              level: "넓은 가로 진행 막대",
+              variant: <code>ProgressIndicator</code>,
+              count: "화면 · 카드당 1개",
+              usage: "파일 올리기 화면이나 사용량 미터처럼 가로 공간이 충분할 때",
+            },
+            {
+              level: "본문 · 목록 자리 표시",
+              variant: <code>Skeleton</code>,
+              count: "불러올 자리 그대로",
+              usage: "아직 도착하지 않은 본문이나 목록의 배치를 미리 잡아 둘 때",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
         <DoDont
-          doContent={<TagGroup label="작업"><ProgressCircle label="음성 받아쓰기" /> 음성을 받아쓰고 있어요.</TagGroup>}
-          doText="완료까지 얼마나 남았는지 알 수 없으면 실행 중임을 표시해요."
-          dontContent={<TagGroup label="작업"><ProgressCircle label="음성 받아쓰기" value={65} /> 받아쓰기 65%</TagGroup>}
+          doContent={
+            <TagGroup label="작업">
+              <ProgressCircle label="음성 받아쓰기" /> 음성을 받아쓰고 있어요.
+            </TagGroup>
+          }
+          doText="완료까지 얼마나 남았는지 서버에서 받지 못하면 value 없이 실행 중임을 표시해요."
+          dontContent={
+            <TagGroup label="작업">
+              <ProgressCircle label="음성 받아쓰기" value={65} /> 받아쓰기 65%
+            </TagGroup>
+          }
           dontText="받아쓰기 진행률을 서버에서 받지 못했다면 임의의 수치를 보여 주지 않아요."
         />
+        <DoDont
+          doContent={
+            <div className="dsx-progress-hero">
+              <ProgressCircle size={20} label="자료 올리기" value={65} />
+              <div className="dsx-progress-hero-copy">
+                <strong>선행연구 비교표.xlsx</strong>
+                <span>65% 올리는 중</span>
+              </div>
+            </div>
+          }
+          doText="파일 올리기 행 옆 좁은 자리에는 20px 크기와 실제 퍼센트 문구를 나란히 둬요."
+          dontContent={
+            <div className="dsx-inline-row is-md">
+              <ProgressCircle size={32} label="불러오기" />
+              <ProgressCircle size={32} label="정리하기" />
+              <ProgressCircle size={32} label="저장하기" />
+            </div>
+          }
+          dontText="설명 없이 원형 진행 표시만 여러 개 늘어놓으면 무슨 작업이 진행 중인지 알 수 없어요."
+        />
       </DocSection>
-      <DocSection title="비교">
-        <SpecTable head={["부품", "쓰는 때"]} rows={[
-          ["Progress Circle", "버튼이나 목록 행 옆 작은 공간에 진행 상태를 표시할 때."],
-          ["Progress Indicator", "파일 올리기 화면처럼 가로로 진행량을 읽을 공간이 있을 때."],
-          ["Skeleton", "불러온 본문이 채워질 자리를 보여 줄 때."],
-        ]} />
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["역할 · 범위", "role='progressbar', aria-label={label}, aria-valuemin=0, aria-valuemax=100을 설정하고 value가 있을 때만 aria-valuenow를 붙여요."],
+            ["도형 숨김", "내부 SVG는 aria-hidden='true'로 숨겨 도형 경로 대신 진행률 정보만 읽히게 해요."],
+            ["동작 줄이기", "prefers-reduced-motion: reduce 설정에서는 불확정 상태의 회전 애니메이션을 멈춰요."],
+          ]}
+        />
       </DocSection>
-      <DocSection title="마진에서 쓰는 곳">
-        <UsedIn items={[{ where: "적용 후보 · 자료 올리기 행이나 받아쓰기 실행 상태", file: "components/ui/progress-circle.tsx" }]} />
-      </DocSection>
-      <DocSection title="코드">
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/skeleton", title: "Skeleton", description: "작업 진행률이 아니라 도착할 본문·목록 자리를 잡을 때" },
+            { route: "components/spinner", title: "Spinner", description: "진행률이 없는 가벼운 인라인 로딩 표시" },
+            { route: "components/file-upload", title: "File Upload", description: "파일 선택과 업로드 진행 상태를 담는 행 부품" },
+            { route: "components/montage", title: "Montage에서 그대로 쓰는 부품", description: "넓은 가로 진행 막대(ProgressIndicator) 안내" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "공용 원형 진행률 부품 정의", file: "components/ui/progress-circle.tsx" },
+            { where: "적용 후보 · 자료 올리기 행이나 받아쓰기 실행 상태", file: "components/ui/file-upload.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
         <Code>{`<ProgressCircle size={20} label="자료 올리기" value={uploadPercent} />`}</Code>
       </DocSection>
     </DocPage>
@@ -3526,56 +6145,210 @@ export function ProgressCirclePage() {
 }
 
 export function NotificationBadgePage() {
-  const bell = <Button variant="ghost" size="icon" aria-label="알림"><Icon name="bell" /></Button>;
+  const [unread, setUnread] = useState(3);
+  const bell = (
+    <Button variant="outline" size="icon" aria-label="알림">
+      <Icon name="bell" />
+    </Button>
+  );
+
   return (
     <DocPage
       eyebrow="컴포넌트 · 표시"
       title="Notification Badge"
-      description="새 소식이 있는 아이콘이나 버튼의 모서리에 점이나 개수를 붙여요."
-      hero={<NotificationBadge count={3}>{bell}</NotificationBadge>}
+      description="확인하지 않은 새 소식이 있는 아이콘이나 버튼의 오른쪽 위 모서리에 점이나 개수를 붙여요. Montage PushBadge 위에 한국어 낭독 문구(aria-describedby)를 자동으로 연결해요."
     >
-      <DocSection title="구성">
+      <Preview
+        scale={1.5}
+        minHeight={280}
+        code={`<NotificationBadge count={unreadCount}>
+  <Button variant="outline" size="icon" aria-label="알림">
+    <Icon name="bell" />
+  </Button>
+</NotificationBadge>`}
+      >
+        <div className="dsx-inline-row is-xl is-center">
+          <NotificationBadge count={3}>{bell}</NotificationBadge>
+          <NotificationBadge dot label="새 검토 의견이 있어요">
+            <Button variant="outline" size="icon" aria-label="검토 의견">
+              <Icon name="feedback" />
+            </Button>
+          </NotificationBadge>
+        </div>
+      </Preview>
+
+      <DocSection
+        title="구성"
+        description="눈에 보이는 모서리 표시는 보조 기술에서 숨기고, 감싼 버튼에 sr-only 새 알림 문구를 aria-describedby로 연결해요."
+      >
         <Anatomy
-          figure={<NotificationBadge dot label="새 피드백이 있어요">{bell}</NotificationBadge>}
-          parts={["표시를 붙이는 아이콘이나 버튼", "오른쪽 위의 점 또는 숫자", "모양을 대신해 낭독하는 새 소식 문구"]}
+          figure={
+            <div className="dsx-anatomy-diagram">
+              <PinRail pins={[1, 2]} align="between" />
+              <NotificationBadge count={3} label="새 피드백 3개">
+                {bell}
+              </NotificationBadge>
+              <PinRail pins={[3]} position="bottom" align="center" />
+            </div>
+          }
+          parts={[
+            "기준 버튼(children, 표시를 붙일 단일 아이콘 버튼이나 탭 항목이에요)",
+            "모서리 표시(dot 점 또는 count 숫자, pointer-events: none으로 버튼 클릭을 방해하지 않아요)",
+            "낭독 문구(label 또는 기본 ‘새 알림 N개’를 sr-only로 두고 버튼의 aria-describedby에 연결해요)",
+          ]}
         />
       </DocSection>
-      <DocSection title="종류·크기·상태">
-        <Preview>
-          <Specimens items={[
-            { label: "점", node: <NotificationBadge dot>{bell}</NotificationBadge> },
-            { label: "개수", node: <NotificationBadge count={3}>{bell}</NotificationBadge> },
-            { label: "상한 초과", node: <NotificationBadge count={104}>{bell}</NotificationBadge> },
-            { label: "0개", node: <NotificationBadge count={0}>{bell}</NotificationBadge> },
-          ]} />
-        </Preview>
-        <SpecTable head={["옵션", "동작"]} rows={[
-          ["dot", "개수가 중요하지 않을 때 작은 점으로 새 소식을 표시해요."],
-          ["count / max", "개수가 있으면 숫자를 표시해요. 기본 상한은 99이고 초과하면 99+로 보여요."],
-          ["label", "표시의 낭독 문구를 지정해요. 기본 문구는 실제 알림 개수를 읽어요. 감싸는 버튼이 aria-describedby를 전달하는지 확인해요."],
-        ]} />
+
+      <DocSection
+        title="속성"
+        description="실제 NotificationBadge(components/ui/notification-badge.tsx)가 제공하는 점(dot), 개수·상한(count · max), 낭독 문구(label) 옵션이에요."
+      >
+        <PropertyBlock
+          title="표시 형태 (dot · count · max · 0개)"
+          description="개수가 0이면 자동으로 숨겨지고, 기본 상한 max(99)를 넘으면 99+로 줄여 폭이 깨지지 않게 해요."
+          items={[
+            { label: "dot={true}", detail: "새 소식 점", node: <NotificationBadge dot>{bell}</NotificationBadge> },
+            { label: "count={3}", detail: "개수 표시", node: <NotificationBadge count={3}>{bell}</NotificationBadge> },
+            { label: "count={104}", detail: "기본 max=99 → 99+", node: <NotificationBadge count={104}>{bell}</NotificationBadge> },
+            { label: "count={12} max={9}", detail: "상한 지정 → 9+", node: <NotificationBadge count={12} max={9}>{bell}</NotificationBadge> },
+            { label: "count={0}", detail: "자동 숨김", node: <NotificationBadge count={0}>{bell}</NotificationBadge> },
+          ]}
+        />
+
+        <PropertyBlock
+          title="실시간 개수 전환 확인"
+          description="새 피드백이 들어오거나 모두 읽었을 때 배지가 나타나고 사라지는 동작을 확인해 보세요."
+          stack
+          minHeight={180}
+        >
+          <div className="dsx-stack-md">
+            <div className="dsx-inline-row is-center">
+              <NotificationBadge count={unread} label={unread > 0 ? `읽지 않은 피드백 ${unread}개` : undefined}>
+                <Button variant="outline" size="icon" aria-label="알림">
+                  <Icon name="bell" />
+                </Button>
+              </NotificationBadge>
+            </div>
+            <div className="dsx-inline-row is-center">
+              <Button size="xs" variant="outline" onClick={() => setUnread((n) => n + 1)}>
+                새 피드백 +1
+              </Button>
+              <Button size="xs" variant="outline" onClick={() => setUnread(0)}>
+                모두 읽음 (0)
+              </Button>
+            </div>
+          </div>
+        </PropertyBlock>
+
+        <SpecTable
+          head={["옵션", "동작"]}
+          rows={[
+            ["dot", "개수가 중요하지 않을 때 작은 점으로 새 소식을 표시해요."],
+            ["count / max", "양수일 때만 숫자를 표시해요. 기본 상한은 99이고 초과하면 99+로 보여요."],
+            ["label", "표시의 낭독 문구를 지정해요. 생략하면 ‘새 알림 {count}개’ 또는 ‘새 알림’으로 읽어요."],
+          ]}
+        />
       </DocSection>
-      <DocSection title="쓰는 법">
+
+      <DocSection
+        title="가이드라인"
+        description="확인하지 않은 새 소식이 있을 때만 켜 두고, 본문 항목의 상태나 목록 아이콘 표시와 나눠 써요."
+      >
+        <SubHead>알림 · 표시 위계</SubHead>
+        <HierarchyTable
+          rows={[
+            {
+              level: "읽지 않은 정확한 수",
+              variant: (
+                <>
+                  <code>NotificationBadge</code> (<code>count</code>)
+                </>
+              ),
+              count: "상단 알림 1개",
+              usage: "상단 알림 버튼처럼 확인해야 할 새 피드백·답변 수를 알릴 때",
+            },
+            {
+              level: "새 소식 도착 여부",
+              variant: (
+                <>
+                  <code>NotificationBadge</code> (<code>dot</code>)
+                </>
+              ),
+              count: "아이콘당 1개",
+              usage: "개수보다 업데이트 도착 자체를 가볍게 알릴 때",
+            },
+            {
+              level: "항목의 현재 상태",
+              variant: <code>Badge</code>,
+              count: "행당 1개",
+              usage: "‘오늘 마감’, ‘수정 내용 확인’처럼 본문 항목의 상태를 읽을 때",
+            },
+            {
+              level: "목록 앞 아이콘 틀",
+              variant: (
+                <>
+                  <code>Asset</code> + <code>AssetAccDot</code>
+                </>
+              ),
+              count: "목록 앞 칸",
+              usage: "클릭 버튼이 아니라 사람·파일 아이콘 틀 모서리에 상태를 붙일 때",
+            },
+          ]}
+        />
+
+        <SubHead>해도 되는 것 · 하지 말 것</SubHead>
         <DoDont
           doContent={<NotificationBadge count={3}>{bell}</NotificationBadge>}
-          doText="새 알림을 열 수 있는 버튼에 표시를 붙여요."
+          doText="새 알림을 열어 볼 수 있는 버튼에 실제 읽지 않은 개수만 붙여요."
           dontContent={<NotificationBadge count={0} dot>{bell}</NotificationBadge>}
-          dontText="새 알림이 없으면 점을 켜 두지 않아요."
+          dontText="새 알림이 없는데 dot을 켜 두지 않아요. 사용자가 눌러 보고 비어 있으면 신뢰가 떨어져요."
+        />
+        <DoDont
+          doContent={
+            <span className="dsx-inline-row is-tight">
+              <span>2장 이론적 배경 초안</span>
+              <Badge tone="cautionary">오늘 마감</Badge>
+            </span>
+          }
+          doText="목록 항목의 기한·반영 상태는 본문 옆 Badge로 표시해요."
+          dontContent={
+            <NotificationBadge count={2}>
+              <span>2장 이론적 배경 초안</span>
+            </NotificationBadge>
+          }
+          dontText="일반 문장이나 누를 수 없는 제목에 Notification Badge를 달지 않아요."
         />
       </DocSection>
-      <DocSection title="비교">
-        <SpecTable head={["부품", "쓰는 때"]} rows={[
-          ["Notification Badge", "확인하지 않은 새 소식이 있을 때."],
-          ["Badge", "‘오늘’, ‘확인함’처럼 항목의 현재 상태를 본문에서 읽을 때."],
-          ["Asset", "사람이나 파일 아이콘을 같은 틀에서 보여 줄 때."],
-        ]} />
+
+      <DocSection title="접근성">
+        <SpecTable
+          head={["항목", "처리"]}
+          rows={[
+            ["마커 중복 숨김", "Montage PushBadge 마커에 aria-hidden='true'를 붙여 숫자가 버튼 이름과 겹쳐 읽히지 않게 해요."],
+            ["설명 자동 연결", "단일 React 요소 자식을 감싸면 aria-describedby를 자동으로 이어 붙여요(Fragment는 연결되지 않아요)."],
+            ["맞춤 낭독 문구", "label로 ‘새 피드백이 있어요’처럼 상황에 맞는 문구를 지정할 수 있어요."],
+            ["클릭 통과", "마커에 pointer-events: none이 적용돼 모서리를 눌러도 아래 버튼이 그대로 눌려요."],
+          ]}
+        />
       </DocSection>
-      <DocSection title="마진에서 쓰는 곳">
-        <UsedIn items={[{ where: "적용 후보 · 상단 알림 버튼과 읽지 않은 피드백", file: "components/ui/notification-badge.tsx" }]} />
-      </DocSection>
-      <DocSection title="코드">
-        <Code>{`
-<NotificationBadge count={unreadCount}>
+
+      <DocSection title="관련 부품">
+        <RelatedDocs
+          items={[
+            { route: "components/badge", title: "Badge", description: "‘오늘 마감’, ‘수정 내용 확인’처럼 본문에서 읽는 의미 배지" },
+            { route: "components/asset", title: "Asset", description: "사람이나 파일 아이콘 틀 모서리에 점·체크를 붙일 때" },
+            { route: "components/button", title: "Button", description: "Notification Badge가 감싸는 상단 아이콘 버튼" },
+            { route: "foundations/feedback", title: "피드백", description: "알림 배지·토스트·안내문 선택 기준" },
+          ]}
+        />
+        <UsedIn
+          items={[
+            { where: "공용 알림 배지 부품 정의", file: "components/ui/notification-badge.tsx" },
+            { where: "적용 후보 · 상단 알림 버튼과 읽지 않은 피드백", file: "components/shell/TopBar.tsx" },
+          ]}
+        />
+        <SubHead>기본 코드</SubHead>
+        <Code>{`<NotificationBadge count={unreadCount}>
   <Button variant="ghost" size="icon" aria-label="알림">
     <Icon name="bell" />
   </Button>
