@@ -323,8 +323,7 @@
   }
 
   @media (max-width: 767px) {
-    .dsd-pad-panel-row,
-    .dsd-pad-datetime-wrap .margin-date-time {
+    .dsd-pad-panel-row {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--spacing-6);
     }

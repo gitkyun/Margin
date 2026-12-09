@@ -728,7 +728,7 @@ function AIAutocompleteDoc() {
                 value={draft}
                 onValueChange={setDraft}
                 suggest={fakeKoreanSuggest}
-                delay={300}
+                delay={400}
                 label="독립 자동완성 입력창 예시"
                 placeholder="문장을 이어 써 보세요."
               />
@@ -831,7 +831,7 @@ function AIAutocompleteDoc() {
           rows={[
             [
               "키보드 조작",
-              "Tab으로 전체 반영, 커서 끝에서 →로 한 단어 반영, Esc로 제안 닫기를 지원해요. 한글 조합 중(isComposing)에는 동작하지 않아요.",
+              "Tab으로 전체 반영, 커서 끝에서 →로 한 단어 반영, Esc로 제안 닫기를 지원해요. 한글 조합 중 무시는 원고 편집기(WritingAutocomplete)에만 있고, 독립 AIAutocomplete에는 없어요.",
             ],
             [
               "초점 유지",
@@ -2299,7 +2299,7 @@ const METER_HERO_SEGMENTS: ContextSegment[] = [
 function AIContextMeterDoc() {
   const [segments, setSegments] = useState<ContextSegment[]>(METER_HERO_SEGMENTS);
   const [compactNote, setCompactNote] = useState(
-    "오른쪽 고리 버튼을 누르거나 팝오버 안 ‘새 대화’를 눌러 450ms 보간 전환을 확인해 보세요.",
+    "오른쪽 고리 버튼으로 팝오버를 열고, 안의 ‘새 대화’를 눌러 450ms 보간 전환을 확인해 보세요.",
   );
 
   const handleResetChat = () => {

@@ -384,7 +384,7 @@ function AIPromptDoc() {
             minHeight={220}
             items={[
               {
-                label: 'headerText="" (기본 · 입력칸만)',
+                label: 'headerText="" (머리 띠 없이 입력칸만 · 원본 기본값은 영어 홍보 문구라 마진은 빈 값을 넘겨요)',
                 node: (
                   <AIPrompt
                     className="max-w-none py-0"
@@ -1078,7 +1078,7 @@ function AIInputSearchDoc() {
         <UsedIn
           items={[
             {
-              where: "연구 도우미 입력창(웹 검색·근거 추적 기준 부품)",
+              where: "지금은 그리는 화면이 없어요(ResearchAssistant.tsx에 import만 남아 있고, 웹 검색은 AIPrompt로 처리해요)",
               file: "src/pages/ResearchAssistant.tsx",
             },
             {
@@ -2047,7 +2047,7 @@ function AIVoiceDoc() {
             </div>
           }
           parts={[
-            "주 버튼·음량 링(64×64px, 모서리 16px: 마이크·정지·재생·일시 중지 4개 아이콘이 블러 교차 전환되고, 입력 중 뒤 링이 음량에 맞춰 최대 1.22배 커져요)",
+            "주 버튼·음량 링(64×64px, 모서리 16px: 마이크·정지·재생·일시 중지 4개 아이콘이 블러 교차 전환되고, 입력 중 뒤 링이 음량에 맞춰 최대 약 1.19배 커져요)",
             "경과 시간·REC 점(tabular-nums 00:00: 입력 중일 때만 왼쪽에 6px --danger 점이 켜지고 250ms마다 초를 갱신해요)",
             "파형 48개 막대(240×32px, 막대 3px·간격 2px: 입력 중 70ms마다 새 막대가 들어와 좌우 18%~92% 페이드 마스크로 흘러요)",
             "상태 문구·확인 버튼(높이 28px: ‘눌러서 말해 주세요’ → ‘듣고 있어요’ → ‘버리기 · 보내기’ 두 버튼으로 바뀌어요)",
@@ -3434,7 +3434,7 @@ function AILoadingDoc() {
               file: "src/components/assistant-wait/AIWaitStatus.tsx",
             },
             {
-              where: "작업대 로딩 · 연구 도우미 10초 초과 대기",
+              where: "작업대 로딩(WorkbenchLoading이 AIWaitStatus로 감쌈). 연구 도우미 대기는 AIToolCalls를 써요",
               file: "src/pages/assistant/AssistantThinking.tsx",
             },
             {

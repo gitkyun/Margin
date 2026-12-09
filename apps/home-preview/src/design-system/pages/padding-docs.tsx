@@ -112,12 +112,7 @@ function SheetDoc() {
                 <h3>알림</h3>
                 <p>읽지 않은 소식 2건</p>
               </div>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="실제 알림 시트 열기"
-                onClick={() => openSheet("right")}
-              >
+              <Button variant="ghost" size="icon-sm" tabIndex={-1} aria-hidden="true">
                 <Icon name="close" size={16} />
               </Button>
             </div>
@@ -1118,7 +1113,7 @@ function DisclosureDoc() {
 
       <DocSection
         title="구성"
-        description="Base UI Collapsible 위에 마진의 펼친 머리 줄 얇은 유리 강조와 화살표 스프링 회전을 입혔어요. 본문 패널은 불투명해요."
+        description="Base UI Collapsible 위에 마진의 펼친 머리 줄 얇은 유리 강조를 입혔어요. 화살표에는 스프링 곡선 전환만 걸려 있고 회전 각도는 쓰는 화면 CSS가 정해요(이 예시는 180°). 본문 패널은 불투명해요."
       >
         <Anatomy
           figure={
@@ -1146,7 +1141,7 @@ function DisclosureDoc() {
           }
           parts={[
             "머리 줄 버튼(summary — Collapsible.Trigger, 최소 높이 24px이며 펼치면 얇은 유리 반사광과 굴절 테두리가 붙어요)",
-            "열림 기호(직계 svg 아이콘 — --motion-ease-spring 곡선으로 회전해 펼침 상태를 보여 줘요)",
+            "열림 기호(직계 svg 아이콘 — --motion-ease-spring 곡선 전환이 걸려 있고, 회전은 쓰는 화면이 정해요)",
             "본문 패널(children — Collapsible.Panel, 불투명 바탕을 유지하고 keepMounted·hiddenUntilFound로 페이지 내 검색을 지원해요)",
           ]}
         />
@@ -1475,7 +1470,7 @@ function HintDoc() {
       <Preview
         scale={1.25}
         minHeight={280}
-        caption="아이콘 버튼에 마우스를 올리거나 Tab으로 초점을 맞추면 350ms 뒤 툴팁이 열려요."
+        caption="아이콘 버튼에 마우스를 올리면 350ms 뒤, Tab으로 초점을 맞추면 바로 툴팁이 열려요."
         code={`<Hint label="원고 검색" detail="연구 안의 원고·자료·미팅" shortcut="⌘K">
   <Button size="icon-sm" variant="outline" aria-label="원고 검색">
     <Icon name="search" size={16} />
@@ -1568,7 +1563,7 @@ function HintDoc() {
       >
         <PropertyBlock
           title="내용 구성 (label · detail · shortcut)"
-          description="각 버튼에 마우스를 올리거나 Tab으로 이동해 enterDelay 350ms · leaveDelay 80ms 동작을 확인해 보세요."
+          description="마우스를 올려 enterDelay 350ms · leaveDelay 80ms를, Tab으로 이동해 초점에서는 바로 열리고 닫히는 것을 확인해 보세요."
           items={[
             {
               label: "label만",
@@ -1889,27 +1884,20 @@ function DateFieldDoc() {
         stack
         minHeight={280}
         caption="달력과 시각 목록에서 값을 바꾸면 저장 형식(YYYY-MM-DDTHH:mm)이 아래에 바로 반영돼요."
-        code={`<Field label="미팅 일정">
-  <DateTimeField
-    label="미팅 일정"
-    value={value}
-    onChange={setValue}
-  />
-</Field>`}
+        code={`<DateTimeField
+  label="미팅 일정"
+  value={value}
+  onChange={setValue}
+/>`}
       >
         <div className="dsx-stack-md">
-          <Field
-            label="제8차 논문 지도 일정"
-            hint="날짜를 먼저 고르면 시각 칸이 열려요."
-          >
-            <div className="dsd-pad-datetime-wrap">
-              <DateTimeField
-                label="제8차 논문 지도 일정"
-                value={meetingDt}
-                onChange={setMeetingDt}
-              />
-            </div>
-          </Field>
+          <div className="dsd-pad-datetime-wrap">
+            <DateTimeField
+              label="제8차 논문 지도 일정"
+              value={meetingDt}
+              onChange={setMeetingDt}
+            />
+          </div>
           <div className="dsd-pad-meta-bar">
             <span>저장 문자열 (현지 날짜·시각)</span>
             <code className="dsd-pad-mono">{meetingDt || "(비어 있음)"}</code>
@@ -2777,7 +2765,7 @@ function FileUploadDoc() {
                   compact
                   label="참고문헌 PDF 올리기"
                   hint="PDF만 가능 · 최대 500MB"
-                  onPick={simulatePick}
+                  onPick={() => {}}
                 />
                 <FileUploadRow
                   name="선행연구_요약.pdf"
@@ -2785,7 +2773,7 @@ function FileUploadDoc() {
                   state={{
                     kind: "failed",
                     error: "연결이 잠시 끊겨 올리지 못했어요.",
-                    retry: { onClick: simulatePick },
+                    retry: { onClick: () => {} },
                   }}
                   onRemove={() => {}}
                 />
@@ -2817,7 +2805,7 @@ function FileUploadDoc() {
                 <FileDropzone
                   label="원고 PDF 끌어 놓기"
                   hint="PDF 파일만 올릴 수 있어요 (최대 500MB)"
-                  onPick={simulatePick}
+                  onPick={() => {}}
                 />
               ),
             },
@@ -2828,7 +2816,7 @@ function FileUploadDoc() {
                   compact
                   label="PDF 첨부"
                   hint="최대 500MB"
-                  onPick={simulatePick}
+                  onPick={() => {}}
                 />
               ),
             },
@@ -2839,7 +2827,7 @@ function FileUploadDoc() {
                   dragging
                   label="여기에 놓아 올리기"
                   hint="놓은 파일은 바로 형식과 크기를 확인해요."
-                  onPick={simulatePick}
+                  onPick={() => {}}
                 />
               ),
             },
