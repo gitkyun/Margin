@@ -367,7 +367,7 @@
         e.t2.style.opacity = 1 - eo(seg(p, 0.5, 0.55));
         // 우리 휴대폰: 추적표를 보간해 영상 속 휴대폰 위에 그대로 겹침
         // 영상이 실제로 그린 프레임 시간을 따라감(이동 중에는 목표 시간보다 늦게 그려져, 목표 시간을 쓰면 휴대폰이 영상보다 앞서 움직였음)
-        const ft = fv && fv.duration ? shownTime(fv) : vt;   // 멈춘 뒤에도 화면에 실제로 남은 프레임을 따라 목업이 튀지 않게
+        const ft = fv && fv.duration && !(fv._shownT < 0) ? shownTime(fv) : vt;   // 멈춘 뒤에도 화면에 실제로 남은 프레임을 따라 목업이 튀지 않게
         let kf = TRACK[0];
         if (ft >= TRACK[TRACK.length - 1][0]) kf = TRACK[TRACK.length - 1];
         else for (let n = 1; n < TRACK.length; n++) if (TRACK[n][0] >= ft) {
