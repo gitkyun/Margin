@@ -3732,9 +3732,6 @@
     font-weight: var(--typography-label1-weight-bold);
   }
 
-  .dsx-menu-preview-item.is-danger {
-    color: var(--danger);
-  }
 
   .dsx-menu-preview-item-end {
     display: inline-flex;

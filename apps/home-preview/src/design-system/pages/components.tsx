@@ -1841,6 +1841,7 @@ export function SlidePage() {
           items={[
             { route: "components/dialog", title: "Dialog", description: "Slide to Confirm을 감싸는 삭제·중지 확인 대화상자" },
             { route: "components/action-button", title: "Action Button", description: "위험하지 않은 한 번짜리 비동기 실행 버튼" },
+            { route: "components/spinner", title: "Spinner", description: "끝까지 민 뒤 실행 중일 때 손잡이 안에 표시하는 로딩" },
             { route: "foundations/inclusive-design", title: "포용적 디자인", description: "끌기 조작의 키보드 대체 조작 기준" },
           ]}
         />
@@ -2676,6 +2677,7 @@ export function AccordionPage() {
       <DocSection title="관련 부품">
         <RelatedDocs
           items={[
+            { route: "components/disclosure", title: "Disclosure", description: "보관 폴더와 받아쓴 글 비교처럼 한 덩어리를 접고 펴는 부품" },
             { route: "components/tabs", title: "Tabs", description: "보조 접힘이 아니라 화면 안 주 구역을 전환할 때" },
             { route: "components/callout", title: "Callout", description: "접어 숨기지 않고 항상 보여 줘야 하는 주의·오류 안내" },
             { route: "foundations/motion", title: "움직임", description: "아코디언 높이(glide)와 기호 회전(spring) 곡선 기준" },
@@ -3813,6 +3815,7 @@ export function SelectPage() {
       <DocSection title="관련 부품">
         <RelatedDocs
           items={[
+            { route: "components/compact-select", title: "Compact Select", description: "사이드 창 32px 전용 CompactSelect와 초성 검색 콤보박스" },
             { route: "components/menu", title: "Menu", description: "값 저장이 아니라 즉각적인 행동을 실행하는 유리 메뉴" },
             { route: "components/segmented", title: "Segmented Control", description: "2-4개 보기 모드를 한 번에 눌러 바꾸는 슬라이딩 전환" },
             { route: "components/input", title: "Input & Field", description: "Select를 폼 라벨·도움말·오류와 묶는 Field 틀" },
@@ -4595,6 +4598,7 @@ export function TooltipPage() {
       <DocSection title="관련 부품">
         <RelatedDocs
           items={[
+            { route: "components/hint", title: "Hint", description: "패딩 공용 힌트 요약 문서" },
             { route: "components/button", title: "Button", description: "아이콘 전용 버튼과 aria-label 규칙" },
             { route: "components/callout", title: "Callout", description: "마우스를 올리지 않아도 항상 보여야 하는 본문 안내" },
             { route: "patterns/small", title: "Date · Meter · Kbd", description: "본문이나 목록 안에서 단축키를 보여 주는 Kbd 배지" },
@@ -5890,8 +5894,9 @@ export function SkeletonPage() {
         <RelatedDocs
           items={[
             { route: "components/progress-circle", title: "Progress Circle", description: "자료 올리기처럼 작업 진행률이나 실행 여부를 원으로 알릴 때" },
+            { route: "components/spinner", title: "Spinner", description: "진행률을 알 수 없는 짧은 단일 요청 대기 표시" },
             { route: "components/feedback", title: "Empty & Toast", description: "불러오기가 끝난 뒤 데이터가 0건일 때 보여 주는 빈 화면" },
-            { route: "foundations/gradient", title: "그라디언트", description: "로딩 반짝임(shimmer) 사용 범위 기준" },
+            { route: "foundations/gradient", title: "그라디언트", description: "연구 도우미(AI)와 끝 흐림 마스크 규칙" },
           ]}
         />
         <UsedIn
@@ -6121,7 +6126,9 @@ export function ProgressCirclePage() {
         <RelatedDocs
           items={[
             { route: "components/skeleton", title: "Skeleton", description: "작업 진행률이 아니라 도착할 본문·목록 자리를 잡을 때" },
-            { route: "patterns/file-upload", title: "File Upload", description: "파일 선택과 업로드 진행 상태를 담는 행 부품" },
+            { route: "components/spinner", title: "Spinner", description: "진행률이 없는 가벼운 인라인 로딩 표시" },
+            { route: "components/file-upload", title: "File Upload", description: "파일 선택과 업로드 진행 상태를 담는 행 부품" },
+            { route: "components/montage", title: "Montage에서 그대로 쓰는 부품", description: "넓은 가로 진행 막대(ProgressIndicator) 안내" },
           ]}
         />
         <UsedIn
