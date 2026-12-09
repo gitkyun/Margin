@@ -92,7 +92,7 @@ window.MARGIN_MEDIA = {
   meetMore2: { src: "media/inner/meet-more-2.jpg", hint: "더 읽어보기 카드 사진 · 3:2" },
 
   /* 원고 버전 (service/manuscript.html) */
-  manuHero:  { alt: "노트북으로 원고를 쓰는 책상", src: "media/inner/manu-hero.jpg", hint: "첫 화면 큰 카드 · 실사 사진 · 노트북으로 원고를 쓰는 책상 · 2400×1200 이상, 가로 2:1" },
+  manuHero:  { alt: "책상 위 여러 장의 원고 버전을 양손으로 펼쳐 비교하는 모습", src: "media/inner/manu-hero-v2.jpg", hint: "첫 화면 큰 카드 · 실사 사진 · 책상 위 인쇄 원고 여러 버전을 펼쳐 비교하는 장면 · 2000×1000, 가로 2:1" },
   manuMore1: { src: "media/inner/manu-more-1.jpg", hint: "더 읽어보기 카드 사진 · 3:2" },
   manuMore2: { src: "media/inner/manu-more-2.jpg", hint: "더 읽어보기 카드 사진 · 3:2" },
 
