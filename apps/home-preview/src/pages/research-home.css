@@ -921,7 +921,7 @@
     height: 29px;
     border: 1px solid var(--line);
     border-radius: var(--radius-full);
-    color: var(--success);
+    color: var(--success-text);
   }
   .rh-attention-empty strong {
     font-weight: 600;
@@ -1412,7 +1412,7 @@
   .rh-inbox-item.tone-green .rh-attention-icon {
     border-color: var(--line);
     background: var(--surface-muted);
-    color: var(--success);
+    color: var(--success-text);
   }
   .rh-inbox-more {
     padding: var(--spacing-12) 0 0;

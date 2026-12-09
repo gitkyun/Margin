@@ -757,7 +757,7 @@
   }
   .review-progress.is-done {
     justify-content: flex-start;
-    color: var(--semantic-foreground-positive-primary);
+    color: var(--success-text);
   }
   .review-history-button {
     display: flex;

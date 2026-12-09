@@ -576,7 +576,7 @@ function DrawnCheck() {
   return (
     <svg
       aria-hidden="true"
-      className="size-3.5 shrink-0 text-[var(--success)] "
+      className="size-3.5 shrink-0 text-[var(--success-text)] "
       fill="none"
       viewBox="0 0 16 16"
     >

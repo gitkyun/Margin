@@ -1216,7 +1216,7 @@ function DiffRun({
           discarding && "opacity-0 duration-(--motion-duration-micro)",
           settling
             ? "bg-transparent"
-            : "bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-[var(--success)]  ",
+            : "bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-[var(--success-text)]  ",
         )}
       >
         {done.map((r, k) => (

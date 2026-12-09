@@ -965,7 +965,7 @@
   }
 
   .wp-usage-card.is-do .wp-usage-head {
-    color: var(--success);
+    color: var(--success-text);
   }
 
   .wp-usage-card.is-dont .wp-usage-head {

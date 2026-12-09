@@ -1030,7 +1030,7 @@
   }
 
   .pd-marquee-card[data-accent="violet"] .pd-marquee-eyebrow { color: var(--semantic-foreground-accent-violet); }
-  .pd-marquee-card[data-accent="green"] .pd-marquee-eyebrow { color: var(--success); }
+  .pd-marquee-card[data-accent="green"] .pd-marquee-eyebrow { color: var(--success-text); }
   .pd-marquee-card[data-accent="amber"] .pd-marquee-eyebrow { color: var(--warning); }
   .pd-marquee-card[data-accent="neutral"] .pd-marquee-eyebrow { color: var(--text-tertiary); }
 

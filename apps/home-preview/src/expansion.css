@@ -136,7 +136,7 @@
     font-weight: 600;
   }
   .phase-strip li.is-done i {
-    color: var(--success);
+    color: var(--success-text);
     border-color: var(--success);
   }
   .phase-empty {
@@ -259,7 +259,7 @@
   }
   .diff-content ins {
     background: var(--semantic-surface-positive-primary);
-    color: var(--success);
+    color: var(--success-text);
     text-decoration: none;
   }
   .diff-content del {

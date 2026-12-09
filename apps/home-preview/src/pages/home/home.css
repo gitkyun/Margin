@@ -387,7 +387,7 @@
     white-space: nowrap;
   }
   .hm-said [data-state="reflected"] .hm-said-state {
-    color: var(--success);
+    color: var(--success-text);
   }
   .hm-said [data-state="left"] .hm-said-state {
     color: var(--warning);
@@ -595,7 +595,7 @@
   }
   .hm-sent-badge[data-tone="success"] {
     background: var(--semantic-surface-positive-primary);
-    color: var(--success);
+    color: var(--success-text);
   }
   .hm-sent-badge[data-tone="warning"] {
     background: var(--semantic-surface-cautionary-primary);

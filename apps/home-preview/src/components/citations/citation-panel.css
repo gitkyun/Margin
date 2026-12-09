@@ -236,7 +236,7 @@
   }
 
   .citation-subclaims > li[data-status="supported"] > p:first-child > svg {
-    color: var(--success);
+    color: var(--success-text);
   }
 
   .citation-subclaims > li[data-status="contradicted"] > p:first-child > svg {
