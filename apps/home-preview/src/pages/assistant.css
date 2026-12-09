@@ -1765,7 +1765,7 @@
     color: var(--brand);
   }
   .ai-step-timeline li.is-done .ai-step-marker {
-    color: var(--success);
+    color: var(--success-text);
   }
   .ai-step-pending-dot {
     width: 5px;
@@ -1881,7 +1881,7 @@
     color: var(--text);
   }
   .ai-attachment-read-head svg {
-    color: var(--success);
+    color: var(--success-text);
   }
   .ai-attachment-read-head small {
     margin-left: auto;

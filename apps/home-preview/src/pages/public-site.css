@@ -474,7 +474,7 @@
     font-size: var(--typography-body2-fontSize);
     letter-spacing: var(--typography-body2-letterSpacing);
     line-height: var(--typography-body2-lineHeight);
-    color: var(--success);
+    color: var(--success-text);
   }
   .lp-method-alt {
     border-color: var(--line);

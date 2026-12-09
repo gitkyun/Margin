@@ -586,7 +586,7 @@
     flex-shrink: 0;
   }
   .question-detail-row.resolved .question-status-button {
-    color: var(--success);
+    color: var(--success-text);
   }
   .source-excerpt {
     margin: var(--spacing-20) 0;
@@ -870,7 +870,7 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .ai-candidate-number > span {
-    color: var(--success);
+    color: var(--success-text);
   }
   .ai-candidate.is-saved {
     opacity: 0.72;
@@ -1062,7 +1062,7 @@
     color: var(--brand);
   }
   .smart-suggestion-state {
-    color: var(--success);
+    color: var(--success-text);
   }
   .smart-suggestion h4 {
     margin: 0;

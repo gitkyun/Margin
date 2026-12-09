@@ -713,7 +713,7 @@
     color: var(--warning);
   }
   .notification-event.green {
-    color: var(--success);
+    color: var(--success-text);
   }
   .notification-item strong {
     font-size: var(--typography-label1-fontSize);

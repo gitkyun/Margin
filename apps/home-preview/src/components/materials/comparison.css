@@ -267,7 +267,7 @@
     font-size: var(--typography-caption1-fontSize);
   }
   .compare-state[data-state="extracted"] {
-    color: var(--success);
+    color: var(--success-text);
   }
   .compare-state[data-state="failed"] {
     color: var(--warning);

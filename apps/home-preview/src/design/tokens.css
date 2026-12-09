@@ -50,6 +50,11 @@
 
   /* 상태 */
   --success: var(--semantic-foreground-positive-primary);
+  /* 초록 글자·작은 아이콘: Montage 원본 초록(#00BF40)은 흰 바탕에서 2.46:1이라 라이트는 한 단계 진한 초록(green-30, 6.45:1)을 써요. 면·선은 --success 그대로 */
+  --success-text: var(--atomic-green-30);
+  /* 눌림 채움 위 브랜드 글자: 브랜드 파랑은 연한 파랑 채움 위에서 라이트 3.7~4.8:1·다크 2.8~3.5:1이라
+     라이트는 한 단계 진한 파랑(blue-40, 5.0~6.6:1), 다크는 한 단계 밝은 파랑(blue-80, 5.5~7.1:1)을 써요 */
+  --brand-on-selected: var(--atomic-blue-40);
   --warning: var(--semantic-foreground-cautionary-primary);
   --danger: var(--semantic-foreground-negative-primary);
   --danger-soft: var(--semantic-surface-negative-primary);
@@ -120,6 +125,8 @@ html[data-theme="dark"] {
 }
 
 [data-theme="dark"] {
+  --success-text: var(--semantic-foreground-positive-primary);
+  --brand-on-selected: var(--atomic-blue-80);
   --selected-fill: rgba(
     var(--semantic-surface-brand-primary-rgb),
     var(--opacity-16)

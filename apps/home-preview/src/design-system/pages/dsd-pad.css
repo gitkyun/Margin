@@ -134,7 +134,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-8);
-    color: var(--success);
+    color: var(--success-text);
     font-size: var(--typography-label1-fontSize);
     font-weight: var(--typography-label1-weight-medium);
   }

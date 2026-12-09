@@ -416,7 +416,7 @@
     font-weight: 600;
   }
   .mk-recap li[data-done] .mk-recap-state {
-    color: var(--success);
+    color: var(--success-text);
   }
   .mk-no {
     display: inline-grid;
@@ -1007,7 +1007,7 @@
   }
   .mk-recap-card em {
     margin-left: var(--spacing-6);
-    color: var(--success);
+    color: var(--success-text);
     font-style: normal;
     font-weight: 600;
   }
@@ -1156,7 +1156,7 @@
     align-items: center;
     gap: var(--spacing-8);
     padding: var(--spacing-6) var(--spacing-10) var(--spacing-6) 0;
-    color: var(--success);
+    color: var(--success-text);
     font-size: var(--typography-label1-fontSize);
     font-weight: 600;
   }
