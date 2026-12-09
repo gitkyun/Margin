@@ -212,11 +212,11 @@ ol, ul { list-style: none; }
 .steps li { border-left: 2px solid var(--line); padding-left: 22px; opacity: 0; transition: border-color .4s; }
 .steps li h3 { font-size: 20px; font-weight: 700; color: var(--dim); transition: color .4s; }
 .steps li p { margin-top: 10px; font-size: 15px; line-height: 1.65; color: var(--mute); transition: color .4s; }
-.steps li .pill-btn { margin-top: 20px; height: 38px; font-size: 14px; opacity: 0; transition: opacity .4s; }
+.steps li .pill-btn:not(.scene-more) { margin-top: 20px; height: 38px; font-size: 14px; opacity: 0; transition: opacity .4s; }
 .steps li.on { border-color: var(--ink); }
 .steps li.on h3 { color: var(--ink); }
 .steps li.on p { color: var(--ink-2); }
-.steps li.on .pill-btn { opacity: 1; }
+.steps li.on .pill-btn:not(.scene-more) { opacity: 1; }
 
 /* ---------- 06 원고 버전·검토 ---------- */
 .review { background: var(--bg-gray); }
@@ -234,8 +234,8 @@ ol, ul { list-style: none; }
 .vcard { position: absolute; width: 168px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: 0 12px 30px -16px rgba(0, 0, 0, .25); display: grid; gap: 4px; opacity: 0; }
 .vcard .slot { aspect-ratio: 1; border-radius: 10px; margin-bottom: 8px; }
 .vcard .slot-label span { display: none; }
-.vcard b { font-size: 13px; }
-.vcard span { font-size: 12px; color: var(--mute); }
+.vcard > b { font-size: 13px; }
+.vcard > span { font-size: 12px; color: var(--mute); }
 .split { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8vw; opacity: 0; pointer-events: none; }
 .float-card { width: min(520px, 40vw); aspect-ratio: 13 / 8; border-radius: 24px; background: #fff; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .3); }
 .float-card.blue { width: min(360px, 28vw); aspect-ratio: 9 / 8; background: linear-gradient(160deg, #bcd3ff, #e6eeff); }
@@ -978,8 +978,8 @@ body.mnav-open .gnb.gnb { background: var(--g-panel); backdrop-filter: none; -we
 /* 닫힌 아코디언 본문·꺼진 단계 단추는 누르기·초점 대상에서 뺌(투명한 채로 클릭을 가로채던 문제) */
 .acc-body { visibility: hidden; transition: grid-template-rows .5s var(--ease), opacity .4s, visibility 0s .5s; }
 .acc-item.on .acc-body { visibility: visible; transition: grid-template-rows .5s var(--ease), opacity .4s, visibility 0s; }
-.steps li .pill-btn { visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
-.steps li.on .pill-btn { visibility: visible; transition: opacity .4s, visibility 0s; }
+.steps li .pill-btn:not(.scene-more) { visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+.steps li.on .pill-btn:not(.scene-more) { visibility: visible; transition: opacity .4s, visibility 0s; }
 .bound-steps li:not(.on) { visibility: hidden; transition: visibility 0s .25s; }
 /* 꺼진 아코디언 제목 대비 4.5:1 이상 */
 .acc-item h3 { color: var(--mute); }
@@ -1065,3 +1065,66 @@ body.mnav-open .gnb.gnb { background: var(--g-panel); backdrop-filter: none; -we
 body[data-theme="dark"] .ip ~ .footer { position: relative; }
 body[data-theme="dark"] .ip ~ .footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 120px; pointer-events: none; z-index: 1;
   background: linear-gradient(#101114, rgba(16, 17, 20, 0)); }
+
+/* =====================================================================
+   v10 (2026-12-09): 원고 버전 HTML 카드 + 장면별 '자세히 보기' 버튼
+   ===================================================================== */
+.vdoc {
+  position: relative; aspect-ratio: 1; border-radius: 10px; margin-bottom: 8px; overflow: hidden;
+  background: linear-gradient(145deg, #eef1f5, #e2e7ee); text-align: left; color: var(--ink);
+}
+.vdoc-sheet {
+  position: absolute; inset: 16px 10px 0; padding: 12px 9px 6px; border-radius: 7px 7px 0 0;
+  background: var(--bg); box-shadow: 0 0 0 1px rgba(25, 31, 40, .05), 0 6px 16px -8px rgba(0, 0, 0, .16);
+  display: flex; flex-direction: column; gap: 3px; overflow: hidden;
+}
+.vdoc-ver {
+  position: absolute; top: 6px; right: 6px; z-index: 2; padding: 2px 6px; border-radius: 999px;
+  background: var(--ink); color: #fff; font-size: 8px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em;
+}
+.vdoc-ver.blue { background: var(--brand); }
+.vdoc-tag {
+  position: absolute; top: 6px; left: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 6px; border-radius: 999px; background: var(--bg); color: var(--ink);
+  font-size: 7.5px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .1);
+}
+.vdoc-tag i { width: 4px; height: 4px; border-radius: 50%; background: #00c471; flex: none; }
+.vdoc-kicker { display: block; font-size: 7px; font-weight: 600; color: var(--dim); line-height: 1.2; }
+.vdoc-title { font-size: 9.2px; font-weight: 700; line-height: 1.26; letter-spacing: -0.03em; color: var(--ink); margin-bottom: 1px; }
+.vdoc-p { font-size: 6.8px; line-height: 1.42; letter-spacing: -0.02em; color: var(--ink-2); }
+.vdoc-p mark {
+  background: rgba(0, 196, 113, .24); color: var(--ink); border-radius: 2px; padding: 0 1px;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.vdoc-num { display: flex; align-items: flex-start; gap: 3px; }
+.vdoc-num > i {
+  flex: none; width: 9px; height: 9px; margin-top: 1px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-style: normal; font-size: 6px; font-weight: 700; display: grid; place-items: center;
+}
+.vdoc-tbl { width: 100%; border-collapse: collapse; margin: 1px 0; font-size: 6.2px; line-height: 1.3; letter-spacing: -0.02em; }
+.vdoc-tbl th { text-align: left; font-weight: 700; color: var(--ink); padding: 2px 0; border-bottom: 1px solid var(--ink); }
+.vdoc-tbl td { padding: 2px 0; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+.vdoc-tbl th + th, .vdoc-tbl td + td { padding-left: 6px; }
+.vdoc-bars {
+  height: 28px; margin: 2px 0; padding: 0 2px; border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; align-items: end;
+}
+.vdoc-bars i { display: block; height: var(--h); border-radius: 2px 2px 0 0; background: #cfe0ff; }
+.vdoc-bars i.hi { background: var(--brand); }
+
+/* 장면 끝 '자세히 보기' 버튼 */
+.scene-more { opacity: 0; visibility: hidden; pointer-events: none; }
+.step-actions { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.steps li .step-actions .pill-btn { margin-top: 0; height: 38px; font-size: 14px; }
+.split-copy .scene-more { margin-top: 24px; }
+.review .scene-more, .thread .scene-more { background: var(--bg); box-shadow: 0 4px 14px rgba(0, 0, 0, .08); }
+.thread-more { position: absolute; left: 50%; bottom: max(18px, 2.2svh); transform: translateX(-50%); z-index: 3; height: 40px; font-size: 14px; }
+@media (hover: hover) {
+  .review .scene-more:hover, .thread .scene-more:hover { background: #e8ebee; }
+}
+@media (max-width: 767px) {
+  .step-actions { margin-top: 14px; }
+  .split-copy .scene-more { margin-top: 18px; }
+  .thread-more { bottom: max(14px, 2svh); }
+}

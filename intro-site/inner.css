@@ -6,10 +6,10 @@
  * style.css(글꼴·색·상단 바·하단·미디어 자리)를 먼저 불러온 뒤 이 파일을 불러옵니다.
  */
 
-.ip { --ip-max: 1296px; --pad: clamp(20px, 4vw, 48px); --r: 32px; --sub: #4e5968; --mute2: #6b7684; --card: #f9fafb; --hair: #e5e8eb;
+.ip { --ip-max: 1296px; --pad: clamp(20px, 4vw, 48px); --r: 32px; --sub: #4e5968; --mute2: #5c6674; --card: #f9fafb; --hair: #e5e8eb;
   padding-top: var(--gnb-h); }
 body[data-theme="dark"] { background: #101114; color: #fff; }
-body[data-theme="dark"] .ip { --sub: rgba(255, 255, 255, .62); --mute2: rgba(255, 255, 255, .52); --card: #1a1b1f; --hair: rgba(255, 255, 255, .1); }
+body[data-theme="dark"] .ip { --sub: rgba(255, 255, 255, .74); --mute2: rgba(255, 255, 255, .64); --card: #1a1b1f; --hair: rgba(255, 255, 255, .12); }
 .wrap { max-width: calc(var(--ip-max) + var(--pad) * 2); margin: 0 auto; padding: 0 var(--pad); }
 
 /* ---------- 글자 등장: 한 글자씩 아래에서 흐릿하게 (토스 제목과 같은 값) ---------- */
@@ -59,12 +59,12 @@ body[data-theme="dark"] .ip-act:hover { background: rgba(255, 255, 255, .08); co
 /* 왼쪽 번호(고정) + 오른쪽 기능 목록 */
 .ip-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; }
 .ip-split > .ip-no { position: sticky; top: calc(var(--gnb-h) + 40px); align-self: start; }
-.ip-list { display: grid; gap: clamp(80px, 12vh, 140px); }
+.ip-list { display: grid; gap: clamp(56px, 7vh, 80px); }
 .ip-item h3 { font-size: clamp(22px, 1.8vw, 28px); font-weight: 700; line-height: 1.42; letter-spacing: -0.02em; }
 .ip-item p { margin-top: 14px; font-size: 16px; line-height: 1.75; color: var(--sub); }
 .ip-item small { display: block; margin-top: 10px; font-size: 13px; color: var(--mute2); }
 .ip-shot { margin-top: 32px; aspect-ratio: 4 / 3; border-radius: 28px; }
-.ip-shot.tall { aspect-ratio: 3 / 4; max-width: 520px; }
+.ip-shot.tall { aspect-ratio: 3 / 4; max-width: 440px; }
 
 /* 전에는 / 이제는 */
 .ip-pairs { display: grid; gap: 34px; margin-top: 44px; }
@@ -75,7 +75,7 @@ body[data-theme="dark"] .ip-act:hover { background: rgba(255, 255, 255, .08); co
 .ip-pairs p { margin-top: 8px; font-size: 15px; line-height: 1.7; color: var(--sub); }
 
 /* ---------- 수치 (옅은 파란 바탕 카드 4장) ---------- */
-.ip-stats { margin-top: clamp(140px, 22vh, 240px); padding-block: clamp(90px, 14vh, 140px); text-align: center;
+.ip-stats { margin-top: clamp(100px, 14vh, 148px); padding-block: clamp(80px, 12vh, 120px); text-align: center;
   background: radial-gradient(70% 60% at 50% 100%, rgba(49, 130, 246, .09), transparent 70%); }
 .ip-stats .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 56px; text-align: left; }
 .stat { position: relative; min-height: 220px; padding: 26px 24px; border-radius: 24px; background: #fff; box-shadow: 0 1px 2px rgba(2, 32, 71, .04), 0 18px 40px -24px rgba(2, 32, 71, .18); overflow: hidden; }
@@ -269,4 +269,154 @@ body[data-theme="dark"] .tags span { background: rgba(255, 255, 255, .08); }
 @media (max-width: 600px) {
   .policy-toc ol { grid-template-columns: 1fr; }
   .policy-table > div { grid-template-columns: 96px 1fr; }
+}
+
+/* ---------- 토스 서비스 페이지 확장 구성 (01·02·03 장 · 기능 스택 · 화면 프레임 · Q&A · 도움 안내) ---------- */
+.ip-media.is-screen { aspect-ratio: 16 / 9; padding: clamp(14px, 2.2vw, 28px); background: linear-gradient(155deg, #eef2f7, #e5ebf3); border: 1px solid var(--hair); }
+.ip-media.is-screen > img { position: static; width: 100%; height: 100%; object-fit: contain; padding: 0; border-radius: 16px; background: #fff; box-shadow: 0 22px 48px -22px rgba(2, 32, 71, .26), 0 0 0 1px rgba(2, 32, 71, .06); filter: none; }
+body[data-theme="dark"] .ip-media.is-screen { background: linear-gradient(155deg, #1b1e25, #14161b); border-color: rgba(255, 255, 255, .1); }
+body[data-theme="dark"] .ip-media.is-screen > img { box-shadow: 0 26px 56px -22px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .08); }
+
+/* 장(Chapter) 머리말과 기능 목록 */
+.ip-chap { padding-top: clamp(112px, 16vh, 176px); }
+.ip-chap-head { max-width: 780px; }
+.ip-chap-head .ip-no { color: var(--brand); margin-bottom: 18px; }
+body[data-theme="dark"] .ip-chap-head .ip-no { color: #7fb0ff; }
+.ip-chap-head .ip-h2 { margin-top: 0; }
+.ip-chap-head .ip-lead { margin-top: 18px; }
+
+.ip-feats { display: grid; gap: clamp(72px, 11vh, 128px); margin-top: clamp(56px, 8vh, 88px); }
+.ip-feat-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px 48px; align-items: end; }
+.ip-feat-eyebrow { display: inline-block; font-size: 14px; font-weight: 700; color: var(--brand); letter-spacing: -0.01em; margin-bottom: 12px; }
+body[data-theme="dark"] .ip-feat-eyebrow { color: #7fb0ff; }
+.ip-feat-title { font-size: clamp(24px, 2.2vw, 32px); font-weight: 700; line-height: 1.38; letter-spacing: -0.02em; color: var(--ink); }
+body[data-theme="dark"] .ip-feat-title { color: #fff; }
+.ip-feat-copy { font-size: 17px; line-height: 1.72; color: var(--sub); padding-bottom: 4px; }
+.ip-feat-copy small { display: block; margin-top: 10px; font-size: 14px; color: var(--mute2); }
+.ip-feat-media { margin-top: 32px; }
+
+/* 기존 .ip-item 안의 작은 이름 라벨 */
+.ip-item .ip-feat-eyebrow { margin-bottom: 10px; }
+
+/* 실제 화면 캡처 프레임 (16:9 데스크톱 / 카드형 / 휴대폰 2열) */
+.ip-screen-frame { position: relative; border-radius: var(--r); overflow: hidden; padding: clamp(18px, 3vw, 40px);
+  background: radial-gradient(60% 75% at 78% 18%, rgba(0, 102, 255, .08), transparent 70%), linear-gradient(160deg, #f3f5f8, #e9edf3);
+  border: 1px solid var(--hair); }
+body[data-theme="dark"] .ip-screen-frame { background: radial-gradient(60% 75% at 80% 10%, rgba(0, 102, 255, .15), transparent 70%), linear-gradient(160deg, #1b1d23, #13151a); border-color: rgba(255, 255, 255, .1); }
+.ip-screen-frame img { width: 100%; height: auto; display: block; border-radius: 16px; background: #fff;
+  box-shadow: 0 24px 52px -24px rgba(2, 32, 71, .28), 0 0 0 1px rgba(2, 32, 71, .06); }
+body[data-theme="dark"] .ip-screen-frame img { box-shadow: 0 28px 60px -22px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .08); }
+
+.ip-screen-frame.is-card { display: grid; place-items: center; padding: clamp(32px, 5vw, 60px) clamp(20px, 4vw, 48px); }
+.ip-screen-frame.is-card img { max-width: 560px; border-radius: 22px; }
+
+.ip-screen-frame.is-phones { padding: clamp(28px, 4vw, 48px) clamp(20px, 4vw, 48px); }
+.ip-phones-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 236px)); justify-content: center; gap: clamp(20px, 4vw, 44px); align-items: start; }
+.ip-phone-fig { margin: 0; display: grid; gap: 14px; justify-items: center; }
+.ip-phone-fig img { width: 100%; border-radius: 34px; border: 6px solid #16181d; box-shadow: 0 28px 54px -24px rgba(2, 32, 71, .35); }
+.ip-phone-fig figcaption { font-size: 14px; font-weight: 600; color: var(--sub); text-align: center; }
+
+/* 왼쪽 고정 장 머리말 + 오른쪽 기능 목록 (meeting 02장) */
+.ip-split-head { position: sticky; top: calc(var(--gnb-h) + 40px); align-self: start; }
+.ip-split-head .ip-no { color: var(--brand); margin-bottom: 16px; }
+.ip-split-head .ip-h2 { margin-top: 0; }
+.ip-split-head .ip-lead { margin-top: 16px; }
+
+/* 전에는/이제는(왼쪽) + 세로 휴대폰 목업(오른쪽) 2열 배치 (meeting 03장) */
+.ip-pair-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(28px, 5vw, 64px); align-items: center; margin-top: 32px; }
+.ip-pair-stage .ip-pairs { margin-top: 0; }
+.ip-pair-stage .ip-shot.tall { margin-top: 0; width: 100%; max-width: 440px; }
+
+/* 버전 카드 3장 갤러리 */
+.ip-ver-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: clamp(24px, 3.5vw, 44px); border-radius: var(--r);
+  background: radial-gradient(60% 75% at 78% 18%, rgba(0, 102, 255, .08), transparent 70%), #f2f4f6; border: 1px solid var(--hair); }
+.ip-ver-card { background: #fff; border-radius: 20px; padding: 14px 14px 18px; box-shadow: 0 14px 32px -20px rgba(2, 32, 71, .2), 0 0 0 1px rgba(2, 32, 71, .05); display: grid; gap: 12px; align-content: start; }
+.ip-ver-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 14px; background: #f8f9fb; }
+.ip-ver-card > b { font-size: 16px; font-weight: 700; color: var(--ink); padding: 0 4px; }
+.ip-ver-card > span { font-size: 14px; color: var(--sub); padding: 0 4px; margin-top: -6px; }
+.ip-ver-card .vdoc { border-radius: 14px; margin-bottom: 0; }
+.ip-ver-card .vdoc-sheet { inset: 24px 14px 0; padding: 16px 14px 10px; border-radius: 10px 10px 0 0; gap: 5px; }
+.ip-ver-card .vdoc-ver { top: 10px; right: 10px; padding: 3px 9px; font-size: 11px; }
+.ip-ver-card .vdoc-tag { top: 10px; left: 10px; padding: 3px 9px; gap: 5px; font-size: 11px; }
+.ip-ver-card .vdoc-tag i { width: 6px; height: 6px; }
+.ip-ver-card .vdoc-kicker { font-size: 10.5px; }
+.ip-ver-card .vdoc-title { font-size: 13.5px; line-height: 1.3; margin-bottom: 2px; }
+.ip-ver-card .vdoc-p { font-size: 10.8px; line-height: 1.48; }
+.ip-ver-card .vdoc-num { gap: 5px; }
+.ip-ver-card .vdoc-num > i { width: 14px; height: 14px; margin-top: 2px; font-size: 9px; }
+.ip-ver-card .vdoc-tbl { margin: 3px 0; font-size: 10px; line-height: 1.38; }
+.ip-ver-card .vdoc-tbl th, .ip-ver-card .vdoc-tbl td { padding: 3px 0; }
+.ip-ver-card .vdoc-tbl th + th, .ip-ver-card .vdoc-tbl td + td { padding-left: 10px; }
+
+/* 정적 패딩 부품 조합 화면 (mock.css 부품과 짝 · .pd 초기화 규칙보다 높은 선택자 사용) */
+.ip-ui-stage.pd { border-radius: var(--r); padding: clamp(24px, 4vw, 48px);
+  background: radial-gradient(60% 75% at 78% 18%, rgba(0, 102, 255, .09), transparent 70%), radial-gradient(45% 60% at 8% 100%, rgba(0, 102, 255, .05), transparent 70%), #f2f4f6;
+  border: 1px solid var(--hair); }
+.ip-ui-stage.pd .ip-ui-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; max-width: 960px; margin: 0 auto; align-items: start; }
+.ip-ui-stage.pd .ip-ui-sheet { padding: 24px 24px 20px; }
+.ip-ui-stage.pd .ip-ui-sheet h3 { font-size: 18px; font-weight: 700; color: var(--text); margin-top: 6px; }
+.ip-ui-stage.pd .ip-ui-sheet .ip-ui-p { margin-top: 12px; font-size: 15px; line-height: 1.72; color: var(--text); }
+.ip-ui-stage.pd .ip-ui-sheet .ip-ui-p mark { background: rgba(0, 102, 255, .11); color: var(--text); padding: 1px 4px; border-radius: 5px; font-weight: 500; }
+.ip-ui-stage.pd .ip-ui-sheet .ip-ui-cite { display: inline-block; padding: 0 5px; border-radius: 5px; background: rgba(0, 102, 255, .1); color: #0050c8; font-weight: 600; font-size: 13px; }
+.ip-ui-stage.pd .ip-ui-sheet .ds-section-head { margin-bottom: 10px; }
+.ip-ui-stage.pd .ip-ui-sheet .ds-row { min-height: 54px; padding: 10px 0; }
+.ip-ui-stage.pd .ip-ui-sheet .ds-row-title, .ip-ui-stage.pd .ip-ui-sheet .ds-row-meta { white-space: normal; }
+.ip-ui-stage.pd .ip-ui-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--text-secondary); }
+
+/* 다크 페이지 장 구분선과 번호 */
+.doc-chap-label { display: flex; width: fit-content; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: #7fb0ff; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+.doc-chap-label::after { content: ""; width: 28px; height: 1px; background: rgba(127, 176, 255, .45); }
+.doc-sub { padding-top: clamp(72px, 10vh, 112px); }
+.doc-sub .ip-feat-head { grid-template-columns: 1fr; gap: 10px; max-width: 720px; }
+
+/* ---------- 자주 묻는 질문 ('Q.' 안심 질문 카드) ---------- */
+.ip-faq { padding-top: clamp(112px, 16vh, 176px); }
+.ip-faq-head { max-width: 720px; }
+.ip-faq-eye { font-size: 15px; font-weight: 700; color: var(--brand); margin-bottom: 14px; }
+body[data-theme="dark"] .ip-faq-eye { color: #7fb0ff; }
+.faq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: clamp(36px, 5vh, 52px); }
+.faq-card { padding: 30px 28px; border-radius: 24px; background: var(--card); border: 1px solid var(--hair); display: flex; flex-direction: column; gap: 14px; }
+.faq-q { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.faq-mark { font-size: 20px; font-weight: 800; color: var(--brand); line-height: 1.4; }
+body[data-theme="dark"] .faq-mark { color: #7fb0ff; }
+.faq-card h3 { font-size: clamp(18px, 1.4vw, 20px); font-weight: 700; line-height: 1.45; letter-spacing: -0.015em; color: var(--ink); }
+body[data-theme="dark"] .faq-card h3 { color: #fff; }
+.faq-card p { font-size: 16px; line-height: 1.72; color: var(--sub); padding-left: 28px; }
+
+/* ---------- 도움 안내 한 단락 ---------- */
+.ip-help-sec { padding-top: clamp(56px, 8vh, 88px); }
+.ip-help { padding: clamp(28px, 4vw, 40px) clamp(24px, 4vw, 44px); border-radius: 28px; background: #f2f4f6; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 36px; }
+body[data-theme="dark"] .ip-help { background: #1a1b1f; border: 1px solid rgba(255, 255, 255, .1); }
+.ip-help-body { max-width: 720px; }
+.ip-help-body h2 { font-size: clamp(19px, 1.6vw, 22px); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+body[data-theme="dark"] .ip-help-body h2 { color: #fff; }
+.ip-help-body p { margin-top: 10px; font-size: 15px; line-height: 1.75; color: var(--sub); }
+.ip-help-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ip-help-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 12px; font-size: 15px; font-weight: 600; transition: background .2s, color .2s; }
+.ip-help-btn.primary { background: var(--brand); color: #fff; }
+.ip-help-btn.primary:hover { background: #0055d6; }
+.ip-help-btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--hair); }
+.ip-help-btn.ghost:hover { background: #e8ebef; }
+body[data-theme="dark"] .ip-help-btn.ghost { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .14); }
+body[data-theme="dark"] .ip-help-btn.ghost:hover { background: rgba(255, 255, 255, .15); }
+.ip-help-inline { color: #0050c8; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+body[data-theme="dark"] .ip-help-inline { color: #7fb0ff; }
+
+/* 다크 페이지 내 왼쪽 목차 영역 안에서 2열이 좁아지지 않게 */
+.ip-doc .faq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media (max-width: 900px) {
+  .ip-feat-head, .ip-ui-stage.pd .ip-ui-grid, .faq-grid, .ip-doc .faq-grid, .ip-pair-stage { grid-template-columns: 1fr; }
+  .ip-split-head { position: static; }
+  .ip-ver-gallery { grid-template-columns: 1fr; }
+  .ip-phones-grid { grid-template-columns: minmax(0, 280px); }
+  .ip-media.is-screen { aspect-ratio: 16 / 10; padding: 12px; }
+  .faq-card { padding: 24px 22px; }
+  .faq-card p { padding-left: 0; }
+}
+@media (max-width: 600px) {
+  .ip-feat-copy { font-size: 16px; }
+  .ip-help { padding: 24px 20px; border-radius: 22px; }
+  .ip-help-links { width: 100%; }
+  .ip-help-btn { flex: 1 1 auto; }
 }

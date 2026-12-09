@@ -172,6 +172,15 @@
     const vis = k > 0 ? '' : 'hidden';
     if (el.style.visibility !== vis) el.style.visibility = vis;
   }
+  // 장면 끝 '자세히 보기' 버튼: 보이지 않을 때는 클릭·키보드 초점 대상에서 뺍니다.
+  function setMore(el, k) {
+    if (!el) return;
+    const a = k <= 0.001 ? 0 : k;
+    fade(el, a, reduce ? 0 : 12, 0);
+    const on = a > 0.05;
+    el.style.pointerEvents = on ? 'auto' : 'none';
+    el.style.visibility = on ? 'visible' : 'hidden';
+  }
 
   // 보이지 않는 층(투명·숨김)의 반복 영상은 멈춥니다. 화면 안에 있어도 가려져 있으면 디코딩만 하던 문제
   function holdVideos(el, hold) {
@@ -408,6 +417,7 @@
         const fx = lerp(cx + pw * (mobile ? 0.5 : 0.9), cx, f), fy = lerp(cy - ph * 0.42, cy - ph * 0.1, f);
         e.thumb.style.transform = `translate(${fx - 48}px, ${fy - 48}px) rotate(${lerp(-14, 0, f)}deg) scale(${lerp(1.1, 0.4, f)})`;
         e.thumb.style.opacity = seg(p, 0.4, 0.46) * (1 - seg(p, 0.56, 0.6));
+        setMore(e.more, eo(seg(p, 0.6, 0.66)) * (1 - eo(seg(p, 0.93, 0.99))));
         return 'light';
       };
     },
@@ -456,6 +466,7 @@
         const c1 = eo(seg(p, 0.78, 0.86));
         e.cal.style.opacity = c1;
         e.cal.style.transform = `translateY(${(1 - c1) * 80}px)`;
+        setMore(e.more, eo(seg(p, 0.83, 0.88)) * (1 - eo(seg(p, 0.96, 1))));
         return 'light';
       };
     },
@@ -565,6 +576,7 @@
         doc.style.opacity = k4;
         doc.style.translate = `0 ${(1 - k4) * 16}px`;
         if (ins) ins.style.backgroundSize = `${eo(seg(f, 3.65, 3.98)) * 100}% 2px, ${eo(seg(f, 3.65, 3.98)) * 100}% 100%`;
+        setMore(e.more, eo(seg(p, 0.8, 0.86)) * (1 - eo(seg(p, 0.96, 1))));
         return 'light';
       };
     },
