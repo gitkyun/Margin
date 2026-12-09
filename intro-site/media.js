@@ -40,8 +40,8 @@ window.MARGIN_MEDIA = {
   /* 03 누구나 탄탄한 원고로: 카드 6장은 이미지 대신 index.html 안의 움직이는 UI(.ui)로 그립니다. */
 
   /* 04 매일 하는 원고 수정도 */
-  dailyStill:  { src: "media/daily-still-v3.jpg", hint: "영상 첫 장면 고해상도 사진(흰 바탕 위 책상) · 영상(v3) 첫 프레임 구도에 맞춤 · 3840×2160" },
-  dailyFilm:   { src: "media/daily-film-v3-4k-hq.mp4", small: "media/daily-film-v3-1440p-hq.mp4", hint: "흰 바탕의 책상에서 도서관으로, 휴대폰으로 내려가 흰 화면의 휴대폰으로 끝남 · 5.75초 20fps(Topaz 업스케일, 반복 프레임 제거) · 스크롤 재생 · 3840×2160(작은 화면은 2560×1440)", scrub: true },
+  dailyStill:  { src: "media/daily-still-v4.jpg", hint: "영상(v4) 첫 프레임(흰 바탕 위 책상) · 3840×2160" },
+  dailyFilm:   { src: "media/daily-film-v4-4k-hq.mp4", small: "media/daily-film-v4-1440p-hq.mp4", hint: "흰 바탕의 책상에서 도서관으로, 책상 위 휴대폰으로 내려감 · 5.17초 24fps(ElevenLabs 생성, Topaz 업스케일) · 스크롤 재생 · 3840×2160(작은 화면은 2560×1440)", scrub: true },
 
   /* 05 할 일 · 다음 미팅 */
   phoneT1:   { src: "media/screens/phone-t1.png?v=20261207", hint: "휴대폰 화면 · 할 일 목록 · 1179×2556" },

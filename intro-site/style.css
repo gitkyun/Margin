@@ -204,7 +204,7 @@ ol, ul { list-style: none; }
 .daily-wipe { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 3; pointer-events: none; }
 
 /* ---------- 05 할 일 ---------- */
-.stage.todo { background: #f3eee7 url("media/daily-frost.jpg") center / cover no-repeat; }
+.stage.todo { background: #fff; }
 .todo-phone { left: 0; top: 0; }
 .fly-thumb { position: absolute; width: 96px; aspect-ratio: 1; border-radius: 16px; left: 0; top: 0; z-index: 4; box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .3); opacity: 0; }
 .fly-thumb .slot-label span { display: none; }
@@ -488,7 +488,7 @@ body[data-tone="dark"] .progress a.on { color: #fff; }
 .scene[data-scene="todo"] .stage { z-index: 1; }
 .iso .face-num { font-weight: 800; fill: rgba(255, 255, 255, .92); }
 .daily-phone { opacity: 0; z-index: 4; }
-.daily-veil { position: absolute; inset: 0; z-index: 1; background: #f3eee7 url("media/daily-frost.jpg") center / cover no-repeat; opacity: 0; pointer-events: none; }
+.daily-veil { position: absolute; inset: 0; z-index: 1; background: #fff; opacity: 0; pointer-events: none; }
 .daily .daily-title { z-index: 3; }
 
 /* ---------- 08 마진 플로우 ---------- */
