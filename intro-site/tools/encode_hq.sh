@@ -15,6 +15,7 @@ run(){ # 이름 입력 필터 스크럽여부
 run intro-idle-v3 "$P/생성-준비/V2-반복영상_2026-12-08/intro-idle-v3_master_3840x2160_24fps.mp4" "" 0
 run intro-film-v3 "$P/원본/영상/intro-film_topaz_2026-12-08T15_23_38.mp4" "" 1
 run life-main-v2 "$P/원본/영상/life-main_minimax_2026-12-08T15_31_03.mp4" "crop=3824:2151:0:20," 1
-run daily-film-v3 "$P/생성-준비/책상-휴대폰-전환_v3_2026-12-08/책상-휴대폰-전환_v3_topaz_중복제거_20fps_master.mp4" "" 1
+# daily-film-v4: 원본 3800×2176 → 16:9로 자르고 흰 바탕(247)을 255로. 시작 사진(daily-still-v4.jpg)은 같은 필터로 첫 프레임을 뽑음
+run daily-film-v4 "$P/원본/영상/ElevenLabs_video_topaz-video-upscale_2026-12-09T04_20_39.mp4" "scale=3840:-2:flags=lanczos,crop=3840:2160:0:19,colorlevels=rimax=0.969:gimax=0.969:bimax=0.969," 1
 run studio-film-2d-v005 "$B/renders/film_2d_v005_4k/studio-film-2d-v005_4k_25fps_master.mp4" "" 1
 echo ALL_DONE

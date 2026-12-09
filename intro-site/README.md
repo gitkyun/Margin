@@ -75,7 +75,7 @@ CSS·JS를 바꾸면 모든 HTML의 `?v=20261209f` 같은 버전 값을 함께 �
 | 파일 | 쓰는 곳 |
 | --- | --- |
 | `intro-idle-v3-{1440p,4k}-hq.mp4`, `intro-film-v3-{1440p,4k}-hq.mp4` | 첫 화면 대기 반복, 스크롤 재생 |
-| `daily-film-v3-{1440p,4k}-hq.mp4` | 원고 수정 장면 |
+| `daily-film-v4-{1440p,4k}-hq.mp4` | 원고 수정 장면 |
 | `studio-film-2d-v005-{1440p,4k}-hq.mp4` | 경계 없이 장면 |
 | `life-main-v3-{1440p,4k}-hq.mp4`, `life-petri.mp4`, `life-pixel.mp4`, `life-flower.mp4` | 이야기 장면 |
 
