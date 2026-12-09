@@ -484,7 +484,10 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
           <tbody>
             {comparison.rows.map((row, rowIndex) => (
               <tr key={row.materialId}>
-                <th scope="row">{row.title}</th>
+                <th scope="row">
+                  {row.title}
+                  {row.scope === "partial" && <span className="compare-research">{t("일부")}</span>}
+                </th>
                 {comparison.columns.map((column) => {
                   const value = row.cells[column.id];
                   const active = selected?.row === rowIndex && selected.column === column.id;
@@ -562,6 +565,13 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
           ) : (
             <>
               <p className="compare-value">{cell.value || cellLabel(cell.state)}</p>
+              {cellRow.unreadablePages?.length ? (
+                <p className="compare-ai">
+                  {t("텍스트를 읽지 못한 쪽: {pages}. 이 쪽의 그림·내용은 확인되지 않았어요.", {
+                    pages: cellRow.unreadablePages.join(", "),
+                  })}
+                </p>
+              ) : null}
               {cell.state === "extracted" && <p className="compare-ai">{t("AI 판단")}</p>}
               {cell.evidence.length > 0 && (
                 <ol className="compare-evidence">
