@@ -1841,7 +1841,6 @@ export function SlidePage() {
           items={[
             { route: "components/dialog", title: "Dialog", description: "Slide to Confirm을 감싸는 삭제·중지 확인 대화상자" },
             { route: "components/action-button", title: "Action Button", description: "위험하지 않은 한 번짜리 비동기 실행 버튼" },
-            { route: "components/spinner", title: "Spinner", description: "끝까지 민 뒤 실행 중일 때 손잡이 안에 표시하는 로딩" },
             { route: "foundations/inclusive-design", title: "포용적 디자인", description: "끌기 조작의 키보드 대체 조작 기준" },
           ]}
         />
@@ -1937,7 +1936,7 @@ export function SurfacePage() {
           items={[
             {
               label: "thin",
-              detail: "blur 8px · 채움 52%",
+              detail: "blur 8px · 채움 74%",
               node: (
                 <GlassSurface material="thin" className="dsx-glass-tier-demo">
                   thin
@@ -1946,7 +1945,7 @@ export function SurfacePage() {
             },
             {
               label: "regular (기본)",
-              detail: "blur 14px · 채움 74%",
+              detail: "blur 14px · 채움 88%",
               node: (
                 <GlassSurface material="regular" className="dsx-glass-tier-demo">
                   regular
@@ -1955,7 +1954,7 @@ export function SurfacePage() {
             },
             {
               label: "thick",
-              detail: "blur 20px · 채움 88%",
+              detail: "blur 20px · 채움 97%",
               node: (
                 <GlassSurface material="thick" className="dsx-glass-tier-demo">
                   thick
@@ -2413,7 +2412,7 @@ export function ButtonGroupPage() {
           head={["항목", "처리"]}
           rows={[
             ["역할 · 이름", "role='toolbar'와 aria-label={label}로 관련 도구 묶음임을 알려 줘요."],
-            ["키보드 이동", "← →로 묶음 안 활성 버튼을 옮기고, Home · End로 처음·끝으로 가며, Tab으로 묶음 밖으로 나가요."],
+            ["키보드 이동", "← →로 묶음 안 버튼 사이를 옮기고 Home · End로 처음·끝으로 가요. 버튼마다 Tab 순서에 있어서 Tab은 묶음 안의 다음 버튼으로 가요."],
             ["상태 · 단축키", "pressed는 aria-pressed, shortcut은 aria-keyshortcuts로 전달하고 보이는 kbd는 aria-hidden='true'로 숨겨요."],
             ["아이콘 전용 버튼", "children 없이 아이콘만 넣을 때는 반드시 aria-label을 적어요."],
           ]}
@@ -2677,7 +2676,6 @@ export function AccordionPage() {
       <DocSection title="관련 부품">
         <RelatedDocs
           items={[
-            { route: "components/disclosure", title: "Disclosure", description: "보관 폴더와 받아쓴 글 비교처럼 한 덩어리를 접고 펴는 부품" },
             { route: "components/tabs", title: "Tabs", description: "보조 접힘이 아니라 화면 안 주 구역을 전환할 때" },
             { route: "components/callout", title: "Callout", description: "접어 숨기지 않고 항상 보여 줘야 하는 주의·오류 안내" },
             { route: "foundations/motion", title: "움직임", description: "아코디언 높이(glide)와 기호 회전(spring) 곡선 기준" },
@@ -3148,7 +3146,7 @@ export function MenuPage() {
               링크 복사
             </span>
             <span className="dsx-menu-preview-sep" />
-            <span className="dsx-menu-preview-item is-danger">
+            <span className="dsx-menu-preview-item">
               <Icon name="trash" size={16} />
               휴지통으로 옮기기
             </span>
@@ -3170,7 +3168,7 @@ export function MenuPage() {
                   이름 바꾸기
                 </span>
                 <span className="dsx-menu-preview-sep" />
-                <span className="dsx-menu-preview-item is-danger">
+                <span className="dsx-menu-preview-item">
                   <Icon name="trash" size={16} />
                   휴지통으로 옮기기
                 </span>
@@ -3359,13 +3357,13 @@ export function MenuPage() {
               <span className="dsx-menu-preview-item">이름 바꾸기</span>
               <span className="dsx-menu-preview-item">링크 복사</span>
               <span className="dsx-menu-preview-sep" />
-              <span className="dsx-menu-preview-item is-danger">휴지통으로 옮기기</span>
+              <span className="dsx-menu-preview-item">휴지통으로 옮기기</span>
             </GlassSurface>
           }
           doText="삭제·휴지통 같은 위험 행동은 구분선 아래 맨 끝에 분리해 실수를 줄여요."
           dontContent={
             <GlassSurface material="regular" radius={14} className="dsx-menu-preview-card" aria-hidden="true">
-              <span className="dsx-menu-preview-item is-danger">휴지통으로 옮기기</span>
+              <span className="dsx-menu-preview-item">휴지통으로 옮기기</span>
               <span className="dsx-menu-preview-item">이름 바꾸기</span>
               <span className="dsx-menu-preview-item">링크 복사</span>
             </GlassSurface>
@@ -3815,7 +3813,6 @@ export function SelectPage() {
       <DocSection title="관련 부품">
         <RelatedDocs
           items={[
-            { route: "components/compact-select", title: "Compact Select", description: "사이드 창 32px 전용 CompactSelect와 초성 검색 콤보박스" },
             { route: "components/menu", title: "Menu", description: "값 저장이 아니라 즉각적인 행동을 실행하는 유리 메뉴" },
             { route: "components/segmented", title: "Segmented Control", description: "2-4개 보기 모드를 한 번에 눌러 바꾸는 슬라이딩 전환" },
             { route: "components/input", title: "Input & Field", description: "Select를 폼 라벨·도움말·오류와 묶는 Field 틀" },
@@ -4598,7 +4595,6 @@ export function TooltipPage() {
       <DocSection title="관련 부품">
         <RelatedDocs
           items={[
-            { route: "components/hint", title: "Hint", description: "패딩 공용 힌트 요약 문서" },
             { route: "components/button", title: "Button", description: "아이콘 전용 버튼과 aria-label 규칙" },
             { route: "components/callout", title: "Callout", description: "마우스를 올리지 않아도 항상 보여야 하는 본문 안내" },
             { route: "patterns/small", title: "Date · Meter · Kbd", description: "본문이나 목록 안에서 단축키를 보여 주는 Kbd 배지" },
@@ -4946,7 +4942,7 @@ export function AssetPage() {
           }
           parts={[
             "틀(Frame: shape · size · tone으로 모양, 크기, 바탕색을 통일해요)",
-            "내용(Content: 아이콘은 틀의 50%, 글자·이미지는 scale 비율에 맞춰 가운데에 놓아요)",
+            "내용(Content: 아이콘은 scale 비율로 틀의 50%, 글자는 틀 높이의 40% 크기로 가운데에, 이미지는 틀을 가득 채워요)",
             "덧붙임(Union: acc와 accPosition으로 모서리 체크·점을 붙이거나 overlap으로 여러 장 겹침을 보여 줘요)",
           ]}
         />
@@ -5674,7 +5670,7 @@ export function SkeletonPage() {
     <DocPage
       eyebrow="컴포넌트 · 불러오기"
       title="Skeleton"
-      description="내용을 기다리는 동안 제목과 본문이 들어갈 자리를 실제 배치 그대로 미리 보여 주는 로딩 표시예요. 데이터가 도착했을 때 화면이 크게 밀리지 않게 하고, 동작 줄이기 설정에서는 흐르는 빛을 멈춰요."
+      description="내용을 기다리는 동안 제목과 본문이 들어갈 자리를 실제 배치 그대로 미리 보여 주는 로딩 표시예요. 데이터가 도착했을 때 화면이 크게 밀리지 않게 하고, 동작 줄이기 설정에서는 깜빡임(투명도 펄스)을 멈춰요."
     >
       <Preview
         stack
@@ -5685,7 +5681,7 @@ export function SkeletonPage() {
 </section>`}
       >
         <div className="dsx-stack-md">
-          <div className="dsx-skeleton-card" aria-busy={loading} aria-label="제7차 미팅 요약">
+          <section className="dsx-skeleton-card" aria-busy={loading} aria-label="제7차 미팅 요약">
             {loading ? (
               <>
                 <div className="dsx-skeleton-card-head">
@@ -5711,7 +5707,7 @@ export function SkeletonPage() {
                 </p>
               </>
             )}
-          </div>
+          </section>
           <div className="dsx-inline-row">
             <Button size="xs" variant="outline" onClick={() => setLoading((prev) => !prev)}>
               {loading ? "불러온 결과 보기" : "불러오는 중 보기"}
@@ -5885,7 +5881,7 @@ export function SkeletonPage() {
           rows={[
             ["자리 표시 숨김", "Skeleton과 SkeletonText는 자체에 aria-hidden='true'가 붙어 빈 막대를 낭독하지 않아요."],
             ["부모 상태 알림", "감싸는 구역에 aria-busy={loading}을 두고, 전체 화면 스켈레톤에는 role='status'와 sr-only 문구를 함께 넣어요."],
-            ["동작 줄이기", "prefers-reduced-motion: reduce 설정에서는 흐르는 빛 애니메이션을 자동으로 꺼요."],
+            ["동작 줄이기", "prefers-reduced-motion: reduce 설정에서는 깜빡이는(투명도 펄스) 애니메이션을 자동으로 꺼요."],
           ]}
         />
       </DocSection>
@@ -5894,7 +5890,6 @@ export function SkeletonPage() {
         <RelatedDocs
           items={[
             { route: "components/progress-circle", title: "Progress Circle", description: "자료 올리기처럼 작업 진행률이나 실행 여부를 원으로 알릴 때" },
-            { route: "components/spinner", title: "Spinner", description: "진행률을 알 수 없는 짧은 단일 요청 대기 표시" },
             { route: "components/feedback", title: "Empty & Toast", description: "불러오기가 끝난 뒤 데이터가 0건일 때 보여 주는 빈 화면" },
             { route: "foundations/gradient", title: "그라디언트", description: "로딩 반짝임(shimmer) 사용 범위 기준" },
           ]}
@@ -6126,9 +6121,7 @@ export function ProgressCirclePage() {
         <RelatedDocs
           items={[
             { route: "components/skeleton", title: "Skeleton", description: "작업 진행률이 아니라 도착할 본문·목록 자리를 잡을 때" },
-            { route: "components/spinner", title: "Spinner", description: "진행률이 없는 가벼운 인라인 로딩 표시" },
-            { route: "components/file-upload", title: "File Upload", description: "파일 선택과 업로드 진행 상태를 담는 행 부품" },
-            { route: "components/montage", title: "Montage에서 그대로 쓰는 부품", description: "넓은 가로 진행 막대(ProgressIndicator) 안내" },
+            { route: "patterns/file-upload", title: "File Upload", description: "파일 선택과 업로드 진행 상태를 담는 행 부품" },
           ]}
         />
         <UsedIn
