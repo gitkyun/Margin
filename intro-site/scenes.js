@@ -25,6 +25,13 @@
 
   /* ---------------- 미디어 불러오기 ---------------- */
   const VIDEO_EXT = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
+  const coarseTouch = matchMedia('(pointer: coarse)').matches;
+  let deferredIdle = null;
+  function markVideoReady(v) {
+    const ok = () => { if (v.readyState >= 2) { v.classList.add('ready'); frameDirty = true; } };
+    ['loadeddata', 'canplay', 'playing', 'seeked'].forEach(ev => v.addEventListener(ev, ok));
+    ok();
+  }
   function loadMedia() {
     const M = window.MARGIN_MEDIA || {};
     $$('.slot[data-media]').forEach(slot => {
@@ -49,12 +56,18 @@
         v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
         v.setAttribute('aria-hidden', 'true');
         if (m.poster) v.poster = m.poster;
+        markVideoReady(v);
         if (m.scrub) {
           slot.dataset.scrub = '1';
-          // 스크롤 재생은 임의 위치로 자주 이동하므로 파일을 통째로 받아 둡니다(서버가 구간 요청을 지원하지 않아도 동작).
+          // 스크롤 재생은 임의 위치로 자주 이동하므로 로컬 Blob으로 받아 둡니다.
           // 한꺼번에 받으면 첫 장면 영상이 늦어지므로 페이지 순서대로 하나씩 받습니다.
-          blobQueue.push({ v, url, slot, started: false, direct: false });
-        } else { v.loop = true; v.autoplay = !reduce; autoVideos.push(v); v.src = url; }
+          blobQueue.push({ id, v, url, slot, started: false, blobDone: false });
+        } else {
+          v.loop = true; v.autoplay = !reduce; autoVideos.push(v);
+          // 모바일 터치 기기에서는 첫 화면 대기 영상(6MB)이 스크롤 영상(14MB)의 5G 대역폭을 뺏지 않게 뒤로 미룹니다(바닥 포스터가 바로 보임).
+          if (id === 'introIdle' && coarseTouch && W < 768) deferredIdle = { v, url };
+          else v.src = url;
+        }
         slot.appendChild(v);
       } else {
         const img = document.createElement('img');
@@ -63,16 +76,33 @@
       }
     });
     pumpBlobs();
-    // 아직 차례가 오지 않은 영상 장면에 3화면 안으로 다가가면 기다리지 않고 바로 스트리밍으로 붙입니다.
+    // 아직 차례가 오지 않은(!j.started) 뒤쪽 영상 장면에 3화면 안으로 다가가면 먼저 스트리밍으로 붙여 둡니다.
+    // 이미 1순위로 Blob을 받고 있는 장면(j.started, 예: 첫 화면 introFilm)은 중복 다운로드를 막기 위해 스트리밍을 겹쳐 열지 않고
+    // Blob 완료 즉시 로컬 메모리로 연결합니다(iOS Safari 5G 대역폭 분산·탐색 끊김 방지).
     if ('IntersectionObserver' in window) {
       const near = new IntersectionObserver(es => es.forEach(en => {
         if (!en.isIntersecting) return;
         near.unobserve(en.target);
         const j = blobQueue.find(q => q.slot === en.target);
-        // 차례를 기다리거나 아직 받는 중이면 받기를 멈추고 바로 스트리밍으로 붙입니다(받는 동안 빈 화면 방지).
-        if (j && !j.v.getAttribute('src')) { j.direct = true; if (j.ctrl) j.ctrl.abort(); j.started = true; j.v.src = j.url; }
+        if (j && !j.started && !j.v.getAttribute('src')) { j.v.src = j.url; j.v.load(); }
       }), { rootMargin: '300% 0px' });
       blobQueue.forEach(j => near.observe(j.slot));
+    }
+    // iOS Safari는 터치 제스처 전까지 스크럽용 <video> 디코딩을 미루는 경우가 있어 첫 터치에 무음 1회 프라이밍합니다.
+    if (coarseTouch) {
+      const primeTouch = () => {
+        let pending = false;
+        blobQueue.forEach(j => {
+          if (j.v._primed) return;
+          if (!j.v.getAttribute('src') || j.v.readyState < 1) { pending = true; return; }
+          j.v._primed = true;
+          const p = j.v.play();
+          if (p && p.then) p.then(() => { j.v.pause(); frameDirty = true; }).catch(() => { j.v._primed = false; });
+          else j.v.pause();
+        });
+        if (!pending) removeEventListener('touchstart', primeTouch);
+      };
+      addEventListener('touchstart', primeTouch, { passive: true });
     }
   }
   const autoVideos = [];
@@ -83,10 +113,28 @@
     const job = blobQueue.find(j => !j.started);
     if (!job) return;
     blobBusy = true; job.started = true;
-    job.ctrl = 'AbortController' in window ? new AbortController() : null;
-    fetch(job.url, job.ctrl ? { signal: job.ctrl.signal } : undefined).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-      .then(b => { if (!job.direct) job.v.src = URL.createObjectURL(b); })
-      .catch(() => { if (!job.v.getAttribute('src')) job.v.src = job.url; })
+    fetch(job.url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(b => {
+        job.blobDone = true;
+        const blobUrl = URL.createObjectURL(b);
+        const want = job.v._target != null ? job.v._target : job.v.currentTime;
+        job.v.src = blobUrl;
+        job.v.load();
+        if (want > 0.01) {
+          job.v.addEventListener('loadedmetadata', () => {
+            try { job.v.currentTime = Math.min(want, Math.max(0, job.v.duration - 0.05)); } catch (_) {}
+            frameDirty = true;
+          }, { once: true });
+        }
+        if (job.id === 'introFilm' && deferredIdle && !deferredIdle.v.getAttribute('src')) {
+          deferredIdle.v.src = deferredIdle.url;
+          if (!reduce && scrollY < 10) deferredIdle.v.play().catch(() => {});
+        }
+      })
+      .catch(() => {
+        if (!job.v.getAttribute('src')) { job.v.src = job.url; job.v.load(); }
+        if (job.id === 'introFilm' && deferredIdle && !deferredIdle.v.getAttribute('src')) deferredIdle.v.src = deferredIdle.url;
+      })
       .finally(() => { blobBusy = false; pumpBlobs(); });
   }
 
@@ -336,9 +384,10 @@
     daily(root, e) {
       // 영상 속 휴대폰 추적표 [영상 초, 가운데 x, 가운데 y, 바깥 테두리 높이] (1920×1080 기준, 24fps 매 프레임, 4.58초~끝). tools/track_phone.py로 만듦
       const TRACK = [[4.583,935.7,588.2,121.5],[4.625,936.1,587.0,125.8],[4.667,936.6,585.8,130.0],[4.708,937.1,585.2,134.3],[4.75,937.6,584.0,138.8],[4.792,938.1,582.8,144.0],[4.833,939.0,581.0,147.6],[4.875,939.0,581.0,157.0],[4.917,940.0,581.0,163.5],[4.958,941.0,578.0,170.3],[5.0,938.0,578.0,183.2],[5.042,939.0,578.0,196.9],[5.083,940.0,575.0,203.0],[5.125,940.0,575.0,211.5]];
-      const P0 = 0.28, PH = 0.792;     // 영상 스크롤 구간(사진이 화면 가득 커진 뒤 ~ 멈춤). 예전 영상과 같은 스크롤 길이
-      // 영상 끝(5.1초) 가까이에서 멈추고, 그 위로 흰 화면이 덮이며 다음 할 일 장면의 흰 바탕으로 이어집니다.
-      const HOLD = 5.1, F0 = PH + 0.01, F1 = 0.9;
+      const P0 = 0.28, PH = 0.75;      // 영상 스크롤 구간(사진이 화면 가득 커진 뒤 ~ 멈춤)
+      // 영상 끝(5.1초)에서 멈춘 뒤 배경 책상과 목업이 같은 광학 배율로 매끄럽게 확대되며 흰 화면으로 넘어가고,
+      // p=0.96에서 다음 장면(할 일) 휴대폰 자리에 완전히 안착해 맞물림 시 튀지 않습니다.
+      const HOLD = 5.1, F0 = PH, F1 = 0.89, M1 = 0.96;
       const XF = 0.35, ON = 4.85;      // 사진→영상 겹침(영상 초), 목업이 나타나기 시작하는 영상 초(손이 휴대폰을 놓은 뒤, 116프레임)
       const COVER = 1.03;              // 목업을 영상 속 휴대폰보다 3% 크게(테두리가 비치지 않게)
       let pw = 0, ph = 0;
@@ -363,18 +412,16 @@
         e.obj.style.transform = `translateY(${lerp(H * 0.1, 0, g)}px) scale(${lerp(k0, 1, g) * lerp(0.8, 1, o)})`;
         e.obj.style.filter = BLUR && o < 1 ? `blur(${(1 - o) * 8}px)` : 'none';
         e.obj.style.visibility = o > 0 && cross < 1 ? 'visible' : 'hidden';
-        e.film.style.opacity = g >= 1 ? 1 : 0;   // 사진이 화면 가득 커진 뒤에만 아래에 깔림
-        // 멈춘 영상 위로 흰 화면이 서서히 덮임(다음 할 일 장면의 흰 바탕으로 이어짐)
-        e.film.style.transform = 'none';
-        e.film.style.filter = 'none';
-        e.veil.style.opacity = eio(seg(p, F0, F1));
+        const veilOp = eio(seg(p, F0 + 0.01, F1));
+        e.veil.style.opacity = veilOp;
         scrub(e.film, seg(p, P0, PH) * Math.min(1, HOLD / (dur - 0.05)));
         blurIn(e.t2, seg(p, 0.31, 0.38));
         // 흐린 판(흰 알약)은 글자와 함께 나타나고 사라짐(글자보다 먼저 판만 얼룩처럼 떠 있지 않게)
         e.t2.style.opacity = eo(seg(p, 0.3, 0.36)) * (1 - eo(seg(p, 0.5, 0.55)));
-        // 우리 휴대폰: 추적표를 보간해 영상 속 휴대폰 위에 그대로 겹침
-        // 영상이 실제로 그린 프레임 시간을 따라감(이동 중에는 목표 시간보다 늦게 그려져, 목표 시간을 쓰면 휴대폰이 영상보다 앞서 움직였음)
-        const ft = fv && fv.duration && !(fv._shownT < 0) ? shownTime(fv) : vt;   // 멈춘 뒤에도 화면에 실제로 남은 프레임을 따라 목업이 튀지 않게
+        // 우리 휴대폰: 추적표를 보간해 영상 속 휴대폰 위에 그대로 겹침.
+        // 영상 탐색이 약간 늦더라도 PH 이후에는 HOLD로 부드럽게 수렴시켜 휴대폰이 늦게 튀어나오지 않게 합니다.
+        const rawFt = fv && fv.duration && !(fv._shownT < 0) ? shownTime(fv) : vt;
+        const ft = p <= PH ? rawFt : Math.max(rawFt, lerp(Math.min(rawFt, HOLD), HOLD, seg(p, PH, PH + 0.04)));
         let kf = TRACK[0];
         if (ft >= TRACK[TRACK.length - 1][0]) kf = TRACK[TRACK.length - 1];
         else for (let n = 1; n < TRACK.length; n++) if (TRACK[n][0] >= ft) {
@@ -382,11 +429,25 @@
           kf = [ft, lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u)]; break;
         }
         const tcx0 = vx + kf[1] * s, tcy0 = vy + kf[2] * s, sv = (kf[3] * s) / (ph || 1) * COVER;
-        const move = eio(seg(p, F0, 1));
+        // 지수형 광학 확대(sv * (ts/sv)^move)와 완만한 감속(1-(1-u)^2.15)으로 영상 하강 속도와 이어지게 커집니다.
+        const u = seg(p, F0, M1);
+        const move = 1 - Math.pow(1 - u, 2.15);
         const tcx = W / 2, tcy = mobile ? H * 0.34 : H * 0.52, ts = mobile ? 0.72 : 1.12;
-        const sc = lerp(sv, ts, move), pcx = lerp(tcx0, tcx, move), pcy = lerp(tcy0, tcy, move);
+        const sc = sv > 0 ? sv * Math.pow(ts / sv, move) : ts;
+        const pcx = lerp(tcx0, tcx, move), pcy = lerp(tcy0, tcy, move);
+        // 배경 영상도 휴대폰 중심(tcx0, tcy0) 기준으로 같은 배율로 함께 확대되며 흰 화면 뒤로 자연스럽게 사라집니다.
+        const z = sv > 0 ? sc / sv : 1;
+        e.film.style.filter = 'none';
+        if (move > 0 && veilOp < 1) {
+          e.film.style.transformOrigin = '0 0';
+          e.film.style.transform = `translate(${pcx - tcx0 * z}px, ${pcy - tcy0 * z}px) scale(${z})`;
+        } else {
+          e.film.style.transform = 'none';
+        }
+        e.film.style.opacity = g >= 1 && veilOp < 1 ? 1 : 0;
         e.phone.style.transform = `translate(${pcx - pw / 2}px, ${pcy - ph / 2}px) scale(${sc})`;
         e.phone.style.opacity = eo(clamp((ft - ON) / 0.2));
+        if (e.phoneShadow) e.phoneShadow.style.opacity = move;
         return 'light';
       };
     },
@@ -878,8 +939,9 @@
       $$('[data-el]', el).forEach(n => { els[n.dataset.el] = n; });
       const fn = SCENES[el.dataset.scene];
       const overlap = parseFloat(getComputedStyle(el).marginTop) < 0;
-      return { el, update: fn ? fn(el, els) : () => {}, top: 0, len: 1, tone: 'light', overlap, stage: $('.stage', el), edge: null, animated: !reduce && el.dataset.scene === 'thread', land: LAND[el.dataset.scene] || 0, headLight: !!HEAD_LIGHT[el.dataset.scene] };
+      return { el, update: fn ? fn(el, els) : () => {}, top: 0, len: 1, tone: 'light', overlap, stage: $('.stage', el), prevStage: null, edge: null, animated: !reduce && el.dataset.scene === 'thread', land: LAND[el.dataset.scene] || 0, headLight: !!HEAD_LIGHT[el.dataset.scene] };
     });
+    scenes.forEach((s, i) => { if (s.overlap && i > 0) s.prevStage = scenes[i - 1].stage; });
 
     // 왼쪽 진행 막대: 페이지 전체 진행이 선으로 차고, 장면마다 점, 장면이 바뀌면 이름이 잠깐 뜸
     const rail = $('[data-rail]'), railFill = $('[data-fill]', rail), railLabel = $('[data-label]', rail);
@@ -931,7 +993,16 @@
       lastRW = innerWidth; measure();
     });
     addEventListener('load', measure);
+    addEventListener('pageshow', measure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    const mainEl = $('main');
+    if (mainEl && 'ResizeObserver' in window) {
+      let lastMainH = mainEl.offsetHeight;
+      new ResizeObserver(() => {
+        const h = mainEl.offsetHeight;
+        if (Math.abs(h - lastMainH) > 2) { lastMainH = h; measure(); }
+      }).observe(mainEl);
+    }
 
     // 아코디언 제목을 단추로 바꿈: 누르면 그 항목이 펼쳐지는 자리로 스크롤합니다.
     const go = y => (window.lenis ? window.lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }));
@@ -990,7 +1061,16 @@
       let tone = 'light', night = false, headTone = 'light';
       const mid = y + H / 2, head = y + GNB / 2;
       scenes.forEach(s => {
-        if (s.overlap && s.stage) { const vis = y >= s.top - 0.5 ? 'visible' : 'hidden'; if (s.stage.style.visibility !== vis) s.stage.style.visibility = vis; }
+        if (s.overlap && s.stage) {
+          // 실제 화면 기준 위치(getBoundingClientRect().top)로 맞물림을 판정해 s.top 어긋남·Safari 주소창/즐겨찾기 바 변화에도 두 휴대폰이 겹치지 않게 합니다.
+          const on = s.el.getBoundingClientRect().top <= 0.5;
+          const vis = on ? 'visible' : 'hidden';
+          if (s.stage.style.visibility !== vis) s.stage.style.visibility = vis;
+          if (s.prevStage) {
+            const pvis = on ? 'hidden' : 'visible';
+            if (s.prevStage.style.visibility !== pvis) s.prevStage.style.visibility = pvis;
+          }
+        }
         if (y > s.top - H && y < s.top + s.len + H) {
           s.edge = 0;
           if (moved || s.animated) s.tone = s.update(clamp((y - s.top) / s.len), time, clamp((y - s.top - s.len) / H), clamp((y - s.top + H) / H)) || 'light';
