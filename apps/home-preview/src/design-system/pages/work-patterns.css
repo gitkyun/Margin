@@ -1047,6 +1047,10 @@
       grid-column: 2;
       justify-self: start;
     }
+
+    .wp-tray-list .file-upload-info {
+      flex-basis: calc(100% - var(--spacing-32));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
