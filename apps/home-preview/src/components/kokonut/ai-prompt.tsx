@@ -643,7 +643,7 @@ function ModelMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className={cn(ghostButton, "glass-model-trigger group min-w-0 pr-2")} type="button">
+        <button className={cn(ghostButton, "glass-model-trigger group min-w-0 pr-2")} title={selected} type="button">
           <span className="flex items-center [&_svg]:size-3.5">
             {getModelIcon(selected)}
           </span>
@@ -731,7 +731,7 @@ function EffortMenu({
       <DropdownMenuTrigger asChild>
         <button
           aria-label={t("답변 깊이: {value} · 바꾸기", { value })}
-          className={ghostButton}
+          className={cn(ghostButton, "shrink-0")}
           type="button"
         >
           <EffortBars count={efforts.length} level={level} />
