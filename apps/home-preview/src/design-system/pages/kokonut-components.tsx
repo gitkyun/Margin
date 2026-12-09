@@ -23,6 +23,8 @@ import ProfileDropdown from "@/components/kokonut/profile-dropdown";
 import { MessageFileChips } from "@/pages/assistant/MessageFileChips";
 import { t } from "@/lib/i18n";
 import { CatalogExamplePage, type CatalogExample } from "./catalog-entry";
+import { kokonutDocsA } from "./kokonut-docs-a";
+import { kokonutDocsB } from "./kokonut-docs-b";
 
 const sources = "https://github.com/gitkyun/Margin/blob/f201c4e/docs/design";
 const sampleModel = "Gemini 4 Neon";
@@ -421,7 +423,9 @@ const examples: CatalogExample[] = [
   },
 ];
 
-export const kokonutComponentEntries = examples.map((example) => ({
+export const kokonutComponentEntries = examples
+  .map((base) => ({ ...base, doc: kokonutDocsA[base.id] ?? kokonutDocsB[base.id] }))
+  .map((example) => ({
   route: `components/${example.id}`,
   title: example.title,
   description: t(example.description),

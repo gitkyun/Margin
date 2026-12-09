@@ -13,6 +13,8 @@ export type CatalogExample = {
   rule: string;
   usedIn?: { where: string; file: string }[];
   specimen: ReactNode;
+  /** 있으면 공통 틀(미리보기·사용 기준) 대신 이 내용을 SEED 구성 본문으로 그리고, 출처 절만 아래에 붙여요. */
+  doc?: () => ReactNode;
 };
 
 export function CatalogPreview({ children }: { children: ReactNode }) {
@@ -63,6 +65,20 @@ export function CatalogExamplePage({
   eyebrow: string;
   source: ReactNode;
 }) {
+  if (example.doc) {
+    return (
+      <DocPage
+        eyebrow={eyebrow}
+        title={example.title}
+        description={t(example.description)}
+      >
+        {example.doc()}
+        <DocSection id="source" title={t("출처")}>
+          {source}
+        </DocSection>
+      </DocPage>
+    );
+  }
   return (
     <DocPage
       eyebrow={eyebrow}
