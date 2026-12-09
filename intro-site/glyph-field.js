@@ -9,6 +9,8 @@
 (() => {
   const PALETTES = {
     light: { ramp: ['#e3eeff', '#a9c6ff', '#6e98fb'], eye: '#3f6ff0', grid: 'rgba(255,255,255,0.45)', shape: '#ffffff', markOnShape: '#8aaaf6', markOnGround: 'rgba(255,255,255,0.85)' },
+    // 흰 페이지 하단: 바탕이 거의 흰색이라 마스코트 몸을 옅은 파랑으로 칠해 눈만 떠 보이지 않게 합니다.
+    paper: { ramp: ['#e3eeff', '#a9c6ff', '#6e98fb'], eye: '#2f5fe0', grid: 'rgba(255,255,255,0.45)', shape: '#c9d9fb', markOnShape: '#7f9ff0', markOnGround: 'rgba(255,255,255,0.85)' },
     // 밤하늘에서 이어지므로 하단은 원본의 다크 팔레트를 씁니다.
     dark: { ramp: ['#1a2540', '#25427f', '#3561c2'], eye: '#2a4fb0', grid: 'rgba(255,255,255,0.06)', shape: '#c9d8ff', markOnShape: '#4a6cc4', markOnGround: 'rgba(205,220,255,0.45)' }
   };
@@ -53,7 +55,7 @@
     const host = canvas.parentElement;
     let ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
-    const palette = PALETTES[canvas.dataset.palette === 'light' ? 'light' : 'dark'];
+    const palette = PALETTES[canvas.dataset.palette] || PALETTES.dark;
     // footer: 하단 카드 옆 마스코트 · stage: 화면 가운데 아래에서 살짝살짝 움직이는 마스코트 · none: 도트만
     const mode = canvas.dataset.layout || 'footer';
     let baseY = 0, bob = 0;

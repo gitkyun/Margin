@@ -197,7 +197,7 @@
       // 장면이 없는 페이지: 어두운 하단이 상단 바 아래로 오면 어두운 판(홈은 scenes.js가 장면 밝기에 맞춰 바꿈)
       if (!hasScenes) {
         const f = document.getElementById('footer');
-        gnb.classList.toggle('tone-dark', !!f && f.getBoundingClientRect().top <= gnb.offsetHeight);
+        gnb.classList.toggle('tone-dark', !!f && !f.classList.contains('is-light') && f.getBoundingClientRect().top <= gnb.offsetHeight);
       }
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -255,9 +255,11 @@
   const foot = document.querySelector('footer[data-site-footer]');
   if (foot) {
     document.querySelectorAll('[data-contact]').forEach(a => { a.href = CONTACT; });
-    foot.id = 'footer'; foot.className = 'footer';
+    // 흰 페이지(원고 버전·미팅 기록·소식·약관)는 밝은 하단, 밤하늘에서 이어지는 메인과 어두운 교수 검토 페이지는 남색 하단
+    const light = !document.body.matches('[data-theme="dark"]') && !document.querySelector('.night');
+    foot.id = 'footer'; foot.className = light ? 'footer is-light' : 'footer';
     foot.innerHTML = `
-      <canvas class="footer-field" data-glyph-field data-palette="dark" data-layout="peek" aria-hidden="true"></canvas>
+      <canvas class="footer-field" data-glyph-field data-palette="${light ? 'paper' : 'dark'}" data-layout="peek" aria-hidden="true"></canvas>
       <div class="footer-in footer-card">
         <p class="footer-lead">미팅부터 원고까지<br />마침내 마진 하나로.</p>
         <div class="footer-cols">
