@@ -1,0 +1,331 @@
+/* 패딩 부품 문서(padding-docs.tsx) 전용 보조 배치 스타일이에요. */
+@layer margin {
+  .dsd-pad-card {
+    display: grid;
+    gap: var(--spacing-12);
+    width: 100%;
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--surface);
+  }
+
+  .dsd-pad-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+
+  .dsd-pad-card-title {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .dsd-pad-copy {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+
+  .dsd-pad-muted {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  .dsd-pad-mono {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--typography-caption1-fontSize);
+    color: var(--text);
+  }
+
+  /* ── Sheet 무대 · 실제 시트 안 목록 ── */
+  .dsd-pad-sheet-preview {
+    display: grid;
+    gap: var(--spacing-12);
+    width: min(100%, 420px);
+    padding: var(--spacing-20);
+  }
+
+  .dsd-pad-sheet-list {
+    display: grid;
+    gap: var(--spacing-8);
+    margin: var(--spacing-12) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dsd-pad-sheet-row {
+    display: grid;
+    gap: var(--spacing-4);
+    padding: var(--spacing-10) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+  }
+
+  .dsd-pad-sheet-row strong {
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .dsd-pad-sheet-row span {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: 1.5;
+  }
+
+  .dsd-pad-sheet-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-8);
+    width: min(100%, 240px);
+    padding: var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+  }
+
+  /* ── Spinner 상태 표시 · currentColor 상속 ── */
+  .dsd-pad-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-medium);
+  }
+
+  .dsd-pad-tone-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+  }
+
+  .dsd-pad-tone-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+  }
+
+  .dsd-pad-tone-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--brand);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-medium);
+  }
+
+  .dsd-pad-tone-positive {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--success);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-medium);
+  }
+
+  /* ── SearchField · DateField · Textarea 보조 줄 ── */
+  .dsd-pad-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  .dsd-pad-search-results {
+    display: grid;
+    gap: var(--spacing-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dsd-pad-search-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+  }
+
+  /* ── Disclosure 견본 틀 ── */
+  .dsd-pad-disclosure {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .dsd-pad-disclosure-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    width: 100%;
+    padding: var(--spacing-12) var(--spacing-16);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .dsd-pad-disclosure[data-open] > .dsd-pad-disclosure-summary > svg {
+    transform: rotate(180deg);
+  }
+
+  .dsd-pad-disclosure[data-disabled] > .dsd-pad-disclosure-summary {
+    color: var(--text-tertiary);
+    cursor: default;
+  }
+
+  .dsd-pad-disclosure-panel {
+    padding: var(--spacing-12) var(--spacing-16) var(--spacing-14);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: 1.6;
+  }
+
+  .dsd-pad-diff-pair {
+    display: grid;
+    gap: var(--spacing-6);
+    font-size: var(--typography-label1-fontSize);
+  }
+
+  .dsd-pad-diff-before {
+    margin: 0;
+    padding: var(--spacing-8) var(--spacing-10);
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+    color: var(--text-tertiary);
+    text-decoration: line-through;
+  }
+
+  .dsd-pad-diff-after {
+    margin: 0;
+    padding: var(--spacing-8) var(--spacing-10);
+    border-radius: var(--radius-8);
+    background: var(--selected-fill);
+    color: var(--text);
+  }
+
+  /* ── Hint 도구 막대 ── */
+  .dsd-pad-toolbar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-10);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+  }
+
+  /* ── CompactSelect 사이드 창 행 ── */
+  .dsd-pad-panel-row {
+    display: grid;
+    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+
+  .dsd-pad-panel-label {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-medium);
+  }
+
+  /* ── DateTimeField 배치 (앱 screens.css 기준 1.3fr : 1fr) ── */
+  .dsd-pad-datetime-wrap {
+    width: 100%;
+  }
+
+  .dsd-pad-datetime-wrap .margin-date-time {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--spacing-8);
+    width: 100%;
+  }
+
+  /* ── CompactSelect 48px vs 32px 높이 비교 줄 ── */
+  .dsd-pad-mismatch-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    width: 100%;
+  }
+
+  .dsd-pad-mismatch-row > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* ── DialogFooter 구성 번호 지시선 (1 왼쪽 설명 · 2-3 오른쪽 버튼) ── */
+  .dsd-pad-footer-pins {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    width: 100%;
+    padding-inline: var(--spacing-20);
+  }
+
+  .dsd-pad-footer-pins-end {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: var(--spacing-24);
+    padding-inline-end: var(--spacing-8);
+  }
+
+  /* ── DialogFooter 좁은 화면 예시 ── */
+  .dsd-pad-footer-narrow {
+    display: grid;
+    gap: var(--spacing-10);
+    width: min(100%, 300px);
+    padding: var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+  }
+
+  .dsd-pad-footer-narrow-btns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-8);
+  }
+
+  @media (max-width: 767px) {
+    .dsd-pad-panel-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-6);
+    }
+  }
+}

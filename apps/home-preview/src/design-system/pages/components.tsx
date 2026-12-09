@@ -2830,7 +2830,7 @@ export function DialogPage() {
                     <h3>새 미팅 잡기</h3>
                     <p>다음 지도 일정과 가져갈 것을 적어요.</p>
                   </div>
-                  <Button variant="ghost" size="icon-sm" aria-label="닫기 표시" disabled>
+                  <Button variant="ghost" size="icon-sm" aria-label="닫기 표시">
                     <Icon name="close" size={16} />
                   </Button>
                 </div>
@@ -3113,29 +3113,31 @@ export function MenuPage() {
 </DropdownMenu>`}
       >
         <div className="dsx-menu-stage-wrap">
-          <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Button variant="outline" size="sm">
-                <Icon name="more" /> 더 보기
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" label="제7차 논문 지도 메뉴">
-              <DropdownMenuLabel>제7차 논문 지도</DropdownMenuLabel>
-              <DropdownMenuItem onSelect={() => toast("이름 바꾸기를 열었어요")}>
-                <Icon name="edit" size={16} />
-                이름 바꾸기
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => toast.success("미팅 링크를 복사했어요")}>
-                <Icon name="link" size={16} />
-                링크 복사
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => toast("휴지통으로 옮겼어요")}>
-                <Icon name="trash" size={16} />
-                휴지통으로 옮기기
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="dsx-menu-trigger-surface">
+            <DropdownMenu>
+              <DropdownMenuTrigger>
+                <Button variant="outline" size="sm">
+                  <Icon name="more" /> 더 보기
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" label="제7차 논문 지도 메뉴">
+                <DropdownMenuLabel>제7차 논문 지도</DropdownMenuLabel>
+                <DropdownMenuItem onSelect={() => toast("이름 바꾸기를 열었어요")}>
+                  <Icon name="edit" size={16} />
+                  이름 바꾸기
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => toast.success("미팅 링크를 복사했어요")}>
+                  <Icon name="link" size={16} />
+                  링크 복사
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => toast("휴지통으로 옮겼어요")}>
+                  <Icon name="trash" size={16} />
+                  휴지통으로 옮기기
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
 
           <GlassSurface material="regular" radius={14} className="dsx-menu-preview-card" aria-hidden="true">
             <span className="dsx-menu-preview-label">제7차 논문 지도</span>

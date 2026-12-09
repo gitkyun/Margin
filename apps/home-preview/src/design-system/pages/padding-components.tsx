@@ -20,6 +20,7 @@ import { Icon } from "@/components/icons";
 import { useFileDrop } from "@/lib/use-file-drop";
 import { t } from "@/lib/i18n";
 import { CatalogExamplePage, type CatalogExample } from "./catalog-entry";
+import { paddingDocs } from "./padding-docs";
 
 function SheetExample() {
   const [side, setSide] = useState<"left" | "right">("right");
@@ -263,7 +264,7 @@ const sourceFile: Record<string, string> = {
   "dialog-footer": "dialog",
 };
 
-export const paddingComponentEntries = examples.map((example) => ({
+export const paddingComponentEntries = examples.map((base) => ({ ...base, doc: paddingDocs[base.id] })).map((example) => ({
   route: `components/${example.id}`,
   title: example.title,
   description: t(example.description),

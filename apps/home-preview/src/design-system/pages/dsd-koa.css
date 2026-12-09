@@ -1,0 +1,231 @@
+/* Kokonut AI 앞 8쪽 디자인 시스템 문서 전용 스타일이에요. 앱 화면에서 쓰지 않아요. */
+@layer margin {
+  /* 드롭다운·슬래시 명령·모델 선택 패널이 무대 밖으로 자연스럽게 펼쳐지게 해요. */
+  .dsd-koa-stage-open .dsx-preview,
+  .dsd-koa-stage-open .dsx-stage {
+    overflow: visible;
+    isolation: auto;
+  }
+
+  /* 확대된 세로 긴 부품이 무대 위아래 경계에 닿지 않게 여유를 줘요. */
+  .dsd-koa-tall-stage .dsx-stage {
+    padding-block: var(--spacing-56);
+  }
+
+  .dsd-koa-stage-stack {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-16);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dsd-koa-stage-box {
+    width: 100%;
+    max-width: 520px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .dsd-koa-stage-box-sm {
+    width: 100%;
+    max-width: 400px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .dsd-koa-card {
+    width: 100%;
+    padding: var(--spacing-16) var(--spacing-20);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--surface-raised);
+    text-align: left;
+  }
+
+  .dsd-koa-voice-card {
+    width: 100%;
+    max-width: 360px;
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-20);
+    background: var(--surface-raised);
+  }
+
+  .dsd-koa-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+  }
+
+  .dsd-koa-status-note {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    text-align: center;
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  /* QueueList를 실제 입력창 상단 틀과 같은 모양으로 감싸요. */
+  .dsd-koa-queue-shell {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--surface-muted);
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .dsd-koa-queue-shell li p {
+    white-space: nowrap;
+  }
+
+  /* 좁은 폭(390px)에서 SpecTable reflow가 카드형으로 바뀌게 컨테이너를 선언해요. */
+  .dsd-koa-reflow .dsx-table-wrap[data-reflow] {
+    container-type: inline-size;
+  }
+
+  .dsd-koa-queue-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    padding: var(--spacing-10) var(--spacing-12);
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+  }
+
+  /* 보낸 질문 말풍선 + 위 첨부 파일 칩 장면 */
+  .dsd-koa-turn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--spacing-8);
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .dsd-koa-bubble {
+    max-width: 88%;
+    margin: 0;
+    padding: var(--spacing-10) var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    text-align: left;
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  /* AIModelSelector 열린 패널이 무대·구성 영역 안에서 겹치지 않게 공간을 확보해요. */
+  .dsd-koa-selector-hero {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: var(--spacing-16);
+    width: 100%;
+    min-height: 380px;
+  }
+
+  .dsd-koa-selector-anatomy {
+    display: grid;
+    align-items: start;
+    justify-items: center;
+    width: 100%;
+    min-height: 340px;
+    padding-top: var(--spacing-4);
+  }
+
+  .dsd-koa-selector-center {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .dsd-koa-anatomy-wrap {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .dsd-koa-dodont-box {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .dsd-koa-dodont-card {
+    display: grid;
+    gap: var(--spacing-8);
+    width: 100%;
+    padding: var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--surface-raised);
+    text-align: left;
+  }
+
+  .dsd-koa-dodont-title {
+    color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: var(--typography-label2-weight-bold);
+    line-height: var(--typography-label2-lineHeight);
+  }
+
+  .dsd-koa-dodont-meta {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsd-koa-dodont-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-6);
+  }
+
+  .dsd-koa-dodont-list {
+    display: grid;
+    gap: var(--spacing-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+  }
+
+  .dsd-koa-dodont-bar {
+    height: var(--spacing-8);
+    width: 100%;
+    border-radius: var(--radius-full);
+    background: var(--surface-muted);
+    overflow: hidden;
+  }
+
+  .dsd-koa-dodont-bar-fill {
+    display: block;
+    width: 68%;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--brand);
+  }
+
+  @media (max-width: 767px) {
+    .dsd-koa-tall-stage .dsx-stage {
+      padding-block: var(--spacing-24);
+    }
+
+    .dsd-koa-card {
+      padding: var(--spacing-12) var(--spacing-14);
+    }
+  }
+}
