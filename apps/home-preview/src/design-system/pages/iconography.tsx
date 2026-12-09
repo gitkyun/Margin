@@ -550,7 +550,7 @@ export function IconographyPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["장식 아이콘 숨김", "옆에 보이는 글자 라벨이 있는 아이콘은 aria-hidden='true'를 붙여 중복 낭독을 막아요."],

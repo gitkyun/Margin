@@ -342,7 +342,7 @@ export function VoiceTonePage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["스크린리더 낭독", "감탄사·느낌표·반복 기호를 줄여 음성 낭독이 차분하고 분명하게 읽히게 해요."],
@@ -783,7 +783,7 @@ export function WritingPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["보이는 글자와 이름 일치", "보이는 글자가 있으면 aria-label을 따로 두지 않거나 보이는 글자로 시작하게 써요(WCAG 2.5.3)."],
@@ -1539,7 +1539,7 @@ export function FeedbackFoundationPage({ go }: { go?: (route: string) => void })
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["동작 줄이기", "prefers-reduced-motion에서는 2px 축소와 유리 부풂·스프링을 끄고 색·상태만 즉시 전환해요."],
@@ -1929,7 +1929,7 @@ export function InclusiveDesignPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성 검수 요점">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "확인 기준"]}
           rows={[
             ["키보드 탐색", "Tab·Shift+Tab으로 모든 버튼·입력에 닿고, 대화상자를 Esc로 닫으면 열었던 자리로 초점이 돌아가요."],
@@ -2260,7 +2260,7 @@ export function I18nPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["lang 속성 지정", "문서 루트와 다른 언어 인용 구간에 lang='ko' / lang='ja'를 달아 스크린리더가 맞는 음성으로 읽게 해요."],
@@ -2533,7 +2533,7 @@ export function GradientPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["동작 줄이기", "prefers-reduced-motion에서는 AI shimmer 애니메이션을 멈추고 정적 뼈대 면만 보여 줘요."],

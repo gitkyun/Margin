@@ -286,7 +286,7 @@ export function MotionPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["동작 줄이기 (CSS)", "prefers-reduced-motion: reduce에서는 부풂·튐·축소 전환을 끄고 상태만 바로 바꿔요."],
@@ -778,7 +778,7 @@ export function StatePage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["키보드 초점", "focus-visible에 2px solid var(--semantic-line-brand-focus)를 유지하고 겹침 층 없이 모든 상태와 결합해요."],

@@ -429,7 +429,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
       </DocSection>
 
       <DocSection id="sec-sources" title="출처와 기준">
-        <SpecTable
+        <SpecTable reflow
           head={["축", "원본 출처", "패딩 적용 방식"]}
           rows={[
             ["토큰(색·글자·간격·모서리·크기·그림자)", "Wanted Montage 4.2.0 (@montage-ui/core)", "theme.css 원본 변수를 그대로 읽고 다크 모드도 원본 값을 써요"],
@@ -485,7 +485,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성 요점">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["글자 대비", "본문·제목은 4.5:1 이상(기본 본문 라이트 17.90:1 · 다크 15.93:1), 큰 글자·테두리는 3:1 이상을 지켜요."],
@@ -641,7 +641,7 @@ export function DesignTokensPage({ go }: { go?: (route: string) => void }) {
         </ol>
 
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["패딩 추가 묶음", "접두사", "파일 위치", "쓰는 곳"]}
             rows={[
               ["유리", <code>--glass-*</code>, <code>src/design/glass.css</code>, "얇음·보통·두꺼움 유리 바탕, 흐림, 반사광"],
@@ -692,7 +692,7 @@ export function DesignTokensPage({ go }: { go?: (route: string) => void }) {
         title="글자 단계 기준"
         description="display1-3, title1-3, heading1-2, headline1-2, body1·body2(읽기용 Reading 포함), label1·label2(Reading 포함), caption1·caption2 단계를 용도에 맞춰 써요."
       >
-        <SpecTable
+        <SpecTable reflow
           head={["쓰임", "단계", "크기"]}
           rows={[
             ["본문 · 입력", <code>body2</code>, "15px (0.9375rem)"],
@@ -709,7 +709,7 @@ export function DesignTokensPage({ go }: { go?: (route: string) => void }) {
         description="현재 테마(라이트·다크)에서 브라우저가 실제로 계산한 값이에요. 오른쪽 위 테마 버튼으로 바꾸면 바로 갱신돼요."
       >
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["CSS 변수 (클릭 복사)", "실시간 계산 값", "분류"]}
             rows={sampleVars.map((name) => [
               <CopyToken key={name} token={name} />,
@@ -758,7 +758,7 @@ export function DesignTokensPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성 요점">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["테마 대비 자동 보장", "시맨틱 전경·배경 쌍을 쓰면 라이트(17.90:1)·다크(15.93:1) 대비가 별도 분기 없이 유지돼요."],
@@ -1087,7 +1087,7 @@ background: var(--mark-fill-cite);  /* 인용할 곳 (보라) */`}
         </Preview>
 
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["토큰 (클릭 복사)", "정의", "쓰임"]}
             rows={[
               [<CopyToken key="m1" token="--mark-fill" />, <code>rgba(--atomic-lime-80-rgb, --opacity-35)</code>, "원고·받아쓴 글 핵심 문장 표시"],
@@ -1147,7 +1147,7 @@ background: var(--mark-fill-cite);  /* 인용할 곳 (보라) */`}
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성 요점">
-        <SpecTable
+        <SpecTable reflow
           head={["쌍 (전경 / 배경)", "실측 대비비 (라이트 · 다크)", "기준과 적용"]}
           rows={[
             [
@@ -1169,6 +1169,11 @@ background: var(--mark-fill-cite);  /* 인용할 곳 (보라) */`}
               <code>neutral-tertiary · 라이트 상태 전경</code>,
               "tertiary 3.67:1 · 3.78:1",
               "tertiary는 메타·시각 표시로만 써요. 라이트 상태 전경(positive 2.46:1 · cautionary 2.24:1 · negative 3.44:1)은 배지 안에서 기본 글자색과 섞거나 아이콘·글자 라벨을 함께 둬요.",
+            ],
+            [
+              <code>success-text / surface</code>,
+              "6.45:1 · 8.62:1",
+              "AA 통과. 초록 글자·아이콘(완료·반영)은 --success 대신 --success-text를 써요. 라이트는 한 단계 진한 초록(atomic green 30), 다크는 원본 positive 초록이에요. 면·선·토스트 아이콘은 원본 --success 그대로예요.",
             ],
           ]}
         />
@@ -1285,7 +1290,7 @@ export function TypographyPage({ go }: { go?: (route: string) => void }) {
         description="화면에서 자주 쓰는 핵심 단계의 크기·줄간격·자간 기준이에요."
       >
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["단계", "크기 · 줄간격", "자간", "쓰는 곳"]}
             rows={[
               [<code>body1Reading</code>, "1rem (16px) · 1.625rem (26px)", "0.0057em", "원고 편집기 · 받아쓴 글 긴 글 읽기"],
@@ -1422,7 +1427,7 @@ word-break: var(--text-word-break, keep-all);`}
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성 요점">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["글자 확대 (rem)", "19단계 모두 rem 단위(0.6875-3.5rem)를 써서 브라우저 글자 크기를 200%까지 키워도 잘리지 않아요."],
@@ -1523,7 +1528,7 @@ export function ElevationPage({ go }: { go?: (route: string) => void }) {
         description="현재 테마에서 계산된 --shadow-s1 · --shadow-s2 · --shadow-s3 값과 연결된 Montage normal 토큰이에요."
       >
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["패딩 단계 (클릭 복사)", "연결된 Montage 토큰", "실시간 계산 값", "쓰임"]}
             rows={[
               [
@@ -1609,7 +1614,7 @@ export function ElevationPage({ go }: { go?: (route: string) => void }) {
         description="앱 내부 층위(--z-*)는 모두 Montage 모달(--zIndex-modal) 아래에 순서대로 놓여요."
       >
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["토큰 (클릭 복사)", "계산된 값", "역할"]}
             rows={Z_INDEX_TOKEN_NAMES.map((name) => [
               <CopyToken key={name} token={name} />,
@@ -1661,7 +1666,7 @@ export function ElevationPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성 요점">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["테두리 병행", "그림자만으로 층을 나누면 고대비·저시력 환경에서 경계가 흐려져요. 떠 있는 층에는 1px 선(--line 또는 --glass-rim)을 함께 둬요."],
@@ -1766,7 +1771,7 @@ export function MaterialPage({ go }: { go?: (route: string) => void }) {
         description="글자가 얹히는 유리 바탕은 최소 불투명도 74%(--opacity-74) 이상을 유지해요. 토큰을 누르면 CSS 변수가 복사돼요."
       >
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["단계", "채움 불투명도", "배경 흐림 · 채도", "쓰는 곳"]}
             rows={[
               ["얇음 (thin)", "74% (--opacity-74)", "8px · 채도 160%", "보기 전환 렌즈, 떠 있는 보조 도구, 작은 유리 배지"],
@@ -1777,7 +1782,7 @@ export function MaterialPage({ go }: { go?: (route: string) => void }) {
         </div>
 
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["토큰 (클릭 복사)", "실시간 계산 값", "쓰는 곳"]}
             rows={GLASS_TOKEN_NAMES.map((token) => [
               <CopyToken key={token} token={token} />,
@@ -1806,7 +1811,7 @@ export function MaterialPage({ go }: { go?: (route: string) => void }) {
         description="움직이는 부품의 유리 렌즈와 부풂은 과장되지 않도록 상한을 토큰(src/design/glass.css)으로 고정해요."
       >
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["토큰 (클릭 복사)", "현재 값", "적용 부품과 절제 기준"]}
             rows={[
               [<CopyToken key="lb" token="--glass-lens-blur" />, <code>{controlValues["--glass-lens-blur"] || "8px"}</code>, "세그먼트·칩형 탭·스위치·슬라이더 이동 렌즈 흐림"],
@@ -1876,7 +1881,7 @@ export function MaterialPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성 요점">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["투명도 줄이기", "prefers-reduced-transparency: reduce 설정에서는 모든 유리 채움과 렌즈를 불투명 --surface-raised로 바꾸고 blur 0px · saturate 100% · 반사광을 꺼요."],
@@ -2061,7 +2066,7 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
         title="너비 기준점과 12열 그리드"
         description="마진 화면은 375 · 768 · 1200 · 1440 네 기준점으로 배치를 바꿔요. 768 아래에서는 왼쪽 메뉴를 상단·하단 내비게이션으로 합쳐요."
       >
-        <SpecTable
+        <SpecTable reflow
           head={["너비 기준점", "역할", "화면 배치 변화"]}
           rows={[
             ["375px", "모바일", "한 열 흐름, 왼쪽 메뉴를 상단·하단 내비게이션으로 합침"],
@@ -2080,7 +2085,7 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
         </Preview>
 
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["Montage 중단점", "값", "참고"]}
             rows={BREAKPOINT_TOKENS.map((bp) => [
               <strong key={bp.name}>{bp.name}</strong>,
@@ -2097,7 +2102,7 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
         description="아이콘, 버튼 높이, 입력칸 높이, 아바타 크기를 --dimension-* 눈금으로 맞춰요. 누르면 변수가 복사돼요."
       >
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["토큰 (클릭 복사)", "값", "미리보기", "주 사용처"]}
             rows={DIMENSION_TOKENS.map((item) => [
               <CopyToken key={item.cssVar} token={item.cssVar} />,
@@ -2160,7 +2165,7 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성 요점">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["가로 넘침 방지 (Reflow)", "375px 모바일 폭과 200% 확대에서 가로 스크롤 없이 한 열로 재배치되게 min-width: 0과 유동 그리드를 써요."],
@@ -2274,7 +2279,7 @@ export function SpacingPage({ go }: { go?: (route: string) => void }) {
         description="홀수나 눈금 밖 숫자(5px, 11px, 18px 등)를 쓰지 않고 아래 네 구간으로 맞춰요."
       >
         <div className="dsf-a-table-wrap">
-          <SpecTable
+          <SpecTable reflow
             head={["구간", "권장 토큰", "쓰는 곳"]}
             rows={[
               ["요소 안 미세 간격", "--spacing-2 · --spacing-4 · --spacing-6", "아이콘과 글자 사이, 배지 안쪽 여백"],
@@ -2291,7 +2296,7 @@ export function SpacingPage({ go }: { go?: (route: string) => void }) {
         title={`간격 토큰 (${SPACING_TOKENS.length}단계 전체)`}
         description="토큰을 누르면 var(--spacing-*)가 복사돼요."
       >
-        <SpecTable
+        <SpecTable reflow
           head={["토큰 (클릭 복사)", "값", "미리보기"]}
           rows={SPACING_TOKENS.map((item) => [
             <CopyToken key={item.cssVar} token={item.cssVar} />,
@@ -2344,7 +2349,7 @@ export function SpacingPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성 요점">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["인접 조작 요소 간격", "작은 버튼이나 칩 사이는 최소 --spacing-8(8px) 이상 띄워 WCAG 2.5.8 목표물 간격을 지켜요."],
@@ -2482,7 +2487,7 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
           </div>
         </Preview>
 
-        <SpecTable
+        <SpecTable reflow
           head={["요소", "권장 토큰", "예"]}
           rows={[
             ["인라인 코드·작은 태그", "--radius-4 · --radius-8", "키보드 배지(Kbd), 작은 칩"],
@@ -2530,7 +2535,7 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
       </DocSection>
 
       <DocSection id="sec-a11y" title="접근성 요점">
-        <SpecTable
+        <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
             ["초점 링 일치", "키보드 focus-visible 외곽선이 버튼·카드 모양을 자연스럽게 따라가도록 요소마다 표준 --radius-* 토큰을 유지해요."],
