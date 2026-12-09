@@ -73,6 +73,20 @@ function PinRail({
   );
 }
 
+function ReflowTable({
+  head,
+  rows,
+}: {
+  head: string[];
+  rows: ReactNode[][];
+}) {
+  return (
+    <div className="dsd-kob-reflow">
+      <SpecTable reflow head={head} rows={rows} />
+    </div>
+  );
+}
+
 /* ───────────────────────── 1. AI Citations ───────────────────────── */
 
 const CITATION_HERO_SOURCES: CitationSource[] = [
@@ -347,8 +361,7 @@ function AICitationsDoc() {
         </PropertyBlock>
 
         <SubHead>마진 맞춤 변경 (Kokonut 원본과 달라진 점)</SubHead>
-        <SpecTable
-          reflow
+        <ReflowTable
           head={["항목", "Kokonut 원본", "마진 적용"]}
           rows={[
             [
@@ -744,8 +757,7 @@ function AIAutocompleteDoc() {
         </PropertyBlock>
 
         <SubHead>마진 맞춤 변경 (Kokonut 원본과 달라진 점)</SubHead>
-        <SpecTable
-          reflow
+        <ReflowTable
           head={["항목", "Kokonut 원본", "마진 적용"]}
           rows={[
             [
@@ -1156,8 +1168,7 @@ function AIInlineEditDoc() {
         </PropertyBlock>
 
         <SubHead>마진 맞춤 변경 (Kokonut 원본과 달라진 점)</SubHead>
-        <SpecTable
-          reflow
+        <ReflowTable
           head={["항목", "Kokonut 원본", "마진 적용"]}
           rows={[
             [
@@ -1532,8 +1543,7 @@ function AISendDoc() {
         </PropertyBlock>
 
         <SubHead>마진 맞춤 변경 (Kokonut 원본과 달라진 점)</SubHead>
-        <SpecTable
-          reflow
+        <ReflowTable
           head={["항목", "Kokonut 원본", "마진 적용"]}
           rows={[
             [
@@ -1876,8 +1886,7 @@ function AIScheduleDoc() {
         />
 
         <SubHead>마진 맞춤 변경 (Kokonut 원본과 달라진 점)</SubHead>
-        <SpecTable
-          reflow
+        <ReflowTable
           head={["항목", "Kokonut 원본", "마진 적용"]}
           rows={[
             [
@@ -2142,8 +2151,7 @@ function ClipTrimmerDoc() {
         />
 
         <SubHead>마진 맞춤 변경 (Kokonut 원본과 달라진 점)</SubHead>
-        <SpecTable
-          reflow
+        <ReflowTable
           head={["항목", "Kokonut 원본", "마진 적용"]}
           rows={[
             [
@@ -2479,8 +2487,7 @@ function AIContextMeterDoc() {
         />
 
         <SubHead>마진 맞춤 변경 (Kokonut 원본과 달라진 점)</SubHead>
-        <SpecTable
-          reflow
+        <ReflowTable
           head={["항목", "Kokonut 원본", "마진 적용"]}
           rows={[
             [
@@ -2818,8 +2825,7 @@ function ProfileDropdownDoc() {
         </PropertyBlock>
 
         <SubHead>마진 맞춤 변경 (Kokonut 원본과 달라진 점)</SubHead>
-        <SpecTable
-          reflow
+        <ReflowTable
           head={["항목", "Kokonut 원본", "마진 적용 · 대체 이력"]}
           rows={[
             [
