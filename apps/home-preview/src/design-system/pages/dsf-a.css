@@ -1,0 +1,1420 @@
+/* 파운데이션 9쪽(개요·토큰·색·글자·높이·재질·레이아웃·간격·모서리) 전용 스타일 */
+@layer margin {
+  /* ── 공통 보조 ── */
+  .dsf-a-stage-col {
+    display: grid;
+    gap: var(--spacing-20);
+    width: 100%;
+  }
+
+  .dsf-a-stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    width: 100%;
+  }
+
+  .dsf-a-mono {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-a-muted {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  /* 좁은 폭에서 토큰 이름·수치가 한 글자씩 깨지지 않게 표 내부 가로 스크롤 유지 */
+  .dsf-a-table-wrap .dsx-token-copy code,
+  .dsf-a-table-wrap .dsx-table td code {
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  .dsf-a-color-table {
+    min-width: 720px;
+  }
+
+  .dsf-a-color-table .dsx-token-copy code,
+  .dsf-a-color-table .dsx-color-cell,
+  .dsf-a-color-table .dsx-color-cell code {
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  /* ── 1. 개요: 대표 무대(조용한 본문 + 떠 있는 유리) ── */
+  .dsf-a-ov-hero {
+    display: grid;
+    gap: var(--spacing-16);
+    width: min(100%, 600px);
+    margin-inline: auto;
+  }
+
+  .dsf-a-ov-paper {
+    display: grid;
+    gap: var(--spacing-12);
+    padding: var(--spacing-24);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+    text-align: left;
+  }
+
+  .dsf-a-ov-paper-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    padding-bottom: var(--spacing-12);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dsf-a-ov-paper-title {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-heading2-fontSize);
+    font-weight: var(--typography-heading2-weight-bold);
+    line-height: var(--typography-heading2-lineHeight);
+  }
+
+  .dsf-a-ov-paper-meta {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-a-ov-paper-body {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsf-a-ov-mark {
+    padding: var(--spacing-2) var(--spacing-4);
+    border-radius: var(--radius-4);
+    background: var(--mark-fill);
+    color: var(--text);
+  }
+
+  .dsf-a-ov-mark.is-check {
+    background: var(--mark-fill-check);
+  }
+
+  .dsf-a-ov-mark.is-cite {
+    background: var(--mark-fill-cite);
+  }
+
+  .dsf-a-ov-float-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-20) var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .dsf-a-ov-float-pill {
+    position: relative;
+    z-index: var(--z-raised);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-12) var(--spacing-16);
+  }
+
+  /* ── 1. 개요: SEED식 파운데이션 17카드 격자 + 미니 견본 ── */
+  .dsf-a-ov-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-16);
+  }
+
+  .dsf-a-ov-card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+    text-decoration: none;
+    overflow: hidden;
+    transition:
+      border-color var(--motion-duration-micro) var(--motion-ease-standard),
+      box-shadow var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+
+  .dsf-a-ov-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-s1);
+  }
+
+  .dsf-a-ov-card:focus-visible {
+    outline: 2px solid var(--semantic-line-brand-focus);
+    outline-offset: 2px;
+  }
+
+  .dsf-a-ov-thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 116px;
+    padding: var(--spacing-12);
+    border-bottom: 1px solid var(--line);
+    background: var(--semantic-background-neutral-secondary);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .dsf-a-ov-card-body {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-4);
+    padding: var(--spacing-16);
+  }
+
+  .dsf-a-ov-card-body strong {
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: var(--typography-headline2-weight-bold);
+  }
+
+  .dsf-a-ov-card-body span {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: 1.5;
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  /* 17개 카드 개별 미니 견본 */
+  .dsf-a-mini-tokens {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+
+  .dsf-a-mini-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4) var(--spacing-8);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--typography-caption2-fontSize);
+  }
+
+  .dsf-a-mini-pill.is-brand {
+    border-color: var(--selected-line);
+    background: var(--selected-fill);
+    color: var(--brand);
+  }
+
+  .dsf-a-mini-dot {
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-brand-primary);
+  }
+
+  .dsf-a-mini-colors {
+    display: grid;
+    grid-template-columns: repeat(5, var(--dimension-28));
+    gap: var(--spacing-6);
+  }
+
+  .dsf-a-mini-swatch {
+    height: var(--dimension-56);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+  }
+
+  .dsf-a-mini-swatch.is-brand { background: var(--semantic-surface-brand-primary); border-color: transparent; }
+  .dsf-a-mini-swatch.is-ink { background: var(--semantic-foreground-neutral-primary); border-color: transparent; }
+  .dsf-a-mini-swatch.is-pos { background: var(--semantic-foreground-positive-primary); border-color: transparent; }
+  .dsf-a-mini-swatch.is-caut { background: var(--semantic-foreground-cautionary-primary); border-color: transparent; }
+  .dsf-a-mini-swatch.is-neg { background: var(--semantic-foreground-negative-primary); border-color: transparent; }
+
+  .dsf-a-mini-typo {
+    display: grid;
+    gap: var(--spacing-2);
+    text-align: left;
+  }
+
+  .dsf-a-mini-typo-lg {
+    color: var(--text);
+    font-size: var(--typography-title3-fontSize);
+    font-weight: var(--typography-title3-weight-bold);
+    line-height: 1.2;
+  }
+
+  .dsf-a-mini-typo-md {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+  }
+
+  .dsf-a-mini-typo-sm {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption2-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-a-mini-icons {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: var(--spacing-10);
+    padding: var(--spacing-10) var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text-secondary);
+  }
+
+  .dsf-a-mini-icons .is-fill {
+    color: var(--brand);
+  }
+
+  .dsf-a-mini-elev {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+  }
+
+  .dsf-a-mini-elev-box {
+    display: grid;
+    place-items: center;
+    width: var(--dimension-48);
+    height: var(--dimension-48);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: var(--typography-caption2-weight-bold);
+  }
+
+  .dsf-a-mini-elev-box.is-s1 {
+    box-shadow: var(--shadow-s1);
+  }
+
+  .dsf-a-mini-elev-box.is-s3 {
+    box-shadow: var(--shadow-s3);
+    color: var(--text);
+  }
+
+  .dsf-a-mini-glass-bg {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-behind);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-16);
+  }
+
+  .dsf-a-mini-orb {
+    width: var(--dimension-56);
+    height: var(--dimension-56);
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-brand-primary);
+    opacity: var(--opacity-43);
+  }
+
+  .dsf-a-mini-orb.is-violet {
+    background: var(--atomic-violet-50);
+  }
+
+  .dsf-a-mini-glass-card {
+    position: relative;
+    z-index: var(--z-raised);
+    padding: var(--spacing-10) var(--spacing-16);
+    color: var(--text);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+  }
+
+  .dsf-a-mini-grad {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    width: 100%;
+    max-width: 190px;
+    padding: var(--spacing-10);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-a-mini-grad-lines {
+    display: grid;
+    gap: var(--spacing-6);
+    flex: 1;
+  }
+
+  .dsf-a-mini-layout {
+    display: grid;
+    grid-template-columns: 28px 1fr 44px;
+    gap: var(--spacing-6);
+    width: 100%;
+    max-width: 184px;
+    height: 68px;
+    padding: var(--spacing-8);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-a-mini-layout span {
+    border-radius: var(--radius-4);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+
+  .dsf-a-mini-layout .is-main {
+    border: 1px solid var(--selected-line);
+    background: var(--selected-fill);
+  }
+
+  .dsf-a-mini-spacing {
+    display: grid;
+    gap: var(--spacing-6);
+    justify-items: start;
+  }
+
+  .dsf-a-mini-sp-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--text-tertiary);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--typography-caption2-fontSize);
+  }
+
+  .dsf-a-mini-sp-bar {
+    height: var(--spacing-8);
+    border-radius: var(--radius-4);
+    background: var(--semantic-surface-brand-primary);
+  }
+
+  .dsf-a-mini-sp-bar.is-4 { width: var(--spacing-4); }
+  .dsf-a-mini-sp-bar.is-8 { width: var(--spacing-8); }
+  .dsf-a-mini-sp-bar.is-16 { width: var(--spacing-16); }
+  .dsf-a-mini-sp-bar.is-32 { width: var(--spacing-32); }
+
+  .dsf-a-mini-radii {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .dsf-a-mini-rad {
+    width: var(--dimension-32);
+    height: var(--dimension-32);
+    border: 2px solid var(--brand);
+    background: var(--selected-fill);
+  }
+
+  .dsf-a-r-0 { border-radius: var(--radius-0); }
+  .dsf-a-r-4 { border-radius: var(--radius-4); }
+  .dsf-a-r-8 { border-radius: var(--radius-8); }
+  .dsf-a-r-10 { border-radius: var(--radius-10); }
+  .dsf-a-r-12 { border-radius: var(--radius-12); }
+  .dsf-a-r-16 { border-radius: var(--radius-16); }
+  .dsf-a-r-20 { border-radius: var(--radius-20); }
+  .dsf-a-r-24 { border-radius: var(--radius-24); }
+  .dsf-a-r-full { border-radius: var(--radius-full); }
+
+  .dsf-a-mini-motion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 168px;
+    padding: var(--spacing-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-a-mini-motion-dot {
+    width: var(--dimension-20);
+    height: var(--dimension-20);
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-brand-primary);
+  }
+
+  .dsf-a-mini-motion-ghost {
+    width: var(--dimension-16);
+    height: var(--dimension-16);
+    border-radius: var(--radius-full);
+    background: var(--selected-fill);
+    border: 1px solid var(--selected-line);
+  }
+
+  .dsf-a-mini-states {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+
+  .dsf-a-mini-state-chip {
+    padding: var(--spacing-4) var(--spacing-8);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: var(--typography-caption2-weight-bold);
+  }
+
+  .dsf-a-mini-state-chip.is-selected {
+    border-color: transparent;
+    background: var(--glass-brand-solid);
+    color: var(--semantic-static-white);
+  }
+
+  .dsf-a-mini-state-chip.is-disabled {
+    border-color: transparent;
+    background: var(--semantic-surface-disable-primary);
+    color: var(--semantic-foreground-disable-primary);
+  }
+
+  .dsf-a-mini-fb {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .dsf-a-mini-fb-tile {
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-8) var(--spacing-10);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: var(--typography-caption2-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-a-mini-fb-tile.is-pressed {
+    background: var(--semantic-surface-neutral-tertiary);
+    border-color: var(--selected-line);
+    color: var(--brand);
+  }
+
+  .dsf-a-mini-quote {
+    padding: var(--spacing-10) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-medium);
+  }
+
+  .dsf-a-mini-writing {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: var(--semantic-background-neutral-primary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  .dsf-a-mini-writing del {
+    color: var(--text-tertiary);
+  }
+
+  .dsf-a-mini-writing strong {
+    color: var(--brand);
+  }
+
+  .dsf-a-mini-a11y {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+  }
+
+  .dsf-a-mini-contrast {
+    padding: var(--spacing-6) var(--spacing-10);
+    border-radius: var(--radius-8);
+    background: var(--semantic-foreground-neutral-primary);
+    color: var(--semantic-background-neutral-primary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-a-mini-hit {
+    display: grid;
+    place-items: center;
+    width: var(--dimension-40);
+    height: var(--dimension-40);
+    border: 1px dashed var(--selected-line);
+    border-radius: var(--radius-8);
+    background: var(--selected-fill);
+    color: var(--brand);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: var(--typography-caption2-weight-bold);
+  }
+
+  .dsf-a-mini-i18n {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-6);
+    width: 100%;
+    max-width: 196px;
+  }
+
+  .dsf-a-mini-i18n span {
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-8) var(--spacing-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: var(--typography-caption2-weight-bold);
+  }
+
+  /* ── 2. 디자인 토큰: 원자 → 시맨틱 → 화면 흐름 무대 ── */
+  .dsf-a-tok-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) auto minmax(0, 1.35fr) auto minmax(0, 0.95fr);
+    align-items: center;
+    gap: var(--spacing-10);
+    width: 100%;
+  }
+
+  .dsf-a-tok-col {
+    display: grid;
+    gap: var(--spacing-8);
+    padding: var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--semantic-background-neutral-primary);
+    text-align: left;
+  }
+
+  .dsf-a-tok-col-label {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+  }
+
+  .dsf-a-tok-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-6) var(--spacing-8);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+    background: var(--semantic-surface-neutral-secondary);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--typography-caption2-fontSize);
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .dsf-a-tok-chip {
+    flex: none;
+    width: var(--dimension-16);
+    height: var(--dimension-16);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-4);
+  }
+
+  .dsf-a-tok-chip.is-at-blue { background: var(--atomic-blue-50); border-color: transparent; }
+  .dsf-a-tok-chip.is-at-ink { background: var(--atomic-coolNeutral-10); border-color: transparent; }
+  .dsf-a-tok-chip.is-at-paper { background: var(--atomic-coolNeutral-99); }
+  .dsf-a-tok-chip.is-sem-brand { background: var(--semantic-surface-brand-primary); border-color: transparent; }
+  .dsf-a-tok-chip.is-sem-ink { background: var(--semantic-foreground-neutral-primary); border-color: transparent; }
+  .dsf-a-tok-chip.is-sem-bg { background: var(--semantic-background-neutral-primary); }
+
+  .dsf-a-tok-arrow {
+    color: var(--text-tertiary);
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: var(--typography-headline2-weight-bold);
+    text-align: center;
+  }
+
+  .dsf-a-tok-applied {
+    display: grid;
+    gap: var(--spacing-10);
+  }
+
+  .dsf-a-tok-applied strong {
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: var(--typography-body2-weight-bold);
+  }
+
+  .dsf-a-tok-applied p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: 1.5;
+  }
+
+  .dsf-a-tok-bad-card {
+    display: grid;
+    gap: var(--spacing-6);
+    width: 100%;
+    padding: var(--spacing-14);
+    border: 1px dashed var(--danger);
+    border-radius: var(--radius-12);
+    background: var(--atomic-coolNeutral-99);
+    color: var(--atomic-coolNeutral-10);
+    text-align: left;
+  }
+
+  .dsf-a-tok-bad-card span {
+    font-size: var(--typography-caption1-fontSize);
+    color: var(--atomic-coolNeutral-40);
+  }
+
+  /* ── 3. 색: 시맨틱 색 보드 무대 ── */
+  .dsf-a-col-board {
+    display: grid;
+    gap: var(--spacing-16);
+    width: 100%;
+  }
+
+  .dsf-a-col-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-12);
+  }
+
+  .dsf-a-col-tile {
+    display: grid;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--semantic-background-neutral-primary);
+    text-align: left;
+  }
+
+  .dsf-a-col-block {
+    height: var(--dimension-56);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+  }
+
+  .dsf-a-col-block.is-bg-primary { background: var(--semantic-background-neutral-primary); }
+  .dsf-a-col-block.is-bg-secondary { background: var(--semantic-background-neutral-secondary); }
+  .dsf-a-col-block.is-fg-primary { background: var(--semantic-foreground-neutral-primary); border-color: transparent; }
+  .dsf-a-col-block.is-fg-secondary { background: var(--semantic-foreground-neutral-secondary); border-color: transparent; }
+  .dsf-a-col-block.is-brand { background: var(--semantic-surface-brand-primary); border-color: transparent; }
+  .dsf-a-col-block.is-positive { background: var(--semantic-foreground-positive-primary); border-color: transparent; }
+  .dsf-a-col-block.is-cautionary { background: var(--semantic-foreground-cautionary-primary); border-color: transparent; }
+  .dsf-a-col-block.is-negative { background: var(--semantic-foreground-negative-primary); border-color: transparent; }
+
+  .dsf-a-col-tile strong {
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .dsf-a-col-tile span {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: 1.4;
+  }
+
+  .dsf-a-col-marks-bar {
+    display: grid;
+    gap: var(--spacing-8);
+    padding: var(--spacing-16) var(--spacing-20);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--semantic-background-neutral-primary);
+    text-align: left;
+  }
+
+  .dsf-a-col-marks-bar p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsf-a-nav-choice-demo {
+    display: grid;
+    gap: var(--spacing-8);
+    width: 100%;
+    padding: var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-a-nav-row-good {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-8);
+    background: var(--navigation-selected-fill);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .dsf-a-choice-pill-good {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--spacing-6) var(--spacing-10);
+    border: 1px solid var(--selected-line);
+    border-radius: var(--radius-8);
+    background: var(--selected-fill);
+    color: var(--brand);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: var(--typography-label2-weight-bold);
+  }
+
+  .dsf-a-nav-row-bad {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-8);
+    background: var(--glass-brand-solid);
+    color: var(--semantic-static-white);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  /* ── 4. 타이포그래피: 단계 위계 대형 무대 ── */
+  .dsf-a-typo-stage {
+    display: grid;
+    gap: var(--spacing-12);
+    width: 100%;
+    padding: var(--spacing-24);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+    text-align: left;
+  }
+
+  .dsf-a-typo-row {
+    display: grid;
+    grid-template-columns: 152px minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--spacing-16);
+    padding-bottom: var(--spacing-12);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dsf-a-typo-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .dsf-a-typo-tag {
+    display: grid;
+    gap: var(--spacing-2);
+  }
+
+  .dsf-a-typo-tag strong {
+    color: var(--brand);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+  }
+
+  .dsf-a-typo-tag span {
+    color: var(--text-tertiary);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--typography-caption2-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-a-typo-display3 {
+    color: var(--text);
+    font-size: var(--typography-display3-fontSize);
+    font-weight: var(--typography-display3-weight-bold);
+    line-height: var(--typography-display3-lineHeight);
+    letter-spacing: var(--typography-display3-letterSpacing);
+    font-variant-numeric: tabular-nums;
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsf-a-typo-title2 {
+    color: var(--text);
+    font-size: var(--typography-title2-fontSize);
+    font-weight: var(--typography-title2-weight-bold);
+    line-height: var(--typography-title2-lineHeight);
+    letter-spacing: var(--typography-title2-letterSpacing);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsf-a-typo-heading2 {
+    color: var(--text);
+    font-size: var(--typography-heading2-fontSize);
+    font-weight: var(--typography-heading2-weight-bold);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsf-a-typo-body2r {
+    color: var(--text-secondary);
+    font-size: var(--typography-body2Reading-fontSize);
+    font-weight: var(--typography-body2Reading-weight-regular);
+    line-height: var(--typography-body2Reading-lineHeight);
+    letter-spacing: var(--typography-body2Reading-letterSpacing);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsf-a-typo-label1 {
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+
+  .dsf-a-typo-caption1 {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-medium);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-a-typo-bad-wrap {
+    max-width: 240px;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: 1.2;
+    word-break: break-all;
+  }
+
+  /* ── 5. 그림자·층위: 4단계 높이 비교 무대 ── */
+  .dsf-a-elev-stage {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-16);
+    width: 100%;
+  }
+
+  .dsf-a-elev-tier {
+    display: grid;
+    align-content: space-between;
+    gap: var(--spacing-12);
+    min-height: 132px;
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+    text-align: left;
+  }
+
+  .dsf-a-elev-tier.is-s1 {
+    box-shadow: var(--shadow-s1);
+  }
+
+  .dsf-a-elev-tier.is-s2 {
+    box-shadow: var(--shadow-s2);
+  }
+
+  .dsf-a-elev-tier.is-s3 {
+    box-shadow: var(--shadow-s3);
+  }
+
+  .dsf-a-elev-tier strong {
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: var(--typography-headline2-weight-bold);
+  }
+
+  .dsf-a-elev-tier span {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: 1.45;
+  }
+
+  .dsx-elev-sample.dsf-a-elev-drop[data-kind="drop"] {
+    box-shadow: none;
+    filter: var(--dsx-elev-shadow);
+  }
+
+  .dsf-a-flat-card {
+    display: grid;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+    text-align: left;
+  }
+
+  .dsf-a-flat-row {
+    padding: var(--spacing-12) var(--spacing-14);
+    font-size: var(--typography-label1-fontSize);
+    color: var(--text);
+  }
+
+  .dsf-a-flat-row + .dsf-a-flat-row {
+    border-top: 1px solid var(--line);
+  }
+
+  .dsf-a-nested-shadow-bad {
+    display: grid;
+    gap: var(--spacing-8);
+    width: 100%;
+    padding: var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+    box-shadow: var(--shadow-s2);
+  }
+
+  .dsf-a-nested-shadow-bad > div {
+    padding: var(--spacing-10) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: var(--semantic-background-neutral-primary);
+    box-shadow: var(--shadow-s3);
+    font-size: var(--typography-label2-fontSize);
+    color: var(--text);
+    text-align: left;
+  }
+
+  /* ── 6. 유리 재질: 무대 + 렌즈 시연 ── */
+  .dsf-a-mat-stage {
+    position: relative;
+    z-index: var(--z-raised);
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-20);
+    width: 100%;
+  }
+
+  .dsf-a-mat-dialog-demo {
+    position: relative;
+    z-index: var(--z-raised);
+    display: grid;
+    gap: var(--spacing-10);
+    width: min(100%, 260px);
+    padding: var(--spacing-14);
+    text-align: left;
+  }
+
+  .dsf-a-mat-dialog-demo strong {
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+  }
+
+  .dsf-a-mat-dialog-demo span {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  /* ── 7. 레이아웃: 대시보드형 / 콘텐츠형 무대 ── */
+  .dsf-a-lay-dash {
+    display: grid;
+    gap: var(--spacing-8);
+    width: 100%;
+    padding: var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-a-lay-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: var(--semantic-surface-neutral-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+    color: var(--text);
+  }
+
+  .dsf-a-lay-body {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1.5fr) minmax(0, 1fr) 44px;
+    gap: var(--spacing-8);
+    min-height: 156px;
+  }
+
+  .dsf-a-lay-zone {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-4);
+    padding: var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: var(--semantic-surface-neutral-secondary);
+    text-align: left;
+  }
+
+  .dsf-a-lay-zone.is-main {
+    border-color: var(--selected-line);
+    background: var(--selected-fill);
+  }
+
+  .dsf-a-lay-zone.is-rail {
+    place-items: center;
+    align-content: center;
+    padding: var(--spacing-6);
+    text-align: center;
+  }
+
+  .dsf-a-lay-zone strong {
+    color: var(--text);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+  }
+
+  .dsf-a-lay-zone span {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption2-fontSize);
+    line-height: 1.45;
+  }
+
+  .dsf-a-foot-bad {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    width: 100%;
+    padding: var(--spacing-12);
+    border: 1px dashed var(--danger);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  /* ── 8. 간격: 미팅 카드 여백 분해 무대 ── */
+  .dsf-a-sp-stage {
+    display: grid;
+    gap: var(--spacing-20);
+    width: min(100%, 560px);
+    margin-inline: auto;
+  }
+
+  .dsf-a-sp-card-shell {
+    padding: var(--spacing-24);
+    border: 1px dashed var(--selected-line);
+    border-radius: var(--radius-16);
+    background: var(--selected-fill);
+    text-align: left;
+  }
+
+  .dsf-a-sp-card-inner {
+    display: grid;
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-a-sp-title {
+    color: var(--text);
+    font-size: var(--typography-heading2-fontSize);
+    font-weight: var(--typography-heading2-weight-bold);
+  }
+
+  .dsf-a-sp-band {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    border-radius: var(--radius-4);
+    background: var(--selected-fill);
+    border: 1px dashed var(--selected-line);
+    color: var(--brand);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: var(--typography-caption2-weight-bold);
+    padding-inline: var(--spacing-6);
+  }
+
+  .dsf-a-sp-band.is-4 {
+    height: var(--spacing-4);
+  }
+
+  .dsf-a-sp-band.is-16 {
+    height: var(--spacing-16);
+  }
+
+  .dsf-a-sp-band.is-24 {
+    height: var(--spacing-24);
+  }
+
+  .dsf-a-sp-meta {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-a-sp-body {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: 1.5;
+  }
+
+  .dsf-a-sp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--spacing-8);
+  }
+
+  .dsf-a-sp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-8);
+  }
+
+  .dsf-a-sp-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    padding: var(--spacing-4) var(--spacing-10);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  .dsf-a-sp-legend-item strong {
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-a-sp-bars {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--spacing-16);
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-a-sp-step {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-6);
+  }
+
+  .dsf-a-sp-step-box {
+    width: var(--dsx-bar-w);
+    height: var(--dimension-28);
+    border-radius: var(--radius-4);
+    background: var(--semantic-surface-brand-primary);
+  }
+
+  .dsf-a-sp-step span {
+    color: var(--text-tertiary);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--typography-caption2-fontSize);
+  }
+
+  .dsf-a-sp-bad-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+
+  /* ── 9. 모서리: 6단계 + 동심원 대형 무대 ── */
+  .dsf-a-rad-stage {
+    display: grid;
+    gap: var(--spacing-20);
+    width: 100%;
+  }
+
+  .dsf-a-rad-samples {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--spacing-12);
+  }
+
+  .dsf-a-rad-tile {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12) var(--spacing-8);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+    text-align: center;
+  }
+
+  .dsf-a-rad-box {
+    width: var(--dimension-56);
+    height: var(--dimension-56);
+    border: 2px solid var(--brand);
+    background: var(--selected-fill);
+  }
+
+  .dsf-a-rad-tile strong {
+    color: var(--text);
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-a-rad-tile span {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption2-fontSize);
+  }
+
+  .dsf-a-rad-nest-demo {
+    display: grid;
+    justify-items: center;
+  }
+
+  .dsf-a-rad-nest-outer {
+    width: min(100%, 440px);
+    padding: var(--spacing-8);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-20);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+
+  .dsf-a-rad-nest-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-10);
+    padding: var(--spacing-14) var(--spacing-16);
+    border: 1px solid var(--selected-line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-medium);
+  }
+
+  .dsf-a-rad-bar-good {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    width: 100%;
+    padding: var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-a-rad-fake-input {
+    flex: 1;
+    min-width: 110px;
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    text-align: left;
+  }
+
+  .dsf-a-rad-fake-input.is-sharp {
+    border-radius: var(--radius-0);
+  }
+
+  .dsf-a-rad-fake-btn {
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 0;
+    border-radius: var(--radius-12);
+    background: var(--glass-brand-solid);
+    color: var(--semantic-static-white);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: var(--typography-label2-weight-bold);
+  }
+
+  .dsf-a-rad-fake-btn.is-pill {
+    border-radius: var(--radius-full);
+  }
+
+  /* ── 반응형 중단점 (표준 991 · 767 · 479px만 사용) ── */
+  @media (max-width: 991px) {
+    .dsf-a-ov-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dsf-a-col-strip,
+    .dsf-a-elev-stage {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dsf-a-rad-samples {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .dsf-a-tok-flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dsf-a-tok-arrow {
+      transform: rotate(90deg);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .dsf-a-table-wrap .dsx-table {
+      min-width: 560px;
+    }
+
+    .dsf-a-ov-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dsf-a-typo-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-4);
+    }
+
+    .dsf-a-lay-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dsf-a-sp-card-shell {
+      padding: var(--spacing-16);
+    }
+  }
+
+  @media (max-width: 479px) {
+    .dsf-a-col-strip,
+    .dsf-a-elev-stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dsf-a-rad-samples {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

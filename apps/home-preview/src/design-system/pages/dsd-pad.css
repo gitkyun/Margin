@@ -225,7 +225,7 @@
     padding: var(--spacing-8) var(--spacing-10);
     border-radius: var(--radius-8);
     background: var(--surface-muted);
-    color: var(--text-tertiary);
+    color: var(--text-secondary);
     text-decoration: line-through;
   }
 

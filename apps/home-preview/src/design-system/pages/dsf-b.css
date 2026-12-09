@@ -1,0 +1,620 @@
+/* 파운데이션 문서 9쪽(보이스·글쓰기·피드백·포용·국제화·그라디언트·움직임·상태·아이콘) 보조 스타일이에요. */
+@layer margin {
+  /* ── 공통 무대 틀 · 카드 ── */
+  .dsf-b-stage {
+    display: grid;
+    gap: var(--spacing-16);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dsf-b-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+
+  .dsf-b-card {
+    display: grid;
+    gap: var(--spacing-10);
+    min-width: 0;
+    padding: var(--spacing-16) var(--spacing-20);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+  }
+
+  .dsf-b-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+
+  .dsf-b-card-title {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: var(--typography-headline2-weight-bold);
+    line-height: var(--typography-headline2-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsf-b-copy {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsf-b-meta {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+  }
+
+  .dsf-b-mono {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  .dsf-b-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-12);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dsf-b-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-12);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dsf-b-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-12);
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* 좁은 폭(390px)에서 SpecTable reflow가 카드형으로 바뀌게 컨테이너를 선언해요. */
+  .dsf-b-reflow .dsx-table-wrap[data-reflow] {
+    container-type: inline-size;
+  }
+
+  .dsf-b-state-matrix {
+    min-width: 36rem;
+  }
+
+  /* Button 내부 span 색을 덮지 않도록 문구 줄만 별도 클래스로 스타일링해요. */
+  .dsf-b-writing-card {
+    display: grid;
+    gap: var(--spacing-8);
+    width: 100%;
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+  }
+
+  .dsf-b-writing-line {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: 1.55;
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  /* ── 보이스와 톤 첫 화면 견본 ── */
+  .dsf-b-voice-quote {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-heading2-fontSize);
+    font-weight: var(--typography-heading2-weight-bold);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsf-b-voice-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+
+  .dsf-b-voice-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    padding-top: var(--spacing-12);
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── 글쓰기 전·후 비교 견본 ── */
+  .dsf-b-diff-list {
+    display: grid;
+    gap: var(--spacing-10);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dsf-b-diff-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--spacing-10);
+    padding: var(--spacing-14) var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-b-diff-col {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-6);
+    min-width: 0;
+  }
+
+  .dsf-b-diff-old {
+    color: var(--text-tertiary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1Reading-lineHeight);
+    text-decoration: line-through;
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  .dsf-b-diff-new {
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+    line-height: var(--typography-label1Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  /* ── 피드백 3기둥 첫 화면 견본 ── */
+  .dsf-b-fb-pillar {
+    display: grid;
+    align-content: space-between;
+    gap: var(--spacing-12);
+    min-width: 0;
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-b-fb-demo-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    min-height: var(--dimension-64);
+    padding: var(--spacing-12);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-secondary);
+  }
+
+  .dsf-b-fb-layer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: rgba(var(--semantic-foreground-neutral-primary-rgb), var(--opacity-5));
+    color: var(--text);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+  }
+
+  .dsf-b-fb-layer-chip.is-press {
+    background: rgba(var(--semantic-foreground-neutral-primary-rgb), var(--opacity-12));
+  }
+
+  .dsf-b-fb-fake-bar {
+    display: grid;
+    gap: var(--spacing-6);
+    width: 100%;
+    padding: var(--spacing-12) var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-b-fb-fake-track {
+    width: 100%;
+    height: var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-neutral-tertiary);
+    overflow: hidden;
+  }
+
+  .dsf-b-fb-fake-fill {
+    display: block;
+    width: 87%;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-brand-primary);
+  }
+
+  /* ── 포용적 디자인 첫 화면 견본 ── */
+  .dsf-b-a11y-tile {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-10);
+    min-width: 0;
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-b-contrast-pair {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-10);
+    border-radius: var(--radius-10);
+    background: var(--semantic-background-neutral-secondary);
+  }
+
+  .dsf-b-contrast-primary {
+    color: var(--semantic-foreground-neutral-primary);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: var(--typography-body2-weight-bold);
+  }
+
+  .dsf-b-contrast-brand {
+    color: var(--semantic-foreground-brand-primary);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: var(--typography-body2-weight-bold);
+  }
+
+  .dsf-b-hit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-14);
+  }
+
+  .dsf-b-hit-item {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-4);
+  }
+
+  .dsf-b-hit-box {
+    display: grid;
+    place-items: center;
+    width: var(--dimension-32);
+    height: var(--dimension-32);
+    border: 1px dashed var(--selected-line);
+    border-radius: var(--radius-8);
+    background: var(--selected-fill);
+    color: var(--brand);
+  }
+
+  .dsf-b-hit-box.is-touch {
+    width: var(--dimension-40);
+    height: var(--dimension-40);
+  }
+
+  .dsf-b-focus-sample {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    padding: var(--spacing-8) var(--spacing-14);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-10);
+    background: var(--semantic-background-neutral-primary);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+    outline: 2px solid var(--semantic-line-brand-focus);
+    outline-offset: 2px;
+  }
+
+  /* ── 국제화 첫 화면 견본 ── */
+  .dsf-b-i18n-card {
+    display: grid;
+    gap: var(--spacing-10);
+    min-width: 0;
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-b-i18n-card.is-ja {
+    font-family:
+      "Pretendard JP Variable", "Pretendard JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    word-break: normal;
+    line-break: strict;
+  }
+
+  .dsf-b-i18n-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-8);
+    padding-top: var(--spacing-10);
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── 그라디언트 첫 화면 · 좁은/넓은 마스크 비교 ── */
+  .dsf-b-grad-fade-box {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: var(--spacing-10) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--semantic-background-neutral-primary);
+  }
+
+  .dsf-b-grad-fade-overlay {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: var(--spacing-24);
+    background: linear-gradient(
+      90deg,
+      rgba(var(--semantic-background-neutral-primary-rgb), var(--opacity-0)),
+      var(--semantic-background-neutral-primary)
+    );
+    pointer-events: none;
+  }
+
+  .dsf-b-grad-fade-overlay.is-wide {
+    width: var(--spacing-80);
+  }
+
+  .dsf-b-grad-swatch {
+    display: inline-block;
+    width: var(--dimension-40);
+    height: var(--dimension-20);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+    vertical-align: middle;
+  }
+
+  .dsf-b-grad-swatch.is-ai {
+    background: linear-gradient(
+      135deg,
+      var(--semantic-surface-brand-primary),
+      var(--atomic-violet-50)
+    );
+  }
+
+  .dsf-b-grad-swatch.is-shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(var(--semantic-surface-brand-primary-rgb), var(--opacity-12)),
+      rgba(var(--atomic-violet-50-rgb), var(--opacity-28)),
+      rgba(var(--semantic-surface-brand-primary-rgb), var(--opacity-12))
+    );
+  }
+
+  .dsf-b-grad-swatch.is-fade {
+    background: linear-gradient(
+      90deg,
+      rgba(var(--semantic-foreground-neutral-primary-rgb), var(--opacity-0)),
+      rgba(var(--semantic-foreground-neutral-primary-rgb), var(--opacity-28))
+    );
+  }
+
+  /* ── 움직임 첫 화면 레이스 무대 ── */
+  .dsf-b-motion-race {
+    display: grid;
+    gap: var(--spacing-12);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dsf-b-motion-lane {
+    display: grid;
+    grid-template-columns: 152px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+
+  .dsf-b-motion-lane-label {
+    display: grid;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+
+  .dsf-b-motion-lane-label strong {
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .dsf-b-motion-lane-label span {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsf-b-motion-rail {
+    position: relative;
+    height: var(--dimension-40);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--semantic-background-neutral-primary);
+    overflow: hidden;
+  }
+
+  .dsf-b-motion-puck {
+    --dsf-b-dur: var(--motion-duration-enter);
+    --dsf-b-ease: var(--motion-ease-standard);
+    position: absolute;
+    top: var(--spacing-4);
+    left: var(--spacing-4);
+    width: var(--dimension-32);
+    height: var(--dimension-32);
+    border-radius: var(--radius-full);
+    background: var(--glass-brand-solid);
+    transition: left var(--dsf-b-dur) var(--dsf-b-ease);
+  }
+
+  .dsf-b-motion-rail[data-on="true"] .dsf-b-motion-puck {
+    left: calc(100% - var(--dimension-36));
+  }
+
+  /* ── 상태 첫 화면 8상태 띠 ── */
+  .dsf-b-state-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-10);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dsf-b-state-tile {
+    display: grid;
+    justify-items: center;
+    align-content: space-between;
+    gap: var(--spacing-10);
+    min-width: 0;
+    padding: var(--spacing-14) var(--spacing-10);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--semantic-background-neutral-primary);
+    text-align: center;
+  }
+
+  .dsf-b-state-tile-meta {
+    display: grid;
+    gap: var(--spacing-2);
+  }
+
+  .dsf-b-state-tile-meta strong {
+    color: var(--text);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+  }
+
+  .dsf-b-state-tile-meta span {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption2-fontSize);
+  }
+
+  .dsf-b-state-nav-sample {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    padding: var(--spacing-6) var(--spacing-12);
+    border-radius: var(--radius-8);
+    background: var(--navigation-selected-fill);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .dsf-b-state-sel-sample {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    padding: var(--spacing-6) var(--spacing-12);
+    border: 1px solid var(--selected-line);
+    border-radius: var(--radius-8);
+    background: var(--selected-fill);
+    color: var(--brand);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  /* ── 아이콘 첫 화면 4변형 + 크기 무대 ── */
+  .dsf-b-icon-hero-card {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-10);
+    min-width: 0;
+    padding: var(--spacing-16) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+    text-align: center;
+  }
+
+  .dsf-b-icon-hero-glyphs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-12);
+    color: var(--text);
+  }
+
+  .dsf-b-icon-hero-card strong {
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .dsf-b-icon-hero-card span {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    word-break: var(--text-word-break, keep-all);
+  }
+
+  /* ── 반응형 (Montage 기준점만 사용) ── */
+  @media (min-width: 768px) {
+    .dsf-b-reflow .dsx-token-copy code {
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .dsf-b-grid-4,
+    .dsf-b-state-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dsf-b-grid-3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .dsf-b-grid-2,
+    .dsf-b-diff-row,
+    .dsf-b-motion-lane {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dsf-b-state-strip,
+    .dsf-b-grid-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dsf-b-reflow .dsx-code-ellipsis {
+      max-width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dsf-b-motion-puck {
+      transition: none;
+    }
+  }
+}

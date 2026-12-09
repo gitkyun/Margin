@@ -107,10 +107,15 @@
     font-size: var(--typography-caption1-fontSize);
   }
 
+  /* 좁은 폭(390px)에서 SpecTable reflow가 카드형으로 바뀌게 컨테이너를 선언해요. */
+  .dsd-kob-reflow .dsx-table-wrap[data-reflow] {
+    container-type: inline-size;
+  }
+
   .dsd-kob-bar-foot {
     width: 100%;
     border-top: 1px solid var(--line);
-    background: var(--semantic-surface-neutral-secondary);
+    background: var(--surface-raised);
   }
 
   /* DocSection의 `.dsx-section h2` 규칙이 AIInlineEdit 카드 제목(<h2>)에 번지지 않게 되돌려요. */
@@ -234,8 +239,10 @@
 
   .dsd-kob-dodont-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-8);
     width: 100%;
+    min-width: 0;
     padding: var(--spacing-14) var(--spacing-16);
     border: 1px solid var(--line);
     border-radius: var(--radius-14);
@@ -245,6 +252,11 @@
     line-height: 1.55;
     text-align: left;
     word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
+
+  .dsd-kob-dodont-card > * {
+    min-width: 0;
   }
 
   .dsd-kob-dodont-meta {

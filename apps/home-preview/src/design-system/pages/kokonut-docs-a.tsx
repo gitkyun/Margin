@@ -171,7 +171,7 @@ const SEARCH_TOOLS: SearchTool[] = [
     icon: Search,
     readsSources: true,
     limit: 5,
-    color: "var(--success)",
+    color: "var(--success-text)",
   },
   {
     id: "draft_check",
