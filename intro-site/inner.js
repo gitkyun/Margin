@@ -35,7 +35,7 @@
       el.setAttribute('muted', ''); el.setAttribute('playsinline', ''); el.setAttribute('aria-hidden', 'true');
     } else {
       el = document.createElement('img');
-      Object.assign(el, { src: abs(src), alt: m.alt || '', decoding: 'async', loading: /Hero$|^newsTop$/.test(id) ? 'eager' : 'lazy' }); // 첫 화면 사진은 바로 불러옴(LCP)
+      Object.assign(el, { src: abs(src), alt: (window.MT || (s => s))(m.alt || ''), decoding: 'async', loading: /Hero$|^newsTop$/.test(id) ? 'eager' : 'lazy' }); // 첫 화면 사진은 바로 불러옴(LCP)
     }
     slot.appendChild(el);
   });
@@ -59,7 +59,7 @@
       [...node.childNodes].forEach(n => {
         if (n.nodeType === 3) {
           const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach(part => {
+          (window.MARGIN_WORDS || (t => t.split(/(\s+)/)))(n.textContent).forEach(part => { // 일본어는 띄어쓰기 대신 낱말로(lang.js)
             if (!part) return;
             if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
             const w = document.createElement('span'); w.className = 'wd';
@@ -84,7 +84,7 @@
   const say = msg => { toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 1800); };
   $$('[data-share]').forEach(b => b.addEventListener('click', async () => {
     const url = location.href.split('#')[0] + (b.dataset.share ? '#' + b.dataset.share : '');
-    try { await navigator.clipboard.writeText(url); say('링크가 복사되었어요'); } catch { say('주소창의 링크를 복사해 주세요'); }
+    try { await navigator.clipboard.writeText(url); say((window.MT || (s => s))('링크가 복사되었어요')); } catch { say((window.MT || (s => s))('주소창의 링크를 복사해 주세요')); }
   }));
 
   /* 탭 */
@@ -187,7 +187,7 @@
     const walk = node => [...node.childNodes].forEach(n => {
       if (n.nodeType === 3) {
         const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p)); else { const s = document.createElement('span'); s.className = 'fw'; s.textContent = p; words.push(s); frag.appendChild(s); } });
+        (window.MARGIN_WORDS || (t => t.split(/(\s+)/)))(n.textContent).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p)); else { const s = document.createElement('span'); s.className = 'fw'; s.textContent = p; words.push(s); frag.appendChild(s); } });
         n.replaceWith(frag);
       } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
     });

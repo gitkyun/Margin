@@ -139,6 +139,7 @@
       // 문구 바꾸기
       say(el, texts, i, o = {}) {
         let st = said.get(el);
+        if (texts) texts = texts.map(window.MT || (s => s)); // 일본어 화면이면 사전으로(lang.js·i18n.js)
         if (!st) { st = { mv: M.motionValue(0), i: 0 }; st.mv.on('change', v => { el.textContent = texts[Math.round(v)]; }); said.set(el, st); el.textContent = texts[0]; seq.push([st.mv, [0, 0], { duration: 0.001, at: 0 }]); }
         if (i === st.i) return B;
         const from = st.i; st.i = i;
@@ -748,7 +749,7 @@
   function fillTip(tip, node) {
     const [a = '', b = '', c = ''] = (node.dataset.tip || '').split('|');
     tip.querySelector('small').textContent = a; tip.querySelector('b').textContent = b;
-    const sp = tip.querySelector('span'); sp.textContent = c; sp.classList.toggle('is-open', /남아/.test(c));
+    const sp = tip.querySelector('span'); sp.textContent = c; sp.classList.toggle('is-open', /남아|残り/.test(c));
     const mw = tip.parentElement.clientWidth, tw = tip.offsetWidth;
     tip.style.left = Math.min(Math.max(parseFloat(node.style.left) / 100 * mw, tw / 2 + 4), mw - tw / 2 - 4) + 'px';
     tip.style.top = node.style.top;
@@ -764,7 +765,7 @@
     }
     root.classList.add('js');
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'dm-replay'; btn.setAttribute('aria-label', '움직임 다시 보기'); btn.innerHTML = REPLAY;
+    btn.type = 'button'; btn.className = 'dm-replay'; btn.setAttribute('aria-label', (window.MT || (s => s))('움직임 다시 보기')); btn.innerHTML = REPLAY;
     btn.addEventListener('click', () => replay(stage));
     stage.appendChild(btn);
 

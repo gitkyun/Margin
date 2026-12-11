@@ -58,7 +58,7 @@
         slot.appendChild(v);
       } else {
         const img = document.createElement('img');
-        img.src = src; img.alt = m.alt || ''; img.decoding = 'async';
+        img.src = src; img.alt = (window.MT || (s => s))(m.alt || ''); img.decoding = 'async';
         slot.appendChild(img);
       }
     });
@@ -136,7 +136,7 @@
     const walk = node => {
       [...node.childNodes].forEach(n => {
         if (n.nodeType === 3) {
-          const parts = n.textContent.split(/(\s+)/).filter(Boolean);
+          const parts = (window.MARGIN_WORDS || (t => t.split(/(\s+)/).filter(Boolean)))(n.textContent); // 일본어는 띄어쓰기 대신 낱말로(lang.js)
           const frag = document.createDocumentFragment();
           parts.forEach(part => {
             if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }

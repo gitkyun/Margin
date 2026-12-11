@@ -21,7 +21,7 @@
     ['2.3 선행연구 비교 기준', '비교 기준은 방법, 참여 맥락, 자료, 시기, 분석 단위로 정하였음.', '비교 기준은 방법·참여 맥락·자료의 세 가지로 정했다.'],
     ['3.1 연구 참여자', '참여자는 대학원생들이며 인터뷰를 하였고 그것을 분석함.', '대학원생 12명을 면담하고, 그 내용을 주제별로 분석했다.'],
     ['4.2 분석 결과', '결과적으로 피드백이 많을수록 수정이 많아지는 경향이 보여짐.', '피드백 수가 많을수록 수정 횟수도 함께 늘었다.'],
-  ];
+  ].map(row => row.map(window.MT || (s => s))); // 일본어 화면이면 사전으로(lang.js·i18n.js)
   document.querySelectorAll('[data-typer]').forEach(box => {
     const k = box.querySelector('[data-kicker]'), src = box.querySelector('[data-src]'), out = box.querySelector('[data-typed]');
     let i = 0, timer = 0;

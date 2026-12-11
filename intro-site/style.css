@@ -1146,3 +1146,23 @@ body[data-theme="dark"] .ip ~ .footer::before { content: ""; position: absolute;
 .footer.is-light .footer-legal { color: #6b7684; }
 .footer.is-light .footer-big { color: rgba(2, 32, 71, .06); }
 .footer.is-light a:focus-visible { outline: 2px solid #3182f6; outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- 일본어 화면(lang.js가 <html lang="ja">로 바꿈) ---------- */
+/* Pretendard에는 가나·한자가 없어 일본어 글꼴로 이어 받습니다(라틴 문자·숫자는 Pretendard 그대로). */
+html:lang(ja) body,
+html:lang(ja) .pd {
+  font-family: "Pretendard", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", YuGothic, Meiryo, "Noto Sans JP", sans-serif;
+}
+/* keep-all은 띄어쓰기 없는 일본어를 한 줄로 묶어 넘치게 하므로 일본어 줄바꿈 규칙(금칙 처리)을 씁니다. */
+html:lang(ja) { --text-word-break: normal; }
+html:lang(ja) body,
+html:lang(ja) .pd,
+html:lang(ja) .pd .mk-paper { word-break: normal; line-break: strict; overflow-wrap: anywhere; }
+
+/* 휴대폰 메뉴 아래 언어 고르기 */
+.mnav-lang { display: flex; gap: 8px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--g-btn-h); }
+.mnav-lang button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: var(--g-btn); color: var(--g-ink); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.mnav-lang button[aria-pressed="true"] { background: var(--brand); color: #fff; font-weight: 600; }
+.mnav-lang button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* 일본어 큰 제목: i18n.js가 낱말 경계에 넣은 보이지 않는 줄바꿈 자리에서만 줄을 바꿔요. 너무 긴 낱말은 넘치지 않게 끊어요. */
+html:lang(ja) .ja-phrase { word-break: keep-all; overflow-wrap: anywhere; }
