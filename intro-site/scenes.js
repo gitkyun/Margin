@@ -71,7 +71,7 @@
         slot.appendChild(v);
       } else {
         const img = document.createElement('img');
-        img.src = src; img.alt = m.alt || ''; img.decoding = 'async';
+        img.src = src; img.alt = (window.MT || (s => s))(m.alt || ''); img.decoding = 'async';
         slot.appendChild(img);
       }
     });
@@ -184,7 +184,7 @@
     const walk = node => {
       [...node.childNodes].forEach(n => {
         if (n.nodeType === 3) {
-          const parts = n.textContent.split(/(\s+)/).filter(Boolean);
+          const parts = (window.MARGIN_WORDS || (t => t.split(/(\s+)/).filter(Boolean)))(n.textContent); // 일본어는 띄어쓰기 대신 낱말로(lang.js)
           const frag = document.createDocumentFragment();
           parts.forEach(part => {
             if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
@@ -507,18 +507,21 @@
         fade(e.typeSub, eo(seg(p, 0.2, 0.25)), 10, 0);
         const up = eio(seg(p, 0.24, 0.36));
         e.type.style.transform = `translateY(calc(-50% - ${up * (mobile ? 26 : 30)}vh))`;
-        e.type.style.opacity = 1 - eo(seg(p, 0.44, 0.5));
+        e.type.style.opacity = 1 - eo(seg(p, 0.47, 0.52));
         const ob = Math.sin(p * 40) * 6;
         e.typeObj.style.opacity = eo(seg(p, 0, 0.05)) * (1 - seg(p, 0.22, 0.28));
         e.typeObj.style.transform = `translate(${lerp(-40, 0, seg(p, 0, 0.2))}px, ${ob}px) rotate(-12deg)`;
 
         const flow = seg(p, 0.26, 0.58);
+        // 카드는 아래에서 올라와 제목 아래에 멈춥니다. 화면이 낮아 제목 아래 경계에 닿는 카드는 흐리게 해 글자를 가리지 않게 합니다.
+        const edge = H * 0.5 - up * (mobile ? 0.26 : 0.3) * H + e.type.offsetHeight / 2 + 12;
         cards.forEach((c, i) => {
           const [bx, by] = base[i];
           const x = bx / 100 * W - 84 - flow * W * 0.12 - i * 6;
-          const y = by / 100 * H + lerp(H * 0.5, -H * 0.85, eo(flow)) + (i % 2) * 30;
+          const y = by / 100 * H + lerp(H * 0.5, -H * 0.12, eo(flow)) + (i % 2) * 30;
           c.style.transform = `translate(${x}px, ${y}px) rotate(${(i % 3 - 1) * 3}deg)`;
-          c.style.opacity = eo(seg(p, 0.26 + i * 0.012, 0.32 + i * 0.012)) * (1 - seg(p, 0.52, 0.58));
+          const clear = clamp((y - edge) / 100, 0, 1);
+          c.style.opacity = eo(seg(p, 0.26 + i * 0.012, 0.32 + i * 0.012)) * (1 - seg(p, 0.47, 0.52)) * clear;
         });
 
         const d1 = eo(seg(p, 0.52, 0.6)), d2 = eo(seg(p, 0.72, 0.78));
