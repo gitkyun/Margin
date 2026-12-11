@@ -39,7 +39,9 @@
   }
   /** 글을 단어(와 사이 공백)로 나눕니다. 공백 조각은 그대로 돌려줍니다. */
   window.MARGIN_WORDS = text => {
-    if (!seg) return text.split(/(\s+)/).filter(Boolean);
+    // 낱말 나누기(Intl.Segmenter)가 없는 옛 브라우저의 일본어: 띄어쓰기로 나누면 한 덩어리가 되어 넘치므로
+    // 공백이 아닌 글자를 한 글자씩 나눠 어디서든 줄이 바뀌게 합니다.
+    if (!seg) return lang === 'ja' ? text.split(/(\s+)/).filter(Boolean).flatMap(t => /^\s+$/.test(t) ? [t] : Array.from(t)) : text.split(/(\s+)/).filter(Boolean);
     const out = [];
     const prevWord = () => out.length && !/^\s+$/.test(out[out.length - 1]);
     for (const { segment } of seg.segment(text)) {

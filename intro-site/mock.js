@@ -749,7 +749,7 @@
   function fillTip(tip, node) {
     const [a = '', b = '', c = ''] = (node.dataset.tip || '').split('|');
     tip.querySelector('small').textContent = a; tip.querySelector('b').textContent = b;
-    const sp = tip.querySelector('span'); sp.textContent = c; sp.classList.toggle('is-open', /남아|残/.test(c));
+    const sp = tip.querySelector('span'); sp.textContent = c; sp.classList.toggle('is-open', /남아|残って/.test(c));
     const mw = tip.parentElement.clientWidth, tw = tip.offsetWidth;
     tip.style.left = Math.min(Math.max(parseFloat(node.style.left) / 100 * mw, tw / 2 + 4), mw - tw / 2 - 4) + 'px';
     tip.style.top = node.style.top;
