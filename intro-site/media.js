@@ -25,7 +25,7 @@ window.MARGIN_MEDIA = {
      introIdle: MiniMax 반복 영상을 Group 1(새 첫 장면 사진)에 위치·색을 맞추고 처음·끝을 Group 1로 이음(도구/loop_to_still.py).
      introFilm: Group 1에서 카메라가 돌아 모니터 정면으로 끝나는 영상(Topaz 4K). 사람은 48~60프레임에 투명해지며 사라짐.
      화면 위치는 scenes.js의 IMAC(프레임별 네 모서리)·SCREEN(마지막 프레임)입니다. 이전 영상은 intro-desk-v2.mp4, intro-idle-v2.mp4로 남아 있습니다. */
-  introIdle: { src: "media/intro-idle-v3-4k-hq.mp4", small: "media/intro-idle-v3-1440p-hq.mp4", hint: "스크롤 전 반복 영상 · Group 1에서 시작해 Group 1로 끝남(생성-준비/V2-반복영상_2026-12-08) · 3840×2160 24fps" },
+  introIdle: { src: "media/intro-idle-v3-4k-hq.mp4", small: "media/intro-idle-v3-1440p-hq.mp4", poster: "media/intro-film-v3-poster.jpg", hint: "스크롤 전 반복 영상 · Group 1에서 시작해 Group 1로 끝남(생성-준비/V2-반복영상_2026-12-08) · 3840×2160 24fps" },
   introFilm: { src: "media/intro-film-v3-4k-hq.mp4", small: "media/intro-film-v3-1440p-hq.mp4", poster: "media/intro-film-v3-poster.jpg", hint: "첫 장면 실사 영상 · Group 1에서 카메라가 돌아 모니터 정면으로 끝남 · 3840×2160 24fps 6.04초(Topaz 업스케일)", scrub: true },
 
   /* 02 모니터에서 빠져나온 데스크톱 화면 (16:9)
