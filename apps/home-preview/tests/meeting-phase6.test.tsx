@@ -17,6 +17,14 @@ import {
   within,
 } from "@testing-library/react";
 import type { Meeting, MeetingPoll, Recording, WorkspaceData } from "@/lib/domain";
+import { seoulToday } from "@/lib/home-meeting";
+
+// 오늘(서울)에서 n일 뒤 날짜. 고정 날짜를 쓰면 그날이 지나 '다음 미팅'이 아니게 되어 시험이 깨져요.
+function daysFromToday(n: number): string {
+  const d = new Date(`${seoulToday()}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
 
 const mockState: {
   mode: "connected" | "preview";
@@ -172,7 +180,7 @@ describe("NextMeetingPreview (MTG-01, MTG-04, MTG-13)", () => {
         id: "m1",
         researchId: "r1",
         title: "제6차 논문 지도",
-        date: "2026-12-10",
+        date: daysFromToday(7),
         time: "14:00",
         status: "preparing",
         goal: "선행연구 비교표 초안 검토\n세부 문헌 목록 확인",
