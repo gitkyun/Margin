@@ -14,7 +14,13 @@
   // 도입 문의 받는 주소. 실제 주소가 정해지면 여기 한 곳만 바꾸면 됩니다(lab/advisor.html의 문의 단추도 함께).
   const CONTACT = 'mailto:hello@margin.example';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 화면 언어(lang.js). 일본어면 아래에서 그린 상단 바·하단을 i18n.js가 사전으로 바꿉니다.
+  const T = window.MT || (s => s), ja = window.MARGIN_LANG === 'ja';
+  const apply = el => window.MARGIN_I18N_APPLY && window.MARGIN_I18N_APPLY(el);
   const hasScenes = !!document.querySelector('[data-scene]');
+
+  // 언어 이름은 그 언어로 적습니다(번역하지 않음, data-i18n-keep).
+  const LANGS = [['ko', '한국어'], ['ja', '日本語']];
 
   const MENU = [
     { key: 'service', label: '서비스', groups: [
@@ -26,7 +32,7 @@
     { key: 'lab', label: '연구실', groups: [
       { title: '지도는 가볍게', items: [['교수 검토 화면', 'lab/advisor.html'], ['바뀐 문장만 보기', 'lab/advisor.html#a2']] },
       { title: '연구실은 하나로', items: [['여러 학생 한눈에', 'lab/advisor.html#a4'], ['공동 연구 미팅', 'service/meeting.html']] },
-      { title: '함께 시작하기', items: [['연구실 도입 문의', CONTACT + '?subject=' + encodeURIComponent('연구실 도입 문의')], ['학과 도입 문의', CONTACT + '?subject=' + encodeURIComponent('학과 도입 문의')], ['기타 제휴 문의', CONTACT + '?subject=' + encodeURIComponent('제휴 문의')]] },
+      { title: '함께 시작하기', items: [['연구실 도입 문의', CONTACT + '?subject=' + encodeURIComponent(T('연구실 도입 문의'))], ['학과 도입 문의', CONTACT + '?subject=' + encodeURIComponent(T('학과 도입 문의'))], ['기타 제휴 문의', CONTACT + '?subject=' + encodeURIComponent(T('제휴 문의'))]] },
     ] },
     { label: '마진 소개', href: 'index.html#top' },
     { label: '소식', href: 'newsroom.html' },
@@ -54,10 +60,10 @@
         </nav>
         <div class="gnb-side">
           <div class="gnb-lang-wrap">
-            <button type="button" class="gnb-lang" aria-expanded="false" aria-controls="gnb-lang-menu" aria-label="언어 선택, 현재 한국어">KOR <i aria-hidden="true"></i></button>
+            <button type="button" class="gnb-lang" aria-expanded="false" aria-controls="gnb-lang-menu" aria-label="${ja ? '언어 선택, 현재 일본어' : '언어 선택, 현재 한국어'}">${ja ? 'JPN' : 'KOR'} <i aria-hidden="true"></i></button>
             <ul class="gnb-lang-menu" id="gnb-lang-menu" hidden>
-              <li><button type="button" class="on" aria-current="true">한국어</button></li>
-              <li><button type="button" class="off" aria-disabled="true">English <small>준비 중</small></button></li>
+              ${LANGS.map(([code, name]) => `<li><button type="button" class="${code === (ja ? 'ja' : 'ko') ? 'on' : 'alt'}" data-lang="${code}" lang="${code}" data-i18n-keep${code === (ja ? 'ja' : 'ko') ? ' aria-current="true"' : ''}>${name}</button></li>`).join('')}
+              <li><button type="button" class="off" aria-disabled="true"><span lang="en" data-i18n-keep>English</span> <small>준비 중</small></button></li>
             </ul>
           </div>
           <a class="gnb-cta" href="${APP}">시작하기</a>
@@ -77,7 +83,13 @@
           ? `<details><summary>${m.label}</summary>${m.groups.map(g => `<p>${g.title}</p>${g.items.map(([t, h]) => `<a href="${u(h)}">${t}</a>`).join('')}`).join('')}</details>`
           : `<a class="mnav-top" href="${u(m.href)}">${m.label}</a>`).join('')}
         <a class="mnav-top" href="${APP}">시작하기</a>
+        <div class="mnav-lang" role="group" aria-label="언어">
+          ${LANGS.map(([code, name]) => `<button type="button" data-lang="${code}" lang="${code}" data-i18n-keep aria-pressed="${code === (ja ? 'ja' : 'ko')}">${name}</button>`).join('')}
+        </div>
       </div>`;
+    apply(gnb);
+    // 언어 바꾸기: 이 브라우저에 저장하고(서비스 앱과 같은 설정) 새로 불러옵니다.
+    gnb.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => window.MARGIN_SET_LANG && window.MARGIN_SET_LANG(b.dataset.lang)));
 
     const desk = matchMedia('(min-width: 901px)');
     const btns = [...gnb.querySelectorAll('[data-mega]')];
@@ -161,7 +173,7 @@
     const setMnav = on => {
       if (on === !mnav.hidden) return;
       mnav.hidden = !on; burger.setAttribute('aria-expanded', String(on));
-      burger.setAttribute('aria-label', on ? '메뉴 닫기' : '메뉴 열기'); document.body.classList.toggle('mnav-open', on);
+      burger.setAttribute('aria-label', T(on ? '메뉴 닫기' : '메뉴 열기')); document.body.classList.toggle('mnav-open', on);
       if (window.lenis) on ? window.lenis.stop() : window.lenis.start();
     };
     burger.addEventListener('click', () => setMnav(mnav.hidden));
@@ -264,12 +276,13 @@
         <p class="footer-lead">미팅부터 원고까지<br />마침내 마진 하나로.</p>
         <div class="footer-cols">
           <div><h4>서비스</h4><a href="${u('service/meeting.html')}">미팅 기록</a><a href="${u('service/meeting.html#s2')}">할 일</a><a href="${u('service/manuscript.html')}">원고 버전</a><a href="${u('lab/advisor.html')}">교수 검토</a><a href="${u('service/manuscript.html#s3')}">연구 도우미</a></div>
-          <div><h4>연구실</h4><a href="${u('lab/advisor.html')}">교수 검토 화면</a><a href="${u('lab/advisor.html#a4')}">여러 학생 한눈에</a><a href="${CONTACT}?subject=${encodeURIComponent('도입 문의')}">도입 문의</a></div>
+          <div><h4>연구실</h4><a href="${u('lab/advisor.html')}">교수 검토 화면</a><a href="${u('lab/advisor.html#a4')}">여러 학생 한눈에</a><a href="${CONTACT}?subject=${encodeURIComponent(T('도입 문의'))}">도입 문의</a></div>
           <div><h4>마진</h4><a href="${u('index.html#top')}">마진 소개</a><a href="${u('newsroom.html')}">소식</a><a href="${APP}">마진 시작하기</a><a href="/design-system">디자인 시스템</a></div>
           <div><h4>정책</h4><a class="footer-strong" href="${PRIVACY}">개인정보 처리방침</a><a href="${u('terms.html')}">이용약관</a></div>
         </div>
         <p class="footer-legal">마진은 논문 지도 기록, 수정 작업, 원고 버전과 교수 검토를 이어 보는 연구 공간입니다.<br />© 2026 Margin. All rights reserved.</p>
         <p class="footer-big" aria-hidden="true">Meeting to Manuscript</p>
       </div>`;
+    apply(foot);
   }
 })();
