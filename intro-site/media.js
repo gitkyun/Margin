@@ -111,6 +111,13 @@ window.MARGIN_MEDIA = {
   news6:     { src: "media/inner/news-6.jpg", hint: "소식 썸네일 · 1200×800" }
 };
 
+/* 일본어 페이지는 일본어로 다시 찍은 앱 화면(media/screens/ja/, tools/capture-app-ja.mjs)을 씁니다. */
+if (window.MARGIN_LANG === 'ja' && window.MARGIN_JA_SCREEN) {
+  for (const v of Object.values(window.MARGIN_MEDIA)) {
+    if (typeof v.src === 'string') v.src = window.MARGIN_JA_SCREEN(v.src);
+  }
+}
+
 /* same: "다른 항목"이면 그 항목의 파일을 그대로 씁니다. */
 for (const v of Object.values(window.MARGIN_MEDIA)) {
   const o = v.same && window.MARGIN_MEDIA[v.same];

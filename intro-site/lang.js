@@ -57,9 +57,27 @@
     return out;
   };
 
+  // 앱 화면 이미지(media/screens/*.png)의 일본어판(media/screens/ja/, tools/capture-app-ja.mjs) 주소.
+  // 다시 찍으면 아래 ?v= 값만 올립니다(media.js도 이 함수를 씁니다).
+  const SCREEN = /(^|\/)media\/screens\/([\w-]+\.png)(\?[^"]*)?$/;
+  window.MARGIN_JA_SCREEN = src => src.replace(SCREEN, '$1media/screens/ja/$2?v=20261212');
+
   const root = document.documentElement;
   root.lang = lang;
   if (lang !== 'ja') return;
+  // 일본어면 페이지를 읽는 동안 <img>가 붙는 즉시 일본어판으로 바꿔, 한국어 이미지를 먼저 받지 않게 합니다.
+  const swap = img => {
+    const src = img.getAttribute('src');
+    if (src && SCREEN.test(src)) img.setAttribute('src', window.MARGIN_JA_SCREEN(src));
+  };
+  const watch = new MutationObserver(list => {
+    for (const m of list) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      if (n.tagName === 'IMG') swap(n); else n.querySelectorAll('img').forEach(swap);
+    }
+  });
+  watch.observe(root, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', () => { watch.disconnect(); document.querySelectorAll('img').forEach(swap); });
   root.classList.add('i18n-wait');
   const style = document.createElement('style');
   style.textContent = 'html.i18n-wait body{visibility:hidden}';
