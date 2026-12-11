@@ -48,10 +48,11 @@ export function previousMeeting(
 }
 
 /**
- * 말씀 번호 앞자리. 제목에 "제6차"가 있으면 6, 없으면 날짜 순으로 몇 번째 기록인지.
+ * 말씀 번호 앞자리. 제목에 "제6차"(일본어 "第6回")가 있으면 6, 없으면 날짜 순으로 몇 번째 기록인지.
  */
 export function meetingOrdinal(meeting: Meeting, meetings: Meeting[]): number {
-  const named = /제\s*(\d+)\s*차/.exec(meeting.title);
+  // 전각 숫자(第５回)도 반각으로 바꿔 읽어요.
+  const named = /(?:제|第)\s*(\d+)\s*(?:차|回)/.exec(meeting.title.normalize("NFKC"));
   if (named) return Number(named[1]);
   const ordered = meetings
     .filter(
