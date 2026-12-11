@@ -62,7 +62,7 @@
           <div class="gnb-lang-wrap">
             <button type="button" class="gnb-lang" aria-expanded="false" aria-controls="gnb-lang-menu" aria-label="${ja ? '언어 선택, 현재 일본어' : '언어 선택, 현재 한국어'}">${ja ? 'JPN' : 'KOR'} <i aria-hidden="true"></i></button>
             <ul class="gnb-lang-menu" id="gnb-lang-menu" hidden>
-              ${LANGS.map(([code, name]) => `<li><button type="button" class="on" data-lang="${code}" lang="${code}" data-i18n-keep${code === (ja ? 'ja' : 'ko') ? ' aria-current="true"' : ''}>${name}</button></li>`).join('')}
+              ${LANGS.map(([code, name]) => `<li><button type="button" class="${code === (ja ? 'ja' : 'ko') ? 'on' : 'alt'}" data-lang="${code}" lang="${code}" data-i18n-keep${code === (ja ? 'ja' : 'ko') ? ' aria-current="true"' : ''}>${name}</button></li>`).join('')}
               <li><button type="button" class="off" aria-disabled="true"><span lang="en" data-i18n-keep>English</span> <small>준비 중</small></button></li>
             </ul>
           </div>

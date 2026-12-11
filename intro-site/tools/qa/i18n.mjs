@@ -1,7 +1,8 @@
 import { createRequire } from 'node:module';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 // 일본어 화면 점검: 페이지마다 일본어(?lang=ja)로 열고 끝까지 스크롤한 뒤
 // 사전에 없는 열쇠, 화면에 남은 한글, 가로 넘침, 오류를 모읍니다. 한국어 화면이 그대로인지도 봅니다.
+// 스크립트가 나중에 쓰는 문구(알림·이름표·목업 반복)는 화면 대신 파일에서 사전과 맞춰 봅니다.
 //   node tools/qa/i18n.mjs [주소] [빠진 열쇠를 적을 json]
 // 저장소의 apps/home-preview에 설치된 Playwright를 씀. 다른 브라우저 파일을 쓰려면 PW_EXECUTABLE=경로
 const require = createRequire(new URL('../../../apps/home-preview/package.json', import.meta.url));
@@ -12,6 +13,24 @@ const PAGES = ['index.html', 'service/meeting.html', 'service/manuscript.html', 
 const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined, executablePath: process.env.PW_EXECUTABLE || undefined });
 const missing = new Map(); // 열쇠 → 처음 본 페이지
 let problems = 0;
+
+// 1) 스크립트가 나중에 쓰는 문구(알림, 메뉴 닫기 이름표, 목업 반복 문구)는 화면을 훑어도 안 보일 수 있어
+//    파일에서 직접 찾습니다: mock/inner/conf/scenes.js의 한글 문자열 전부, site.js는 T(…) 안의 한글 문자열.
+{
+  const SITE = new URL('../../', import.meta.url);
+  const sandbox = { window: {} };
+  new Function('window', readFileSync(new URL('i18n-ja.js', SITE), 'utf8'))(sandbox.window);
+  const D = sandbox.window.MARGIN_JA;
+  const LIT = /'((?:[^'\\\n]|\\.)*[가-힣](?:[^'\\\n]|\\.)*)'/g;
+  for (const f of ['site.js', 'mock.js', 'inner.js', 'conf.js', 'scenes.js']) {
+    const src = readFileSync(new URL(f, SITE), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    const lines = f === 'site.js' ? [...src.matchAll(/\bT\(([^()]*)\)/g)].map(m => m[1]) : [src];
+    const gaps = [...new Set(lines.flatMap(l => [...l.matchAll(LIT)].map(m => m[1])))].filter(k => !Object.hasOwn(D, k));
+    gaps.forEach(k => { if (!missing.has(k)) missing.set(k, f); });
+    if (gaps.length) { problems++; console.log(`스크립트 ${f}: 사전에 없는 문구 ${gaps.length}`); gaps.slice(0, 15).forEach(k => console.log('   ', k)); }
+  }
+  console.log('스크립트 문구 점검 끝');
+}
 for (const [tag, w, h, mob] of [['d', 1512, 982, false], ['m', 390, 844, true]]) {
   for (const lang of ['ja', 'ko']) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: mob, hasTouch: mob, locale: lang === 'ja' ? 'ja-JP' : 'ko-KR' });

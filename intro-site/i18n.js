@@ -45,6 +45,12 @@
 
   /* 속성: 한글이 든 값은 모두 사전에서 찾습니다(주소·이름표 같은 것은 뺌). */
   function attrs(el) {
+    // 메일 링크의 제목(?subject=)은 주소 안에 암호화돼 있어 따로 풀어서 바꿉니다.
+    if (el.tagName === 'A' && /^mailto:[^?]*\?(.*&)?subject=/.test(el.getAttribute('href') || '')) {
+      const href = el.getAttribute('href'), i = href.indexOf('?'), q = new URLSearchParams(href.slice(i + 1));
+      const v = look(norm(q.get('subject') || ''));
+      if (v != null) { q.set('subject', v); el.setAttribute('href', href.slice(0, i + 1) + q.toString().replace(/\+/g, '%20')); }
+    }
     for (const a of [...el.attributes]) {
       if (NO_ATTR.has(a.name) || !HANGUL.test(a.value)) continue;
       const v = look(norm(a.value));
