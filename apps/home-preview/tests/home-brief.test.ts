@@ -48,6 +48,25 @@ describe("홈 한 장 요약(피그마 프레임 993:285)", () => {
         meetings,
       ),
     ).toBe(6);
+    expect(
+      meetingOrdinal(
+        meeting("j", "2026-11-01", { title: "第5回 論文指導" }),
+        meetings,
+      ),
+    ).toBe(5);
+    expect(
+      meetingOrdinal(
+        meeting("w", "2026-11-01", { title: "第５回 論文指導" }),
+        meetings,
+      ),
+    ).toBe(5);
+    // 회차가 아닌 '第2章'은 날짜 순서로 셉니다.
+    expect(
+      meetingOrdinal(
+        { ...meetings[1]!, title: "第2章の検討" },
+        meetings,
+      ),
+    ).toBe(2);
     expect(meetingOrdinal(meetings[1], meetings)).toBe(2);
   });
 
