@@ -602,6 +602,7 @@
   }
   .recording-start {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
@@ -611,6 +612,9 @@
     background: var(--surface-muted);
   }
   .recording-start p {
+    /* 문구가 버튼에 밀려 한 글자 폭으로 세로로 서지 않게: 220px보다 좁아지면 버튼을 다음 줄로 보낸다 */
+    flex: 1 1 220px;
+    min-width: 0;
     margin: 0;
     font-size: var(--typography-body2-fontSize);
     color: var(--text-secondary);
@@ -809,6 +813,9 @@
     .recording-start {
       flex-direction: column;
       align-items: stretch;
+    }
+    .recording-start p {
+      flex: none;
     }
     .poll-option {
       grid-template-columns: 1fr;

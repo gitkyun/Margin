@@ -573,6 +573,12 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
     word-break: keep-all;
   }
+  /* 일본어는 띄어쓰기가 없어 keep-all이면 'アシスタ/ント'처럼 넘친 자리에서 잘려요.
+     세 글자 폭에서 줄을 바꿔 'アシス/タント'처럼 고르게 나눠요. */
+  :root:lang(ja) .ia-shell .ia-rail-label {
+    max-width: 3.5em;
+    word-break: normal;
+  }
   /* 아래 묶음의 이름 없는 버튼(화면 배치·연구 설정): 늘 옅게 채운 정사각형, 이름은 툴팁 */
   .ia-shell .ia-rail-squares {
     display: flex;
