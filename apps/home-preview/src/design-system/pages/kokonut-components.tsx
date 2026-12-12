@@ -340,11 +340,8 @@ const examples: CatalogExample[] = [
     title: "AI Send",
     keywords: ["메일", "알림 보내기", "초대", "되돌리기"],
     description: "보낼 메일의 대상과 본문을 확인해요.",
-    rule: "마진에서 본문은 읽기 전용이에요. 보내기를 누른 다음 5초 안에 취소할 수 있어요.",
-    usedIn: [
-      { where: "검토 알림", file: "src/pages/reviews/ReviewNotifyBar.tsx" },
-      { where: "연구 초대", file: "src/pages/settings/ProjectInvites.tsx" },
-    ],
+    rule: "마진은 메일을 보내지 않아(2026-12-12) 앱 화면에서는 쓰지 않아요. 검토와 초대는 링크 복사로 전해요.",
+    usedIn: [],
     specimen: (
       <AISend
         draft={{

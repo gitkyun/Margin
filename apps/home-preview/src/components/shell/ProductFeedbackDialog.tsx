@@ -14,8 +14,9 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/lib/i18n";
+import { CONTACT_MAILTO } from "@/lib/contact";
 
-const address = "mailto:admin@margin.com";
+const address = CONTACT_MAILTO;
 
 export function ProductFeedbackDialog({ onClose }: { onClose(): void }) {
   const location = useLocation();

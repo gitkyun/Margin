@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  emailFailureMessage,
   forgetPendingJoin,
   joinPath,
   joinTokenFrom,
@@ -60,17 +59,5 @@ describe("초대 화면 문구", () => {
   it("역할 이름", () => {
     expect(roleLabel("editor")).toBe("공동연구자");
     expect(roleLabel("advisor")).toBe("지도교수");
-  });
-
-  it("메일을 못 보냈을 때는 초대 링크를 직접 전하라고 알려 준다", () => {
-    for (const reason of [
-      "not_configured",
-      "rate_limited",
-      "sender_not_verified",
-      "rejected",
-      "unavailable",
-      null,
-    ] as const)
-      expect(emailFailureMessage(reason)).toContain("초대 링크를 복사해");
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -14,15 +14,13 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import { FormField, Input } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/domain";
 import { t } from "@/lib/i18n";
-import AISend from "@/components/kokonut/ai-send";
 import {
-  emailFailureMessage,
+  createProjectInvite,
   listProjectInvites,
-  resendProjectInvite,
+  renewProjectInviteLink,
   revokeProjectInvite,
   roleLabel,
-  sendProjectInvite,
-  type InviteSendOutcome,
+  type InviteLinkOutcome,
   type ProjectInvite,
   type ProjectInviteRole,
 } from "@/lib/project-invites";
@@ -50,21 +48,12 @@ function statusLabel(status: ProjectInvite["status"]): string {
   return t("수락 대기");
 }
 
-function emailLabel(invite: ProjectInvite): string {
-  if (invite.emailStatus === "sent")
-    return t("메일 발송 요청함 · {when}", {
-      when: formatDateTime(invite.lastSentAt),
-    });
-  if (invite.emailStatus === "failed") return t("메일을 보내지 못함");
-  return t("메일 보내는 중");
-}
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function copyLink(link: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(link);
-    toast.success(
-      t("초대 링크를 복사했어요. 초대받은 이메일로 로그인해야 쓸 수 있어요."),
-    );
+    toast.success(t("링크를 복사했어요. 초대할 분께 직접 전달해 주세요."));
   } catch {
     // 클립보드를 못 쓰는 브라우저에서는 링크를 보여 주고 직접 복사하게 합니다.
     toast.message(t("초대 링크를 직접 복사해 주세요."), {
@@ -74,7 +63,10 @@ async function copyLink(link: string): Promise<void> {
   }
 }
 
-/** 연구 초대 메일 보내기와 초대 목록(재발송·취소). 연구 설정의 공동연구자 탭에서 씁니다. */
+/**
+ * 초대 링크 만들기와 초대 목록(새 링크·취소). 연구 설정의 공동연구자 탭에서 씁니다.
+ * 마진은 메일을 보내지 않아요. 만든 링크를 복사해 직접 전합니다.
+ */
 function ProjectInvitesForTarget({
   researchId,
   canInviteEditor,
@@ -96,11 +88,16 @@ function ProjectInvitesForTarget({
   const [role, setRole] = useState<ProjectInviteRole>(roles[0] ?? "advisor");
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
-  const [latest, setLatest] = useState<InviteSendOutcome | null>(null);
+  const [latest, setLatest] = useState<
+    (InviteLinkOutcome & { renewed: boolean }) | null
+  >(null);
+  const typed = email.trim();
   const emailReason = useDisabledReason(
     !busy &&
-      !email.trim() &&
-      t("이메일을 입력하면 초대 메일을 보낼 수 있어요."),
+      !EMAIL.test(typed) &&
+      (typed
+        ? t("이메일 주소를 확인해 주세요.")
+        : t("이메일을 입력하면 초대 링크를 만들 수 있어요.")),
   );
 
   async function run(key: string, task: () => Promise<void>) {
@@ -117,44 +114,18 @@ function ProjectInvitesForTarget({
     }
   }
 
-  function report(outcome: InviteSendOutcome) {
-    setLatest(outcome);
-    if (outcome.emailStatus === "sent")
-      toast.success(
-        t("{email}로 초대 메일 발송을 요청했어요.", {
-          email: outcome.invite.email,
-        }),
-      );
-    else toast.error(emailFailureMessage(outcome.emailFailure));
-  }
-
-  async function executeInviteSend(
-    targetEmail: string,
-    targetRole: ProjectInviteRole,
-  ) {
-    if (busy) throw new Error(t("메일을 보내는 중이에요."));
-    setBusy("send");
-    setProblem("");
-    try {
-      const outcome = await sendProjectInvite({
-        researchId,
-        email: targetEmail,
-        role: targetRole,
-      });
-      report(outcome);
-      if (outcome.emailStatus !== "sent")
-        throw new Error(emailFailureMessage(outcome.emailFailure));
-    } catch (failure) {
-      setProblem(friendlyError(failure));
-      throw failure;
-    } finally {
-      setBusy("");
-      void client.invalidateQueries({ queryKey });
-    }
-  }
-
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (!EMAIL.test(typed)) return;
+    void run("send", async () => {
+      const outcome = await createProjectInvite({
+        researchId,
+        email: typed,
+        role,
+      });
+      setLatest({ ...outcome, renewed: false });
+      setEmail("");
+    });
   }
 
   const list = invites.data ?? [];
@@ -164,7 +135,7 @@ function ProjectInvitesForTarget({
       {confirmDialog}
       {roles.length > 0 && (
         <form noValidate onSubmit={submit}>
-          <h3>{t("이메일로 초대")}</h3>
+          <h3>{t("새 초대")}</h3>
           {roles.length > 1 && (
             <Segments
               label={t("초대할 역할")}
@@ -200,56 +171,37 @@ function ProjectInvitesForTarget({
               disabled={busy === "send"}
             />
           </FormField>
-          {email.trim() && (
-            <AISend
-              key={`${email.trim()}:${role}`}
-              draft={{
-                from: t("마진 · 연구 초대"),
-                toName: email.trim(),
-                toEmail: email.trim(),
-                subject: t("마진 연구 초대"),
-                body: t(
-                  "{role}로 연구에 초대해요. 메일의 초대 링크에서 초대를 수락할 수 있어요.",
-                  { role: roleLabel(role) },
-                ),
-              }}
-              readOnly
-              disabled={
-                !!busy || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-              }
-              undoSeconds={5}
-              sendLabel={t("초대 메일 보내기")}
-              onSend={() => executeInviteSend(email.trim(), role)}
-            />
-          )}
+          <Button
+            type="submit"
+            disabled={!!busy || !EMAIL.test(typed)}
+            aria-describedby={emailReason.describedBy}
+          >
+            {busy === "send" ? t("만드는 중") : t("초대 링크 만들기")}
+          </Button>
           {emailReason.node}
         </form>
       )}
       {latest && (
-        <aside
-          className={`project-invite-result ${latest.emailStatus === "sent" ? "" : "failed"}`}
-          role="status"
-        >
-          <Icon
-            name={latest.emailStatus === "sent" ? "check-circle" : "warning"}
-            size={19}
-          />
+        <aside className="project-invite-result" role="status">
+          <Icon name="check-circle" size={19} />
           <div>
             <strong>
-              {latest.emailStatus === "sent"
-                ? t("{email}로 초대 메일 발송을 요청했어요.", {
+              {latest.renewed
+                ? t("{email} 초대 링크를 새로 만들었어요.", {
                     email: latest.invite.email,
                   })
-                : t("{email} 초대는 만들었지만 메일을 보내지 못했어요.", {
+                : t("{email} 초대 링크를 만들었어요.", {
                     email: latest.invite.email,
                   })}
             </strong>
             <p>
-              {latest.emailStatus === "sent"
+              {latest.renewed
                 ? t(
-                    "상대방이 메일의 ‘초대 수락’을 눌러야 참여해요. 메일이 보이지 않으면 스팸함을 확인해 달라고 알려 주세요.",
+                    "전에 만든 링크는 더 열리지 않아요. 새 링크를 복사해 직접 전달해 주세요.",
                   )
-                : emailFailureMessage(latest.emailFailure)}
+                : t(
+                    "링크를 복사해 직접 전달해 주세요. 이 이메일로 로그인해야 수락할 수 있어요.",
+                  )}
             </p>
           </div>
           <Button
@@ -259,11 +211,11 @@ function ProjectInvitesForTarget({
             onClick={() => void copyLink(latest.link)}
           >
             <Icon name="link" size={16} />
-            {t("초대 링크 복사")}
+            {t("링크 복사")}
           </Button>
         </aside>
       )}
-      <h3>{t("보낸 초대")}</h3>
+      <h3>{t("초대 목록")}</h3>
       {invites.isLoading ? (
         <p role="status">{t("초대 목록을 불러오고 있어요.")}</p>
       ) : invites.isError ? (
@@ -272,7 +224,7 @@ function ProjectInvitesForTarget({
           retry={() => void invites.refetch()}
         />
       ) : list.length === 0 ? (
-        <InlineEmpty>{t("아직 보낸 초대가 없어요.")}</InlineEmpty>
+        <InlineEmpty>{t("아직 만든 초대가 없어요.")}</InlineEmpty>
       ) : (
         <ul className="project-invite-list">
           {list.map((invite) => {
@@ -290,21 +242,14 @@ function ProjectInvitesForTarget({
                       when: formatDateTime(invite.createdAt),
                     })}
                   </small>
-                  <small
-                    className={
-                      open && invite.emailStatus === "failed"
-                        ? "project-invite-warn"
-                        : undefined
-                    }
-                  >
+                  <small>
                     {invite.status === "pending"
-                      ? t("{label} · {when}까지 수락할 수 있어요", {
-                          label: emailLabel(invite),
+                      ? t("{when}까지 수락할 수 있어요", {
                           when: formatDateTime(invite.expiresAt),
                         })
                       : invite.status === "expired"
                         ? t(
-                            "{when}에 만료됐어요. 다시 보내면 새 링크가 가요.",
+                            "{when}에 만료됐어요. 새 링크를 만들면 다시 초대할 수 있어요.",
                             {
                               when: formatDateTime(invite.expiresAt),
                             },
@@ -325,14 +270,17 @@ function ProjectInvitesForTarget({
                       size="sm"
                       disabled={!!busy}
                       onClick={() =>
-                        void run(`resend:${invite.id}`, async () =>
-                          report(await resendProjectInvite(invite.id)),
+                        void run(`renew:${invite.id}`, async () =>
+                          setLatest({
+                            ...(await renewProjectInviteLink(invite.id)),
+                            renewed: true,
+                          }),
                         )
                       }
                     >
-                      {busy === `resend:${invite.id}`
-                        ? t("보내는 중")
-                        : t("다시 보내기")}
+                      {busy === `renew:${invite.id}`
+                        ? t("만드는 중")
+                        : t("새 링크 만들기")}
                     </Button>
                     <Button
                       type="button"
@@ -343,7 +291,7 @@ function ProjectInvitesForTarget({
                         if (
                           !(await confirm({
                             title: t(
-                              "{email}님의 초대를 취소할까요? 이미 보낸 링크는 쓸 수 없게 돼요.",
+                              "{email}님의 초대를 취소할까요? 전달한 링크는 더 열리지 않아요.",
                               { email: invite.email },
                             ),
                             confirmLabel: t("초대 취소"),
@@ -373,7 +321,7 @@ function ProjectInvitesForTarget({
   );
 }
 
-/** 대상이 바뀌면 확인 초안과 예약 타이머를 함께 취소합니다. */
+/** 연구가 바뀌면 입력과 방금 만든 링크를 비웁니다. */
 export function ProjectInvites(props: ProjectInvitesProps) {
   return <ProjectInvitesForTarget key={props.researchId} {...props} />;
 }

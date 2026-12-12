@@ -28,6 +28,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { CONTACT_MAILTO } from "@/lib/contact";
 
 
 export type RailTab = SidePanelTab;
@@ -190,7 +191,7 @@ export function SideRail({
       ) : (
         <a
           className="ia-rail-item"
-          href="mailto:admin@margin.com"
+          href={CONTACT_MAILTO}
           aria-label={t("의견 보내기")}
         >
           <RailFace icon="message" label={t("의견")} />

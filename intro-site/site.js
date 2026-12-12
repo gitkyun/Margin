@@ -12,7 +12,7 @@
   const APP = signedIn ? '/r' : '/signup';
   const PRIVACY = '/privacy'; // 서비스 앱의 '자료와 개인정보' 화면
   // 도입 문의 받는 주소. 실제 주소가 정해지면 여기 한 곳만 바꾸면 됩니다(lab/advisor.html의 문의 단추도 함께).
-  const CONTACT = 'mailto:hello@margin.example';
+  const CONTACT = 'mailto:rlgus801@kookmin.ac.kr';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 화면 언어(lang.js). 일본어면 아래에서 그린 상단 바·하단을 i18n.js가 사전으로 바꿉니다.
   const T = window.MT || (s => s), ja = window.MARGIN_LANG === 'ja';

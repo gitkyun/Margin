@@ -42,7 +42,7 @@ test('optimistic locking rejects stale writes and retains captured source',async
  await as(ids.student);const old=meeting
  meeting=await save('meetings',{...meeting,memo:'이후 메모를 바꿨다.'})
  assert.equal(meeting.memoRevision,old.memoRevision+1)
- await failure(()=>save('meetings',{...old,title:'오래된 창의 덮어쓰기'}),'40001')
+ await failure(()=>save('meetings',{...old,title:'오래된 창의 덮어쓰기'}),'PT409')
  feedback=await save('feedback',{...feedback,status:'in_progress',sourceQuote:'바꿔치기'})
  assert.equal(feedback.sourceQuote,'비교 기준을 보완')
 })
@@ -69,7 +69,7 @@ test('only designated professor can respond and read shared file, not private re
  await failure(()=>inputCall('rms_respond',{roundId:roundA.id,result:'changes_requested',comment:'  '}),'22023')
  await inputCall('rms_respond',{roundId:roundA.id,result:'changes_requested',comment:'비교 기준을 하나 더 보완해 주세요.'});await inputCall('rms_respond',{roundId:roundB.id,result:'confirmed',comment:''})
 })
-// functions/review-notify가 쓰는 두 검사: 요청 행을 읽을 수 있고(RLS) 그 연구를 편집할 수 있어야 메일을 보낸다.
+// 검토 요청 행 읽기(RLS)와 연구 편집 권한: 학생 편집자만 둘 다 통과한다.
 test('review notify: only an editor of the research passes; professor, stranger and anonymous do not',async()=>{
  const readable=async()=>(await db.query('select id,professor_email,status from public.rms_review_requests where id=$1',[request.id])).rows[0]
  await as(ids.student);const own=await readable();assert.equal(own.professor_email,'professor@example.test');assert.equal(own.status,'shared');assert.equal(await call('rms_can_edit_research',[ids.research]),true)
@@ -100,7 +100,7 @@ test('professor sees research name and direction on the request, but not the res
 })
 test('recheck creates a new round for one item and preserves the other result',async()=>{
  await as(ids.student);await inputCall('rms_recheck',{requestId:request.id,itemId:itemA.id,resultId:resultA.id});const data=await call('rms_bootstrap');newRound=data.rounds.find(x=>x.itemId===itemA.id&&x.number===2);assert.equal(newRound.versionId,v3.id);assert.equal(data.rounds.find(x=>x.id===roundA.id).versionId,v2.id);assert.equal(data.responses.find(x=>x.roundId===roundB.id).result,'confirmed');assert.ok(!data.responses.some(x=>x.roundId===newRound.id))
- await as(ids.professor);await failure(()=>inputCall('rms_respond',{roundId:roundA.id,result:'confirmed',comment:''}),'40001')
+ await as(ids.professor);await failure(()=>inputCall('rms_respond',{roundId:roundA.id,result:'confirmed',comment:''}),'PT409')
 })
 test('response changes preserve author and history; new professor writes their own response',async()=>{
  await as(ids.professor);await inputCall('rms_respond',{roundId:newRound.id,result:'changes_requested',comment:'기준을 명확히 적어 주세요.'});await inputCall('rms_respond',{roundId:newRound.id,result:'confirmed',comment:'확인했습니다.'});let history=await call('rms_response_history',[newRound.id]);assert.equal(history.length,1);assert.equal(history[0].userId,ids.professor)
@@ -152,7 +152,7 @@ test('identical saved payload retries return canonical values despite old timest
  await as(ids.student)
  const stale={...meeting,createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z',memoRevision:1}
  const retry=await save('meetings',stale);assert.equal(retry.id,meeting.id);assert.equal(retry.updatedAt,meeting.updatedAt);assert.equal(retry.memoRevision,meeting.memoRevision)
- const different={...stale,title:'다른 내용'};await failure(()=>save('meetings',different),'40001')
+ const different={...stale,title:'다른 내용'};await failure(()=>save('meetings',different),'PT409')
 })
 test('preparation retry after lost response keeps one set of questions and links',async()=>{
  await as(ids.student);const data=await call('rms_bootstrap'),questions=data.questions.filter(x=>meeting.questionIds.includes(x.id));const result=await call('rms_save_preparation',[JSON.stringify({...meeting,updatedAt:'2026-01-01T00:00:00Z'}),JSON.stringify(questions.map(q=>({...q,updatedAt:'2026-01-01T00:00:00Z'})))]);assert.deepEqual(result.questionIds,meeting.questionIds);assert.equal((await call('rms_bootstrap')).questions.length,questions.length)
@@ -204,7 +204,7 @@ test('coauthor invitation does not expose personal notes, private records, or di
 test('document conflict rejects lost updates and immutable versions survive restore',async()=>{
  await as(ids.student);const original=sharedDoc
  sharedDoc=await save('documents',{...sharedDoc,text:'소유자의 변경',content:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'소유자의 변경'}]}]}})
- await as(ids.stranger);await failure(()=>save('documents',{...original,text:'편집자의 오래된 변경'}),'40001')
+ await as(ids.stranger);await failure(()=>save('documents',{...original,text:'편집자의 오래된 변경'}),'PT409')
  docVersion=await save('documentVersions',{...base('acacacac-acac-4cac-8cac-acacacacacac'),documentId:sharedDoc.id,title:'1차 정리',number:0,content:sharedDoc.content,text:sharedDoc.text})
  await failure(()=>save('documentVersions',{...docVersion,text:'덮어쓰기'}),'22023')
  sharedDoc=await save('documents',{...sharedDoc,text:'편집자의 변경'});assert.equal(sharedDoc.updatedBy,ids.stranger)
@@ -865,12 +865,12 @@ test('Wave 2 Slice 1: new materials default to private, keep existing shared vis
  assert.equal(await call('rms_can_read_record',[privMatId]),false)
  assert.equal(await call('rms_can_read_file',[privPath]),false)
 
- // 6) 동시 수정 낙관적 잠금(40001)과 동일 버전 재시도 멱등성 확인
+ // 6) 동시 수정 낙관적 잠금(PT409)과 동일 버전 재시도 멱등성 확인
  await as(ids.student)
  const staleMat=updatedShared
  const newerMat=await save('materials',{...staleMat,title:'최신 제목'})
  assert.equal(newerMat.title,'최신 제목')
- await failure(()=>save('materials',{...staleMat,title:'오래된 창의 제목'}),'40001')
+ await failure(()=>save('materials',{...staleMat,title:'오래된 창의 제목'}),'PT409')
  const retryVer=await save('versions',{...privVer,createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z'})
  assert.equal(retryVer.id,privVer.id)
  assert.equal(retryVer.number,1)
@@ -1103,4 +1103,12 @@ test('only the sending side can set a professor suggestion status (QA-66)',async
  assert.equal(edited.body,'[suggest-status:applied]')
  const comments=(await call('rms_bootstrap')).comments.filter(x=>x.parentId===suggestion.id)
  assert.deepEqual(comments.map(x=>x.userId).sort(),[ids.professor,ids.student].sort())
+})
+
+test('conflicts use PT409 so PostgREST answers 409 instead of retrying 40001 forever',async()=>{
+ await db.exec('reset role')
+ const left=(await db.query("select p.proname from pg_proc p where p.pronamespace='public'::regnamespace and p.prosrc ~ $1",["errcode\\s*=\\s*'40001'"])).rows
+ assert.deepEqual(left,[])
+ const moved=(await db.query("select count(*)::int as n from pg_proc p where p.pronamespace='public'::regnamespace and p.prosrc ~ $1 and p.proname = any($2)",["errcode='PT409'",['rms_save_record','rms_restore_document_version','rms_respond','rms_save_preparation','rms_save_research']])).rows[0].n
+ assert.equal(moved,5)
 })

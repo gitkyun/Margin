@@ -905,9 +905,11 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
               rememberRestore(null);
               throw error;
             }
-            if (code === "22023" || code === "42501" || code === "40001") {
+            // PT409: 충돌(2026-12-12부터). 40001은 마이그레이션 전 서버를 위해 함께 받아요.
+            const conflict = code === "PT409" || code === "40001";
+            if (code === "22023" || code === "42501" || conflict) {
               rememberRestore(null);
-              if (code === "40001") {
+              if (conflict) {
                 const latest = await loadConnected().catch(() => null);
                 const stored = latest?.documents.find((doc) => doc.id === current.id);
                 if (stored && stored.updatedAt !== current.updatedAt) setConflict(stored);

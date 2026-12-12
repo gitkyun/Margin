@@ -152,6 +152,6 @@ npx wrangler pages dev dist/client --port 8792
 
 남은 일
 
-- 문의 메일 `hello@margin.example`은 자리 표시예요. 실제 주소가 정해지면 `site.js`의 `CONTACT`만 바꿔요.
+- 문의 메일은 `rlgus801@kookmin.ac.kr`이에요(2026-12-12 결정). 바꿀 때는 `site.js`의 `CONTACT`와 HTML의 `mailto:` 기본값을 함께 바꿔요.
 - 개인정보 처리방침·이용약관은 시범 운영 기준 안내문이에요. 정식 서비스 전에 법률 검토가 필요해요.
 - 소식 기사 7건은 상세 글이 없어 링크 없이 보여 줘요.

@@ -633,7 +633,7 @@
       reset(stage, A) { A.qa('.mk-chapters button, .mk-chapters a').forEach((x, i) => (i === 1 ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'))); },
     },
 
-    /* 교수 01 링크로 바로: 메일의 링크를 누르면 가입 없이 검토 화면이 열림 */
+    /* 교수 01 링크로 바로: 학생이 전한 링크를 열고 로그인하면 검토 화면이 열림 */
     adv1: {
       seq(B) {
         const mail = B.q('.a1-mail'), btn = B.q('.a1-cta [data-slot="button"]'), win = B.q('.a1-win'), lis = B.qa('.mk-prof-recap li');
