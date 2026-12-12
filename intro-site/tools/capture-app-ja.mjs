@@ -1,7 +1,6 @@
 // 마진 소개 페이지 일본어 화면 캡처 (2026-12-12)
 // capture-desk-app-1600.mjs · capture-rest-app.mjs · capture-advisor-1520.mjs와 같은 화면을 일본어로 찍습니다.
-// 미리: 앱이 일본어 미팅 제목(第5回)의 회차와 「1ページ」를 읽어야 지난번 지적 번호(5-1…)·쪽 링크가 맞게 나옵니다
-//       (앱 브랜치 fix/app-ja-ordinal-page-2026-12-12). 그 변경이 main에 없으면 캡처하는 동안만 그 diff를 적용합니다.
+// 앱이 일본어 미팅 제목(第5回)의 회차와 「1ページ」를 읽어 지난번 지적 번호(5-1…)·쪽 링크가 맞게 나옵니다(#252).
 // 준비: 1) git apply intro-site/tools/capture-desk-app.patch
 //       2) python3 intro-site/tools/capture-ja-data.py   (캡처용 예시 데이터를 일본어로 바꿈)
 //       3) VITE_SUPABASE_URL= VITE_SUPABASE_PUBLISHABLE_KEY= npm --prefix apps/home-preview run dev -- --port 5230
@@ -12,8 +11,8 @@ const require = createRequire(new URL('../../apps/home-preview/package.json', im
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
 const APP = 'http://localhost:5230';
-// 녹음 카드: 일본어 안내문이 길어 단추 옆에서 한 글자 폭으로 눌리므로 캡처에서만 줄바꿈을 허용합니다(앱 쪽 수정은 따로).
-const HIDE = '.preview-banner,.review-preview-banner{display:none!important}.recording-start{flex-wrap:wrap}.recording-start p{flex:1 1 260px}';
+// 미리보기 안내 띠만 숨깁니다. 녹음 카드 줄바꿈은 앱(#251)에 들어가 있어 따로 손대지 않습니다.
+const HIDE = '.preview-banner,.review-preview-banner{display:none!important}';
 const PROF = '佐藤先生・指導教員';
 const b = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined });
 
