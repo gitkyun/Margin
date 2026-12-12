@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { contextualRailItems } from "../src/lib/side-panel";
 import { SideRail } from "../src/components/shell/SideRail";
+import { setLangForTest } from "../src/lib/i18n";
 
 // 화면 배치 메뉴가 사이드 창 위치(계정 설정)를 읽으므로 미리보기 사용자로 둡니다.
 vi.mock("@/lib/workspace", () => ({
@@ -145,5 +146,30 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
       </MemoryRouter>,
     );
     expect(screen.queryByRole("button", { name: "논문 번역·요약" })).toBeNull();
+  });
+});
+
+describe("아이콘 줄 이름(일본어)", () => {
+  afterEach(() => setLangForTest("ko"));
+  it("보이는 글자가 화면 읽기 이름 안에 들어 있다(WCAG 2.5.3)", () => {
+    setLangForTest("ja");
+    render(
+      <MemoryRouter initialEntries={["/r/a"]}>
+        <SideRail researchId="a" onTab={() => {}} />
+      </MemoryRouter>,
+    );
+    const labelled = Array.from(
+      document.querySelectorAll<HTMLElement>(".ia-rail-item"),
+    )
+      .map((item) => ({
+        label: item.querySelector(".ia-rail-label")?.textContent ?? "",
+        name: item.getAttribute("aria-label"),
+      }))
+      .filter((item) => item.label);
+    expect(labelled.length).toBeGreaterThan(0);
+    expect(labelled.map((item) => item.label)).toContain("アシスタント");
+    for (const { label, name } of labelled) {
+      if (name) expect(name).toContain(label);
+    }
   });
 });
