@@ -62,7 +62,8 @@ http://localhost:4804 를 열어요. 영상은 어디서 열든 R2에서 받아�
 - `lang.js`: `<head>`에서 먼저 읽어 언어를 정하고, 일본어면 번역이 끝날 때까지 본문을 숨겨요(한국어가 번쩍이지 않게, 최대 2.5초).
 - `i18n-ja.js`: 사전. 열쇠는 한국어 원문 그대로, 값은 일본어예요. 안쪽 태그는 번호표로 적어요: 내용이 있는 태그는 `<0>…</0>`, 줄바꿈·아이콘은 `<1/>`. 일본어 값에도 같은 번호표를 한 번씩 넣어야 해요(순서는 바꿔도 됨).
 - `i18n.js`: 다른 스크립트보다 먼저(defer 순서) 페이지 글을 사전으로 바꿔요. 스크립트 안 문구는 `window.MT('한국어')`로 감싸요.
-- 이름 바꾸기: 화면 목업 속 한국 사람 이름은 일본 이름으로, 카톡은 LINE으로 옮겼어요. 사진·영상·캡처 이미지 속 글자는 한국어 그대로예요.
+- 이름 바꾸기: 화면 목업 속 한국 사람 이름은 일본 이름으로, 카톡은 LINE으로 옮겼어요. 사진·영상에는 글자가 없어요(첫 영상의 모니터 화면은 앱 화면 이미지로 덮어요).
+- 앱 화면 이미지: `media/screens/*.png`의 일본어판이 `media/screens/ja/`에 있어요. 일본어면 `lang.js`가 페이지를 읽는 동안 `<img>` 주소를, `media.js`가 `data-media` 주소를 일본어판으로 바꿔요(`window.MARGIN_JA_SCREEN`, 다시 찍으면 그 안의 `?v=` 값만 올림).
 - 일본어 줄바꿈: 띄어쓰기가 없어 `keep-all`과 띄어쓰기 단어 나누기를 쓰면 한 줄로 넘쳐요. 일본어는 `style.css` 끝의 `:lang(ja)` 규칙과 `MARGIN_WORDS`(Intl.Segmenter 낱말 나누기)를 써요. 조사(を·に·の)는 앞 낱말에 붙여 줄 머리에 오지 않게 해요. 글자를 쪼개지 않는 큰 제목(h1~h4)은 `i18n.js`가 낱말 경계마다 보이지 않는 줄바꿈 자리(U+200B)를 넣고 `.ja-phrase`로 그 자리에서만 줄을 바꿔요(Safari 포함).
 - 약관 일본어는 참고 번역이고 한국어 원문이 우선이라는 안내가 붙어요(`terms.html`의 `data-ja-note`).
 
@@ -85,6 +86,7 @@ node tools/qa/i18n.mjs http://localhost:4804/ 빠진.json  # 빠진 열쇠를 �
 | 진행 막대·메뉴로 들어올 때 멈출 자리 | `scenes.js`의 `LAND`(장면 진행도) |
 | 화면 목업 | `tools/mocks/*.html`을 고친 뒤 `python3 tools/build-mocks.py`로 HTML에 다시 넣어요 |
 | 교수 검토 장면 이미지 | `python3 tools/fix_advisor_images.py`(원본은 `media/screens/_원본/`에 보관, 저장소에는 올리지 않음) |
+| 앱 화면 이미지 일본어판(`media/screens/ja/`) | 저장소 맨 위에서 `git apply intro-site/tools/capture-desk-app.patch` → `python3 intro-site/tools/capture-ja-data.py`(예시 데이터를 일본어로) → 앱 미리보기를 5230번으로 띄움 → `node intro-site/tools/capture-app-ja.mjs <폴더>` → `python3 intro-site/tools/finish-ja-screens.py <폴더>` → `git checkout apps/home-preview`로 앱을 되돌려요. 자세한 것은 `capture-app-ja.mjs` 맨 위 |
 
 CSS·JS를 바꾸면 모든 HTML의 `?v=20261209f` 같은 버전 값을 함께 올려야 방문자 브라우저가 새 파일을 받아요.
 
