@@ -76,7 +76,7 @@ test("Pages rewrites app routes to /app so deep links are not redirected", async
     .filter((line) => line && !line.startsWith("#"))
     .map((line) => line.split(/\s+/));
 
-  for (const route of ["/login", "/r", "/r/*", "/guide"]) {
+  for (const route of ["/login", "/join", "/r", "/r/*", "/guide"]) {
     assert.ok(rules.some(([from]) => from === route), `missing rewrite for ${route}`);
   }
   for (const [from, to, status] of rules) {

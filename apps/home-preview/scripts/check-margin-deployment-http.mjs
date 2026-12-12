@@ -10,13 +10,13 @@ const markup = index.toString();
 const js = markup.match(/src="([^"]+\.js)"/)?.[1];
 const css = markup.match(/href="([^"]+\.css)"/)?.[1];
 if (!js || !css) throw new Error("Missing public entry assets.");
-const paths = ["/", "/login", "/r", "/r/00000000-0000-4000-8000-000000000000/writing", "/features", "/pricing", "/guide", "/privacy", js, css, "/fonts/Pretendard-Regular.woff", "/favicon.svg", "/brand/symbol-blue.svg", "/brand/symbol-white.svg", "/brand/wordmark-blue.svg", "/brand/wordmark-white.svg", ...Object.keys(JSON.parse(await readFile(new URL("../../../.local/pages-upload/manifest.json", import.meta.url), "utf8"))).filter(p => p.startsWith("/brand/mascot/"))];
+const paths = ["/", "/login", "/r", "/r/00000000-0000-4000-8000-000000000000/writing", "/features", "/pricing", "/guide", "/privacy", "/join", js, css, "/fonts/Pretendard-Regular.woff", "/favicon.svg", "/brand/symbol-blue.svg", "/brand/symbol-white.svg", "/brand/wordmark-blue.svg", "/brand/wordmark-white.svg", ...Object.keys(JSON.parse(await readFile(new URL("../../../.local/pages-upload/manifest.json", import.meta.url), "utf8"))).filter(p => p.startsWith("/brand/mascot/"))];
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const checks = [];
 for (const path of paths) {
   const response = await fetch(origin + path, { signal: AbortSignal.timeout(20000), cache: "no-store" });
   const bytes = Buffer.from(await response.arrayBuffer());
-  const isPage = paths.indexOf(path) < 8;
+  const isPage = paths.indexOf(path) < 9;
   const expected = isPage ? index : await readFile(new URL(path.slice(1), built));
   const matches = hash(bytes) === hash(expected);
   const policy = response.headers.get("permissions-policy");

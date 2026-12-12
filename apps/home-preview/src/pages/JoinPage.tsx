@@ -179,7 +179,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
     return (
       <Closed title={t("초대 링크를 확인해 주세요")}>
         {t(
-          "초대 링크가 올바르지 않아요. 메일의 ‘초대 수락’ 버튼을 다시 누르거나, 초대한 사람에게 다시 보내 달라고 요청해 주세요.",
+          "초대 링크가 올바르지 않아요. 받은 링크를 다시 열거나, 초대한 사람에게 새 링크를 받아 주세요.",
         )}
       </Closed>
     );

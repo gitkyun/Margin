@@ -19,7 +19,6 @@ const MIME = {
 };
 const ORIGINS = [
   "https://margin-research.pages.dev",
-  "https://rms-classroom-demo.pages.dev",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "http://localhost:4175",
@@ -105,8 +104,9 @@ async function route(request, env, json, fail, cors) {
   const path = url.pathname;
 
   // ----- server-only -----
-  // /admin/copy: called by the Supabase function file-copy-to-r2 with the
-  // service role key, which Supabase itself confirms (rms_file_is_service).
+  // /admin/copy: used by the one-off Supabase function file-copy-to-r2 (removed
+  // 2026-12-12 after the copy finished). Callers must present the service role
+  // key, which Supabase itself confirms (rms_file_is_service).
   if (path.startsWith("/admin/")) {
     const serviceKey = request.headers.get("x-service-key") ?? "";
     let trusted = false;

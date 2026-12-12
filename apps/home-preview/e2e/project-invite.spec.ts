@@ -10,7 +10,7 @@ import {
   type ServerMock,
 } from "./support/supabase-mock";
 
-// 연구 초대 메일의 화면 흐름. 서버 응답은 가로채서 정하고, 서버 쪽 규칙(권한·만료·취소·멱등성)은
+// 연구 초대의 화면 흐름(메일 없이 링크만 만듦). 서버 응답은 가로채서 정하고, 서버 쪽 규칙(권한·만료·취소·멱등성)은
 // supabase/tests/backend.test.mjs가 실제 SQL로 검증합니다.
 const TOKEN = "e2eTokenE2eTokenE2eTokenE2eTokenE2eToken123";
 const JOIN = `/join?token=${TOKEN}`;
@@ -228,9 +228,6 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
     status: "pending",
     createdAt: "2026-11-11T05:00:00Z",
     expiresAt: "2026-11-18T05:00:00Z",
-    emailStatus: "queued",
-    lastSentAt: "2026-11-11T05:00:00Z",
-    sendCount: 1,
     invitedBy: OWNER.id,
     invitedByName: OWNER.name,
     canManage: true,
@@ -244,7 +241,7 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
     server.rpc("rms_project_invite_list", () => list);
     await signInAs(page, OWNER);
     await page.goto(`/r/${RESEARCH_ID}/settings?tab=members`);
-    await expect(page.getByText("아직 보낸 초대가 없어요.")).toBeVisible();
+    await expect(page.getByText("아직 만든 초대가 없어요.")).toBeVisible();
     return {
       server,
       setList: (next: unknown[]) => {
@@ -253,35 +250,25 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
     };
   }
 
-  test("메일을 못 보내도 초대는 남고, 링크 복사·재발송·취소를 목록에서 한다", async ({
+  test("초대 링크를 만들어 복사하고, 목록에서 새 링크·취소를 한다", async ({
     page,
     context,
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const { server, setList } = await openSettings(page);
     const link = `http://127.0.0.1:4181${JOIN}`;
-    // 1) 보내기: 메일 발송 실패(발신 도메인 미인증)
+    // 1) 만들기: 메일은 보내지 않고 링크만 돌려받아요.
     server.fn("project-invite", () => {
-      const invite = sent({ emailStatus: "failed" });
+      const invite = sent();
       setList([invite]);
-      return {
-        invite,
-        emailStatus: "failed",
-        emailFailure: "sender_not_verified",
-        link,
-      };
+      return { invite, link };
     });
     await page.getByLabel("초대할 이메일").fill(GUEST.email);
-    await page.getByRole("button", { name: "초대 메일 보내기" }).click();
-    // 원본 AI Send의 5초 되돌리기 창이 끝나야 실제 요청이 나갑니다.
-    await expect
-      .poll(() => server.count("project-invite"), { timeout: 10000 })
-      .toBe(1);
+    await page.getByRole("button", { name: "초대 링크 만들기" }).click();
     const result = page.locator(".project-invite-result");
-    await expect(result).toContainText(
-      "초대는 만들었지만 메일을 보내지 못했어요",
-    );
-    await expect(result).toContainText("초대 링크를 복사해 직접 전해 주세요");
+    await expect(result).toContainText(`${GUEST.email} 초대 링크를 만들었어요.`);
+    await expect(result).toContainText("이 이메일로 로그인해야 수락할 수 있어요");
+    expect(server.count("project-invite")).toBe(1);
     expect(
       server.calls.find((call) => call.name === "project-invite")?.body,
     ).toEqual({
@@ -293,25 +280,27 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
     const row = page.locator(".project-invite-row");
     await expect(row).toContainText(GUEST.email);
     await expect(row).toContainText("수락 대기");
-    await expect(row).toContainText("메일을 보내지 못함");
-    await result.getByRole("button", { name: "초대 링크 복사" }).click();
+    await expect(page.locator(".project-invites")).not.toContainText(
+      /메일을? ?보내|발송/,
+    );
+    await result.getByRole("button", { name: "링크 복사" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       link,
     );
 
-    // 2) 다시 보내기: 이번에는 발송 요청 성공. 초대 상태는 여전히 '수락 대기'
+    // 2) 새 링크 만들기: 같은 초대에 새 링크. 전에 만든 링크는 닫혀요.
     server.fn("project-invite", (body) => {
       expect(body).toEqual({
         action: "resend",
         inviteId: "11111111-1111-4111-8111-111111111111",
       });
-      const invite = sent({ emailStatus: "sent", sendCount: 2 });
+      const invite = sent();
       setList([invite]);
-      return { invite, emailStatus: "sent", emailFailure: null, link };
+      return { invite, link };
     });
-    await row.getByRole("button", { name: "다시 보내기" }).click();
-    await expect(result).toContainText("초대 메일 발송을 요청했어요");
-    await expect(row).toContainText("메일 발송 요청함");
+    await row.getByRole("button", { name: "새 링크 만들기" }).click();
+    await expect(result).toContainText("초대 링크를 새로 만들었어요");
+    await expect(result).toContainText("전에 만든 링크는 더 열리지 않아요");
     await expect(row).toContainText("수락 대기");
 
     // 3) 취소
@@ -327,13 +316,13 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
       .getByRole("button", { name: "초대 취소" })
       .click();
     await expect(row).toContainText("취소함");
-    await expect(row.getByRole("button", { name: "다시 보내기" })).toHaveCount(
-      0,
-    );
+    await expect(
+      row.getByRole("button", { name: "새 링크 만들기" }),
+    ).toHaveCount(0);
     expect(server.count("rms_project_invite_revoke")).toBe(1);
   });
 
-  test("서버가 거절하면(중복 초대, 발송 한도) 이유를 폼 아래에 보여 준다", async ({
+  test("서버가 거절하면(중복 초대, 하루 한도) 이유를 폼 아래에 보여 준다", async ({
     page,
   }) => {
     const { server } = await openSettings(page);
@@ -342,14 +331,10 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
       status: 400,
     }));
     await page.getByLabel("초대할 이메일").fill(GUEST.email);
-    await page.getByRole("button", { name: "초대 메일 보내기" }).click();
-    // 원본 AI Send의 5초 되돌리기 창이 끝나야 실제 요청이 나갑니다.
-    await expect
-      .poll(() => server.count("project-invite"), { timeout: 10000 })
-      .toBe(1);
+    await page.getByRole("button", { name: "초대 링크 만들기" }).click();
     const email = page.getByLabel("초대할 이메일");
     await expect(email).toHaveAccessibleDescription(
-      "이미 초대한 이메일이에요. 아래 초대 목록에서 다시 보낼 수 있어요.",
+      "이미 초대한 이메일이에요. 아래 초대 목록에서 새 링크를 만들 수 있어요.",
     );
     await expect(
       page.locator('[data-component="form-control-negative-message"]').filter({
@@ -358,52 +343,24 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
     ).toBeVisible();
     // 입력한 이메일은 그대로 남는다
     await expect(email).toHaveValue(GUEST.email);
+    expect(server.count("project-invite")).toBe(1);
   });
 
-  test("보내기를 누른 뒤 되돌리면 초대 요청이 서버로 나가지 않는다", async ({
-    page,
-  }) => {
-    const { server } = await openSettings(page);
-    await page.getByLabel("초대할 이메일").fill(GUEST.email);
-    await page.getByRole("button", { name: "초대 메일 보내기" }).click();
-    await page.getByRole("button", { name: "되돌리기" }).click();
-    await expect(page.getByRole("button", { name: "되돌리기" })).toHaveCount(0);
-    // 되돌리기 시간(5초)이 지나도 보내지 않아요.
-    await page.waitForTimeout(5500);
-    expect(
-      server.calls.filter(
-        (call) =>
-          call.name === "project-invite" &&
-          (call.body as { action?: string } | null)?.action === "send",
-      ),
-    ).toEqual([]);
-    await expect(page.getByLabel("초대할 이메일")).toHaveValue(GUEST.email);
-  });
-
-  test("지도교수 역할을 고르면 볼 수 있는 범위 안내가 바뀌고 그 역할로 보낸다", async ({
+  test("지도교수 역할을 고르면 볼 수 있는 범위 안내가 바뀌고 그 역할로 만든다", async ({
     page,
   }) => {
     const { server, setList } = await openSettings(page);
     server.fn("project-invite", () => {
-      const invite = sent({ role: "advisor", emailStatus: "sent" });
+      const invite = sent({ role: "advisor" });
       setList([invite]);
-      return {
-        invite,
-        emailStatus: "sent",
-        emailFailure: null,
-        link: `http://127.0.0.1:4181${JOIN}`,
-      };
+      return { invite, link: `http://127.0.0.1:4181${JOIN}` };
     });
     await page.getByRole("radio", { name: "지도교수" }).click();
     await expect(page.locator(".project-invites")).toContainText(
       "지도교수는 마진 계정만 열려요",
     );
     await page.getByLabel("초대할 이메일").fill(GUEST.email);
-    await page.getByRole("button", { name: "초대 메일 보내기" }).click();
-    // 원본 AI Send의 5초 되돌리기 창이 끝나야 실제 요청이 나갑니다.
-    await expect
-      .poll(() => server.count("project-invite"), { timeout: 10000 })
-      .toBe(1);
+    await page.getByRole("button", { name: "초대 링크 만들기" }).click();
     await expect(page.locator(".project-invite-row")).toContainText("지도교수");
     expect(
       server.calls.find((call) => call.name === "project-invite")?.body,

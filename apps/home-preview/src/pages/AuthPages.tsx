@@ -48,6 +48,7 @@ import { lineLoginEnabled } from "@/lib/social-login";
 import { useExperience } from "@/lib/experience";
 import { Segments } from "@/components/experience";
 import { unreadReviewNotifications } from "@/lib/notifications";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 export function LoginPage({
   authenticated = false,
 }: {
@@ -226,8 +227,8 @@ export function LoginPage({
           {configured && (
             <p className="auth-switch">
               {t("비밀번호를 잊었나요?")}{" "}
-              <a href="mailto:admin@margin.com">
-                {t("admin@margin.com으로 알려 주세요")}
+              <a href={CONTACT_MAILTO}>
+                {t("{email}로 알려 주세요", { email: CONTACT_EMAIL })}
               </a>
             </p>
           )}

@@ -102,7 +102,6 @@ import {
 import { Tabs } from "@/components/ui/tabs";
 import { RequestDirection } from "./RequestDirection";
 import { CitationShareBlock } from "./CitationShareBlock";
-import { ReviewNotifyBar } from "./ReviewNotifyBar";
 import { ColumnResizer } from "./ColumnResizer";
 import {
   defaultResponseWidth,
@@ -1337,15 +1336,6 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             "로컬 미리보기예요. 서버 연결 전이라 교수 계정으로 열거나 응답할 수 없어요.",
           )}
         </div>
-      )}
-      {canManageSending && request.status === "shared" && (
-        <ReviewNotifyBar
-          requestId={request.id}
-          requestTitle={request.title}
-          professorEmail={request.professorEmail}
-          status={request.status}
-          preview={mode === "preview"}
-        />
       )}
       {request.status === "stopped" && (
         <div className="review-stopped-banner">

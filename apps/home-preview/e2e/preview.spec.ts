@@ -123,7 +123,7 @@ test("연구 흐름의 예전 시간 조율 탭은 미팅의 시간 조율 보�
   await expect(page).toHaveURL(/\/meetings\?type=poll$/);
 });
 
-test("미리보기에서는 공동연구자 설정이 열리고, 메일 초대 대신 기존 안내를 보여 준다", async ({
+test("미리보기에서는 공동연구자 설정이 열리고, 초대 링크 대신 기존 안내를 보여 준다", async ({
   page,
 }) => {
   await page.goto("/r");
@@ -134,7 +134,7 @@ test("미리보기에서는 공동연구자 설정이 열리고, 메일 초대 �
   await dialog.getByRole("button", { name: "함께하는 사람" }).click();
   await expect(page).toHaveURL(/\?settings=people$/);
   await expect(dialog.getByLabel("공동연구자 이메일")).toBeVisible();
-  await expect(page.getByText("이메일로 초대")).toHaveCount(0);
+  await expect(page.getByText("초대 링크 만들기")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(page).not.toHaveURL(/settings=/);

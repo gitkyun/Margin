@@ -16,17 +16,17 @@ GitHub **Settings → Secrets and variables → Actions**에 설정합니다. �
 | Variable | `SUPABASE_PROJECT_ID` | 현재 Supabase 프로젝트 ref |
 | Variable | `VITE_SUPABASE_URL` | 브라우저용 API URL |
 | Variable | `VITE_SUPABASE_PUBLISHABLE_KEY` | 브라우저용 공개 키 |
-| Variable | `BACKEND_BASELINE_COMMIT` | 관리자가 실제 DB·함수 적용을 확인한 40자 커밋 |
+| Variable | `BACKEND_BASELINE_COMMIT` | 예비 기준. 배포 기록을 읽지 못할 때만 쓰는, 관리자가 실제 DB·함수 적용을 확인한 40자 커밋 |
 
-초대 메일용 서버 Secrets(Supabase **Edge Functions → Secrets**):
+마진은 메일을 보내지 않습니다(2026-12-12). 연구 초대와 검토 요청은 링크를 만들어 사용자가 직접 전합니다. 그래서 Resend 같은 메일 발송 Secrets는 필요 없습니다. 예전에 넣어 둔 `RESEND_API_KEY`·`RESEND_FROM_EMAIL`은 쓰는 코드가 없으니 콘솔에서 지워도 됩니다.
+
+초대 링크용 서버 Secrets(Supabase **Edge Functions → Secrets**):
 
 | 이름 | 용도 |
 | --- | --- |
-| `RESEND_API_KEY` | Resend API 키(Sending access). 없으면 초대는 만들어지지만 메일은 가지 않고, 화면이 초대 링크 복사를 안내합니다 |
-| `RESEND_FROM_EMAIL` | 발신 주소. 예: `Margin <invite@인증한-도메인>`. 비워 두면 Resend 시험용 주소(`onboarding@resend.dev`)를 쓰며, 이 주소는 Resend 계정 주인의 이메일로만 보낼 수 있습니다 |
-| `APP_URL` | 메일 링크에 넣을 사이트 주소(선택). 비워 두면 초대를 보낸 화면의 주소를 씁니다 |
+| `APP_URL` | 초대 링크에 넣을 사이트 주소(선택). 비워 두면 초대를 만든 화면의 주소를 씁니다 |
 
-Resend에서 발신 도메인을 추가하고 안내된 DNS 레코드(SPF·DKIM, 권장 DMARC)를 등록해 Verified가 된 뒤에 `RESEND_FROM_EMAIL`을 그 도메인 주소로 바꿉니다. `pages.dev` 주소는 DNS를 고칠 수 없어 발신 도메인으로 쓸 수 없습니다. 가입 확인·비밀번호 재설정 메일은 별도입니다: Supabase **Authentication → SMTP Settings**에 Resend SMTP(`smtp.resend.com`, 포트 465, 사용자 `resend`, 비밀번호는 API 키)를 넣은 뒤 확인 메일을 다시 켭니다.
+가입 확인 메일은 끕니다. 비밀번호를 잊은 사용자는 로그인 화면의 문의 주소(rlgus801@kookmin.ac.kr)로 알려 주고, 관리자가 콘솔에서 처리합니다.
 
 Gemini 키와 `ALLOWED_ORIGINS`는 Supabase 서버 Secrets에서 관리합니다. GitHub 빌드나 브라우저에 Gemini 키를 주입하지 않습니다. 일반 배포는 Auth 정책·계정·서버 Secrets를 덮어쓰지 않습니다.
 
@@ -46,9 +46,11 @@ Google Cloud 일반 프로젝트는 서버 Secrets에 `GEMINI_PROVIDER=vertex`�
 
 마이그레이션은 파일명 버전 그대로 적용합니다. 원격에 적용된 SQL을 수정하지 않습니다. 현재 이력에 맞춘 14개 파일은 현재 DB 이력과 맞춘 상태입니다. 이력 충돌이 발생하면 자동 repair/reset하지 않고 중단합니다.
 
+서버 변경을 비교하는 기준은 `main`에서 마지막으로 성공한 배포 실행의 커밋입니다(`scripts/deployment-preflight.mjs`가 Actions 기록에서 읽어요). 실패하거나 건너뛴 배포는 기준이 되지 않으므로, 그때 빠진 서버 변경은 다음 배포에서 다시 적용됩니다. 기록을 읽지 못하면 `BACKEND_BASELINE_COMMIT`을 씁니다.
+
 기준 커밋 이후 서버 변경이 있으면 Supabase 접근 토큰·DB 비밀번호가 모두 필요합니다. 연결 전에는 서버 변경 배포가 실패하며, 현재 웹앱은 유지됩니다. 기준 커밋은 배포를 우회하려고 변경하면 안 됩니다. 관리자가 원격 적용 및 검증을 확인한 뒤에만 새 성공 커밋으로 갱신합니다.
 
-`config.toml`의 Auth 값은 로컬 개발 기준입니다. 호스팅 Auth 최소 길이 8자는 콘솔에서 별도로 확인합니다. 호스팅의 공개 가입은 초대 링크 가입을 위해 켜 두며(2026-11-10), 접근은 초대 코드를 쓴 계정만 통과하는 허용 목록이 막습니다. `functions`의 JWT 옵션은 배포에 반영합니다. 네 함수(`ai-assist`, `delete-research`, `project-invite`, `review-notify`) 모두 내부에서 실제 사용자와 접근 권한을 검사합니다.
+`config.toml`의 Auth 값은 로컬 개발 기준입니다. 호스팅 Auth 최소 길이 8자는 콘솔에서 별도로 확인합니다. 호스팅의 공개 가입은 켜 둡니다(2026-11-13부터 누구나 가입, `rms_join`). 가입 확인 메일은 끕니다. `functions`의 JWT 옵션은 배포에 반영합니다. 네 함수(`ai-assist`, `delete-research`, `project-invite`, `scholar`) 모두 내부에서 실제 사용자와 접근 권한을 검사합니다.
 
 `config.toml`은 CI가 고정한 Supabase CLI(현재 2.54.11)로 읽을 수 있어야 합니다. 읽지 못하면 `supabase link`에서 서버 배포가 멈추고, 그 뒤의 웹앱 배포도 진행되지 않습니다(2026-11-10 `[auth.email] enabled` 키로 실패). 이 파일을 바꾸면 같은 버전 CLI로 `supabase status --workdir apps/home-preview`를 실행해 `failed to parse config`가 나오지 않는지 확인합니다(Docker 연결 오류는 무관).
 

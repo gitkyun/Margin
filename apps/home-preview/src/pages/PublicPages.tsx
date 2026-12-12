@@ -35,6 +35,7 @@ import { configured } from "@/lib/supabase";
 import { GuideReplay } from "@/components/GuideReplay";
 import { PRIVATE_BY_DEFAULT, PROFESSOR_VISIBILITY } from "@/lib/sharing-copy";
 import { TextLink } from "@/components/common";
+import { CONTACT_MAILTO } from "@/lib/contact";
 
 /** 히어로 제목 등장(최대 600ms)이 끝난 뒤에 시작 버튼 강조를 돌립니다. */
 const HERO_SETTLE_MS = 700;
@@ -227,7 +228,7 @@ export function PublicFrame({
               <Link to="/">{t("서비스 소개")}</Link>
               <Link to="/features">{t("주요 기능")}</Link>
               <Link to="/pricing">{t("플랜")}</Link>
-              <a href="mailto:admin@margin.com">{t("문의")}</a>
+              <a href={CONTACT_MAILTO}>{t("문의")}</a>
               <Link to={signedIn ? "/r" : "/login"}>
                 {signedIn ? t("내 연구") : t("로그인")}
               </Link>
