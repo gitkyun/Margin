@@ -6,15 +6,15 @@ import {
   rowMenuLabel,
   type RowAction,
 } from "@/components/row-actions/RowActions";
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Checkbox } from "@montage-ui/core";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useWorkspace } from "@/lib/workspace";
@@ -33,7 +33,7 @@ import {
   type RecordRow,
 } from "@/lib/record-view";
 import { useNavigate } from "react-router-dom";
-import { Choice, Segments } from "@/components/experience";
+import { Segments } from "@/components/experience";
 import { parseReviewShare, reviewMatchesShare } from "@/lib/results-section";
 import { ResultsSection } from "./ResultsSection";
 import { reviewListProgress } from "@/lib/review-progress";
@@ -93,7 +93,6 @@ export function RecordList({
 } = {}) {
   const fileInput = useRef<HTMLInputElement>(null);
   const { researchId = "", meetingId } = useParams();
-  const cancelledId = useId();
   const [compact, setCompact] = useState(false);
   const { data, user, save, remove } = useWorkspace();
   const recorder = useOptionalRecorder();
@@ -211,21 +210,119 @@ export function RecordList({
       aria-label={t("기록 목록")}
       onKeyDown={handleListKeys}
     >
-      {canFold && (
-        <div className="record-index-head">
-          <h2>{t("미팅")}</h2>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-expanded={!folded}
-            aria-label={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
-            title={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
-            onClick={() => setCompact(!compact)}
-          >
-            <Icon name={folded ? "chevrons-right" : "chevrons-left"} size={16} />
-          </Button>
+      {/* 시안 A: "미팅" 제목과 아이콘 단추 셋(기록 추가 · 보기 고르기 · 목록 접기). */}
+      <div className="record-index-head">
+        <h2>{t("미팅")}</h2>
+        <div className="record-index-tools">
+          {!folded && (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="record-list-add"
+                    aria-label={t("기록 추가")}
+                    title={t("기록 추가")}
+                  >
+                    <Icon name="plus" size={18} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" label={t("기록 추가")}>
+                  <DropdownMenuItem
+                    onSelect={() => navigate(`${base}/meetings?new=1&intent=record`)}
+                  >
+                    <Icon name="mic" size={16} />
+                    {t("녹음 시작")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => navigate(`${base}/meetings?new=written`)}
+                  >
+                    <Icon name="file" size={16} />
+                    {t("서면 피드백 붙여넣기")}
+                  </DropdownMenuItem>
+                  {onImport && (
+                    <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
+                      <Icon name="upload" size={16} />
+                      {t("파일에서 가져오기")}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem
+                    onSelect={() => navigate(`${base}/meetings?new=1`)}
+                  >
+                    <Icon name="calendar" size={16} />
+                    {t("다음 미팅 잡기")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => navigate("?type=poll&new=poll")}>
+                    <Icon name="clock" size={16} />
+                    {t("시간 조율")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              {/* 종류 거르기·취소한 미팅·보관함·달력은 보기 메뉴 하나에 모아요. */}
+              <DropdownMenu value={filter}>
+                <DropdownMenuTrigger>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="record-list-view"
+                    aria-label={t("기록 보기 고르기")}
+                    title={t("기록 보기 고르기")}
+                    data-active={filter !== "all" || showCancelled || undefined}
+                  >
+                    <Icon name="filter" size={18} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" label={t("기록 보기")}>
+                  {FILTERS.map((value) => (
+                    <DropdownMenuItem
+                      key={value}
+                      value={value}
+                      onSelect={() => set("type", value === "all" ? null : value)}
+                    >
+                      {value === "review" && unread.size > 0
+                        ? `${filterLabel(value)} •`
+                        : filterLabel(value)}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={() => set("cancelled", showCancelled ? null : "1")}
+                  >
+                    <Icon name="eye" size={16} />
+                    {showCancelled ? t("취소한 미팅 숨기기") : t("취소한 미팅 보기")}
+                  </DropdownMenuItem>
+                  {!showArchived && archived.length > 0 && (
+                    <DropdownMenuItem onSelect={() => set("archived", "1")}>
+                      <Icon name="folder" size={16} />
+                      {t("보관한 기록 {count}개", { count: archived.length })}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem
+                    onSelect={() => navigate(`${base}/flow?tab=calendar`)}
+                  >
+                    <Icon name="calendar" size={16} />
+                    {t("연구 달력 보기")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          )}
+          {canFold && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="record-list-fold"
+              aria-expanded={!folded}
+              aria-label={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
+              title={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
+              onClick={() => setCompact(!compact)}
+            >
+              <Icon name={folded ? "chevrons-right" : "chevrons-left"} size={18} />
+            </Button>
+          )}
         </div>
-      )}
+      </div>
       {folded && (
         <div className="record-date-index">
           {groups.flatMap((group) => group.rows.map((row) => {
@@ -248,68 +345,6 @@ export function RecordList({
         </div>
       )}
       <div className="record-list-top" hidden={folded}>
-        <div className="record-list-actions">
-          <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Button variant="ghost" size="sm" className="record-list-add">
-                <Icon name="plus" size={16} />
-                {t("기록 추가")}
-                <Icon name="chevron-down" size={14} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" label={t("기록 추가")}>
-              <DropdownMenuItem
-                onSelect={() => navigate(`${base}/meetings?new=1&intent=record`)}
-              >
-                <Icon name="mic" size={16} />
-                {t("녹음 시작")}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() => navigate(`${base}/meetings?new=written`)}
-              >
-                <Icon name="file" size={16} />
-                {t("서면 피드백 붙여넣기")}
-              </DropdownMenuItem>
-              {onImport && (
-                <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
-                  <Icon name="upload" size={16} />
-                  {t("파일에서 가져오기")}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                onSelect={() => navigate(`${base}/meetings?new=1`)}
-              >
-                <Icon name="calendar" size={16} />
-                {t("다음 미팅 잡기")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => navigate("?type=poll&new=poll")}>
-                <Icon name="clock" size={16} />
-                {t("시간 조율")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate("?type=review&new=review")}
-          >
-            <Icon name="send" size={16} />
-            {t("검토 요청")}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="record-list-calendar"
-            asChild
-          >
-            <Link
-              to={`${base}/flow?tab=calendar`}
-              aria-label={t("연구 달력 보기")}
-            >
-              <Icon name="calendar" variant="fill" size={16} />
-            </Link>
-          </Button>
-        </div>
         <HiddenFileInput
           ref={fileInput}
           accept=".txt,.md,text/plain,text/markdown"
@@ -323,31 +358,36 @@ export function RecordList({
           placeholder={t("기록에서 찾기")}
           onChange={(event) => set("q", event.target.value || null)}
         />
-        <div className="record-list-filter">
-          <Choice
-            size="medium"
-            label={t("기록 보기")}
-            value={filter}
-            onChange={(value) => set("type", value === "all" ? null : value)}
-            options={FILTERS.map((value) => ({
-              value,
-              label:
-                value === "review" && unread.size > 0
-                  ? `${filterLabel(value)} •`
-                  : filterLabel(value),
-            }))}
-          />
-          {filter !== "all" && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={t("보기 끄기")}
-              onClick={() => set("type", null)}
-            >
-              <Icon name="close" size={14} />
-            </Button>
-          )}
-        </div>
+        {(filter !== "all" || showCancelled) && (
+          <div className="record-list-filter" aria-label={t("지금 보기")} role="group">
+            {filter !== "all" && (
+              <span className="record-list-chip">
+                {filterLabel(filter)}
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={t("보기 끄기")}
+                  onClick={() => set("type", null)}
+                >
+                  <Icon name="close" size={14} />
+                </Button>
+              </span>
+            )}
+            {showCancelled && (
+              <span className="record-list-chip">
+                {t("취소한 미팅 포함")}
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={t("취소한 미팅 숨기기")}
+                  onClick={() => set("cancelled", null)}
+                >
+                  <Icon name="close" size={14} />
+                </Button>
+              </span>
+            )}
+          </div>
+        )}
       </div>
       {showArchived ? (
         <div className="record-list-groups" hidden={folded}>
@@ -497,26 +537,18 @@ export function RecordList({
           )}
         </div>
       )}
-      {!showArchived && archived.length > 0 && (
-        <button
-          type="button"
-          className="record-list-archived" hidden={folded}
-          onClick={() => set("archived", "1")}
+      {/* 시안 A: 목록 맨 아래 구분선 뒤 검토 요청 입구 */}
+      <div className="record-list-foot" hidden={folded}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="record-list-review"
+          onClick={() => navigate("?type=review&new=review")}
         >
-          {t("보관한 기록 {count}개", { count: archived.length })}
-        </button>
-      )}
-      <label className="record-list-cancelled" hidden={folded} htmlFor={cancelledId}>
-        <Checkbox
-          id={cancelledId}
-          size="small"
-          checked={showCancelled}
-          onCheckedChange={(checked) =>
-            set("cancelled", checked ? "1" : null)
-          }
-        />
-        {t("취소한 미팅 보기")}
-      </label>
+          <Icon name="send" size={16} />
+          {t("검토 요청")}
+        </Button>
+      </div>
     </nav>
   );
 }
@@ -657,19 +689,22 @@ function RecordLine({
         <span className="record-line-live" aria-hidden="true" />
       )}
       <span className="record-line-copy">
-        <strong>{meeting.title}</strong>
+        {/* 표시(다음·할 일 n)는 제목 줄 끝에 두어 날짜 줄이 행 폭을 다 쓰게 합니다(시안 A). */}
+        <span className="record-line-title">
+          <strong>{meeting.title}</strong>
+          {isNext && <span className="record-line-tag">{t("다음")}</span>}
+          {remaining > 0 && state === "recorded" && (
+            // 숫자만 두면 무엇을 세는지 알 수 없어 '할 일 n'으로 적습니다.
+            <span
+              className="record-line-count"
+              aria-label={t("남은 할 일 {count}개", { count: remaining })}
+            >
+              {t("할 일 {count}", { count: remaining })}
+            </span>
+          )}
+        </span>
         <small>{sub}</small>
       </span>
-      {isNext && <span className="record-line-tag">{t("다음")}</span>}
-      {remaining > 0 && state === "recorded" && (
-        // 숫자만 두면 무엇을 세는지 알 수 없어 '할 일 n'으로 적습니다.
-        <span
-          className="record-line-count"
-          aria-label={t("남은 할 일 {count}개", { count: remaining })}
-        >
-          {t("할 일 {count}", { count: remaining })}
-        </span>
-      )}
     </Link>
   );
 }

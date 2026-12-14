@@ -498,10 +498,11 @@
     gap: var(--spacing-12);
     padding: var(--spacing-12) 0;
   }
+  /* 글자 단추 둘이 2px로 붙으면 '편집 할 일에 추가'처럼 한 문구로 읽혀서 12px로 띄웁니다. */
   .student-decision-actions {
     display: inline-flex;
     flex: none;
-    gap: var(--spacing-2);
+    gap: var(--spacing-12);
     margin-top: calc(-1 * var(--spacing-4));
   }
   .student-decision p {

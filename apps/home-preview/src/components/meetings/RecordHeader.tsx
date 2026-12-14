@@ -18,6 +18,9 @@ import { friendlyError } from "@/lib/supabase";
 import { formatDate, meetingLabels, type Meeting } from "@/lib/domain";
 import { formatClock } from "@/lib/time-format";
 import { canBeNextMeeting, seoulToday } from "@/lib/home-meeting";
+import { dDayLabel, daysUntil } from "@/lib/submission-countdown";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { queryDown } from "@/design/responsive";
 import type { MeetingTab, RecordMode } from "@/lib/record-view";
 import "./record-header.css";
 
@@ -119,6 +122,14 @@ export function RecordHeader({
         source: SOURCE_LABELS[meeting.sourceLabel ?? "other"] ?? "",
       })
     : meetingLabels[meeting.status];
+  // 시안 A: 준비 중인 다가오는 미팅에만 D-n을 붙여요(지난 날짜·서면·취소에는 없음).
+  const days =
+    !written && meeting.status === "preparing" && meeting.date
+      ? daysUntil(seoulToday(), meeting.date)
+      : null;
+  const phone = useMediaQuery(queryDown("sm"));
+  // PC는 주 행동 하나(녹음 시작)만 밖에 두고 '기록 남기기'는 ⋯ 메뉴로 옮겨요. 휴대폰 B안은 보조 단추로 보여요.
+  const offerMemo = mode === "prepare" && view === "prepare";
 
   return (
     <>
@@ -138,13 +149,15 @@ export function RecordHeader({
           </div>
         )}
         <div className="record-head-main">
-          <TitleEditor
-            value={meeting.title}
-            onSave={(title) => void update({ title })}
-          />
-          <div className="record-head-meta">
-            {/* 상태는 중립 배지(D-DS-16: 파랑·초록은 행동이 필요한 표시에만). 행동이 필요한 상태는 아래 띠가 맡아요. */}
+          <div className="record-head-titleline">
+            <TitleEditor
+              value={meeting.title}
+              onSave={(title) => void update({ title })}
+            />
+            {/* 상태는 제목 옆 중립 배지(D-DS-16: 파랑·초록은 행동이 필요한 표시에만). 행동이 필요한 상태는 아래 띠가 맡아요. */}
             <StatusBadge tone="neutral">{badge}</StatusBadge>
+          </div>
+          <div className="record-head-meta">
             <button
               type="button"
               className="record-head-when"
@@ -153,6 +166,9 @@ export function RecordHeader({
             >
               {when}
             </button>
+            {days !== null && days >= 0 && (
+              <span className="record-head-dday">{dDayLabel(days)}</span>
+            )}
             {collaborative && (
               <VisibilityField
                 compact
@@ -163,15 +179,17 @@ export function RecordHeader({
           </div>
         </div>
         <div className="record-head-actions">
-          {mode === "prepare" && view === "prepare" && (
+          {offerMemo && (
             <>
               <Button onClick={onStartRecording}>
                 <Icon name="mic" variant="fill" size={16} />
                 {t("녹음 시작")}
               </Button>
-              <Button variant="outline" onClick={() => onView("record")}>
-                {t("기록 남기기")}
-              </Button>
+              {phone && (
+                <Button variant="outline" onClick={() => onView("record")}>
+                  {t("기록 남기기")}
+                </Button>
+              )}
             </>
           )}
           {mode === "drafting" && (
@@ -206,6 +224,12 @@ export function RecordHeader({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              {offerMemo && !phone && (
+                <DropdownMenuItem onSelect={() => onView("record")}>
+                  <Icon name="edit" size={16} />
+                  {t("기록 남기기")}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onSelect={onEditInfo}>
                 <Icon name="edit" size={16} />
                 {t("기록 정보 편집")}

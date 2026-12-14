@@ -37,11 +37,14 @@ import { nextCadenceDate, readCadence } from "@/lib/recurrence";
 import { readMarkKind, type MarkKind } from "@/lib/mark-kinds";
 import { markKindOptions } from "@/components/recording/mark-kind-options";
 import { isImeComposing } from "@/lib/ime";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { queryUp } from "@/design/responsive";
 import {
   RecordingPanel,
   type TranscriptPick,
 } from "@/components/RecordingPanel";
 import { SortableList } from "@/components/meeting/SortableList";
+import { FileGlyph, fileTypeLabel } from "@/components/FileGlyph";
 import {
   SelectionToolbar,
   useTextareaSelection,
@@ -62,7 +65,12 @@ import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { EmptyState, InlineEmpty, PageHeader } from "@/components/common";
+import {
+  EmptyState,
+  InlineEmpty,
+  PageHeader,
+  SectionCount,
+} from "@/components/common";
 import { Icon } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace";
 import { useNavigationGuard } from "@/lib/navigation-guard";
@@ -133,6 +141,7 @@ export function MeetingsPage() {
   const { researchId = "", meetingId } = useParams();
   const { data, save } = useWorkspace();
   const navigate = useNavigate();
+  const wide = useMediaQuery(queryUp("sm"));
   const createBase = useRef<BaseRecord | null>(null);
   const [pageParams, setPageParams] = useSearchParams();
   const [creating, setCreating] = useState(false);
@@ -305,6 +314,9 @@ export function MeetingsPage() {
   return (
     <div
       className="meetings-frame"
+      // 시안 A(D-DS-17): PC는 바탕 위 회차 목록과 흰 본문 종이가 남은 높이를 채우고 각자 스크롤해요.
+      // 휴대폰은 B안(흰 머리 + 회색 바탕 카드)이라 기본 여백을 그대로 써요.
+      data-canvas-flush={wide ? "" : undefined}
       onDragOver={(event) => {
         if (event.dataTransfer.types.includes("Files")) event.preventDefault();
       }}
@@ -662,7 +674,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
   const preparedSet = new Set(meeting.preparedIds ?? []);
   const openPrepared = preparedQuestions.filter(
     (question) => question.status === "open",
-  ).length;
+  );
   // 연구 전체 결정의 연결(무엇을 바꿨고 무엇으로 바뀌었는지)에서 이 미팅 것만 고릅니다.
   const allDecisions = decisionLog(data.decisions, data.meetings, researchId);
   const decisions = allDecisions.filter(
@@ -1391,6 +1403,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                     <div className="section-heading">
                       <h2><Icon name="flag" size={16} variant="fill" />{t("이번 미팅에서 보여줄 결과")}</h2>
                       <Button variant="ghost" size="sm" onClick={beginPreparation}>
+                        <Icon name="edit" size={16} />
                         {t("준비 편집")}
                       </Button>
                     </div>
@@ -1408,21 +1421,22 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   <div className="preparation-columns">
                     <section className="surface preparation-questions">
                       <div className="section-heading">
-                        <h2>{t("물어볼 질문")}</h2>
+                        <h2>
+                          {t("물어볼 질문")}
+                          <SectionCount value={openPrepared.length} />
+                        </h2>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => openEntry("question")}
                         >
+                          <Icon name="plus" size={16} />
                           {t("질문 추가")}
                         </Button>
                       </div>
-                      {preparedQuestions.filter((q) => q.status === "open")
-                        .length ? (
+                      {openPrepared.length ? (
                         <SortableList
-                          items={preparedQuestions.filter(
-                            (q) => q.status === "open",
-                          )}
+                          items={openPrepared}
                           getKey={(question) => question.id}
                           label={t("물어볼 질문 순서")}
                           itemName={(question) => question.text.slice(0, 40)}
@@ -1443,22 +1457,24 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                               <div className="student-question-row">
                                 <p>{question.text}</p>
                               </div>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                aria-label={t("{title} 준비에서 빼기", {
-                                  title: question.text.slice(0, 40),
-                                })}
-                                onClick={() =>
-                                  void removeFromPreparation(
-                                    "questionIds",
-                                    question.id,
-                                  )
-                                }
-                              >
-                                <Icon name="close" size={15} />
-                              </Button>
                             </div>
+                          )}
+                          renderActions={(question) => (
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={t("{title} 준비에서 빼기", {
+                                title: question.text.slice(0, 40),
+                              })}
+                              onClick={() =>
+                                void removeFromPreparation(
+                                  "questionIds",
+                                  question.id,
+                                )
+                              }
+                            >
+                              <Icon name="close" size={14} />
+                            </Button>
                           )}
                         />
                       ) : (
@@ -1467,28 +1483,36 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                     </section>
                     <section className="surface">
                       <div className="section-heading">
-                        <h2>{t("보여줄 자료")}</h2>
+                        <h2>
+                          {t("보여줄 자료")}
+                          <SectionCount value={linkedVersions.length} />
+                        </h2>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={beginPreparation}
                         >
+                          <Icon name="plus" size={16} />
                           {t("자료 고르기")}
                         </Button>
                       </div>
                       {linkedVersions.length ? (
                         linkedVersions.map((version) => (
                           <Link
-                            className="student-simple-row"
+                            className="student-simple-row prepare-material"
                             key={version.id}
                             to={`/r/${researchId}/materials/${version.materialId}?version=${version.id}`}
                             state={back(meeting.title)}
                           >
-                            <span className="prepare-file"><Icon name="file" size={20} /></span>
+                            <FileGlyph fileName={version.fileName} />
                             <span className="grow">
                               <strong>{version.fileName}</strong>
                               <small>
-                                {t("파일 v{number}", { number: version.number })}
+                                {t("{type} · 버전 {number}", {
+                                  type:
+                                    fileTypeLabel(version.fileName) ?? t("파일"),
+                                  number: version.number,
+                                })}
                               </small>
                             </span>
                             <Icon name="arrow-up-right" size={15} />
@@ -1504,12 +1528,16 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                     </section>
                     <section className="surface">
                       <div className="section-heading">
-                        <h2>{t("할 일")}</h2>
+                        <h2>
+                          {t("할 일")}
+                          <SectionCount value={linkedTasks.length} />
+                        </h2>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={beginPreparation}
                         >
+                          <Icon name="plus" size={16} />
                           {t("할 일 고르기")}
                         </Button>
                       </div>
@@ -1550,9 +1578,12 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                                 {taskLabels[task.status]}
                               </span>
                             </Link>
+                            </div>
+                          )}
+                          renderActions={(task) => (
                             <Button
                               variant="ghost"
-                              size="icon-sm"
+                              size="icon-xs"
                               aria-label={t("{title} 준비에서 빼기", {
                                 title: task.title,
                               })}
@@ -1560,9 +1591,8 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                                 void removeFromPreparation("taskIds", task.id)
                               }
                             >
-                              <Icon name="close" size={15} />
+                              <Icon name="close" size={14} />
                             </Button>
-                            </div>
                           )}
                         />
                       ) : (
@@ -1878,6 +1908,15 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                     count: memo.length.toLocaleString(),
                   })}
                 </span>
+                {/* 메모 다음 걸음(시안 A): 정리 탭으로 넘어가 할 일·질문·결정을 고릅니다. */}
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={() => void changeTab("organize")}
+                >
+                  {t("정리하기")}
+                  <Icon name="arrow-right" size={16} />
+                </Button>
               </div>
             </section>
             <FoldableSide label={t("요약·피드백 열기")}>
@@ -1924,25 +1963,21 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           <div className="meeting-outcomes">
           <section className="surface">
             <div className="section-heading">
+              {/* 개수는 아직 여쭤볼(미해결) 질문만 셉니다. 해결한 줄은 아래에 '해결됨'으로 남아요. */}
               <h2>
                 {t("여쭤볼 것")}
-                {linkedQuestions.length > 0 && (
-                  <span className="meta">
-                    {" "}
-                    ·{" "}
-                    {t("미해결 {open} / 전체 {total}", {
-                      open: linkedQuestions.filter((q) => q.status === "open")
-                        .length,
-                      total: linkedQuestions.length,
-                    })}
-                  </span>
-                )}
+                <SectionCount
+                  value={
+                    linkedQuestions.filter((q) => q.status === "open").length
+                  }
+                />
               </h2>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => openEntry("question")}
               >
+                <Icon name="plus" size={16} />
                 {t("질문 추가")}
               </Button>
             </div>
@@ -2002,15 +2037,14 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
             <div className="section-heading">
               <h2>
                 {t("정한 것")}
-                {decisions.length > 0 && (
-                  <span className="meta"> · {decisions.length}</span>
-                )}
+                <SectionCount value={decisions.length} />
               </h2>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => openEntry("decision")}
               >
+                <Icon name="plus" size={16} />
                 {t("결정 추가")}
               </Button>
             </div>

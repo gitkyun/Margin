@@ -1,11 +1,22 @@
 @layer margin {
   /* 기록 머리(IA v2 04 §3) */
+  /* 시안 A 미팅 머리: 날짜 칸 · [제목 + 상태] / [날짜 | D-n] · 주 행동 + ⋯ */
   .record-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--spacing-8) var(--spacing-16);
     margin-bottom: var(--spacing-12);
+  }
+  .record-head-titleline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4) var(--spacing-8);
+    min-width: 0;
+  }
+  .record-head-titleline > .record-head-title {
+    min-width: 0;
   }
   .record-head-back {
     display: none;
@@ -30,7 +41,7 @@
     display: flex;
     flex: 1 1 12rem;
     flex-direction: column;
-    gap: var(--spacing-6);
+    gap: var(--spacing-4);
     min-width: 0;
   }
   /* 상세 화면 제목 하나(결정 C5): heading2 20/700 */
@@ -87,13 +98,31 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
   }
   .record-head-when:hover {
     background: var(--hover-fill);
+  }
+  /* D-n: 날짜 뒤 얇은 세로선 + 파란 글자(시안 A). 날짜가 행동을 부르는 표시라 파랑을 써요. */
+  .record-head-dday {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--brand);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .record-head-dday::before {
+    content: "";
+    width: 1px;
+    height: 0.75rem;
+    background: var(--line-strong);
   }
   .record-head-actions {
     display: flex;
@@ -120,25 +149,45 @@
     line-height: var(--typography-body2-lineHeight);
   }
 
+  /* 시안 A 날짜 칸: 위는 옅은 파랑 띠의 월, 아래는 큰 일(52×58). */
   .record-date-tile {
     flex: none;
     display: grid;
-    justify-items: center;
-    align-content: center;
+    grid-template-rows: auto 1fr;
     width: 3.25rem;
-    min-height: 3.5rem;
+    min-height: 3.625rem;
+    overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--radius-12);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    font-weight: 600;
+    background: var(--surface);
+    box-shadow: var(--shadow-paper);
     font-variant-numeric: tabular-nums;
   }
+  .record-date-tile span {
+    padding: var(--spacing-2) 0;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    font-weight: 700;
+    text-align: center;
+  }
   .record-date-tile strong {
+    display: grid;
+    place-items: center;
     color: var(--text);
-    font-size: var(--typography-heading2-fontSize);
-    line-height: var(--typography-heading2-lineHeight);
+    font-size: var(--typography-title3-fontSize);
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: var(--typography-title3-letterSpacing);
+  }
+  @media (width >= 768px) {
+    .record-head .record-head-title,
+    .record-head .record-head-title-input {
+      font-size: var(--typography-title3-fontSize);
+      line-height: var(--typography-title3-lineHeight);
+      letter-spacing: var(--typography-title3-letterSpacing);
+    }
   }
   @media (width < 768px) {
     .record-date-tile {

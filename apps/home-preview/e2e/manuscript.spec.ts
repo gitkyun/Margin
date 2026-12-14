@@ -103,9 +103,9 @@ for (const [width, height] of [
         });
       }, theme === "dark");
       await page.goto(`/r/${RESEARCH_ID}/meetings`);
-      // D17: 미팅이 0건이어도 미팅 목록에 ‘검토 요청’이 있어요.
+      // D17: 미팅이 0건이어도 미팅 목록에 ‘검토 요청’이 있어요(시안 A: 목록 맨 아래).
       await page
-        .locator(".record-list-actions")
+        .locator(".record-list-foot")
         .getByRole("button", { name: "검토 요청", exact: true })
         .click({ timeout: 8000 });
       const dialog = page.locator(".manuscript-dialog");

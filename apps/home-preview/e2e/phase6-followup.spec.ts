@@ -28,7 +28,9 @@ test("예전 월별 보기 주소에서 날짜가 없는 단계를 편집하고 
     page.getByRole("heading", { name: "날짜를 확인할 단계" }),
   ).toBeVisible();
   await page.goto(base + "/meetings");
-  await page.getByRole("link", { name: "연구 달력 보기" }).click();
+  // 시안 A: 연구 달력은 회차 목록 머리의 보기 메뉴(거르기 단추) 안에 있어요.
+  await page.getByRole("button", { name: "기록 보기 고르기" }).click();
+  await page.getByRole("menuitem", { name: "연구 달력 보기" }).click();
   await expect(page).toHaveURL(/\/flow\?tab=calendar$/);
   await expect(page.locator(".rms-calendar")).toBeVisible();
 });

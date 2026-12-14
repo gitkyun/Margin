@@ -171,6 +171,11 @@ export function InlineEmpty({
     </p>
   );
 }
+/** 구획 제목 옆 개수(시안 A, 파란 숫자). 0이면 그리지 않아요. 아래 빈 안내가 대신 말해요. */
+export function SectionCount({ value }: { value: number }) {
+  return value > 0 ? <span className="section-count">{value}</span> : null;
+}
+
 /**
  * 글자형 링크(열기 →, 추가 +, 목록 보기). 모양은 styles.css의 `.text-link` 하나입니다.
  * `external`이면 새 탭으로 엽니다.

@@ -119,6 +119,24 @@
   letter-spacing: var(--typography-caption1-letterSpacing);
 }
 
+/* 미팅 준비 '지난 기록에서' 막대(시안 A, 회색 단추): 내용은 왼쪽부터, 펼침 표시는 오른쪽 끝(배치만). */
+.prepare-history .record-side-fold[data-slot="button"] {
+  justify-content: flex-start;
+}
+.prepare-history .record-side-fold[data-slot="button"] > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+/* 미팅 칸이 넓으면 지난 기록을 오른쪽 열에 펼쳐 두므로 막대를 숨깁니다(record-side.css D9 경곗값과 같음). */
+@container meeting (width >= 52.75rem) {
+  .prepare-history .record-side-fold[data-slot="button"] {
+    display: none;
+  }
+}
+
 /* 좁은 화면에서 숨기는 Montage 버튼: 레이어 안 display:none은 Montage display를 이기지 못합니다. */
 @media (max-width: 767px) {
   .student-task-row > [data-slot="button"] {

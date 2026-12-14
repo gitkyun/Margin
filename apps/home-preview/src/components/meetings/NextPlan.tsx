@@ -7,6 +7,7 @@ import { useTaskRowMotion } from "@/components/task-row-motion";
 import { QuickTaskInput, TaskRow } from "@/components/tasks/TaskRow";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
+import { SectionCount } from "@/components/common";
 import { recordItems } from "@/lib/record-view";
 import { seoulToday } from "@/lib/home-meeting";
 import { SuggestionRows, type Organize } from "./OrganizeParts";
@@ -70,12 +71,14 @@ export function NextPlan({
       <div className="section-heading">
         <h2 id="next-plan-heading">
           {t("다음 미팅까지")}
+          <SectionCount value={tasks.length} />
           {next?.date && (
             <span className="next-plan-date">{formatDate(next.date)}</span>
           )}
         </h2>
         {!adding && (
           <Button size="sm" variant="ghost" onClick={() => setAdding(true)}>
+            <Icon name="plus" size={16} />
             {t("할 일 추가")}
           </Button>
         )}

@@ -512,6 +512,19 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
 
   if (!carried.length && !openQuestions.length && !previous) return null;
 
+  // 접힌 줄에는 직전 기록의 첫 문장을 보여 줘요(시안 A). 메모가 없으면 회차 이름, 기록이 없으면 넘어온 개수.
+  const memoLine = previous?.memo
+    ?.split("\n")
+    .map((line) => line.trim())
+    .find(Boolean)
+    ?.split(/(?<=[.?!。])\s+/)[0];
+  const preview =
+    memoLine ||
+    previous?.title ||
+    (carried.length
+      ? t("넘어온 할 일 {count}개", { count: carried.length })
+      : t("열린 질문 {count}개", { count: openQuestions.length }));
+
   const history = (
     <aside className="record-side" aria-label={t("지난 기록에서")}>
       <h2 className="record-side-title">{t("지난 기록에서")}</h2>
@@ -605,9 +618,10 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
 
   return (
     <div className="record-side-slot prepare-history" data-open={open || undefined}>
+      {/* 회색 면 막대(시안 A): 칠은 Montage 회색 단추(secondary)가 그리고, 마진 CSS는 배치만 정합니다. */}
       <Button
         type="button"
-        variant="ghost"
+        variant="secondary"
         fullWidth
         className="record-side-fold"
         aria-controls={regionId}
@@ -616,7 +630,7 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
       >
         <Icon name="history" size={16} />
         {t("지난 기록에서")}
-        {previous && <span className="history-preview">{previous.title}</span>}
+        <span className="history-preview">{preview}</span>
         <Icon name={open ? "chevron-up" : "chevron-down"} size={16} />
       </Button>
       <div className="record-side-slot-body" id={regionId}>
