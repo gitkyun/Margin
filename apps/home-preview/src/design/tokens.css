@@ -85,6 +85,8 @@
   --panel-shadow: none;
   --raise-shadow: none;
   --shadow-pop: var(--shadow-s2);
+  /* 시안 A 종이(본문·옆 창·카드)의 옅은 그림자. 어둡게에서는 바탕과 종이의 면 색 차이가 구분을 맡습니다. */
+  --shadow-paper: 0 2px 5px rgba(var(--semantic-static-black-rgb), var(--opacity-5));
 
   /* 앱 배치 값(색 아님) */
   /* 목록 위 도구 줄의 찾기·고르기 칸: Montage TextField·Select medium과 같은 40/12 */

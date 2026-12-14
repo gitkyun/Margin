@@ -10,8 +10,7 @@
    * 큰 화면 배율(html[data-ui-wide])에서는 모서리 반지름도 배율을 따릅니다.
    */
   :root {
-    --ia-paper-shadow: 0 2px 5px
-      rgba(var(--semantic-static-black-rgb), var(--opacity-5));
+    --ia-paper-shadow: var(--shadow-paper);
     --radius-shell-paper: var(--radius-16);
   }
   @media screen {
@@ -1105,10 +1104,6 @@
       flex-direction: row-reverse;
       padding: var(--ia-gap) var(--ia-panel-gutter) calc(var(--ia-gap) + var(--dock-height, 0px)) 0;
     }
-    .ia-shell[data-panel-side="left"] .ia-rail,
-    .ia-shell[data-panel-side="left"] .margin-panel {
-      box-shadow: inset -1px 0 0 0 var(--line);
-    }
   }
   @media (min-width: 1200px) {
     .ia-shell[data-panel-side="left"]:not(.ia-shell-outside) .ia-panel-frame {
@@ -1246,7 +1241,7 @@
     }
   }
 
-  /* 시안 A 데스크톱 틀 최종 보정: 상단 줄은 화면 전체 폭 60px 흰 줄, 레일·옆 창 왼쪽 배치도 테두리 없는 종이 방식을 따릅니다. */
+  /* 시안 A 데스크톱 틀 최종 보정: 상단 줄은 화면 전체 폭 60px 흰 줄입니다(왼쪽 배치도 같음). */
   @media (min-width: 768px) {
     .app-shell.floating-workspace.ia-shell .ia-topbar,
     .app-shell.floating-workspace.ia-shell[data-panel-side="left"] .ia-topbar {
@@ -1254,10 +1249,6 @@
       padding: 0 var(--spacing-20) 0 var(--spacing-24);
       background: var(--surface);
       box-shadow: var(--ia-topbar-edge);
-    }
-    .app-shell.floating-workspace.ia-shell[data-panel-side="left"] .ia-rail,
-    .app-shell.floating-workspace.ia-shell[data-panel-side="left"] .margin-panel {
-      box-shadow: none;
     }
   }
 }
