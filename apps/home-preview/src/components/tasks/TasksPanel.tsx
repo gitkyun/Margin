@@ -5,21 +5,26 @@ import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Tabs } from "@/components/ui/tabs";
 import { Icon } from "@/components/icons";
 import { useTaskRowMotion } from "@/components/task-row-motion";
 import { useWorkspace } from "@/lib/workspace";
 import { useTaskCompletion } from "@/lib/use-task-completion";
+import { remainingFeedback } from "@/lib/feedback-progress";
 import { seoulToday } from "@/lib/home-meeting";
 import { friendlyError } from "@/lib/supabase";
-import { groupTasks, taskSource } from "@/lib/task-groups";
+import { writingDocumentId } from "@/lib/side-panel";
+import { groupTasks, taskSource, taskReviewExcerpt } from "@/lib/task-groups";
 import { documentTasks } from "@/lib/doc-margin";
 import { recordBase, type Task } from "@/lib/domain";
-import { QuickTaskInput, TaskRow } from "./TaskRow";
+import { FeedbackRow, QuickTaskInput, TaskRow } from "./TaskRow";
 import "./tasks.css";
 
+type PanelTab = "all" | "tasks" | "feedback";
+
 /**
- * 할 일 창(IA v2 P2, 06 §3.2). 다른 화면을 보면서 남은 할 일을 체크하는 간단한 보기입니다.
- * 묶음은 기한 지남 / 오늘 / 이번 주 / 그 뒤(접힘). 필터·피드백 탭은 두지 않습니다.
+ * 할 일 창(IA v2 P2, 시안 A). 머리 아래 밑줄 탭(모두·할 일·피드백, 숫자 없음),
+ * 기한 묶음과 피드백, 하단 고정 '할 일 전체 보기 ↗'를 둡니다.
  */
 export function TasksPanel({
   researchId,
@@ -32,12 +37,15 @@ export function TasksPanel({
   const { pathname, search } = useLocation();
   const completion = useTaskCompletion(save);
   const rowMotion = useTaskRowMotion();
+  const [tab, setTab] = useState<PanelTab>("all");
   const [adding, setAdding] = useState(false);
   const [showLater, setShowLater] = useState(false);
   const today = seoulToday();
   const feedback = data.feedback.filter(
     (item) => item.researchId === researchId,
   );
+  const activeFeedback = feedback.filter((item) => !item.archivedAt);
+  const openFeedback = remainingFeedback(activeFeedback, data);
   const meetings = data.meetings.filter(
     (meeting) => meeting.researchId === researchId,
   );
@@ -49,7 +57,7 @@ export function TasksPanel({
         completion.held.has(task.id) ||
         completion.recent.has(task.id)),
   );
-  const documentId = pathname.match(/\/docs\/w\/([^/]+)\/?$/)?.[1];
+  const documentId = writingDocumentId(pathname);
   const activeDocument = data.documents.find(
     (doc) => doc.researchId === researchId && doc.id === documentId && !doc.archivedAt,
   );
@@ -92,101 +100,163 @@ export function TasksPanel({
     }
   }
 
+  function startAdding() {
+    if (tab === "feedback") setTab("tasks");
+    setAdding(true);
+  }
+
   const row = (task: Task) => (
     <TaskRow
       key={task.id}
       task={task}
       today={today}
-      source={taskSource(task, feedback, meetings)}
+      source={taskSource(task, feedback, meetings, data)}
+      excerpt={taskReviewExcerpt(task, data)}
       completion={completion}
       rowMotion={rowMotion}
     />
   );
 
+  const showTasks = tab !== "feedback";
+  const showFeedback = tab !== "tasks";
+  const isEmpty =
+    tab === "feedback"
+      ? !openFeedback.length
+      : tab === "tasks"
+        ? !open.length
+        : !open.length && !openFeedback.length;
+
   return (
     <section className="tasks-panel" aria-labelledby="tasks-panel-heading">
-      <header className="tasks-panel-head">
-        <h2 id="tasks-panel-heading">{t("할 일")}</h2>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("할 일 추가")}
-          onClick={() => setAdding(true)}
-        >
-          <Icon name="plus" size={18} />
-        </Button>
-        <Button variant="ghost" size="icon-sm" asChild>
-          <Link to={`/r/${researchId}/tasks`} aria-label={t("할 일 화면에서 보기")} title={t("할 일 화면에서 보기")}>
-            <Icon name="arrow-up-right" size={18} />
-          </Link>
-        </Button>
-        <PanelModeActions />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="ia-panel-close"
-          aria-label={t("할 일 창 닫기")}
-          onClick={onClose}
-        >
-          <Icon name="close" size={18} />
-        </Button>
-      </header>
-      {adding && (
-        <QuickTaskInput onAdd={add} onClose={() => setAdding(false)} details={{ researchId, documentId: activeDocument?.id }} />
-      )}
-      {activeDocument && (
-        <section className="tasks-group">
-          <h3 className="tasks-panel-group">
-            {t("이 원고의 할 일")}
-            <span>{local.length}</span>
-          </h3>
-          <Link className="item-detail-link" to={`?${feedbackQuery}`}>
-            {t("피드백 가져오기")}
-            <Icon name="chevron-right" size={14} />
-          </Link>
-          {local.length ? (
-            <AnimatePresence initial={false}>{local.map(row)}</AnimatePresence>
-          ) : (
-            <p className="item-detail-empty">{t("이 원고에 연결된 할 일이 없어요.")}</p>
-          )}
-        </section>
-      )}
-      {near.map((group) => (
-        <section key={group.key} className="tasks-group">
-          <h3 className="tasks-panel-group">
-            {group.label}
-            <span>{group.tasks.length}</span>
-          </h3>
-          <AnimatePresence initial={false}>
-            {group.tasks.map(row)}
-          </AnimatePresence>
-        </section>
-      ))}
-      {later.length > 0 && (
-        <section className="tasks-group">
-          <button
-            type="button"
-            className="tasks-finished-toggle"
-            aria-expanded={showLater}
-            onClick={() => setShowLater(!showLater)}
+      <div className="panel-toolbar">
+        <header className="tasks-panel-head panel-head">
+          <h2 id="tasks-panel-heading">{t("할 일")}</h2>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("할 일 추가")}
+            onClick={startAdding}
           >
-            <Icon
-              name={showLater ? "chevron-down" : "chevron-right"}
-              size={16}
-            />
-            {t("그 뒤 {count}개", { count: later.length })}
-          </button>
-          {showLater && (
-            <AnimatePresence initial={false}>{later.map(row)}</AnimatePresence>
-          )}
-        </section>
-      )}
-      {!open.length && (
-        <div className="panel-empty">
-          <Icon name="tasks" size={24} variant="fill" />
-          <p>{t("남은 할 일이 없어요.")}</p>
+            <Icon name="plus" size={18} />
+          </Button>
+          <PanelModeActions />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="ia-panel-close"
+            aria-label={t("할 일 창 닫기")}
+            onClick={onClose}
+          >
+            <Icon name="close" size={18} />
+          </Button>
+        </header>
+        <div className="tasks-panel-tabs">
+          <Tabs
+            label={t("할 일 보기")}
+            value={tab}
+            onChange={(value) => setTab(value as PanelTab)}
+            options={[
+              { value: "all", label: t("모두") },
+              { value: "tasks", label: t("할 일") },
+              { value: "feedback", label: t("피드백") },
+            ]}
+          />
         </div>
-      )}
+      </div>
+      <div className="tasks-panel-body">
+        {adding && (
+          <QuickTaskInput
+            onAdd={add}
+            onClose={() => setAdding(false)}
+            details={{ researchId, documentId: activeDocument?.id }}
+          />
+        )}
+        {showTasks && activeDocument && (
+          <section className="tasks-group">
+            <h3 className="tasks-panel-group">
+              {t("이 원고의 할 일")}
+              <span>{local.length}</span>
+            </h3>
+            <Link className="item-detail-link" to={`?${feedbackQuery}`}>
+              {t("피드백 가져오기")}
+              <Icon name="chevron-right" size={14} />
+            </Link>
+            {local.length ? (
+              <AnimatePresence initial={false}>{local.map(row)}</AnimatePresence>
+            ) : (
+              <p className="item-detail-empty">
+                {t("이 원고에 연결된 할 일이 없어요.")}
+              </p>
+            )}
+          </section>
+        )}
+        {showTasks &&
+          near.map((group) => (
+            <section key={group.key} className="tasks-group">
+              <h3 className="tasks-panel-group">
+                {group.label}
+                <span>{group.tasks.length}</span>
+              </h3>
+              <AnimatePresence initial={false}>
+                {group.tasks.map(row)}
+              </AnimatePresence>
+            </section>
+          ))}
+        {showTasks && later.length > 0 && (
+          <section className="tasks-group">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="tasks-finished-toggle"
+              aria-expanded={showLater}
+              onClick={() => setShowLater(!showLater)}
+            >
+              <Icon
+                name={showLater ? "chevron-down" : "chevron-right"}
+                size={16}
+              />
+              {t("그 뒤 {count}개", { count: later.length })}
+            </Button>
+            {showLater && (
+              <AnimatePresence initial={false}>{later.map(row)}</AnimatePresence>
+            )}
+          </section>
+        )}
+        {showFeedback && openFeedback.length > 0 && (
+          <section className="tasks-group">
+            {tab === "all" && (
+              <h3 className="tasks-panel-group">
+                {t("피드백")}
+                <span>{openFeedback.length}</span>
+              </h3>
+            )}
+            {openFeedback.map((item) => (
+              <FeedbackRow key={item.id} data={data} feedback={item} />
+            ))}
+          </section>
+        )}
+        {isEmpty && (
+          <div className="panel-empty">
+            <Icon
+              name={tab === "feedback" ? "feedback" : "tasks"}
+              size={20}
+              variant={tab === "feedback" ? "line" : "fill"}
+            />
+            <p>
+              {tab === "feedback"
+                ? t("남은 피드백이 없어요.")
+                : t("남은 할 일이 없어요.")}
+            </p>
+          </div>
+        )}
+      </div>
+      <footer className="tasks-panel-foot">
+        <Link className="tasks-panel-all" to={`/r/${researchId}/tasks`}>
+          <span>{t("할 일 전체 보기")}</span>
+          <Icon name="arrow-up-right" size={16} />
+        </Link>
+      </footer>
     </section>
   );
 }

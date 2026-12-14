@@ -168,7 +168,7 @@ export function DocTabsFrame({
 
   return (
     <>
-      <nav ref={tabBar} className="doc-tabs" aria-label={t("열어 둔 글·자료")}>
+      <nav ref={tabBar} className="doc-tabs" aria-label={t("열어 둔 글과 자료")}>
         <Link
           className="doc-tabs-list"
           to={listHref}

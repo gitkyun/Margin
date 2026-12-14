@@ -35,6 +35,7 @@ import {
 import type { PanelLayerState } from "@/lib/use-panel-nav";
 import { TopBar } from "./shell/TopBar";
 import { SideRail } from "./shell/SideRail";
+import { shellSurfaceForPath } from "./shell/shell-menus";
 import { ProductFeedbackDialog } from "./shell/ProductFeedbackDialog";
 import { ItemDetail } from "./item-detail/ItemDetail";
 import { TasksPanel } from "./tasks/TasksPanel";
@@ -52,8 +53,7 @@ import { FeedbackCreateHost } from "./feedback/FeedbackCreateHost";
 import { PollCreateHost } from "./meetings/PollCreate";
 import { useCloseDetail, useDetailRef } from "@/lib/item-detail";
 import { usePanelFocus } from "@/lib/panel-focus";
-import { usePrepareLeave } from "@/lib/navigation-guard";
-import { useConfirm } from "./ConfirmDialog";
+import { useLogout } from "./LogoutDraftsDialog";
 import {
   contextualRailItems,
   contextualRailTab,
@@ -71,7 +71,6 @@ import {
   type MaterialsOpen,
   type SidePanelTab,
 } from "@/lib/side-panel";
-import { MobileTabBar } from "./shell/MobileTabBar";
 import { MobileLayerHead, type AssistantView } from "./shell/MobileLayerHead";
 import { pendingSuggestions } from "@/lib/assistant-runs";
 import { BottomDock } from "./shell/BottomDock";
@@ -97,6 +96,7 @@ import { useGoShortcuts } from "@/lib/use-go-shortcuts";
 import { Button } from "./ui/button";
 import { EmptyState, LoadingState } from "./common";
 import { useWorkspace } from "@/lib/workspace";
+import { canEditResearch } from "@/lib/review-permissions";
 import { useAnnounceShell } from "@/lib/shell-presence";
 import { friendlyError } from "@/lib/supabase";
 import { offlineBannerText } from "@/lib/offline-copy";
@@ -133,16 +133,14 @@ const activityTitles: Record<string, string> = {
   // i18n-ignore: 서버에 저장된 알림 제목(자료)
   "시간 조율이 취소되었습니다": t("시간 조율을 취소했어요"),
 };
-function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: boolean; researchId?: string; onFeedback(): void }) {
-  const { user, mode, signOut } = useWorkspace();
+function AccountMenu({ incomingOnly, researchId, phone, onFeedback }: { incomingOnly: boolean; researchId?: string; phone: boolean; onFeedback(): void }) {
+  const { user } = useWorkspace();
   const navigate = useNavigate();
   const openSettings = useOpenSettings();
   const { theme, setTheme } = useTheme();
   const [attempt, setAttempt] = useState(0);
   const menuId = useId();
-  const prepareLeave = usePrepareLeave();
-  const [confirmDialog, confirm] = useConfirm();
-  const signingOut = useRef(false);
+  const [logoutDialog, logout] = useLogout();
   useEffect(() => {
     if (!attempt) return;
     const frame = requestAnimationFrame(() => {
@@ -154,34 +152,13 @@ function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: b
     return () => cancelAnimationFrame(frame);
   }, [attempt, menuId]);
   async function leave() {
-    if (signingOut.current) return;
-    signingOut.current = true;
-    try {
-      const draft = prepareLeave?.();
-      if (draft?.busy) {
-        toast.info(t("아직 저장하는 중이에요"));
-        return;
-      }
-      if (draft?.active && !(await confirm({
-        title: t("로그아웃할까요?"),
-        description: t("저장하지 않은 내용은 사라져요."),
-        confirmLabel: t("로그아웃"),
-        destructive: true,
-      })))
-        return;
-      if (mode === "connected") await signOut();
-      draft?.discard();
-      navigate("/login");
-    } catch (error) {
-      toast.error(friendlyError(error));
-    } finally {
-      signingOut.current = false;
-      setAttempt((value) => value + 1);
-    }
+    await logout();
+    // 로그아웃하지 않고 남았으면(저장 중·초안 확인) 메뉴를 닫고 계정 버튼으로 초점을 돌립니다.
+    setAttempt((value) => value + 1);
   }
   return (
     <>
-      {confirmDialog}
+      {logoutDialog}
       {/* 12-02 재설계: 자주 쓰는 셋만 남겼어요. 연구 목록·휴지통은 연구 전환 메뉴와 목록 화면에,
           AI·사용량·화면 배치는 설정 안 탭에 있어요. */}
       <AccountMenuPanel
@@ -193,6 +170,15 @@ function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: b
         theme={theme}
         onThemeChange={setTheme}
         items={[
+          ...(phone && researchId && !incomingOnly
+            ? [
+                {
+                  label: t("연구 전환"),
+                  icon: "grid",
+                  onSelect: () => navigate("/r"),
+                },
+              ]
+            : []),
           {
             label: t("설정"),
             icon: "settings",
@@ -209,7 +195,7 @@ function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: b
             onSelect: onFeedback,
           },
           // 작업 화면 바닥글은 12-05에 뺐어요(QA-51). 문의는 위 '의견 보내기', 개인정보 안내는 여기서 열어요.
-          { label: t("자료·개인정보 안내"), icon: "lock", onSelect: () => navigate("/privacy") },
+          { label: t("자료와 개인정보 안내"), icon: "lock", onSelect: () => navigate("/privacy") },
         ]}
         onSignOut={() => void leave()}
       />
@@ -218,7 +204,7 @@ function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: b
 }
 /** 사이드 창이 본문을 미는 최소 폭. 이보다 좁으면 본문 위에 겹쳐 뜹니다(IA v2 02 §1.2). */
 const OVERLAY_PANEL_QUERY = queryDown("lg");
-/** 휴대폰: 메뉴는 아래 탭, 사이드 창은 탭처럼 여닫는 층(02 §6, D16) */
+/** 휴대폰: 아래 탭 없이 홈에서 들어가고(D21 M1), 사이드 창은 위 막대 [연구 도우미]로 여닫는 층(02 §6, D16) */
 const PHONE_QUERY = queryDown("sm");
 /** 사이드 창이 넓게(440) 열리는 화면: 글 편집, 자료 보기(02 §1.1) */
 const WIDE_PANEL_ROUTE =
@@ -448,17 +434,13 @@ export function WorkspaceShell({
       setRailTab(railSelection.beforeCitations ?? lastPanelTab());
     } else setRailTab(null);
   }, [location.pathname, overlayPanel]);
-  const onHomePage = /^\/r\/[^/]+\/?$/.test(location.pathname);
   // 할 일 화면에서 사이드 창도 '할 일'이면 같은 목록이 두 번 보여요. 할 일 화면에 들어올 때 결정·질문으로 바꿔 보여 줍니다
   // (들어온 뒤 사람이 다시 '할 일'을 고르면 그대로 둬요. 고른 탭 기억은 바꾸지 않아요).
   const onTasksPage = /^\/r\/[^/]+\/tasks\/?$/.test(location.pathname);
   useEffect(() => {
-    if (railTab === "tasks") {
-      if (onHomePage) setRailTab("assistant");
-      else if (onTasksPage) setRailTab("log");
-    }
+    if (onTasksPage && railTab === "tasks") setRailTab("log");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onTasksPage, onHomePage]);
+  }, [onTasksPage]);
   // 주소의 ?panel=(예전 /assistant 주소, 홈·명령·단축키)로 사이드 창 탭을 엽니다(01 §3.3).
   // 겹쳐 뜬 창이 화면 이동으로 닫힌 뒤에 열도록 위 효과 다음에 둡니다. 연 뒤 주소에서 값을 지웁니다.
   const [assistantRequest, setAssistantRequest] =
@@ -489,14 +471,23 @@ export function WorkspaceShell({
     // 상시 탭을 직접 고를 때는 자동 전환을 다시 실행하지 않습니다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [railContextKey]);
-  // 휴대폰 층(02 §6, D16): 아래 탭 '연구 도우미'로 열 때 주소를 하나 쌓아(`state.layer = 'panel'`) 뒤로 가기로 닫습니다.
+  // 휴대폰 층(02 §6, D16): 위 막대 [연구 도우미]로 열 때 주소를 하나 쌓아(`state.layer = 'panel'`) 뒤로 가기로 닫습니다.
   // 쌓은 주소에서 벗어나면(뒤로 가기·다른 칸) 층을 닫습니다. 마지막에 본 세그먼트를 기억합니다.
   const [assistantView, setAssistantView] = useState<AssistantView>("chat");
   const layerPushed = useRef(false);
   const atLayerEntry = () =>
     (location.state as PanelLayerState | null)?.layer === "panel";
   useEffect(() => {
-    if (!layerPushed.current || atLayerEntry()) return;
+    if (atLayerEntry()) {
+      // 층 자리로 돌아왔는데(층에서 연 상세를 닫음, 층에서 간 화면에서 뒤로) 층이 닫혀 있으면 다시 엽니다.
+      // 그래야 뒤로 가기 한 번이 늘 화면 하나를 되돌리고, 빈 단계가 남지 않아요.
+      if (phone && !layerPushed.current) {
+        layerPushed.current = true;
+        setRailTab(lastLayerSegment());
+      }
+      return;
+    }
+    if (!layerPushed.current) return;
     layerPushed.current = false;
     setRailTab(null);
   }, [location.key]);
@@ -507,6 +498,8 @@ export function WorkspaceShell({
     setRailTab(lastLayerSegment());
     if (layerPushed.current) return;
     layerPushed.current = true;
+    // 이미 층 자리(뒤로 와서 닿은 자리)에 있으면 주소를 더 쌓지 않아요.
+    if (atLayerEntry()) return;
     navigate(
       {
         pathname: location.pathname,
@@ -547,7 +540,7 @@ export function WorkspaceShell({
         at: Date.now(),
       });
     // 휴대폰에서 층의 세그먼트를 연 주소(홈 바로가기 줄 등)는 그 주소 자리를 층 자리로 바꿔
-    // 아래 탭으로 연 것처럼 뒤로 가기로 닫힙니다(02 §6, D16).
+    // [연구 도우미]로 연 것처럼 뒤로 가기로 닫힙니다(02 §6, D16).
     const asLayer = available && phone && isLayerSegment(request.tab);
     if (asLayer) layerPushed.current = true;
     navigate(
@@ -565,14 +558,18 @@ export function WorkspaceShell({
     );
   }, [location.search, research?.id]);
   // 겹쳐 뜬 사이드 창은 뒤를 가리지 않고, 바깥을 누르면 닫힙니다(D15).
+  // 휴대폰 위 막대의 옆 창 단추는 스스로 여닫으므로 빼요. 빼지 않으면 누를 때 닫혔다가 클릭에서 다시 열려요.
+  // 휴대폰 층은 위 막대 아래를 모두 덮어서 바깥이 위 막대뿐이에요. 위 막대를 눌러도 닫지 않고
+  // [×]·위 막대 옆 창 단추·뒤로 가기·화면 이동으로만 닫아, 쌓아 둔 주소와 어긋나지 않게 합니다.
+  const phoneLayerOpen = !!(phone && inResearch && isLayerSegment(railTab));
   useEffect(() => {
-    if (!overlapsMain || !railTab || focusPanel) return;
+    if (!overlapsMain || !railTab || focusPanel || phoneLayerOpen) return;
     const onPointer = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
       if (
         target.closest(
-          ".margin-panel, .ia-rail, .ia-tab-assistant, .margin-panel-resizer, [data-radix-popper-content-wrapper], [role='dialog'], [role='menu'], [role='listbox']",
+          ".margin-panel, .ia-rail, .ia-tab-assistant, .ia-topbar-panel-trigger, .margin-panel-resizer, [data-radix-popper-content-wrapper], [role='dialog'], [role='menu'], [role='listbox']",
         )
       )
         return;
@@ -580,7 +577,7 @@ export function WorkspaceShell({
     };
     document.addEventListener("pointerdown", onPointer);
     return () => document.removeEventListener("pointerdown", onPointer);
-  }, [overlapsMain, railTab, focusPanel]);
+  }, [overlapsMain, railTab, focusPanel, phoneLayerOpen]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -627,13 +624,7 @@ export function WorkspaceShell({
         </Button>
       </div>
     );
-  const canComposeReview = !!research && !research.archivedAt && (
-    research.ownerId === user.id ||
-    data.members.some((member) =>
-      member.researchId === research.id && member.userId === user.id &&
-      member.status === "active" && member.role === "editor",
-    )
-  );
+  const canComposeReview = canEditResearch(research, user.id, data);
   railRef.current = { railTab, inResearch };
   const detailOpen = inResearch && !!detail;
   const tasksOpen = inResearch && railTab === "tasks";
@@ -644,8 +635,7 @@ export function WorkspaceShell({
   const railOpen =
     tasksOpen || logOpen || assistantOpen || materialsOpen || translateOpen || (inResearch && railTab === "citations" && !!writingDocument);
   // 휴대폰에서 세그먼트(연구 도우미·결정·질문·자료) 중 하나가 열려 있으면 층입니다.
-  const layerSegment =
-    phone && inResearch && isLayerSegment(railTab) ? railTab : null;
+  const layerSegment = phoneLayerOpen ? railTab : null;
   const panelShown = detailOpen || railOpen;
   // 닫히는 동안 마지막 탭을 그리되, 창 전체는 즉시 조작할 수 없게 합니다.
   const visibleRailTab = inResearch
@@ -653,6 +643,7 @@ export function WorkspaceShell({
       ? railTab
       : railSelection.closing
     : null;
+  const mainSurface = shellSurfaceForPath(location.pathname);
   return (
     <ActivePdfProvider value={pdfContext}>
     <div
@@ -672,6 +663,7 @@ export function WorkspaceShell({
       </a>
       <TopBar
         data={data}
+        userId={user.id}
         researchId={inResearch ? researchId : undefined}
         researchName={research?.name}
         incomingOnly={incomingOnly}
@@ -680,11 +672,25 @@ export function WorkspaceShell({
         totalUnread={totalUnread}
         onSearch={() => setSearch(true)}
         onNotifications={() => setNotifications(true)}
-        account={<AccountMenu incomingOnly={incomingOnly} researchId={researchId} onFeedback={() => setFeedbackOpen(true)} />}
+        account={<AccountMenu incomingOnly={incomingOnly} researchId={inResearch ? researchId : undefined} phone={phone} onFeedback={() => setFeedbackOpen(true)} />}
+        assistantOpen={!!layerSegment || detailOpen}
+        // 시안 휴대폰 머리: 홈을 포함한 연구 안 모든 화면에서 상단 옆 창 단추로 옆 창 층을 여닫습니다.
+        // 항목 상세가 옆 창 자리를 덮고 있으면 단추는 '닫기'이고, 누르면 상세만 닫아요(데스크톱 옆 창 단추와 같은 규칙).
+        // 층에서 연 상세였으면 닫힌 뒤 층으로 돌아갑니다(위 층 자리 효과).
+        onAssistant={
+          inResearch && !incomingOnly && phone
+            ? () => {
+                if (detailOpen) closeDetail();
+                else if (layerSegment) closeLayer();
+                else openLayer();
+              }
+            : undefined
+        }
       />
       <div className="ia-body workspace-body">
         <div
           className="main-shell"
+          data-surface={mainSurface}
           ref={mainShell}
           inert={focusPanel}
           style={focusPanel ? { width: focusMainWidth.current } : undefined}
@@ -710,6 +716,7 @@ export function WorkspaceShell({
         >
           {panelShown && !focusPanel && (
             <PanelResizer
+              panelId="margin-panel"
               side={panelSide}
               width={wideMode ? effectiveWideWidth : panelWidth}
               minWidth={wideMode ? WIDE_MIN_WIDTH : undefined}
@@ -720,7 +727,7 @@ export function WorkspaceShell({
               onDraggingChange={setPanelResizing}
               currentWidth={() =>
                 document.querySelector<HTMLElement>(".margin-panel")
-                  ?.offsetWidth ?? 312
+                  ?.offsetWidth ?? 304
               }
             />
           )}
@@ -752,6 +759,8 @@ export function WorkspaceShell({
                         at: Date.now(),
                       })
                     }
+                    // 휴대폰은 아래 탭이 없어(D21 M1) 층 머리에서 닫습니다.
+                    onClose={closeLayer}
                   />
                 )}
                 {/* 각 탭이 자기 스크롤과 입력 상태를 유지합니다(02 §4.2). */}
@@ -893,20 +902,19 @@ export function WorkspaceShell({
         )}
       </div>
       {feedbackOpen && <ProductFeedbackDialog onClose={() => setFeedbackOpen(false)} />}
+      {/* 휴대폰은 아래 탭 없이(M1, D21) 녹음 막대만 아래에 둡니다. */}
       <BottomDock>
-        <MiniRecorder />
-        {inResearch && !incomingOnly && (
-          <MobileTabBar
-            researchId={researchId}
-            assistantOpen={!!layerSegment}
-            onAssistant={() => (layerSegment ? closeLayer() : openLayer())}
-          />
-        )}
+        <MiniRecorder placement="bottom" />
       </BottomDock>
       {/* 어느 화면에서든 `?new=result`로 수정 결과 작성 창을 그 자리에서 엽니다(01 §3.3, 06 §6.6). */}
       {inResearch && researchId && <ResultCreateHost researchId={researchId} />}
       {/* `?new=review&result=`로 검토 요청 만들기 창을 그 자리에서 엽니다(01 §3.3). */}
-      {inResearch && researchId && <ReviewCreateHost researchId={researchId} />}
+      {inResearch && researchId && (
+        <ReviewCreateHost
+          researchId={researchId}
+          canCompose={canComposeReview}
+        />
+      )}
       {/* `?new=feedback`으로 피드백 직접 추가 창을 그 자리에서 엽니다(01 §3.3). */}
       {inResearch && researchId && (
         <FeedbackCreateHost researchId={researchId} />

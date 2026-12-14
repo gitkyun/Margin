@@ -20,7 +20,13 @@ import {
   RecordingProvider,
   useOptionalRecorder,
   useRecorder,
+  type SaveStep,
+  type SaveSteps,
 } from "./recording/RecordingProvider";
+import {
+  saveRecordingConsent,
+  useRecordingConsent,
+} from "@/lib/recording-consent";
 import { LiveWaveform } from "./recording/LiveWaveform";
 import { RecordingAudioPlayer } from "./recording/RecordingAudioPlayer";
 import { RecordingAlert } from "./recording/RecordingAlert";
@@ -34,6 +40,7 @@ import {
   DialogFooter,
 } from "./ui/dialog";
 import { Checkbox, ProgressIndicator } from "@montage-ui/core";
+import { HiddenFileInput } from "@/components/ui/file-upload";
 
 export type { TranscriptPick } from "./SavedTranscript";
 
@@ -97,6 +104,40 @@ interface RecordingPanelProps {
   onAppend?: (text: string) => void;
   /** 저장한 전사문에서 고른 글로 피드백·결정·질문을 만들 때 */
   onPick?: (pick: TranscriptPick) => void;
+  /** 마이크를 열지 못했을 때 '메모로 시작'(메모 칸으로 옮겨 바로 적기) */
+  onMemoStart?: () => void;
+  /** 즉석 녹음으로 들어왔을 때 한 번 녹음을 시작합니다(처음이면 동의 확인부터). */
+  autoStart?: boolean;
+}
+
+const STEP_LABEL: Record<SaveStep, () => string> = {
+  waiting: () => t("저장 전"),
+  saving: () => t("저장 중"),
+  done: () => t("저장함"),
+  failed: () => t("저장하지 못함"),
+};
+
+/** 녹음·받아쓴 원문·고친 글의 저장 상태를 나눠 보여 줍니다(07 3단계). 원문과 고친 글은 함께 저장돼요. */
+function SaveStepList({ steps }: { steps: SaveSteps }) {
+  const rows: [string, SaveStep][] = [
+    [t("녹음 파일"), steps.audio],
+    ...(steps.transcript
+      ? ([
+          [t("받아쓴 원문"), steps.transcript],
+          [t("고친 글"), steps.transcript],
+        ] as [string, SaveStep][])
+      : []),
+  ];
+  return (
+    <ul className="recording-save-steps" aria-label={t("저장 상태")}>
+      {rows.map(([name, step]) => (
+        <li key={name} data-step={step}>
+          <span>{name}</span>
+          <span>{STEP_LABEL[step]()}</span>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /**
@@ -120,9 +161,12 @@ function RecordingPanelView({
   openTranscript = false,
   onAppend,
   onPick,
+  onMemoStart,
+  autoStart = false,
 }: RecordingPanelProps) {
   const { data, user, mode, save } = useWorkspace();
   const recorder = useRecorder();
+  const savedConsent = useRecordingConsent();
   const [confirmDialog, confirm] = useConfirm();
   const [consent, setConsent] = useState(false),
     [agree, setAgree] = useState(false),
@@ -142,7 +186,7 @@ function RecordingPanelView({
     [visibilityErrors, setVisibilityErrors] = useState<Record<string, string>>(
       {},
     ),
-    [liveText, setLiveText] = useState(true);
+    [liveText, setLiveText] = useState(savedConsent.liveText);
   const playbackUrls = useRef(new Map<string, string>()),
     activePunctuation = useRef<AbortController | null>(null),
     audioFileInput = useRef<HTMLInputElement>(null),
@@ -204,10 +248,42 @@ function RecordingPanelView({
     };
   }, [mine, setPanelVisible]);
 
+  // D13: 처음 한 번 동의를 확인하면 다음 녹음부터는 바로 시작해요. 받아쓰기 선택은 그때그때 바꿀 수 있어요.
+  function begin(text: boolean) {
+    if (state !== "idle" || elsewhere) return;
+    recorder.start({ researchId, meetingId }, { liveText: text });
+  }
   function start() {
     if (!agree || state !== "idle" || elsewhere) return;
     setConsent(false);
-    recorder.start({ researchId, meetingId }, { liveText });
+    void saveRecordingConsent(mode, user.id, {
+      at: new Date().toISOString(),
+      liveText,
+    }).catch(() => undefined);
+    begin(liveText);
+  }
+  function requestStart() {
+    if (savedConsent.at) {
+      begin(liveText && speechSupported);
+      return;
+    }
+    setAgree(false);
+    setConsent(true);
+  }
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoStart || autoStarted.current) return;
+    autoStarted.current = true;
+    // 처음 그린 때 한 번만 시작합니다.
+    requestStart();
+  }, [autoStart]);
+  function changeLiveText(next: boolean) {
+    setLiveText(next);
+    if (savedConsent.at)
+      void saveRecordingConsent(mode, user.id, {
+        at: savedConsent.at,
+        liveText: next,
+      }).catch(() => undefined);
   }
 
   async function punctuateDraft() {
@@ -254,6 +330,16 @@ function RecordingPanelView({
       destructive: true,
     });
     if (ok) recorder.discard();
+  }
+
+  async function dropRecoveredRecording() {
+    const ok = await confirm({
+      title: t("저장되지 않은 녹음을 버릴까요?"),
+      description: t("이 브라우저에 남은 음성과 받아쓴 글이 사라져요."),
+      confirmLabel: t("버리기"),
+      destructive: true,
+    });
+    if (ok) await recorder.dropRecovery();
   }
 
   async function dismissUploadError() {
@@ -415,21 +501,48 @@ function RecordingPanelView({
         <h3>
           <Icon name="mic" size={18} /> {t("녹음과 받아쓴 글")}
         </h3>
-        <StatusBadge tone={state === "recording" ? "negative" : "neutral"}>
-          {state === "recording"
-            ? t("녹음 중")
-            : state === "paused"
-              ? t("일시정지")
-              : state === "finishing"
-                ? t("마무리 중")
-                : t("음성 기록")}
-        </StatusBadge>
+        {liveCapture && (
+          <StatusBadge tone={state === "recording" ? "negative" : "neutral"}>
+            {state === "recording" ? t("녹음 중") : state === "paused" ? t("일시정지") : t("마무리 중")}
+          </StatusBadge>
+        )}
       </div>
       {mine && recorder.error && (
-        <p className="rms-error" role="alert">
-          {recorder.error}
-        </p>
+        <div className="recording-error" role="alert">
+          <p className="rms-error">{recorder.error}</p>
+          {/* 마이크를 못 열어도 미팅은 이어져요. 메모 칸에서 바로 적을 수 있게 합니다. */}
+          {recorder.micFailed && onMemoStart && state === "idle" && (
+            <Button size="sm" variant="outline" onClick={onMemoStart}>
+              <Icon name="edit" size={15} />
+              {t("메모로 시작")}
+            </Button>
+          )}
+        </div>
       )}
+      {recorder.recovery &&
+        recorder.recovery.meetingId === meetingId &&
+        recorder.state === "idle" && (
+          <div className="recording-recovery" role="status">
+            <p>
+              {t("저장되지 않은 녹음이 있어요 · {time}", {
+                time: durationText(recorder.recovery.seconds),
+              })}
+            </p>
+            <div className="button-row">
+              <Button size="sm" onClick={() => void recorder.recover()}>
+                <Icon name="upload" size={15} />
+                {t("저장되지 않은 녹음 다시 올리기")}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => void dropRecoveredRecording()}
+              >
+                {t("버리기")}
+              </Button>
+            </div>
+          </div>
+        )}
       {mine && <RecordingAlert alert={recorder.alert} />}
       {state === "idle" ? (
         elsewhere ? (
@@ -457,23 +570,12 @@ function RecordingPanelView({
           </div>
         ) : (
           <div className="recording-start">
-            <p>
-              {t(
-                "녹음하며 한국어를 받아쓸 수 있어요. 음성 파일을 올려 AI 받아쓰기를 쓸 수도 있어요.",
-              )}
-            </p>
             <div className="recording-start-actions">
-              <input
+              <HiddenFileInput
                 ref={audioFileInput}
-                type="file"
                 aria-label={t("음성 파일 선택")}
                 accept=".m4a,.mp4,.webm,.ogg,audio/mp4,audio/x-m4a,audio/webm,audio/ogg"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  void handleAudioUpload(file);
-                }}
+                onFiles={(files) => void handleAudioUpload(files[0])}
               />
               <Button
                 variant="ghost"
@@ -486,14 +588,20 @@ function RecordingPanelView({
               <Button
                 variant="outline"
                 disabled={uploadingAudio || failedUpload?.uploaded}
-                onClick={() => {
-                  setAgree(false);
-                  setConsent(true);
-                }}
+                onClick={requestStart}
               >
                 <Icon name="mic" size={17} /> {t("녹음 시작")}
               </Button>
             </div>
+            {savedConsent.at && speechSupported && (
+              <label className="student-choice-row">
+                <Checkbox
+                  checked={liveText}
+                  onCheckedChange={(next) => changeLiveText(next)}
+                />
+                {t("실시간 받아쓰기 켜기")}
+              </label>
+            )}
             {uploadError && (
               <div className="transcript-notice" role="alert">
                 <p className="rms-error">{uploadError}</p>
@@ -739,6 +847,11 @@ function RecordingPanelView({
                   "음성을 공유해도 받아쓴 글은 나만 봐요.",
                 )}
               </p>
+              {(state === "uploading" ||
+                recorder.saveSteps.audio === "failed" ||
+                recorder.saveSteps.transcript === "failed") && (
+                <SaveStepList steps={recorder.saveSteps} />
+              )}
               {recorder.progress !== null && state === "uploading" && (
                 <ProgressIndicator
                   percent={Math.min(100, Math.max(0, recorder.progress))}
@@ -905,7 +1018,7 @@ function RecordingPanelView({
             {recorder.scope === "app" && (
               <p className="student-footnote">
                 {t(
-                  "다른 화면에서도 녹음은 이어져요. 화면 아래 녹음 막대에서 녹음을 마치거나 미팅으로 돌아올 수 있어요.",
+                  "다른 화면에서도 녹음은 이어져요. 녹음 막대에서 녹음을 마치거나 미팅으로 돌아올 수 있어요.",
                 )}
               </p>
             )}

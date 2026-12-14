@@ -78,7 +78,7 @@ export const workMessages: Record<AIInput["mode"], string> = {
   check_feedback: t("미해결 피드백이 원고에 반영됐는지 대조하고 있어요."),
   transcribe_recording: t("녹음 파일에서 화자와 시간표를 구분해 전사하고 있어요."),
   extract_document: t("문서와 그림의 내용을 읽고 있어요."),
-  punctuate_transcript: t("녹음 파일과 전사문을 대조해 용어·화자·문장부호를 보정하고 있어요."),
+  punctuate_transcript: t("녹음과 대조해 용어와 문장 부호, 화자 표시를 확인하고 있어요."),
   translate_paper: t("논문을 학술 한국어로 번역하고 핵심을 요약하고 있어요."),
   citation_support: t("인용한 논문 원문과 원고의 주장을 대조하고 있어요."),
   compare_extract: t("논문 원문에서 비교표 칸을 채우고 있어요."),

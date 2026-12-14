@@ -1559,12 +1559,12 @@ function AISendDoc() {
             [
               "대상 변경 취소",
               "내부 상태만 유지",
-              "ReviewNotifyBar와 ProjectInvites에서 대상이 바뀌면 key를 교체해 진행 중인 5초 예약을 즉시 취소해요.",
+              "대상이 바뀌면 key를 교체해 진행 중인 5초 예약을 즉시 취소해요.",
             ],
             [
               "배치",
               "채팅 말풍선 + 안내 문장 아래 배치",
-              "검토 요청 대화상자(ReviewNotifyBar)와 연구 설정 초대 폼(ProjectInvites) 안에 카드만 단독 배치해요.",
+              "대화상자나 폼 안에 카드만 단독 배치해요.",
             ],
           ]}
         />
@@ -1649,12 +1649,12 @@ function AISendDoc() {
             {
               route: "components/dialog",
               title: "Dialog",
-              description: "ReviewNotifyBar에서 메일 초안을 감싸는 유리 대화상자",
+              description: "확인 카드를 감싸는 유리 대화상자",
             },
             {
               route: "patterns/review-request",
               title: "검토 요청",
-              description: "검토 링크 생성과 교수님께 메일로 알리기 전체 흐름",
+              description: "검토 링크 만들기와 링크 복사 흐름",
             },
             {
               route: "screens/send",
@@ -1663,18 +1663,10 @@ function AISendDoc() {
             },
           ]}
         />
-        <UsedIn
-          items={[
-            {
-              where: "검토 요청 메일 알림 대화상자",
-              file: "src/pages/reviews/ReviewNotifyBar.tsx",
-            },
-            {
-              where: "연구 설정 공동연구자 · 지도교수 초대",
-              file: "src/pages/settings/ProjectInvites.tsx",
-            },
-          ]}
-        />
+        <p>
+          마진은 메일을 보내지 않아(2026-12-12) 앱 화면에서는 이 부품을 쓰지
+          않아요. 검토 요청과 연구 초대는 링크를 복사해 직접 전해요.
+        </p>
         <SubHead>기본 코드</SubHead>
         <Code>{`<AISend
   key={\`\${requestId}:\${professorEmail}\`}

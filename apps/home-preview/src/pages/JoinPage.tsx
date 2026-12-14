@@ -79,7 +79,7 @@ function InviteSummary({ invite }: { invite: InvitePreview }) {
   );
 }
 
-/** 연구 초대 메일의 ‘초대 수락’이 여는 화면(/join?token=<토큰>). 로그인 전후 모두 여기서 이어집니다. */
+/** 연구 초대 링크의 ‘초대 수락’이 여는 화면(/join?token=<토큰>). 로그인 전후 모두 여기서 이어집니다. */
 export function JoinPage({ session, ready }: JoinPageProps) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -163,7 +163,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
       if (data.user && data.user.identities?.length === 0)
         throw new Error(signupProblem("already registered"));
       setPassword("");
-      // 메일 확인이 필요한 설정이면 로그인한 뒤 이 초대로 돌아오도록 기억해 둡니다.
+      // 세션이 없으면 로그인한 뒤 이 초대로 돌아오도록 기억해 둡니다.
       rememberPendingJoin(token);
       if (!data.session) setConfirmSent(true);
     } catch (failure) {
@@ -179,7 +179,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
     return (
       <Closed title={t("초대 링크를 확인해 주세요")}>
         {t(
-          "초대 링크가 올바르지 않아요. 메일의 ‘초대 수락’ 버튼을 다시 누르거나, 초대한 사람에게 다시 보내 달라고 요청해 주세요.",
+          "초대 링크가 올바르지 않아요. 받은 링크를 다시 열거나, 초대한 사람에게 새 링크를 받아 주세요.",
         )}
       </Closed>
     );
@@ -225,7 +225,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
     return (
       <Closed title={t("취소된 초대예요")}>
         {t(
-          "초대한 사람이 이 초대를 취소했거나 새 초대를 보냈어요. 가장 최근에 받은 메일의 링크를 열어 주세요.",
+          "초대가 취소됐거나 새 링크가 만들어졌어요. 초대한 분에게 최신 링크를 요청해 주세요.",
         )}
       </Closed>
     );
@@ -252,13 +252,11 @@ export function JoinPage({ session, ready }: JoinPageProps) {
     return (
       <AuthLayout>
         <div className="signup-finish" role="status">
-          <Icon name="check-circle" size={38} />
-          <h2>{t("확인 메일을 보냈어요")}</h2>
+          <Icon name="arrow-right" size={38} />
+          <h2>{t("로그인이 필요해요")}</h2>
           <p>{invite.email}</p>
           <p>
-            {t(
-              "메일에 있는 링크를 누른 뒤 로그인하면 초대 수락 화면으로 돌아와요.",
-            )}
+            {t("초대받은 이메일로 로그인하면 초대 수락 화면으로 돌아와요.")}
           </p>
           <Link
             className="rms-action primary full"

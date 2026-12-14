@@ -1,6 +1,6 @@
 import type { Meeting } from "./domain";
 import { t } from "./i18n";
-import { seoulToday } from "./home-meeting";
+import { addDays, todayKey, weekdayOf } from "./datetime";
 import { isMeetingRecord } from "./record-view";
 
 /**
@@ -59,16 +59,6 @@ export function readCadence(value: unknown): MeetingCadence | null {
   return { weekday: weekday as number, time, every: every as number };
 }
 
-function toDay(key: string): Date {
-  return new Date(`${key.slice(0, 10)}T00:00:00Z`);
-}
-function toKey(day: Date): string {
-  return day.toISOString().slice(0, 10);
-}
-function addDays(day: Date, count: number): Date {
-  return new Date(day.getTime() + count * 86_400_000);
-}
-
 /**
  * 다음 차례 날짜(YYYY-MM-DD, 서울 기준). 07 §1.3:
  * 1. 기준일 = 날짜가 있는 미팅(서면 피드백·취소·휴지통 제외) 가운데 가장 늦은 날짜, 없으면 오늘.
@@ -82,7 +72,7 @@ export function nextCadenceDate(
     Meeting,
     "date" | "status" | "recordType" | "archivedAt"
   >[],
-  today = seoulToday(),
+  today = todayKey(),
 ): string {
   const dated = meetings
     .filter(
@@ -94,10 +84,10 @@ export function nextCadenceDate(
     )
     .map((m) => m.date!.slice(0, 10));
   const base = dated.length ? dated.reduce((a, b) => (a > b ? a : b)) : today;
-  const start = addDays(toDay(base), 1);
-  const ahead = (cadence.weekday - start.getUTCDay() + 7) % 7;
+  const start = addDays(base, 1);
+  const ahead = (cadence.weekday - weekdayOf(start) + 7) % 7;
   let candidate = addDays(start, ahead + (cadence.every - 1) * 7);
-  const floor = toDay(today);
+  const floor = today.slice(0, 10);
   while (candidate < floor) candidate = addDays(candidate, 7 * cadence.every);
-  return toKey(candidate);
+  return candidate;
 }

@@ -76,7 +76,7 @@ async function openMaterials(
   await page.goto(`/r/${RESEARCH_ID}/docs?panel=materials`);
   const panel = page.locator(".materials-panel");
   await expect(
-    panel.getByRole("radio", { name: "자료", exact: true }),
+    panel.getByRole("tab", { name: "자료 목록", exact: true }),
   ).toBeVisible();
   return { server, panel, materials, versions };
 }
@@ -87,7 +87,7 @@ test("학술 검색에 한글을 입력하면 안내하고 서버를 호출하�
   await page.setViewportSize({ width: 390, height: 844 });
   const { server, panel } = await openMaterials(page);
   server.fn("scholar", () => ({ works: [], cached: false }));
-  await panel.getByRole("radio", { name: "논문 찾기" }).click();
+  await panel.getByRole("tab", { name: "논문 찾기" }).click();
 
   const input = panel.getByRole("searchbox", { name: "논문 검색어" });
   const search = panel.getByRole("button", { name: "검색", exact: true });
@@ -95,7 +95,7 @@ test("학술 검색에 한글을 입력하면 안내하고 서버를 호출하�
   await search.click();
   const notice = panel
     .getByRole("alert")
-    .filter({ hasText: "영어 검색어만 지원해요" });
+    .filter({ hasText: "논문은 영어 제목이나 키워드, DOI로 검색해 주세요." });
   await expect(notice).toBeVisible();
   expect(server.count("scholar")).toBe(0);
 
@@ -125,7 +125,7 @@ test("논문 검색 결과를 비공개 자료로 저장하고 기존 자료를 
   await page.setViewportSize({ width: 1440, height: 900 });
   const { server, panel, materials } = await openMaterials(page);
   server.fn("scholar", () => ({ works: [work], cached: false }));
-  await panel.getByRole("radio", { name: "논문 찾기" }).click();
+  await panel.getByRole("tab", { name: "논문 찾기" }).click();
   const back = panel.getByRole("button", { name: "뒤로", exact: true });
   await expect(back).toHaveCount(0);
   const channel = panel.getByRole("combobox", { name: /검색 방식/ });
@@ -261,7 +261,7 @@ test("학술 검색 한도를 넘으면 한국 시간 자정까지 남은 시간
     });
     return HANDLED;
   });
-  await panel.getByRole("radio", { name: "논문 찾기" }).click();
+  await panel.getByRole("tab", { name: "논문 찾기" }).click();
   await panel
     .getByRole("searchbox", { name: "논문 검색어" })
     .fill("quota query");
@@ -286,7 +286,7 @@ test("390px에서 세그먼트와 긴 제목의 결과 카드가 자료 창 안�
     works: [{ ...work, title: longTitle }],
     cached: false,
   }));
-  await panel.getByRole("radio", { name: "논문 찾기" }).click();
+  await panel.getByRole("tab", { name: "논문 찾기" }).click();
   await panel
     .getByRole("searchbox", { name: "논문 검색어" })
     .fill("supervision");
@@ -573,7 +573,7 @@ for (const { width, height, theme } of [
       },
     );
 
-    await panel.getByRole("radio", { name: "논문 찾기" }).click();
+    await panel.getByRole("tab", { name: "논문 찾기" }).click();
     await panel
       .getByRole("searchbox", { name: "논문 검색어" })
       .fill("research supervision");
@@ -617,7 +617,7 @@ for (const { width, height, theme } of [
     if (existing.length)
       await panel.getByRole("button", { name: "목록", exact: true }).click();
 
-    await panel.getByRole("radio", { name: "자료", exact: true }).click();
+    await panel.getByRole("tab", { name: "자료 목록", exact: true }).click();
     await addMenu(page, panel, "참고문헌 가져오기");
     await panel.getByRole("combobox", { name: /참고문헌을 찾을 PDF/ }).click();
     await expect(

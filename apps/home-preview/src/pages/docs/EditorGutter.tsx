@@ -7,50 +7,83 @@ import { Hint } from "@/components/ui/hint";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { feedbackLabels, type Feedback, type Task } from "@/lib/domain";
-import { isHandled, marginGroups } from "@/lib/doc-margin";
+import {
+  isHandled,
+  marginGroups,
+  relinkMessage,
+  type DocBlock,
+} from "@/lib/doc-margin";
 
-const HEADINGS =
-  ".rms-document-editor h1,.rms-document-editor h2,.rms-document-editor h3";
 /** 무리 사이 최소 간격(px). 같은 높이에 몰리면 아래로 밀어 겹치지 않게 합니다. */
 const GAP = 8;
 
+const squash = (text: string | null) =>
+  (text ?? "").replace(/\s+/g, " ").trim();
+
 /**
- * 글 여백(IA v2 05 §3.5): 이 글을 고칠 할 일이 그 제목 높이에 체크 상자로,
- * 딸린 피드백이 번호 동그라미로 보입니다. 제목을 못 찾으면 맨 위에 모읍니다.
+ * 덩어리 자리에 맞는 편집기 요소. 보통 본문의 n번째 요소이고, 글자가 다르면(편집기가 끼운 요소 등)
+ * 같은 글자의 덩어리를 앞에서부터 세어 찾습니다.
+ */
+function blockElement(
+  children: HTMLElement[],
+  blocks: readonly DocBlock[],
+  index: number,
+): HTMLElement | null {
+  const text = blocks[index]?.text;
+  if (text === undefined) return null;
+  if (squash(children[index]?.textContent) === text) return children[index];
+  const order = blocks
+    .slice(0, index)
+    .filter((block) => block.text === text).length;
+  return (
+    children.filter((child) => squash(child.textContent) === text)[order] ??
+    null
+  );
+}
+
+/**
+ * 글 여백(IA v2 05 §3.5, 04 결정안 3절): 이 글을 고칠 할 일이 고른 문단(없으면 제목) 높이에
+ * 체크 상자로, 딸린 피드백이 번호 동그라미로 보입니다. 위치를 잃은 할 일은 맨 위나 제목 옆에
+ * 경고 단추로 남아 '위치 다시 지정'으로 이어집니다.
  */
 export function EditorGutter({
   paper,
   tasks,
-  headings,
+  blocks,
   numbers,
+  sourceOf,
   onToggle,
   onOpenTask,
   onOpenFeedback,
 }: {
   paper: RefObject<HTMLElement | null>;
   tasks: Task[];
-  headings: string[];
+  blocks: DocBlock[];
   numbers: Map<string, number>;
+  /** 할 일이 나온 곳(예: '5차 미팅'). 있으면 이름표 앞에 붙입니다. */
+  sourceOf?: (task: Task) => string | undefined;
   onToggle: (task: Task) => void;
   onOpenTask: (id: string) => void;
   onOpenFeedback: (id: string) => void;
 }) {
-  const groups = marginGroups(tasks, headings);
+  const groups = marginGroups(tasks, blocks);
   const nodes = useRef<(HTMLDivElement | null)[]>([]);
   const [tops, setTops] = useState<number[]>([]);
-  // 본문이 바뀌거나 폭이 바뀔 때마다 제목 높이를 다시 잽니다(같으면 그리지 않음).
+  // 본문이 바뀌거나 폭이 바뀔 때마다 덩어리 높이를 다시 잽니다(같으면 그리지 않음).
   const measure = useRef(() => {});
   measure.current = () => {
     const root = paper.current;
     if (!root) return;
     const base = root.getBoundingClientRect().top;
-    const elements = [...root.querySelectorAll<HTMLElement>(HEADINGS)];
+    const children = [
+      ...(root.querySelector(".rms-document-editor")?.children ?? []),
+    ] as HTMLElement[];
     let floor = 0;
     const next = groups.map((group, index) => {
       const el =
-        group.anchor === null
+        group.block === null
           ? null
-          : elements.find((h) => h.textContent?.trim() === group.anchor);
+          : blockElement(children, blocks, group.block);
       const raw = el ? el.getBoundingClientRect().top - base : 0;
       const top = Math.max(raw, floor);
       floor = top + (nodes.current[index]?.offsetHeight ?? 0) + GAP;
@@ -76,23 +109,25 @@ export function EditorGutter({
     <aside className="editor-gutter" aria-label={t("이 글을 고칠 할 일")}>
       {groups.map((group, index) => (
         <div
-          key={group.anchor ?? "\u0000top"}
+          key={group.block ?? "top"}
           ref={(node) => {
             nodes.current[index] = node;
           }}
           className="editor-gutter-group"
           style={{ top: tops[index] ?? 0 }}
         >
-          {group.tasks.map((task) => {
+          {group.tasks.map(({ task, relink }) => {
             const done = task.status === "done";
-            const missingAnchor =
-              group.anchor === null && !!task.sectionAnchor?.trim();
-            const taskLabel = missingAnchor
-              ? t("{title} · 찾을 수 없는 제목: {anchor}", {
-                  title: task.title,
-                  anchor: task.sectionAnchor!.trim(),
-                })
+            const source = sourceOf?.(task);
+            const name = source
+              ? t("{source} · {title}", { source, title: task.title })
               : task.title;
+            const taskLabel = relink
+              ? t("{title} · {problem}", {
+                  title: name,
+                  problem: relinkMessage(relink),
+                })
+              : name;
             return (
               <div key={task.id} className="editor-gutter-task">
                 <span className="editor-gutter-row">
@@ -109,10 +144,18 @@ export function EditorGutter({
                     <button
                       type="button"
                       className="editor-gutter-open"
-                      aria-label={t("{title} 열기", { title: task.title })}
+                      data-relink={relink}
+                      aria-label={
+                        relink
+                          ? t("{title} 위치 다시 지정", { title: task.title })
+                          : t("{title} 열기", { title: task.title })
+                      }
                       onClick={() => onOpenTask(task.id)}
                     >
-                      <Icon name="chevron-right" size={14} />
+                      <Icon
+                        name={relink ? "warning" : "chevron-right"}
+                        size={14}
+                      />
                     </button>
                   </Hint>
                 </span>

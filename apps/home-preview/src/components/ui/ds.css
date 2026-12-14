@@ -48,7 +48,7 @@
   /* ───────── 유리 버튼(Button variant="glass" | "glass-primary") ───────── */
   .ds-glass-button {
     --_h: 40px;
-    --_r: var(--radius-10);
+    --_r: var(--radius-8);
     --_px: var(--spacing-16);
     position: relative;
     overflow: hidden;
@@ -159,7 +159,7 @@
     transform: scale(1.12);
   }
   .ds-glass-button:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
   .ds-glass-button:disabled,
@@ -218,7 +218,7 @@
     opacity: 0.12;
   }
   .ds-action:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus, var(--brand));
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
   .ds-action:disabled {
@@ -255,7 +255,7 @@
   .ds-action[data-size="lg"] {
     --_h: 52px;
     padding: 0 var(--spacing-24);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     font-size: var(--typography-body1-fontSize);
     line-height: var(--typography-body1-lineHeight);
   }
@@ -341,14 +341,14 @@
   }
   .ds-segmented[data-size="small"] {
     --_h: 32px;
-    --_radius: var(--radius-10);
+    --_radius: var(--radius-8);
     --_item-radius: var(--radius-8);
     grid-auto-columns: minmax(0, 1fr);
   }
   .ds-segmented[data-size="large"] {
     --_h: 48px;
-    --_radius: var(--radius-14);
-    --_item-radius: var(--radius-10);
+    --_radius: var(--radius-12);
+    --_item-radius: var(--radius-8);
   }
   /* 넘칠 때만 양 끝 페이드 마스크(9절 4항: 16-32px 안에서) */
   .ds-segmented[data-overflow-end]:not([data-overflow-start]) {
@@ -517,7 +517,7 @@
     }
   }
   .ds-segmented-item:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus);
+    outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
   }
   .ds-segmented-item svg {
@@ -718,7 +718,7 @@
     color: currentColor;
   }
   .ds-button-group-item:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus);
+    outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
   }
   .ds-button-group-item kbd {
@@ -800,7 +800,7 @@
       inset 0 -1px 0 0 var(--line);
   }
   .ds-accordion-trigger:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus);
+    outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
   }
   .ds-accordion-sign {
@@ -930,7 +930,7 @@
     }
   }
   .ds-text-action:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus);
+    outline: 2px solid var(--focus-ring);
   }
 
   /* 목록 줄(ListRow): 앞(체크·아이콘) · 제목/설명 · 뒤(상태·화살표) */
@@ -983,9 +983,11 @@
   }
   .ds-row-title {
     overflow: hidden;
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 500;
-    letter-spacing: var(--typography-body2-letterSpacing);
+    /* D2 목록 글자 14/20 500 */
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    font-weight: var(--type-list-weight);
+    letter-spacing: var(--typography-label1-letterSpacing);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1010,6 +1012,52 @@
     color: var(--text-tertiary);
     font-size: var(--typography-label2-fontSize);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* 하나를 고르는 목록 줄: 줄 전체가 라디오의 이름표입니다. 고른 줄은 옅은 브랜드 채움.
+     안은 ds-row-body·ds-row-title·ds-row-meta를 그대로 씁니다(검토 PDF 고르기, 이을 할 일 고르기). */
+  .ds-choices {
+    display: grid;
+    gap: var(--spacing-4);
+  }
+  .ds-choice {
+    display: grid;
+    grid-template-columns: var(--dimension-40) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--spacing-12);
+    min-height: var(--dimension-64);
+    padding: var(--spacing-8);
+    margin-inline: calc(var(--spacing-8) * -1);
+    border-radius: var(--radius-12);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-micro)
+      var(--motion-ease-standard);
+  }
+  .ds-choice > :first-child {
+    justify-self: center;
+  }
+  @media (hover: hover) {
+    .ds-choice:hover {
+      background: var(--hover-fill);
+    }
+  }
+  .ds-choice[data-selected] {
+    background: var(--selected-fill);
+  }
+  .ds-choice[data-disabled] {
+    cursor: default;
+  }
+  .ds-choice[data-disabled] .ds-row-title {
+    color: var(--text-tertiary);
+  }
+  @media (hover: hover) {
+    .ds-choice[data-disabled]:hover {
+      background: none;
+    }
+  }
+  .ds-choice:has(:focus-visible) {
+    outline: 2px solid var(--selected-line);
+    outline-offset: 2px;
   }
 
   /* 단계 표시(Stepper): 연구 흐름·미팅 단계 */
@@ -1083,7 +1131,7 @@
     width: 64px;
     /* 글자 확대·줄간격이 커져도 월·요일이 잘리지 않게 최소 높이만 정해요 */
     min-height: 72px;
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--semantic-background-neutral-primary);
     box-shadow: inset 0 0 0 1px var(--line);
     font-variant-numeric: tabular-nums;

@@ -35,12 +35,12 @@ npx supabase functions deploy ai-assist
 
 `SUPABASE_URL`·`SUPABASE_ANON_KEY`·`SUPABASE_SERVICE_ROLE_KEY`는 Edge 환경이 제공한다. service-role key를 프런트엔드에 넣지 않는다. 프런트엔드에는 Supabase URL과 publishable/anon key만 제공한다. `ALLOWED_ORIGINS`는 로컬 주소와 실제 Cloudflare 배포 주소를 정확히 지정한다. 임의의 전체 와일드카드는 사용하지 않는다.
 
-## 연구 초대 메일
+## 연구 초대
 
-`functions/project-invite`가 초대를 만들고 Resend로 메일을 보낸다. 서버 비밀 설정: `RESEND_API_KEY`, `RESEND_FROM_EMAIL`(선택), `APP_URL`(선택). 값은 [배포 문서](../../../docs/deployment.md)를 따른다.
+`functions/project-invite`가 초대를 만들고 수락 링크를 돌려준다. 메일은 보내지 않는다(2026-12-12). 서버 비밀 설정: `APP_URL`(선택). 값은 [배포 문서](../../../docs/deployment.md)를 따른다.
 
-- `project-invite` 함수 입력: `{action:"send",researchId,email,role}` 또는 `{action:"resend",inviteId}`. `role`은 `editor`(공동연구자) 또는 `advisor`(지도교수). 응답: `{invite,emailStatus,emailFailure,link}`.
-- `rms_project_invite_list(p_research)` → 초대 목록. `status`는 `pending`·`accepted`·`expired`·`revoked`, `emailStatus`는 `queued`·`sent`·`failed`.
+- `project-invite` 함수 입력: `{action:"send",researchId,email,role}` 또는 `{action:"resend",inviteId}`. `role`은 `editor`(공동연구자) 또는 `advisor`(지도교수). 응답: `{invite,link}`. `resend`는 같은 초대의 링크를 새로 만들고, 전에 만든 링크는 더 열리지 않는다.
+- `rms_project_invite_list(p_research)` → 초대 목록. `status`는 `pending`·`accepted`·`expired`·`revoked`. `emailStatus`·`sendCount` 열은 메일을 보내던 때 남은 값이라 화면에서 쓰지 않는다.
 - `rms_project_invite_revoke(p_id)` → 취소한 초대. 초대한 사람과 연구 소유자만 부를 수 있다.
 - `rms_project_invite_preview(p_token)` → 수락 화면에 보일 내용. 로그인 전에도 부른다. 토큰을 모르면 `null`.
 - `rms_project_invite_accept(p_token)` → `{researchId,role,already}`. 초대받은 이메일로 로그인한 계정만 통과한다. 여러 번 불러도 결과가 같다.
@@ -49,7 +49,7 @@ npx supabase functions deploy ai-assist
 ## RPC 계약
 
 - `rms_bootstrap()` → `WorkspaceData`. 학생은 자신의 연구 기록, 교수는 공유 중인 지정 요청의 스냅샷·파일 메타데이터·대화만 받는다.
-- `rms_save_research(p_value)`·`rms_save_record(p_kind,p_value)` → 서버 저장 값. 업데이트 시 **이전에 저장된 `updatedAt`을 그대로 보내야 한다**. 서버가 시각을 변경한다. 다른 창의 변경과 충돌하면 SQLSTATE `40001`로 거부하고 입력을 유지한다.
+- `rms_save_research(p_value)`·`rms_save_record(p_kind,p_value)` → 서버 저장 값. 업데이트 시 **이전에 저장된 `updatedAt`을 그대로 보내야 한다**. 서버가 시각을 변경한다. 다른 창의 변경과 충돌하면 SQLSTATE `PT409`(HTTP 409, 2026-12-12 전에는 `40001`)로 거부하고 입력을 유지한다.
 - `rms_save_preparation(p_meeting,p_questions)` → 저장한 Meeting. 질문 저장과 연결을 한 트랜잭션으로 처리한다. 질문을 준비 목록에서 빼도 질문 원본은 삭제하지 않는다.
 - `rms_delete_record(p_kind,p_id)` → 편집 가능한 기록을 보관한다. 보존 파일/문서 버전은 삭제하지 않는다.
 - `rms_create_review(p_input)` → ReviewRequest. 입력은 `{researchId,title,professorEmail,resultIds,requestKey?}`. 교수 이메일은 확인 완료된 허용 계정과 일치해야 한다.
@@ -67,7 +67,7 @@ npx supabase functions deploy ai-assist
 
 - 권한: Worker는 요청의 Supabase 로그인 토큰으로 `rms_file_can_upload(bucket,path)`(올리기)·`rms_can_read_file(path)`(읽기)를 부른다. 학생은 편집 가능한 연구에만 올리고, 교수는 현재 공유된 차수에 첨부된 파일만 읽는다. 공개 URL은 만들지 않는다. 같은 경로는 다시 올릴 수 없다(덮어쓰기 없음).
 - 기록: 업로드가 끝나면 Worker가 공유 비밀값으로 `rms_file_register`를 불러 `rms_file_objects`에 남긴다. `versions`·`recordings`·`attachments` 저장과 검토 스냅샷은 `rms_file_exists`로 R2 기록 또는 기존 Storage 객체를 확인한다.
-- 기존 파일: Supabase Storage 버킷 `research-files`·`research-private`는 지우지 않는다. `file-copy-to-r2` 함수가 복사만 하고(SHA-256 확인), 앱은 R2에 없으면 Storage에서 읽는다.
+- 기존 파일: Supabase Storage 버킷 `research-files`·`research-private`는 지우지 않는다. 일회성 함수 `file-copy-to-r2`가 복사만 했고(SHA-256 확인) 복사가 끝나 2026-12-12에 지웠다. 앱은 R2에 없으면 Storage에서 읽는다.
 - 완전 삭제: `delete-research`가 Storage 원본을 지운 뒤 Worker `/purge`를 불러 해당 삭제 작업에 기록된 R2 파일만 지운다.
 - 비밀값: `FILE_SERVICE_SECRET`은 Worker 비밀값에만 두고 DB에는 SHA-256(`rms_file_service`)만 둔다.
 

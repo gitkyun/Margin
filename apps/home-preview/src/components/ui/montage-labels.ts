@@ -24,7 +24,7 @@ const FIXED: Record<string, () => string> = {
   "Select hour": () => t("시 고르기"),
   "Select minute": () => t("분 고르기"),
   "Select second": () => t("초 고르기"),
-  "Select meridiem": () => t("오전·오후 고르기"),
+  "Select meridiem": () => t("오전 또는 오후 선택"),
   "Select menu": () => t("메뉴"),
   "Progress indicator": () => t("진행률"),
   "Close dialog": () => t("닫기"),

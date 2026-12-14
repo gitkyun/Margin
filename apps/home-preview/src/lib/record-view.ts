@@ -123,6 +123,49 @@ export function recordMode(
   return "prepare";
 }
 
+/** 미팅 화면의 세 탭(D27): 준비 · 기록 · 정리. 주소에는 `?tab=`으로 남깁니다. */
+export type MeetingTab = "prepare" | "record" | "organize";
+
+/**
+ * 주소가 가리키는 탭. 예전 주소(`mode=prepare|record`, `tab=questions|decisions`)와
+ * 전사문 바로가기(`src=transcript`)도 읽습니다. 서면 피드백에는 준비 탭이 없어 기록으로 엽니다.
+ */
+export function tabFromUrl(
+  params: URLSearchParams,
+  written: boolean,
+): MeetingTab | null {
+  const tab = params.get("tab");
+  const mode = params.get("mode");
+  const value: MeetingTab | null =
+    tab === "organize" || tab === "questions" || tab === "decisions"
+      ? "organize"
+      : tab === "prepare" || tab === "record"
+        ? tab
+        : mode === "prepare" || mode === "record"
+          ? mode
+          : params.get("src") === "transcript"
+            ? "record"
+            : null;
+  return value === "prepare" && written ? "record" : value;
+}
+
+/**
+ * D26 주소에 탭이 없을 때 처음 여는 탭: 녹음 중이거나 올리지 못한 녹음 → 정리할 것이 남은
+ * 끝난 미팅 → 메모가 있거나 끝난 미팅 → 준비. 오늘 미팅이라도 시작 전(메모 없음)이면 준비예요.
+ * 취소한 미팅은 기록 탭에서 취소 안내(RecordBanner)를 먼저 봅니다.
+ */
+export function initialMeetingTab(
+  meeting: Pick<Meeting, "status" | "memo" | "recordType">,
+  state: { recording: boolean; organizePending: boolean },
+): MeetingTab {
+  if (state.recording || meeting.status === "recording") return "record";
+  const finished =
+    meeting.recordType === "written" || meeting.status === "recorded";
+  if (finished) return state.organizePending ? "organize" : "record";
+  if (meeting.status === "cancelled" || meeting.memo.trim()) return "record";
+  return "prepare";
+}
+
 export type RecordFilter = "all" | "open" | "written" | "review" | "poll";
 
 export type RecordRow =

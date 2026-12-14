@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * 화면 아래에 붙는 줄(녹음 줄, 휴대폰 아래 탭)을 한 묶음으로 쌓습니다(02 §5).
+ * 화면 아래에 붙는 줄(녹음 막대)을 한 묶음으로 쌓습니다(02 §5). 휴대폰도 아래 탭 없이 이 줄만 둡니다(D21 M1).
  * 자기 높이를 셸 뿌리의 `--dock-height`로 내보내 본문·사이드 창이 그만큼 비켜 서게 합니다.
  */
 export function BottomDock({ children }: { children: ReactNode }) {

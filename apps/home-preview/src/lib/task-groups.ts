@@ -1,5 +1,16 @@
 import { t } from "./i18n";
-import { kstDateKey, kstToday, type Feedback, type Meeting, type Task } from "./domain";
+import { addDays, daysBetween, weekdayOf } from "./datetime";
+import {
+  kstDateKey,
+  kstToday,
+  type Feedback,
+  type Meeting,
+  type ResearchMember,
+  type ReviewRound,
+  type ReviewRequest,
+  type ReviewResponse,
+  type Task,
+} from "./domain";
 
 export type TaskGroupKey = "overdue" | "today" | "week" | "later" | "undated";
 
@@ -9,18 +20,44 @@ export interface TaskGroup {
   tasks: Task[];
 }
 
-const DAY = 24 * 60 * 60 * 1000;
+/** 참여 중인 사람이 둘 이상인 연구인지(초대 대기는 세지 않음) */
+export function isCollaborative(
+  members: Pick<ResearchMember, "researchId" | "status">[],
+  researchId: string,
+): boolean {
+  return (
+    members.filter(
+      (member) =>
+        member.researchId === researchId && member.status === "active",
+    ).length > 1
+  );
+}
 
-function addDays(key: string, days: number): string {
-  return new Date(Date.parse(`${key}T00:00:00Z`) + days * DAY)
-    .toISOString()
-    .slice(0, 10);
+/**
+ * 내 남은 할 일: 끝내지 않았고 보관하지 않은 할 일입니다. 함께 쓰는 연구에서는 나에게 맡겼거나
+ * 맡은 사람이 없는 것만 셉니다. 연구 카드·메뉴 미리보기·홈 카드가 이 함수 하나로 셉니다.
+ */
+export function myRemainingTasks(
+  data: {
+    tasks: Task[];
+    members: Pick<ResearchMember, "researchId" | "status">[];
+  },
+  researchId: string,
+  userId: string,
+): Task[] {
+  const collaborative = isCollaborative(data.members, researchId);
+  return data.tasks.filter(
+    (task) =>
+      task.researchId === researchId &&
+      task.status !== "done" &&
+      !task.archivedAt &&
+      (!collaborative || !task.assigneeId || task.assigneeId === userId),
+  );
 }
 
 /** 이번 주의 마지막 날(토요일). 주간 띠와 같이 일요일에 주가 시작합니다. */
 export function endOfWeek(today: string): string {
-  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
-  return addDays(today, 6 - weekday);
+  return addDays(today, 6 - weekdayOf(today));
 }
 
 export function taskGroupKey(task: Task, today: string): TaskGroupKey {
@@ -78,13 +115,28 @@ export function dueLabel(
   if (dueDate === today) return { text: t("오늘"), overdue: false };
   if (dueDate === addDays(today, 1)) return { text: t("내일"), overdue: false };
   if (dueDate < today) {
-    const days = Math.round(
-      (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${dueDate}T00:00:00Z`)) /
-        DAY,
-    );
+    const days = daysBetween(dueDate, today) ?? 0;
     return { text: t("{count}일 지남", { count: days }), overdue: true };
   }
   const [, month, day] = dueDate.split("-").map(Number);
+  return { text: t("{month}월 {day}일", { month, day }), overdue: false };
+}
+
+/** 할 일 행 메타 줄의 기한 글자(시안 A): 지난 기한은 "기한 지남 · 12월 8일", 그 밖은 "오늘"·"내일"·"12월 15일". */
+export function taskDueLabel(
+  dueDate: string | null,
+  today: string,
+): { text: string; overdue: boolean } | null {
+  if (!dueDate) return null;
+  if (dueDate === today) return { text: t("오늘"), overdue: false };
+  if (dueDate === addDays(today, 1)) return { text: t("내일"), overdue: false };
+  const [, month, day] = dueDate.split("-").map(Number);
+  if (dueDate < today) {
+    return {
+      text: t("기한 지남 · {month}월 {day}일", { month, day }),
+      overdue: true,
+    };
+  }
   return { text: t("{month}월 {day}일", { month, day }), overdue: false };
 }
 
@@ -103,8 +155,45 @@ export function taskSource(
   task: Task,
   feedback: Pick<Feedback, "id" | "meetingId">[],
   meetings: Pick<Meeting, "id" | "title" | "taskIds">[],
+  context?: ReviewOrigin,
 ): string {
+  const ref = task.reviewRef;
+  if (ref) {
+    const round = context && reviewOrigin(task, context);
+    if (!round) return t("검토 의견");
+    return ref.page
+      ? t("{number}차 검토 · {page}쪽", { number: round.number, page: ref.page })
+      : t("{number}차 검토", { number: round.number });
+  }
   const id = taskRecordId(task, feedback, meetings);
   if (!id) return t("직접 추가");
   return meetings.find((item) => item.id === id)?.title ?? t("기록을 열 수 없어요.");
+}
+
+interface ReviewOrigin {
+  reviews: Pick<ReviewRequest, "id" | "researchId" | "archivedAt">[];
+  rounds: Pick<ReviewRound, "id" | "number" | "requestId">[];
+}
+
+function reviewOrigin(task: Task, context: ReviewOrigin) {
+  const ref = task.reviewRef;
+  if (!ref) return;
+  const request = context.reviews.find((entry) =>
+    entry.id === ref.requestId && entry.researchId === task.researchId && !entry.archivedAt,
+  );
+  return request && context.rounds.find((entry) =>
+    entry.id === ref.roundId && entry.requestId === request.id,
+  );
+}
+
+/** 넓은 할 일 창의 발췌는 연결된 응답 원문만 쓴다. 제목과 같으면 한 번만 읽는다. */
+export function taskReviewExcerpt(task: Task, context: ReviewOrigin & {
+  responses: Pick<ReviewResponse, "id" | "roundId" | "comment">[];
+}) {
+  const round = reviewOrigin(task, context);
+  if (!round) return;
+  const comment = context.responses.find((entry) =>
+    entry.id === task.reviewRef?.responseId && entry.roundId === round.id,
+  )?.comment.trim();
+  if (comment && comment !== task.title.trim()) return comment;
 }

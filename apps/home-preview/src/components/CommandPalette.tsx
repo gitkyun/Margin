@@ -98,7 +98,7 @@ export function CommandPalette({
               onValueChange={setQuery}
               placeholder={
                 researchId
-                  ? t("기록 제목, 메모·피드백·댓글 본문, 화면을 찾아요")
+                  ? t("기록이나 화면 찾기")
                   : incomingOnly
                     ? t("받은 검토 요청 제목이나 연구 이름을 찾아요")
                     : t("연구 이름이나 화면을 찾아요")

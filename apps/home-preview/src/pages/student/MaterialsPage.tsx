@@ -23,8 +23,14 @@ import { useWorkspace } from "@/lib/workspace";
 import { safeUrl, type Material } from "@/lib/domain";
 import { BackLink } from "./shared";
 import { docsListHref } from "@/lib/open-tabs";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { queryDown } from "@/design/responsive";
+import { manuscriptReviewParams } from "@/lib/manuscript-route";
+import { canEditResearch } from "@/lib/review-permissions";
+import { MemoDialog } from "@/pages/docs/MemoDialog";
 
 const materialTypes = MATERIAL_TYPE_LABELS;
+const PHONE_QUERY = queryDown("sm");
 export function MaterialsPage() {
   const { researchId = "", materialId } = useParams();
   const { data, user, save, remove } = useWorkspace();
@@ -59,6 +65,24 @@ export function MaterialsPage() {
   // 자료 보기(W3, 05 §4): 주소에 ?ver=(예전 ?version=)와 ?page=가 남습니다.
   const viewer = useRef<PdfViewerHandle>(null);
   const [moving, setMoving] = useState(false);
+  // D22 휴대폰: PDF는 폭에 맞춰 읽고, 아래 줄에서 짧은 메모와 이 PDF로 검토 요청을 시작해요(시안 B-3).
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [memoOpen, setMemoOpen] = useState(false);
+  const canEdit = canEditResearch(
+    data.researches.find((item) => item.id === researchId),
+    user.id,
+    data,
+  );
+  const reviewable =
+    canEdit &&
+    !!current &&
+    !current.archivedAt &&
+    selected?.mimeType === "application/pdf" &&
+    !selected.archivedAt;
+  function requestReview() {
+    if (!selected) return;
+    setParams(manuscriptReviewParams(params, selected.id));
+  }
   const [currentPage, setCurrentPage] = useState(1);
   const previousVersion = useRef<string | undefined>(undefined);
   function pickVersion(id: string) {
@@ -181,6 +205,7 @@ export function MaterialsPage() {
             onMove={() => setMoving(true)}
             archived={!!current.archivedAt}
             onArchive={() => void archiveCurrent(current)}
+            onReview={reviewable && !phone ? requestReview : undefined}
             info={info}
           />
           <div className="material-view-body" data-pdf={!!selected || undefined}>
@@ -233,7 +258,7 @@ export function MaterialsPage() {
                           onClick={toggleTranslate}
                         >
                           <Icon name="book" variant="fill" size={14} />
-                          {t("번역·요약")}
+                          {t("번역과 요약")}
                         </Button>
                       </>
                     }
@@ -260,6 +285,18 @@ export function MaterialsPage() {
                     }
                   />
                 </section>
+              )}
+              {phone && selected && canEdit && !current.archivedAt && (
+                <div className="material-phone-bar">
+                  <Button variant="soft" onClick={() => setMemoOpen(true)}>
+                    {t("메모 남기기")}
+                  </Button>
+                  {reviewable && (
+                    <Button onClick={requestReview}>
+                      {t("이 PDF로 검토 요청")}
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
             {!selected && (
@@ -298,6 +335,18 @@ export function MaterialsPage() {
         </>
       )}
       {uploader.node}
+      {memoOpen && current && selected && (
+        <MemoDialog
+          researchId={researchId}
+          link={{ pdfRef: { versionId: selected.id, page: currentPage } }}
+          hint={t("{title} {page}쪽을 가리키는 할 일로 남아요.", {
+            title: current.title,
+            page: currentPage,
+          })}
+          doneMessage={t("메모를 할 일로 남겼어요. 할 일에서 이 쪽을 다시 열 수 있어요.")}
+          onClose={() => setMemoOpen(false)}
+        />
+      )}
       {editing && (
         <MaterialInfoDialog
           open

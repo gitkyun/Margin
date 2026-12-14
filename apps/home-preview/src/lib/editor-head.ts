@@ -1,6 +1,4 @@
-import { formatDateTime } from "@/lib/domain";
-import { dateLocale } from "@/lib/i18n";
-import { timeParts } from "@/lib/time-format";
+import { dateKey, formatDateTime, formatTime, todayKey } from "@/lib/datetime";
 
 export interface OutlineEntry {
   /** 본문의 제목(h1~h3) 가운데 몇 번째인지. 화면에서 같은 순서의 제목 요소를 찾을 때 씁니다. */
@@ -42,14 +40,7 @@ export function editorOutline(content: unknown): OutlineEntry[] {
 
 /** 마지막 저장 시각: 오늘이면 시각만(14:02), 아니면 날짜와 시각. */
 export function savedTime(value?: string | null, now = new Date()): string {
-  if (!value) return "";
-  const d = new Date(value);
-  if (Number.isNaN(d.valueOf())) return "";
-  const today =
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate();
-  return today
-    ? new Intl.DateTimeFormat(dateLocale(), timeParts()).format(d)
-    : formatDateTime(value);
+  const day = dateKey(value);
+  if (!day) return "";
+  return day === todayKey(now) ? formatTime(value) : formatDateTime(value);
 }

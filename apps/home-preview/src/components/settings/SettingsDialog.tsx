@@ -204,7 +204,6 @@ function SectionList({
           aria-current={item.id === current ? "page" : undefined}
           onClick={() => onChoose(item.id)}
         >
-          <Icon name={item.icon} size={17} />
           {item.label}
         </button>
       ))}

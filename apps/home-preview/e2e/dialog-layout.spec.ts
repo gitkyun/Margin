@@ -34,6 +34,8 @@ async function openResearch(page: Page) {
 
 const cases: {
   name: string;
+  /** 휴대폰에는 이 창을 여는 단추가 없어요(D-PRD-15: 휴대폰 원고는 PDF 첨부만). */
+  pcOnly?: boolean;
   open(page: Page): Promise<void>;
 }[] = [
   {
@@ -72,6 +74,7 @@ const cases: {
   },
   {
     name: "자료 등록",
+    pcOnly: true,
     async open(page) {
       // PDF는 바로 올라가므로(Wave 2 Slice 1) 등록 창은 [올리기] › [웹 링크 추가]로 엽니다.
       await page.goto(`${await openResearch(page)}/docs`);
@@ -95,7 +98,7 @@ const cases: {
 ];
 
 for (const width of [390, 1440]) {
-  for (const item of cases) {
+  for (const item of cases.filter((c) => width >= 768 || !c.pcOnly)) {
     test(`${width}px · ${item.name} 대화상자의 버튼 줄이 규칙대로 놓인다`, async ({
       page,
     }) => {

@@ -21,19 +21,37 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 
+/** 로그아웃 전에 내려받을 초안 한 개(사람이 읽는 글). */
+export interface DraftExport {
+  /** 같은 문서의 브라우저 작성본과 겹치지 않게 하는 열쇠(예: "document:<id>") */
+  key?: string;
+  title: string;
+  text: string;
+}
 export interface NavigationGuardState {
   dirty: boolean;
   busy?: boolean;
   label?: string;
   onDiscard?(): void;
+  /** 로그아웃 전에 저장을 시도합니다(O9). 저장을 마쳐 남은 변경이 없으면 true. */
+  saveForLogout?(): Promise<boolean>;
+  /** 로그아웃 전에 내려받을 내용. 없으면 이 초안은 파일에 담기지 않는다고 알립니다. */
+  exportDraft?(): DraftExport | null;
 }
 interface GuardEntry {
   current: NavigationGuardState;
 }
+export interface LeaveState {
+  busy: boolean;
+  active: boolean;
+  /** 저장하지 않은 화면의 보호 상태(로그아웃 전 저장·내보내기용) */
+  drafts: NavigationGuardState[];
+  discard(): void;
+}
 interface GuardContextValue {
   register(id: string, entry: GuardEntry): () => void;
   changed(): void;
-  prepareLeave(): { busy: boolean; active: boolean; discard(): void };
+  prepareLeave(): LeaveState;
 }
 const GuardContext = createContext<GuardContextValue | null>(null);
 
@@ -64,10 +82,13 @@ export function NavigationGuardProvider({ children }: { children: ReactNode }) {
   );
   const currentGuards = () =>
     [...entries.current.values()].map((entry) => entry.current);
-  function prepareLeave() {
+  function prepareLeave(): LeaveState {
     const captured = [...entries.current.values()];
     return {
       ...navigationGuardSummary(captured.map((entry) => entry.current)),
+      drafts: captured
+        .map((entry) => entry.current)
+        .filter((entry) => entry.dirty),
       discard() {
         for (const entry of captured) {
           if (entry.current.dirty) entry.current.onDiscard?.();

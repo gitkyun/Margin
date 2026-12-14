@@ -1,11 +1,22 @@
 @layer margin {
   /* 기록 머리(IA v2 04 §3) */
+  /* 시안 A 미팅 머리: 날짜 칸 · [제목 + 상태] / [날짜 | D-n] · 주 행동 + ⋯ */
   .record-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--spacing-8) var(--spacing-16);
     margin-bottom: var(--spacing-12);
+  }
+  .record-head-titleline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4) var(--spacing-8);
+    min-width: 0;
+  }
+  .record-head-titleline > .record-head-title {
+    min-width: 0;
   }
   .record-head-back {
     display: none;
@@ -21,16 +32,16 @@
     line-height: var(--typography-label1-lineHeight);
     text-decoration: none;
   }
-  @container (max-width: 863px) {
+  @media (max-width: 767px) {
     .record-head-back {
       display: inline-flex;
     }
   }
   .record-head-main {
     display: flex;
-    flex: 1 1 320px;
+    flex: 1 1 12rem;
     flex-direction: column;
-    gap: var(--spacing-6);
+    gap: var(--spacing-4);
     min-width: 0;
   }
   /* 상세 화면 제목 하나(결정 C5): heading2 20/700 */
@@ -81,19 +92,37 @@
     /* 누름 영역 24px(A11Y-02, QA-26). 늘어난 2px씩은 바깥 여백에서 덜어 배치는 그대로입니다. */
     min-height: 24px;
     margin-block: -2px;
-    padding: var(--spacing-2) var(--spacing-6);
+    padding: var(--spacing-2) 0;
     border: 0;
     border-radius: var(--radius-8);
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     cursor: pointer;
   }
   .record-head-when:hover {
     background: var(--hover-fill);
+  }
+  /* D-n: 날짜 뒤 얇은 세로선 + 파란 글자(시안 A). 날짜가 행동을 부르는 표시라 파랑을 써요. */
+  .record-head-dday {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--brand);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .record-head-dday::before {
+    content: "";
+    width: 1px;
+    height: 0.75rem;
+    background: var(--line-strong);
   }
   .record-head-actions {
     display: flex;
@@ -108,10 +137,9 @@
     gap: var(--spacing-8);
     margin-bottom: var(--spacing-12);
     padding: var(--spacing-10) var(--spacing-14);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--brand);
+    /* 상태 안내는 테두리·파란 막대 없이 옅은 회색 면 하나(토스증권 안내 칸) */
     border-radius: var(--radius-12);
-    background: var(--surface);
+    background: var(--surface-muted);
   }
   .record-banner p {
     flex: 1 1 200px;
@@ -119,5 +147,77 @@
     font-size: var(--typography-body2-fontSize);
     letter-spacing: var(--typography-body2-letterSpacing);
     line-height: var(--typography-body2-lineHeight);
+  }
+
+  /* 시안 A 날짜 칸: 위는 옅은 파랑 띠의 월, 아래는 큰 일(52×58). */
+  .record-date-tile {
+    flex: none;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    width: 3.25rem;
+    min-height: 3.625rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+    box-shadow: var(--shadow-paper);
+    font-variant-numeric: tabular-nums;
+  }
+  .record-date-tile span {
+    padding: var(--spacing-2) 0;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    font-weight: 700;
+    text-align: center;
+  }
+  .record-date-tile strong {
+    display: grid;
+    place-items: center;
+    color: var(--text);
+    font-size: var(--typography-title3-fontSize);
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: var(--typography-title3-letterSpacing);
+  }
+  @media (min-width: 768px) {
+    .record-head .record-head-title,
+    .record-head .record-head-title-input {
+      font-size: var(--typography-title3-fontSize);
+      line-height: var(--typography-title3-lineHeight);
+      letter-spacing: var(--typography-title3-letterSpacing);
+    }
+  }
+  @media (max-width: 767px) {
+    .record-date-tile {
+      display: none;
+    }
+    .record-head-main {
+      flex-basis: 100%;
+    }
+    .record-head-actions {
+      flex: 1 1 100%;
+      justify-content: flex-end;
+    }
+    /* 기록 메뉴만 남으면 제목 옆에 두고 별도 행동 줄을 만들지 않아요. */
+    .record-head[data-menu-only] {
+      column-gap: var(--spacing-8);
+    }
+    .record-head[data-menu-only] .record-head-main {
+      flex: 1 1 0;
+    }
+    .record-head[data-menu-only] .record-head-actions {
+      flex: none;
+      align-self: flex-start;
+    }
+    .record-head-actions > button:not(:last-child) {
+      flex: 1 1 auto;
+      min-height: var(--spacing-40);
+    }
+    .record-head-back, .record-head-when {
+      min-height: var(--spacing-32);
+      margin-block: 0;
+    }
   }
 }

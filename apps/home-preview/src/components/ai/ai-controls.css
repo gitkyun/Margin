@@ -337,7 +337,7 @@
     width: fit-content;
     padding: 3px;
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
   }
   .ai-model-detent-stop {

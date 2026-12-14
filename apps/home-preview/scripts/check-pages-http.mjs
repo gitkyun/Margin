@@ -1,7 +1,7 @@
 // Public HTTP contract only. This does not execute the app or authenticate users.
 import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-const origin = "https://rms-classroom-demo.pages.dev";
+const origin = "https://margin-research.pages.dev";
 const deploymentId = process.argv[2];
 if (!deploymentId) throw new Error("Pass the successful Pages deployment ID.");
 const built = new URL("../dist/client/", import.meta.url);

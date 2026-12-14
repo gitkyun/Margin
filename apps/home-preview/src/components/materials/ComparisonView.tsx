@@ -91,7 +91,7 @@ export function ComparisonList({
         </ul>
       ) : (
         <div className="panel-empty">
-          <Icon name="table" size={24} variant="fill" />
+          <Icon name="table" size={20} variant="fill" />
           <p>{t("아직 만든 비교표가 없어요.")}</p>
         </div>
       )}
@@ -176,12 +176,12 @@ export function ComparisonCreate({
         </fieldset>
       ) : (
         <div className="panel-empty">
-          <Icon name="file" size={24} variant="fill" />
+          <Icon name="file" size={20} variant="fill" />
           <p>{t("비교할 논문이 아직 없어요. 논문을 찾거나 PDF를 올려 주세요.")}</p>
         </div>
       )}
       <p className="compare-note">
-        {t("기본 열은 연구 목적·질문·방법·대상·표본 규모·주요 결과·한계·내 연구와의 관계예요. 표에서 바꿀 수 있어요.")}
+        {t("연구 목적, 질문, 방법, 대상, 표본 규모, 주요 결과, 한계, 내 연구와의 관계를 비교해요. 비교할 항목은 표에서 바꿀 수 있어요.")}
       </p>
       <Button disabled={!enough || busy} onClick={create}>
         {busy ? t("만드는 중") : t("비교표 만들기")}
@@ -227,7 +227,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
   if (!comparison)
     return (
       <div className="panel-empty">
-        <Icon name="table" size={24} variant="fill" />
+        <Icon name="table" size={20} variant="fill" />
         <p>{t("비교표를 찾을 수 없어요.")}</p>
       </div>
     );
@@ -572,7 +572,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
               <p className="compare-value">{cell.value || cellLabel(cell.state)}</p>
               {cellRow.unreadablePages?.length ? (
                 <p className="compare-ai">
-                  {t("텍스트를 읽지 못한 쪽: {pages}. 이 쪽의 그림·내용은 확인되지 않았어요.", {
+                  {t("{pages}쪽은 글을 읽을 수 없어 그림과 내용을 확인하지 못했어요.", {
                     pages: cellRow.unreadablePages.join(", "),
                   })}
                 </p>

@@ -210,7 +210,7 @@ test("익명·다른 연구자·교수·공동연구자는 비공개 문서를 �
 test("오래된 본문과 비공개 초안의 공유 문서 복원을 거절한다", async () => {
   await as(owner);
   const before = await snapshot();
-  await assert.rejects(restore(request()), { code: "40001" });
+  await assert.rejects(restore(request()), { code: "PT409" });
   const shared = await save("documents", {
     ...before.document,
     visibility: "shared",
@@ -222,7 +222,7 @@ test("오래된 본문과 비공개 초안의 공유 문서 복원을 거절한�
     visibility: "private",
   };
   await assert.rejects(restore({ ...request(shared), draft }), {
-    code: "40001",
+    code: "PT409",
   });
   assert.deepEqual(await snapshot(), {
     document: shared,

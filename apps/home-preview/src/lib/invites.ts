@@ -28,11 +28,9 @@ export function signupProblem(message: string): string {
   if (/already (been )?registered|already exists/i.test(message))
     return t("이미 가입한 이메일이에요. 로그인해 주세요.");
   if (/rate limit|too many/i.test(message))
-    return t(
-      "지금은 확인 메일을 더 보낼 수 없어요. 조금 뒤에 다시 시도해 주세요.",
-    );
+    return t("가입 요청이 많아요. 조금 뒤에 다시 시도해 주세요.");
   if (/not authorized|invalid.*email|email.*invalid/i.test(message))
-    return t("이 주소로는 확인 메일을 보낼 수 없어요. 이메일을 확인해 주세요.");
+    return t("이메일 주소를 확인해 주세요.");
   if (/password/i.test(message)) return t("비밀번호가 조건에 맞지 않아요.");
   if (/fetch|network|Failed to|Load failed/i.test(message))
     return t(

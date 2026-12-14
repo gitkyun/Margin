@@ -20,7 +20,7 @@ export const ACCOUNT_SECTIONS: readonly SettingsSectionInfo<AccountSection>[] =
     { id: "display", icon: "sun", label: t("화면") },
     { id: "notifications", icon: "bell", label: t("알림") },
     { id: "assistant", icon: "sparkles", label: t("연구 도우미") },
-    { id: "usage", icon: "chart", label: t("사용량·플랜") },
+    { id: "usage", icon: "chart", label: t("사용량") },
     { id: "shortcuts", icon: "help", label: t("단축키") },
   ];
 
@@ -29,7 +29,7 @@ export const RESEARCH_SECTIONS: readonly SettingsSectionInfo<ResearchSection>[] 
     { id: "research", icon: "file", label: t("연구 정보") },
     { id: "people", icon: "users", label: t("함께하는 사람") },
     { id: "schedule", icon: "calendar", label: t("미팅 주기") },
-    { id: "danger", icon: "folder", label: t("보관·삭제") },
+    { id: "danger", icon: "folder", label: t("보관 및 삭제") },
   ];
 
 /** 지금 설정 화면의 `tab=` 이름(SettingsPage가 쓰는 값) */

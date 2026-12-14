@@ -16,7 +16,7 @@
     gap: var(--spacing-12);
     padding: var(--spacing-12) var(--spacing-12) var(--spacing-16);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--surface-muted);
     color: var(--text);
     transition:
@@ -29,7 +29,7 @@
   .document-tile-paper {
     aspect-ratio: 4 / 3;
     padding: var(--spacing-16) var(--spacing-16) 0;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
     overflow: hidden;
@@ -138,10 +138,10 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-2);
-    margin-top: var(--spacing-16);
-    padding: var(--spacing-6) var(--spacing-8);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
+    margin-top: var(--spacing-8);
+    padding: var(--spacing-6) 0;
+    border: 0;
+    border-radius: var(--radius-0);
     background: var(--surface);
     overflow-x: auto;
     scrollbar-width: none;
@@ -186,12 +186,44 @@
   }
   /* 도구 줄은 어느 너비에서나 한 줄입니다. 넘치면 이 줄만 가로로 밉니다(배치 규칙 2-3). */
 
+  /* D22 휴대폰 읽기 화면: 안내 한 줄과 메모 단추(시안 B-2). 고쳐 쓰기·인용 편집은 PC에서 이어 해요. */
+  .editor-phone-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-12) var(--spacing-16);
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+  }
+  .editor-phone-bar p {
+    flex: 1 1 10rem;
+    text-wrap: pretty;
+    min-width: 0;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .doc-memo-quote {
+    margin: 0 0 var(--spacing-12);
+    padding: var(--spacing-8) var(--spacing-12);
+    border-left: 2px solid var(--line-strong);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+    overflow-wrap: anywhere;
+  }
+
   /* ── 본문 서식 (Tiptap) ───────────────────────────────── */
   .rms-document-editor {
     padding: 0;
     outline: none;
-    font-size: var(--typography-body1-fontSize);
-    line-height: var(--typography-body1Reading-lineHeight);
+    /* D3 원고 본문: PC 16/28, 휴대폰 17/28(toss-theme.css) */
+    font-size: var(--type-manuscript-size);
+    line-height: var(--type-manuscript-line);
     color: var(--text);
     min-height: 420px;
     word-break: var(--text-word-break, keep-all);
@@ -342,7 +374,7 @@
     width: 100%;
     height: min(70dvh, 760px);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
   }
 
@@ -415,7 +447,7 @@
     gap: var(--spacing-8);
     padding: var(--spacing-12) var(--spacing-12);
     border: 1px solid var(--selected-line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--brand-soft);
     color: var(--text);
     font-size: var(--typography-label1-fontSize);

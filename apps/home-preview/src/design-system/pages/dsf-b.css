@@ -160,7 +160,7 @@
     gap: var(--spacing-10);
     padding: var(--spacing-14) var(--spacing-16);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--semantic-background-neutral-primary);
   }
 
@@ -217,7 +217,7 @@
     gap: var(--spacing-6);
     padding: var(--spacing-8) var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: rgba(var(--semantic-foreground-neutral-primary-rgb), var(--opacity-5));
     color: var(--text);
     font-size: var(--typography-caption1-fontSize);
@@ -272,7 +272,7 @@
     justify-content: space-between;
     gap: var(--spacing-8);
     padding: var(--spacing-8) var(--spacing-10);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--semantic-background-neutral-secondary);
   }
 
@@ -323,12 +323,12 @@
     gap: var(--spacing-6);
     padding: var(--spacing-8) var(--spacing-14);
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--semantic-background-neutral-primary);
     color: var(--text);
     font-size: var(--typography-label1-fontSize);
     font-weight: var(--typography-label1-weight-bold);
-    outline: 2px solid var(--semantic-line-brand-focus);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -498,7 +498,7 @@
     min-width: 0;
     padding: var(--spacing-14) var(--spacing-10);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--semantic-background-neutral-primary);
     text-align: center;
   }

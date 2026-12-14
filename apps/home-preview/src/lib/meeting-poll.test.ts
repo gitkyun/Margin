@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   POLL_EMAIL_LIMIT,
   POLL_OPTION_LIMIT,
-  localTimeZone,
   validatePollDraft,
 } from "./meeting-poll";
 
@@ -63,6 +62,10 @@ describe("validatePollDraft (POL-01)", () => {
       "student@margin.com",
     ]);
     expect(result.parsedOptions).toHaveLength(POLL_OPTION_LIMIT);
-    expect(localTimeZone()).toBeTruthy();
+    // 고른 시각은 기기 시간대와 관계없이 한국 시간(D24): 12월 1일 10:00 → UTC 01:00
+    expect(result.parsedOptions[0]).toMatchObject({
+      start: "2026-12-01T01:00:00.000Z",
+      end: "2026-12-01T02:00:00.000Z",
+    });
   });
 });

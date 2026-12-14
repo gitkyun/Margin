@@ -212,7 +212,7 @@ for (const profile of [
     await expect(paperOption).toBeVisible();
     await paperOption.click();
 
-    const materialsRegion = page.getByRole("region", { name: "원고" });
+    const materialsRegion = page.getByRole("region", { name: "자료" });
     await expect(materialsRegion).toBeVisible();
     const scholarInput = materialsRegion.getByRole("searchbox", {
       name: "논문 검색어",
@@ -242,7 +242,7 @@ for (const profile of [
     await expect(scholarInput).toHaveValue("생성형 인공지능");
     await expect(
       materialsRegion.getByText(
-        "논문 찾기는 영어 검색어만 지원해요. 영어 제목·키워드나 DOI로 검색해 주세요.",
+        "논문은 영어 제목이나 키워드, DOI로 검색해 주세요.",
       ),
     ).toBeVisible();
     expect(ctx.aiPostCount()).toBe(0);

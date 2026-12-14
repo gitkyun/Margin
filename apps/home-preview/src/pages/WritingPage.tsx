@@ -54,11 +54,22 @@ import {
   WritingAutocomplete,
 } from "./writing/WritingAutocomplete";
 import { BackLink } from "./student/shared";
+import { canEditResearch } from "@/lib/review-permissions";
+import { taskSource } from "@/lib/task-groups";
+import { manuscriptReviewParams } from "@/lib/manuscript-route";
 import { EditorHeader, Outline, type SaveState } from "./docs/EditorHeader";
 import { DocInfoDialog } from "./docs/DocInfoDialog";
 import { FOCUS_BODY } from "./docs/NewDocDialog";
 import { editorOutline, savedTime } from "@/lib/editor-head";
-import { documentFeedback, documentTasks } from "@/lib/doc-margin";
+import {
+  blockPlace,
+  docBlocks,
+  documentFeedback,
+  documentTasks,
+} from "@/lib/doc-margin";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { queryDown } from "@/design/responsive";
+import { MemoDialog } from "./docs/MemoDialog";
 import { useOpenDetail } from "@/lib/item-detail";
 import {
   registerFlush,
@@ -144,6 +155,8 @@ export function WritingPage() {
 }
 /** 입력을 멈추고 이만큼 지나면 자동 저장합니다. */
 const AUTOSAVE_DELAY_MS = 1500;
+/** D22: 휴대폰은 읽기·짧은 메모만 하고, 고쳐 쓰기·인용 편집은 PC에서 이어 해요. */
+const PHONE_QUERY = queryDown("sm");
 function DocumentEditor({ initial }: { initial: DocumentRecord }) {
   const navigate = useNavigate();
   const { data, save, remove, user, upload, runAI, mode, refresh } = useWorkspace(),
@@ -250,6 +263,10 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     observer.observe(field.parentElement ?? field);
     return () => observer.disconnect();
   }, [title]);
+  const registering = useRef(false);
+  const canRequestPDF = canEditResearch(
+    data.researches.find((r) => r.id === initial.researchId), user.id, data,
+  );
   const pendingPDF = useRef<{
     material?: Material;
     version?: MaterialVersion;
@@ -305,6 +322,42 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       } catch {}
     },
   });
+  // D22 휴대폰 읽기 화면: 본문은 고치지 않고, 문단을 눌러 고르거나 길게 눌러 메모를 남겨요.
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [memo, setMemo] = useState<{ block: number | null } | null>(null);
+  const pickedBlock = useRef<number | null>(null);
+  useEffect(() => {
+    // 두 번째 인자 false: TipTap은 기본으로 update를 내보내서, 글을 열기만 해도 고친 것으로 잡혀 자동 저장이 돌아요.
+    if (editor && !editor.isDestroyed) editor.setEditable(!phone, false);
+  }, [editor, phone]);
+  useEffect(() => {
+    const root = paper.current?.querySelector<HTMLElement>(
+      ".rms-document-editor",
+    );
+    if (!phone || !editor || !root) return;
+    // 본문 바로 아래 덩어리 하나가 docBlocks의 덩어리 하나와 맞습니다.
+    const blockAt = (target: EventTarget | null) => {
+      let node = target instanceof Node ? target : null;
+      while (node && node.parentNode !== root) node = node.parentNode;
+      return node ? Array.prototype.indexOf.call(root.children, node) : null;
+    };
+    const pick = (event: Event) => {
+      pickedBlock.current = blockAt(event.target);
+    };
+    // 휴대폰에서 길게 누르면 contextmenu가 와요. 고른 문단에 바로 메모 창을 엽니다.
+    const press = (event: Event) => {
+      const block = blockAt(event.target);
+      if (block === null) return;
+      event.preventDefault();
+      setMemo({ block });
+    };
+    root.addEventListener("click", pick);
+    root.addEventListener("contextmenu", press);
+    return () => {
+      root.removeEventListener("click", pick);
+      root.removeEventListener("contextmenu", press);
+    };
+  }, [editor, phone]);
   const registerCitationEditor = useContext(CitationEditorContext);
   useLayoutEffect(() => {
     if (!editor) return;
@@ -337,6 +390,17 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     dirty: dirty || visibilityState === "failed",
     busy: !!busy || visibilityState === "saving",
     label: t("문서 초안"),
+    saveForLogout: async () =>
+      visibilityState !== "failed" &&
+      (await flushRef.current()) &&
+      !dirtyRef.current,
+    exportDraft: () => ({
+      key: `document:${initial.id}`,
+      title: t("문서 · {title}", {
+        title: titleRef.current.trim() || t("제목 없음"),
+      }),
+      text: editor?.getText({ blockSeparator: "\n\n" }) ?? "",
+    }),
     // "버리고 이동" must not leave the draft to come back on the next visit.
     onDiscard: () => {
       discarded.current = true;
@@ -368,6 +432,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     try {
       setBusy("save");
       await persist();
+      if (dirtyRef.current) return false;
       guard.clear();
       return true;
     } catch (e) {
@@ -560,7 +625,16 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
    * stay: 글쓰기에 남고 알림에서 수정 결과로 이어 갈 수 있어요. result: 바로 수정 결과 쓰기로 가요.
    * 실패하면 이미 만든 자료·올린 파일을 기억해 두고 다시 누르면 이어서 등록해요.
    */
-  function registerPDF(next: "stay" | "result") {
+  async function registerPDF(next: "stay" | "result" | "review") {
+    if (registering.current || busy || !preview || (next === "review" && !canRequestPDF)) return;
+    registering.current = true;
+    try {
+      await registerPreview(next);
+    } finally {
+      registering.current = false;
+    }
+  }
+  function registerPreview(next: "stay" | "result" | "review") {
     return action(`register-${next}`, async () => {
       if (!preview) return;
       const pending = pendingPDF.current;
@@ -578,7 +652,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       });
       pending.file ??= new File(
         [preview.blob],
-        `${title.replace(/[\\/]/g, "_")}_v${preview.version.number}.pdf`,
+        `${preview.version.title.replace(/[\\/]/g, "_")}_v${preview.version.number}.pdf`,
         { type: "application/pdf" },
       );
       try {
@@ -594,6 +668,10 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       pendingPDF.current = {};
       setPreview(null);
       // 글 화면을 떠나지 않고 그 자리에서 수정 결과 작성 창을 엽니다(01 §3.3 `new=result`).
+      if (next === "review" && versionId) {
+        setSearchParams(manuscriptReviewParams(searchParams, versionId), { replace: true });
+        return;
+      }
       const resultHref = `?new=result&version=${versionId}`;
       if (next === "result" && versionId) {
         toast.success(
@@ -629,7 +707,16 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     });
     return v;
   }
-  const outline = editor ? editorOutline(editor.getJSON()) : [];
+  const editorJson = editor?.getJSON();
+  const outline = editorJson ? editorOutline(editorJson) : [];
+  // 여백은 문단 높이에 할 일을 붙여요(04 결정안 3절). 본문 맨 위 덩어리와 하나씩 맞습니다.
+  const blocks = editorJson ? docBlocks(editorJson) : [];
+  const memoText = memo && memo.block !== null ? blocks[memo.block]?.text : "";
+  const memoQuote = memoText
+    ? memoText.length > 120
+      ? `${memoText.slice(0, 120)}…`
+      : memoText
+    : undefined;
   // 본문 안 수정 제안(05 §3.6): 이 글에 대해 내가 받은 대기 중 제안
   const suggestionRecords = useMemo(
     () =>
@@ -905,9 +992,11 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
               rememberRestore(null);
               throw error;
             }
-            if (code === "22023" || code === "42501" || code === "40001") {
+            // PT409: 충돌(2026-12-12부터). 40001은 마이그레이션 전 서버를 위해 함께 받아요.
+            const conflict = code === "PT409" || code === "40001";
+            if (code === "22023" || code === "42501" || conflict) {
               rememberRestore(null);
-              if (code === "40001") {
+              if (conflict) {
                 const latest = await loadConnected().catch(() => null);
                 const stored = latest?.documents.find((doc) => doc.id === current.id);
                 if (stored && stored.updatedAt !== current.updatedAt) setConflict(stored);
@@ -1104,6 +1193,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         <BackLink to={docsListHref(initial.researchId, user.id)}>{t("원고")}</BackLink>
       </span>
       <EditorHeader
+        readOnly={phone || !!compareVersion}
         titleField={
           <>
             {/* 제목 칸은 고칠 수 있는 textarea라 화면 낭독기의 제목 이동으로 찾을 수 없어요.
@@ -1118,7 +1208,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
               className="document-title-input"
               value={title}
               maxLength={300}
-              readOnly={!!compareVersion}
+              readOnly={!!compareVersion || phone}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.nativeEvent.isComposing)
                   e.preventDefault();
@@ -1159,6 +1249,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         onOpenVersion={openCompare}
         review={{
           disabled:
+            phone ||
             !!aiUnavailable ||
             !!busy ||
             suggesting ||
@@ -1176,13 +1267,29 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         onArchive={archive}
         busy={!!busy}
       />
-      {error && (
+      {error && !preview && (
         <div className="rms-error" role="alert">
           {error}
         </div>
       )}
-      {/* 비교 보기 중에는 서식 도구가 숨은 본문을 고치지 않게 감춥니다. */}
-      {!compareVersion && (
+      {phone && !compareVersion && (
+        <div className="editor-phone-bar" role="note">
+          <p>
+            {t(
+              "휴대폰에서는 읽고 메모할 수 있어요. 수정은 PC에서 해 주세요.",
+            )}
+          </p>
+          <Button
+            variant="soft"
+            size="sm"
+            onClick={() => setMemo({ block: pickedBlock.current })}
+          >
+            {t("메모 남기기")}
+          </Button>
+        </div>
+      )}
+      {/* 비교 보기 중에는 서식 도구가 숨은 본문을 고치지 않게 감춥니다. 휴대폰은 읽기 화면이라 두지 않아요(D22). */}
+      {!compareVersion && !phone && (
         <>
           {base.origin === "ai" && !base.humanEditedAt && (
             <div className="editor-draft-banner" role="note">
@@ -1279,7 +1386,10 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
                 }
               }}
               disabled={
-                mode === "preview" || !!busy || !editor?.getText().trim()
+                phone ||
+                mode === "preview" ||
+                !!busy ||
+                !editor?.getText().trim()
               }
               preview={mode === "preview"}
               runAI={runAI}
@@ -1308,8 +1418,13 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
             <EditorGutter
               paper={paper}
               tasks={marginTasks}
-              headings={outline.map((entry) => entry.text).filter(Boolean)}
+              blocks={blocks}
               numbers={feedbackNumbers}
+              sourceOf={(task) =>
+                task.reviewRef
+                  ? taskSource(task, data.feedback, data.meetings, data)
+                  : data.meetings.find((m) => m.id === task.sourceRecordId)?.title
+              }
               onToggle={toggleTask}
               onOpenTask={(id) => openDetail({ kind: "task", id })}
               onOpenFeedback={(id) => openDetail({ kind: "feedback", id })}
@@ -1326,6 +1441,20 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         <span aria-hidden="true">·</span>
         {t("마지막 저장 {time}", { time: savedTime(base.updatedAt) })}
       </p>
+      {memo && (
+        <MemoDialog
+          researchId={initial.researchId}
+          link={{ documentId: initial.id, ...blockPlace(blocks, memo.block) }}
+          quote={memoQuote}
+          hint={
+            memoQuote
+              ? t("선택한 문단 옆에 할 일로 저장돼요.")
+              : t("글 맨 위 여백에 할 일로 남아요. 문단을 길게 누르면 그 문단에 남길 수 있어요.")
+          }
+          doneMessage={t("메모를 글 여백에 남겼어요. PC에서 이어 고칠 수 있어요.")}
+          onClose={() => setMemo(null)}
+        />
+      )}
       <SuggestRequestDialog
         open={suggestOpen}
         onOpenChange={setSuggestOpen}
@@ -1432,7 +1561,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
                   </div>
                   {diff.formattingOnly && (
                     <div>
-                      <dt>{t("본문·서식")}</dt>
+                      <dt>{t("본문과 서식")}</dt>
                       <dd>
                         {t("서식이나 문서 구조가 달라요")}
                       </dd>
@@ -1484,6 +1613,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
+            {error && <div className="rms-error" role="alert">{error}</div>}
             {preview && (
               <iframe
                 title={t("검토용 PDF 미리보기")}
@@ -1508,6 +1638,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
               {busy === "register-stay" ? t("등록 중") : t("자료에 등록")}
             </Button>
             <Button
+              variant={canRequestPDF ? "outline" : "default"}
               disabled={!!busy}
               onClick={() => void registerPDF("result")}
             >
@@ -1515,6 +1646,11 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
                 ? t("등록 중")
                 : t("등록하고 수정 결과 쓰기")}
             </Button>
+            {canRequestPDF && (
+              <Button disabled={!!busy} onClick={() => void registerPDF("review")}>
+                {busy === "register-review" ? t("등록 중") : t("이 PDF로 검토 요청")}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

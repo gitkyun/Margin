@@ -469,7 +469,7 @@ export function AIWorkbench({
                     />
                   </label>
                   <label className="field">
-                    <span className="field-name">{t("필요한 자료·할 일")}</span>
+                    <span className="field-name">{t("필요한 자료와 할 일")}</span>
                     <Textarea
                       value={candidate.requiredMaterials ?? ""}
                       onChange={(e) =>

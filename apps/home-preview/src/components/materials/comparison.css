@@ -1,6 +1,8 @@
 /* 선행연구 비교표(기획서 5.D·6.4). 옆 창 안에서는 가로로 밀어 보고, '크게 보기'에서 넓게 봐요. */
 @layer margin {
   .compare-stack {
+    container: comparison / inline-size;
+    grid-template-columns: minmax(0, 1fr);
     display: grid;
     gap: var(--spacing-12);
     min-width: 0;
@@ -56,7 +58,7 @@
     min-height: 52px;
     padding: var(--spacing-8) var(--spacing-12);
     border: 0;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: transparent;
     color: var(--text);
     text-align: start;
@@ -116,7 +118,7 @@
     align-items: flex-start;
     gap: var(--spacing-10);
     padding: var(--spacing-8) var(--spacing-4);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     cursor: pointer;
   }
   .compare-pick-row:hover {
@@ -142,9 +144,9 @@
     min-width: 0;
     overflow-x: auto;
     /* 고른 칸이 왼쪽 고정 열 밑에 숨지 않게 */
-    scroll-padding-inline-start: 180px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
+    --paper-width: clamp(112px, 35cqi, 160px);
+    scroll-padding-inline-start: var(--paper-width);
+
     background: var(--surface);
   }
   .compare-scroll:focus-visible {
@@ -162,18 +164,14 @@
   .compare-table :is(th, td) {
     max-width: 220px;
     padding: 0;
-    border-bottom: 1px solid var(--line);
     vertical-align: top;
     text-align: start;
   }
-  .compare-table tbody tr:last-child :is(th, td) {
-    border-bottom: 0;
-  }
-  /* 반투명 면 아래로 밀린 칸이 비치지 않게 불투명 면 위에 겹칩니다. */
+
+  /* 열 이름 아래 한 줄만 남기고, 논문 제목 열은 스크롤 중에도 불투명하게 유지합니다. */
   .compare-table thead th {
     padding: var(--spacing-8) var(--spacing-10);
-    background-color: var(--surface);
-    background-image: linear-gradient(var(--surface-muted), var(--surface-muted));
+    border-bottom: 1px solid var(--line);
     color: var(--text-secondary);
     font-weight: 600;
     white-space: nowrap;
@@ -182,10 +180,11 @@
     position: sticky;
     left: 0;
     z-index: 1;
-    width: 160px;
-    min-width: 160px;
+    width: var(--paper-width);
+    min-width: var(--paper-width);
+    max-width: var(--paper-width);
     background: var(--surface);
-    box-shadow: inset -1px 0 0 var(--line);
+    border-inline-end: 1px solid var(--line);
   }
   .compare-table tbody th {
     padding: var(--spacing-10);
@@ -223,7 +222,7 @@
     display: -webkit-box;
     width: 100%;
     min-width: 160px;
-    min-height: 100%;
+    min-height: 44px;
     overflow: hidden;
     padding: var(--spacing-10);
     border: 0;
@@ -237,10 +236,14 @@
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  .compare-table td button:hover {
+  .compare-table td button:is(:hover, :focus-visible) {
     background: var(--hover-fill);
   }
-  .compare-table td[aria-selected] button {
+  .compare-table td button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  .compare-table td[aria-selected="true"] {
     background: var(--selected-fill);
   }
   .compare-table td:is([data-state="pending"], [data-state="absent"], [data-state="no-source"]) button {
@@ -251,6 +254,7 @@
   }
 
   .compare-detail {
+    overflow-wrap: anywhere;
     display: grid;
     gap: var(--spacing-10);
     padding: var(--spacing-12) var(--spacing-14);
@@ -304,5 +308,16 @@
     justify-self: start;
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
+  }
+  @container comparison (min-width: 600px) {
+    .compare-table,
+    .compare-evidence > li {
+      font-size: var(--typography-label1-fontSize);
+      line-height: var(--typography-label1-lineHeight);
+    }
+    .compare-head :is(h3, h4) {
+      font-size: var(--typography-body1-fontSize);
+      line-height: var(--typography-body1-lineHeight);
+    }
   }
 }

@@ -152,7 +152,7 @@
     padding: var(--spacing-8) var(--spacing-32) var(--spacing-8)
       var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background-color: var(--surface);
     color: var(--text);
     font-size: var(--typography-body2-fontSize);
@@ -177,7 +177,7 @@
     background: color-mix(in srgb, var(--danger) 7%, transparent);
     border: 1px solid color-mix(in srgb, var(--danger) 16%, transparent);
     padding: var(--spacing-12) var(--spacing-16);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     margin-top: var(--spacing-12);
     letter-spacing: var(--typography-label1-letterSpacing);
   }
@@ -199,7 +199,7 @@
     padding: var(--spacing-12) var(--spacing-16);
     border: 1px solid var(--line);
     background: var(--surface-muted);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     margin: 0;
     letter-spacing: var(--typography-body2-letterSpacing);
   }
@@ -229,7 +229,7 @@
     height: 42px;
     flex-shrink: 0;
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
     color: var(--brand);
   }
@@ -347,44 +347,25 @@
     background: transparent;
     color: var(--text-secondary);
   }
-  .preparation-goal {
-    background: var(--surface);
-  }
-  .section-kicker {
-    color: var(--brand);
-    font-size: var(--typography-label2-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-label2-letterSpacing);
-  }
-  /* 기록 제목(h1 20)보다 작게(결정 C5): headline1 18 */
-  .preparation-goal > h2 {
-    font-size: var(--typography-headline1-fontSize) !important;
-    line-height: var(--typography-headline1-lineHeight);
+  /* 준비의 목표: 구획 제목 아래 본문 한 문단(머리말 없이). 읽는 폭은 720까지 */
+  .preparation-goal-text {
     max-width: 720px;
-    letter-spacing: var(--typography-headline1-letterSpacing);
-    font-weight: 700;
-    margin: var(--spacing-16) 0 var(--spacing-24) !important;
+    margin: var(--spacing-8) 0 0;
+    color: var(--text);
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1Reading-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    white-space: pre-wrap;
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
   }
-  .preparation-summary {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--spacing-24);
-    margin: 0 0 var(--spacing-24);
-  }
-  .preparation-summary > span {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-6);
+  .preparation-goal-text.is-empty {
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .preparation-columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: var(--spacing-24);
-    margin-top: var(--spacing-24);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
   /* 미팅 준비의 할 일·자료 행: 제목이 2줄이 돼도 배지·화살표가 줄어들거나 밀려나지 않습니다. */
   .student-page .student-simple-row > .grow {
@@ -510,12 +491,19 @@
   .save-state.saving {
     color: var(--brand);
   }
+  /* 정리의 결정·질문 행: 선 없이 본문 15 + 보조 13. 행 행동은 회색 텍스트 버튼(파란 링크를 행마다 반복하지 않음). */
   .student-decision {
     display: flex;
     align-items: flex-start;
     gap: var(--spacing-12);
-    padding: var(--spacing-20) 0;
-    border-bottom: 1px solid var(--line);
+    padding: var(--spacing-12) 0;
+  }
+  /* 글자 단추 둘이 2px로 붙으면 '편집 할 일에 추가'처럼 한 문구로 읽혀서 12px로 띄웁니다. */
+  .student-decision-actions {
+    display: inline-flex;
+    flex: none;
+    gap: var(--spacing-12);
+    margin-top: calc(-1 * var(--spacing-4));
   }
   .student-decision p {
     flex: 1;
@@ -542,23 +530,14 @@
     color: var(--text-tertiary);
     text-decoration: line-through;
   }
-  .student-dot {
-    width: 5px;
-    height: 5px;
-    background: var(--brand);
-    border-radius: var(--radius-full);
-    margin-top: var(--spacing-12);
-    flex-shrink: 0;
-  }
   .question-detail-row {
     display: flex;
     align-items: flex-start;
-    gap: var(--spacing-12);
-    padding: var(--spacing-20) 0;
-    border-bottom: 1px solid var(--line);
+    gap: var(--spacing-8);
+    padding: var(--spacing-12) 0;
   }
   .question-detail-row p {
-    margin: 0 0 var(--spacing-8);
+    margin: 0 0 var(--spacing-4);
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2-lineHeight);
     letter-spacing: var(--typography-body2-letterSpacing);
@@ -574,20 +553,42 @@
     display: inline-block;
     margin-right: var(--spacing-8);
   }
+  /* 해결 표시: 결정·질문 창(.log-circle)과 같은 20px 원. 누름 영역은 28px로 둡니다. */
   .question-status-button {
+    position: relative;
     display: grid;
     place-items: center;
+    flex-shrink: 0;
     width: 28px;
     height: 28px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-8);
-    color: var(--text-secondary);
-    background: var(--surface-muted);
-    flex-shrink: 0;
+    margin: calc(-1 * var(--spacing-2)) 0 0 calc(-1 * var(--spacing-4));
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--semantic-static-white);
+    cursor: pointer;
   }
-  .question-detail-row.resolved .question-status-button {
-    color: var(--success-text);
+  .question-status-button::before {
+    content: "";
+    position: absolute;
+    inset: var(--spacing-4);
+    border: 2px solid var(--line-strong);
+    border-radius: var(--radius-full);
+    background: var(--surface);
   }
+  .question-status-button > svg {
+    position: relative;
+  }
+  .question-status-button[aria-pressed="true"]::before {
+    border-color: var(--semantic-surface-brand-primary);
+    background: var(--semantic-surface-brand-primary);
+  }
+  .question-status-button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 0;
+  }
+
   .source-excerpt {
     margin: var(--spacing-20) 0;
     padding: var(--spacing-16) var(--spacing-20);
@@ -612,7 +613,7 @@
   .ai-assumption {
     background: color-mix(in srgb, var(--warning) 7%, var(--surface));
     border: 1px solid color-mix(in srgb, var(--warning) 15%, var(--line));
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     padding: var(--spacing-12) var(--spacing-16);
     margin: var(--spacing-16) 0;
   }
@@ -918,7 +919,7 @@
     width: 44px;
     height: 52px;
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     color: var(--brand);
     background: var(--surface-muted);
     flex-shrink: 0;
@@ -937,13 +938,12 @@
     gap: var(--spacing-12);
     padding: var(--spacing-16);
     border: 1px dashed var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
   }
   @media (max-width: 991px) {
     .ai-workbench {
       max-width: none;
     }
-    .preparation-columns,
     .student-two-column {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -971,9 +971,6 @@
     .list-row > svg,
     .list-row > .list-row-aside {
       display: none;
-    }
-    .preparation-summary {
-      gap: var(--spacing-16);
     }
     .student-page .section-heading {
       align-items: flex-start;
@@ -1084,13 +1081,12 @@
     font-weight: 600;
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
+  /* 출처 인용: 글쓰기 메모 인용(.doc-memo-quote)처럼 왼쪽 회색 2px 선만(채운 면 없음) */
   .smart-suggestion-source blockquote,
   .smart-suggestion-source p {
     margin: 0;
-    padding: var(--spacing-8) var(--spacing-12);
+    padding: var(--spacing-4) var(--spacing-12);
     border-left: 2px solid var(--line-strong);
-    border-radius: var(--radius-0) var(--radius-8) var(--radius-8) var(--radius-0);
-    background: var(--surface-muted);
     color: var(--text-secondary);
     font-size: var(--typography-body2-fontSize);
     letter-spacing: var(--typography-body2-letterSpacing);

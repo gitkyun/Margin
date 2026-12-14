@@ -500,7 +500,7 @@ export default function AIMessageQueue({
                 >
                   {entry.role === "user" ? (
                     <div className="flex justify-end">
-                      <p className="max-w-[85%] rounded-(--radius-16) rounded-br-(--radius-10) bg-[var(--surface-muted)] px-3.5 py-2 kn-fs-label2 text-[var(--text)] leading-snug  ">
+                      <p className="max-w-[85%] rounded-(--radius-16) rounded-br-(--radius-8) bg-[var(--surface-muted)] px-3.5 py-2 kn-fs-label2 text-[var(--text)] leading-snug  ">
                         {entry.text}
                       </p>
                     </div>
@@ -883,7 +883,7 @@ function QueueRow({
   };
 
   const icon =
-    "flex size-6 shrink-0 items-center justify-center rounded-(--radius-10) text-[var(--text-tertiary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)] focus-visible:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] active:bg-[color-mix(in_srgb,var(--text)_10%,transparent)]  focus-visible:text-[var(--text)]     ";
+    "flex size-6 shrink-0 items-center justify-center rounded-(--radius-8) text-[var(--text-tertiary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)] focus-visible:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] active:bg-[color-mix(in_srgb,var(--text)_10%,transparent)]  focus-visible:text-[var(--text)]     ";
 
   return (
     <Reorder.Item
@@ -931,7 +931,7 @@ function QueueRow({
       {editing ? (
         <input
           aria-label={t("대기 중인 질문 편집")}
-          className="h-6 min-w-0 flex-1 rounded-(--radius-10) bg-[var(--surface-muted)] px-1.5 kn-caption1 text-[var(--text)] outline-hidden   [@media(pointer:coarse)]:text-base"
+          className="h-6 min-w-0 flex-1 rounded-(--radius-8) bg-[var(--surface-muted)] px-1.5 kn-caption1 text-[var(--text)] outline-hidden   [@media(pointer:coarse)]:text-base"
           onBlur={() => finish(true, false)}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={(event) => {

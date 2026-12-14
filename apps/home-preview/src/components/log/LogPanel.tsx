@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CompactCombobox } from "@/components/ui/compact-select";
 import { Icon } from "@/components/icons";
-import { Segments } from "@/components/experience";
+import { Tabs } from "@/components/ui/tabs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,46 +59,53 @@ export function LogPanel({
   ).length;
   return (
     <section className="tasks-panel" aria-labelledby="log-panel-heading">
-      <header className="tasks-panel-head">
-        <h2 id="log-panel-heading">{t("결정·질문")}</h2>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={view === "decisions" ? t("결정 추가") : t("질문 추가")}
-          aria-expanded={adding}
-          onClick={() => setAdding(true)}
-        >
-          <Icon name="plus" size={18} />
-        </Button>
-        <PanelModeActions />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="ia-panel-close"
-          aria-label={t("결정·질문 창 닫기")}
-          onClick={onClose}
-        >
-          <Icon name="close" size={18} />
-        </Button>
-      </header>
-      <Segments
-        value={view}
-        onChange={(value) => {
-          setView(value as typeof view);
-          setAdding(false);
-        }}
-        label={t("결정·질문 보기")}
-        size="small"
-        options={[
-          { value: "decisions", label: t("결정") },
-          { value: "questions", label: t("질문"), count: openQuestions },
-        ]}
-      />
-      {view === "decisions" ? (
-        <Decisions researchId={researchId} adding={adding} setAdding={setAdding} />
-      ) : (
-        <Questions researchId={researchId} adding={adding} setAdding={setAdding} />
-      )}
+      <div className="panel-toolbar">
+        <header className="tasks-panel-head panel-head">
+          <h2 id="log-panel-heading">{t("결정")}</h2>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={view === "decisions" ? t("결정 추가") : t("질문 추가")}
+            aria-expanded={adding}
+            onClick={() => setAdding(true)}
+          >
+            <Icon name="plus" size={18} />
+          </Button>
+          <PanelModeActions />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="ia-panel-close"
+            aria-label={t("결정 창 닫기")}
+            onClick={onClose}
+          >
+            <Icon name="close" size={18} />
+          </Button>
+        </header>
+        {/* 시안 A: 옆 창 세 곳(할 일·결정·질문·자료)이 같은 밑줄 탭을 씁니다. 말은 미팅 정리 탭과 같게. */}
+        <div className="tasks-panel-tabs">
+          <Tabs
+            label={t("결정 보기")}
+            value={view}
+            onChange={(value) => {
+              setView(value as typeof view);
+              setAdding(false);
+            }}
+            options={[
+              { value: "decisions", label: t("결정 사항") },
+              { value: "questions", label: t("질문"), count: openQuestions },
+            ]}
+          />
+        </div>
+      </div>
+      {/* 할 일 옆 창과 같은 본문 칸: 머리와 탭은 남고 목록만 스크롤돼요. */}
+      <div className="tasks-panel-body">
+        {view === "decisions" ? (
+          <Decisions researchId={researchId} adding={adding} setAdding={setAdding} />
+        ) : (
+          <Questions researchId={researchId} adding={adding} setAdding={setAdding} />
+        )}
+      </div>
     </section>
   );
 }
@@ -331,7 +338,7 @@ function Decisions({
         </ol>
       ) : (
         <div className="panel-empty">
-          <Icon name="flag" size={24} variant="fill" />
+          <Icon name="flag" size={20} variant="fill" />
           <p>{t("아직 기록한 결정이 없어요.")}</p>
         </div>
       )}
@@ -514,7 +521,7 @@ function Questions({
         </ul>
       ) : (
         <div className="panel-empty">
-          <Icon name="help" size={24} variant="fill" />
+          <Icon name="help" size={20} variant="fill" />
           <p>{t("열린 질문이 없어요.")}</p>
         </div>
       )}

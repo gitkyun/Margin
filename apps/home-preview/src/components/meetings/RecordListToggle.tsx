@@ -6,11 +6,11 @@ import { Icon } from "@/components/icons";
 import { RecordList } from "./RecordList";
 
 /**
- * 판 폭 864~1023px에서 접힌 기록 목록(IA v2 04 §1). 기록 위의 [기록 목록 ▾]를 누르면
+ * PC 본문 폭 48rem 미만에서 접힌 기록 목록(IA v2 04 §1). 기록 위의 [기록 목록 ▾]를 누르면
  * 같은 목록이 팝오버로 뜹니다. 다른 기록으로 가거나 Esc·바깥을 누르면 닫힙니다.
  * 보이는 폭은 CSS(컨테이너 쿼리)가 정합니다.
  */
-export function RecordListToggle() {
+export function RecordListToggle({ onImport }: { onImport?(file: File): void } = {}) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const location = useLocation();
@@ -51,7 +51,7 @@ export function RecordListToggle() {
       </Button>
       {open && (
         <div id="record-list-popover" className="record-list-popover">
-          <RecordList />
+          <RecordList onImport={onImport} />
         </div>
       )}
     </div>

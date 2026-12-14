@@ -3,10 +3,9 @@
 // 고친 버전이 나오면 의존성을 올리고 그 항목을 지웁니다.
 import { execSync } from "node:child_process";
 
-const ALLOW = {
-  // picomatch ReDoS. 고친 버전 없음(2026-11-18). vite·vitest 개발 도구 경유라 배포본에 실리지 않음.
-  "GHSA-fc5q-39xc-vjpf": "2026-12-31",
-};
+// 형식: "GHSA-…": "YYYY-MM-DD" (이유와 함께). 2026-12-12 picomatch 4.0.7로
+// GHSA-fc5q-39xc-vjpf가 고쳐져 예외를 지웠어요(npm audit 0건).
+const ALLOW = {};
 
 const today = new Date().toISOString().slice(0, 10);
 let raw;

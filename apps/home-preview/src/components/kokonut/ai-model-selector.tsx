@@ -238,7 +238,7 @@ function EffortTrack({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-y-0 left-0 rounded-(--radius-10) bg-[var(--surface-raised)] shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.08)] ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)] transition-[translate,width] duration-(--motion-duration-enter) ease-(--motion-ease-standard) motion-reduce:transition-none  ",
+            "absolute inset-y-0 left-0 rounded-(--radius-8) bg-[var(--surface-raised)] shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.08)] ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)] transition-[translate,width] duration-(--motion-duration-enter) ease-(--motion-ease-standard) motion-reduce:transition-none  ",
             dragging && "duration-(--motion-duration-micro)",
           )}
           // Moved with translate, which skips layout, rather than left.

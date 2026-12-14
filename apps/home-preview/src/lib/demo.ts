@@ -1,3 +1,4 @@
+import { addDays, todayKey } from "./datetime";
 import {
   emptyWorkspace,
   now,
@@ -11,16 +12,7 @@ export const previewUser: AppUser = {
   email: "preview@example.invalid",
   name: "김학생",
 };
-const dateAt = (offset: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d);
-};
+const dateAt = (offset: number) => addDays(todayKey(), offset);
 export function buildDemo(ownerId = previewUser.id): WorkspaceData {
   const data = emptyWorkspace();
   const rid = uid(),
@@ -79,7 +71,7 @@ export function buildDemo(ownerId = previewUser.id): WorkspaceData {
   const longTitleFeedback = {
     ...base(),
     title:
-      "2장 이론적 배경에서 선행연구를 연구 대상·자료 수집 방법·분석 관점의 세 가지 기준으로 다시 묶고, 각 기준이 본 연구의 연구 질문과 어떻게 이어지는지 단락 끝마다 한 문장씩 덧붙여 주세요",
+      "2장 이론적 배경에서 선행연구를 연구 대상, 자료 수집 방법, 분석 관점에 따라 다시 묶어 주세요. 각 기준이 이번 연구 질문과 어떻게 연결되는지 단락 끝에 한 문장씩 덧붙여 주세요.",
     body: "선행연구를 나열하지 말고 기준별로 묶은 뒤, 기준과 연구 질문의 연결을 드러내 주세요.",
     meetingId: previousId,
     status: "unprocessed" as const,
@@ -96,7 +88,7 @@ export function buildDemo(ownerId = previewUser.id): WorkspaceData {
     {
       ...base(),
       title: "선행연구 비교 기준 정리",
-      description: "연구 목적·자료 수집·분석 관점을 기준으로 비교표 보완",
+      description: "연구 목적, 자료 수집 방법, 분석 관점을 기준으로 비교표 보완",
       status: "doing",
       dueDate: dateAt(2),
       priority: "high",
@@ -234,7 +226,7 @@ export function buildDemo(ownerId = previewUser.id): WorkspaceData {
       ...base(),
       title: "선행연구 비교표 보완",
       description:
-        "선행연구를 연구 목적·자료 수집·분석 관점으로 나누어 비교했습니다. 기존 표에 비교 기준 열과 기준 선정 이유를 추가했습니다.",
+        "연구 목적, 자료 수집 방법, 분석 관점에 따라 선행연구를 비교했습니다. 기존 표에 비교 기준과 선정 이유를 추가했습니다.",
       feedbackIds: [firstFeedback.id],
       taskIds: [data.tasks[0].id],
       kind: "document",
@@ -258,7 +250,7 @@ export function buildDemo(ownerId = previewUser.id): WorkspaceData {
     {
       ...base(),
       id: requestId,
-      title: "선행연구·연구 질문 수정 결과",
+      title: "선행연구와 연구 질문 수정 결과",
       professorEmail: "professor@example.invalid",
       professorId: "00000000-0000-4000-8000-000000000002",
       status: "shared",

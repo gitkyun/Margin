@@ -66,7 +66,7 @@ export function assistantSteps({
       ? [
           {
             doing: t("연구 주제와 목적 읽는 중"),
-            done: t("연구 주제·목적 확인"),
+            done: t("연구 주제와 목적 확인"),
           },
         ]
       : []),

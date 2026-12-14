@@ -288,7 +288,7 @@ test("AI 기본 설정에서 원본 선택기의 모델과 답변 깊이를 바�
 test("입력 검증에 실패해도 적은 질문을 잃지 않는다", async ({ page }) => {
   const { server } = await open(page);
   // 요약할 파일이 하나도 없으면 AI를 부르지 않고 질문을 남긴다.
-  await input(page).fill("/논문");
+  await input(page).fill("/자료");
   await input(page).press("Enter");
   await input(page).fill("이 논문을 요약해 줘");
   await input(page).press("Enter");
@@ -450,7 +450,7 @@ test("슬래시에서 실제 연결된 여덟 기능을 고르고 일정 요청�
     "수정 방법",
     "원고 검토",
     "할 일 정리",
-    "논문·자료 요약",
+    "자료 요약",
     "초안 쓰기",
     "웹 검색",
     "일정 확인",
@@ -520,7 +520,7 @@ test("기존 PDF 전체 본문을 다시 추출하고 보낸 첨부와 후속 �
   await page.reload();
   // 기록을 고르지 않아도 자료 요약은 가장 최근에 올린 파일을 전체 본문으로 읽는다.
   await input(page).fill("/");
-  await page.getByRole("option", { name: /^논문·자료 요약/ }).click();
+  await page.getByRole("option", { name: /^자료 요약/ }).click();
   await input(page).fill("이 논문의 내용을 요약해 줘");
   await input(page).press("Enter");
   await expect
@@ -771,16 +771,17 @@ test("예전 연구 도우미 주소는 화면을 옮기지 않고 사이드 창
   expect(errors).toEqual([]);
 });
 
-test("휴대폰 아래 탭의 연구 도우미는 화면을 옮기지 않고 창을 여닫는다(IA v2 02 §6)", async ({
+test("휴대폰 위 막대의 옆 창 단추는 화면을 옮기지 않고 창을 여닫는다(IA v2 02 §6, D21 M1, 시안 A)", async ({
   page,
 }) => {
   const { errors } = await open(page, 390, 844, 0, `/r/${RESEARCH_ID}/tasks`);
-  const tab = page
-    .getByRole("navigation", { name: "주요 메뉴" })
-    .getByRole("button", { name: "연구 도우미" });
-  await expect(tab).toHaveAttribute("aria-pressed", "false");
-  await tab.click();
-  await expect(tab).toHaveAttribute("aria-pressed", "true");
+  const topbar = page.locator(".ia-topbar");
+  // 단추 이름이 상태를 말해요: 닫혀 있으면 '옆 창 열기', 열려 있으면 '옆 창 닫기'.
+  const openButton = topbar.getByRole("button", { name: "옆 창 열기" });
+  const closeButton = topbar.getByRole("button", { name: "옆 창 닫기" });
+  await expect(openButton).toBeVisible();
+  await openButton.click();
+  await expect(closeButton).toBeVisible();
   const panel = page.locator(".assistant-side-panel");
   await expect(
     panel
@@ -790,14 +791,15 @@ test("휴대폰 아래 탭의 연구 도우미는 화면을 옮기지 않고 창
   await expect(page).toHaveURL(new RegExp(`/r/${RESEARCH_ID}/tasks$`));
   await shot(page, "mobile-tab-assistant");
 
-  // 층(D16): 맨 위 밑줄 탭(옆 창 보기). 닫기(×)·창 안 보기 줄·[⋯] 보기 메뉴는 없어요(12-02).
+  // 층(D16): 맨 위 밑줄 탭(옆 창 보기)과 층 머리 끝 닫기(×) 하나. 창 안 닫기·[⋯] 보기 메뉴는 없어요(12-02).
   const layer = page.locator(".ia-layer-head");
   const segments = layer.getByRole("tablist", { name: "옆 창 보기" });
   await expect(segments.getByRole("tab")).toHaveText([
     "연구 도우미",
-    "결정·질문",
-    "원고",
+    "결정",
+    "자료",
   ]);
+  await expect(layer.getByRole("button", { name: "닫기", exact: true })).toBeVisible();
   await expect(
     panel.getByRole("button", { name: "연구 도우미 창 닫기" }),
   ).toBeHidden();
@@ -806,20 +808,20 @@ test("휴대폰 아래 탭의 연구 도우미는 화면을 옮기지 않고 창
   ).toHaveCount(0);
 
   // 세그먼트를 바꾸고 뒤로 가기로 닫으면 화면은 그대로이고, 다시 열면 마지막 세그먼트로 열립니다.
-  await segments.getByRole("tab", { name: "결정·질문" }).click();
+  await segments.getByRole("tab", { name: "결정" }).click();
   await expect(
     page.locator(".tasks-panel").filter({ hasText: "결정" }),
   ).toBeVisible();
   await page.goBack();
-  await expect(tab).toHaveAttribute("aria-pressed", "false");
+  await expect(openButton).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/r/${RESEARCH_ID}/tasks$`));
-  await tab.click();
+  await openButton.click();
   await expect(
-    segments.getByRole("tab", { name: "결정·질문" }),
+    segments.getByRole("tab", { name: "결정" }),
   ).toHaveAttribute("aria-selected", "true");
 
-  await tab.click();
-  await expect(tab).toHaveAttribute("aria-pressed", "false");
+  await closeButton.click();
+  await expect(openButton).toBeVisible();
   await expect(layer).toBeHidden();
   expect(errors).toEqual([]);
 });

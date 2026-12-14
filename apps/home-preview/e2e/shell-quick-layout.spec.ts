@@ -54,7 +54,7 @@ test("사이드 창 머리 제목은 탭이 바뀌어도 같은 높이에 있다
   await openResearch(page);
   const rail = page.getByRole("toolbar", { name: "옆 창 열기" });
   const tops: number[] = [];
-  for (const name of ["연구 도우미", "할 일", "결정·질문"]) {
+  for (const name of ["연구 도우미", "할 일", "결정"]) {
     const tab = rail.getByRole("button", { name, exact: true });
     if ((await tab.getAttribute("aria-pressed")) !== "true") await tab.click();
     const heading = page
@@ -77,8 +77,11 @@ test("목록 위 찾기·고르기 칸은 화면마다 높이 40이다", async (
   for (const path of ["/meetings", "/docs", "/tasks"]) {
     const base = new URL(page.url()).pathname.match(/^\/r\/[^/]+/)![0];
     await page.goto(base + path);
+    // 시안 A: 전체 할 일의 찾기 칸은 도구 줄의 돋보기 단추로 열어요.
+    if (path === "/tasks")
+      await page.getByRole("button", { name: "할 일에서 찾기" }).click();
     const fields = page.locator(
-      "main .record-list-search, main .record-list-filter select, main .docs-search, main .docs-filters select, main .tasks-filters .rms-choice, main .tasks-toolbar .page-search",
+      "main .record-list-search, main .docs-search, main .docs-filters select, main .tasks-search-bar .page-search",
     );
     await expect(fields.first()).toBeVisible();
     const heights = await fields.evaluateAll((els) =>
@@ -97,7 +100,8 @@ test("우선순위가 있는 할 일도 제목 시작선이 같다", async ({ pa
     els.map((el) => Math.round(el.getBoundingClientRect().left)),
   );
   expect(new Set(starts).size).toBe(1);
-  await expect(page.locator("main .priority-dot").first()).toBeVisible();
+  // 우선순위는 제목 앞 점 대신 메타 줄 끝 '우선순위 높음' 글자로 보여요(홈 작업자, 시안 A).
+  await expect(page.locator("main .task-line-priority").first()).toBeVisible();
 });
 
 test("휴대폰 할 일 목록은 묶음 제목 바로 아래에 첫 줄이 온다", async ({
@@ -126,10 +130,10 @@ test("아이콘 줄 맨 위 밀기 버튼으로 사이드 창을 접고 다시 �
     await tasks.click();
   const panel = page.locator("#margin-panel");
   await expect(panel).toBeVisible();
-  // 768 이상에서는 창 머리의 닫기(×) 대신 밀기 버튼을 씁니다.
+  // 시안 A: 창 머리 끝에 닫기(×)가 있고, 아이콘 줄 맨 위 밀기 버튼도 같은 창을 접어요.
   await expect(
     panel.getByRole("button", { name: "할 일 창 닫기" }),
-  ).toBeHidden();
+  ).toBeVisible();
 
   await rail.getByRole("button", { name: "사이드 창 접기" }).click();
   await expect(panel).toBeHidden();

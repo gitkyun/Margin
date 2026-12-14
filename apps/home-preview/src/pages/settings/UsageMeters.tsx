@@ -65,7 +65,7 @@ export function UsageMeters() {
       <section className="settings-section">
         <h2>{t("저장 공간")}</h2>
         <p>
-          {t("내가 소유한 연구에 올린 자료·녹음·첨부 파일의 크기를 더했어요.")}
+          {t("내가 소유한 연구에 올린 자료와 녹음, 첨부 파일의 용량을 합산했어요.")}
         </p>
         {storage.files === 0 ? (
           <p className="inline-notice">{t("아직 올린 파일이 없어요.")}</p>

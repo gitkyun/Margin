@@ -51,7 +51,7 @@
     min-height: 40px;
     padding: 7px 9px;
     margin-bottom: var(--spacing-10);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     border: 0;
     background: var(--surface);
     box-shadow: var(--raise-shadow);
@@ -120,9 +120,11 @@
     color: var(--text-secondary);
     letter-spacing: var(--typography-body2-letterSpacing);
   }
-  /* 본문 여백은 맨 아래 "화면 틀"에서 정합니다. */
+  /* 본문 여백은 맨 아래 "화면 틀"에서 정합니다.
+     최대 폭도 큰 화면 배율(D11)을 따릅니다. 1320px 고정이면 2560 화면에서 여백만 커지고 판이 좁아져
+     미팅 화면이 한 열로 접히고 목록 단추까지 사라졌어요(2026-12-14 실측: 판 1213px). */
   .floating-workspace .workspace-content {
-    max-width: 1320px;
+    max-width: calc(1320px * var(--ui-scale, 1));
   }
 
   .count-chip {
@@ -224,7 +226,7 @@
   .app-shell.floating-workspace .nav-item {
     border: 0;
     box-shadow: none;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     min-height: 40px;
     /* 위아래 여백 + 한 줄(22px) = 40px. 펼친 메뉴·접힌 레일·아래 설정 줄 모두 같습니다. */
     padding-block: calc(
@@ -512,6 +514,18 @@
       flex: 1 0 100%;
       width: 100%;
       margin-left: 0;
+    }
+    /* 상태 고르기(세그먼트)도 휴대폰에서는 한 줄을 다 써요. 칸마다 글자 폭은 지키고 남는 폭만 나누므로
+       할 일의 '남은 할 일·완료·전체·보관함' 네 칸이 390 화면에서 가장자리에 잘리지 않아요(전에는 가장 긴 칸 폭 × 4로 넘쳐 '보관함'이 흐려졌어요). */
+    main.workspace-content .page-toolbar > .ds-segmented {
+      flex: 1 0 100%;
+      width: 100%;
+    }
+    /* 칸 최소 폭 86·좌우 여백 24(SEED)는 넓은 화면 기준이에요. 줄을 다 채우면 칸이 어차피 85px 안팎으로 벌어지므로
+       여기서는 최소 폭을 풀고 여백을 12로 줄여 네 칸(104+86×3=362)이 342 안에 들어오게 해요. */
+    main.workspace-content .page-toolbar > .ds-segmented .ds-segmented-item {
+      min-width: 0;
+      padding-inline: var(--spacing-12);
     }
   }
 }

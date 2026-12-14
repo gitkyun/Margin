@@ -138,7 +138,7 @@ export function WrittenFeedbackDialog({
       busy={form.saving}
       title={t("서면 피드백 붙여넣기")}
       description={t(
-        "카톡·메일·문서 댓글로 받은 의견을 붙여 넣으면 기록 한 건으로 남아요.",
+        "카카오톡이나 이메일, 문서 댓글로 받은 피드백을 붙여 넣으세요. 하나의 기록으로 저장돼요.",
       )}
     >
       <form noValidate className="written-form" onSubmit={submit}>

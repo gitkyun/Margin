@@ -1,14 +1,11 @@
 import { t } from "@/lib/i18n";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
-import { QuickTaskInput, TaskRow } from "@/components/tasks/TaskRow";
-import { useTaskRowMotion } from "@/components/task-row-motion";
+import { QuickTaskInput } from "@/components/tasks/TaskRow";
 import { useWorkspace } from "@/lib/workspace";
-import { useTaskCompletion } from "@/lib/use-task-completion";
-import { seoulToday } from "@/lib/home-meeting";
 import { friendlyError } from "@/lib/supabase";
 import { carriedTasks, recordItems } from "@/lib/record-view";
 import {
@@ -18,7 +15,6 @@ import {
   responseLabels,
   type Feedback,
   type Meeting,
-  type Question,
   type Task,
   type WorkspaceData,
 } from "@/lib/domain";
@@ -35,7 +31,7 @@ export interface SideMark {
   /** 칠한 글(줄이 길면 화면에서 두 줄로 자름) */
   text: string;
 }
-import { SuggestionRows, SummaryBody, useOrganize } from "./OrganizeParts";
+import { SummaryBody, type Organize } from "./OrganizeParts";
 
 const DETAIL_STATE: DetailHistoryState = { layer: "detail", depth: 1 };
 const FOLD_KEY = "margin-record-side-folded";
@@ -119,8 +115,8 @@ function latestResponse(data: WorkspaceData, feedbackId: string) {
   const results = data.results
     .filter((result) => result.feedbackIds.includes(feedbackId))
     .map((result) => result.id);
-  const items = data.reviewItems.filter((item) =>
-    results.includes(item.resultId),
+  const items = data.reviewItems.filter(
+    (item) => item.resultId !== null && results.includes(item.resultId),
   );
   const round = data.rounds
     .filter((item) => items.some((reviewItem) => reviewItem.id === item.itemId))
@@ -132,7 +128,7 @@ function latestResponse(data: WorkspaceData, feedbackId: string) {
     : undefined;
 }
 
-async function createTask(
+export async function createTask(
   save: ReturnType<typeof useWorkspace>["save"],
   remove: ReturnType<typeof useWorkspace>["remove"],
   researchId: string,
@@ -173,12 +169,13 @@ export function RecordSide({
   meeting,
   numbers,
   onPoint,
-  prepareOrganize,
   memoText,
   onAddFeedback,
   onAddDecision,
   onAddQuestion,
   onShowPreparation,
+  onShowOrganize,
+  organize,
   marks = [],
   onPickMark,
 }: {
@@ -187,37 +184,36 @@ export function RecordSide({
   numbers?: ReadonlyMap<string, number>;
   /** 줄에 올리거나 초점이 가면 원문의 그 곳을 짚습니다. */
   onPoint?(id: string | null): void;
-  /** 정리하기 전에 메모를 저장하고 저장본을 돌려줍니다. */
-  prepareOrganize(): Promise<Meeting | null>;
   /** 지금 메모 칸의 글(저장 전 포함) */
   memoText: string;
   onAddFeedback(): void;
   onAddDecision(): void;
   onAddQuestion(): void;
   onShowPreparation(): void;
+  /** 정리 탭(결정·질문 목록과 다음 미팅까지)으로 옮깁니다. */
+  onShowOrganize(): void;
+  /** 미팅 화면이 한 번 만든 정리 상태. 정리 탭의 AI 제안과 같은 것을 씁니다. */
+  organize: Organize;
   /** 메모 형광펜(위치순). 색만으로 구분하지 않도록 종류 이름과 함께 보여요(02 §2, 6단계). */
   marks?: readonly SideMark[];
   /** 형광펜 줄을 누르면 메모의 그 자리를 골라 보여 줍니다. */
   onPickMark?(mark: SideMark): void;
 }) {
   const { data, save, remove } = useWorkspace();
-  const completion = useTaskCompletion(save);
-  const rowMotion = useTaskRowMotion();
-  const today = seoulToday();
   const items = recordItems(meeting, data);
   const [addingFor, setAddingFor] = useState<string | null>(null);
-  const organize = useOrganize(meeting, prepareOrganize);
   const written = meeting.recordType === "written";
   const researchId = meeting.researchId;
-  const grouped = new Set<string>();
-  const byFeedback = items.feedback.map((feedback) => {
-    const tasks = items.tasks.filter((task) =>
-      task.feedbackIds.includes(feedback.id),
-    );
-    tasks.forEach((task) => grouped.add(task.id));
-    return { feedback, tasks };
-  });
-  const others = items.tasks.filter((task) => !grouped.has(task.id));
+  const byFeedback = items.feedback.map((feedback) => ({
+    feedback,
+    tasks: items.tasks.filter((task) => task.feedbackIds.includes(feedback.id)),
+  }));
+  const askQuestions = data.questions.filter(
+    (question) =>
+      meeting.questionIds.includes(question.id) &&
+      question.status === "open" &&
+      !question.archivedAt,
+  );
   const point = (id: string) => ({
     onMouseEnter: () => onPoint?.(id),
     onMouseLeave: () => onPoint?.(null),
@@ -235,29 +231,8 @@ export function RecordSide({
       </span>
     ) : null;
   };
-  const row = (task: Task) =>
-    numbers?.has(task.id) ? (
-      <div key={task.id} className="record-side-numbered" {...point(task.id)}>
-        {num(task.id)}
-        <TaskRow
-          task={task}
-          today={today}
-          completion={completion}
-          rowMotion={rowMotion}
-        />
-      </div>
-    ) : (
-      <TaskRow
-        key={task.id}
-        task={task}
-        today={today}
-        completion={completion}
-        rowMotion={rowMotion}
-      />
-    );
-
   return (
-    <aside className="record-side" aria-label={t("요약·할 일")}>
+    <aside className="record-side" aria-label={t("요약과 할 일")}>
       <Fold id="summary" title={t("요약")}>
         <SummaryBody
           meeting={meeting}
@@ -269,12 +244,11 @@ export function RecordSide({
         id="work"
         title={
           <>
-            {t("피드백·할 일")}
+            {t("피드백")}
             <span className="record-side-count">
-              {/* 제목대로 피드백과 할 일을 함께 셉니다(QA-64). */}
               {t("남은 {left} / 전체 {total}", {
-                left: items.remaining + items.openFeedback,
-                total: items.tasks.length + items.feedback.length,
+                left: items.openFeedback,
+                total: items.feedback.length,
               })}
             </span>
           </>
@@ -286,6 +260,7 @@ export function RecordSide({
             number={num(feedback.id)}
             pointProps={point(feedback.id)}
             feedback={feedback}
+            taskCount={tasks.length}
             response={latestResponse(data, feedback.id)}
             adding={addingFor === feedback.id}
             onAdd={() => setAddingFor(feedback.id)}
@@ -295,22 +270,14 @@ export function RecordSide({
                 feedbackIds: [feedback.id],
               })
             }
-          >
-            {tasks.map(row)}
-          </FeedbackGroup>
+          />
         ))}
-        <SuggestionRows meeting={meeting} organize={organize} />
-        {others.length > 0 && (
-          <div className="record-side-group">
-            <h4>{t("그 밖의 할 일")}</h4>
-            {others.map(row)}
-          </div>
+        {!items.feedback.length && (
+          <p className="record-side-empty">{t("아직 피드백이 없어요.")}</p>
         )}
-        {!items.feedback.length && !items.tasks.length && (
-          <p className="record-side-empty">
-            {t("아직 피드백이나 할 일이 없어요.")}
-          </p>
-        )}
+      </Fold>
+      {/* D28: 기록 탭에서는 빠르게 더하기만 하고, 할 일·결정·질문 목록은 정리 탭 한 곳에 둡니다. */}
+      <section className="record-side-quick" aria-label={t("빠른 추가")}>
         {addingFor === "record" && (
           <QuickTaskInput
             onAdd={(title) =>
@@ -334,52 +301,20 @@ export function RecordSide({
             <Icon name="plus" size={15} />
             {t("할 일 추가")}
           </Button>
+          <Button size="sm" variant="ghost" onClick={onAddDecision}>
+            <Icon name="plus" size={15} />
+            {t("결정 추가")}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={onAddQuestion}>
+            <Icon name="plus" size={15} />
+            {t("질문 추가")}
+          </Button>
         </div>
-      </Fold>
-      <Fold
-        id="decisions"
-        title={t("결정 {count}", { count: items.decisions.length })}
-        defaultOpen={items.decisions.length <= 3}
-      >
-        {items.decisions.map((decision) => (
-          <Link
-            key={decision.id}
-            className="record-side-line"
-            to={{ search: detailSearch(`decision:${decision.id}`) }}
-            state={DETAIL_STATE}
-            {...point(decision.id)}
-          >
-            <strong>
-              {num(decision.id)}
-              {decision.text}
-            </strong>
-            {decision.reason && <small>{decision.reason}</small>}
-            {decision.replacesId && <small>{t("이전 결정 바꿈")}</small>}
-          </Link>
-        ))}
-        <Button size="sm" variant="ghost" onClick={onAddDecision}>
-          <Icon name="plus" size={15} />
-          {t("결정 추가")}
+        <Button size="sm" variant="outline" onClick={onShowOrganize}>
+          {t("정리에서 보기")}
+          <Icon name="arrow-right" size={14} />
         </Button>
-      </Fold>
-      <Fold
-        id="questions"
-        title={t("질문 {count}", { count: items.questions.length })}
-        defaultOpen={items.questions.length <= 3}
-      >
-        {items.questions.map((question) => (
-          <QuestionLine
-            key={question.id}
-            question={question}
-            number={num(question.id)}
-            pointProps={point(question.id)}
-          />
-        ))}
-        <Button size="sm" variant="ghost" onClick={onAddQuestion}>
-          <Icon name="plus" size={15} />
-          {t("질문 추가")}
-        </Button>
-      </Fold>
+      </section>
       {marks.length > 0 && (
         <Fold
           id="marks"
@@ -407,13 +342,27 @@ export function RecordSide({
         </Fold>
       )}
       {!written && (
-        <Fold id="prepared" title={t("준비한 것")} defaultOpen={false}>
+        <Fold
+          id="prepared"
+          title={t("준비한 것")}
+          // 미팅 중에는 준비 탭으로 옮기지 않아도 목표와 물어볼 질문이 보이게 펼쳐 둡니다.
+          defaultOpen={
+            meeting.status === "preparing" || meeting.status === "recording"
+          }
+        >
           <p className="record-side-note">
             {meeting.goal || t("보여 줄 결과를 적지 않았어요.")}
           </p>
+          {askQuestions.length > 0 && (
+            <ul className="record-side-asks" aria-label={t("물어볼 질문")}>
+              {askQuestions.map((question) => (
+                <li key={question.id}>{question.text}</li>
+              ))}
+            </ul>
+          )}
           <p className="record-side-note">
             {t(
-              "가져간 할 일 {tasks}개 · 보여 준 글·자료 {docs}개 · 물어본 질문 {questions}개",
+              "가져간 할 일 {tasks}개 · 보여 준 글과 자료 {docs}개 · 질문 {questions}개",
               {
                 tasks: meeting.taskIds.length,
                 docs:
@@ -443,22 +392,23 @@ function FeedbackGroup({
   number,
   pointProps,
   feedback,
+  taskCount,
   response,
   adding,
   onAdd,
   onCloseAdd,
   onSubmit,
-  children,
 }: {
   number: ReactNode;
   pointProps: PointProps;
   feedback: Feedback;
+  /** 이 피드백에 이은 할 일 수. 할 일 목록은 정리 탭의 '다음 미팅까지'에 있어요. */
+  taskCount: number;
   response?: { result: "confirmed" | "changes_requested" };
   adding: boolean;
   onAdd(): void;
   onCloseAdd(): void;
   onSubmit(title: string): Promise<void>;
-  children: ReactNode;
 }) {
   return (
     <div className="record-side-group">
@@ -473,7 +423,11 @@ function FeedbackGroup({
             {number}
             {feedback.title}
           </strong>
-          <small>{feedbackLabels[feedback.status]}</small>
+          <small>
+            {feedbackLabels[feedback.status]}
+            {taskCount > 0 &&
+              ` · ${t("할 일 {count}개", { count: taskCount })}`}
+          </small>
         </Link>
         {response && (
           <span className="record-side-badge">
@@ -496,58 +450,11 @@ function FeedbackGroup({
           <Icon name="plus" size={14} />
         </Button>
       </div>
-      <div className="record-side-tasks">
-        {children}
-        {adding && <QuickTaskInput onAdd={onSubmit} onClose={onCloseAdd} />}
-      </div>
-    </div>
-  );
-}
-
-function QuestionLine({
-  question,
-  number,
-  pointProps,
-}: {
-  question: Question;
-  number?: ReactNode;
-  pointProps?: PointProps;
-}) {
-  const { save } = useWorkspace();
-  const resolved = question.status === "resolved";
-  return (
-    <div className="log-question">
-      <button
-        type="button"
-        className="log-circle record-side-circle"
-        aria-pressed={resolved}
-        aria-label={
-          resolved
-            ? t("{text} 다시 열기", { text: question.text })
-            : t("{text} 해결", { text: question.text })
-        }
-        onClick={() =>
-          void save("questions", {
-            ...question,
-            status: resolved ? "open" : "resolved",
-          }).catch((error) => toast.error(friendlyError(error)))
-        }
-      >
-        <span className="record-side-circle-dot" aria-hidden="true">
-          {resolved && <Icon name="check" size={12} />}
-        </span>
-      </button>
-      <Link
-        className="record-side-line"
-        to={{ search: detailSearch(`question:${question.id}`) }}
-        state={DETAIL_STATE}
-        {...pointProps}
-      >
-        <strong className={resolved ? "is-done" : undefined}>
-          {number}
-          {question.text}
-        </strong>
-      </Link>
+      {adding && (
+        <div className="record-side-tasks">
+          <QuickTaskInput onAdd={onSubmit} onClose={onCloseAdd} />
+        </div>
+      )}
     </div>
   );
 }
@@ -558,6 +465,8 @@ function QuestionLine({
  */
 export function PrepareSide({ meeting }: { meeting: Meeting }) {
   const { data, save } = useWorkspace();
+  const [open, setOpen] = useState(false);
+  const regionId = useId();
   const carried = carriedTasks(meeting, data);
   const key = (m: Pick<Meeting, "date" | "time" | "createdAt">) =>
     m.date ? `${m.date}T${m.time ?? "00:00"}` : m.createdAt;
@@ -601,13 +510,40 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
     }
   }
 
-  return (
+  if (!carried.length && !openQuestions.length && !previous) return null;
+
+  // 접힌 줄에는 직전 기록의 첫 문장을 보여 줘요(시안 A). 메모가 없으면 회차 이름, 기록이 없으면 넘어온 개수.
+  const memoFirst = previous?.memo
+    ?.split("\n")
+    .map((line) => line.trim())
+    .find(Boolean);
+  const memoLine = memoFirst?.match(/^.*?[.?!。](?=\s|$)/)?.[0] ?? memoFirst;
+  const preview =
+    memoLine ||
+    previous?.title ||
+    (carried.length
+      ? t("넘어온 할 일 {count}개", { count: carried.length })
+      : t("열린 질문 {count}개", { count: openQuestions.length }));
+
+  const history = (
     <aside className="record-side" aria-label={t("지난 기록에서")}>
       <h2 className="record-side-title">{t("지난 기록에서")}</h2>
-      {!carried.length && !openQuestions.length && !previous && (
-        <p className="record-side-empty">
-          {t("지난 기록에서 넘어온 것이 없어요.")}
-        </p>
+      {previous && (
+        <section className="record-side-section">
+          <h3>{t("직전 기록")}</h3>
+          <p className="record-side-line">
+            <strong>{previous.title}</strong>
+            <small>{formatDate(previous.date)}</small>
+          </p>
+          {previous.memo && (
+            <p className="record-side-clamp previous-memo">{previous.memo}</p>
+          )}
+          <Button size="xs" variant="outline" asChild>
+            <Link to={`/r/${previous.researchId}/meetings/${previous.id}`}>
+              {t("기록 열기")}
+            </Link>
+          </Button>
+        </section>
       )}
       {carried.length > 0 && (
         <section className="record-side-section">
@@ -677,23 +613,29 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
           ))}
         </section>
       )}
-      {previous && (
-        <section className="record-side-section">
-          <h3>{t("직전 기록")}</h3>
-          <p className="record-side-line">
-            <strong>{previous.title}</strong>
-            <small>{formatDate(previous.date)}</small>
-          </p>
-          {previous.memo && (
-            <p className="record-side-clamp">{previous.memo}</p>
-          )}
-          <Button size="xs" variant="outline" asChild>
-            <Link to={`/r/${previous.researchId}/meetings/${previous.id}`}>
-              {t("기록 열기")}
-            </Link>
-          </Button>
-        </section>
-      )}
     </aside>
+  );
+
+  return (
+    <div className="record-side-slot prepare-history" data-open={open || undefined}>
+      {/* 회색 면 막대(시안 A): 칠은 Montage 회색 단추(secondary)가 그리고, 마진 CSS는 배치만 정합니다. */}
+      <Button
+        type="button"
+        variant="secondary"
+        fullWidth
+        className="record-side-fold"
+        aria-controls={regionId}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Icon name="history" size={16} />
+        {t("지난 기록에서")}
+        <span className="history-preview">{preview}</span>
+        <Icon name={open ? "chevron-up" : "chevron-down"} size={16} />
+      </Button>
+      <div className="record-side-slot-body" id={regionId}>
+        {history}
+      </div>
+    </div>
   );
 }

@@ -18,7 +18,7 @@ await check('비로그인 AI 요청 거부',null,null,401,'UNAUTHENTICATED');
 await check('잘못된 인증 토큰 거부','invalid',null,401,'UNAUTHENTICATED');
 await check('교수 계정의 학생 원문 AI 처리 거부',professorToken,null,403,'FORBIDDEN');
 await check('다른 사이트의 AI 요청 거부',studentToken,'https://untrusted.example',403,'ORIGIN_NOT_ALLOWED');
-for (const origin of ['https://rms-classroom-demo.pages.dev','https://margin-research.pages.dev']) {
+for (const origin of ['https://margin-research.pages.dev']) {
  await check('배포 주소 허용·키 미설정 안내 '+origin,studentToken,origin,503,'NOT_CONFIGURED');
  const options=await fetch(`${url}/functions/v1/ai-assist`,{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Headers':'authorization,apikey,content-type'}});
  assert.equal(options.status,204);assert.equal(options.headers.get('access-control-allow-origin'),origin);checks.push('배포 주소 사전 요청 허용 '+origin);

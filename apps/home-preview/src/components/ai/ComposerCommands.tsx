@@ -30,7 +30,7 @@ export const COMPOSER_COMMANDS: ComposerCommand[] = [
   {
     id: "organize_meeting",
     label: String(modeLabels.organize_meeting),
-    description: t("가장 최근 미팅 메모에서 피드백·결정·질문을 뽑아요"),
+    description: t("최근 미팅에서 피드백과 결정 사항, 질문을 찾아요"),
     icon: "calendar",
   },
   {
@@ -42,7 +42,7 @@ export const COMPOSER_COMMANDS: ComposerCommand[] = [
   {
     id: "review_writing",
     label: String(modeLabels.review_writing),
-    description: t("가장 최근 문서의 흐름·근거·문장을 점검해요"),
+    description: t("최근 문서의 흐름과 근거, 문장 표현을 점검해요"),
     icon: "edit",
   },
   {
@@ -59,13 +59,13 @@ export const COMPOSER_COMMANDS: ComposerCommand[] = [
   },
   {
     id: "read_material",
-    label: t("논문·자료 요약"),
-    description: t("첨부한 파일이나 가장 최근 첨부 파일을 요약해요"),
+    label: t("자료 요약"),
+    description: t("첨부한 파일이나 최근 자료를 요약해요"),
     icon: "file",
   },
   {
     id: "translate_paper",
-    label: t("논문 번역·요약"),
+    label: t("논문 번역"),
     description: t("첨부한 논문이나 최근 자료를 한국어로 번역하고 요약해요"),
     icon: "file",
   },

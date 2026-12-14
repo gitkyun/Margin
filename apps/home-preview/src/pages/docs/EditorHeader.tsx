@@ -61,11 +61,9 @@ export function Outline({
   );
 }
 
-/**
- * 글 편집(W2) 머리(IA v2 05 §3.3): 제목 · 종류 배지 · 저장 상태 · 공개 범위 |
- * [문장 점검] [⋯]. 목차(좁은 판)·버전 남기기·비교할 버전은 ⋯ 안에 있어요(QA-14).
- */
+/** 저장·공개 범위는 제목 아래, 버전과 PDF는 편집 동작 옆에 둡니다. */
 export function EditorHeader({
+  readOnly = false,
   titleField,
   type,
   save,
@@ -89,6 +87,7 @@ export function EditorHeader({
   onArchive,
   busy,
 }: {
+  readOnly?: boolean;
   titleField: ReactNode;
   type: DocumentRecord["type"];
   save: SaveState;
@@ -179,22 +178,78 @@ export function EditorHeader({
         </div>
       </div>
       <div className="editor-head-actions">
-        <Hint label={review.hint} position="bottom-center">
-          <span>
-            <Button
-              variant="outline"
-              disabled={review.disabled}
-              // 누를 때 본문의 선택 영역이 풀리지 않게 합니다(고른 부분만 점검).
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={review.onStart}
-            >
-              <Icon name="sparkles" size={16} />
-              {review.selection ? t("선택 문장 점검") : t("문장 점검")}
-            </Button>
-          </span>
-        </Hint>
-        {/* 머리 행동은 보조 하나 + 더보기(DR-DENS-02, QA-14). 목차(좁은 판)·버전은 ⋯ 안에 있고,
-            목차는 ⋯ 자리에서 같은 팝오버로 열려요. */}
+        {(!readOnly || versions.length > 0) && (
+          <DropdownMenu>
+            <DropdownMenuTrigger>
+              <Button variant="ghost" size="sm" disabled={busy}>
+                <Icon name="history" size={16} />
+                {t("버전")}
+                <Icon name="chevron-down" size={14} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" label={t("버전")}>
+              {!readOnly && !busy && (
+                <DropdownMenuItem onSelect={onKeepVersion}>
+                  <Icon name="history" size={16} />
+                  {t("지금 버전 남기기")}
+                </DropdownMenuItem>
+              )}
+              {!busy && versions.length > 0 && (
+                <>
+                  {!readOnly && <DropdownMenuSeparator />}
+                  <DropdownMenuLabel>{t("비교할 버전")}</DropdownMenuLabel>
+                  {[...versions]
+                    .reverse()
+                    .slice(0, 12)
+                    .map((v) => {
+                      const author = v.createdBy
+                        ? versionAuthors?.[v.createdBy]
+                        : undefined;
+                      return (
+                        <DropdownMenuItem
+                          key={v.id}
+                          onSelect={() => onOpenVersion(v.id)}
+                        >
+                          {author
+                            ? t("v{number} · {date} · {author}", {
+                                number: v.number,
+                                date: formatDateTime(v.createdAt),
+                                author,
+                              })
+                            : t("v{number} · {date}", {
+                                number: v.number,
+                                date: formatDateTime(v.createdAt),
+                              })}
+                        </DropdownMenuItem>
+                      );
+                    })}
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {!readOnly && (
+          <Hint label={review.hint} position="bottom-center">
+            <span>
+              <Button
+                variant="ghost" size="sm"
+                disabled={review.disabled}
+                // 누를 때 본문의 선택 영역이 풀리지 않게 합니다(고른 부분만 점검).
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={review.onStart}
+              >
+                {review.selection ? t("선택 문장 점검") : t("문장 점검")}
+              </Button>
+            </span>
+          </Hint>
+        )}
+        {!readOnly && (
+          <Button variant="outline" size="sm" disabled={busy} onClick={onPdf}
+            aria-label={t("검토용 PDF 만들기")}>
+            <Icon name="file" size={16} />
+            {t("검토용 PDF")}
+          </Button>
+        )}
         <Popover.Root open={outlineOpen} onOpenChange={onOutlineOpenChange}>
           <Popover.Anchor asChild>
             <span ref={popoverFocus.anchorRef} className="editor-more">
@@ -215,65 +270,24 @@ export function EditorHeader({
                 }}
               >
                 <DropdownMenuTrigger>
-                  <Button variant="outline" size="icon" aria-label={t("글 메뉴")}>
-                    <Icon name="more" size={16} />
+                  {/* 미팅 기록 머리의 ⋯와 같은 글자 버튼형이에요. 테두리 40px 칸이 32px 버튼 줄보다 높았어요. */}
+                  <Button variant="ghost" size="icon-sm" aria-label={t("글 메뉴")}>
+                    <Icon name="more" size={18} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" label={t("글 메뉴")}>
+                  {/* 항목은 글자만 둬요. 보기 다음에 편집, 목록 줄 메뉴·자료 메뉴와 같은 이름이에요. */}
                   {outlineInMenu && (
                     <DropdownMenuItem onSelect={() => onOutlineOpenChange?.(true)}>
-                      <Icon name="list" size={16} />
                       {t("목차")}
                     </DropdownMenuItem>
                   )}
-                  {!busy && (
-                    <DropdownMenuItem onSelect={onKeepVersion}>
-                      <Icon name="history" size={16} />
-                      {t("지금 버전 남기기")}
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onSelect={onEditInfo}>
-                    {t("글 정보")}
-                  </DropdownMenuItem>
                   <DropdownMenuItem onSelect={onShowInfo}>
                     {t("정보 보기")}
                   </DropdownMenuItem>
-                  {!busy && (
-                    <DropdownMenuItem onSelect={onPdf}>
-                      {t("검토용 PDF 만들기")}
-                    </DropdownMenuItem>
-                  )}
-                  {!busy && versions.length > 0 && (
-                    <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuLabel>{t("비교할 버전")}</DropdownMenuLabel>
-                      {[...versions]
-                        .reverse()
-                        .slice(0, 12)
-                        .map((v) => {
-                          const author = v.createdBy
-                            ? versionAuthors?.[v.createdBy]
-                            : undefined;
-                          return (
-                            <DropdownMenuItem
-                              key={v.id}
-                              onSelect={() => onOpenVersion(v.id)}
-                            >
-                              {author
-                                ? t("v{number} · {date} · {author}", {
-                                    number: v.number,
-                                    date: formatDateTime(v.createdAt),
-                                    author,
-                                  })
-                                : t("v{number} · {date}", {
-                                    number: v.number,
-                                    date: formatDateTime(v.createdAt),
-                                  })}
-                            </DropdownMenuItem>
-                          );
-                        })}
-                    </>
-                  )}
+                  <DropdownMenuItem onSelect={onEditInfo}>
+                    {t("정보 편집")}
+                  </DropdownMenuItem>
                   {!busy && (
                     <>
                       <DropdownMenuSeparator />

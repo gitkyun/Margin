@@ -4,6 +4,7 @@ import {
   docRows,
   documentOutline,
   folderPath,
+  materialPageHref,
 } from "../src/lib/docs-list";
 import type {
   DocumentRecord,
@@ -124,5 +125,15 @@ describe("글·자료 한 목록(IA v2 05 §2)", () => {
         "b",
       ),
     ).toBe("선행연구 › 국내");
+  });
+});
+
+describe("자료 쪽 주소(D22 PDF 메모)", () => {
+  it("버전을 붙이고 2쪽부터만 page를 붙인다", () => {
+    expect(materialPageHref("r1", "m1", "v2")).toBe("/r/r1/docs/m/m1?ver=v2");
+    expect(materialPageHref("r1", "m1", "v2", 1)).toBe("/r/r1/docs/m/m1?ver=v2");
+    expect(materialPageHref("r1", "m1", "v2", 3)).toBe(
+      "/r/r1/docs/m/m1?ver=v2&page=3",
+    );
   });
 });

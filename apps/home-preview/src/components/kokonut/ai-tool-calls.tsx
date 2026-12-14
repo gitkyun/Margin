@@ -299,7 +299,7 @@ export default function AIToolCalls({
         data-state={finished ? "done" : "running"}
       >
         {shownPrompt ? (
-          <p className="max-w-[85%] self-end rounded-(--radius-16) rounded-br-(--radius-10) bg-[var(--surface-muted)] px-3.5 py-2 kn-fs-label1 text-[var(--text)] leading-snug  ">
+          <p className="max-w-[85%] self-end rounded-(--radius-16) rounded-br-(--radius-8) bg-[var(--surface-muted)] px-3.5 py-2 kn-fs-label1 text-[var(--text)] leading-snug  ">
             {shownPrompt}
           </p>
         ) : null}
@@ -308,7 +308,7 @@ export default function AIToolCalls({
           <button
             aria-controls={listId}
             aria-expanded={open}
-            className="group flex h-7 items-center gap-2 rounded-(--radius-10) kn-label2 outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)]"
+            className="group flex h-7 items-center gap-2 rounded-(--radius-8) kn-label2 outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)]"
             disabled={!finished}
             onClick={() => setOpen((o) => !o)}
             type="button"

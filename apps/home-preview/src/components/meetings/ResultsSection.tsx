@@ -147,12 +147,6 @@ export function ResultsSection({ researchId }: { researchId: string }) {
                 {t("수정 결과 작성")}
               </Link>
             </Button>
-            <Button variant="outline" size="sm" asChild>
-              <Link to="?type=review&new=review">
-                <Icon name="send" variant="fill" size={15} />
-                {t("검토 요청 만들기")}
-              </Link>
-            </Button>
           </div>
         </>
       )}

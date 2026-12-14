@@ -1,9 +1,9 @@
 @layer margin {
   /* IA v2 설정 창(07 §1.1): 920×680, 왼쪽 목록 220px. 휴대폰은 화면 전체 시트. */
   .settings-dialog {
-    --settings-list-width: 220px;
-    --settings-dialog-width: min(920px, calc(100vw - 48px));
-    --settings-dialog-height: min(680px, calc(100vh - 48px));
+    --settings-list-width: calc(220px * var(--ui-scale));
+    --settings-dialog-width: min(calc(920px * var(--ui-scale)), calc(100vw - 48px));
+    --settings-dialog-height: min(calc(680px * var(--ui-scale)), calc(100dvh - 48px));
     --settings-dialog-radius: var(--radius-16);
     box-shadow: var(--shadow-pop);
   }
@@ -14,13 +14,17 @@
     z-index: var(--z-raised);
     display: inline-grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: calc(36px * var(--ui-scale));
+    height: calc(36px * var(--ui-scale));
     border: 0;
     border-radius: var(--radius-8);
-    background: var(--surface-raised);
+    background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
+  }
+  .settings-dialog-close > svg {
+    width: var(--spacing-20);
+    height: var(--spacing-20);
   }
   .settings-dialog-close:hover {
     background: var(--navigation-selected-fill);
@@ -31,19 +35,30 @@
     display: grid;
     grid-template-columns: var(--settings-list-width) minmax(0, 1fr);
     height: var(--settings-dialog-height);
+    background: var(--surface);
   }
   .settings-dialog-nav {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-16);
+    gap: var(--spacing-24);
     min-height: 0;
-    padding: var(--spacing-20) var(--spacing-12);
+    padding: var(--spacing-24) var(--spacing-12) var(--spacing-16);
     border-inline-end: 1px solid var(--line);
-    background: var(--canvas);
+    background: var(--surface);
     overflow-y: auto;
   }
   .settings-dialog-title {
     padding: 0 var(--spacing-8);
+  }
+  @media (min-width: 768px) {
+    .settings-dialog-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
   .settings-dialog-group {
     display: grid;
@@ -51,7 +66,7 @@
   }
   .settings-dialog-group > p {
     margin: 0 0 var(--spacing-4);
-    padding: 0 var(--spacing-8);
+    padding: 0 var(--spacing-12);
     color: var(--text-tertiary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
@@ -60,8 +75,8 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
-    min-height: 36px;
-    padding: 0 var(--spacing-8);
+    min-height: var(--spacing-40);
+    padding: 0 var(--spacing-12);
     border: 0;
     border-radius: var(--radius-8);
     background: transparent;
@@ -104,9 +119,11 @@
   .settings-dialog-content {
     min-width: 0;
     min-height: 0;
-    padding: var(--spacing-20) var(--spacing-56) var(--spacing-24)
-      var(--spacing-24);
+    padding: var(--spacing-24) var(--spacing-32);
     overflow-y: auto;
+  }
+  .settings-dialog-content .settings-body {
+    max-width: calc(720px * var(--ui-scale));
   }
   .settings-dialog-back {
     display: none;

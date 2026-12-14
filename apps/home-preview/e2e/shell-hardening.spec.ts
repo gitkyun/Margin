@@ -52,7 +52,7 @@ for (const [w, h] of [
   }) => {
     await page.setViewportSize({ width: w, height: h });
     await openResearch(page);
-    await page.locator(".ia-tabbar").getByRole("link", { name: "할 일" }).click();
+    await page.locator(".mh #hm-tasks-heading").locator("..").getByRole("link", { name: "모두 보기" }).click();
     const check = page.locator('button[aria-label$=" 완료"]').first();
     await expect(check).toBeVisible();
     const title = (await check.getAttribute("aria-label"))!.replace(/ 완료$/, "");
@@ -79,18 +79,20 @@ for (const [w, h] of [
     await toast.getByRole("button", { name: "되돌리기" }).click();
     await expect(page.locator(".task-line.is-complete", { hasText: title })).toHaveCount(0);
 
-    // 토스트가 떠 있는 상태에서도 하단 탭을 누를 수 있다
+    // 토스트가 떠 있는 상태에서도 위 막대의 '홈' 메뉴를 누를 수 있다(아래 탭 없음, D21 M1 · 시안 A 휴대폰 머리)
     await check.click();
     await expect(toast).toBeVisible();
-    await page.locator(".ia-tabbar").getByRole("link", { name: "홈" }).click();
-    await expect(page.locator(".ia-tabbar").getByRole("link", { name: "홈" })).toHaveAttribute("aria-current", "page");
+    const home = page.locator(".ia-topbar").getByRole("link", { name: "홈", exact: true });
+    await home.click();
+    await expect(page.locator(".mh-lead")).toBeVisible();
+    await expect(home).toHaveAttribute("aria-current", "page");
   });
 }
 
 test("RQA-001: Dock 높이가 바뀌면 --dock-height와 토스트 위치가 함께 갱신되고, 페이지를 떠나면 값이 남지 않는다", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openResearch(page);
-  await page.locator(".ia-tabbar").getByRole("link", { name: "할 일" }).click();
+  await page.locator(".mh #hm-tasks-heading").locator("..").getByRole("link", { name: "모두 보기" }).click();
   const before = await page.evaluate(() => document.documentElement.style.getPropertyValue("--dock-height"));
   // 녹음 줄처럼 Dock이 자라는 상황을 흉내 냅니다.
   await page.evaluate(() => {
@@ -178,6 +180,8 @@ for (const [w, h] of [
 }
 
 // ── RQA-005: TopBar 컨테이너 폭과 일본어 ────────────────────────────
+// 메뉴 항목은 Hint 감싸개 안에 있어요. 마지막 감싸개의 항목을 집어야 실제 마지막 메뉴예요.
+const LAST_NAV_ITEM = ".ia-nav > :last-child .ia-nav-item, .ia-nav > .ia-nav-item:last-child";
 const TOPBAR_WIDTHS = [320, 767, 768, 991, 992, 1199, 1200, 1280, 1440, 1920];
 for (const lang of ["ko", "ja"] as const) {
   test(`RQA-005 ${lang}: 여러 폭에서 TopBar 주요 컨트롤이 눌리고, 가려진 메뉴는 스크롤로 닿는다`, async ({ page }) => {
@@ -196,20 +200,86 @@ for (const lang of ["ko", "ja"] as const) {
       if (await page.locator(".ia-search").isVisible()) {
         expect(await isPointerReachable(page, ".ia-search"), `${lang} ${w}px 검색`).toBe(true);
       }
-      expect(await isPointerReachable(page, ".ia-switch"), `${lang} ${w}px 연구 전환기`).toBe(true);
+      // 휴대폰 머리(767 이하)는 연구 전환을 계정 메뉴로 옮겨요(시안 A). 넓은 화면은 상단 줄의 전환기를 눌러요.
+      if (w >= 768) {
+        expect(await isPointerReachable(page, ".ia-switch"), `${lang} ${w}px 연구 전환기`).toBe(true);
+      } else {
+        await expect(page.locator(".ia-switch"), `${lang} ${w}px 연구 전환기 숨김`).toBeHidden();
+        expect(await isPointerReachable(page, ".ia-topbar-actions .kokonut-profile-trigger"), `${lang} ${w}px 계정 메뉴`).toBe(true);
+      }
       // 숨겨진 메뉴가 있으면 스크롤로 마지막 항목까지 닿아야 한다
       if (r.navScrollable > 1) {
         // 가려진 부분이 있으면 스크롤바가 보여야 발견할 수 있습니다(숨기지 않음).
         expect(r.navBar, `${lang} ${w}px 숨긴 메뉴의 스크롤바`).toBe("thin");
         await page.evaluate(() => { document.querySelector<HTMLElement>(".ia-nav")!.scrollLeft = 9999; });
         const lastItem = page.locator(".ia-nav .ia-nav-item").last();
-        expect(await isPointerReachable(page, ".ia-nav .ia-nav-item:last-child"), `${lang} ${w}px 마지막 메뉴`).toBe(true);
+        expect(await isPointerReachable(page, LAST_NAV_ITEM), `${lang} ${w}px 마지막 메뉴`).toBe(true);
         await page.evaluate(() => { document.querySelector<HTMLElement>(".ia-nav")!.scrollLeft = 0; });
         await expect(lastItem).toBeAttached();
       }
     }
   });
 }
+
+test("휴대폰 머리: 연구 전환은 계정 메뉴에서 모든 연구 목록으로 이어진다(시안 A)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openResearch(page);
+  await page.locator(".ia-topbar").getByRole("button", { name: "계정 메뉴" }).click();
+  await page.getByRole("menuitem", { name: "연구 전환" }).click();
+  await expect(page).toHaveURL(/\/r\/?$/);
+});
+
+test("휴대폰 옆 창 층: 항목 상세·위 막대·뒤로 가기가 쌓은 주소와 어긋나지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openResearch(page);
+  const base = new URL(page.url()).pathname.match(/^\/r\/[^/]+/)![0];
+  await page.goto(base + "/tasks");
+  const trigger = page.locator(".ia-topbar-panel-trigger");
+  const layerHead = page.locator(".ia-layer-head");
+  const detail = page.locator(".item-detail");
+
+  // 1) 상세가 옆 창 자리를 덮으면 위 막대 단추는 '닫기'이고, 누르면 상세만 닫혀요(층을 몰래 쌓지 않음).
+  await page.locator('main a[href*="detail=task"]').first().click();
+  await expect(detail).toBeVisible();
+  await expect(trigger).toHaveAttribute("aria-label", "옆 창 닫기");
+  await trigger.click();
+  await expect(detail).toHaveCount(0);
+  await expect(page).not.toHaveURL(/detail=/);
+  await expect(trigger).toHaveAttribute("aria-label", "옆 창 열기");
+
+  // 2) 층에서 연 상세를 닫으면 층으로 돌아와요.
+  await trigger.click();
+  await expect(layerHead).toBeVisible();
+  await layerHead.getByRole("tab", { name: "결정" }).click();
+  await page.locator("#margin-panel a.log-row").first().click();
+  await expect(detail).toBeVisible();
+  await detail.getByRole("button", { name: "결정 닫기" }).click();
+  await expect(detail).toHaveCount(0);
+  await expect(layerHead).toBeVisible();
+
+  // 3) 층이 열린 채 위 막대(찾기)를 눌러도 층은 남고, 뒤로 가기 한 번에 닫혀요.
+  await page.locator(".ia-topbar-actions").getByRole("button", { name: "이 연구에서 찾기" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(layerHead).toBeVisible();
+  await page.goBack();
+  await expect(layerHead).toHaveCount(0);
+  await expect(trigger).toHaveAttribute("aria-label", "옆 창 열기");
+
+  // 4) 층에서 다른 화면으로 갔다가 뒤로 오면 층이 다시 열리고, 한 번 더 뒤로 가면 닫혀요(빈 단계 없음).
+  await trigger.click();
+  await expect(layerHead).toBeVisible();
+  await page.locator(".ia-topbar").getByRole("link", { name: "마진 홈" }).click();
+  await expect(page).toHaveURL(new RegExp(`${base}/?$`));
+  await expect(layerHead).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${base}/tasks$`));
+  await expect(layerHead).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${base}/tasks$`));
+  await expect(layerHead).toHaveCount(0);
+});
 
 test("RQA-005 1280 패널 600: 일본어 TopBar 메뉴는 스크롤바가 보이는 상태로 끝까지 스크롤된다", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -229,7 +299,7 @@ test("RQA-005 1280 패널 600: 일본어 TopBar 메뉴는 스크롤바가 보이
     expect(nav.scrollbar).toBe("thin");
   }
   await page.evaluate(() => { document.querySelector<HTMLElement>(".ia-nav")!.scrollLeft = 9999; });
-  expect(await isPointerReachable(page, ".ia-nav .ia-nav-item:last-child")).toBe(true);
+  expect(await isPointerReachable(page, LAST_NAV_ITEM)).toBe(true);
 });
 
 // ── RQA-002 공통 패널: 모바일 층(연구 도우미·결정·질문·자료)을 실제로 열어 끝까지 스크롤 ──
@@ -242,7 +312,9 @@ for (const [w, h] of [
   test(`RQA-002 ${w}×${h}: 모바일 패널은 열고·닫고·다시 열 수 있고, 마지막 항목까지 Dock 위에서 스크롤된다`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await openResearch(page);
-    const assistantBtn = page.locator(".ia-tabbar").getByRole("button", { name: /연구 도우미/ });
+    // 홈에는 아래 탭이 없어요(D21 M1). 홈 아래쪽 도구 줄에서 열고, 층 머리의 닫기(×)로 닫아요.
+    const assistantBtn = page.locator(".mh-tools").getByRole("link", { name: "연구 도우미" });
+    const closeBtn = page.locator(".ia-layer-head").getByRole("button", { name: "닫기" });
     const panelState = () =>
       page.evaluate(() => {
         // 열려 있는 창의 탭만 봅니다(닫힌 창의 숨은 탭 제외).
@@ -278,7 +350,7 @@ for (const [w, h] of [
     await expect(page.locator("[data-kokonut-composer]")).toBeVisible();
 
     // 2) 층 전환: 결정·질문 → 자료 (패널 내용이 바뀌어도 하단 기준 유지)
-    for (const name of ["결정·질문", "자료"]) {
+    for (const name of ["결정", "자료"]) {
       const seg = page.locator(".ia-layer-head").getByText(name, { exact: true }).first();
       if ((await seg.count()) === 0) continue;
       await seg.click();
@@ -287,9 +359,10 @@ for (const [w, h] of [
       expect(st.tabBottom, `${name} 층 하단`).toBeLessThanOrEqual(st.dockTop + 1);
     }
 
-    // 3) 닫기(같은 탭 다시 누르기) → 다시 열기
-    await assistantBtn.click();
+    // 3) 닫기 → 다시 열기
+    await closeBtn.click();
     await expect.poll(async () => (await panelState()) === null, { timeout: 5000 }).toBe(true);
+    await expect(page.locator(".mh-lead")).toBeVisible();
     await assistantBtn.click();
     await settled();
   });

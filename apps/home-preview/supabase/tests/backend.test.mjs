@@ -3,6 +3,10 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
 const db=new PGlite()
+// 이전 버전에서 실제로 겸직을 만든 뒤, 같은 DB를 마지막 묶음에서 업그레이드한다.
+const roleCutover='20261212151000_distinct_review_roles.sql'
+const migrations = (await readdir(new URL('../migrations/',import.meta.url))).filter(x=>x.endsWith('.sql')).sort()
+const migrate = async file => db.exec(await readFile(new URL(`../migrations/${file}`,import.meta.url),'utf8'))
 const ids={student:'11111111-1111-4111-8111-111111111111',professor:'22222222-2222-4222-8222-222222222222',stranger:'33333333-3333-4333-8333-333333333333',newProfessor:'44444444-4444-4444-8444-444444444444',research:'55555555-5555-4555-8555-555555555555',otherResearch:'66666666-6666-4666-8666-666666666666',meeting:'77777777-7777-4777-8777-777777777777',feedback:'88888888-8888-4888-8888-888888888888',material:'99999999-9999-4999-8999-999999999999',v2:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',v3:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',resultA:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',resultB:'dddddddd-dddd-4ddd-8ddd-dddddddddddd'}
 const base=(id,researchId=ids.research)=>({id,researchId,createdAt:'2026-11-03T00:00:00Z',updatedAt:'2026-11-03T00:00:00Z'})
 const call=async(name,params=[])=>{const fields=params.map((_,i)=>`$${i+1}`).join(',');return(await db.query(`select public.${name}(${fields}) as value`,params)).rows[0]?.value}
@@ -20,7 +24,7 @@ before(async()=>{
  create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text,metadata jsonb,unique(bucket_id,name));
  alter table storage.objects enable row level security;
  grant usage on schema auth,storage to anon,authenticated,service_role;grant execute on function auth.uid() to anon,authenticated,service_role;grant select,insert,update,delete on storage.objects to authenticated;grant all on storage.objects to service_role;`)
- for (const file of (await readdir(new URL('../migrations/',import.meta.url))).filter(x=>x.endsWith('.sql')).sort()) await db.exec(await readFile(new URL(`../migrations/${file}`,import.meta.url),'utf8'))
+ for (const file of migrations.filter(file=>file<roleCutover)) await migrate(file)
  for(const [key,email] of [['student','student@example.test'],['professor','professor@example.test'],['stranger','other@example.test'],['newProfessor','next@example.test']]){await db.query('insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,$2,now(),$3)',[ids[key],email,JSON.stringify({name:key})]);await db.query('insert into public.rms_demo_accounts(user_id) values($1)',[ids[key]])}
  await as(ids.student)
  await call('rms_save_research',[JSON.stringify({...base(ids.research),ownerId:ids.student,name:'가상 연구',description:''})])
@@ -32,6 +36,108 @@ before(async()=>{
  resultB=await save('results',{...base(ids.resultB),title:'연구 질문 수정',description:'연구 대상과 상황을 구체화했다.',feedbackIds:[],taskIds:[],kind:'document',versionId:v2.id,location:'2쪽 연구 질문'})
 })
 after(async()=>{await db.close()})
+// 트랜잭션 안에서 실패를 확인하고, 실패한 문장만 되돌린다.
+async function reject(action,code) {
+ await db.exec('savepoint reject_action')
+ await failure(action,code)
+ await db.exec('rollback to reject_action')
+}
+// 데모 계정 하나를 만들고 그 계정으로 바꾼다.
+async function account(id,email) {
+ await db.exec('reset role')
+ await db.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[id,email])
+ await db.query('insert into public.rms_demo_accounts(user_id) values($1)',[id])
+ await as(id)
+}
+async function firstManuscript() {
+ await db.exec('begin')
+ try {
+  const input = { researchId:ids.research, versionId:v2.id, professorEmail:'  Fresh@example.test ', requestKey:crypto.randomUUID() }
+  const create = value => inputCall('rms_create_manuscript',value)
+  const reviewer = crypto.randomUUID()
+  await as(ids.student)
+  const q = await create(input)
+  assert.equal(q.professorId,null)
+  assert.equal(q.professorEmail,'fresh@example.test')
+  assert.equal(q.firstManuscript,true)
+  assert.equal(q.title,v2.fileName)
+  assert.equal(q.researchName,undefined)
+  assert.equal((await create(input)).id,q.id,'같은 요청 키는 같은 요청')
+  const claim = () => call('rms_claim_manuscript',[q.id])
+  const hint = () => call('rms_manuscript_hint',[q.id])
+  const read = () => call('rms_can_read_file',[v2.storagePath])
+  const round = (await call('rms_bootstrap')).rounds.find(r=>r.requestId===q.id)
+  const item = (await call('rms_bootstrap')).reviewItems.find(i=>i.requestId===q.id)
+  const reply = (comment,page) => inputCall('rms_respond',{roundId:round.id,result:'changes_requested',comment,...(page===undefined?{}:{page})})
+  await reject(()=>reply('학생은 응답하지 못한다'),'42501')
+  await reject(()=>create({...input,professorEmail:'student@example.test',requestKey:crypto.randomUUID()}),'22023')
+  await reject(()=>create({...input,versionId:ids.meeting,requestKey:crypto.randomUUID()}),'22023')
+  await reject(()=>inputCall('rms_recheck',{requestId:q.id,itemId:item.id,resultId:null,requestKey:crypto.randomUUID()}),'22023')
+  // 로그인 전: 링크로는 가린 주소 힌트만 볼 수 있다(파일 이름·연구 이름 없음).
+  await db.exec('reset role; set role anon')
+  assert.equal(await hint(),'f•••@example.test')
+  await reject(claim,'42501')
+  await reject(()=>create(input),'42501')
+  // 다른 이메일로 로그인한 계정: 주소가 다르다는 것만 알고 원고·파일·응답에 닿지 못한다.
+  const wrongAccount = crypto.randomUUID()
+  await account(wrongAccount,'other-reader@example.test')
+  assert.equal(await claim(),'mismatch')
+  assert.equal(await read(),false)
+  assert.equal((await call('rms_bootstrap')).reviews.length,0)
+  await reject(()=>reply('다른 계정'),'42501')
+  await reject(()=>create(input),'42501')
+  // 학생이 적은 이메일로 가입한 교수님: 링크를 열면 연결되고 그 PDF만 읽는다.
+  await account(reviewer,'fresh@example.test')
+  assert.equal(await claim(),'claimed')
+  assert.equal(await claim(),'claimed','다시 열어도 같은 연결')
+  const view = await call('rms_bootstrap')
+  assert.equal(view.reviews.length,1)
+  assert.equal(view.reviews[0].researchName,undefined)
+  assert.equal(view.reviewItems[0].resultId,null)
+  assert.deepEqual(view.versions.map(v=>v.id),[v2.id])
+  assert.equal(await read(),true)
+  assert.equal(await call('rms_can_read_file',[v3.storagePath]),false)
+  await reject(()=>reply('  '),'22023')
+  await reject(()=>reply('쪽 번호가 틀림',0),'22023')
+  await reply('표 2에 비교 대상과 선정 기준을 넣어 주세요.',4)
+  await as(ids.student)
+  const answer = (await call('rms_bootstrap')).responses.find(r=>r.roundId===round.id)
+  assert.equal(answer.comment,'표 2에 비교 대상과 선정 기준을 넣어 주세요.')
+  assert.equal(answer.page,4)
+  // 의견을 할 일로 옮긴다. 같은 연구의 요청·차수·응답이 서로 맞을 때만 저장한다(07 3-1의 10).
+  const ref = {requestId:q.id,roundId:round.id,responseId:answer.id,page:4}
+  const task = reviewRef => ({...base(crypto.randomUUID()),title:'표 2 비교 기준 넣기',description:'',status:'todo',priority:'normal',dueDate:null,feedbackIds:[],reviewRef})
+  await reject(()=>save('tasks',task({...ref,responseId:crypto.randomUUID()})),'22023')
+  await reject(()=>save('tasks',task({...ref,roundId:crypto.randomUUID()})),'22023')
+  await reject(()=>save('tasks',task({...ref,page:0})),'22023')
+  await reject(()=>save('tasks',task({...ref,extra:true})),'22023')
+  await reject(()=>save('tasks',task('not-a-ref')),'22023')
+  const linked = await save('tasks',task(ref))
+  assert.deepEqual(linked.reviewRef,ref)
+  assert.equal((await save('tasks',{...linked,status:'doing'})).reviewRef.responseId,answer.id,'다른 칸을 고쳐도 연결은 남는다')
+  // 받는 주소를 아직 가입하지 않은 주소로 바꾸면 이전 교수님은 더 이상 열지 못한다.
+  const moved = await inputCall('rms_set_sharing',{requestId:q.id,status:'shared',professorEmail:'later@example.test'})
+  assert.equal(moved.professorId,null)
+  assert.equal(moved.professorEmail,'later@example.test')
+  await as(reviewer)
+  assert.equal(await read(),false)
+  assert.equal(await claim(),'mismatch')
+  await as(ids.student)
+  assert.equal((await inputCall('rms_set_sharing',{requestId:q.id,status:'shared',professorEmail:'fresh@example.test'})).professorId,reviewer)
+  // 공유 중지: 새 조회·파일·응답·연결·힌트가 모두 막힌다. 보낸 내용과 응답은 남는다.
+  await inputCall('rms_set_sharing',{requestId:q.id,status:'stopped'})
+  assert.equal((await call('rms_bootstrap')).responses.find(r=>r.roundId===round.id).page,4)
+  await as(reviewer)
+  assert.equal(await read(),false)
+  assert.equal((await call('rms_bootstrap')).reviews.length,0)
+  await reject(()=>reply('중지 뒤 응답'),'42501')
+  assert.equal(await claim(),'unavailable')
+  assert.equal(await hint(),null)
+ } finally {
+  await db.exec('rollback')
+ }
+}
+test('첫 PDF는 수정 결과 없이 요청하고 지정 계정만 가입 후 열고 응답한다', firstManuscript)
 test('migration enables RLS and denies browser direct mutation / helper execution',async()=>{
  await as(ids.student)
  await failure(()=>db.query("update public.rms_records set data='{}' where id=$1",[ids.meeting]),'42501')
@@ -42,7 +148,7 @@ test('optimistic locking rejects stale writes and retains captured source',async
  await as(ids.student);const old=meeting
  meeting=await save('meetings',{...meeting,memo:'이후 메모를 바꿨다.'})
  assert.equal(meeting.memoRevision,old.memoRevision+1)
- await failure(()=>save('meetings',{...old,title:'오래된 창의 덮어쓰기'}),'40001')
+ await failure(()=>save('meetings',{...old,title:'오래된 창의 덮어쓰기'}),'PT409')
  feedback=await save('feedback',{...feedback,status:'in_progress',sourceQuote:'바꿔치기'})
  assert.equal(feedback.sourceQuote,'비교 기준을 보완')
 })
@@ -69,7 +175,7 @@ test('only designated professor can respond and read shared file, not private re
  await failure(()=>inputCall('rms_respond',{roundId:roundA.id,result:'changes_requested',comment:'  '}),'22023')
  await inputCall('rms_respond',{roundId:roundA.id,result:'changes_requested',comment:'비교 기준을 하나 더 보완해 주세요.'});await inputCall('rms_respond',{roundId:roundB.id,result:'confirmed',comment:''})
 })
-// functions/review-notify가 쓰는 두 검사: 요청 행을 읽을 수 있고(RLS) 그 연구를 편집할 수 있어야 메일을 보낸다.
+// 검토 요청 행 읽기(RLS)와 연구 편집 권한: 학생 편집자만 둘 다 통과한다.
 test('review notify: only an editor of the research passes; professor, stranger and anonymous do not',async()=>{
  const readable=async()=>(await db.query('select id,professor_email,status from public.rms_review_requests where id=$1',[request.id])).rows[0]
  await as(ids.student);const own=await readable();assert.equal(own.professor_email,'professor@example.test');assert.equal(own.status,'shared');assert.equal(await call('rms_can_edit_research',[ids.research]),true)
@@ -100,7 +206,7 @@ test('professor sees research name and direction on the request, but not the res
 })
 test('recheck creates a new round for one item and preserves the other result',async()=>{
  await as(ids.student);await inputCall('rms_recheck',{requestId:request.id,itemId:itemA.id,resultId:resultA.id});const data=await call('rms_bootstrap');newRound=data.rounds.find(x=>x.itemId===itemA.id&&x.number===2);assert.equal(newRound.versionId,v3.id);assert.equal(data.rounds.find(x=>x.id===roundA.id).versionId,v2.id);assert.equal(data.responses.find(x=>x.roundId===roundB.id).result,'confirmed');assert.ok(!data.responses.some(x=>x.roundId===newRound.id))
- await as(ids.professor);await failure(()=>inputCall('rms_respond',{roundId:roundA.id,result:'confirmed',comment:''}),'40001')
+ await as(ids.professor);await failure(()=>inputCall('rms_respond',{roundId:roundA.id,result:'confirmed',comment:''}),'PT409')
 })
 test('response changes preserve author and history; new professor writes their own response',async()=>{
  await as(ids.professor);await inputCall('rms_respond',{roundId:newRound.id,result:'changes_requested',comment:'기준을 명확히 적어 주세요.'});await inputCall('rms_respond',{roundId:newRound.id,result:'confirmed',comment:'확인했습니다.'});let history=await call('rms_response_history',[newRound.id]);assert.equal(history.length,1);assert.equal(history[0].userId,ids.professor)
@@ -152,7 +258,7 @@ test('identical saved payload retries return canonical values despite old timest
  await as(ids.student)
  const stale={...meeting,createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z',memoRevision:1}
  const retry=await save('meetings',stale);assert.equal(retry.id,meeting.id);assert.equal(retry.updatedAt,meeting.updatedAt);assert.equal(retry.memoRevision,meeting.memoRevision)
- const different={...stale,title:'다른 내용'};await failure(()=>save('meetings',different),'40001')
+ const different={...stale,title:'다른 내용'};await failure(()=>save('meetings',different),'PT409')
 })
 test('preparation retry after lost response keeps one set of questions and links',async()=>{
  await as(ids.student);const data=await call('rms_bootstrap'),questions=data.questions.filter(x=>meeting.questionIds.includes(x.id));const result=await call('rms_save_preparation',[JSON.stringify({...meeting,updatedAt:'2026-01-01T00:00:00Z'}),JSON.stringify(questions.map(q=>({...q,updatedAt:'2026-01-01T00:00:00Z'})))]);assert.deepEqual(result.questionIds,meeting.questionIds);assert.equal((await call('rms_bootstrap')).questions.length,questions.length)
@@ -204,7 +310,7 @@ test('coauthor invitation does not expose personal notes, private records, or di
 test('document conflict rejects lost updates and immutable versions survive restore',async()=>{
  await as(ids.student);const original=sharedDoc
  sharedDoc=await save('documents',{...sharedDoc,text:'소유자의 변경',content:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'소유자의 변경'}]}]}})
- await as(ids.stranger);await failure(()=>save('documents',{...original,text:'편집자의 오래된 변경'}),'40001')
+ await as(ids.stranger);await failure(()=>save('documents',{...original,text:'편집자의 오래된 변경'}),'PT409')
  docVersion=await save('documentVersions',{...base('acacacac-acac-4cac-8cac-acacacacacac'),documentId:sharedDoc.id,title:'1차 정리',number:0,content:sharedDoc.content,text:sharedDoc.text})
  await failure(()=>save('documentVersions',{...docVersion,text:'덮어쓰기'}),'22023')
  sharedDoc=await save('documents',{...sharedDoc,text:'편집자의 변경'});assert.equal(sharedDoc.updatedBy,ids.stranger)
@@ -865,12 +971,12 @@ test('Wave 2 Slice 1: new materials default to private, keep existing shared vis
  assert.equal(await call('rms_can_read_record',[privMatId]),false)
  assert.equal(await call('rms_can_read_file',[privPath]),false)
 
- // 6) 동시 수정 낙관적 잠금(40001)과 동일 버전 재시도 멱등성 확인
+ // 6) 동시 수정 낙관적 잠금(PT409)과 동일 버전 재시도 멱등성 확인
  await as(ids.student)
  const staleMat=updatedShared
  const newerMat=await save('materials',{...staleMat,title:'최신 제목'})
  assert.equal(newerMat.title,'최신 제목')
- await failure(()=>save('materials',{...staleMat,title:'오래된 창의 제목'}),'40001')
+ await failure(()=>save('materials',{...staleMat,title:'오래된 창의 제목'}),'PT409')
  const retryVer=await save('versions',{...privVer,createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z'})
  assert.equal(retryVer.id,privVer.id)
  assert.equal(retryVer.number,1)
@@ -1103,4 +1209,129 @@ test('only the sending side can set a professor suggestion status (QA-66)',async
  assert.equal(edited.body,'[suggest-status:applied]')
  const comments=(await call('rms_bootstrap')).comments.filter(x=>x.parentId===suggestion.id)
  assert.deepEqual(comments.map(x=>x.userId).sort(),[ids.professor,ids.student].sort())
+})
+
+test('conflicts use PT409 so PostgREST answers 409 instead of retrying 40001 forever',async()=>{
+ await db.exec('reset role')
+ const left=(await db.query("select p.proname from pg_proc p where p.pronamespace='public'::regnamespace and p.prosrc ~ $1",["errcode\\s*=\\s*'40001'"])).rows
+ assert.deepEqual(left,[])
+ const moved=(await db.query("select count(*)::int as n from pg_proc p where p.pronamespace='public'::regnamespace and p.prosrc ~ $1 and p.proname = any($2)",["errcode='PT409'",['rms_save_record','rms_restore_document_version','rms_respond','rms_save_preparation','rms_save_research']])).rows[0].n
+ assert.equal(moved,5)
+})
+
+test('역할 분리 적용 뒤 기존 겸직은 보존하고 신규 지정·초대·소유권 이전은 막는다',async()=>{
+ await db.exec('reset role')
+ for (const file of migrations.filter(file=>file>=roleCutover)) await migrate(file)
+ await as(ids.professor)
+ assert.equal(await call('rms_can_edit_research',[ids.research]),true)
+ await as(ids.student)
+ const review = {researchId:ids.research,title:'신규 겸직 차단',professorEmail:'professor@example.test',resultIds:[resultB.id]}
+ await failure(()=>inputCall('rms_create_review',review),'22023')
+ await db.exec('reset role')
+ await failure(()=>db.query('update public.rms_researches set owner_id=$1 where id=$2',[ids.professor,ids.research]),'22023')
+ await as(ids.student)
+ const rid=crypto.randomUUID()
+ await inputCall('rms_save_research',{...base(rid,rid),name:'신규 역할 검증',description:'',ownerId:ids.student})
+ const result=await save('results',{...base(crypto.randomUUID(),rid),kind:'other',title:'원고 검토',description:'검토 요청',feedbackIds:[],taskIds:[],location:''})
+ const send = email=>inputCall('rms_create_review',{...review,researchId:rid,resultIds:[result.id],professorEmail:email})
+ const add = email=>inputCall('rms_member_action',{action:'invite',researchId:rid,email})
+ const request=await send('professor@example.test')
+ await failure(()=>add('professor@example.test'),'22023')
+ await failure(()=>invite(184,'professor@example.test','editor',rid),'22023')
+ await add('next@example.test')
+ await failure(()=>send('next@example.test'),'22023')
+ await failure(()=>inputCall('rms_set_sharing',{requestId:request.id,status:'shared',professorEmail:'next@example.test'}),'22023')
+ await as(ids.newProfessor)
+ await inputCall('rms_member_action',{action:'accept',researchId:rid})
+ await as(ids.student)
+ await failure(()=>send('next@example.test'),'22023')
+ // 만들기 전 미리 보기(rms_validate_reviewer)도 같은 겸직을 알린다. 겸직이 아닌 교수님은 그대로 통과한다.
+ await failure(()=>call('rms_validate_reviewer',[rid,'next@example.test']),'22023')
+ assert.equal(await call('rms_validate_reviewer',[rid,'professor@example.test']),true)
+ await inputCall('rms_set_sharing',{requestId:request.id,status:'stopped'})
+ await failure(()=>add('professor@example.test'),'22023')
+ await db.exec('reset role')
+})
+test('역할 분리 적용 뒤에도 처음 가입하는 교수님이 첫 원고만 열고 응답한다',firstManuscript)
+test('첫 원고 2차 검토는 같은 항목의 최신 차수에서 고친 PDF로 만들고 1차 파일과 이유를 남긴다',async()=>{
+ await db.exec('begin')
+ try {
+  const reviewer = crypto.randomUUID()
+  await as(ids.student)
+  const q = await inputCall('rms_create_manuscript',{researchId:ids.research,versionId:v2.id,professorEmail:'second@example.test',requestKey:crypto.randomUUID()})
+  const state = async () => await call('rms_bootstrap')
+  const first = (await state()).rounds.find(r=>r.requestId===q.id)
+  const item = (await state()).reviewItems.find(i=>i.requestId===q.id)
+  await account(reviewer,'second@example.test')
+  assert.equal(await call('rms_claim_manuscript',[q.id]),'claimed')
+  await inputCall('rms_respond',{roundId:first.id,result:'changes_requested',comment:'표 2에 비교 대상을 적어 주세요.',page:4})
+  // 학생: 고친 PDF와 바뀐 곳으로 2차를 만든다.
+  await as(ids.student)
+  const input = {requestId:q.id,itemId:item.id,afterRoundId:first.id,versionId:v3.id,description:' 표 2에 비교 대상과 선정 기준을 넣었어요. ',location:'4쪽 표 2',requestKey:crypto.randomUUID()}
+  const recheck = value => inputCall('rms_recheck_manuscript',value)
+  const fresh = value => ({...input,requestKey:crypto.randomUUID(),...value})
+  await reject(()=>recheck(fresh({description:'  '})),'22023')
+  await reject(()=>recheck(fresh({description:undefined})),'22023')
+  await reject(()=>recheck(fresh({description:'가'.repeat(2001)})),'22023')
+  await reject(()=>recheck(fresh({versionId:v2.id})),'22023')
+  await reject(()=>recheck(fresh({versionId:ids.meeting})),'22023')
+  await reject(()=>recheck(fresh({itemId:crypto.randomUUID()})),'22023')
+  await reject(()=>recheck(fresh({afterRoundId:crypto.randomUUID()})),'PT409')
+  await reject(()=>inputCall('rms_recheck',{requestId:q.id,itemId:item.id,resultId:null,requestKey:crypto.randomUUID()}),'22023')
+  const second = await recheck(input)
+  assert.equal(second.number,2)
+  assert.equal(second.description,'표 2에 비교 대상과 선정 기준을 넣었어요.')
+  assert.equal(second.location,'4쪽 표 2')
+  assert.equal(second.versionId,v3.id)
+  assert.equal(second.fileName,v3.fileName)
+  assert.equal(second.title,item.title,'항목 제목은 그대로')
+  assert.equal((await recheck(input)).id,second.id,'같은 요청 키는 같은 차수')
+  await reject(()=>recheck(fresh({versionId:v2.id,afterRoundId:first.id})),'PT409')
+  // 연구와 관계없는 계정·받는 교수님은 다음 차수를 만들지 못한다.
+  await account(crypto.randomUUID(),'outsider@example.test')
+  await reject(()=>recheck(fresh({afterRoundId:second.id,versionId:v2.id})),'42501')
+  await as(reviewer)
+  await reject(()=>recheck(fresh({afterRoundId:second.id,versionId:v2.id})),'42501')
+  // 교수님: 1차 파일·이유는 남고, 응답은 최신 차수에만 남긴다. 2차의 '추가 수정 필요'에도 이유가 필요하다.
+  const view = await state()
+  assert.deepEqual(view.rounds.filter(r=>r.requestId===q.id).map(r=>r.number),[1,2])
+  assert.equal(view.responses.find(r=>r.roundId===first.id).comment,'표 2에 비교 대상을 적어 주세요.')
+  assert.equal(await call('rms_can_read_file',[v2.storagePath]),true)
+  assert.equal(await call('rms_can_read_file',[v3.storagePath]),true)
+  await reject(()=>inputCall('rms_respond',{roundId:first.id,result:'confirmed',comment:''}),'PT409')
+  await reject(()=>inputCall('rms_respond',{roundId:second.id,result:'changes_requested',comment:' '}),'22023')
+  await inputCall('rms_respond',{roundId:second.id,result:'confirmed',comment:''})
+  // 공유를 멈추면 다음 차수도 만들 수 없다.
+  await as(ids.student)
+  await inputCall('rms_set_sharing',{requestId:q.id,status:'stopped'})
+  await reject(()=>recheck(fresh({afterRoundId:second.id,versionId:v2.id})),'22023')
+ } finally {
+  await db.exec('rollback')
+ }
+})
+test('역할 분리 전부터 소유자가 교수로 지정된 연구도 저장하고, 만료 초대를 되살릴 때도 역할을 가른다',async()=>{
+ const rid=crypto.randomUUID()
+ await as(ids.student)
+ let research=await inputCall('rms_save_research',{...base(rid,rid),name:'옛 겸직 연구',description:'',ownerId:ids.student})
+ // D20 이전에 생긴 겸직을 그대로 만든다: 다른 편집자가 연구 소유자를 같은 연구 검토의 교수로 지정해 뒀다(운영에 2건).
+ await db.exec('reset role')
+ await db.exec('alter table public.rms_review_requests disable trigger rms_check_reviewer')
+ await db.query("insert into public.rms_review_requests(id,research_id,owner_id,professor_id,professor_email,title,status) values($1,$2,$3,$4,'student@example.test','옛 겸직','stopped')",[crypto.randomUUID(),rid,ids.stranger,ids.student])
+ await db.exec('alter table public.rms_review_requests enable trigger rms_check_reviewer')
+ // 저장할 때마다 넣는 소유자 행(on conflict do nothing)이 겸직 검사에 걸리지 않는다.
+ await as(ids.student)
+ research=await inputCall('rms_save_research',{...research,name:'옛 겸직 연구(이름 바꿈)'})
+ assert.equal(research.name,'옛 겸직 연구(이름 바꿈)')
+ research=await inputCall('rms_save_research',{...research,archivedAt:'2026-12-14T00:00:00Z'})
+ research=await inputCall('rms_save_research',{...research,archivedAt:null})
+ assert.equal(research.archivedAt,null)
+ // 만료된 편집자 초대를 '새 링크 만들기'로 되살려도, 그사이 교수님으로 지정됐다면 막는다(expires_at 감시).
+ const editorInvite=await invite(201,'next@example.test','editor',rid)
+ await db.exec('reset role')
+ await db.query("update public.rms_project_invites set expires_at=now()-interval '1 day',last_sent_at=now()-interval '2 days' where id=$1",[editorInvite.id])
+ await as(ids.student)
+ const result=await save('results',{...base(crypto.randomUUID(),rid),kind:'other',title:'원고 검토',description:'검토 요청',feedbackIds:[],taskIds:[],location:''})
+ await inputCall('rms_create_review',{researchId:rid,title:'만료 뒤 지정',professorEmail:'next@example.test',resultIds:[result.id]})
+ await failure(()=>inputCall('rms_project_invite_resend',{id:editorInvite.id,tokenHash:'a'.repeat(64)}),'22023')
+ await db.exec('reset role')
 })

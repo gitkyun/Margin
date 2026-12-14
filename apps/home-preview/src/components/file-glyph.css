@@ -1,0 +1,60 @@
+@layer margin {
+  /*
+   * 파일 종류 표(시안 A). 36×42 종이에 위쪽 두 줄, 아래쪽 확장자 띠를 그립니다.
+   * PDF는 빨간 띠, 글 문서(DOC·DOCX·HWP·HWPX)는 브랜드 띠, 나머지는 회색 띠입니다.
+   * 띠 글자는 장식용 그림이라 9px을 씁니다(TYPE-03 장식 예외, 읽기 도구에는 숨김).
+   */
+  .file-glyph {
+    position: relative;
+    flex: none;
+    display: block;
+    width: calc(36px * var(--ui-scale, 1));
+    height: calc(42px * var(--ui-scale, 1));
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-4);
+    background: var(--surface);
+    box-shadow: var(--shadow-paper);
+  }
+  .file-glyph::before {
+    content: "";
+    position: absolute;
+    top: 22%;
+    left: 50%;
+    width: 52%;
+    height: calc(7px * var(--ui-scale, 1));
+    border-top: 2px solid var(--line-strong);
+    border-bottom: 2px solid var(--line);
+    translate: -50% 0;
+  }
+  .file-glyph b {
+    position: absolute;
+    bottom: 12%;
+    left: 50%;
+    min-width: 66%;
+    padding-inline: 2px;
+    border-radius: var(--radius-4);
+    background: var(--text-secondary);
+    color: var(--surface);
+    font-size: calc(9px * var(--ui-scale, 1));
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    text-align: center;
+    translate: -50% 0;
+  }
+  .file-glyph[data-type="pdf"] b {
+    background: var(--danger);
+    color: var(--semantic-static-white);
+  }
+  .file-glyph:is(
+      [data-type="doc"],
+      [data-type="docx"],
+      [data-type="hwp"],
+      [data-type="hwpx"]
+    )
+    b {
+    background: var(--brand);
+    color: var(--semantic-static-white);
+  }
+}

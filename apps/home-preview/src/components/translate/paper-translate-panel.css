@@ -12,36 +12,20 @@
     padding: var(--spacing-8) var(--spacing-16) var(--spacing-16);
     gap: var(--spacing-12);
   }
-  .paper-translate-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-8);
-    min-height: 36px;
-    flex: none;
-  }
-  .paper-translate-head h2 {
-    margin: 0;
-    color: var(--text);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    font-weight: 700;
-    min-width: 0;
-  }
+  /* 머리 줄은 옆 창 공통 규격(.panel-head, margin-panel.css)을 씁니다. */
   .paper-translate-head-meta {
     display: inline-flex;
     align-items: center;
-    gap: var(--spacing-6);
+    gap: var(--spacing-2);
     flex: none;
   }
+  /* 지금 번역하는 버전·쪽: 토스증권 옆 창 머리의 '오늘 19:37 기준'처럼 채움 없는 회색 숫자 */
   .paper-translate-page-badge {
-    padding: var(--spacing-2) var(--spacing-8);
-    border-radius: var(--radius-full);
-    background: var(--surface-muted);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
+    margin-right: var(--spacing-6);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -88,12 +72,11 @@
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
+  /* 인용: 글쓰기 메모 인용(.doc-memo-quote)처럼 왼쪽 회색 2px 선만 둬요. 파란 막대와 채운 면은 뺐어요. */
   .paper-translate-quote {
     margin: 0;
-    padding: var(--spacing-8) var(--spacing-12);
-    border-left: 3px solid var(--selected-line);
-    border-radius: var(--radius-0) var(--radius-8) var(--radius-8) var(--radius-0);
-    background: var(--surface-muted);
+    padding: var(--spacing-4) var(--spacing-12);
+    border-left: 2px solid var(--line-strong);
     display: grid;
     gap: var(--spacing-4);
   }

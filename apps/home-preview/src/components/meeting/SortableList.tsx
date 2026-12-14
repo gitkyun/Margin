@@ -18,6 +18,8 @@ interface SortableListProps<T> {
   onCommit(keys: string[]): Promise<void>;
   disabled?: boolean;
   showMoveButtons?: boolean;
+  /** 행 끝 도구(예: 준비에서 빼기). 위·아래 버튼 앞에 놓여 한 묶음으로 보여요. */
+  renderActions?(item: T): ReactNode;
 }
 
 interface RowProps<T> {
@@ -30,6 +32,7 @@ interface RowProps<T> {
   onMove(from: number, to: number): void;
   onDragEnd(): void;
   showMoveButtons: boolean;
+  actions?: ReactNode;
 }
 
 function SortableRow<T>({
@@ -42,6 +45,7 @@ function SortableRow<T>({
   onMove,
   onDragEnd,
   showMoveButtons,
+  actions,
 }: RowProps<T>) {
   const controls = useDragControls();
   return (
@@ -81,26 +85,31 @@ function SortableRow<T>({
         <Icon name="menu" size={15} />
       </button>
       <div className="sortable-content">{children}</div>
-      {showMoveButtons && (
+      {(showMoveButtons || actions) && (
         <span className="sortable-steps">
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            disabled={disabled || index === 0}
-            aria-label={t("{name} 위로 옮기기", { name })}
-            onClick={() => onMove(index, index - 1)}
-          >
-            <Icon name="arrow-up" size={14} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            disabled={disabled || index === count - 1}
-            aria-label={t("{name} 아래로 옮기기", { name })}
-            onClick={() => onMove(index, index + 1)}
-          >
-            <Icon name="arrow-up" size={14} className="sortable-down" />
-          </Button>
+          {actions}
+          {showMoveButtons && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                disabled={disabled || index === 0}
+                aria-label={t("{name} 위로 옮기기", { name })}
+                onClick={() => onMove(index, index - 1)}
+              >
+                <Icon name="arrow-up" size={14} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                disabled={disabled || index === count - 1}
+                aria-label={t("{name} 아래로 옮기기", { name })}
+                onClick={() => onMove(index, index + 1)}
+              >
+                <Icon name="arrow-up" size={14} className="sortable-down" />
+              </Button>
+            </>
+          )}
         </span>
       )}
     </Reorder.Item>
@@ -120,6 +129,7 @@ export function SortableList<T>({
   onCommit,
   disabled = false,
   showMoveButtons = true,
+  renderActions,
 }: SortableListProps<T>) {
   const [order, setOrder] = useState<T[]>(() => [...items]);
   const [busy, setBusy] = useState(false);
@@ -190,6 +200,9 @@ export function SortableList<T>({
             name={itemName(item)}
             disabled={disabled || busy}
             showMoveButtons={showMoveButtons}
+            actions={renderActions?.(
+              items.find((current) => getKey(current) === getKey(item)) ?? item,
+            )}
             onMove={move}
             onDragEnd={() => {
               dragging.current = false;

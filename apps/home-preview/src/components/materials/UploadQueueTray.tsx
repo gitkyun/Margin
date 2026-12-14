@@ -432,14 +432,14 @@ function DuplicateDialog({
         <DialogHeader>
           <DialogTitle>
             {remaining > 1
-              ? t("같은 이름·크기의 파일이 이미 있어요 ({count}개 남음)", {
+              ? t("이름과 크기가 같은 파일이 있어요 ({count}개 남음)", {
                   count: remaining,
                 })
-              : t("같은 이름·크기의 파일이 이미 있어요")}
+              : t("이름과 크기가 같은 파일이 있어요")}
           </DialogTitle>
           <DialogDescription>
             {t(
-              "‘{fileName}’이 기존 자료 ‘{title}’ (v{number})과 이름과 크기가 같아요. 어떻게 처리할까요?",
+              "‘{fileName}’ 파일은 기존 자료 ‘{title}’(v{number})과 이름과 크기가 같아요. 어떻게 저장할까요?",
               {
                 fileName: candidate.file.name,
                 title: candidate.existingMaterial.title,

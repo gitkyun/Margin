@@ -283,7 +283,7 @@ function Breakdown({
           segment.tokens > 0 ? (
             <li
               className={cn(
-                "flex items-center gap-2 rounded-(--radius-10) px-1.5 py-1 kn-caption1 transition-colors duration-(--motion-duration-micro)",
+                "flex items-center gap-2 rounded-(--radius-8) px-1.5 py-1 kn-caption1 transition-colors duration-(--motion-duration-micro)",
                 active === segment.id && "bg-[var(--surface-muted)] ",
               )}
               key={segment.id}
@@ -321,7 +321,7 @@ function Breakdown({
             {t("새 대화에서 시작해요")}
           </p>
           <button
-            className="h-7 rounded-(--radius-10) bg-[var(--text)] px-2.5 font-medium text-[var(--surface-raised)] kn-caption1 outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--hover-fill)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_60%,transparent)] disabled:bg-[var(--hover-fill)] disabled:text-[var(--text-tertiary)]     "
+            className="h-7 rounded-(--radius-8) bg-[var(--text)] px-2.5 font-medium text-[var(--surface-raised)] kn-caption1 outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--hover-fill)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_60%,transparent)] disabled:bg-[var(--hover-fill)] disabled:text-[var(--text-tertiary)]     "
             disabled={used / limit < 0.4}
             onClick={onCompact}
             type="button"

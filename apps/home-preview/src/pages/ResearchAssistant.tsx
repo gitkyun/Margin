@@ -373,7 +373,7 @@ export function ResearchAssistant({
       ? {
           id: "calendar",
           label: t("일정 확인"),
-          description: t("이 연구의 미팅·할 일·주요 목표 일정을 확인해요"),
+          description: t("미팅 일정과 할 일, 주요 목표의 기한을 확인해요"),
           icon: "calendar",
         }
       : drafting
@@ -391,7 +391,7 @@ export function ResearchAssistant({
     {
       id: "calendar",
       label: t("일정 확인"),
-      description: t("이 연구의 미팅·할 일·주요 목표 일정을 확인해요"),
+      description: t("미팅 일정과 할 일, 주요 목표의 기한을 확인해요"),
       icon: "calendar",
     },
     {
@@ -1395,7 +1395,7 @@ export function ResearchAssistant({
             : targetKind === "plans" && feedback
               ? `/r/${researchId}/feedback/${feedback.id}`
               : meeting
-                ? `/r/${researchId}/meetings/${meeting.id}?tab=questions`
+                ? `/r/${researchId}/meetings/${meeting.id}?tab=organize`
                 : undefined;
       toast.success(
         t("선택한 내용을 나만 볼 수 있는 기록으로 저장했어요."),
@@ -1709,7 +1709,7 @@ export function ResearchAssistant({
     <div className="assistant-experience" data-variant="panel">
       {confirmDialog}
       <header className="assistant-panel-head">
-        <div className="assistant-panel-head-row">
+        <div className="assistant-panel-head-row panel-head">
           <h2>{t("연구 도우미")}</h2>
           <span className="assistant-panel-actions">
             {conversations.length > 0 && (
@@ -1806,19 +1806,28 @@ export function ResearchAssistant({
         >
           {running && !messages.length ? null : !messages.length ? (
             <div className="assistant-welcome">
-              {/* 12-03 토스증권 옆 창 구성: 마스코트·큰 인사 없이 한 줄 안내 + 섹션 머리 + 목록 행. */}
-              <p className="assistant-welcome-note">
+              {/* 12-14 시안 A(D-DS-17): 물음표 마스코트 · 인사 · 한 줄 안내, 그 아래 예시 질문 행.
+                  안내 문장은 도우미가 볼 수 있는 기록을 전부 읽는다는 약속(D-PRD-02)을 그대로 말합니다. */}
+              <AssistantMascot
+                state="question"
+                size={72}
+                eager
+                className="assistant-welcome-mascot"
+              />
+              <h2 className="assistant-welcome-title">
                 {agent.name
                   ? t("{name}에게 물어보세요", { name: agent.name })
-                  : t("이 연구의 미팅 기록·글·자료를 모두 읽고 답해요.")}
+                  : t("어떤 기록을 찾을까요?")}
+              </h2>
+              <p className="assistant-welcome-note">
+                {t("연구 기록과 자료를 참고해 답해요.")}
               </p>
               {!unavailable && (
-                <h2 className="assistant-welcome-label">
-                  {t("이렇게 물어볼 수 있어요")}
-                </h2>
-              )}
-              {!unavailable && (
-                <div className="assistant-prompts" role="list">
+                <div
+                  className="assistant-prompts"
+                  role="list"
+                  aria-label={t("이렇게 물어볼 수 있어요")}
+                >
                   {/* 지금 화면과 기록에 맞춰 해 볼 만한 것(06 §2.6). 없으면 늘 쓰는 예시 질문. */}
                   {(starters.length
                     ? starters
@@ -1837,9 +1846,6 @@ export function ResearchAssistant({
                           composerRef.current?.focus();
                         }}
                       >
-                        <span className="assistant-prompt-icon" aria-hidden="true">
-                          <Icon name="chat" size={16} />
-                        </span>
                         <span>{starter.label}</span>
                         <Icon name="chevron-right" size={16} />
                       </button>
@@ -2480,7 +2486,7 @@ export function ResearchAssistant({
           <DialogHeader>
             <DialogTitle>{t("자료 붙이기")}</DialogTitle>
             <DialogDescription>
-              {t("이 연구의 글·자료·미팅 기록을 골라 먼저 읽게 할 수 있어요.")}
+              {t("참고할 기록이나 자료를 선택하세요.")}
             </DialogDescription>
           </DialogHeader>
           <DialogBody>

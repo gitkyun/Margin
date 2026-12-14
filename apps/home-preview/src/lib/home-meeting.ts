@@ -1,39 +1,33 @@
 import type { Meeting } from "./domain";
+import { clockKey, todayKey } from "./datetime";
 
-/** 오늘 날짜(YYYY-MM-DD, 서울 기준). 미팅 날짜 문자열과 그대로 비교합니다. */
-export function seoulToday(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now);
-}
-
-/** 지금 시각(HH:MM, 서울 기준). 미팅 시각 문자열과 그대로 비교합니다. */
-export function seoulNowTime(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Seoul",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(now);
-}
+/** 오늘 날짜(YYYY-MM-DD)와 지금 시각(HH:MM). 한국 시간(lib/datetime)이라 미팅 문자열과 그대로 비교합니다. */
+export { clockKey as seoulNowTime, todayKey as seoulToday };
 
 /** Finished records must never become the home recording/preparation target. */
+/**
+ * 홈의 '다음 미팅'이 될 수 있는 미팅: 녹음 중이거나 날짜가 지나지 않은 준비 중 미팅입니다.
+ * 서면 피드백(IA v2 08 §4.0)·보관한 미팅·끝난 미팅은 되지 않습니다. 홈과 '다음 미팅으로 지정' 메뉴가 같이 씁니다.
+ */
+export function canBeNextMeeting(
+  meeting: Meeting,
+  today = todayKey(),
+): boolean {
+  return (
+    !meeting.archivedAt &&
+    (meeting.recordType ?? "meeting") === "meeting" &&
+    (meeting.status === "recording" ||
+      (meeting.status === "preparing" &&
+        (!meeting.date || meeting.date >= today)))
+  );
+}
+
 export function selectNextMeeting(
   meetings: Meeting[],
   preferredId?: string | null,
-  today = seoulToday(),
+  today = todayKey(),
 ) {
-  // 서면 피드백은 다음 미팅이 되지 않습니다(IA v2 08 §4.0).
-  const active = meetings.filter(
-    (m) =>
-      !m.archivedAt &&
-      (m.recordType ?? "meeting") === "meeting" &&
-      (m.status === "recording" ||
-        (m.status === "preparing" && (!m.date || m.date >= today))),
-  );
+  const active = meetings.filter((m) => canBeNextMeeting(m, today));
   return (
     active.find((m) => m.status === "recording") ??
     active.find((m) => m.id === preferredId) ??

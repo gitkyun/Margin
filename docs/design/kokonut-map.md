@@ -26,7 +26,7 @@
 | [ai-citations](https://kokonutui.com/r/ai-citations.json) | `assistant/AssistantMessageText.tsx` | 원본 인용 미리보기와 출처 목록. 안전한 마크다운 렌더러와 실제 근거 스냅샷 유지. |
 | [ai-autocomplete](https://kokonutui.com/r/ai-autocomplete.json) | `writing/WritingAutocomplete.tsx` | 원본 고스트/수락 바를 TipTap에 연결. 실제 제안·커서 검증·단어 수락 유지. |
 | [ai-inline-edit](https://kokonutui.com/r/ai-inline-edit.json) | `writing/WritingReview.tsx` | 원본 선택 도구막대·단어 비교를 TipTap에 연결. 중단·반영 전 원문 일치 검증 유지. |
-| [ai-send](https://kokonutui.com/r/ai-send.json) | `reviews/ReviewNotifyBar.tsx · settings/ProjectInvites.tsx` | 원본 5초 뒤 전송/되돌리기. 서버가 본문 편집을 지원하지 않아 본문은 읽기 전용. 대상 변경 시 예약 취소. |
+| [ai-send](https://kokonutui.com/r/ai-send.json) | 앱 화면에서 쓰지 않음(2026-12-12, 메일 미사용. 초대·검토는 링크 복사) | 원본 5초 뒤 전송/되돌리기. 서버가 본문 편집을 지원하지 않아 본문은 읽기 전용. 대상 변경 시 예약 취소. |
 | [ai-schedule](https://kokonutui.com/r/ai-schedule.json) | `meeting/AvailabilityGrid.tsx` | 원본 시간 칸·카드. 실제 다중 시간 투표 때문에 단일 선택을 체크박스 다중 선택으로 변경. 캘린더 연동은 없음. |
 | [ai-handoff](https://kokonutui.com/r/ai-handoff.json) | (연구 도우미에서 안 씀) | 2026-11-16 사용자 결정으로 답변 아래 “교수님 검토로 넘기기” 제거. 답변 아래는 복사·다시 답하기 아이콘만. |
 | [clip-trimmer](https://kokonutui.com/r/clip-trimmer.json) | `recording/SourceAudioClip.tsx` | 원본 트리머를 실제 음성에 연결. 영상 영역은 녹음 제목, 실제 음성 구간·반복·키보드 조절. |

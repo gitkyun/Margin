@@ -63,7 +63,7 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
       </MemoryRouter>,
     );
     const tasks = screen.getByRole("button", { name: "할 일" });
-    const log = screen.getByRole("button", { name: "결정·질문" });
+    const log = screen.getByRole("button", { name: "결정" });
     expect(tasks.getAttribute("aria-pressed")).toBe("false");
     expect(log.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(tasks);
@@ -123,7 +123,19 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
     ).toBe("false");
   });
 
-  it("PDF가 열렸을 때만 문맥형 논문 번역·요약 탭을 나타낸다", () => {
+  it("상시 도구의 순서가 고정되고 인용은 마지막에 추가된다", () => {
+    const tabs = contextualRailItems({ pathname: "/r/a/docs/w/doc", pdf: false });
+    render(
+      <MemoryRouter>
+        <SideRail researchId="a" onTab={() => {}} contextualItems={tabs} />
+      </MemoryRouter>,
+    );
+    expect(items().slice(0, 5).map((i) => i.textContent)).toEqual([
+      "도우미", "할 일", "결정", "자료", "인용",
+    ]);
+  });
+
+  it("PDF가 열렸을 때만 문맥형 논문 번역과 요약 탭을 나타낸다", () => {
     const opened: string[] = [];
     const { rerender } = render(
       <MemoryRouter initialEntries={["/r/a/docs/m/m1"]}>
@@ -135,7 +147,7 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
         />
       </MemoryRouter>,
     );
-    const translateBtn = screen.getByRole("button", { name: "논문 번역·요약" });
+    const translateBtn = screen.getByRole("button", { name: "논문 번역" });
     expect(translateBtn.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(translateBtn);
     expect(opened).toEqual(["translate"]);
@@ -145,7 +157,7 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
         <SideRail researchId="a" onTab={(tab) => opened.push(tab)} />
       </MemoryRouter>,
     );
-    expect(screen.queryByRole("button", { name: "논문 번역·요약" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "논문 번역" })).toBeNull();
   });
 });
 

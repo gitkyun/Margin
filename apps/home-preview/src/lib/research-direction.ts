@@ -4,24 +4,28 @@ import type { DocumentRecord, Research } from "./domain";
 export const PURPOSE_MAX = 300;
 /** 연구 질문 수 한도. 넘는 줄은 버리지 않고 화면에서 막습니다. */
 export const QUESTIONS_MAX = 5;
-const QUESTION_MAX = 200;
+export const QUESTION_MAX = 200;
 
 /**
  * 여러 줄 글을 연구 질문 목록으로 바꿉니다. 한 줄에 하나이고,
  * 줄 앞의 번호·글머리("1.", "-", "RQ1:")는 떼어 냅니다.
  */
-export function parseQuestions(text: string): string[] {
+export function questionLines(text: string): string[] {
   return text
     .split(/\r?\n/)
     .map((line) =>
       line
         .trim()
         .replace(/^(?:[-*•·]|\d+[.)]|RQ\s*\d*\s*[:.)]?)\s*/i, "")
-        .slice(0, QUESTION_MAX)
         .trim(),
     )
-    .filter(Boolean)
-    .slice(0, QUESTIONS_MAX);
+    .filter(Boolean);
+}
+
+export function parseQuestions(text: string): string[] {
+  return questionLines(text)
+    .slice(0, QUESTIONS_MAX)
+    .map((line) => line.slice(0, QUESTION_MAX).trim());
 }
 
 export function questionsText(questions: string[] | undefined): string {

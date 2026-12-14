@@ -1,5 +1,6 @@
 // 인용 근거 대조(기획서 5.C 검사 4·5). 업로드한 PDF만 원문으로 씁니다.
 import type {
+  CitationCheck,
   CitationSupport,
   Material,
   MaterialVersion,
@@ -18,6 +19,42 @@ const SOURCE_LIMIT = 110_000;
 
 export const claimHash = (text: string) =>
   textHash(text.normalize("NFC").replace(/\s+/gu, " ").trim());
+
+/** 지금 원고 문장에 해당하는 근거 대조 결과만 남깁니다(원고에서 바뀐 문장의 결과는 뺍니다). */
+export function currentSupportClaims(
+  support: CitationSupport | undefined,
+  claims: readonly string[],
+): CitationSupport["claims"] {
+  if (!support) return [];
+  const current = new Set(claims.map(claimHash));
+  return support.claims.filter(({ hash }) => current.has(hash));
+}
+
+/**
+ * 인용 점검 한 줄이 ‘확인 필요’인지 판정합니다(DC-17). 목록 거르기·요약 칩·빈 화면이 이 함수 하나를 씁니다.
+ * 원고가 바뀌었거나, 서지가 일치하지 않거나, 서지는 맞아도 근거 대조가 ‘뒷받침함’이 아닌 문장이 있으면 확인 필요입니다.
+ */
+export function citationNeedsReview(
+  row: Pick<CitationCheck, "bib" | "support">,
+  { stale, claims }: { stale: boolean; claims: readonly string[] },
+): boolean {
+  if (stale) return true;
+  if (row.bib.verdict === "excluded") return false;
+  if (row.bib.verdict !== "match") return true;
+  return currentSupportClaims(row.support, claims).some(
+    ({ verdict }) => verdict !== "supported",
+  );
+}
+
+/** 서지는 맞지만 원문과 다른 문장이 있는 줄인지(요약 칩 ‘원문과 불일치’) */
+export function contradictsSource(
+  row: Pick<CitationCheck, "support">,
+  claims: readonly string[],
+): boolean {
+  return currentSupportClaims(row.support, claims).some(
+    ({ verdict }) => verdict === "contradicted",
+  );
+}
 
 const titleKey = (value: string) =>
   value

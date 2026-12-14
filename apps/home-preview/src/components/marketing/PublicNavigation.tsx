@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import "./public-navigation.css";
 
 const features = [
-  ["meeting", "microphone", t("미팅과 기록"), t("녹음·전사와 피드백 정리")],
+  ["meeting", "microphone", t("미팅과 기록"), t("녹음부터 피드백 정리까지")],
   ["ai", "sparkles", t("AI와 수정 방법"), t("내 연구 기록으로 제안받기")],
   ["writing", "edit", t("작성과 버전 비교"), t("버전별로 바뀐 문장 비교하기")],
   ["review", "check-circle", t("교수 검토"), t("항목마다 교수님 응답 받기")],
@@ -16,10 +16,13 @@ export function PublicNavigation({
   open,
   onNavigate,
   signedIn = false,
+  returnTo = "",
 }: {
   open: boolean;
   onNavigate: () => void;
   signedIn?: boolean;
+  /** 로그인·가입 뒤 돌아갈 곳(`?next=…`). 검토 링크로 왔을 때만 PublicFrame이 넘겨요. */
+  returnTo?: string;
 }) {
   const { pathname } = useLocation();
   return (
@@ -109,13 +112,13 @@ export function PublicNavigation({
       <div className="lp-mobile-auth">
         <LanguageMenu className="language-segments-in-menu" />
         {!signedIn && (
-          <Link to="/login" onClick={onNavigate}>
+          <Link to={`/login${returnTo}`} onClick={onNavigate}>
             {t("로그인")}
           </Link>
         )}
         <Link
           className="lp-mobile-start"
-          to={signedIn ? "/r" : "/signup"}
+          to={signedIn ? "/r" : `/signup${returnTo}`}
           onClick={onNavigate}
         >
           {signedIn ? t("내 연구 열기") : t("시작하기")}

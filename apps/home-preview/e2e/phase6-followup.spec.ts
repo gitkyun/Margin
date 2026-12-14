@@ -28,7 +28,9 @@ test("예전 월별 보기 주소에서 날짜가 없는 단계를 편집하고 
     page.getByRole("heading", { name: "날짜를 확인할 단계" }),
   ).toBeVisible();
   await page.goto(base + "/meetings");
-  await page.getByRole("link", { name: "연구 달력 보기" }).click();
+  // 시안 A: 연구 달력은 회차 목록 머리의 보기 메뉴(거르기 단추) 안에 있어요.
+  await page.getByRole("button", { name: "기록 보기 고르기" }).click();
+  await page.getByRole("menuitem", { name: "연구 달력 보기" }).click();
   await expect(page).toHaveURL(/\/flow\?tab=calendar$/);
   await expect(page.locator(".rms-calendar")).toBeVisible();
 });
@@ -38,6 +40,8 @@ test("전체 할 일에서 기록 출처로 거르고, 빈 검색을 해제한 �
 }) => {
   const base = await openSample(page);
   await page.goto(base + "/tasks");
+  // 시안 A: 찾기 칸은 도구 줄의 돋보기 단추로 열어요.
+  await page.getByRole("button", { name: "할 일에서 찾기" }).click();
   await page
     .getByPlaceholder("할 일에서 찾기")
     .fill("일치하지 않는 검색어 4283");
@@ -74,7 +78,7 @@ test("전체 할 일에서 기록 출처로 거르고, 빈 검색을 해제한 �
   await expect(task.getByRole("link")).toBeInViewport();
 
   await task.getByRole("button", { name: "대응표 출처 확인 메뉴" }).click();
-  await page.getByRole("menuitem", { name: "마감일·내용 고치기" }).click();
+  await page.getByRole("menuitem", { name: "할 일 수정" }).click();
   await page.getByRole("button", { name: "할 일 닫기" }).click();
   await expect(task.getByRole("link")).toBeFocused();
   await expect(task.getByRole("link")).toBeInViewport();
@@ -114,7 +118,7 @@ test("자료 창에서 PDF를 여러 개 고르면 같은 업로드 확인 창�
 }) => {
   const base = await openSample(page);
   await page.goto(base + "?panel=materials");
-  const panel = page.getByRole("region", { name: "원고" });
+  const panel = page.getByRole("region", { name: "자료" });
   await panel.getByRole("button", { name: "자료 추가" }).click();
   await page.getByRole("menuitem", { name: "폴더 관리" }).click();
   await panel.getByRole("button", { name: "폴더 만들기" }).click();
@@ -146,4 +150,67 @@ test("자료 창에서 PDF를 여러 개 고르면 같은 업로드 확인 창�
   await expect(panel.getByRole("button", { name: /첫 자료/ })).toBeVisible();
   await expect(panel.getByRole("button", { name: /둘째 자료/ })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(base + "$"));
+});
+
+test("홈 '가져갈 것'과 미팅 준비의 준비함을 같은 순간에 둘 눌러도 앞 체크가 빠지지 않는다", async ({
+  page,
+}) => {
+  const base = await openSample(page);
+  const errorToast = page.locator('[data-sonner-toast][data-type="error"]');
+  /** 아직 고르지 않은 두 칸을 화면이 다시 그려지기 전에 함께 누르고, 누른 칸의 이름을 돌려줘요. */
+  async function checkTwo(boxes: ReturnType<Page["locator"]>) {
+    const open = boxes.and(page.locator('[aria-checked="false"]'));
+    await expect(open.nth(1)).toBeVisible();
+    const names = await open.evaluateAll((els) =>
+      els.slice(0, 2).map((el) => el.getAttribute("aria-label") ?? ""),
+    );
+    await open.evaluateAll((els) => {
+      (els[0] as HTMLElement).click();
+      (els[1] as HTMLElement).click();
+    });
+    return names;
+  }
+  // 홈은 끝내지 않은 일을 앞에 세 개까지만 보여 체크한 줄이 빠질 수 있어, 'n / n 준비함'으로 확인해요.
+  const progress = page.getByText(/^\d+ \/ \d+ 준비함$/);
+  const count = async () =>
+    Number((await progress.textContent())?.match(/^(\d+)/)?.[1] ?? NaN);
+  const done = await count();
+  const fromHome = await checkTwo(page.locator(".hm-carry [role=checkbox]"));
+  await expect(progress).toHaveText(new RegExp(`^${done + 2} / `));
+  await expect(errorToast).toHaveCount(0);
+  await page.getByRole("link", { name: "미팅 준비하기" }).first().click();
+  await expect(page).toHaveURL(/tab=prepare/);
+  const prepared = (name: string) =>
+    page.locator(".prepare-row").getByRole("checkbox", { name, exact: true });
+  for (const name of fromHome)
+    await expect(prepared(name)).toHaveAttribute("aria-checked", "true");
+  const fromMeeting = await checkTwo(
+    page.locator(".prepare-row [role=checkbox]"),
+  );
+  for (const name of fromMeeting)
+    await expect(prepared(name)).toHaveAttribute("aria-checked", "true");
+  await expect(errorToast).toHaveCount(0);
+  await page.reload();
+  for (const name of [...fromHome, ...fromMeeting])
+    await expect(prepared(name)).toHaveAttribute("aria-checked", "true");
+});
+
+test("회차 목록 보관함은 종류·취소 보기와 섞이지 않고, 다른 보기를 고르면 보관함에서 나온다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const base = await openSample(page);
+  // 예전 주소처럼 보관함과 종류·취소 보기가 함께 있어도 보관함만 보이고, 칩과 목록이 어긋나지 않아요.
+  await page.goto(base + "/meetings?archived=1&type=review&cancelled=1");
+  await expect(page.locator(".record-list-archived-head")).toBeVisible();
+  await expect(page.locator(".record-list-chip")).toHaveCount(0);
+  const view = page.getByRole("button", { name: "기록 보기 고르기" });
+  await expect(view).toHaveAttribute("data-active", "true");
+  await view.click();
+  await page.getByRole("menuitemradio", { name: /검토 요청/ }).click();
+  await expect(page).toHaveURL(/type=review/);
+  await expect(page).not.toHaveURL(/archived=/);
+  await expect(page.locator(".record-list-archived-head")).toHaveCount(0);
+  await expect(page.locator(".record-list-chip")).toHaveCount(1);
+  await expect(page.locator(".record-list-chip")).toContainText("검토 요청");
 });

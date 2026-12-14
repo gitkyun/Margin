@@ -311,7 +311,7 @@ export default function ClipTrimmer({
   return (
     <div
       className={cn(
-        "w-full max-w-lg select-none rounded-(--radius-24) border border-[var(--line)] bg-[var(--surface-raised)] p-4 text-[var(--text)]   ",
+        "w-full max-w-lg select-none rounded-(--radius-16) border border-[var(--line)] bg-[var(--surface-raised)] p-4 text-[var(--text)]   ",
         className,
       )}
     >
@@ -450,7 +450,7 @@ export default function ClipTrimmer({
                 {/* The exact cut point, while trimming. */}
                 <span
                   className={cn(
-                    "pointer-events-none absolute -top-8 rounded-(--radius-10) bg-[var(--text)] px-1.5 py-0.5 kn-caption2 text-[var(--surface-raised)] tabular-nums transition-opacity duration-(--motion-duration-micro) ease-(--motion-ease-standard)  ",
+                    "pointer-events-none absolute -top-8 rounded-(--radius-8) bg-[var(--text)] px-1.5 py-0.5 kn-caption2 text-[var(--surface-raised)] tabular-nums transition-opacity duration-(--motion-duration-micro) ease-(--motion-ease-standard)  ",
                     active === part ? "opacity-100" : "opacity-0",
                   )}
                 >

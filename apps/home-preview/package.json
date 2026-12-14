@@ -12,7 +12,7 @@
     "test": "vitest run",
     "qa:l1": "node scripts/qa/l1.mjs",
     "build:sites": "vite build && node scripts/prepare-public-pages.mjs && node scripts/prepare-sites-build.mjs",
-    "test:backend": "node --test supabase/tests/backend.test.mjs supabase/tests/scholar.test.mjs file-worker/worker.test.mjs",
+    "test:backend": "node --test supabase/tests/backend.test.mjs supabase/tests/scholar.test.mjs supabase/tests/writing-restore.test.mjs file-worker/worker.test.mjs",
     "format": "prettier --write src vite.config.mjs",
     "format:check": "prettier --check src vite.config.mjs",
     "test:live": "node --env-file=supabase/.env.provision.local supabase/scripts/check-live.mjs",

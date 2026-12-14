@@ -11,27 +11,28 @@
     flex-direction: column;
     gap: var(--spacing-8);
   }
-  .record-list-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-8);
-  }
-  .record-list-calendar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-  }
+  /* 지금 보기(종류 거르기·취소한 미팅 포함)는 찾기 칸 아래 작은 칩으로 보여요. ×로 끕니다. */
   .record-list-filter {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     gap: var(--spacing-4);
   }
-  .record-list-filter > .rms-choice {
-    flex: 1;
-    min-width: 0;
+  .record-list-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: 28px;
+    padding: 0 var(--spacing-2) 0 var(--spacing-10);
+    border-radius: var(--radius-full);
+    background: var(--navigation-selected-fill);
+    color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    font-weight: 600;
+  }
+  .record-list-view[data-active] {
+    color: var(--brand);
   }
   .record-list-groups {
     display: flex;
@@ -39,9 +40,12 @@
     gap: var(--spacing-12);
   }
   .record-list-groups h3 {
-    margin: 0 0 var(--spacing-4);
+    margin: 0;
+    padding: var(--spacing-6) var(--spacing-10) var(--spacing-4);
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
     font-weight: 600;
   }
   .record-list-groups ul {
@@ -52,17 +56,18 @@
     padding: 0;
     list-style: none;
   }
+  /* 시안 A 회차 행: 아이콘 · 제목(두 줄까지) · 날짜·상태 한 줄. 위로 맞춰 긴 제목도 아이콘과 첫 줄이 같은 높이예요. */
   .record-line {
     display: flex;
-    align-items: center;
-    gap: var(--spacing-8);
+    align-items: flex-start;
+    gap: var(--spacing-10);
     min-height: 56px;
-    padding: var(--spacing-6) var(--spacing-8);
-    border-radius: var(--radius-8);
+    padding: var(--spacing-10);
+    border-radius: var(--radius-12);
     color: var(--text);
     text-decoration: none;
   }
-  .record-line:hover {
+  .record-line:is(:hover, :focus-visible) {
     background: var(--hover-fill);
   }
   .record-line[aria-current="page"] {
@@ -73,7 +78,11 @@
   }
   .record-line > svg {
     flex: none;
+    margin-top: var(--spacing-2);
     color: var(--text-secondary);
+  }
+  .record-line[aria-current="page"] > svg {
+    color: var(--text);
   }
   .record-line-copy {
     display: flex;
@@ -83,12 +92,15 @@
   }
   .record-line-copy strong {
     overflow: hidden;
-    font-size: var(--typography-label1-fontSize);
+    /* D2 목록 글자 14/20 500. 지금 연 기록만 굵게(위 aria-current 규칙) */
+    font-size: var(--type-list-size);
     letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: var(--type-list-line);
+    font-weight: var(--type-list-weight);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
   }
   .record-line-copy small {
     overflow: hidden;
@@ -111,22 +123,32 @@
     border-radius: var(--radius-full);
     background: var(--danger);
   }
+  .record-line-live {
+    margin-top: var(--spacing-6);
+    margin-inline: var(--spacing-4);
+  }
   .record-line-dot {
     background: var(--brand);
   }
+  /* '할 일 n'은 채움 없는 회색 보조 글자, '다음'은 시안 A처럼 바탕색 작은 칩(중립색). 색 배지는 행동이 필요한 표시에만 씁니다. */
   .record-line-tag,
   .record-line-count {
     flex: none;
-    padding: 0 var(--spacing-6);
-    border-radius: var(--radius-8);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .record-line-tag {
-    border: 1px solid var(--line-strong);
-  }
-  .record-line-count {
-    background: var(--surface-muted);
+    padding: var(--spacing-2) var(--spacing-6);
+    border-radius: var(--radius-6);
+    background: var(--canvas);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    font-weight: 600;
   }
   /* 검토 보기의 수정 결과 구획(04 §2.4) */
   .record-results {
@@ -196,6 +218,34 @@
     flex: none;
     opacity: 0;
   }
+  .record-line-title {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-6);
+    min-width: 0;
+  }
+  .record-line-title > strong {
+    flex: 1;
+    min-width: 0;
+  }
+  /* 마우스가 있는 기기: 줄 메뉴는 행 오른쪽 위에 겹쳐 떠서 늘 폭을 차지하지 않아요. 뜨는 동안 표시는 잠깐 숨겨요. */
+  @media (hover: hover) {
+    .record-line-menu {
+      position: absolute;
+      top: var(--spacing-6);
+      right: var(--spacing-6);
+    }
+    /* 메뉴가 열린 동안(초점이 메뉴로 옮겨 가도) 표시를 숨긴 채 둬요. 다시 보이면 ⋯ 밑에 겹쳐요. */
+    .record-line-row:is(:hover, :focus-within, :has(.record-line-menu [aria-expanded="true"]))
+      :is(.record-line-tag, .record-line-count) {
+      visibility: hidden;
+    }
+    /* 메뉴 폭은 미리 확보해 포인터가 올라와도 제목의 줄바꿈과 행 높이가 그대로입니다. */
+    .record-line-row:has(.record-line-menu)
+      .record-line-title:not(:has(.record-line-tag, .record-line-count)) {
+      padding-inline-end: var(--spacing-32);
+    }
+  }
   .record-line-row:hover .record-line-menu,
   .record-line-row:focus-within .record-line-menu,
   .record-line-menu:has([aria-expanded="true"]) {
@@ -211,42 +261,151 @@
     align-items: center;
     justify-content: space-between;
   }
-  .record-list-archived {
-    align-self: flex-start;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-    text-decoration: underline;
-    cursor: pointer;
+  /* 시안 A: 목록 맨 아래 구분선 뒤 검토 요청 입구 */
+  .record-list-foot {
+    margin-top: var(--spacing-4);
+    padding-top: var(--spacing-12);
+    border-top: 1px solid var(--line);
   }
-  .record-list-cancelled {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-6);
+  .record-list-foot .record-list-review {
+    width: 100%;
+    justify-content: flex-start;
+    gap: var(--spacing-8);
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
   }
-  /* 미팅 화면 틀: 목록 220 + 기록. 판 864px 미만은 한 열(목록 또는 기록 하나). */
+  /* 시안 A(D-DS-17): 바탕 위 회차 목록 220~240 + 간격 12 + 흰 본문 종이. 큰 화면에서도 rem 배율로 함께 커집니다. */
   .meetings-frame {
-    container-type: inline-size;
+    container: meeting-frame / inline-size;
   }
   .meetings-layout {
     display: grid;
-    grid-template-columns: clamp(220px, 24cqi, 320px) minmax(0, 1fr);
+    grid-template-columns: clamp(13.75rem, 24cqi, 15rem) minmax(0, 1fr);
     align-items: start;
-    gap: var(--spacing-24);
+    gap: var(--spacing-12);
+  }
+  .meetings-record {
+    min-width: 0;
+  }
+  /* PC(768 이상): 틀이 남은 높이를 채우고(data-canvas-flush), 목록과 종이가 각자 스크롤해요.
+     종이는 옆 창 종이와 위아래 끝선이 같아요. */
+  .meetings-frame[data-canvas-flush] {
+    display: flex;
+    flex-direction: column;
+  }
+  .meetings-frame[data-canvas-flush] > .meetings-layout {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .meetings-frame[data-canvas-flush] .meetings-record {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--spacing-24) var(--spacing-32) var(--spacing-40);
+    border-radius: var(--radius-shell-paper);
+    background: var(--surface);
+    box-shadow: var(--ia-paper-shadow);
+  }
+  .meetings-frame[data-canvas-flush] .meetings-layout > .record-list {
+    position: static;
+    min-height: 0;
+    max-height: none;
+    padding: var(--spacing-8) var(--spacing-6) var(--spacing-16);
+  }
+  /* 바탕 위에서 지금 연 회차는 종이와 같은 흰 카드로 떠 보여요(시안 A). */
+  .meetings-frame[data-canvas-flush] .meetings-layout > .record-list .record-line[aria-current="page"] {
+    background: var(--surface);
+    box-shadow: var(--ia-paper-shadow);
+  }
+  .meetings-frame[data-canvas-flush] .meetings-layout > .record-list .record-line:not([aria-current="page"]):is(:hover, :focus-visible) {
+    background: var(--navigation-selected-fill);
+  }
+  .record-list > [hidden] {
+    display: none;
+  }
+  .record-date-index {
+    display: none;
+  }
+  /* 시안 A 목록 머리: "미팅" 제목 + 아이콘 단추 셋. 한 열에서는 같은 자리에 페이지 제목을 둡니다. */
+  .record-index-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    padding: var(--spacing-2) var(--spacing-2) var(--spacing-4) var(--spacing-8);
+  }
+  .record-index-head h2 {
+    margin: 0;
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    font-weight: 700;
+  }
+  .record-index-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    margin-left: auto;
+  }
+  .record-index-tools :is(.record-list-add, .record-list-view, .record-list-fold) {
+    color: var(--text-secondary);
+  }
+  @container meeting-frame (width < 48rem) {
+    .record-index-head h2 {
+      display: none;
+    }
+  }
+  @container meeting-frame (width >= 48rem) {
+    .meetings-layout:has(> .record-list[data-compact]) {
+      grid-template-columns: 4rem minmax(0, 1fr);
+    }
+    .record-list[data-compact] .record-index-head h2 {
+      display: none;
+    }
+    /* 접힌 목록(4rem)은 펼치기 단추 하나만 가운데에 둡니다. */
+    .record-list[data-compact] .record-index-head {
+      justify-content: center;
+      padding-inline: 0;
+    }
+    .record-list[data-compact] .record-index-tools {
+      margin-left: 0;
+    }
+    .record-date-index {
+      display: grid;
+      gap: var(--spacing-6);
+      padding: var(--spacing-4);
+    }
+    .record-date-index a {
+      display: grid;
+      gap: var(--spacing-2);
+      padding: var(--spacing-4);
+      place-items: center;
+      align-content: center;
+      min-height: 3.5rem;
+      color: var(--text);
+      text-decoration: none;
+      font-variant-numeric: tabular-nums;
+      border-radius: var(--radius-12);
+    }
+    .record-date-index small {
+      color: var(--text-secondary);
+      font-size: var(--typography-caption1-fontSize);
+    }
+    .record-date-index a:hover {
+      background: var(--hover-fill);
+    }
+    .record-date-index a[aria-current] {
+      background: var(--navigation-selected-fill);
+      border: 1px solid var(--line-strong);
+    }
   }
   .meetings-layout > .record-list {
     position: sticky;
     top: var(--spacing-16);
-    max-height: calc(100dvh - var(--ia-topbar-height, 56px) - 48px);
+    max-height: calc(100dvh - var(--ia-topbar-height, 60px) - 4rem);
+    padding-inline: var(--spacing-4);
+    overscroll-behavior: contain;
     overflow-y: auto;
   }
   /* 목록 화면 제목(h1 28/22). 넓은 판은 오른쪽 칸의 것, 한 열은 목록 위의 것 하나만 보입니다. */
@@ -331,36 +490,114 @@
   .meetings-next-poll a:hover {
     text-decoration: underline;
   }
-  .meeting-onepage-stack {
+  /* 미팅 탭 본문(D26): 고른 탭의 본문만 그립니다. */
+  .meeting-tab-panel {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-20);
   }
-  .meeting-prepare-toggle {
+  .meeting-organize {
+    display: flex;
+    flex-direction: column;
+  }
+  /* 준비 탭 한 줄: 준비함 체크 · 내용 · 준비에서 빼기. 체크는 할 일을 끝내지 않아요. */
+  .prepare-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-12);
-    width: 100%;
-    padding: var(--spacing-10) var(--spacing-14);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
+    gap: var(--spacing-8);
+    min-width: 0;
+  }
+  .prepare-row > .student-simple-row,
+  .prepare-row > .student-question-row {
+    flex: 1;
+    min-width: 0;
+  }
+  /* 준비 목록 행(T16·T20): 행마다 선을 긋지 않고 제목 14/20 500 + 보조 13. 포인터를 올린 행 하나만 칠합니다. */
+  .meeting-preparation :is(.student-simple-row, .student-question-row) {
+    padding-block: var(--spacing-8);
+    border-bottom: 0;
+  }
+  .meeting-preparation .student-simple-row strong,
+  .meeting-preparation .student-question-row p {
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: var(--type-list-weight);
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
+  .meeting-preparation section > .student-simple-row {
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding-inline: var(--spacing-8);
+    border-radius: var(--radius-8);
+  }
+  .meeting-preparation section > .student-simple-row:is(:hover, :focus-visible) {
+    background: var(--hover-fill);
+  }
+  /* 할 일 상태는 배지 대신 회색 글자(시작 전·진행 중·완료). 준비함 체크와 완료는 다른 상태예요. */
+  .prepare-row-status {
+    flex: none;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    white-space: nowrap;
+  }
+  /* 정리 탭 맨 위 '다음 미팅까지'(D14) */
+  .next-plan {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+  /* 다음 미팅 날짜는 제목 옆 회색 숫자(토스증권 옆 창 머리의 '오늘 19:37 기준'과 같은 자리) */
+  .next-plan-date {
+    margin-left: var(--spacing-8);
+    color: var(--text-tertiary);
     font-size: var(--typography-label1-fontSize);
     letter-spacing: var(--typography-label1-letterSpacing);
     line-height: var(--typography-label1-lineHeight);
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
-  .meeting-prepare-toggle:hover {
+  /* 고른 할 일 행: 선 없이 포인터를 올린 행만 칠합니다(할 일 창과 같은 행). */
+  .next-plan-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+  }
+  .next-plan-list .task-line {
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding-inline: var(--spacing-8);
+  }
+  .next-plan-list .task-line:is(:hover, :focus-within) {
     background: var(--hover-fill);
   }
-  .meeting-prepare-toggle small {
+  .next-plan-empty {
+    margin: 0;
     color: var(--text-secondary);
-    font-weight: 400;
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .next-plan-ai {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding-top: var(--spacing-8);
+    border-top: 1px solid var(--line);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .next-plan-ai p {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .next-plan .organize-suggestions {
+    padding-top: var(--spacing-8);
+    border-top: 1px solid var(--line);
   }
   .meetings-placeholder {
     padding: var(--spacing-40) 0;
@@ -368,14 +605,22 @@
     font-size: var(--typography-label1-fontSize);
     text-align: center;
   }
-  @container (max-width: 863px) {
-    .meetings-page-head {
+  @container meeting-frame (width < 48rem) {
+    .record-index-head .meetings-page-head {
       display: block;
+      margin: 0;
+    }
+    .meetings-layout > .record-list .record-index-head {
+      padding: 0;
+    }
+    .meetings-layout > .record-list .record-index-tools {
+      gap: var(--spacing-8);
     }
     .meetings-layout {
       grid-template-columns: minmax(0, 1fr);
     }
     .meetings-layout > .record-list {
+      padding-inline: 0;
       position: static;
       max-height: none;
     }
@@ -384,7 +629,7 @@
       display: none;
     }
   }
-  /* 판 864~1023: 목록 열을 접고 [기록 목록 ▾] 팝오버로(04 §1) */
+  /* 좁은 PC 판은 목록 팝오버, 휴대폰은 미팅 목록으로 돌아갑니다. */
   .record-list-toggle {
     position: relative;
     display: none;
@@ -395,7 +640,7 @@
     top: calc(100% + var(--spacing-4));
     left: 0;
     z-index: var(--z-sheet);
-    width: 280px;
+    width: min(calc(280px * var(--ui-scale, 1)), calc(100vw - 32px));
     max-height: min(70dvh, 560px);
     padding: var(--spacing-12);
     overflow-y: auto;
@@ -404,15 +649,11 @@
     background: var(--surface);
     box-shadow: var(--shadow-pop);
   }
-  @container (min-width: 864px) and (max-width: 1023px) {
-    .meetings-layout[data-has-record] {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .meetings-layout[data-has-record] > .record-list {
-      display: none;
-    }
-    .meetings-layout[data-has-record] .record-list-toggle {
-      display: block;
+  @media (min-width: 768px) {
+    @container meeting-frame (width < 48rem) {
+      .meetings-layout[data-has-record] .record-list-toggle {
+        display: block;
+      }
     }
   }
 }

@@ -66,13 +66,14 @@ export function OverflowActions({
       {compact && secondary.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger>
+            {/* 다른 머리의 ⋯와 같은 글자형이에요. 테두리형은 40px 칸이라 옆 32px 버튼보다 높았어요. */}
             <Button
               type="button"
               size="icon-sm"
-              variant="outline"
+              variant="ghost"
               aria-label={moreLabel ?? t("더보기")}
             >
-              <Icon name="more" size={16} />
+              <Icon name="more" size={18} />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">

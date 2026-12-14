@@ -1,6 +1,6 @@
-import { currentLang, dateLocale, t } from "@/lib/i18n";
+import { currentLang, t } from "@/lib/i18n";
 import { AvailabilityGrid } from "@/components/meeting/AvailabilityGrid";
-import { timeParts } from "@/lib/time-format";
+import { formatTime } from "@/lib/datetime";
 import themePlugin from "@fullcalendar/react/themes/forma";
 import { Input } from "@/components/ui/input";
 import "@fullcalendar/react/skeleton.css";
@@ -210,7 +210,7 @@ export function PlanningPage() {
             value={tab}
             onChange={(v) => setParams({ tab: v })}
             options={[
-              { value: "roadmap", label: t("단계·주요 목표") },
+              { value: "roadmap", label: t("단계와 주요 목표") },
               { value: "calendar", label: t("달력") },
             ]}
           />
@@ -562,7 +562,7 @@ export function PlanningPage() {
                 ...(research.submissionDate
                   ? [{
                       id: "submission-" + researchId,
-                      title: t("투고·제출 목표일"),
+                      title: t("투고 또는 제출 목표일"),
                       start: research.submissionDate,
                       allDay: true,
                       url: "?tab=calendar&settings=research",
@@ -1059,23 +1059,9 @@ export function PollPage() {
                   }
                 />
                 <div>
-                  <strong>
-                    {new Date(o.start).toLocaleDateString(dateLocale(), {
-                      month: "long",
-                      day: "numeric",
-                      weekday: "short",
-                    })}
-                  </strong>
+                  <strong>{formatDate(o.start)}</strong>
                   <span>
-                    {new Date(o.start).toLocaleTimeString(
-                      dateLocale(),
-                      timeParts(),
-                    )}{" "}
-                    –{" "}
-                    {new Date(o.end).toLocaleTimeString(
-                      dateLocale(),
-                      timeParts(),
-                    )}
+                    {formatTime(o.start)} – {formatTime(o.end)}
                   </span>
                 </div>
               </label>

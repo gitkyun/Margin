@@ -23,6 +23,7 @@ export function withoutNewReview(search: string): string {
   const params = new URLSearchParams(search);
   params.delete("new");
   params.delete("result");
+  params.delete("manuscript");
   const query = params.toString();
   return query ? `?${query}` : "";
 }
@@ -32,16 +33,28 @@ export function withoutNewReview(search: string): string {
  * ⌘K '검토 요청 만들기', 미팅 목록의 기록 추가 메뉴와 수정 결과 구획, 항목 상세의 [검토 요청 만들기]가 이 주소를 씁니다.
  * 링크를 만들면 그 검토 화면(`/reviews/:id`)으로 가서 교수님께 직접 전달합니다(링크 생성 ≠ 전송).
  */
-export function ReviewCreateHost({ researchId }: { researchId: string }) {
+export function ReviewCreateHost({
+  researchId,
+  canCompose,
+}: {
+  researchId: string;
+  /** 보관한 연구나 편집 권한이 없으면 주소로 들어와도 창을 열지 않아요(canEditResearch). */
+  canCompose: boolean;
+}) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [request, setRequest] = useState<{ ids: string[]; at: number } | null>(
-    null,
-  );
+  const [request, setRequest] = useState<{
+    ids: string[];
+    versionId?: string;
+    researchId: string;
+    at: number;
+  } | null>(null);
   useEffect(() => {
     const ids = newReviewRequest(location.search);
     if (!ids) return;
-    setRequest({ ids, at: Date.now() });
+    const versionId =
+      new URLSearchParams(location.search).get("manuscript") || undefined;
+    if (canCompose) setRequest({ ids, versionId, researchId, at: Date.now() });
     navigate(
       {
         pathname: location.pathname,
@@ -50,8 +63,8 @@ export function ReviewCreateHost({ researchId }: { researchId: string }) {
       },
       { replace: true, state: location.state },
     );
-  }, [location.search, researchId]);
-  if (!request) return null;
+  }, [location.search, researchId, canCompose]);
+  if (!request || request.researchId !== researchId) return null;
   return (
     <Suspense fallback={null}>
       <ReviewComposeDialog
@@ -59,6 +72,7 @@ export function ReviewCreateHost({ researchId }: { researchId: string }) {
         researchId={researchId}
         open
         initialResultIds={request.ids}
+        initialVersionId={request.versionId}
         onClose={() => setRequest(null)}
         onWriteResult={() => {
           const next = new URLSearchParams(location.search);

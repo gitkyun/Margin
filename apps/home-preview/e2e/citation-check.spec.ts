@@ -115,7 +115,7 @@ test("원고에서만 인용 탭을 열고 서지를 대조한 뒤 원문 선택
     exact: true,
   });
   const log = rail(page).getByRole("button", {
-    name: "결정·질문",
+    name: "결정",
     exact: true,
   });
   await expect(citations).toHaveCount(0);
@@ -220,8 +220,7 @@ test("390px 휴대폰 층에서 인용 탭과 결과를 열고 원고에서 해�
   await page.setViewportSize({ width: 390, height: 844 });
   await setup(page);
   await page.goto(`${base}/docs/w/${doc.id}`);
-  const dock = page.locator(".ia-tabbar");
-  await dock.getByRole("button", { name: "연구 도우미" }).click();
+  await page.locator(".ia-topbar").getByRole("button", { name: "옆 창 열기" }).click();
   await panel(page).getByRole("tab", { name: "인용", exact: true }).click();
   await expect(panel(page).locator(".citation-panel-head")).toBeHidden();
   await panel(page).getByRole("button", { name: "서지 점검 시작" }).click();
@@ -309,6 +308,58 @@ test("실패한 참고문헌만 다시 점검하고 기존 판정을 유지한�
   expect(server.count("scholar")).toBe(4);
 });
 
+/** 근거 대조에 쓰는 원문: 이 연구에 올린 PDF 자료(v1)와 그 파일 응답 */
+async function readingSource(page: Page) {
+  const pdfFile = readFileSync(
+    new URL("../public/demo/research-sample.pdf", import.meta.url),
+  );
+  await page.route(
+    (url) =>
+      url.pathname === "/file" &&
+      url.searchParams.get("path") === "synthetic/reading.pdf",
+    (route) =>
+      route.fulfill({
+        status: route.request().method() === "OPTIONS" ? 204 : 200,
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "authorization",
+          "access-control-allow-methods": "GET, OPTIONS",
+        },
+        contentType: "application/pdf",
+        ...(route.request().method() === "OPTIONS"
+          ? {}
+          : { body: pdfFile }),
+      }),
+  );
+  const stamp = "2026-12-01T00:00:00Z";
+  const material = {
+    id: "8b0c6c7e-7b51-4f0e-9d2a-6a1f6f0c1a11",
+    researchId: RESEARCH_ID,
+    createdBy: OWNER.id,
+    createdAt: stamp,
+    updatedAt: stamp,
+    visibility: "private",
+    title: "읽기 연구 원문",
+    type: "reference",
+    work: { doi: "10.1234/reading", cslJson: { title: "Reading study" } },
+  };
+  const version = {
+    id: "2f7f2d36-5b9a-4c55-8c0e-1d7b0f7d2b22",
+    researchId: RESEARCH_ID,
+    createdBy: OWNER.id,
+    createdAt: stamp,
+    updatedAt: stamp,
+    visibility: "private",
+    materialId: material.id,
+    number: 1,
+    fileName: "reading.pdf",
+    storagePath: "synthetic/reading.pdf",
+    size: pdfFile.length,
+    mimeType: "application/pdf",
+  };
+  return { material, version, stamp };
+}
+
 for (const phone of [false, true]) {
   test(
     phone
@@ -325,53 +376,7 @@ for (const phone of [false, true]) {
       });
       const server = await setup(page);
       server.account(OWNER);
-      const pdfFile = readFileSync(
-        new URL("../public/demo/research-sample.pdf", import.meta.url),
-      );
-      await page.route(
-        (url) =>
-          url.pathname === "/file" &&
-          url.searchParams.get("path") === "synthetic/reading.pdf",
-        (route) =>
-          route.fulfill({
-            status: route.request().method() === "OPTIONS" ? 204 : 200,
-            headers: {
-              "access-control-allow-origin": "*",
-              "access-control-allow-headers": "authorization",
-              "access-control-allow-methods": "GET, OPTIONS",
-            },
-            contentType: "application/pdf",
-            ...(route.request().method() === "OPTIONS"
-              ? {}
-              : { body: pdfFile }),
-          }),
-      );
-      const stamp = "2026-12-01T00:00:00Z";
-      const material = {
-        id: "8b0c6c7e-7b51-4f0e-9d2a-6a1f6f0c1a11",
-        researchId: RESEARCH_ID,
-        createdBy: OWNER.id,
-        createdAt: stamp,
-        updatedAt: stamp,
-        visibility: "private",
-        title: "읽기 연구 원문",
-        type: "reference",
-        work: { doi: "10.1234/reading", cslJson: { title: "Reading study" } },
-      };
-      const version = {
-        id: "2f7f2d36-5b9a-4c55-8c0e-1d7b0f7d2b22",
-        researchId: RESEARCH_ID,
-        createdBy: OWNER.id,
-        createdAt: stamp,
-        updatedAt: stamp,
-        visibility: "private",
-        materialId: material.id,
-        number: 1,
-        fileName: "reading.pdf",
-        storagePath: "synthetic/reading.pdf",
-        size: pdfFile.length,
-        mimeType: "application/pdf",
-      };
+      const { material, version, stamp } = await readingSource(page);
       const checks: { id: string }[] = [];
       const filler = Array.from(
         { length: 40 },
@@ -452,8 +457,8 @@ for (const phone of [false, true]) {
       await page.goto(`${base}/docs/w/${doc.id}`);
       if (phone) {
         await page
-          .locator(".ia-tabbar")
-          .getByRole("button", { name: "연구 도우미" })
+          .locator(".ia-topbar")
+          .getByRole("button", { name: "옆 창 열기" })
           .click();
         await panel(page)
           .getByRole("tab", { name: "인용", exact: true })
@@ -662,6 +667,77 @@ for (const phone of [false, true]) {
   );
 }
 
+test("서지는 맞아도 원문과 다른 인용은 ‘확인 필요만’에 남고 요약에 센다 (DC-17)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const server = await setup(page);
+  server.account(OWNER);
+  const { material, version, stamp } = await readingSource(page);
+  const checks: { id: string }[] = [];
+  server.rpc("rms_bootstrap", () => ({
+    ...WORKSPACE,
+    documents: [doc],
+    materials: [material],
+    versions: [version],
+    citationChecks: checks,
+  }));
+  server.rpc("rms_save_record", (body) => {
+    const request = body as { p_kind: string; p_value: { id: string } };
+    if (request.p_kind === "citationChecks") {
+      const at = checks.findIndex(({ id }) => id === request.p_value.id);
+      if (at >= 0) checks[at] = request.p_value;
+      else checks.push(request.p_value);
+    }
+    return request.p_value;
+  });
+  server.fn("ai-assist", () => ({
+    candidates: [],
+    model: "gemini-4-hydrogen",
+    createdAt: stamp,
+    runId: "7d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+    support: {
+      scope: "full",
+      sentenceCount: 12,
+      claims: [
+        {
+          claimId: "c1",
+          verdict: "contradicted",
+          subclaims: [
+            {
+              text: "세 결과",
+              status: "contradicted",
+              note: "원문은 두 결과만 보고해요.",
+              evidence: [],
+            },
+          ],
+        },
+      ],
+    },
+  }));
+  await page.goto(`${base}/docs/w/${doc.id}`);
+  const citations = rail(page).getByRole("button", {
+    name: "인용",
+    exact: true,
+  });
+  if ((await citations.getAttribute("aria-pressed")) === "false")
+    await citations.click();
+  await panel(page).getByRole("button", { name: "서지 점검 시작" }).click();
+  await expect(summary(page)).toContainText("서지 일치 1개");
+  const reading = panel(page)
+    .locator(".citation-result")
+    .filter({ hasText: "Reading study" });
+  await reading.getByRole("button", { name: "근거 대조", exact: true }).click();
+  await expect(reading.getByText("원문과 불일치")).toBeVisible();
+  await expect(summary(page)).toContainText("원문과 불일치 1개");
+  await panel(page).getByRole("radio", { name: "확인 필요만" }).click();
+  await expect(reading).toBeVisible();
+  await expect(reading.getByText("원문은 두 결과만 보고해요.")).toBeVisible();
+  await expect(
+    panel(page).getByText("확인이 필요한 항목이 없어요."),
+  ).toHaveCount(0);
+});
+
 const uncitedClaim = "디지털 글쓰기 도구는 모든 대학원생의 초고 작성 시간을 40% 줄여요.";
 const uncitedNote = "시간 단축 수치의 출처를 확인해 보세요.";
 const uncitedDocument = {
@@ -694,8 +770,13 @@ for (const theme of ["light", "dark"] as const) {
     async function openCitations() {
       if (mobile) {
         const tab = panel(page).getByRole("tab", { name: "인용", exact: true });
-        if (!(await tab.isVisible()))
-          await page.locator(".ia-tabbar").getByRole("button", { name: "연구 도우미" }).click();
+        const open = page.locator(".ia-topbar").getByRole("button", { name: "옆 창 열기" });
+        // 새로 고친 직후에는 쌓아 둔 옆 창 층을 다시 열고 원고를 불러오는 중이라 단추 이름과 탭이 잠깐 바뀔 수 있어요.
+        // 화면이 자리 잡을 때까지 짧게 다시 시도합니다.
+        await expect(async () => {
+          if (!(await tab.isVisible())) await open.click({ timeout: 2_000 });
+          await expect(tab).toBeVisible({ timeout: 2_000 });
+        }).toPass({ timeout: 20_000 });
         await tab.click();
       } else {
         const button = rail(page).getByRole("button", { name: "인용", exact: true });
@@ -711,7 +792,7 @@ for (const theme of ["light", "dark"] as const) {
     await section.getByRole("button", { name: "문장 찾기" }).click();
     await expect(section.getByText(uncitedClaim)).toBeVisible();
     await expect(section.getByText("AI 판단")).toBeVisible();
-    await expect(section.getByText("수치·통계")).toBeVisible();
+    await expect(section.getByText("수치와 통계")).toBeVisible();
     await expect(section.getByText(uncitedNote)).toBeVisible();
     await expect(section.getByRole("button", { name: "문장 찾기" })).toBeEnabled();
     await expect.poll(() => server.calls.find(({ name, body }) =>

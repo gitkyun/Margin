@@ -4,14 +4,24 @@ import { NextMeetingPreview } from "@/components/meetings/NextMeetingPreview";
 import { RecordListToggle } from "@/components/meetings/RecordListToggle";
 import { RecordHeader } from "@/components/meetings/RecordHeader";
 import { PrepareSide, RecordSide } from "@/components/meetings/RecordSide";
+import { NextPlan } from "@/components/meetings/NextPlan";
+import { organizePending, useOrganize } from "@/components/meetings/OrganizeParts";
 import { WrittenFeedbackDialog } from "@/components/meetings/WrittenFeedbackDialog";
-import { recordItems, recordMode } from "@/lib/record-view";
+import {
+  initialMeetingTab,
+  recordItems,
+  recordMode,
+  tabFromUrl,
+  type MeetingTab,
+} from "@/lib/record-view";
 import { readImportFile } from "@/lib/import-file";
 import {
   memoPieces,
   sourceAnchors,
+  taskFromSameQuote,
   type MemoPiece,
 } from "@/lib/source-anchors";
+import { useOpenDetail } from "@/lib/item-detail";
 import { relocateMarks } from "@/lib/memo-marks";
 import {
   MARK_LIMIT,
@@ -27,18 +37,23 @@ import { nextCadenceDate, readCadence } from "@/lib/recurrence";
 import { readMarkKind, type MarkKind } from "@/lib/mark-kinds";
 import { markKindOptions } from "@/components/recording/mark-kind-options";
 import { isImeComposing } from "@/lib/ime";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { queryUp } from "@/design/responsive";
 import {
   RecordingPanel,
   type TranscriptPick,
 } from "@/components/RecordingPanel";
 import { SortableList } from "@/components/meeting/SortableList";
+import { FileGlyph, fileTypeLabel } from "@/components/FileGlyph";
 import {
   SelectionToolbar,
   useTextareaSelection,
 } from "@/components/recording/SelectionPopover";
 import { orderedBy, reorderIds } from "@/lib/meeting-order";
+import { seoulNowTime, seoulToday } from "@/lib/home-meeting";
+import { togglePrepared } from "@/lib/home-brief";
 import { SelectField } from "@/components/experience";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   Link,
   useNavigate,
@@ -50,7 +65,12 @@ import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { EmptyState, StatusBadge, InlineEmpty, PageHeader } from "@/components/common";
+import {
+  EmptyState,
+  InlineEmpty,
+  PageHeader,
+  SectionCount,
+} from "@/components/common";
 import { Icon } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace";
 import { useNavigationGuard } from "@/lib/navigation-guard";
@@ -85,16 +105,47 @@ import { entryFromSelection, titleFromText } from "@/lib/memo-selection";
 import { revealSection } from "@/lib/section-scroll";
 import type { AudioSource } from "@/lib/domain";
 
+/**
+ * D9: 메모 공간이 부족할 때만 보조 칸을 접습니다. 펼쳐도 본문 폭을 줄이지 않습니다.
+ */
+function FoldableSide({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="record-side-slot" data-open={open || undefined}>
+      <button
+        type="button"
+        className="record-side-fold"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Icon name={open ? "chevron-up" : "chevron-down"} size={16} />
+        {open ? t("보조 칸 접기") : label}
+      </button>
+      <div className="record-side-slot-body">{children}</div>
+    </div>
+  );
+}
+
+/** 탭 본문(tabpanel)의 이름 */
+function tabName(tab: MeetingTab): string {
+  return tab === "prepare" ? t("준비") : tab === "record" ? t("기록") : t("정리");
+}
+
 export function MeetingsPage() {
   const { researchId = "", meetingId } = useParams();
   const { data, save } = useWorkspace();
   const navigate = useNavigate();
+  const wide = useMediaQuery(queryUp("sm"));
   const createBase = useRef<BaseRecord | null>(null);
   const [pageParams, setPageParams] = useSearchParams();
   const [creating, setCreating] = useState(false);
-  const [createIntent, setCreateIntent] = useState<"meeting" | "record">(
-    "meeting",
-  );
+  const quickStarted = useRef(false);
   const [cadenceSuggested, setCadenceSuggested] = useState(false);
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
@@ -150,26 +201,72 @@ export function MeetingsPage() {
   useEffect(() => {
     if (meetingId || pageParams.get("new") !== "1") return;
     if (pageParams.get("intent") === "written") return;
-    const intent =
-      pageParams.get("intent") === "record" ? "record" : "meeting";
-    const explicitDate = pageParams.get("date");
-    openCreate(intent, explicitDate ?? undefined);
+    const quick = pageParams.get("intent") === "record";
     const nextParams = new URLSearchParams(pageParams);
     nextParams.delete("new");
     nextParams.delete("intent");
     setPageParams(nextParams, { replace: true });
+    if (quick) {
+      // 같은 주소로 두 번 불려도(개발 모드의 이중 실행) 미팅을 하나만 만들어요.
+      if (quickStarted.current) return;
+      quickStarted.current = true;
+      void quickRecord().finally(() => {
+        quickStarted.current = false;
+      });
+      return;
+    }
+    openCreate(pageParams.get("date") ?? undefined);
   }, [meetingId, researchId, pageParams]);
+  /**
+   * 즉석 녹음(07 3단계): 오늘 잡힌 미팅이 있으면 그 미팅에서, 없으면 오늘 날짜로 미팅을 바로 만들어
+   * 녹음을 시작해요. 이름은 '12월 13일 미팅'으로 두고 나중에 고칠 수 있어요.
+   */
+  async function quickRecord() {
+    const today = seoulToday();
+    const todays = data.meetings
+      .filter(
+        (item) =>
+          item.researchId === researchId &&
+          !item.archivedAt &&
+          (item.recordType ?? "meeting") === "meeting" &&
+          (item.status === "preparing" || item.status === "recording") &&
+          item.date === today,
+      )
+      .sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""))[0];
+    if (todays) {
+      navigate(`/r/${researchId}/meetings/${todays.id}?tab=record&start=1`);
+      return;
+    }
+    try {
+      const meeting = await save("meetings", {
+        ...recordBase(researchId),
+        title: t("{date} 미팅", {
+          date: formatDate(today, { month: "long", day: "numeric" }),
+        }),
+        date: today,
+        time: seoulNowTime(),
+        status: "preparing",
+        goal: "",
+        memo: "",
+        memoRevision: 1,
+        visibility: "private",
+        taskIds: [],
+        versionIds: [],
+        questionIds: [],
+      });
+      navigate(`/r/${researchId}/meetings/${meeting.id}?tab=record&start=1`);
+      toast.success(t("오늘 미팅을 만들었어요. 이름은 나중에 고칠 수 있어요."));
+    } catch (error) {
+      toast.error(friendlyError(error));
+    }
+  }
   const current = meetingId
     ? data.meetings.find(
         (item) => item.id === meetingId && item.researchId === researchId,
       )
     : undefined;
-  function openCreate(
-    intent: "meeting" | "record" = "meeting",
-    explicitDate?: string,
-  ) {
+  function openCreate(explicitDate?: string) {
     createBase.current = recordBase(researchId);
-    setCreateIntent(intent);
     setTitle("");
     // 미팅 주기가 있으면 다음 차례를 미리 채워 둡니다(07 §1.3). 만들기는 사용자가 합니다.
     const cadence = readCadence(
@@ -210,17 +307,16 @@ export function MeetingsPage() {
         questionIds: [],
       });
       setCreating(false);
-      navigate(
-        createIntent === "record"
-          ? `/r/${researchId}/meetings/${meeting.id}?mode=record#meeting-recording`
-          : `/r/${researchId}/meetings/${meeting.id}?mode=prepare`,
-      );
+      navigate(`/r/${researchId}/meetings/${meeting.id}?tab=prepare`);
       toast.success(t("미팅을 만들었어요"));
     });
   }
   return (
     <div
       className="meetings-frame"
+      // 시안 A(D-DS-17): PC는 바탕 위 회차 목록과 흰 본문 종이가 남은 높이를 채우고 각자 스크롤해요.
+      // 휴대폰은 B안(흰 머리 + 회색 바탕 카드)이라 기본 여백을 그대로 써요.
+      data-canvas-flush={wide ? "" : undefined}
       onDragOver={(event) => {
         if (event.dataTransfer.types.includes("Files")) event.preventDefault();
       }}
@@ -237,19 +333,13 @@ export function MeetingsPage() {
         onOpenChange={setWriting}
         imported={imported}
       />
-      {/* 목록 화면의 제목(결정 C5): 한 열(판 864 미만)에서는 목록 위에, 넓은 판에서는 오른쪽 칸 위에 하나만 보여요. */}
-      {!meetingId && (
-        <div className="meetings-page-head">
-          <PageHeader title={t("미팅")} />
-        </div>
-      )}
       <div
         className="meetings-layout"
         data-has-record={meetingId ? "" : undefined}
       >
-        <RecordList onImport={(file) => void importFile(file)} />
+        <RecordList collapsible onImport={(file) => void importFile(file)} />
         <div className="meetings-record">
-          {meetingId && <RecordListToggle />}
+          {meetingId && <RecordListToggle onImport={(file) => void importFile(file)} />}
           {meetingId ? (
             current ? (
               <MeetingDetail key={current.id} meeting={current} />
@@ -280,18 +370,8 @@ export function MeetingsPage() {
         busy={form.saving}
         open={creating}
         onOpenChange={setCreating}
-        title={
-          createIntent === "record"
-            ? t("기록할 미팅 만들기")
-            : t("미팅 만들기")
-        }
-        description={
-          createIntent === "record"
-            ? t(
-                "미팅을 만들면 녹음과 메모를 남길 수 있어요. 날짜는 나중에 정해도 돼요.",
-              )
-            : t("날짜는 나중에 정해도 돼요.")
-        }
+        title={t("미팅 만들기")}
+        description={t("날짜는 나중에 정해도 돼요.")}
       >
         <form noValidate onSubmit={create}>
           <DialogBody>
@@ -328,27 +408,25 @@ export function MeetingsPage() {
                 {t("미팅 주기 기준으로 미리 채웠어요. 직접 바꿀 수 있어요.")}
               </p>
             )}
-            {createIntent !== "record" && (
-              <div className="button-row">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={form.saving}
-                  onClick={() => {
-                    const next = new URLSearchParams();
-                    next.set("type", "poll");
-                    next.set("new", "poll");
-                    if (title.trim()) next.set("title", title.trim());
-                    setCreating(false);
-                    navigate(`/r/${researchId}/meetings?${next.toString()}`);
-                  }}
-                >
-                  <Icon name="clock" variant="fill" size={15} />
-                  {t("시간 같이 정하기")}
-                </Button>
-              </div>
-            )}
+            <div className="button-row">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={form.saving}
+                onClick={() => {
+                  const next = new URLSearchParams();
+                  next.set("type", "poll");
+                  next.set("new", "poll");
+                  if (title.trim()) next.set("title", title.trim());
+                  setCreating(false);
+                  navigate(`/r/${researchId}/meetings?${next.toString()}`);
+                }}
+              >
+                <Icon name="clock" variant="fill" size={15} />
+                {t("시간 같이 정하기")}
+              </Button>
+            </div>
             <ErrorNotice error={form.error} />
           </DialogBody>
           <SaveActions
@@ -363,70 +441,64 @@ export function MeetingsPage() {
 }
 
 function MeetingDetail({ meeting }: { meeting: Meeting }) {
+  const choiceId = useId();
   const back = useBackState();
   const navigate = useNavigate();
-  const { data, save, remove, savePreparation, saveResearch, refresh, mode } =
+  const openDetail = useOpenDetail();
+  const { data, save, remove, savePreparation, refresh, mode } =
     useWorkspace();
+  /** 같은 발언으로 만든 할 일이 있으면 새로 만들지 않고 그 할 일을 엽니다(04 결정안 3절). */
+  function openSameQuoteTask(text: string) {
+    const existing = taskFromSameQuote(data.tasks, meeting.id, text);
+    if (!existing) return false;
+    openDetail({ kind: "task", id: existing.id });
+    toast.info(t("이 발언으로 만든 할 일이 있어 그 할 일을 열었어요."));
+    return true;
+  }
   const [params, setParams] = useSearchParams();
   const researchId = meeting.researchId;
   const research = data.researches.find((item) => item.id === researchId);
-  // 기록 화면의 모드(IA v2 08 §4.3). 주소의 mode(예전 tab=prepare|record)가 있으면 그쪽을 먼저 봅니다.
   const recorder = useOptionalRecorder();
   const recordingHere =
     recorder?.session?.meetingId === meeting.id &&
     recorder.state !== "idle" &&
     recorder.state !== "review";
-  const urlMode =
-    params.get("mode") ??
-    (params.get("tab") === "prepare" || params.get("tab") === "record"
-      ? params.get("tab")
-      : null);
-  const viewMode = recordMode(meeting, recordingHere, urlMode);
   const written = meeting.recordType === "written";
   const wantsTranscript = params.get("src") === "transcript";
-  const tab =
-    params.get("tab") === "questions" || params.get("tab") === "decisions"
-      ? "questions"
-      : viewMode === "prepare"
-        ? "prepare"
-        : "record";
-  // 준비 중인 미팅은 녹음 바로가기(?tab=record·?mode=record)로 들어와도 준비를 펼쳐 둡니다.
-  // 미팅하면서 목표·물어볼 질문을 봐야 하기 때문이에요(2026-12-05 리뷰). 제목이 밀리는 문제(QA-61)는
-  // 기록 구획이 이미 보이면 움직이지 않는 revealSection으로 줄입니다.
-  const [prepareOpen, setPrepareOpen] = useState(
-    () => !written && (viewMode === "prepare" || meeting.status === "preparing"),
+  // D26·D27 탭은 하나의 상태예요. 주소의 ?tab=이 있으면 그 탭, 없으면 처음 열 때 진행 상태로 한 번 정합니다.
+  // 열어 둔 사이에 정리할 것이 바뀌어도 탭이 저절로 옮겨 가지 않게 처음 값을 붙들어 둡니다.
+  const urlTab = tabFromUrl(params, written);
+  const [autoTab] = useState(() =>
+    initialMeetingTab(meeting, {
+      recording:
+        recorder?.session?.meetingId === meeting.id &&
+        recorder.state !== "idle",
+      organizePending: organizePending(meeting, data),
+    }),
   );
-  const focusPreparation = useRef(false);
-  const preparationHeading = useRef<HTMLHeadingElement>(null);
+  const tab: MeetingTab = urlTab ?? autoTab;
+  // 즉석 녹음(?start=1)으로 들어오면 기록 탭의 녹음 칸이 한 번 시작해요. 새로고침에 다시 시작하지 않게 지웁니다.
+  const [autoStart] = useState(() => params.get("start") === "1");
   useEffect(() => {
-    if (!focusPreparation.current || !prepareOpen) return;
-    preparationHeading.current?.focus();
-    focusPreparation.current = false;
-  }, [prepareOpen]);
+    if (params.get("start") !== "1") return;
+    const nextParams = new URLSearchParams(params);
+    nextParams.delete("start");
+    setParams(nextParams, { replace: true });
+  }, [params, setParams]);
+  // 기록 화면의 모드(IA v2 08 §4.3): 머리의 버튼과 띠가 씁니다.
+  const viewMode = recordMode(
+    meeting,
+    recordingHere,
+    tab === "organize" ? null : tab,
+  );
   useEffect(() => {
-    if (written) return;
-    if (params.get("tab") === "prepare" || params.get("mode") === "prepare") {
-      setPrepareOpen(true);
-    }
-  }, [written, params]);
-  useEffect(() => {
-    const targetId =
-      params.get("tab") === "questions" || params.get("tab") === "decisions"
-        ? "meeting-decisions"
-        : wantsTranscript ||
-            params.get("tab") === "record" ||
-            params.get("mode") === "record"
-          ? "meeting-recording"
-          : params.get("tab") === "prepare" || params.get("mode") === "prepare"
-            ? "meeting-prepare"
-            : null;
-    if (!targetId) return;
-    // 구획 시작이 이미 보이면 움직이지 않아 제목·탭이 화면에 남습니다(QA-61).
+    if (tab !== "record" || !wantsTranscript) return;
+    // 전사문 바로가기는 기록 탭 안의 녹음 칸까지 내려 줍니다. 이미 보이면 움직이지 않아요(QA-61).
     const timer = window.setTimeout(() => {
-      revealSection(document.getElementById(targetId));
+      revealSection(document.getElementById("meeting-recording"));
     }, 60);
     return () => window.clearTimeout(timer);
-  }, [params, wantsTranscript]);
+  }, [tab, wantsTranscript]);
   const [editingMeta, setEditingMeta] = useState(false);
   // 목록 줄 메뉴의 '기록 정보 편집'(04 §2.2)은 ?edit=info로 와서 정보 창을 엽니다.
   useEffect(() => {
@@ -480,6 +552,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
   const [memoTick, setMemoTick] = useState(0);
   const latest = useRef(meeting);
   latest.current = meeting;
+  // 준비 체크와 '준비에서 빼기'는 같은 미팅 기록을 고칩니다. 앞 저장이 끝나기 전에 다시 누르면 앞 변경이
+  // 빠진 기록으로 저장해 충돌하므로, 누른 순서대로 하나씩 저장해요(홈 '가져갈 것'과 같은 규칙).
+  const preparationQueue = useRef<Promise<void>>(Promise.resolve());
   const metaBase = useRef(meeting);
   const prepBase = useRef(meeting);
   const draftMemo = useRef(memo);
@@ -569,12 +644,15 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
   const [linkQuestionId, setLinkQuestionId] = useState<string | null>(null);
   const [targetMeetingId, setTargetMeetingId] = useState("");
   const questionForm = useSaving();
+  // 보관한 할 일·자료는 준비 목록과 숫자에서 뺍니다. 순서를 바꿔도 숨은 id는 제자리를 지켜요(reorderIds).
   const linkedTasks = orderedBy(
-    data.tasks.filter((item) => meeting.taskIds.includes(item.id)),
+    data.tasks.filter(
+      (item) => meeting.taskIds.includes(item.id) && !item.archivedAt,
+    ),
     meeting.taskIds,
   );
-  const linkedVersions = data.versions.filter((item) =>
-    meeting.versionIds.includes(item.id),
+  const linkedVersions = data.versions.filter(
+    (item) => meeting.versionIds.includes(item.id) && !item.archivedAt,
   );
   const linkedQuestions = data.questions.filter(
     (item) =>
@@ -582,8 +660,17 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
   );
   // 준비 목록은 미팅에 저장한 순서(questionIds·taskIds)대로 보여요.
   const preparedQuestions = orderedBy(
-    data.questions.filter((item) => meeting.questionIds.includes(item.id)),
+    data.questions.filter(
+      (item) => meeting.questionIds.includes(item.id) && !item.archivedAt,
+    ),
     meeting.questionIds,
+  );
+  // 정리(AI 요약·제안)는 기록 탭의 요약과 정리 탭의 AI 제안이 같은 상태를 씁니다.
+  const organize = useOrganize(meeting, () => commitMemo());
+  // 준비 요약의 숫자는 하나의 계산을 씁니다(MT-13). 질문은 아직 열린 것만 셉니다.
+  const preparedSet = new Set(meeting.preparedIds ?? []);
+  const openPrepared = preparedQuestions.filter(
+    (question) => question.status === "open",
   );
   // 연구 전체 결정의 연결(무엇을 바꿨고 무엇으로 바뀌었는지)에서 이 미팅 것만 고릅니다.
   const allDecisions = decisionLog(data.decisions, data.meetings, researchId);
@@ -711,6 +798,12 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
     dirty: memo !== savedMemo.current,
     busy: memoState === "saving",
     label: t("미팅 메모"),
+    saveForLogout: async () =>
+      !!(await commitMemo()) && savedMemo.current === memo,
+    exportDraft: () => ({
+      title: t("미팅 메모 · {title}", { title: meeting.title }),
+      text: memo,
+    }),
     onDiscard: loadSavedMemo,
   });
   /**
@@ -844,6 +937,10 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       if (!saved) return;
       base = saved;
     }
+    if (kind === "task" && openSameQuoteTask(text)) {
+      memoSelection.clear();
+      return;
+    }
     const draft = entryFromSelection(text);
     const visibility = base.visibility ?? "private";
     const record = recordBase(researchId);
@@ -955,27 +1052,14 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       toast.error(friendlyError(error));
     }
   }
-  async function changeTab(next: string) {
+  async function changeTab(next: MeetingTab) {
     if (draftMemo.current !== savedMemo.current) {
       await commitMemo();
     }
-    if (next === "prepare") setPrepareOpen(true);
-    // 준비·기록은 mode, 정한 것·여쭤볼 것은 tab으로 남깁니다(예전 주소 호환).
     const nextParams = new URLSearchParams(params);
-    nextParams.delete("tab");
     nextParams.delete("mode");
-    if (next === "questions") nextParams.set("tab", "questions");
-    else nextParams.set("mode", next);
+    nextParams.set("tab", next);
     setParams(nextParams, { replace: true });
-    const targetId =
-      next === "prepare"
-        ? "meeting-prepare"
-        : next === "questions"
-          ? "meeting-decisions"
-          : "meeting-recording";
-    window.setTimeout(() => {
-      revealSection(document.getElementById(targetId));
-    }, 50);
   }
   function beginPreparation() {
     prepBase.current = meeting;
@@ -1120,6 +1204,70 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       [],
     );
   }
+  /**
+   * 준비 체크·빼기를 누른 순서대로 하나씩 저장합니다. 도구를 잠그지 않아 키보드 초점이 그대로 남고,
+   * 각 저장은 앞 저장이 돌려준 기록에서 계산해 충돌하지 않아요. 실패하면 알리고 다음 저장을 이어 가요.
+   */
+  function oneAtATime(
+    change: (meeting: Meeting) => Meeting,
+    after?: () => void,
+  ) {
+    const run = preparationQueue.current.then(async () => {
+      try {
+        latest.current = await savePreparation(change(latest.current), []);
+        after?.();
+      } catch (error) {
+        toast.error(friendlyError(error));
+      }
+    });
+    preparationQueue.current = run;
+    return run;
+  }
+  // 준비함 표시는 미팅에만 남기고 할 일·질문 상태는 바꾸지 않아요(07 3단계).
+  function togglePreparedItem(id: string) {
+    return oneAtATime((meeting) => togglePrepared(meeting, id));
+  }
+  function removeFromPreparation(
+    field: "taskIds" | "questionIds",
+    id: string,
+  ) {
+    // 되돌리기는 뺀 항목 하나만 원래 자리에 되돌려요. 그 사이에 바꾼 다른 준비 내용은 그대로 둡니다.
+    let index = -1;
+    let wasPrepared = false;
+    return oneAtATime(
+      (meeting) => {
+        index = meeting[field].indexOf(id);
+        wasPrepared = (meeting.preparedIds ?? []).includes(id);
+        return {
+          ...meeting,
+          [field]: meeting[field].filter((item) => item !== id),
+          preparedIds: (meeting.preparedIds ?? []).filter(
+            (item) => item !== id,
+          ),
+        };
+      },
+      () =>
+        toast.success(t("준비에서 뺐어요."), {
+          duration: 6000,
+          action: {
+            label: t("되돌리기"),
+            onClick: () =>
+              void oneAtATime((meeting) => {
+                const ids = meeting[field].filter((item) => item !== id);
+                const at = index < 0 ? ids.length : Math.min(index, ids.length);
+                const prepared = (meeting.preparedIds ?? []).filter(
+                  (item) => item !== id,
+                );
+                return {
+                  ...meeting,
+                  [field]: [...ids.slice(0, at), id, ...ids.slice(at)],
+                  preparedIds: wasPrepared ? [...prepared, id] : prepared,
+                };
+              }),
+          },
+        }),
+    );
+  }
   function openEntry(
     kind: "feedback" | "decision" | "question",
     existing?: Decision,
@@ -1229,7 +1377,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       <RecordHeader
         meeting={meeting}
         mode={viewMode}
-        view={tab === "prepare" ? "prepare" : "record"}
+        view={tab}
         onView={(next) => void changeTab(next)}
         onEditInfo={() => {
           metaBase.current = meeting;
@@ -1257,183 +1405,136 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       />
       <Tabs
         className="tabs-line"
-        label={t("미팅 구획 이동")}
+        label={t("미팅 탭")}
         value={tab}
-        onChange={(value) => void changeTab(value)}
+        onChange={(value) => void changeTab(value as MeetingTab)}
         options={[
           ...(written ? [] : [{ value: "prepare", label: t("준비") }]),
           { value: "record", label: t("기록") },
-          {
-            value: "questions",
-            label: t("정한 것·여쭤볼 것"),
-            count: linkedQuestions.filter((q) => q.status === "open").length,
-          },
+          { value: "organize", label: t("정리") },
         ]}
       />
-      <div className="meeting-onepage-stack">
-        {!written && (
+      {/* 탭과 본문은 하나의 상태예요. 고른 탭의 본문만 보여 줍니다(D26, MB-02). */}
+      <div className="meeting-tab-panel" role="tabpanel" aria-label={tabName(tab)}>
+        {tab === "prepare" && !written && (
           <div id="meeting-prepare" className="record-columns">
-            {prepareOpen ? (
               <div className="record-with-side">
                 <div className="meeting-preparation">
+                  {/* 목표 → 질문 → 자료 → 할 일(D-PRD-17). 홈의 다음 미팅 지정은 머리의 ⋯ 메뉴 한 곳에 둡니다. */}
                   <section className="surface preparation-goal">
                     <div className="section-heading">
-                      <span className="section-kicker">
-                        {t("이번 미팅에서 보여줄 결과")}
-                      </span>
-                      <div className="button-row">
-                        <Button variant="ghost" onClick={beginPreparation}>
-                          <Icon name="edit" variant="fill" size={16} />
-                          {t("준비 편집")}
-                        </Button>
-                        {meeting.status !== "preparing" && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setPrepareOpen(false)}
-                          >
-                            {t("접기")}
-                          </Button>
-                        )}
-                      </div>
+                      <h2><Icon name="flag" size={16} variant="fill" />{t("미팅 목표")}</h2>
+                      <Button variant="ghost" size="sm" onClick={beginPreparation}>
+                        <Icon name="edit" size={16} />
+                        {t("준비 편집")}
+                      </Button>
                     </div>
-                    <h2 ref={preparationHeading} tabIndex={-1}>
+                    <p
+                      className={
+                        meeting.goal
+                          ? "preparation-goal-text"
+                          : "preparation-goal-text is-empty"
+                      }
+                    >
                       {meeting.goal || t("아직 정하지 않았어요")}
-                    </h2>
-                    <div className="preparation-summary">
-                      <span>
-                        <Icon name="check" size={15} />
-                        {t("할 일 {count}개", { count: linkedTasks.length })}
-                      </span>
-                      <span>
-                        <Icon name="file" size={15} />
-                        {t("자료 {count}개", { count: linkedVersions.length })}
-                      </span>
-                      <span>
-                        <Icon name="message" size={15} />
-                        {t("질문 {count}개", {
-                          count: preparedQuestions.filter(
-                            (q) => q.status === "open",
-                          ).length,
-                        })}
-                      </span>
-                    </div>
-                    {research &&
-                      research.nextMeetingId !== meeting.id &&
-                      meeting.status !== "cancelled" && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            void saveResearch({
-                              ...research,
-                              nextMeetingId: meeting.id,
-                            })
-                              .then(() =>
-                                toast.success(
-                                  t("홈의 다음 미팅으로 지정했어요"),
-                                ),
-                              )
-                              .catch((e) => toast.error(e.message));
-                          }}
-                        >
-                          {t("홈의 다음 미팅으로 지정")}
-                        </Button>
-                      )}
+                    </p>
                   </section>
+                  <PrepareSide meeting={meeting} />
                   <div className="preparation-columns">
-                    <section className="surface">
+                    <section className="surface preparation-questions">
                       <div className="section-heading">
-                        <h2>{t("할 일")}</h2>
+                        <h2>
+                          {t("물어볼 질문")}
+                          <SectionCount value={openPrepared.length} />
+                        </h2>
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={beginPreparation}
+                          onClick={() => openEntry("question")}
                         >
-                          {t("할 일 고르기")}
+                          <Icon name="plus" size={16} />
+                          {t("질문 추가")}
                         </Button>
                       </div>
-                      {linkedTasks.length ? (
+                      {openPrepared.length ? (
                         <SortableList
-                          items={linkedTasks}
-                          getKey={(task) => task.id}
-                          label={t("이번 미팅 할 일 순서")}
-                          itemName={(task) => task.title}
-                          onCommit={(ids) => reorderPrepared("taskIds", ids)}
-                          renderItem={(task) => (
-                            <Link
-                              className="student-simple-row"
-                              to={`/r/${researchId}/tasks/${task.id}`}
-                              state={back(meeting.title)}
-                            >
-                              <span
-                                className={`student-check-indicator ${task.status === "done" ? "checked" : ""}`}
-                              >
-                                {task.status === "done" && (
-                                  <Icon name="check" size={13} />
-                                )}
-                              </span>
-                              <span className="grow">
-                                <strong>{task.title}</strong>
-                                <small>
-                                  {task.dueDate
-                                    ? t("기한 {date}", {
-                                        date: formatDate(task.dueDate),
-                                      })
-                                    : t("기한 미정")}
-                                </small>
-                              </span>
-                              <StatusBadge
-                                tone={
-                                  task.status === "done"
-                                    ? "positive"
-                                    : task.status === "doing"
-                                      ? "active"
-                                      : "neutral"
+                          items={openPrepared}
+                          getKey={(question) => question.id}
+                          label={t("물어볼 질문 순서")}
+                          itemName={(question) => question.text.slice(0, 40)}
+                          onCommit={(ids) =>
+                            reorderPrepared("questionIds", ids)
+                          }
+                          renderItem={(question) => (
+                            <div className="prepare-row">
+                              <Checkbox
+                                checked={preparedSet.has(question.id)}
+                                aria-label={t("{title} 준비함", {
+                                  title: question.text.slice(0, 40),
+                                })}
+                                onCheckedChange={() =>
+                                  void togglePreparedItem(question.id)
                                 }
-                              >
-                                {taskLabels[task.status]}
-                              </StatusBadge>
-                            </Link>
+                              />
+                              <div className="student-question-row">
+                                <p>{question.text}</p>
+                              </div>
+                            </div>
+                          )}
+                          renderActions={(question) => (
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={t("{title} 준비에서 빼기", {
+                                title: question.text.slice(0, 40),
+                              })}
+                              onClick={() =>
+                                void removeFromPreparation(
+                                  "questionIds",
+                                  question.id,
+                                )
+                              }
+                            >
+                              <Icon name="close" size={14} />
+                            </Button>
                           )}
                         />
                       ) : (
-                        <EmptyState
-                          title={t("이번 미팅에 고른 할 일이 없어요")}
-                          action={
-                            <Button variant="outline" onClick={beginPreparation}>
-                              {t("할 일 고르기")}
-                            </Button>
-                          }
-                        />
+                        <InlineEmpty>{t("물어볼 질문이 없어요.")}</InlineEmpty>
                       )}
                     </section>
                     <section className="surface">
                       <div className="section-heading">
-                        <h2>{t("보여줄 자료")}</h2>
+                        <h2>
+                          {t("보여줄 자료")}
+                          <SectionCount value={linkedVersions.length} />
+                        </h2>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={beginPreparation}
                         >
+                          <Icon name="plus" size={16} />
                           {t("자료 고르기")}
                         </Button>
                       </div>
                       {linkedVersions.length ? (
                         linkedVersions.map((version) => (
                           <Link
-                            className="student-simple-row"
+                            className="student-simple-row prepare-material"
                             key={version.id}
                             to={`/r/${researchId}/materials/${version.materialId}?version=${version.id}`}
                             state={back(meeting.title)}
                           >
-                            <span className="student-file-symbol">
-                              <Icon name="file" size={18} />
-                            </span>
+                            <FileGlyph fileName={version.fileName} />
                             <span className="grow">
                               <strong>{version.fileName}</strong>
                               <small>
-                                {t("파일 v{number}", { number: version.number })}
+                                {t("{type} · 버전 {number}", {
+                                  type:
+                                    fileTypeLabel(version.fileName) ?? t("파일"),
+                                  number: version.number,
+                                })}
                               </small>
                             </span>
                             <Icon name="arrow-up-right" size={15} />
@@ -1446,73 +1547,90 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                           )}
                         </InlineEmpty>
                       )}
-                      <div className="student-subsection">
-                        <div className="section-heading">
-                          <h3>{t("물어볼 질문")}</h3>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => openEntry("question")}
-                            aria-label={t("질문 추가")}
-                          >
-                            <Icon name="plus" size={16} />
-                          </Button>
-                        </div>
-                        {preparedQuestions.filter((q) => q.status === "open")
-                          .length ? (
-                          <SortableList
-                            items={preparedQuestions.filter(
-                              (q) => q.status === "open",
-                            )}
-                            getKey={(question) => question.id}
-                            label={t("물어볼 질문 순서")}
-                            itemName={(question) => question.text.slice(0, 40)}
-                            onCommit={(ids) =>
-                              reorderPrepared("questionIds", ids)
-                            }
-                            renderItem={(question) => (
-                              <div className="student-question-row">
-                                <Icon name="message" size={16} />
-                                <p>{question.text}</p>
-                              </div>
-                            )}
-                          />
-                        ) : (
-                          <InlineEmpty>{t("물어볼 질문이 없어요.")}</InlineEmpty>
-                        )}
+                    </section>
+                    <section className="surface">
+                      <div className="section-heading">
+                        <h2>
+                          {t("할 일")}
+                          <SectionCount value={linkedTasks.length} />
+                        </h2>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={beginPreparation}
+                        >
+                          <Icon name="plus" size={16} />
+                          {t("할 일 고르기")}
+                        </Button>
                       </div>
+                      {linkedTasks.length ? (
+                        <SortableList
+                          items={linkedTasks}
+                          getKey={(task) => task.id}
+                          label={t("이번 미팅 할 일 순서")}
+                          itemName={(task) => task.title}
+                          onCommit={(ids) => reorderPrepared("taskIds", ids)}
+                          renderItem={(task) => (
+                            <div className="prepare-row">
+                            <Checkbox
+                              checked={preparedSet.has(task.id)}
+                              aria-label={t("{title} 준비함", {
+                                title: task.title,
+                              })}
+                              onCheckedChange={() =>
+                                void togglePreparedItem(task.id)
+                              }
+                            />
+                            <Link
+                              className="student-simple-row"
+                              to={`/r/${researchId}/tasks/${task.id}`}
+                              state={back(meeting.title)}
+                            >
+                              <span className="grow">
+                                <strong>{task.title}</strong>
+                                <small>
+                                  {task.dueDate
+                                    ? t("기한 {date}", {
+                                        date: formatDate(task.dueDate),
+                                      })
+                                    : t("기한 미정")}
+                                </small>
+                              </span>
+                              <span className="prepare-row-status">
+                                {taskLabels[task.status]}
+                              </span>
+                            </Link>
+                            </div>
+                          )}
+                          renderActions={(task) => (
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={t("{title} 준비에서 빼기", {
+                                title: task.title,
+                              })}
+                              onClick={() =>
+                                void removeFromPreparation("taskIds", task.id)
+                              }
+                            >
+                              <Icon name="close" size={14} />
+                            </Button>
+                          )}
+                        />
+                      ) : (
+                        <InlineEmpty>
+                          {t("이번 미팅에 고른 할 일이 없어요")}
+                        </InlineEmpty>
+                      )}
                     </section>
                   </div>
                 </div>
-                <PrepareSide meeting={meeting} />
               </div>
-            ) : (
-              <button
-                type="button"
-                className="meeting-prepare-toggle"
-                aria-expanded={false}
-                onClick={() => {
-                  focusPreparation.current = true;
-                  setPrepareOpen(true);
-                }}
-              >
-                <span>
-                  {t("준비한 내용 펼치기")}
-                  {meeting.goal?.trim() ? ` · ${meeting.goal.trim().split(/\r?\n/)[0]}` : ""}
-                </span>
-                <small>
-                  {t("할 일 {tasks} · 자료 {docs} · 질문 {questions}", {
-                    tasks: linkedTasks.length,
-                    docs: linkedVersions.length,
-                    questions: preparedQuestions.length,
-                  })}
-                </small>
-              </button>
-            )}
           </div>
         )}
+        {tab === "record" && (
         <div className="record-columns">
-          <div className="record-layout record-with-side">
+          <div className="record-with-side">
             <section id="meeting-recording" className="surface memo-surface">
               {/* 서면 피드백 기록에는 녹음·전사가 없습니다(04 §5.5). */}
               {!written && (
@@ -1521,6 +1639,13 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   researchId={meeting.researchId}
                   meetingId={meeting.id}
                   openTranscript={wantsTranscript}
+                  autoStart={autoStart}
+                  onMemoStart={() => {
+                    const field = memoField.current;
+                    if (!field) return;
+                    field.focus();
+                    field.scrollIntoView({ block: "nearest" });
+                  }}
                   onAppend={(text) => {
                     if ((draftMemo.current + text).length > 50000)
                       throw new Error(
@@ -1533,7 +1658,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   onPick={(pick: TranscriptPick) => {
                     if (pick.kind === "task") {
                       const text = pick.text.trim();
-                      if (!text) return;
+                      if (!text || openSameQuoteTask(text)) return;
                       const record = recordBase(researchId);
                       void save("tasks", {
                         ...record,
@@ -1603,16 +1728,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 </span>
               </div>
               <p className="student-footnote">
-                {written
-                  ? t(
-                      "카톡·메일·문서 댓글로 받은 원문을 확인하거나 이어서 정리할 수 있어요. 정리한 피드백, 결정 사항, 질문은 이 원문과 따로 저장돼요.",
-                    )
-                  : t(
-                      "들은 내용을 그대로 적거나 기존 메모를 붙여 넣어 주세요. 정리한 피드백, 결정 사항, 질문은 이 메모와 따로 저장돼요.",
-                    )}{" "}
-                {t(
-                  "메모에서 문장을 고르면 위에 뜨는 버튼이나 ‘직접 추가’로 그 문장을 채울 수 있어요.",
-                )}
+                {t("문장을 선택하면 피드백이나 할 일로 남길 수 있어요.")}
               </p>
               <div className="selection-host memo-marked" ref={memoHost}>
                 {/* 형광펜은 글 칸 뒤에 같은 글을 그려 칠합니다(글 칸 안에는 표시를 넣을 수 없음). */}
@@ -1814,53 +1930,143 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                     count: memo.length.toLocaleString(),
                   })}
                 </span>
+                {/* 메모 다음 걸음(시안 A): 정리 탭으로 넘어가 할 일·질문·결정을 고릅니다. */}
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={() => void changeTab("organize")}
+                >
+                  {t("정리하기")}
+                  <Icon name="arrow-right" size={16} />
+                </Button>
               </div>
             </section>
-            <RecordSide
-              meeting={meeting}
-              numbers={anchorNumbers}
-              onPoint={setPointed}
-              prepareOrganize={() => commitMemo()}
-              memoText={memo}
-              onAddFeedback={() => openEntry("feedback")}
-              onAddDecision={() => openEntry("decision")}
-              onAddQuestion={() => openEntry("question")}
-              onShowPreparation={() => void changeTab("prepare")}
-              marks={validMarks(
-                relocateMarks(meeting.memoMarks, meeting.memo, memo),
-                memo,
-              ).map((mark) => ({
-                start: mark.start,
-                end: mark.end,
-                kind: readMarkKind(mark.kind),
-                text: memo.slice(mark.start, mark.end),
-              }))}
-              onPickMark={(mark) => {
-                // 메모 칸에서 그 자리를 골라 보이게 합니다(새 형광펜을 만들지 않음).
-                const field = memoField.current;
-                if (!field) return;
-                field.focus();
-                field.setSelectionRange(mark.start, mark.end);
-                field.scrollIntoView({ block: "nearest" });
-              }}
-            />
+            <FoldableSide label={t("요약과 피드백 보기")}>
+              <RecordSide
+                meeting={meeting}
+                numbers={anchorNumbers}
+                onPoint={setPointed}
+                organize={organize}
+                memoText={memo}
+                onAddFeedback={() => openEntry("feedback")}
+                onAddDecision={() => openEntry("decision")}
+                onAddQuestion={() => openEntry("question")}
+                onShowPreparation={() => void changeTab("prepare")}
+                onShowOrganize={() => void changeTab("organize")}
+                marks={validMarks(
+                  relocateMarks(meeting.memoMarks, meeting.memo, memo),
+                  memo,
+                ).map((mark) => ({
+                  start: mark.start,
+                  end: mark.end,
+                  kind: readMarkKind(mark.kind),
+                  text: memo.slice(mark.start, mark.end),
+                }))}
+                onPickMark={(mark) => {
+                  // 메모 칸에서 그 자리를 골라 보이게 합니다(새 형광펜을 만들지 않음).
+                  const field = memoField.current;
+                  if (!field) return;
+                  field.focus();
+                  field.setSelectionRange(mark.start, mark.end);
+                  field.scrollIntoView({ block: "nearest" });
+                }}
+              />
+            </FoldableSide>
           </div>
         </div>
-        <div id="meeting-decisions" className="student-two-column">
+        )}
+        {tab === "organize" && (
+        <div id="meeting-decisions" className="meeting-organize">
+          <NextPlan
+            meeting={meeting}
+            organize={organize}
+            canRun={!!memo.trim() || organize.hasMyRecording}
+          />
+          <div className="meeting-outcomes">
+          <section className="surface">
+            <div className="section-heading">
+              {/* 개수는 아직 여쭤볼(미해결) 질문만 셉니다. 해결한 줄은 아래에 '해결됨'으로 남아요. */}
+              <h2>
+                {t("질문")}
+                <SectionCount
+                  value={
+                    linkedQuestions.filter((q) => q.status === "open").length
+                  }
+                />
+              </h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => openEntry("question")}
+              >
+                <Icon name="plus" size={16} />
+                {t("질문 추가")}
+              </Button>
+            </div>
+            {linkedQuestions.length ? (
+              linkedQuestions.map((question) => (
+                <div
+                  className={`question-detail-row ${question.status === "resolved" ? "resolved" : ""}`}
+                  key={question.id}
+                >
+                  {/* 해결 표시는 결정·질문 창의 원과 같은 모양(말풍선 아이콘을 상태 단추로 쓰지 않음) */}
+                  <button
+                    type="button"
+                    className="question-status-button"
+                    aria-pressed={question.status === "resolved"}
+                    aria-label={
+                      question.status === "resolved"
+                        ? t("질문 다시 열기")
+                        : t("질문 해결로 표시")
+                    }
+                    onClick={() => void toggleQuestion(question)}
+                  >
+                    {question.status === "resolved" && (
+                      <Icon name="check" size={12} />
+                    )}
+                  </button>
+                  <div>
+                    <p>{question.text}</p>
+                    <span className="meta">
+                      {question.status === "resolved"
+                        ? t("해결됨")
+                        : t("미해결")}
+                      {question.origin && (
+                        <> · {originLabels[question.origin]}</>
+                      )}
+                    </span>
+                    {question.status === "open" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setLinkQuestionId(question.id);
+                          setTargetMeetingId("");
+                          questionForm.setError(null);
+                        }}
+                      >
+                        {t("다른 미팅 준비에 추가")}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <InlineEmpty>{t("아직 질문이 없어요")}</InlineEmpty>
+            )}
+          </section>
           <section className="surface">
             <div className="section-heading">
               <h2>
-                {t("정한 것")}
-                {decisions.length > 0 && (
-                  <span className="meta"> · {decisions.length}</span>
-                )}
+                {t("결정 사항")}
+                <SectionCount value={decisions.length} />
               </h2>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 onClick={() => openEntry("decision")}
               >
-                <Icon name="plus" size={15} />
+                <Icon name="plus" size={16} />
                 {t("결정 추가")}
               </Button>
             </div>
@@ -1870,7 +2076,6 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   className={`student-decision ${replacedBy ? "is-replaced" : ""}`}
                   key={decision.id}
                 >
-                  <span className="student-dot" />
                   <div className="student-decision-copy">
                     <p>
                       {decision.text}
@@ -1897,111 +2102,31 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                       </small>
                     )}
                   </div>
-                  <Button
-                    variant="link"
-                    size="sm"
-                    onClick={() => openEntry("decision", decision)}
-                  >
-                    {t("편집")}
-                  </Button>
-                  <Button
-                    variant="link"
-                    size="sm"
-                    onClick={() => openTaskFrom(decision)}
-                  >
-                    {t("할 일에 추가")}
-                  </Button>
-                </div>
-              ))
-            ) : (
-              <EmptyState
-                title={t("기록한 결정 사항이 없어요")}
-                description={t("미팅에서 정한 방향과 이유를 남겨 두세요.")}
-              />
-            )}
-          </section>
-          <section className="surface">
-            <div className="section-heading">
-              <h2>
-                {t("여쭤볼 것")}
-                {linkedQuestions.length > 0 && (
-                  <span className="meta">
-                    {" "}
-                    ·{" "}
-                    {t("미해결 {open} / 전체 {total}", {
-                      open: linkedQuestions.filter((q) => q.status === "open")
-                        .length,
-                      total: linkedQuestions.length,
-                    })}
+                  <span className="student-decision-actions">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openEntry("decision", decision)}
+                    >
+                      {t("편집")}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openTaskFrom(decision)}
+                    >
+                      {t("할 일에 추가")}
+                    </Button>
                   </span>
-                )}
-              </h2>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => openEntry("question")}
-              >
-                <Icon name="plus" size={15} />
-                {t("질문 추가")}
-              </Button>
-            </div>
-            {linkedQuestions.length ? (
-              linkedQuestions.map((question) => (
-                <div
-                  className={`question-detail-row ${question.status === "resolved" ? "resolved" : ""}`}
-                  key={question.id}
-                >
-                  <button
-                    className="question-status-button"
-                    aria-label={
-                      question.status === "resolved"
-                        ? t("질문 다시 열기")
-                        : t("질문 해결로 표시")
-                    }
-                    onClick={() => void toggleQuestion(question)}
-                  >
-                    <Icon
-                      name={
-                        question.status === "resolved" ? "check" : "message"
-                      }
-                      size={17}
-                    />
-                  </button>
-                  <div>
-                    <p>{question.text}</p>
-                    <span className="meta">
-                      {question.status === "resolved"
-                        ? t("해결됨")
-                        : t("미해결")}
-                      {question.origin && (
-                        <> · {originLabels[question.origin]}</>
-                      )}
-                    </span>
-                    {question.status === "open" && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setLinkQuestionId(question.id);
-                          setTargetMeetingId("");
-                          questionForm.setError(null);
-                        }}
-                      >
-                        {t("다른 미팅 준비에 추가")}
-                        <Icon name="arrow-right" size={13} />
-                      </Button>
-                    )}
-                  </div>
                 </div>
               ))
             ) : (
-              <EmptyState
-                title={t("아직 질문이 없어요")}
-                description={t("다음에 확인할 질문을 남겨 두세요.")}
-              />
+              <InlineEmpty>{t("기록한 결정 사항이 없어요")}</InlineEmpty>
             )}
           </section>
+          </div>
         </div>
+        )}
       </div>
       <FormDialog
         busy={prepForm.saving}
@@ -2032,8 +2157,13 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               {data.tasks
                 .filter((item) => item.researchId === researchId)
                 .map((task) => (
-                  <label className="student-choice-row" key={task.id}>
+                  <label
+                    className="student-choice-row"
+                    key={task.id}
+                    htmlFor={`${choiceId}-task-${task.id}`}
+                  >
                     <Checkbox
+                      id={`${choiceId}-task-${task.id}`}
                       checked={taskIds.includes(task.id)}
                       onCheckedChange={(next) =>
                         setTaskIds((ids) =>
@@ -2055,8 +2185,13 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   </label>
                 ))}
               {draftTasks.map((task) => (
-                <label className="student-choice-row" key={task.id}>
+                <label
+                  className="student-choice-row"
+                  key={task.id}
+                  htmlFor={`${choiceId}-draft-${task.id}`}
+                >
                   <Checkbox
+                    id={`${choiceId}-draft-${task.id}`}
                     checked={taskIds.includes(task.id)}
                     onCheckedChange={(next) =>
                       setTaskIds((ids) =>
@@ -2100,8 +2235,13 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               {data.versions
                 .filter((v) => v.researchId === researchId)
                 .map((version) => (
-                  <label className="student-choice-row" key={version.id}>
+                  <label
+                    className="student-choice-row"
+                    key={version.id}
+                    htmlFor={`${choiceId}-version-${version.id}`}
+                  >
                     <Checkbox
+                      id={`${choiceId}-version-${version.id}`}
                       checked={versionIds.includes(version.id)}
                       onCheckedChange={(next) =>
                         setVersionIds((ids) =>
@@ -2140,8 +2280,13 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   (q) => q.status === "open" || questionIds.includes(q.id),
                 )
                 .map((question) => (
-                  <label className="student-choice-row" key={question.id}>
+                  <label
+                    className="student-choice-row"
+                    key={question.id}
+                    htmlFor={`${choiceId}-question-${question.id}`}
+                  >
                     <Checkbox
+                      id={`${choiceId}-question-${question.id}`}
                       checked={questionIds.includes(question.id)}
                       onCheckedChange={(next) =>
                         setQuestionIds((ids) =>

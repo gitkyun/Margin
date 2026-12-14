@@ -84,9 +84,11 @@ describe("selectHomeAction (IA v2 03 §3)", () => {
         next: meeting({ date: TODAY, time }),
         unreadChangesRequested: [changes],
       });
+      // 녹음 시작은 기록 탭에서 바로 녹음을 켭니다(?start=1, 동의는 처음 한 번만).
       expect(action).toMatchObject({
         kind: "record_meeting",
         label: "녹음 시작",
+        href: "/r/r1/meetings/m1?tab=record&start=1#meeting-recording",
       });
       expect(action.notice).toBeUndefined();
     }
@@ -145,7 +147,7 @@ describe("selectHomeAction (IA v2 03 §3)", () => {
     ).toMatchObject({
       kind: "sort_feedback",
       label: "기록 정리하기",
-      href: "/r/r1/meetings/m5?tab=record",
+      href: "/r/r1/meetings/m5?tab=organize",
       notice: "지난 미팅에서 나온 할 일을 아직 정리하지 않았어요.",
     });
     // 피드백이 있거나, 7일보다 오래됐으면 고르지 않습니다. 휴지통 피드백은 세지 않습니다.

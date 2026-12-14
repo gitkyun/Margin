@@ -49,7 +49,7 @@ export function assistantStarters(
           id: "organize",
           label: t("이 기록 정리하기"),
           mode: "organize_meeting",
-          prompt: t("이 기록을 요약하고 피드백·할 일을 뽑아 줘"),
+          prompt: t("이 기록을 요약하고 피드백과 할 일을 정리해 줘"),
         });
       const open = live(data.feedback).some(
         (f) => f.meetingId === meeting.id && !isHandled(f.status),

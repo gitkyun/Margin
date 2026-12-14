@@ -48,6 +48,9 @@ import { lineLoginEnabled } from "@/lib/social-login";
 import { useExperience } from "@/lib/experience";
 import { Segments } from "@/components/experience";
 import { unreadReviewNotifications } from "@/lib/notifications";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { useManuscriptHint } from "@/lib/manuscript-hint";
+import { myRemainingTasks } from "@/lib/task-groups";
 export function LoginPage({
   authenticated = false,
 }: {
@@ -69,6 +72,12 @@ export function LoginPage({
   const resumeJoin = pendingJoin();
   const next = params.get("next") ?? (resumeJoin ? joinPath(resumeJoin) : "/r");
   const target = safeNext(next);
+  // 검토 링크로 온 교수님: 가입과 로그인을 같은 무게로 두고, 받는 주소를 가려서 보여 줘요(07 3-1의 6).
+  const reviewing = target.startsWith("/reviews/");
+  const recipient = useManuscriptHint(target);
+  const signupPath = reviewing
+    ? `/signup?next=${encodeURIComponent(target)}`
+    : "/signup";
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!configured) return;
@@ -119,14 +128,20 @@ export function LoginPage({
           </p>
         </div>
         <section className="auth-panel">
-          <h2>{t("로그인")}</h2>
+          <h2>{reviewing ? t("검토하려면 로그인해 주세요") : t("로그인")}</h2>
           <p>
-            {target.startsWith("/reviews/")
+            {reviewing
               ? t(
-                  "학생이 검토 요청에 지정한 교수 계정 이메일로 로그인해 주세요.",
+                  "학생이 적은 이메일로 가입하거나 로그인하면 바로 원고가 열려요.",
                 )
               : t("가입한 이메일로 로그인하세요.")}
           </p>
+          {recipient && (
+            <p className="auth-recipient">
+              <Icon name="user" size={16} />
+              {t("받는 주소 {email}", { email: recipient })}
+            </p>
+          )}
           {authenticated ? (
             <>
               <div className="signed-in-notice">
@@ -201,6 +216,17 @@ export function LoginPage({
               </Button>
             </form>
           )}
+          {reviewing && configured && !authenticated && (
+            <Button
+              fullWidth
+              size="lg"
+              variant="outline"
+              className="auth-secondary"
+              asChild
+            >
+              <Link to={signupPath}>{t("가입하기")}</Link>
+            </Button>
+          )}
           {configured && !authenticated && (
             <>
               <KakaoLoginButton
@@ -217,17 +243,19 @@ export function LoginPage({
               )}
             </>
           )}
-          <p className="auth-switch">
-            {t("계정이 없나요?")}{" "}
-            <Link to="/signup">
-              {configured ? t("가입하기") : t("가입 과정 미리보기")}
-            </Link>
-          </p>
+          {!(reviewing && configured) && (
+            <p className="auth-switch">
+              {t("계정이 없나요?")}{" "}
+              <Link to={signupPath}>
+                {configured ? t("가입하기") : t("가입 과정 미리보기")}
+              </Link>
+            </p>
+          )}
           {configured && (
             <p className="auth-switch">
               {t("비밀번호를 잊었나요?")}{" "}
-              <a href="mailto:admin@margin.com">
-                {t("admin@margin.com으로 알려 주세요")}
+              <a href={CONTACT_MAILTO}>
+                {t("{email}로 알려 주세요", { email: CONTACT_EMAIL })}
               </a>
             </p>
           )}
@@ -556,15 +584,13 @@ export function ResearchSelectPage() {
                       ) : (
                         <>
                           <span className="research-card-meta-text">
-                            {t("미팅 {meetings}개 · 남은 할 일 {tasks}개", {
+                            {t("미팅 {meetings}회 · 남은 할 일 {tasks}개", {
                               meetings: data.meetings.filter(
-                                (m) => m.researchId === research.id,
+                                (m) =>
+                                  m.researchId === research.id && !m.archivedAt,
                               ).length,
-                              tasks: data.tasks.filter(
-                                (task) =>
-                                  task.researchId === research.id &&
-                                  task.status !== "done",
-                              ).length,
+                              tasks: myRemainingTasks(data, research.id, user.id)
+                                .length,
                             })}
                             {research.submissionDate &&
                               daysUntil(todayKey(), research.submissionDate) !==

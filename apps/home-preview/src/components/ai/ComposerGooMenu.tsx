@@ -125,7 +125,7 @@ export function ComposerGooMenu({
     {
       id: "source",
       label: t("자료 붙이기"),
-      ariaLabel: t("이 연구의 기록·자료 붙이기"),
+      ariaLabel: t("연구 자료 첨부"),
       icon: <Icon name="folder" size={16} className="size-4" variant="fill" />,
       onClick: onPickSource,
     },

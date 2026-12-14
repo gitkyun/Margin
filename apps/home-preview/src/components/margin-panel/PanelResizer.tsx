@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n";
 import {
   useCallback,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -12,7 +13,7 @@ import "./margin-panel.css";
 export const PANEL_WIDTH_KEY = "margin-panel-width";
 export const DOCS_PANEL_WIDTH_KEY = "margin-panel-width-docs";
 /** IA v2 사이드 창 기본 폭과 같게 둡니다(02 §1.1). */
-export const PANEL_MIN_WIDTH = 312;
+export const PANEL_MIN_WIDTH = 304;
 export const PANEL_MAX_WIDTH = 640;
 const KEY_STEP = 16;
 
@@ -64,6 +65,7 @@ export function usePanelWidth(
 }
 
 interface PanelResizerProps {
+  panelId?: string;
   /** 지금 패널의 실제 너비(px). 끌기 시작점으로 써요. */
   currentWidth: () => number;
   width: number | null;
@@ -80,6 +82,7 @@ interface PanelResizerProps {
  * 1200px 미만에서는 패널이 시트로 덮이므로 CSS에서 숨겨요.
  */
 export function PanelResizer({
+  panelId,
   currentWidth,
   width,
   onChange,
@@ -88,6 +91,22 @@ export function PanelResizer({
   minWidth = PANEL_MIN_WIDTH,
   maxWidth = PANEL_MAX_WIDTH,
 }: PanelResizerProps) {
+  // 사용자가 폭을 지정하지 않았을 때도 화면·배율별 실제 기본값을 읽어 줍니다.
+  const [defaultWidth, setDefaultWidth] = useState(minWidth);
+  useLayoutEffect(() => {
+    if (width !== null || !panelId) return;
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    const measure = () => {
+      if (panel.offsetWidth > 0) setDefaultWidth(panel.offsetWidth);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [panelId, width]);
+  const actualWidth = width ?? defaultWidth;
   const grow = side === "left" ? -1 : 1;
   const drag = useRef<{ x: number; width: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -122,8 +141,9 @@ export function PanelResizer({
       aria-orientation="vertical"
       aria-label={t("패널 너비 조절")}
       aria-valuemin={minWidth}
-      aria-valuemax={maxWidth}
-      aria-valuenow={width ?? undefined}
+      aria-controls={panelId}
+      aria-valuemax={Math.max(maxWidth, actualWidth)}
+      aria-valuenow={actualWidth}
       tabIndex={0}
       title={t("끌어서 너비 조절 · 두 번 누르면 기본 너비")}
       className={`margin-panel-resizer ${dragging ? "dragging" : ""}`}

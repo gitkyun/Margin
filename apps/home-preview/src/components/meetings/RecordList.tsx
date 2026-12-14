@@ -6,15 +6,15 @@ import {
   rowMenuLabel,
   type RowAction,
 } from "@/components/row-actions/RowActions";
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Checkbox } from "@montage-ui/core";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useWorkspace } from "@/lib/workspace";
@@ -33,10 +33,12 @@ import {
   type RecordRow,
 } from "@/lib/record-view";
 import { useNavigate } from "react-router-dom";
-import { Choice, Segments } from "@/components/experience";
+import { Segments } from "@/components/experience";
 import { parseReviewShare, reviewMatchesShare } from "@/lib/results-section";
 import { ResultsSection } from "./ResultsSection";
 import { reviewListProgress } from "@/lib/review-progress";
+import { canEditResearch } from "@/lib/review-permissions";
+import { HiddenFileInput } from "@/components/ui/file-upload";
 import "./record-list.css";
 import { handleListKeys } from "@/lib/list-keys";
 
@@ -84,26 +86,33 @@ function groupLabel(group: RecordGroup, today: string): string {
  */
 export function RecordList({
   onImport,
+  collapsible = false,
 }: {
+  collapsible?: boolean;
   /** 파일에서 가져오기(04 §7.3). 고른 파일을 미팅 화면에 넘깁니다. */
   onImport?(file: File): void;
 } = {}) {
   const fileInput = useRef<HTMLInputElement>(null);
   const { researchId = "", meetingId } = useParams();
-  const cancelledId = useId();
+  const [compact, setCompact] = useState(false);
   const { data, user, save, remove } = useWorkspace();
   const recorder = useOptionalRecorder();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const today = seoulToday();
   const raw = params.get("type") as RecordFilter | null;
-  const filter: RecordFilter = raw && FILTERS.includes(raw) ? raw : "all";
-  const query = params.get("q") ?? "";
-  const showCancelled = params.get("cancelled") === "1";
+  // 보관함은 종류·취소 보기와 함께 쓰지 않아요. 주소에 함께 있어도 보관함만 보여 칩과 목록이 어긋나지 않게 합니다.
   const showArchived = params.get("archived") === "1";
+  const filter: RecordFilter = !showArchived && raw && FILTERS.includes(raw) ? raw : "all";
+  const query = params.get("q") ?? "";
+  const showCancelled = !showArchived && params.get("cancelled") === "1";
   const archived = data.meetings
     .filter((item) => item.researchId === researchId && item.archivedAt)
     .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  // 보관함에서도 찾기 칸은 보관한 기록 안에서 찾아요.
+  const archivedShown = query
+    ? archived.filter((item) => koreanScore(item.title, query) > 0)
+    : archived;
   const base = `/r/${researchId}`;
   const research = data.researches.find((item) => item.id === researchId);
   const next = selectNextMeeting(
@@ -151,6 +160,12 @@ export function RecordList({
           .filter((group) => group.rows.length > 0)
       : allGroups;
 
+  // 같은 필터 결과의 회차만 날짜로 줄여 표시합니다. 검색·검토·보관 중에는 원래 목록을 유지합니다.
+  const canFold = collapsible && !!meetingId && !showArchived && !query &&
+    filter === "all" && groups.some((group) =>
+      group.rows.some((row) => row.kind === "meeting" && row.id === meetingId),
+    );
+  const folded = canFold && compact;
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function archive(meeting: Meeting) {
@@ -191,86 +206,170 @@ export function RecordList({
     const rest = new URLSearchParams(params);
     if (value) rest.set(key, value);
     else rest.delete(key);
+    // 보관한 기록은 따로 보는 목록이에요. 들어가면 종류·취소 보기를 비우고,
+    // 보관함에서 다른 보기를 고르면 보관함에서 나와 그 보기를 보여 줘요(칩·주소·목록이 늘 같게).
+    if (key === "archived" && value) {
+      rest.delete("type");
+      rest.delete("cancelled");
+      rest.delete("share");
+    } else if ((key === "type" || key === "cancelled") && rest.has("archived")) {
+      // 보관함에서 나올 때는 보관함에서 보이지 않던 보기 값을 남기지 않아요(고른 보기 하나만 켜져요).
+      rest.delete("archived");
+      rest.delete(key === "type" ? "cancelled" : "type");
+      rest.delete("share");
+    }
     setParams(rest, { replace: true });
   }
 
   return (
     <nav
       className="record-list"
+      data-compact={folded || undefined}
       aria-label={t("기록 목록")}
       onKeyDown={handleListKeys}
     >
-      <div className="record-list-top">
-        <div className="record-list-actions">
-          <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Button variant="outline" size="sm" className="record-list-add">
-                <Icon name="plus" size={16} />
-                {t("기록 추가")}
-                <Icon name="chevron-down" size={14} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" label={t("기록 추가")}>
-              <DropdownMenuItem
-                onSelect={() => navigate(`${base}/meetings?new=1&intent=record`)}
-              >
-                <Icon name="mic" size={16} />
-                {t("녹음 시작")}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() => navigate(`${base}/meetings?new=written`)}
-              >
-                <Icon name="file" size={16} />
-                {t("서면 피드백 붙여넣기")}
-              </DropdownMenuItem>
-              {onImport && (
-                <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
-                  <Icon name="upload" size={16} />
-                  {t("파일에서 가져오기")}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                onSelect={() => navigate(`${base}/meetings?new=1`)}
-              >
-                <Icon name="calendar" size={16} />
-                {t("다음 미팅 잡기")}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() => navigate("?type=review&new=review")}
-              >
-                <Icon name="send" size={16} />
-                {t("교수님께 검토 요청")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => navigate("?type=poll&new=poll")}>
-                <Icon name="clock" size={16} />
-                {t("시간 조율")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="record-list-calendar"
-            asChild
-          >
-            <Link
-              to={`${base}/flow?tab=calendar`}
-              aria-label={t("연구 달력 보기")}
+      {/* 시안 A: "미팅" 제목과 아이콘 단추 셋(기록 추가 · 보기 고르기 · 목록 접기). */}
+      <div className="record-index-head">
+        {collapsible && !meetingId && (
+          <h1 className="meetings-page-head page-title">{t("미팅")}</h1>
+        )}
+        <h2>{t("미팅")}</h2>
+        <div className="record-index-tools">
+          {!folded && (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="record-list-add"
+                    aria-label={t("기록 추가")}
+                    title={t("기록 추가")}
+                  >
+                    <Icon name="plus" size={18} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" label={t("기록 추가")}>
+                  <DropdownMenuItem
+                    onSelect={() => navigate(`${base}/meetings?new=1&intent=record`)}
+                  >
+                    <Icon name="mic" size={16} />
+                    {t("녹음 시작")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => navigate(`${base}/meetings?new=written`)}
+                  >
+                    <Icon name="file" size={16} />
+                    {t("서면 피드백 붙여넣기")}
+                  </DropdownMenuItem>
+                  {onImport && (
+                    <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
+                      <Icon name="upload" size={16} />
+                      {t("파일에서 가져오기")}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem
+                    onSelect={() => navigate(`${base}/meetings?new=1`)}
+                  >
+                    <Icon name="calendar" size={16} />
+                    {t("다음 미팅 잡기")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => navigate("?type=poll&new=poll")}>
+                    <Icon name="clock" size={16} />
+                    {t("시간 조율")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              {/* 종류 거르기·취소한 미팅·보관함·달력은 보기 메뉴 하나에 모아요. */}
+              <DropdownMenu value={showArchived ? undefined : filter}>
+                <DropdownMenuTrigger>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="record-list-view"
+                    aria-label={t("기록 보기 고르기")}
+                    title={t("기록 보기 고르기")}
+                    data-active={filter !== "all" || showCancelled || showArchived || undefined}
+                  >
+                    <Icon name="filter" size={18} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" label={t("기록 보기")}>
+                  {FILTERS.map((value) => (
+                    <DropdownMenuItem
+                      key={value}
+                      value={value}
+                      onSelect={() => set("type", value === "all" ? null : value)}
+                    >
+                      {value === "review" && unread.size > 0
+                        ? `${filterLabel(value)} •`
+                        : filterLabel(value)}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={() => set("cancelled", showCancelled ? null : "1")}
+                  >
+                    <Icon name="eye" size={16} />
+                    {showCancelled ? t("취소한 미팅 숨기기") : t("취소한 미팅 보기")}
+                  </DropdownMenuItem>
+                  {!showArchived && archived.length > 0 && (
+                    <DropdownMenuItem onSelect={() => set("archived", "1")}>
+                      <Icon name="folder" size={16} />
+                      {t("보관한 기록 {count}개", { count: archived.length })}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem
+                    onSelect={() => navigate(`${base}/flow?tab=calendar`)}
+                  >
+                    <Icon name="calendar" size={16} />
+                    {t("연구 달력 보기")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          )}
+          {canFold && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="record-list-fold"
+              aria-expanded={!folded}
+              aria-label={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
+              title={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
+              onClick={() => setCompact(!compact)}
             >
-              <Icon name="calendar" variant="fill" size={16} />
-            </Link>
-          </Button>
+              <Icon name={folded ? "chevrons-right" : "chevrons-left"} size={18} />
+            </Button>
+          )}
         </div>
-        <input
+      </div>
+      {folded && (
+        <div className="record-date-index">
+          {groups.flatMap((group) => group.rows.map((row) => {
+            if (row.kind !== "meeting") return null;
+            const { id, date, title, time } = row.meeting;
+            const label = [date ? formatDate(date) : t("날짜 미정"), date && time ? formatClock(time) : null, title].filter(Boolean).join(" · ");
+            return (
+              <Link key={id} className="record-line" to={base + "/meetings/" + id}
+                aria-current={id === meetingId ? "page" : undefined}
+                title={label} aria-label={label}>
+                {date ? (
+                  <>
+                    <small>{formatDate(date, { month: "short" })}</small>
+                    <strong>{Number(date.slice(8, 10))}</strong>
+                  </>
+                ) : <Icon name="calendar" size={16} />}
+              </Link>
+            );
+          }))}
+        </div>
+      )}
+      <div className="record-list-top" hidden={folded}>
+        <HiddenFileInput
           ref={fileInput}
-          type="file"
           accept=".txt,.md,text/plain,text/markdown"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            if (file) onImport?.(file);
-          }}
+          onFiles={(files) => onImport?.(files[0])}
         />
         <SearchField
           className="record-list-search"
@@ -280,34 +379,39 @@ export function RecordList({
           placeholder={t("기록에서 찾기")}
           onChange={(event) => set("q", event.target.value || null)}
         />
-        <div className="record-list-filter">
-          <Choice
-            size="medium"
-            label={t("기록 보기")}
-            value={filter}
-            onChange={(value) => set("type", value === "all" ? null : value)}
-            options={FILTERS.map((value) => ({
-              value,
-              label:
-                value === "review" && unread.size > 0
-                  ? `${filterLabel(value)} •`
-                  : filterLabel(value),
-            }))}
-          />
-          {filter !== "all" && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={t("보기 끄기")}
-              onClick={() => set("type", null)}
-            >
-              <Icon name="close" size={14} />
-            </Button>
-          )}
-        </div>
+        {(filter !== "all" || showCancelled) && (
+          <div className="record-list-filter" aria-label={t("지금 보기")} role="group">
+            {filter !== "all" && (
+              <span className="record-list-chip">
+                {filterLabel(filter)}
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={t("보기 끄기")}
+                  onClick={() => set("type", null)}
+                >
+                  <Icon name="close" size={14} />
+                </Button>
+              </span>
+            )}
+            {showCancelled && (
+              <span className="record-list-chip">
+                {t("취소한 미팅 포함")}
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={t("취소한 미팅 숨기기")}
+                  onClick={() => set("cancelled", null)}
+                >
+                  <Icon name="close" size={14} />
+                </Button>
+              </span>
+            )}
+          </div>
+        )}
       </div>
       {showArchived ? (
-        <div className="record-list-groups">
+        <div className="record-list-groups" hidden={folded}>
           <section aria-label={t("보관한 기록")}>
             <div className="record-list-archived-head">
               <h3>{t("보관한 기록")}</h3>
@@ -320,7 +424,7 @@ export function RecordList({
               </Button>
             </div>
             <ul>
-              {archived.map((meeting) => (
+              {archivedShown.map((meeting) => (
                 <li key={meeting.id} className="record-line-row">
                   <span className="record-line">
                     <Icon
@@ -345,13 +449,15 @@ export function RecordList({
                 </li>
               ))}
             </ul>
-            {!archived.length && (
-              <p className="record-list-empty">{t("보관한 기록이 없어요.")}</p>
+            {!archivedShown.length && (
+              <p className="record-list-empty">
+                {archived.length ? t("조건에 맞는 기록이 없어요.") : t("보관한 기록이 없어요.")}
+              </p>
             )}
           </section>
         </div>
       ) : (
-        <div className="record-list-groups">
+        <div className="record-list-groups" hidden={folded}>
           {filter === "poll" && (
             // 시간 조율 보기(예전 연구 흐름의 시간 조율 탭, 07 §4)에서 바로 새 조율을 엽니다.
             <div className="record-results-actions">
@@ -454,26 +560,20 @@ export function RecordList({
           )}
         </div>
       )}
-      {!showArchived && archived.length > 0 && (
-        <button
-          type="button"
-          className="record-list-archived"
-          onClick={() => set("archived", "1")}
-        >
-          {t("보관한 기록 {count}개", { count: archived.length })}
-        </button>
+      {/* 시안 A: 목록 맨 아래 구분선 뒤 검토 요청 입구. 보관한 연구·편집 권한이 없으면 두지 않아요. */}
+      {canEditResearch(research, user.id, data) && (
+        <div className="record-list-foot" hidden={folded}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="record-list-review"
+            onClick={() => navigate("?type=review&new=review")}
+          >
+            <Icon name="send" size={16} />
+            {t("검토 요청")}
+          </Button>
+        </div>
       )}
-      <label className="record-list-cancelled" htmlFor={cancelledId}>
-        <Checkbox
-          id={cancelledId}
-          size="small"
-          checked={showCancelled}
-          onCheckedChange={(checked) =>
-            set("cancelled", checked ? "1" : null)
-          }
-        />
-        {t("취소한 미팅 보기")}
-      </label>
     </nav>
   );
 }
@@ -496,20 +596,32 @@ function RecordLine({
   if (row.kind === "review") {
     // 항목마다 최근 차수의 응답만 셉니다. 아이콘도 결과마다 달라요(QA-42).
     const progress = reviewListProgress(data, row.review.id);
+    // 첫 원고의 1차 응답만 결과 이름(원고 확인 / 수정 의견 있음)으로 보여요. 2차부터는 수정본 말을 써요.
+    const round = Math.max(
+      1,
+      ...data.rounds
+        .filter((item) => item.requestId === row.review.id)
+        .map((item) => item.number),
+    );
+    const manuscript = !!row.review.firstManuscript && round === 1;
     const state =
       row.review.status === "stopped"
         ? t("공유 중지")
         : row.review.status === "draft"
           ? t("초안")
-          : progress.state === "changes"
-            ? t("공유 중 · 응답 {answered}/{total} · 추가 수정 필요", {
-                answered: progress.answered,
-                total: progress.total,
-              })
-            : t("공유 중 · 응답 {answered}/{total}", {
-                answered: progress.answered,
-                total: progress.total,
-              });
+          : manuscript && progress.answered
+            ? progress.state === "changes"
+              ? t("수정 의견 있음")
+              : t("원고 확인")
+            : progress.state === "changes"
+              ? t("공유 중 · 응답 {answered}/{total} · 추가 수정 필요", {
+                  answered: progress.answered,
+                  total: progress.total,
+                })
+              : t("공유 중 · 응답 {answered}/{total}", {
+                  answered: progress.answered,
+                  total: progress.total,
+                });
     return (
       <Link className="record-line" to={`/reviews/${row.review.id}`}>
         {progress.state === "changes" ? (
@@ -602,18 +714,22 @@ function RecordLine({
         <span className="record-line-live" aria-hidden="true" />
       )}
       <span className="record-line-copy">
-        <strong>{meeting.title}</strong>
+        {/* 표시(다음·할 일 n)는 제목 줄 끝에 두어 날짜 줄이 행 폭을 다 쓰게 합니다(시안 A). */}
+        <span className="record-line-title">
+          <strong>{meeting.title}</strong>
+          {isNext && <span className="record-line-tag">{t("다음")}</span>}
+          {remaining > 0 && state === "recorded" && (
+            // 숫자만 두면 무엇을 세는지 알 수 없어 '할 일 n'으로 적습니다.
+            <span
+              className="record-line-count"
+              aria-label={t("남은 할 일 {count}개", { count: remaining })}
+            >
+              {t("할 일 {count}", { count: remaining })}
+            </span>
+          )}
+        </span>
         <small>{sub}</small>
       </span>
-      {isNext && <span className="record-line-tag">{t("다음")}</span>}
-      {remaining > 0 && state === "recorded" && (
-        <span
-          className="record-line-count"
-          aria-label={t("남은 할 일 {count}개", { count: remaining })}
-        >
-          {remaining}
-        </span>
-      )}
     </Link>
   );
 }
@@ -648,7 +764,7 @@ function meetingRowActions({
     },
     {
       id: "edit",
-      label: t("일정·정보 바꾸기"),
+      label: t("미팅 수정"),
       icon: "edit",
       separated: true,
       onSelect: onEdit,

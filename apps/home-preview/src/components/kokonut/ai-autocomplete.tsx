@@ -312,7 +312,7 @@ export function AcceptBar({
       )}
     >
       <button
-        className="flex items-center gap-1.5 rounded-(--radius-10) px-1.5 py-1 transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] hover:text-[var(--text)]  "
+        className="flex items-center gap-1.5 rounded-(--radius-8) px-1.5 py-1 transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] hover:text-[var(--text)]  "
         onClick={onAccept}
         onMouseDown={keep}
         tabIndex={-1}
@@ -324,7 +324,7 @@ export function AcceptBar({
         {t("반영")}
       </button>
       <button
-        className="flex items-center gap-1.5 rounded-(--radius-10) px-1.5 py-1 transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] hover:text-[var(--text)]  "
+        className="flex items-center gap-1.5 rounded-(--radius-8) px-1.5 py-1 transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] hover:text-[var(--text)]  "
         onClick={onWord}
         onMouseDown={keep}
         tabIndex={-1}

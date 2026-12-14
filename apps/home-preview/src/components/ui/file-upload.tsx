@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode, type Ref } from "react";
 import { ProgressIndicator } from "@montage-ui/core";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -196,5 +196,40 @@ export function FileUploadRow({
         </p>
       )}
     </Row>
+  );
+}
+
+/**
+ * 숨긴 파일 고르기 칸. 버튼이나 목록 줄에서 `ref.current?.click()`으로 엽니다.
+ * 고른 뒤 값을 비워 같은 파일을 다시 골라도 onFiles가 불립니다.
+ */
+export function HiddenFileInput({
+  ref,
+  accept,
+  multiple = false,
+  onFiles,
+  "aria-label": label,
+}: {
+  ref: Ref<HTMLInputElement>;
+  accept: string;
+  multiple?: boolean;
+  onFiles(files: File[]): void;
+  /** 파일 고르기 칸의 이름(보이지 않지만 테스트·자동화 도구가 이 이름으로 찾습니다) */
+  "aria-label"?: string;
+}) {
+  return (
+    <input
+      ref={ref}
+      hidden
+      type="file"
+      aria-label={label}
+      accept={accept}
+      multiple={multiple}
+      onChange={(event) => {
+        const files = Array.from(event.target.files ?? []);
+        event.target.value = "";
+        if (files.length) onFiles(files);
+      }}
+    />
   );
 }

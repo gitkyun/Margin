@@ -1,13 +1,174 @@
 @layer margin {
-  /* 할 일 화면(T1)·할 일 창(P2)의 공통 줄(IA v2 06 §3) */
-  /* 목록형 화면: 사이드 창을 접어 넓어지면 폭을 그대로 쓰고 열을 더 보여 줘요(최대 1200). */
+  /* 할 일 화면(T1)·할 일 창(P2)의 공통 줄과 배치(시안 A · IA v2 06 §3) */
   .tasks-home {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-16);
-    max-width: 1200px;
-    margin: 0;
+    max-width: 960px;
+    margin-inline: auto;
     container: tasks / inline-size;
+  }
+
+  /* 전체 할 일 머리: ← 할 일 | + 할 일 추가 */
+  .tasks-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12) var(--spacing-16);
+    margin-bottom: var(--spacing-12);
+  }
+  .tasks-head-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+  }
+  .tasks-back {
+    margin-inline-start: calc(-1 * var(--spacing-6));
+    color: var(--text-secondary);
+  }
+  .tasks-head-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  /* 탭 줄 + 오른쪽 조용한 도구(상태 · 필터 · 주간 달력 · 찾기) */
+  .tasks-tabs-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    border-bottom: 1px solid var(--line);
+  }
+  .tasks-tabs-bar > .margin-tabs {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .tasks-tabs-bar .margin-tabs-list {
+    min-width: 0;
+    gap: var(--spacing-24);
+    border-bottom: 0;
+  }
+  .tasks-tabs-bar .margin-tabs .margin-tabs-list .margin-tabs-tab {
+    height: 44px;
+    padding-inline: var(--spacing-2);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .tasks-tabs-bar
+    .margin-tabs
+    .margin-tabs-list
+    .margin-tabs-tab[data-active] {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .tasks-tools {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-10);
+    padding-bottom: var(--spacing-6);
+  }
+  .tasks-tools .tasks-quiet-select {
+    /* 기록 선택은 미팅 제목을 그대로 보여 줘요. 긴 제목이 탭 줄을 밀지 않게 폭을 묶고 말줄임해요. */
+    max-width: min(14rem, 100%);
+    min-height: 32px;
+    padding: var(--spacing-4) var(--spacing-8);
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 500;
+  }
+  .tasks-tools .tasks-quiet-select:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--hover-fill);
+    color: var(--text);
+  }
+  .tasks-tool-btn {
+    color: var(--text-secondary);
+  }
+  .tasks-tool-btn.is-active {
+    background: var(--navigation-selected-fill);
+    color: var(--text);
+  }
+  .tasks-filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 var(--spacing-4);
+    border-radius: var(--radius-full);
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .tasks-filter-popover {
+    z-index: var(--z-control-popup);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-14);
+    width: min(320px, calc(100vw - var(--spacing-24)));
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface-raised);
+    color: var(--text);
+    box-shadow: var(--shadow-pop);
+  }
+  .tasks-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .tasks-filter-group legend {
+    padding: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 600;
+  }
+  .tasks-filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-6);
+  }
+  .tasks-filter-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: var(--spacing-8);
+    border-top: 1px solid var(--line);
+  }
+  .tasks-active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-6);
+    margin-top: var(--spacing-12);
+  }
+
+  .tasks-search-bar {
+    margin-top: var(--spacing-12);
+  }
+  .tasks-search-bar .page-search {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  /* 펼친 주간 띠(QA-16: 기본은 접힘, [주간 달력]으로 펼침) */
+  .tasks-week {
+    margin-top: var(--spacing-12);
   }
   .tasks-home .rh-week {
     padding: 0 0 var(--spacing-12);
@@ -18,11 +179,147 @@
   .tasks-home .rh-week-day {
     min-height: 56px;
   }
+  .tasks-day-filter {
+    margin: var(--spacing-12) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
+
+  /* 묶음과 구분선(시안 A .fulltasks) */
+  .tasks-groups {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--spacing-20);
+  }
+  .tasks-home .tasks-group + .tasks-group {
+    margin-top: var(--spacing-20);
+    padding-top: var(--spacing-20);
+    border-top: 1px solid var(--line);
+  }
+  .tasks-home .tasks-group h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-6);
+    margin: 0 0 var(--spacing-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 600;
+  }
+  .tasks-home .tasks-group h2 span {
+    color: var(--text);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 공통 할 일·피드백 행(옆 창과 전체 화면이 같은 문법) */
   .task-row-ctx {
     display: contents;
   }
+  .task-line {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-10);
+    min-height: 48px;
+    margin-inline: calc(-1 * var(--spacing-10));
+    padding: var(--spacing-10);
+    border-radius: var(--radius-8);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .task-line-check {
+    margin-top: var(--spacing-2);
+    flex: none;
+  }
+  .task-feedback-lead {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: var(--spacing-2);
+    color: var(--text-tertiary);
+  }
+  .task-line-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--spacing-2);
+    min-width: 0;
+    min-height: 24px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .task-line-text strong {
+    display: block;
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 500;
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
+  .task-line-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .task-line-feedback .task-line-text strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .task-line-meta {
+    display: block;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    font-variant-numeric: tabular-nums;
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
+  .task-line.is-complete .task-line-text strong {
+    color: var(--text-tertiary);
+    text-decoration: line-through;
+  }
+  .task-line-overdue {
+    color: var(--danger);
+    font-weight: 500;
+  }
+  .task-line-priority {
+    color: var(--warning);
+    font-weight: 600;
+  }
+  .task-line-badge {
+    flex: none;
+    align-self: center;
+    margin-inline-start: auto;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .task-line-badge[data-result="changes_requested"] {
+    color: var(--warning);
+    font-weight: 600;
+  }
+  .task-line-badge[data-result="confirmed"] {
+    color: var(--success-text);
+    font-weight: 600;
+  }
   .task-line-more {
     flex: none;
+    align-self: center;
     color: var(--text-tertiary);
   }
   @media (hover: hover) {
@@ -35,166 +332,23 @@
       opacity: 1;
     }
   }
-  .task-line-cols {
-    display: none;
-  }
-  @container tasks (min-width: 960px) {
-    .tasks-home .task-line-cols {
-      display: grid;
-      flex: none;
-      grid-template-columns: 160px 48px 96px;
-      gap: var(--spacing-16);
-      color: var(--text-secondary);
-      font-size: var(--typography-caption1-fontSize);
-      white-space: nowrap;
-    }
-    .tasks-home .task-line-cols > * {
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .tasks-home .task-line-text small {
-      display: none;
-    }
-  }
-  .tasks-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-8) var(--spacing-16);
-  }
-  .tasks-filters label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-    white-space: nowrap;
-  }
-  .tasks-filters label > * {
-    width: auto;
-    min-width: 120px;
-  }
-  .tasks-groups {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-20);
-  }
-  /* 펼친 주간 띠(QA-16: 기본은 접힘, 도구 줄의 [주간 달력]으로 펼침) */
-  .tasks-week {
-    margin: 0 0 var(--spacing-16);
-  }
-  .tasks-group h2 {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-6);
-    margin: 0 0 var(--spacing-4);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-  }
-  /* 할 일 화면의 구역 제목은 목록 줄 제목(14/600)보다 크게(DR-HIER-02): body2 15/700 */
-  .tasks-home .tasks-group h2 {
-    margin-bottom: var(--spacing-4);
-    color: var(--text);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    font-weight: 700;
-  }
-  .tasks-group h2 span {
-    color: var(--text-tertiary);
-    font-weight: 500;
-  }
-  .task-line {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-12);
-    min-height: 44px;
-    padding: var(--spacing-6) var(--spacing-8);
-    border-bottom: 1px solid var(--line);
-    color: var(--text);
-    text-decoration: none;
-  }
-  .task-line:last-child {
-    border-bottom: 0;
-  }
-  .task-line-text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-    /* 누름 영역 24px(A11Y-02, QA-26). 줄 높이(44px) 안이라 배치는 그대로입니다. */
-    min-height: 24px;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .task-line-text strong {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-  }
-  /* 목록의 제목은 한 줄 말줄임, 전체는 상세에서 봐요(09-states C17, QA-63). */
-  .task-line-title {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .task-line-feedback .task-line-text strong {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /* 우선순위 점은 제목 뒤에 둬서 제목 시작선이 줄마다 같게 둡니다. */
-  .task-line-text strong > .priority-dot {
-    order: 1;
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: var(--radius-full);
-    background: var(--warning);
-  }
-  .task-line-text small {
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
-    line-height: var(--typography-label2-lineHeight);
-    overflow-wrap: anywhere;
-  }
-  .task-line.is-complete .task-line-text strong {
-    color: var(--text-tertiary);
-    text-decoration: line-through;
-  }
-  .task-line-overdue {
-    color: var(--danger);
-    font-weight: 600;
-  }
-  .task-line-badge {
-    flex: none;
-    padding: 2px var(--spacing-8);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-8);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-  }
   .task-line-feedback:hover,
-  .task-line:has(.task-line-text:hover) {
-    background: var(--surface-muted);
+  .task-line:is(:hover, :focus-within) {
+    background: var(--hover-fill);
+  }
+
+  .task-quick-add {
+    margin-top: var(--spacing-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
   }
   .task-quick-add input {
     width: 100%;
     min-height: 44px;
     padding: 0 var(--spacing-12);
     border: 1px solid var(--brand);
-    border-radius: var(--radius-8);
+    border-radius: var(--radius-12);
     background: var(--surface);
     color: var(--text);
     font: inherit;
@@ -204,120 +358,199 @@
   }
   .task-quick-add-note {
     display: block;
-    margin-top: var(--spacing-6);
     color: var(--text-secondary);
     font-size: var(--typography-label2-fontSize);
     line-height: var(--typography-label2-lineHeight);
     letter-spacing: var(--typography-label2-letterSpacing);
   }
+  .tasks-finished {
+    margin-top: var(--spacing-16);
+    padding-top: var(--spacing-12);
+    border-top: 1px solid var(--line);
+  }
   .tasks-finished-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    padding: var(--spacing-8) 0;
-    border: 0;
-    background: transparent;
+    justify-content: flex-start;
+    margin-inline-start: calc(-1 * var(--spacing-8));
     color: var(--text-secondary);
-    font: inherit;
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-    cursor: pointer;
   }
-  .tasks-day-filter {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-  }
-  .feedback-status-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-6);
-  }
-  .feedback-status-chip {
-    min-height: 32px;
-    padding: 0 var(--spacing-12);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-full);
-    background: var(--surface);
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-    line-height: var(--typography-caption1-lineHeight);
-    cursor: pointer;
-  }
-  .feedback-status-chip[aria-pressed="true"] {
-    border-color: var(--brand);
-    color: var(--brand);
-    font-weight: 600;
-  }
-  /* 할 일 창(P2) */
+
+  /* ── 할 일 옆 창(P2 · 시안 A) ──────────────────────────── */
   .tasks-panel {
+    container: task-panel / inline-size;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-12);
-    padding: var(--spacing-8) var(--spacing-16);
+    height: 100%;
+    min-height: 0;
+    padding: var(--spacing-8) var(--spacing-16) 0;
   }
-  .tasks-panel-head {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    min-height: 36px;
+  /* 창 머리(.tasks-panel-head)는 옆 창 공통 규격(.panel-head, margin-panel.css)을 씁니다. */
+  .tasks-panel-tabs {
+    flex: none;
+    margin-inline: calc(-1 * var(--spacing-16));
   }
-  .tasks-panel-head h2 {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
+  .tasks-panel-tabs .margin-tabs-list {
+    padding-inline: var(--spacing-20);
+    gap: var(--spacing-20);
+  }
+  .tasks-panel-tabs .margin-tabs .margin-tabs-list .margin-tabs-tab {
+    height: 40px;
+    padding-inline: var(--spacing-2);
     font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .tasks-panel-tabs
+    .margin-tabs
+    .margin-tabs-list
+    .margin-tabs-tab[data-active] {
+    color: var(--text);
     font-weight: 700;
+  }
+  .tasks-panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-inline: calc(-1 * var(--spacing-16));
+    padding: var(--spacing-4) var(--spacing-20) var(--spacing-24);
+  }
+  .tasks-panel-body .tasks-group {
+    display: flex;
+    flex-direction: column;
   }
   .tasks-panel-group {
     display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
     gap: var(--spacing-6);
     margin: 0;
+    padding: var(--spacing-20) 0 var(--spacing-6);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
     font-weight: 600;
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
   }
   .tasks-panel-group span {
-    color: var(--text-tertiary);
+    color: var(--text);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
   .tasks-panel .task-line {
-    padding-inline: 0;
+    min-height: 48px;
+    margin-inline: calc(-1 * var(--spacing-10));
+    padding: var(--spacing-10);
+  }
+  .tasks-panel .task-line-text strong {
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    font-weight: 500;
+  }
+  .tasks-panel .task-line-meta {
+    font-size: var(--typography-label2-fontSize);
+  }
+  .tasks-panel .task-quick-add {
+    margin-top: var(--spacing-12);
+    margin-bottom: var(--spacing-4);
+  }
+  .tasks-panel-foot {
+    flex: none;
+    margin-inline: var(--spacing-4);
+    padding: var(--spacing-10) 0 var(--spacing-12);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .tasks-panel-all {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    min-height: 36px;
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding: 0 var(--spacing-8);
+    border-radius: var(--radius-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 500;
+    line-height: var(--typography-label1-lineHeight);
+    text-decoration: none;
+  }
+  .tasks-panel-all:hover {
+    background: var(--hover-fill);
+    color: var(--text);
+  }
+  .tasks-panel-all:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
   }
 
-  /* 휴대폰: 주 행동을 가로 꽉 찬 버튼 대신 제목 오른쪽 + 아이콘으로(첫 할 일이 더 위로 올라와요). */
-  .tasks-home .page-action-wide {
-    display: contents;
-  }
-  .tasks-home .page-action-narrow {
+  .task-source-quote {
     display: none;
   }
+  @container task-panel (min-width: 380px) {
+    .task-source-quote {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      margin-top: var(--spacing-4);
+      font-size: var(--typography-label2-fontSize);
+      line-height: var(--typography-label2-lineHeight);
+      color: var(--text-secondary);
+    }
+  }
+
+  /* 휴대폰(767px 이하): ← 할 일 아래로 '+ 할 일 추가' 꽉 채우고, 탭 아래에 조용한 도구 줄 배치 */
   @media (max-width: 767px) {
-    .tasks-home .page-header {
-      flex-wrap: nowrap;
-      align-items: center;
+    .tasks-head {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--spacing-12);
+      margin-bottom: var(--spacing-12);
     }
-    .tasks-home .page-heading {
-      flex: 1 1 auto;
+    .tasks-head-actions {
+      width: 100%;
     }
-    .tasks-home .page-actions {
-      flex: none;
-      margin-left: auto;
-    }
-    .tasks-home .page-action-wide {
-      display: none;
-    }
-    .tasks-home .page-action-narrow {
-      display: contents;
+    .tasks-head-actions > * {
+      width: 100%;
     }
     .tasks-home .rh-week-day {
       min-height: 48px;
+    }
+  }
+  /* 화면이 넓어도 옆 창이 열리면 탭과 필터를 두 줄로 나눕니다. */
+  @container tasks (max-width: 680px) {
+    .tasks-tabs-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      border-bottom: 0;
+    }
+    .tasks-tabs-bar > .margin-tabs {
+      width: 100%;
+    }
+    .tasks-tabs-bar .margin-tabs-list {
+      min-width: 100%;
+      border-bottom: 1px solid var(--line);
+    }
+    .tasks-tools {
+      justify-content: flex-start;
+      padding: var(--spacing-8) 0 0;
+      gap: var(--spacing-8);
+    }
+    .tasks-search-bar .page-search {
+      max-width: none;
+    }
+    /* 상태 · 기록 · 찾기 순서를 유지하고 기록명만 남은 폭에서 줄입니다. */
+    .tasks-tools.tasks-feedback-tools {
+      display: grid;
+      grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto;
+    }
+    .tasks-feedback-tools .tasks-record-select {
+      justify-self: start;
+      min-width: 0;
     }
   }
 }

@@ -1,16 +1,23 @@
 import { t } from "@/lib/i18n";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
+import { Popover } from "radix-ui";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
+import { CompactSelect } from "@/components/ui/compact-select";
 import { Tabs } from "@/components/ui/tabs";
 import { Icon } from "@/components/icons";
-import { PageHeader, EmptyState } from "@/components/common";
-import { Segments, SelectField } from "@/components/experience";
+import { EmptyState } from "@/components/common";
 import { WeekStrip } from "@/components/home/WeekStrip";
-import { FilterMenu, type FilterGroup } from "@/components/FilterMenu";
-import { QuickTaskInput, TaskRow } from "@/components/tasks/TaskRow";
+import { type FilterGroup } from "@/components/FilterMenu";
+import { toggleValue } from "@/lib/filter-params";
+import {
+  FeedbackRow,
+  QuickTaskInput,
+  TaskRow,
+} from "@/components/tasks/TaskRow";
 import { useTaskRowMotion } from "@/components/task-row-motion";
 import { SearchInput } from "@/pages/student/shared";
 import { useWorkspace } from "@/lib/workspace";
@@ -22,23 +29,24 @@ import { useTaskCompletion } from "@/lib/use-task-completion";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { seoulToday } from "@/lib/home-meeting";
 import { friendlyError } from "@/lib/supabase";
-import { doneToday, groupTasks, taskRecordId, taskSource } from "@/lib/task-groups";
+import {
+  doneToday,
+  groupTasks,
+  taskRecordId,
+  taskSource,
+} from "@/lib/task-groups";
 import {
   feedbackLabels,
   priorityLabels,
   recordBase,
-  responseLabels,
   type Feedback,
   type Task,
   type WorkspaceData,
 } from "@/lib/domain";
-import type { DetailHistoryState } from "@/lib/item-detail";
 import { ListMoreButton } from "@/components/ListMoreButton";
 import { LIST_PAGE, pageGroups } from "@/lib/list-page";
 import "@/components/tasks/tasks.css";
 import { handleListKeys } from "@/lib/list-keys";
-
-const DETAIL_STATE: DetailHistoryState = { layer: "detail", depth: 1 };
 
 /** 할 일 화면의 주간 띠는 고를 때만 펼쳐요(QA-16). 펼친 상태를 기억해요. */
 export const TASKS_WEEK_KEY = "margin-tasks-week-strip";
@@ -61,29 +69,27 @@ function rememberWeekStripOpen(open: boolean) {
 /** 피드백 탭의 기본 필터: 남은 피드백(시작 전·진행 중) */
 const OPEN_FEEDBACK: Feedback["status"][] = ["unprocessed", "in_progress"];
 
-/** 남은 피드백(교수 '추가 수정 필요' 포함)은 lib/feedback-progress의 remainingFeedback 하나로 셉니다(QA-03). */
-
 /**
- * 할 일 화면(IA v2 T1, 06 §3.1). `할 일 | 피드백` 탭으로 지금의 할 일·피드백 화면을 대신합니다.
- * 줄을 누르면 사이드 창 자리에 항목 상세가 열립니다.
+ * 전체 할 일 화면(IA v2 T1, 시안 A). 종이 한 장 위에 뒤로 화살표 · '할 일' · '+ 할 일 추가',
+ * 밑줄 탭(모두 · 할 일 · 피드백, 숫자 없음)과 오른쪽 조용한 도구, 옆 창과 같은 문법의 묶음·행을 둡니다.
  */
 export function TasksHome() {
   const { researchId = "" } = useParams();
   const { data, user, save, remove } = useWorkspace();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const requestedView = params.get("view");
-  const view = requestedView === "feedback" || requestedView === "tasks" || requestedView === "all"
-    ? requestedView
-    : params.has("status") ? "tasks" : "all";
+  const view =
+    requestedView === "feedback" ||
+    requestedView === "tasks" ||
+    requestedView === "all"
+      ? requestedView
+      : params.has("status")
+        ? "tasks"
+        : "all";
   const research = data.researches.find((item) => item.id === researchId);
   const feedback = data.feedback.filter(
     (item) => item.researchId === researchId && !item.archivedAt,
-  );
-  const openTasks = data.tasks.filter(
-    (task) =>
-      task.researchId === researchId &&
-      !task.archivedAt &&
-      task.status !== "done",
   );
   const [adding, setAdding] = useState(false);
   // `?new=task&feedback=`(01 §3.3): 할 일 보기에서 빠른 추가 줄을 열고, 그 피드백에 잇습니다.
@@ -104,6 +110,15 @@ export function TasksHome() {
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: true });
+  }
+
+  function goBack() {
+    const state = window.history.state as { idx?: number } | null;
+    if (state && typeof state.idx === "number" && state.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate(`/r/${researchId}`);
+    }
   }
 
   async function addTask(title: string) {
@@ -133,61 +148,57 @@ export function TasksHome() {
   }
 
   if (!research) return null;
+
+  const tabs = (
+    <Tabs
+      label={t("할 일 보기")}
+      value={view}
+      onChange={(value) =>
+        setParam("view", value === "all" && !params.has("status") ? null : value)
+      }
+      options={[
+        { value: "all", label: t("모두") },
+        { value: "tasks", label: t("할 일") },
+        { value: "feedback", label: t("피드백") },
+      ]}
+    />
+  );
+
   return (
     <div className="tasks-home">
-      <PageHeader
-        title={t("할 일")}
-        actions={
-          view !== "feedback" ? (
-            <>
-              <span className="page-action-wide">
-                <Button onClick={() => {
-                    setParam("view", "tasks");
-                    setAdding(true);
-                  }}>
-                  <Icon name="plus" size={17} />
-                  {t("할 일 추가")}
-                </Button>
-              </span>
-              <span className="page-action-narrow">
-                <Button
-                  size="icon"
-                  aria-label={t("할 일 추가")}
-                  onClick={() => setAdding(true)}
-                >
-                  <Icon name="plus" size={18} />
-                </Button>
-              </span>
-            </>
+      <header className="tasks-head">
+        <div className="tasks-head-title">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="tasks-back"
+            aria-label={t("이전 화면")}
+            onClick={goBack}
+          >
+            <Icon name="arrow-left" size={20} />
+          </Button>
+          <h1 className="page-title">{t("할 일")}</h1>
+        </div>
+        <div className="tasks-head-actions">
+          {view !== "feedback" ? (
+            <Button fullWidth="mobile" onClick={() => setAdding(true)}>
+              <Icon name="plus" size={17} />
+              {t("할 일 추가")}
+            </Button>
           ) : (
-            <Button asChild>
+            <Button fullWidth="mobile" asChild>
               <Link to="?view=feedback&new=feedback">
                 <Icon name="plus" size={17} />
                 {t("피드백 추가")}
               </Link>
             </Button>
-          )
-        }
-      />
-      <Tabs
-        label={t("할 일 보기")}
-        value={view}
-        onChange={(value) =>
-          setParam("view", value === "all" && !params.has("status") ? null : value)
-        }
-        options={[
-          { value: "all", label: t("모두"), count: openTasks.length + remainingFeedback(feedback, data).length },
-          { value: "tasks", label: t("할 일"), count: openTasks.length },
-          {
-            value: "feedback",
-            label: t("피드백"),
-            count: remainingFeedback(feedback, data).length,
-          },
-        ]}
-      />
+          )}
+        </div>
+      </header>
       {view !== "feedback" ? (
         <TaskList
           key={researchId}
+          tabs={tabs}
           data={data}
           researchId={researchId}
           userId={user.id}
@@ -211,6 +222,7 @@ export function TasksHome() {
         />
       ) : (
         <FeedbackList
+          tabs={tabs}
           data={data}
           feedback={feedback}
           researchId={researchId}
@@ -223,6 +235,7 @@ export function TasksHome() {
 }
 
 function TaskList({
+  tabs,
   data,
   researchId,
   userId,
@@ -237,6 +250,7 @@ function TaskList({
   params,
   setParam,
 }: {
+  tabs: ReactNode;
   data: WorkspaceData;
   researchId: string;
   userId: string;
@@ -259,10 +273,14 @@ function TaskList({
   const today = seoulToday();
   const status = params.get("status") ?? "active";
   const query = params.get("q") ?? "";
-  // 거르기는 한 줄의 [필터] 메뉴 하나에 모아요(QA-16). 아무것도 고르지 않으면 전체예요.
+  const [searchOpen, setSearchOpen] = useState(Boolean(query));
+  // 거르기는 [필터] 메뉴 하나에 모아요(QA-16). 아무것도 고르지 않으면 전체예요.
   const [priorities, setPriorities] = useState<string[]>([]);
   const [meetingIds, setMeetingIds] = useState<string[]>([]);
-  const [scopes, setScopes] = useState<string[]>([]);
+  // 홈 할 일 카드의 '모두 보기'는 ?assignee=me로 와요. 홈에서 센 것과 같은 범위(내 할 일 + 담당자 없음)로 시작합니다.
+  const [scopes, setScopes] = useState<string[]>(() =>
+    params.get("assignee") === "me" ? [userId, "unassigned"] : [],
+  );
   const [day, setDay] = useState<string | null>(null);
   const [weekOpen, setWeekOpen] = useState(readWeekStripOpen);
   const [showDone, setShowDone] = useState(false);
@@ -274,19 +292,29 @@ function TaskList({
   const collaborative = members.some((member) => member.userId !== ownerId);
   const meetings = data.meetings.filter(
     (meeting) =>
-      meeting.researchId === researchId && !meeting.archivedAt && meeting.status !== "cancelled",
+      meeting.researchId === researchId &&
+      !meeting.archivedAt &&
+      meeting.status !== "cancelled",
   );
   const feedback = data.feedback.filter(
     (item) => item.researchId === researchId && !item.archivedAt,
   );
   const sharedQuery = query.trim().toLowerCase();
-  const visibleFeedback = includeFeedback && status === "active" && !priorities.length && !scopes.length && !day
-    ? remainingFeedback(feedback, data).filter((item) =>
-        !item.archivedAt &&
-        (!meetingIds.length || (!!item.meetingId && meetingIds.includes(item.meetingId))) &&
-        (!sharedQuery || (item.title + " " + item.body).toLowerCase().includes(sharedQuery)),
-      )
-    : [];
+  const visibleFeedback =
+    includeFeedback &&
+    status === "active" &&
+    !priorities.length &&
+    !scopes.length &&
+    !day
+      ? remainingFeedback(feedback, data).filter(
+          (item) =>
+            !item.archivedAt &&
+            (!meetingIds.length ||
+              (!!item.meetingId && meetingIds.includes(item.meetingId))) &&
+            (!sharedQuery ||
+              `${item.title} ${item.body}`.toLowerCase().includes(sharedQuery)),
+        )
+      : [];
   const dayMeeting = day
     ? meetings.some((meeting) => meeting.date === day)
     : false;
@@ -338,11 +366,15 @@ function TaskList({
       ? doneToday(filtered, today).filter((task) => !lingering(task))
       : [];
   const source = useMemo(
-    () => (task: Task) => taskSource(task, feedback, meetings),
-    [feedback, meetings],
+    () => (task: Task) => taskSource(task, feedback, meetings, data),
+    [feedback, meetings, data],
   );
   const filtering =
-    !!query || !!priorities.length || !!meetingIds.length || !!scopes.length || !!day;
+    !!query ||
+    !!priorities.length ||
+    !!meetingIds.length ||
+    !!scopes.length ||
+    !!day;
   function clearFilters() {
     setPriorities([]);
     setMeetingIds([]);
@@ -366,7 +398,10 @@ function TaskList({
       label: t("기록"),
       options: [
         { value: "direct", label: t("직접 추가") },
-        ...meetings.map((meeting) => ({ value: meeting.id, label: meeting.title })),
+        ...meetings.map((meeting) => ({
+          value: meeting.id,
+          label: meeting.title,
+        })),
       ],
       selected: meetingIds,
       onChange: setMeetingIds,
@@ -392,52 +427,106 @@ function TaskList({
         ]
       : []),
   ];
+  const activeFilterChips = filterGroups.flatMap((group) =>
+    group.selected.map((value) => ({
+      group,
+      value,
+      label:
+        group.options.find((option) => option.value === value)?.label ?? value,
+    })),
+  );
   function toggleWeek() {
     const next = !weekOpen;
     setWeekOpen(next);
     rememberWeekStripOpen(next);
   }
+  const searchVisible = searchOpen || Boolean(query);
+  function toggleSearch() {
+    if (searchVisible) {
+      setSearchOpen(false);
+      if (query) setParam("q", null);
+    } else {
+      setSearchOpen(true);
+    }
+  }
 
   return (
     <>
-      {/* 도구 줄 한 줄: 상태 전환 · [필터] · [주간 달력] | 찾기(patterns §2-2). 첫 할 일 줄이 화면 위쪽에 오도록 해요(QA-16). */}
-      <div className="page-toolbar tasks-toolbar">
-        <Segments
-          value={status}
-          onChange={(value) =>
-            setParam("status", value === "active" ? null : value)
-          }
-          label={t("할 일 상태")}
-          options={[
-            { value: "active", label: t("남은 할 일") },
-            { value: "done", label: t("완료") },
-            { value: "all", label: t("전체") },
-            { value: "archived", label: t("보관함") },
-          ]}
-        />
-        <FilterMenu
-          groups={filterGroups}
-          onClear={() => {
-            setPriorities([]);
-            setMeetingIds([]);
-            setScopes([]);
-          }}
-        />
-        <Button
-          variant="outline"
-          aria-expanded={weekOpen}
-          aria-controls="tasks-week-strip"
-          onClick={toggleWeek}
-        >
-          <Icon name="calendar" size={16} />
-          {t("주간 달력")}
-        </Button>
-        <SearchInput
-          value={query}
-          onChange={(value) => setParam("q", value || null)}
-          placeholder={t("할 일에서 찾기")}
-        />
+      <div className="tasks-tabs-bar">
+        {tabs}
+        <div className="tasks-tools">
+          <CompactSelect
+            className="tasks-quiet-select"
+            label={t("할 일 상태")}
+            value={status}
+            onChange={(value) =>
+              setParam("status", value === "active" ? null : value)
+            }
+            options={[
+              { value: "active", label: t("남은 할 일") },
+              { value: "done", label: t("완료") },
+              { value: "all", label: t("전체") },
+              { value: "archived", label: t("보관함") },
+            ]}
+          />
+          <TasksFilterPopover
+            groups={filterGroups}
+            onClear={() => {
+              setPriorities([]);
+              setMeetingIds([]);
+              setScopes([]);
+            }}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            className={weekOpen ? "tasks-tool-btn is-active" : "tasks-tool-btn"}
+            aria-expanded={weekOpen}
+            aria-controls="tasks-week-strip"
+            onClick={toggleWeek}
+          >
+            <Icon name="calendar" size={16} />
+            {t("주간 달력")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className={
+              searchVisible ? "tasks-tool-btn is-active" : "tasks-tool-btn"
+            }
+            aria-label={t("할 일에서 찾기")}
+            aria-expanded={searchVisible}
+            onClick={toggleSearch}
+          >
+            <Icon name="search" size={16} />
+          </Button>
+        </div>
       </div>
+      {activeFilterChips.length > 0 && (
+        <div className="tasks-active-filters">
+          {activeFilterChips.map(({ group, value, label }) => (
+            <Chip
+              key={`${group.key}-${value}`}
+              size="sm"
+              selected
+              onRemove={() =>
+                group.onChange(group.selected.filter((item) => item !== value))
+              }
+            >
+              {label}
+            </Chip>
+          ))}
+        </div>
+      )}
+      {searchVisible && (
+        <div className="tasks-search-bar">
+          <SearchInput
+            value={query}
+            onChange={(value) => setParam("q", value || null)}
+            placeholder={t("할 일에서 찾기")}
+          />
+        </div>
+      )}
       <div id="tasks-week-strip" className="tasks-week" hidden={!weekOpen}>
         {weekOpen && (
           <WeekStrip
@@ -501,8 +590,13 @@ function TaskList({
           />
           {visibleFeedback.length > 0 && (
             <section className="tasks-group" aria-labelledby="work-feedback">
-              <h2 id="work-feedback">{t("피드백")}<span>{visibleFeedback.length}</span></h2>
-              {visibleFeedback.map((item) => <FeedbackLine key={item.id} data={data} feedback={item} />)}
+              <h2 id="work-feedback">
+                {t("피드백")}
+                <span>{visibleFeedback.length}</span>
+              </h2>
+              {visibleFeedback.map((item) => (
+                <FeedbackRow key={item.id} data={data} feedback={item} />
+              ))}
             </section>
           )}
         </div>
@@ -518,17 +612,23 @@ function TaskList({
           }
           action={
             filtering ? (
-              <Button size="sm" variant="outline" onClick={clearFilters}>{t("필터 해제")}</Button>
+              <Button size="sm" variant="outline" onClick={clearFilters}>
+                {t("필터 해제")}
+              </Button>
             ) : !adding && status !== "archived" ? (
-              <Button size="sm" variant="outline" onClick={onStartAdd}>{t("할 일 추가")}</Button>
+              <Button size="sm" variant="outline" onClick={onStartAdd}>
+                {t("할 일 추가")}
+              </Button>
             ) : undefined
           }
         />
       )}
       {finishedToday.length > 0 && (
         <section className="tasks-group tasks-finished">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             className="tasks-finished-toggle"
             aria-expanded={showDone}
             onClick={() => setShowDone(!showDone)}
@@ -538,7 +638,7 @@ function TaskList({
               size={16}
             />
             {t("오늘 끝낸 할 일 {count}개", { count: finishedToday.length })}
-          </button>
+          </Button>
           {showDone &&
             finishedToday.map((task) => (
               <TaskRow
@@ -556,15 +656,87 @@ function TaskList({
   );
 }
 
+/** 탭 줄 오른쪽의 32px 조용한 필터 팝오버(우선순위 · 기록 · 담당자). */
+function TasksFilterPopover({
+  groups,
+  onClear,
+}: {
+  groups: readonly FilterGroup[];
+  onClear(): void;
+}) {
+  const total = groups.reduce((sum, group) => sum + group.selected.length, 0);
+  return (
+    <Popover.Root>
+      <Popover.Trigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className={total > 0 ? "tasks-tool-btn is-active" : "tasks-tool-btn"}
+          aria-label={
+            total ? t("필터, {count}개 선택함", { count: total }) : t("필터")
+          }
+        >
+          <Icon name="filter" variant={total > 0 ? "fill" : "line"} size={15} />
+          {t("필터")}
+          {total > 0 && <span className="tasks-filter-count">{total}</span>}
+        </Button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          className="tasks-filter-popover"
+          align="end"
+          sideOffset={8}
+          collisionPadding={16}
+        >
+          {groups.map((group) => (
+            <fieldset key={group.key} className="tasks-filter-group">
+              <legend>{group.label}</legend>
+              <div className="tasks-filter-options">
+                {group.options.map((option) => {
+                  const selected = group.selected.includes(option.value);
+                  return (
+                    <Chip
+                      key={option.value}
+                      size="sm"
+                      selected={selected}
+                      onSelectedChange={() =>
+                        group.onChange(toggleValue(group.selected, option.value))
+                      }
+                    >
+                      {option.label}
+                    </Chip>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
+          <div className="tasks-filter-footer">
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={!total}
+              onClick={onClear}
+            >
+              {t("모두 지우기")}
+            </Button>
+          </div>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
 const FEEDBACK_STATUSES = Object.keys(feedbackLabels) as Feedback["status"][];
 
 function FeedbackList({
+  tabs,
   data,
   feedback,
   researchId,
   params,
   setParam,
 }: {
+  tabs: ReactNode;
   data: WorkspaceData;
   feedback: Feedback[];
   researchId: string;
@@ -572,6 +744,7 @@ function FeedbackList({
   setParam(key: string, value: string | null): void;
 }) {
   const query = params.get("q") ?? "";
+  const [searchOpen, setSearchOpen] = useState(Boolean(query));
   const raw = params.get("fstatus");
   const archived = raw === "archived";
   const statuses: Feedback["status"][] = raw
@@ -631,67 +804,90 @@ function FeedbackList({
     },
   ].filter((group) => group.items.length);
 
-  function toggleStatus(value: Feedback["status"]) {
-    const next = statuses.includes(value)
-      ? statuses.filter((item) => item !== value)
-      : [...statuses, value];
-    const same =
-      next.length === OPEN_FEEDBACK.length &&
-      next.every((item) => OPEN_FEEDBACK.includes(item));
-    setParam("fstatus", same ? null : next.join(",") || "none");
+  const scopeValue = archived
+    ? "archived"
+    : !raw ||
+        (statuses.length === OPEN_FEEDBACK.length &&
+          OPEN_FEEDBACK.every((item) => statuses.includes(item)))
+      ? "open"
+      : statuses.length === FEEDBACK_STATUSES.length
+        ? "all"
+        : statuses.length === 1
+          ? statuses[0]
+          : "open";
+
+  function onScopeChange(value: string) {
+    if (value === "open") setParam("fstatus", null);
+    else if (value === "all") setParam("fstatus", FEEDBACK_STATUSES.join(","));
+    else setParam("fstatus", value);
+  }
+
+  const searchVisible = searchOpen || Boolean(query);
+  function toggleSearch() {
+    if (searchVisible) {
+      setSearchOpen(false);
+      if (query) setParam("q", null);
+    } else {
+      setSearchOpen(true);
+    }
   }
 
   return (
     <>
-      <div className="page-toolbar">
-        <div
-          className="feedback-status-chips"
-          role="group"
-          aria-label={t("피드백 상태")}
-        >
-          {FEEDBACK_STATUSES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className="feedback-status-chip"
-              aria-pressed={!archived && statuses.includes(value)}
-              onClick={() => toggleStatus(value)}
-            >
-              {feedbackLabels[value]}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="feedback-status-chip"
-            aria-pressed={archived}
-            onClick={() => setParam("fstatus", archived ? null : "archived")}
-          >
-            {t("보관함")}
-          </button>
-        </div>
-        <SearchInput
-          value={query}
-          onChange={(value) => setParam("q", value || null)}
-          placeholder={t("피드백에서 찾기")}
-        />
-      </div>
-      <div className="tasks-filters">
-        <label>
-          {t("기록")}
-          <SelectField
-            className="native-select"
+      <div className="tasks-tabs-bar">
+        {tabs}
+        <div className="tasks-tools tasks-feedback-tools">
+          <CompactSelect
+            className="tasks-quiet-select"
+            label={t("피드백 상태")}
+            value={scopeValue}
+            onChange={onScopeChange}
+            options={[
+              { value: "open", label: t("남은 피드백") },
+              { value: "all", label: t("전체") },
+              ...FEEDBACK_STATUSES.map((value) => ({
+                value,
+                label: feedbackLabels[value],
+              })),
+              { value: "archived", label: t("보관함") },
+            ]}
+          />
+          <CompactSelect
+            className="tasks-quiet-select tasks-record-select"
+            label={t("기록")}
             value={meetingId}
-            onChange={(event) => setMeetingId(event.target.value)}
+            onChange={setMeetingId}
+            options={[
+              { value: "all", label: t("모든 기록") },
+              ...meetings.map((meeting) => ({
+                value: meeting.id,
+                label: meeting.title,
+              })),
+            ]}
+          />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className={
+              searchVisible ? "tasks-tool-btn is-active" : "tasks-tool-btn"
+            }
+            aria-label={t("피드백에서 찾기")}
+            aria-expanded={searchVisible}
+            onClick={toggleSearch}
           >
-            <option value="all">{t("모든 기록")}</option>
-            {meetings.map((meeting) => (
-              <option key={meeting.id} value={meeting.id}>
-                {meeting.title}
-              </option>
-            ))}
-          </SelectField>
-        </label>
+            <Icon name="search" size={16} />
+          </Button>
+        </div>
       </div>
+      {searchVisible && (
+        <div className="tasks-search-bar">
+          <SearchInput
+            value={query}
+            onChange={(value) => setParam("q", value || null)}
+            placeholder={t("피드백에서 찾기")}
+          />
+        </div>
+      )}
       {groups.length ? (
         <div className="tasks-groups" onKeyDown={handleListKeys}>
           {groups.map((group) => (
@@ -705,7 +901,12 @@ function FeedbackList({
                 <span>{group.items.length}</span>
               </h2>
               {group.items.map((item) => (
-                <FeedbackLine key={item.id} data={data} feedback={item} />
+                <FeedbackRow
+                  key={item.id}
+                  data={data}
+                  feedback={item}
+                  showMeeting={false}
+                />
               ))}
             </section>
           ))}
@@ -721,55 +922,5 @@ function FeedbackList({
         />
       )}
     </>
-  );
-}
-
-function FeedbackLine({
-  data,
-  feedback,
-}: {
-  data: WorkspaceData;
-  feedback: Feedback;
-}) {
-  const tasks = data.tasks.filter(
-    (task) => task.feedbackIds.includes(feedback.id) && !task.archivedAt,
-  );
-  const done = tasks.filter((task) => task.status === "done").length;
-  const results = data.results
-    .filter((result) => result.feedbackIds.includes(feedback.id))
-    .map((result) => result.id);
-  const items = data.reviewItems.filter((item) =>
-    results.includes(item.resultId),
-  );
-  const round = data.rounds
-    .filter((item) => items.some((reviewItem) => reviewItem.id === item.itemId))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-  const response = round
-    ? data.responses
-        .filter((item) => item.roundId === round.id)
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
-    : undefined;
-  const params = new URLSearchParams(window.location.search);
-  params.set("detail", `feedback:${feedback.id}`);
-  return (
-    <Link
-      className="task-line task-line-feedback"
-      to={{ search: `?${params.toString()}` }}
-      state={DETAIL_STATE}
-    >
-      <span className="task-line-text">
-        <strong>{feedback.title}</strong>
-        <small>
-          {feedbackLabels[feedback.status]}
-          {tasks.length > 0 &&
-            ` · ${t("할 일 {done}/{total}", { done, total: tasks.length })}`}
-        </small>
-      </span>
-      {response && (
-        <span className="task-line-badge">
-          {responseLabels[response.result]}
-        </span>
-      )}
-    </Link>
   );
 }

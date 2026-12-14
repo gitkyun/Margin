@@ -182,6 +182,8 @@ export function SavedTranscript({
     dirty,
     busy: saving,
     label: t("수정 중인 받아쓴 글"),
+    exportDraft: () =>
+      draft === null ? null : { title: t("수정 중인 받아쓴 글"), text: draft },
     onDiscard: () => {
       setDraft(null);
       base.current = null;
@@ -630,7 +632,7 @@ export function SavedTranscript({
           <p className="transcript-mark-hint" id={readingHintId}>
             {onPick
               ? t(
-                  "글을 골라 형광펜을 칠하거나 피드백·결정·질문을 만들 수 있어요.",
+                  "문장을 선택해 형광펜으로 표시하거나 피드백, 결정 사항, 질문으로 남겨 보세요.",
                 )
               : t(
                   "글을 고르면 형광펜을 칠할 수 있어요.",
@@ -727,7 +729,7 @@ export function SavedTranscript({
                       transcribing || punctuating || !current.edited_text.trim()
                     }
                     title={t(
-                      "AI가 용어·화자·문장부호를 다듬어요.",
+                      "AI가 용어와 문장 부호를 다듬고 화자를 구분해요.",
                     )}
                     onClick={() => void punctuateWithAI(current)}
                   >

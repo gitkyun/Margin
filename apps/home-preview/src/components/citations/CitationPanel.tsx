@@ -37,6 +37,10 @@ import { useWorkspace } from "@/lib/workspace";
 import { findQuoteRange } from "@/pages/writing/ai-review";
 import { useEvidencePdf } from "./EvidencePdf";
 import { SupportSection } from "./SupportSection";
+import {
+  citationNeedsReview,
+  contradictsSource,
+} from "@/lib/scholar/support-check";
 import { UncitedSection } from "./UncitedSection";
 import { verdictLabel } from "@/lib/scholar/citation-share";
 import "./citation-panel.css";
@@ -71,6 +75,19 @@ function fieldLabel(field: BibCheck["fields"][number]["field"]) {
     pages: t("쪽"),
     doi: "DOI",
   }[field];
+}
+
+/** 읽기 전용 편집기에서 한 구간을 브라우저 선택으로 표시해요. 고를 수 없으면 스크롤만 남아요. */
+function selectInView(editor: Editor, range: { from: number; to: number }) {
+  try {
+    const start = editor.view.domAtPos(range.from);
+    const end = editor.view.domAtPos(range.to);
+    editor.view.dom.ownerDocument
+      .getSelection()
+      ?.setBaseAndExtent(start.node, start.offset, end.node, end.offset);
+  } catch {
+    // 문서가 바뀌어 위치가 맞지 않으면 선택 없이 둡니다.
+  }
 }
 
 function referenceLocation(
@@ -218,6 +235,30 @@ export function CitationPanel({
       .filter((result) => isCurrentCheck(result, manuscript.references))
       .map(({ bib }) => bib),
   );
+  // 줄마다 한 번 판정해 목록 거르기·요약 칩·빈 화면이 같은 결과를 씁니다(DC-17).
+  const rows = visibleResults.map((row) => {
+    const stale = !isCurrentCheck(row, manuscript.references);
+    const entry = manuscript.references.find(
+      ({ hash }) => hash === row.entryHash,
+    );
+    const claims = entry
+      ? manuscript.claims[manuscript.references.indexOf(entry)].map(
+          ({ text }) => text,
+        )
+      : [];
+    return {
+      row,
+      stale,
+      entry,
+      claims,
+      review: citationNeedsReview(row, { stale, claims }),
+    };
+  });
+  const contradicted = rows.filter(
+    ({ row, stale, claims }) => !stale && contradictsSource(row, claims),
+  ).length;
+  const shownRows =
+    filter === "review" ? rows.filter(({ review }) => review) : rows;
 
   const retryIndices = manuscript.references.flatMap((entry, index) => {
     const matching = visibleResults.filter((row) =>
@@ -323,20 +364,23 @@ export function CitationPanel({
     }
     onRevealEditor();
     requestAnimationFrame(() => {
-      if (!editor.isDestroyed)
-        editor.chain().setTextSelection(range).focus().scrollIntoView().run();
+      if (editor.isDestroyed) return;
+      editor.chain().setTextSelection(range).focus().scrollIntoView().run();
+      // D22 휴대폰 읽기 화면은 편집기가 읽기 전용이라 ProseMirror가 화면 선택을 옮기지 않아요.
+      // 브라우저 선택을 직접 맞춰서 찾은 문장이 눈에 보이게 합니다.
+      if (!editor.isEditable) selectInView(editor, range);
     });
   }
 
   return (
     <section className="citation-panel" aria-labelledby={id}>
-      <header className="citation-panel-head">
+      <header className="citation-panel-head panel-head">
         <h2 id={id}>{t("인용")}</h2>
         <PanelModeActions />
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={t("닫기")}
+          aria-label={t("인용 창 닫기")}
           className="ia-panel-close"
           onClick={onClose}
         >
@@ -345,17 +389,17 @@ export function CitationPanel({
       </header>
       <div className="citation-panel-body">
         <div className="citation-intro">
-          <p className="citation-secondary">
-            {t(
-              "본문 인용과 참고문헌 목록의 짝을 찾고, 참고문헌 정보를 서지 서비스와 비교해요. 서지가 맞은 논문은 자료에 올린 PDF와 원고 문장을 대조해요.",
-            )}
-          </p>
           <p className="citation-meta">
             {t("본문 인용 {citations}개 · 참고문헌 {references}개", {
               citations: manuscript.citations.length,
               references: manuscript.references.length,
             })}
           </p>
+          {manuscript.references.length > 0 && (
+            <p className="citation-secondary">
+              {t("서지 정보가 맞는 논문은 자료에 올린 PDF와 원고 문장을 대조해요.")}
+            </p>
+          )}
         </div>
         {!manuscript.hasHeading ? (
           <p>
@@ -430,18 +474,55 @@ export function CitationPanel({
                       })}
                     </li>
                   ))}
-              {manuscript.unmatchedCitations.length > 0 && (
+              {contradicted > 0 && (
                 <li data-tone="caution">
-                  {t("짝 없는 본문 인용 {count}개", {
-                    count: manuscript.unmatchedCitations.length,
-                  })}
+                  {t("원문과 불일치 {count}개", { count: contradicted })}
+                </li>
+              )}
+              {manuscript.unmatchedCitations.length > 0 && (
+                <li className="citation-issue">
+                  <Disclosure
+                    summary={
+                      <>
+                        {t("짝 없는 본문 인용 {count}개", {
+                          count: manuscript.unmatchedCitations.length,
+                        })}
+                        <Icon name="chevron-down" size={16} />
+                      </>
+                    }
+                  >
+                    <ul>
+                      {manuscript.unmatchedCitations.map((citation, index) => (
+                        <li key={index}>
+                          {citation.text}
+                          {citation.kind === "number" &&
+                          citation.text !== `[${citation.number}]`
+                            ? ` · ${citation.number}`
+                            : ""}
+                        </li>
+                      ))}
+                    </ul>
+                  </Disclosure>
                 </li>
               )}
               {manuscript.uncitedReferences.length > 0 && (
-                <li data-tone="caution">
-                  {t("인용되지 않은 목록 항목 {count}개", {
-                    count: manuscript.uncitedReferences.length,
-                  })}
+                <li className="citation-issue">
+                  <Disclosure
+                    summary={
+                      <>
+                        {t("인용되지 않은 목록 항목 {count}개", {
+                          count: manuscript.uncitedReferences.length,
+                        })}
+                        <Icon name="chevron-down" size={16} />
+                      </>
+                    }
+                  >
+                    <ul>
+                      {manuscript.uncitedReferences.map((entry, index) => (
+                        <li key={index}>{entry.text}</li>
+                      ))}
+                    </ul>
+                  </Disclosure>
                 </li>
               )}
               {!manuscript.unmatchedCitations.length &&
@@ -464,19 +545,13 @@ export function CitationPanel({
                 ]}
               />
             )}
+            {filter === "review" && !shownRows.length && (
+              <p className="citation-secondary" role="status">
+                {t("확인이 필요한 항목이 없어요.")}
+              </p>
+            )}
             <ul className="citation-results">
-              {visibleResults.map((row) => {
-                const stale = !isCurrentCheck(row, manuscript.references);
-                if (
-                  filter === "review" &&
-                  !stale &&
-                  (row.bib.verdict === "match" ||
-                    row.bib.verdict === "excluded")
-                )
-                  return null;
-                const entry = manuscript.references.find(
-                  ({ hash }) => hash === row.entryHash,
-                );
+              {shownRows.map(({ row, stale, entry, claims }) => {
                 const doi = row.bib.doi ?? entry?.item.DOI;
                 const material =
                   doi &&
@@ -533,7 +608,7 @@ export function CitationPanel({
                             <div key={field}>
                               <dt>
                                 {status === "variant"
-                                  ? t("학술지·학회 이름 표기 차이")
+                                  ? t("학술지나 학회 이름의 표기가 달라요")
                                   : fieldLabel(field)}
                               </dt>
                               <dd>
@@ -578,13 +653,7 @@ export function CitationPanel({
                       title={entry?.item.title}
                       doi={doi}
                       stale={stale}
-                      claims={
-                        entry
-                          ? manuscript.claims[
-                              manuscript.references.indexOf(entry)
-                            ].map(({ text }) => text)
-                          : []
-                      }
+                      claims={claims}
                       onOpenEvidence={evidencePdf.open}
                       phone={evidencePdf.phone}
                       onChecked={(support) => saveSupport(row, support)}
@@ -593,38 +662,6 @@ export function CitationPanel({
                 );
               })}
             </ul>
-            {!!manuscript.unmatchedCitations.length && (
-              <Disclosure
-                summary={t("짝 없는 본문 인용 {count}개", {
-                  count: manuscript.unmatchedCitations.length,
-                })}
-              >
-                <ul>
-                  {manuscript.unmatchedCitations.map((citation, index) => (
-                    <li key={index}>
-                      {citation.text}
-                      {citation.kind === "number" &&
-                      citation.text !== `[${citation.number}]`
-                        ? ` · ${citation.number}`
-                        : ""}
-                    </li>
-                  ))}
-                </ul>
-              </Disclosure>
-            )}
-            {!!manuscript.uncitedReferences.length && (
-              <Disclosure
-                summary={t("인용되지 않은 목록 항목 {count}개", {
-                  count: manuscript.uncitedReferences.length,
-                })}
-              >
-                <ul>
-                  {manuscript.uncitedReferences.map((entry, index) => (
-                    <li key={index}>{entry.text}</li>
-                  ))}
-                </ul>
-              </Disclosure>
-            )}
           </>
         )}
         <UncitedSection

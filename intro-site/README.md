@@ -82,7 +82,8 @@ node tools/qa/i18n.mjs http://localhost:4804/ 빠진.json  # 빠진 열쇠를 �
 | 상단 메뉴·하단 링크·문의 메일·시작하기 주소 | `site.js` 맨 위 `MENU`, `CONTACT`, `APP` |
 | 사진·영상 | `media.js`(`src`, `alt`). 바꾼 파일은 `?v=` 값을 올려 캐시를 비워요 |
 | 장면 타이밍 | `scenes.js`의 각 장면 함수. `seg(p, 시작, 끝)` 숫자만 고치면 돼요 |
-| 장면 길이 | `index.html`의 `style="--len: 800vh"` |
+| 스크롤 속도 | 홈의 휠 이동량과 감속은 `site.js`의 `wheelMultiplier`와 `lerp`로 조정해요. 휴대폰 터치는 기본 스크롤을 쓰고 장면 길이로 속도를 맞춰요. 첫 화면의 `introIdle`은 스크롤 전까지 반복해요. |
+| 장면 길이 | `index.html`의 `--len`은 PC 높이, `--phone-len`은 768px 미만 화면 높이(svh 단위 숫자). 첫 기능 링크는 첫 장면의 스크롤 진행률 71%에 맞춰요. |
 | 진행 막대·메뉴로 들어올 때 멈출 자리 | `scenes.js`의 `LAND`(장면 진행도) |
 | 화면 목업 | `tools/mocks/*.html`을 고친 뒤 `python3 tools/build-mocks.py`로 HTML에 다시 넣어요 |
 | 교수 검토 장면 이미지 | `python3 tools/fix_advisor_images.py`(원본은 `media/screens/_원본/`에 보관, 저장소에는 올리지 않음) |
@@ -152,6 +153,6 @@ npx wrangler pages dev dist/client --port 8792
 
 남은 일
 
-- 문의 메일 `hello@margin.example`은 자리 표시예요. 실제 주소가 정해지면 `site.js`의 `CONTACT`만 바꿔요.
+- 문의 메일은 `rlgus801@kookmin.ac.kr`이에요(2026-12-12 결정). 바꿀 때는 `site.js`의 `CONTACT`와 HTML의 `mailto:` 기본값을 함께 바꿔요.
 - 개인정보 처리방침·이용약관은 시범 운영 기준 안내문이에요. 정식 서비스 전에 법률 검토가 필요해요.
 - 소식 기사 7건은 상세 글이 없어 링크 없이 보여 줘요.

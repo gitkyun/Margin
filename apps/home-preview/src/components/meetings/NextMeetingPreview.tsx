@@ -118,7 +118,7 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
     tasks.length
       ? t("가져갈 할 일 {done}/{total} 끝냄", { done, total: tasks.length })
       : "",
-    versions ? t("보여 줄 글·자료 {count}개", { count: versions }) : "",
+    versions ? t("보여 줄 글과 자료 {count}개", { count: versions }) : "",
     questions ? t("질문 {count}개", { count: questions }) : "",
   ].filter(Boolean);
 

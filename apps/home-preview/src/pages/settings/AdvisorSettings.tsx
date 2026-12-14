@@ -34,7 +34,7 @@ export function AdvisorSettings({
       <h2>{t("지도교수")}</h2>
       <p>
         {t(
-          "검토 요청을 만들 때 여기 등록한 교수 중에서 골라요. 등록만으로는 교수님께 알림이 가지 않고 연구 기록도 보이지 않아요.",
+          "검토를 요청할 교수님을 미리 등록하세요. 등록만 하면 알림이 가지 않고 기록도 공유되지 않아요.",
         )}
       </p>
       {canEdit ? (
@@ -56,7 +56,7 @@ export function AdvisorSettings({
               ? t("지도교수는 {max}명까지 등록할 수 있어요.", {
                   max: MAX_ADVISORS,
                 })
-              : t("Enter나 쉼표로 한 명씩 넣어요. 넣거나 빼면 바로 저장돼요.")}
+              : t("이메일은 Enter나 쉼표로 구분하세요. 변경 사항은 바로 저장돼요.")}
           </small>
         </>
       ) : emails.length > 0 ? (

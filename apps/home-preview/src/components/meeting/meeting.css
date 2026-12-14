@@ -17,11 +17,13 @@
     gap: var(--spacing-6);
     min-width: 0;
     padding: var(--spacing-4);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface);
   }
+  /* 현재 다루는 행은 중립 채움(파란 면은 고른 값에만, D-DS-16). */
+  .sortable-row:hover,
   .sortable-row:focus-within {
-    background: var(--selected-fill);
+    background: var(--hover-fill);
   }
   .sortable-handle {
     flex: none;
@@ -41,7 +43,7 @@
   }
   .sortable-handle:hover {
     color: var(--text);
-    background: var(--selected-fill);
+    background: var(--hover-fill);
   }
   .sortable-handle:focus-visible {
     outline: 2px solid var(--primary);
@@ -207,7 +209,7 @@
     gap: var(--spacing-6);
     padding: var(--spacing-8) var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface);
   }
   .availability-vote-card.is-confirmed {

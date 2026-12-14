@@ -62,17 +62,13 @@ it("retries the same phase and first meeting when their save responses are lost"
       ),
     ),
   );
-  const next = () => fireEvent.click(screen.getByRole("button", { name: "계속" }));
   fireEvent.change(screen.getByRole("textbox", { name: /연구 이름/ }), {
     target: { value: "다시 시도하는 연구" },
   });
-  next();
-  fireEvent.click(screen.getByRole("radio", { name: new RegExp(phaseTitles[0]) }));
-  next();
+  fireEvent.click(screen.getByRole("button", { name: phaseTitles[0] }));
+  fireEvent.click(screen.getByRole("button", { name: "다음" }));
   fireEvent.click(screen.getByRole("radio", { name: "방금 미팅을 마쳤어요" }));
-  next();
-  next();
-  const finish = () => fireEvent.click(screen.getByRole("button", { name: "내 연구 홈으로" }));
+  const finish = () => fireEvent.click(screen.getByRole("button", { name: "연구 시작하기" }));
   finish();
   await waitFor(() => expect(mocks.error).toHaveBeenCalledTimes(1));
   finish();

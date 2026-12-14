@@ -26,9 +26,6 @@ vi.mock("@/components/PdfViewer", () => ({
   ),
 }));
 
-vi.mock("@/pages/reviews/ReviewNotifyBar", () => ({
-  ReviewNotifyBar: () => null,
-}));
 
 vi.mock("@/lib/use-media-query", () => ({
   useMediaQuery: () => false,
@@ -271,6 +268,36 @@ describe("REV Phase 6: 공유 설정·중지·재확인·이력·핀·댓글", (
         screen.getByText("이 검토에서 응답을 바꾼 기록이 없어요."),
       ).toBeTruthy(),
     );
+  });
+
+  it("PF-02: 응답 변경 이력은 오래된 순이고 마지막 줄이 지금 응답이다", async () => {
+    const data = makeData();
+    const older = {
+      ...data.responses[0],
+      result: "confirmed" as const,
+      comment: "처음 남긴 의견",
+      updatedAt: "2026-11-22T05:10:00Z",
+    };
+    const middle = {
+      ...data.responses[0],
+      result: "confirmed" as const,
+      comment: "두 번째 의견",
+      updatedAt: "2026-11-22T05:30:00Z",
+    };
+    // 서버가 순서를 섞어 줘도 화면은 시간순으로 놓습니다.
+    const responseHistory = vi.fn().mockResolvedValue([middle, older]);
+    renderDetail({ data, userId: "student-1", responseHistory });
+
+    fireEvent.click(screen.getByRole("button", { name: "응답 변경 이력 보기" }));
+    const list = await screen.findByRole("list", { name: "응답 변경 이력" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows.map((row) => row.querySelector("p")?.textContent)).toEqual([
+      "처음 남긴 의견",
+      "두 번째 의견",
+      "범례를 보완해 주세요.",
+    ]);
+    expect(rows[2].getAttribute("aria-current")).toBe("true");
+    expect(rows[2].textContent).toContain("현재");
   });
 
   it("REV-08: PDF 핀 찍기 모드 진입 시 문서 영역 안에 안내와 취소 버튼이 보이고 취소하면 핀 모드만 해제된다", () => {

@@ -4,6 +4,7 @@ import {
   locateSource,
   memoPieces,
   sourceAnchors,
+  taskFromSameQuote,
 } from "../src/lib/source-anchors";
 import { textHash } from "../src/lib/recording-marks";
 
@@ -53,5 +54,32 @@ describe("원문 위치(IA v2 08 §4.6)", () => {
     expect(first.numbers).toEqual([1]);
     expect(anchorsAt(anchors, 0).map((a) => a.id)).toEqual(["f"]);
     expect(anchorsAt(anchors, 9)).toEqual([]);
+  });
+});
+
+describe("같은 발언의 할 일(04 결정안 3절)", () => {
+  const tasks = [
+    {
+      id: "old",
+      sourceRecordId: "m1",
+      sourceQuote: "비교 기준을\n 넣자.",
+      archivedAt: "2026-12-01",
+    },
+    {
+      id: "other-meeting",
+      sourceRecordId: "m2",
+      sourceQuote: "비교 기준을 넣자.",
+    },
+    { id: "kept", sourceRecordId: "m1", sourceQuote: "비교 기준을 넣자." },
+  ];
+  it("같은 미팅의 같은 발언이면 휴지통에 없는 할 일을 찾는다(띄어쓰기 차이는 같게 본다)", () => {
+    expect(taskFromSameQuote(tasks, "m1", "  비교 기준을   넣자. ")?.id).toBe(
+      "kept",
+    );
+  });
+  it("다른 미팅, 다른 발언, 빈 글은 찾지 않는다", () => {
+    expect(taskFromSameQuote(tasks, "m3", "비교 기준을 넣자.")).toBeUndefined();
+    expect(taskFromSameQuote(tasks, "m1", "표를 다시 그리자.")).toBeUndefined();
+    expect(taskFromSameQuote(tasks, "m1", "   ")).toBeUndefined();
   });
 });

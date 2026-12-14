@@ -1,5 +1,6 @@
 /login /app 200
 /signup /app 200
+/join /app 200
 /features /app 200
 /guide /app 200
 /pricing /app 200

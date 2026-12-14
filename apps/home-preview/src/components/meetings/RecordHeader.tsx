@@ -17,8 +17,11 @@ import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
 import { formatDate, meetingLabels, type Meeting } from "@/lib/domain";
 import { formatClock } from "@/lib/time-format";
-import { seoulToday } from "@/lib/home-meeting";
-import type { RecordMode } from "@/lib/record-view";
+import { canBeNextMeeting, seoulToday } from "@/lib/home-meeting";
+import { dDayLabel, daysUntil } from "@/lib/submission-countdown";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { queryDown } from "@/design/responsive";
+import type { MeetingTab, RecordMode } from "@/lib/record-view";
 import "./record-header.css";
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -31,7 +34,8 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 
 /** 이 기록이 보여 주는 쪽: 준비 내용 또는 기록 */
-export type RecordView = "prepare" | "record";
+/** 지금 보고 있는 미팅 탭(D27) */
+export type RecordView = MeetingTab;
 
 /**
  * 기록 머리(IA v2 04 §3). 제목은 그 자리에서 고치고, 모드에 따라 버튼이 바뀝니다.
@@ -118,11 +122,22 @@ export function RecordHeader({
         source: SOURCE_LABELS[meeting.sourceLabel ?? "other"] ?? "",
       })
     : meetingLabels[meeting.status];
+  // 시안 A: 준비 중인 다가오는 미팅에만 D-n을 붙여요(지난 날짜·서면·취소에는 없음).
+  const days =
+    !written && meeting.status === "preparing" && meeting.date
+      ? daysUntil(seoulToday(), meeting.date)
+      : null;
+  const phone = useMediaQuery(queryDown("sm"));
+  // PC는 주 행동 하나(녹음 시작)만 밖에 두고 '기록 남기기'는 ⋯ 메뉴로 옮겨요. 휴대폰 B안은 보조 단추로 보여요.
+  const offerMemo = mode === "prepare" && view === "prepare";
 
   return (
     <>
       {confirmDialog}
-      <header className="record-head">
+      <header
+        className="record-head"
+        data-menu-only={!offerMemo && mode !== "drafting" ? "" : undefined}
+      >
         <Link
           className="record-head-back"
           to={`/r/${meeting.researchId}/meetings`}
@@ -130,31 +145,33 @@ export function RecordHeader({
           <Icon name="arrow-left" size={16} />
           {t("미팅")}
         </Link>
+        {meeting.date && !written && (
+          <div className="record-date-tile" aria-hidden="true">
+            <span>{formatDate(meeting.date, { month: "short" })}</span>
+            <strong>{Number(meeting.date.slice(8, 10))}</strong>
+          </div>
+        )}
         <div className="record-head-main">
-          <TitleEditor
-            value={meeting.title}
-            onSave={(title) => void update({ title })}
-          />
+          <div className="record-head-titleline">
+            <TitleEditor
+              value={meeting.title}
+              onSave={(title) => void update({ title })}
+            />
+            {/* 상태는 제목 옆 중립 배지(D-DS-16: 파랑·초록은 행동이 필요한 표시에만). 행동이 필요한 상태는 아래 띠가 맡아요. */}
+            <StatusBadge tone="neutral">{badge}</StatusBadge>
+          </div>
           <div className="record-head-meta">
-            <StatusBadge
-              tone={
-                meeting.status === "recorded" || written
-                  ? "positive"
-                  : meeting.status === "cancelled"
-                    ? "neutral"
-                    : "active"
-              }
-            >
-              {badge}
-            </StatusBadge>
             <button
               type="button"
               className="record-head-when"
-              aria-label={t("날짜·시각 바꾸기, 지금 {when}", { when })}
+              aria-label={t("미팅 일시 변경, 현재 {when}", { when })}
               onClick={onEditInfo}
             >
               {when}
             </button>
+            {days !== null && days >= 0 && (
+              <span className="record-head-dday">{dDayLabel(days)}</span>
+            )}
             {collaborative && (
               <VisibilityField
                 compact
@@ -165,23 +182,28 @@ export function RecordHeader({
           </div>
         </div>
         <div className="record-head-actions">
-          {mode === "prepare" && view === "prepare" && (
+          {offerMemo && (
             <>
               <Button onClick={onStartRecording}>
                 <Icon name="mic" variant="fill" size={16} />
                 {t("녹음 시작")}
               </Button>
-              <Button variant="outline" onClick={() => onView("record")}>
-                {t("기록 남기기")}
-              </Button>
+              {phone && (
+                <Button variant="outline" onClick={() => onView("record")}>
+                  {t("기록 남기기")}
+                </Button>
+              )}
             </>
           )}
           {mode === "drafting" && (
             <>
-              <Button variant="outline" onClick={onStartRecording}>
-                <Icon name="mic" variant="fill" size={16} />
-                {t("녹음 시작")}
-              </Button>
+              {/* 기록 탭의 녹음 동의와 시작은 RecordingPanel 한 곳에서 처리합니다. */}
+              {view !== "record" && (
+                <Button variant="outline" onClick={onStartRecording}>
+                  <Icon name="mic" variant="fill" size={16} />
+                  {t("녹음 시작")}
+                </Button>
+              )}
               <Button
                 onClick={() =>
                   void update(
@@ -205,14 +227,19 @@ export function RecordHeader({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              {offerMemo && !phone && (
+                <DropdownMenuItem onSelect={() => onView("record")}>
+                  <Icon name="edit" size={16} />
+                  {t("기록 남기기")}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onSelect={onEditInfo}>
                 <Icon name="edit" size={16} />
                 {t("기록 정보 편집")}
               </DropdownMenuItem>
-              {!written &&
-                research &&
+              {research &&
                 research.nextMeetingId !== meeting.id &&
-                meeting.status === "preparing" && (
+                canBeNextMeeting(meeting) && (
                   <DropdownMenuItem
                     onSelect={() =>
                       void saveResearch({
@@ -229,16 +256,6 @@ export function RecordHeader({
                     {t("홈의 다음 미팅으로 지정")}
                   </DropdownMenuItem>
                 )}
-              {!written && (
-                <DropdownMenuItem
-                  onSelect={() =>
-                    onView(view === "prepare" ? "record" : "prepare")
-                  }
-                >
-                  <Icon name="layers" size={16} />
-                  {view === "prepare" ? t("기록 보기") : t("준비 내용 보기")}
-                </DropdownMenuItem>
-              )}
               {!written &&
                 (meeting.status === "cancelled" ? (
                   <DropdownMenuItem

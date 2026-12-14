@@ -1,4 +1,5 @@
 import { t } from "./i18n";
+import { addDays } from "./datetime";
 import { kstDateKey, type Feedback, type Meeting } from "./domain";
 
 export type HomeActionKind =
@@ -46,14 +47,6 @@ export interface HomeActionInput {
   feedback: Pick<Feedback, "meetingId" | "archivedAt">[];
   /** 내가 안 읽은 '추가 수정 필요' 교수 응답 */
   unreadChangesRequested?: UnreadChangesRequest[];
-}
-
-const DAY = 24 * 60 * 60 * 1000;
-
-function daysBefore(today: string, days: number): string {
-  return new Date(Date.parse(`${today}T00:00:00Z`) - days * DAY)
-    .toISOString()
-    .slice(0, 10);
 }
 
 /** 날짜·시각이 지금보다 앞인 미팅. 시각이 없는 오늘 미팅은 아직 지나지 않은 것으로 봅니다. */
@@ -123,7 +116,7 @@ export function selectHomeAction({
     return {
       kind: "record_meeting",
       label: t("녹음 시작"),
-      href: `${base}/meetings/${todayMeeting.id}?tab=record#meeting-recording`,
+      href: `${base}/meetings/${todayMeeting.id}?tab=record&start=1#meeting-recording`,
       icon: "mic",
     };
   }
@@ -145,7 +138,7 @@ export function selectHomeAction({
   }
 
   // 4. 최근 14일 안에 날짜·시각이 지났는데 기록이 없는 미팅
-  const since14 = daysBefore(today, 14);
+  const since14 = addDays(today, -14);
   const unrecorded = live
     .filter(
       (meeting) =>
@@ -166,7 +159,7 @@ export function selectHomeAction({
   }
 
   // 5. 최근 7일 안에 기록했는데 피드백이 하나도 없는 기록
-  const since7 = daysBefore(today, 7);
+  const since7 = addDays(today, -7);
   const sorted = new Set(
     feedback.filter((item) => !item.archivedAt).map((item) => item.meetingId),
   );
@@ -182,7 +175,7 @@ export function selectHomeAction({
     return {
       kind: "sort_feedback",
       label: t("기록 정리하기"),
-      href: `${base}/meetings/${unsorted.id}?tab=record`,
+      href: `${base}/meetings/${unsorted.id}?tab=organize`,
       icon: "feedback",
       notice: t("지난 미팅에서 나온 할 일을 아직 정리하지 않았어요."),
     };

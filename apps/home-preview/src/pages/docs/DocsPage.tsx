@@ -57,9 +57,14 @@ import { DocInfoDialog } from "./DocInfoDialog";
 import { MaterialInfoDialog, MoveFolderDialog } from "./MaterialView";
 import { NewDocDialog } from "./NewDocDialog";
 import { useMaterialUpload } from "./MaterialUpload";
-import { FileDropzone } from "@/components/ui/file-upload";
+import { FileDropzone, HiddenFileInput } from "@/components/ui/file-upload";
 import { useFileDrop } from "@/lib/use-file-drop";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { queryDown } from "@/design/responsive";
 import "./docs.css";
+
+/** D22: 휴대폰은 새 글 대신 PDF 첨부만 두고, 고쳐 쓰기는 PC로 보낸다고 처음부터 알려요(시안 B-1). */
+const PHONE_QUERY = queryDown("sm");
 
 const MATERIAL_TYPES = [
   "draft",
@@ -122,6 +127,7 @@ export function DocsPage() {
 
   // 링크 추가 및 레거시 폴백용 기존 업로더(PDF 다중 업로드는 uploadQueue가 담당)
   const uploader = useMaterialUpload(researchId);
+  const phone = useMediaQuery(PHONE_QUERY);
   const uploadFolder = folder && !archivedView ? folder : undefined;
 
   const drop = useFileDrop({
@@ -301,7 +307,7 @@ export function DocsPage() {
       },
       {
         id: "edit",
-        label: t("이름·정보 바꾸기"),
+        label: t("정보 수정"),
         icon: "edit",
         separated: true,
         onSelect: () => setEditing(row),
@@ -370,60 +376,68 @@ export function DocsPage() {
       data-dropping={drop.isDragActive ? "" : undefined}
     >
       <input {...drop.getInputProps()} />
-      <input
+      <HiddenFileInput
         ref={fileInputRef}
-        type="file"
         accept=".pdf,application/pdf"
         multiple
-        className="sr-only"
         aria-label={t("PDF 파일 여러 개 선택")}
-        onChange={(event) => {
-          const picked = Array.from(event.target.files ?? []);
-          event.target.value = "";
-          if (picked.length) {
-            uploadQueue.enqueueCapture(picked, {
-              researchId,
-              folderId: uploadFolder,
-              forceReview: true,
-            });
-          }
-        }}
+        onFiles={(picked) =>
+          uploadQueue.enqueueCapture(picked, {
+            researchId,
+            folderId: uploadFolder,
+            forceReview: true,
+          })
+        }
       />
       <PageHeader
         title={t("원고")}
+        description={
+          phone
+            ? t(
+                "휴대폰에서는 읽고 메모할 수 있어요. 수정은 PC에서 해 주세요.",
+              )
+            : undefined
+        }
         actions={
-          <>
-            <DropdownMenu>
-              <DropdownMenuTrigger>
-                <Button variant="outline">
-                  <Icon name="upload" size={16} />
-                  {t("올리기")}
-                  <Icon name="chevron-down" size={14} />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onSelect={() => fileInputRef.current?.click()}
-                >
-                  <Icon name="upload" size={15} />
-                  {t("PDF 고르기")}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onSelect={() =>
-                    uploader.start({ folderId: uploadFolder, mode: "link" })
-                  }
-                >
-                  <Icon name="link" size={15} />
-                  {t("웹 링크 추가")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button onClick={() => setCreating(true)}>
-              <Icon name="plus" size={16} />
-              {t("새 글")}
+          phone ? (
+            <Button variant="soft" onClick={() => fileInputRef.current?.click()}>
+              <Icon name="upload" size={16} />
+              {t("PDF 첨부")}
             </Button>
-          </>
+          ) : (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  <Button variant="outline">
+                    <Icon name="upload" size={16} />
+                    {t("올리기")}
+                    <Icon name="chevron-down" size={14} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onSelect={() => fileInputRef.current?.click()}
+                  >
+                    <Icon name="upload" size={15} />
+                    {t("PDF 고르기")}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      uploader.start({ folderId: uploadFolder, mode: "link" })
+                    }
+                  >
+                    <Icon name="link" size={15} />
+                    {t("웹 링크 추가")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button onClick={() => setCreating(true)}>
+                <Icon name="plus" size={16} />
+                {t("새 글")}
+              </Button>
+            </>
+          )
         }
       />
       <div className="docs-layout" data-preview={preview ? "" : undefined}>
@@ -473,18 +487,18 @@ export function DocsPage() {
         <section className="docs-main" aria-label={heading}>
           {/* 메뉴 이름 '원고'가 화면 제목(h1)이고, 지금 고른 분류·폴더는 이 구역 제목이에요(DR-NAV-01). */}
           <h2 className="docs-head">{heading}</h2>
-          <FileDropzone
-            className="docs-drop-hint"
-            label={drop.isDragActive
-              ? folderTitle
+          {drop.isDragActive && (
+            <FileDropzone
+              className="docs-drop-hint"
+              label={folderTitle
                 ? t("놓으면 ‘{folder}’ 폴더에 추가할 PDF를 확인해요", { folder: folderTitle })
-                : t("놓으면 추가할 PDF를 확인해요")
-              : t("PDF 올리기")}
-            hint={t("PDF 파일 · 500MB 이하")}
-            compact
-            dragging={drop.isDragActive}
-            onPick={() => fileInputRef.current?.click()}
-          />
+                : t("놓으면 추가할 PDF를 확인해요")}
+              hint={t("PDF 파일 · 500MB 이하")}
+              compact
+              dragging
+              onPick={() => fileInputRef.current?.click()}
+            />
+          )}
           <div className="docs-filters">
             <SearchField
               className="docs-search"
@@ -518,7 +532,7 @@ export function DocsPage() {
               value={sort}
               onChange={(value) => set({ sort: value === "name" ? "name" : null })}
               options={[
-                { value: "recent", label: t("최근 고친 순") },
+                { value: "recent", label: t("최근 수정순") },
                 { value: "name", label: t("이름순") },
               ]}
             />
@@ -615,7 +629,15 @@ export function DocsPage() {
                   ? t("검색 결과가 없어요.")
                   : archivedView
                     ? t("보관한 글이나 자료가 없어요.")
-                    : t("아직 글이나 자료가 없어요.")}
+                    : folderTitle
+                      ? t("이 폴더가 비어 있어요.")
+                      : kind === "writing"
+                        ? phone
+                          ? t("PC에서 쓴 글이 여기에 보여요.")
+                          : t("아직 작성한 글이 없어요.")
+                        : kind === "material"
+                          ? t("아직 등록한 자료가 없어요.")
+                          : t("아직 글이나 자료가 없어요.")}
               </p>
               {query ||
               type ||
@@ -632,7 +654,7 @@ export function DocsPage() {
                 </Button>
               ) : (
                 !archivedView &&
-                (kind === "writing" ? (
+                (kind === "writing" && !phone ? (
                   <Button
                     variant="outline"
                     size="sm"

@@ -1,4 +1,5 @@
-import { dateLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatDate, todayKey } from "@/lib/datetime";
 import {
   createContext,
   useContext,
@@ -14,7 +15,15 @@ import { useWorkspace } from "@/lib/workspace";
 import { friendlyErrorWith } from "@/lib/supabase";
 import { microphoneErrorMessage } from "@/lib/recording-errors";
 import { uploadPrivate } from "@/lib/experience";
-import { recordBase, type Recording } from "@/lib/domain";
+import { recordBase, uid, type Recording } from "@/lib/domain";
+import {
+  appendRecoveryChunk,
+  clearRecovery,
+  findRecovery,
+  loadRecoveryAudio,
+  saveRecoveryMeta,
+  type RecoveryMeta,
+} from "@/lib/recording-recovery";
 import {
   KoreanLiveSpeech,
   recognitionConstructor,
@@ -53,6 +62,16 @@ export interface RecorderSession {
   meetingId: string;
 }
 
+/** 저장 단계 하나의 상태(07 3단계: 녹음·원문·고친 글을 나눠 보여 줌) */
+export type SaveStep = "waiting" | "saving" | "done" | "failed";
+
+export interface SaveSteps {
+  /** 음성 파일 올리기와 녹음 기록 */
+  audio: SaveStep;
+  /** 받아쓴 원문과 고친 글(함께 저장). 받아쓴 글이 없으면 null */
+  transcript: SaveStep | null;
+}
+
 export interface RecorderValue {
   /** 녹음이 붙은 미팅. 대기 중이면 null */
   session: RecorderSession | null;
@@ -85,6 +104,16 @@ export interface RecorderValue {
   discard(): void;
   store(): Promise<void>;
   reconnectSpeech(): void;
+  /** 마이크를 열지 못해 시작하지 못했는지. 이때 '메모로 시작'을 함께 보여 줘요. */
+  micFailed: boolean;
+  /** 저장 단계별 상태(저장 중·실패 때 무엇이 끝났는지 나눠 보여 줌) */
+  saveSteps: SaveSteps;
+  /** 이 브라우저에 남은, 저장하지 못한 녹음(창이 닫히거나 끊긴 뒤) */
+  recovery: RecoveryMeta | null;
+  /** 남은 녹음을 불러와 바로 올립니다. 실패하면 저장 전 상태로 남아요. */
+  recover(): Promise<void>;
+  /** 남은 녹음을 지웁니다. */
+  dropRecovery(): Promise<void>;
   /** [지금 표시](04 §6.2)로 기억한 시각 수 */
   moments: number;
   /** 지금 시각을 기억합니다. 저장할 때 그 시각의 전사 문장에 형광펜을 칠해요. */
@@ -154,7 +183,13 @@ export function RecordingProvider({
     [speech, setSpeech] = useState<SpeechSnapshot>(emptySpeech),
     [transcript, setTranscript] = useState(""),
     [alert, setAlert] = useState<RecorderAlert>(null),
-    [panelVisible, setPanelVisible] = useState(false);
+    [panelVisible, setPanelVisible] = useState(false),
+    [micFailed, setMicFailed] = useState(false),
+    [saveSteps, setSaveSteps] = useState<SaveSteps>({
+      audio: "waiting",
+      transcript: null,
+    }),
+    [recovery, setRecovery] = useState<RecoveryMeta | null>(null);
   const media = useRef<MediaRecorder | null>(null),
     stream = useRef<MediaStream | null>(null),
     ctx = useRef<AudioContext | null>(null),
@@ -171,9 +206,41 @@ export function RecordingProvider({
     captured = useRef<SpeechSnapshot>(emptySpeech()),
     momentList = useRef<number[]>([]),
     sessionRef = useRef<RecorderSession | null>(null),
+    blobRef = useRef<Blob | null>(null),
+    recoveryId = useRef<string | null>(null),
+    chunkSeq = useRef(0),
+    speechText = useRef(""),
     clock = useRef({ elapsed: 0, started: 0 }),
     silence = useRef<SilenceState>(silenceStart(0));
   sessionRef.current = session;
+  speechText.current = speech.text;
+  // 저장은 마지막 글을 읽어야 해요(복구한 녹음은 같은 순간에 글을 채우고 바로 저장해요).
+  const transcriptRef = useRef(transcript);
+  transcriptRef.current = transcript;
+
+  function putBlob(next: Blob | null) {
+    blobRef.current = next;
+    setBlob(next);
+  }
+  /** 이 녹음의 복구 조각을 지웁니다(저장했거나 버렸을 때). */
+  function forgetRecovery() {
+    const id = recoveryId.current;
+    recoveryId.current = null;
+    if (id) void clearRecovery(id).catch(() => undefined);
+  }
+
+  // 지난번에 저장하지 못한 녹음이 이 브라우저에 남아 있으면 알려 줘요.
+  useEffect(() => {
+    let alive = true;
+    void findRecovery(user.id)
+      .then((meta) => {
+        if (alive && meta) setRecovery(meta);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [user.id]);
 
   function elapsedMs() {
     return (
@@ -231,7 +298,9 @@ export function RecordingProvider({
     if (media.current && media.current.state !== "inactive")
       media.current.stop();
     releaseDevices();
-    setBlob(null);
+    forgetRecovery();
+    setMicFailed(false);
+    putBlob(null);
     setState("idle");
     setSpeech(emptySpeech());
     setTranscript("");
@@ -269,12 +338,42 @@ export function RecordingProvider({
 
   useEffect(() => {
     if (state !== "recording") return;
+    let kept = -1;
     const timer = setInterval(() => {
       const n = elapsed();
       setSeconds(n);
       if (n >= MAX_RECORDING_SECONDS) stop();
+      // 복구용 경과 시간·받아쓴 글은 5초마다 남겨요.
+      const id = recoveryId.current;
+      const target = sessionRef.current;
+      if (id && target && n - kept >= 5) {
+        kept = n;
+        void saveRecoveryMeta({
+          ...recoveryMetaBase(id, target),
+          seconds: n,
+          transcript: speechText.current,
+        }).catch(() => undefined);
+      }
     }, 500);
     return () => clearInterval(timer);
+  }, [state]);
+
+  // 휴대폰이 화면을 끄거나 다른 앱으로 가면 지금까지의 음성을 바로 조각으로 내보내 복구에 남겨요.
+  useEffect(() => {
+    if (state !== "recording" && state !== "paused") return;
+    const flush = () => {
+      if (
+        document.visibilityState === "hidden" &&
+        media.current?.state === "recording"
+      )
+        media.current.requestData();
+    };
+    document.addEventListener("visibilitychange", flush);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", flush);
+      window.removeEventListener("pagehide", flush);
+    };
   }, [state]);
 
   // 10초 넘게 조용하면 경고하고, 다시 소리가 나면 바로 거둬요.
@@ -354,9 +453,24 @@ export function RecordingProvider({
     }
   }
 
+  function recoveryMetaBase(id: string, target: RecorderSession) {
+    return {
+      id,
+      userId: user.id,
+      researchId: target.researchId,
+      meetingId: target.meetingId,
+      mimeType: (media.current?.mimeType || "audio/webm").split(";")[0],
+      startedAt: recordingConsent.current,
+      seconds: 0,
+      transcript: "",
+      liveText: Boolean(recognitionConsent.current),
+    } satisfies RecoveryMeta;
+  }
+
   async function begin(next: RecorderSession, liveText: boolean) {
     const speechSupported = Boolean(recognitionConstructor());
     setState("starting");
+    setMicFailed(false);
     setError("");
     setAlert(null);
     setSession(next);
@@ -393,7 +507,8 @@ export function RecordingProvider({
       record.current = null;
       uploaded.current = false;
       linked.current = false;
-      setBlob(null);
+      putBlob(null);
+      setSaveSteps({ audio: "waiting", transcript: null });
       setSpeech(emptySpeech());
       setTranscript("");
       captured.current = emptySpeech();
@@ -411,8 +526,19 @@ export function RecordingProvider({
           },
           elapsedMs,
         );
+      const keepId = uid();
+      recoveryId.current = keepId;
+      chunkSeq.current = 0;
+      void saveRecoveryMeta(recoveryMetaBase(keepId, next)).catch(
+        () => undefined,
+      );
       m.ondataavailable = (e) => {
-        if (e.data.size) chunks.current.push(e.data);
+        if (!e.data.size) return;
+        chunks.current.push(e.data);
+        if (recoveryId.current === keepId)
+          void appendRecoveryChunk(keepId, chunkSeq.current++, e.data).catch(
+            () => undefined,
+          );
       };
       m.onstop = async () => {
         releaseDevices();
@@ -429,7 +555,7 @@ export function RecordingProvider({
         captured.current = final;
         setSpeech(final);
         setTranscript(final.text);
-        setBlob(new Blob(chunks.current, { type: m.mimeType.split(";")[0] }));
+        putBlob(new Blob(chunks.current, { type: m.mimeType.split(";")[0] }));
         setState("review");
       };
       m.onerror = () => {
@@ -452,7 +578,9 @@ export function RecordingProvider({
       if (media.current && media.current.state !== "inactive")
         media.current.stop();
       generation.current++;
+      forgetRecovery();
       setError(microphoneErrorMessage(e));
+      setMicFailed(true);
       setState("idle");
     }
   }
@@ -500,13 +628,17 @@ export function RecordingProvider({
       ...b,
       meetingId: target.meetingId,
       title: t("미팅 녹음 · {date}", {
-        date: new Date().toLocaleDateString(dateLocale()),
+        date: formatDate(todayKey(), {
+          year: "numeric",
+          month: "numeric",
+          day: "numeric",
+        }),
       }),
       storagePath: `${user.id}/${target.researchId}/${b.id}.${ext}`,
       fileName: t("미팅녹음.{ext}", { ext }),
       mimeType: type,
       size: current.size,
-      duration: seconds,
+      duration: elapsed(),
       consentAt: recordingConsent.current,
       visibility,
       ...(segmentTimes ? { segmentTimes } : {}),
@@ -515,15 +647,23 @@ export function RecordingProvider({
 
   async function store() {
     const target = sessionRef.current;
-    if (!blob?.size || !target) return;
+    const current = blobRef.current;
+    if (!current?.size || !target) return;
+    const text = transcriptRef.current;
+    const hasText = Boolean(recognitionConsent.current || text.trim());
     setState("uploading");
     setError("");
+    setSaveSteps({
+      audio: linked.current ? "done" : "saving",
+      transcript: hasText ? "waiting" : null,
+    });
+    let step: keyof SaveSteps = "audio";
     try {
-      const r = record.current ?? newRecord(blob, target);
+      const r = record.current ?? newRecord(current, target);
       record.current = r;
       if (!uploaded.current) {
         await uploadPrivate(
-          new File([blob], r.fileName, { type: r.mimeType }),
+          new File([current], r.fileName, { type: r.mimeType }),
           r.storagePath,
           mode,
           setProgress,
@@ -532,7 +672,7 @@ export function RecordingProvider({
       }
       const marks = momentList.current.length
         ? momentMarks(
-            transcript,
+            text,
             captured.current.segments,
             momentList.current,
             r.transcriptMarks,
@@ -545,12 +685,17 @@ export function RecordingProvider({
       });
       record.current = saved;
       linked.current = true;
-      if (recognitionConsent.current || transcript.trim()) {
+      step = "transcript";
+      setSaveSteps({
+        audio: "done",
+        transcript: hasText ? "saving" : null,
+      });
+      if (hasText) {
         const savedTranscript = await saveLiveTranscript(
           {
             recording_id: r.id,
             raw_segments: plainSegments(captured.current.segments),
-            edited_text: transcript,
+            edited_text: text,
             consent_at: recognitionConsent.current ?? r.consentAt,
             warnings: captured.current.warnings,
             revision: 0,
@@ -564,10 +709,12 @@ export function RecordingProvider({
           savedTranscript,
         );
       }
-      const hadText = Boolean(recognitionConsent.current || transcript.trim());
+      const hadText = hasText;
       recognition.current?.dispose();
       recognition.current = null;
-      setBlob(null);
+      forgetRecovery();
+      putBlob(null);
+      setSaveSteps({ audio: "waiting", transcript: null });
       setState("idle");
       setProgress(null);
       setSpeech(emptySpeech());
@@ -579,6 +726,7 @@ export function RecordingProvider({
         hadText ? t("녹음과 받아쓴 글을 저장했어요") : t("녹음을 저장했어요"),
       );
     } catch (e) {
+      setSaveSteps((steps) => ({ ...steps, [step]: "failed" }));
       setError(
         friendlyErrorWith(
           e,
@@ -591,6 +739,49 @@ export function RecordingProvider({
       );
       setState("review");
     }
+  }
+
+  async function recover() {
+    const meta = recovery;
+    if (!meta || state !== "idle") return;
+    try {
+      const audio = await loadRecoveryAudio(meta);
+      if (!audio.size) throw new Error(t("남은 녹음 조각이 없어요."));
+      generation.current++;
+      recoveryId.current = meta.id;
+      record.current = null;
+      uploaded.current = false;
+      linked.current = false;
+      recordingConsent.current = meta.startedAt;
+      recognitionConsent.current =
+        meta.liveText || meta.transcript.trim() ? meta.startedAt : null;
+      captured.current = { ...emptySpeech(), text: meta.transcript };
+      clock.current = { elapsed: meta.seconds * 1000, started: 0 };
+      clearMoments();
+      setSession({ researchId: meta.researchId, meetingId: meta.meetingId });
+      sessionRef.current = {
+        researchId: meta.researchId,
+        meetingId: meta.meetingId,
+      };
+      setSeconds(meta.seconds);
+      setSpeech(captured.current);
+      setTranscript(meta.transcript);
+      transcriptRef.current = meta.transcript;
+      setVisibility("private");
+      putBlob(audio);
+      setRecovery(null);
+      setState("review");
+    } catch (e) {
+      setError(friendlyErrorWith(e, t("남은 녹음을 불러오지 못했어요.")));
+      return;
+    }
+    await store();
+  }
+
+  async function dropRecovery() {
+    const meta = recovery;
+    setRecovery(null);
+    if (meta) await clearRecovery(meta.id).catch(() => undefined);
   }
 
   const value: RecorderValue = {
@@ -608,6 +799,11 @@ export function RecordingProvider({
     setVisibility,
     recognitionOn: Boolean(recognitionConsent.current),
     alert,
+    micFailed,
+    saveSteps,
+    recovery,
+    recover,
+    dropRecovery,
     uploaded: uploaded.current,
     linked: linked.current,
     panelVisible,

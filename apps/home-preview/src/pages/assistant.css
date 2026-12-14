@@ -413,7 +413,7 @@
     max-width: 512px;
     margin-inline: auto;
     padding: var(--spacing-4);
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--semantic-surface-neutral-secondary);
   }
   .ai-composer {
@@ -687,7 +687,7 @@
   .candidate-overview-row blockquote {
     margin-top: 10px;
     padding: 10px 12px;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2-lineHeight);
@@ -834,7 +834,7 @@
     min-height: 44px;
     padding: var(--spacing-6) var(--spacing-6) var(--spacing-6)
       var(--spacing-12);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--selected-fill);
     color: var(--semantic-foreground-brand-primary);
     font-size: var(--typography-body2-fontSize);
@@ -977,7 +977,7 @@
   }
   @media (max-width: 767px) {
     .ai-chat-main {
-      /* 아래 탭바(--dock-height)만큼 빼야 입력창이 탭바 뒤로 숨지 않습니다(QA 묶음 2). */
+      /* 아래 녹음 막대(--dock-height)만큼 빼야 입력창이 막대 뒤로 숨지 않습니다(QA 묶음 2). */
       height: max(360px, calc(100dvh - 258px - var(--dock-height, 0px)));
     }
     .ai-composer {
@@ -1166,7 +1166,7 @@
     width: 100%;
     padding: var(--spacing-8) var(--spacing-10);
     border: 0;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: transparent;
     color: var(--text);
     text-align: left;
@@ -1266,7 +1266,7 @@
     margin-bottom: var(--spacing-8);
     padding: var(--spacing-8) var(--spacing-10);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--surface);
   }
   .composer-queue-head {
@@ -1307,7 +1307,7 @@
     align-items: center;
     gap: var(--spacing-8);
     padding: var(--spacing-6) var(--spacing-8);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
   }
   .composer-queue-num {
@@ -1395,7 +1395,7 @@
     width: min(304px, calc(100vw - 32px));
     padding: var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--surface-raised);
     box-shadow: var(--semantic-elevation-shadow-normal-medium);
   }
@@ -1678,7 +1678,7 @@
     width: min(260px, 75vw);
     padding: var(--spacing-8) var(--spacing-10);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-raised);
     box-shadow: var(--semantic-elevation-shadow-normal-medium);
     text-align: left;
@@ -1717,7 +1717,7 @@
     gap: var(--spacing-10);
     padding: var(--spacing-12) var(--spacing-14);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--surface);
   }
   .ai-step-card-head {
@@ -1867,7 +1867,7 @@
     gap: var(--spacing-8);
     padding: var(--spacing-10) var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--surface);
   }
   .ai-attachment-read-head {
@@ -1985,6 +1985,16 @@
   }
   .assistant-composer-wrap textarea {
     resize: none;
+  }
+  /* 입력 칸 틀(시안 A): Kokonut 원본의 ring 그림자가 계산 단계에서 none이 되어, 밝게에서 흰 칸이 흰 옆 창에 묻혔습니다.
+     그림자 대신 1px 선을 직접 그립니다. 초점이 들어오면 다른 선택 상자와 같은 파란 선으로 바꿔 어디에 쓰는지 보이게 합니다. */
+  .assistant-composer-wrap div:has(> textarea) {
+    border: 1px solid var(--line);
+  }
+  .assistant-composer-wrap div:has(> textarea:focus-visible) {
+    border-color: var(--selected-line);
+    outline: 1px solid var(--focus-ring);
+    outline-offset: 0;
   }
   .assistant-composer-wrap textarea::placeholder {
     white-space: nowrap;
@@ -2105,15 +2115,29 @@
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    padding: 8px 4px 0;
+    gap: var(--spacing-4) var(--spacing-8);
+    padding: var(--spacing-8) 0 0;
     color: var(--text-tertiary);
+    overflow-wrap: anywhere;
     font-size: var(--typography-caption1-fontSize);
   }
   .assistant-linked-sources button {
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--spacing-32);
+    padding-inline: var(--spacing-8);
+    border-radius: var(--radius-8);
     color: var(--text-secondary);
     background: transparent;
     border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+  .assistant-linked-sources button:is(:hover, :focus-visible):enabled {
+    background: var(--hover-fill);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   .assistant-linked-sources button:disabled {
     opacity: 0.5;
@@ -2229,7 +2253,7 @@
     opacity: 1;
   }
   .assistant-prompts button:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus, var(--brand));
+    outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
   }
   .assistant-prompts button:active {
@@ -2268,7 +2292,7 @@
     min-height: 52px;
     padding: var(--spacing-8);
     border-bottom: 0;
-    border-radius: var(--radius-10, 10px);
+    border-radius: var(--radius-8);
     font-weight: 500;
   }
   .assistant-prompts button:hover,
@@ -2292,5 +2316,42 @@
   .assistant-prompts button > svg:last-child {
     opacity: 1;
     color: var(--text-tertiary);
+  }
+}
+
+/* 12-14 시안 A(D-DS-17): 도우미 첫 화면 — 가운데 물음표 마스코트 · 인사 · 한 줄 안내,
+   그 아래 예시 질문은 앞 아이콘 칸 없이 글자와 › 만 있는 행입니다. */
+@layer margin {
+  .assistant-welcome {
+    padding: var(--spacing-32) 0 var(--spacing-16);
+  }
+  .assistant-welcome .assistant-welcome-mascot {
+    align-self: center;
+  }
+  .assistant-welcome .assistant-welcome-title {
+    margin: var(--spacing-16) var(--spacing-8) var(--spacing-6);
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    line-height: var(--typography-headline2-lineHeight);
+    letter-spacing: var(--typography-headline2-letterSpacing);
+    font-weight: 700;
+    text-align: center;
+  }
+  .assistant-welcome .assistant-welcome-note {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    text-align: center;
+  }
+  .assistant-welcome .assistant-prompts {
+    margin-top: var(--spacing-24);
+  }
+  .assistant-prompts button {
+    min-height: 48px;
+    padding: var(--spacing-8) var(--spacing-12);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
 }

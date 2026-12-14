@@ -51,7 +51,7 @@ test("원고 탭을 바꿨다가 돌아오면 본문을 읽던 위치로 복원�
   }));
   const prefix = `/r/${RESEARCH_ID}/docs/w/`;
   await page.goto(prefix + second.id);
-  const tabs = page.getByRole("navigation", { name: "열어 둔 글·자료" });
+  const tabs = page.getByRole("navigation", { name: "열어 둔 글과 자료" });
   await expect(tabs.getByRole("link", { name: second.title })).toBeVisible();
   await page.goto(prefix + first.id);
   await expect(page.locator(".rms-document-editor > p")).toHaveCount(50);
@@ -298,7 +298,7 @@ test("자료 창과 전체 목록에서 폴더·스크롤·행 초점으로 돌�
   expect(beforeOpen).toBeGreaterThan(0);
   await link.click();
   await page
-    .getByRole("navigation", { name: "열어 둔 글·자료" })
+    .getByRole("navigation", { name: "열어 둔 글과 자료" })
     .getByRole("link", { name: "목록", exact: true })
     .click();
   await expect(page).toHaveURL(/folder=test-folder&q=/);
@@ -368,7 +368,7 @@ test("PDF 탭으로 돌아오면 고른 버전과 쪽을 다시 연다", async (
   }));
   const docs = `/r/${RESEARCH_ID}/docs`;
   await page.goto(docs + "/w/" + document.id);
-  const tabs = page.getByRole("navigation", { name: "열어 둔 글·자료" });
+  const tabs = page.getByRole("navigation", { name: "열어 둔 글과 자료" });
   await expect(tabs.getByRole("link", { name: document.title })).toBeVisible();
   await page.goto(docs + "/m/" + material.id + "?ver=pdf-v1&page=2");
   const pageInput = page.getByRole("textbox", { name: "이동할 페이지" });

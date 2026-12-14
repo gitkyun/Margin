@@ -14,7 +14,7 @@ import type {
 import { t } from "@/lib/i18n";
 import {
   checkSupport,
-  claimHash,
+  currentSupportClaims,
   findSourcePdf,
   pdfMaterials,
   SUPPORT_CLAIM_LIMIT,
@@ -111,8 +111,7 @@ export function SupportSection({
   }));
   const support = row.support;
   const unreadablePages = support?.unreadablePages ?? [];
-  const current = new Map(claims.map((text) => [claimHash(text), text]));
-  const shown = support?.claims.filter(({ hash }) => current.has(hash)) ?? [];
+  const shown = currentSupportClaims(support, claims);
   const changed = !!support && shown.length < Math.min(claims.length, SUPPORT_CLAIM_LIMIT);
 
   async function run() {
@@ -221,7 +220,7 @@ export function SupportSection({
       {support && shown.length > 0 && unreadablePages.length > 0 && (
         <p className="citation-secondary">
           {t(
-            "텍스트를 읽지 못한 쪽: {pages}. 이 쪽의 그림·내용은 확인되지 않았어요.",
+            "{pages}쪽은 글을 읽을 수 없어 그림과 내용을 확인하지 못했어요.",
             { pages: unreadablePages.join(", ") },
           )}
         </p>

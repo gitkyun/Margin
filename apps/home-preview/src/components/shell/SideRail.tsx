@@ -28,6 +28,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { CONTACT_MAILTO } from "@/lib/contact";
 
 
 export type RailTab = SidePanelTab;
@@ -147,6 +148,25 @@ export function SideRail({
             pressed={openTab === "assistant"}
             onClick={() => onTab("assistant")}
           />
+          <RailButton
+            icon="tasks"
+            label={t("할 일")}
+            pressed={openTab === "tasks"}
+            onClick={() => onTab("tasks")}
+          />
+          <RailButton
+            icon="flag"
+            label={t("결정")}
+            pressed={openTab === "log"}
+            onClick={() => onTab("log")}
+          />
+          <RailButton
+            icon="folder"
+            label={t("자료")}
+            pressed={openTab === "materials"}
+            onClick={() => onTab("materials")}
+          />
+          {contextualItems.length > 0 && <span className="ia-rail-divider" aria-hidden="true" />}
           {contextualItems.map(({ tab, icon, label, name }) => (
             <RailButton
               key={tab}
@@ -157,46 +177,38 @@ export function SideRail({
               onClick={() => onTab(tab)}
             />
           ))}
-          <RailButton
-            icon="tasks"
-            label={t("할 일")}
-            pressed={openTab === "tasks"}
-            onClick={() => onTab("tasks")}
-          />
-          <RailButton
-            icon="flag"
-            label={t("결정·질문")}
-            pressed={openTab === "log"}
-            onClick={() => onTab("log")}
-          />
-          <RailButton
-            icon="folder"
-            label={t("원고")}
-            pressed={openTab === "materials"}
-            onClick={() => onTab("materials")}
-          />
         </>
       )}
       <span className="ia-rail-spacer" />
-      {onFeedback ? (
-        <button
-          type="button"
-          className="ia-rail-item"
-          aria-label={t("의견 보내기")}
-          onClick={onFeedback}
-        >
-          <RailFace icon="message" label={t("의견")} />
-        </button>
-      ) : (
-        <a
-          className="ia-rail-item"
-          href="mailto:admin@margin.com"
-          aria-label={t("의견 보내기")}
-        >
-          <RailFace icon="message" label={t("의견")} />
-        </a>
-      )}
       <div className="ia-rail-squares">
+        {onFeedback ? (
+          <Hint
+            label={t("의견 보내기")}
+            position={side === "left" ? "right-center" : "left-center"}
+          >
+            <button
+              type="button"
+              className="ia-rail-item ia-rail-square"
+              aria-label={t("의견 보내기")}
+              onClick={onFeedback}
+            >
+              <Icon name="message" size={18} />
+            </button>
+          </Hint>
+        ) : (
+          <Hint
+            label={t("의견 보내기")}
+            position={side === "left" ? "right-center" : "left-center"}
+          >
+            <a
+              className="ia-rail-item ia-rail-square"
+              href={CONTACT_MAILTO}
+              aria-label={t("의견 보내기")}
+            >
+              <Icon name="message" size={18} />
+            </a>
+          </Hint>
+        )}
         <LayoutMenu
           panelWidth={panelWidth}
           onResetPanelWidth={onResetPanelWidth}
@@ -234,7 +246,7 @@ function RailFace({
   return (
     <>
       <span className="ia-rail-icon">
-        <Icon name={icon} size={18} variant="fill" />
+        <Icon name={icon} size={20} variant={active ? "fill" : "line"} />
       </span>
       <span className="ia-rail-label">{label}</span>
     </>

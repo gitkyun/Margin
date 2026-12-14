@@ -17,11 +17,14 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { SHELL_MENUS, isMenuActive } from "./shell-menus";
+import { MiniRecorder } from "../recording/MiniRecorder";
 
 type WorkspaceData = ReturnType<typeof useExperience>["data"];
 
 export interface TopBarProps {
   data: WorkspaceData;
+  /** 메뉴 미리보기의 '내 남은 할 일'을 셀 때 씁니다. */
+  userId: string;
   researchId?: string;
   researchName?: string;
   incomingOnly: boolean;
@@ -33,11 +36,18 @@ export interface TopBarProps {
   onSearch: () => void;
   onNotifications: () => void;
   account: ReactNode;
+  /**
+   * 휴대폰에서 옆 창 층(연구 도우미·결정·질문·자료)을 여닫습니다. 넓은 화면은 오른쪽 아이콘 줄에서 엽니다.
+   * 휴대폰 머리에는 홈·미팅·원고 메뉴가 함께 있어 따로 '홈으로'를 두지 않습니다(시안 A).
+   */
+  assistantOpen?: boolean;
+  onAssistant?: () => void;
 }
 
 /** IA v2 상단 줄(02 §3): 로고 · 연구 이름 · 메뉴 넷 · 찾기 · 만들기 · 알림 · 계정 */
 export function TopBar({
   data,
+  userId,
   researchId,
   researchName,
   incomingOnly,
@@ -46,6 +56,8 @@ export function TopBar({
   onSearch,
   onNotifications,
   account,
+  assistantOpen = false,
+  onAssistant,
 }: TopBarProps) {
   const location = useLocation();
   const inResearch = !!researchId && !!researchName;
@@ -80,6 +92,7 @@ export function TopBar({
                 menu.label,
                 data,
                 researchId,
+                userId,
               );
               const active = isMenuActive(menu, researchId, location.pathname);
               return (
@@ -107,6 +120,10 @@ export function TopBar({
             })}
           </nav>
         )}
+      </div>
+      {/* D8: 넓은 화면의 녹음 막대는 상단 막대 가운데에 둡니다(휴대폰은 아래 막대). */}
+      <div className="ia-topbar-recorder">
+        <MiniRecorder placement="top" />
       </div>
       <div className="ia-topbar-actions">
         <Hint label={searchLabel} shortcut="⌘K" position="bottom-end">
@@ -146,6 +163,20 @@ export function TopBar({
             {totalUnread > 0 && <i />}
           </button>
         </Hint>
+        {onAssistant && (
+          <span className="ia-phone-only">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="ia-topbar-panel-trigger"
+              // 이름이 상태를 말해요(시안 A의 옆 창 단추와 같은 방식). 눌림 상태를 함께 두면 '열기, 눌림'처럼 겹쳐 읽혀요.
+              aria-label={assistantOpen ? t("옆 창 닫기") : t("옆 창 열기")}
+              onClick={onAssistant}
+            >
+              <Icon name="panel" size={18} active={assistantOpen} />
+            </Button>
+          </span>
+        )}
         {account}
       </div>
     </header>

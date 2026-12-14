@@ -25,9 +25,6 @@ vi.mock("@/components/PdfViewer", () => ({
   PdfViewer: () => null,
 }));
 
-vi.mock("@/pages/reviews/ReviewNotifyBar", () => ({
-  ReviewNotifyBar: () => null,
-}));
 
 vi.mock("@/lib/use-media-query", () => ({
   useMediaQuery: () => false,

@@ -163,7 +163,7 @@ export function PaperTranslateSidePanel({
       );
       const answer = result.answer?.trim();
       if (!answer) {
-        throw new Error(t("번역·요약 결과를 만들지 못했어요."));
+        throw new Error(t("번역문과 요약을 만들지 못했어요."));
       }
       setResults((prev) => ({ ...prev, [key]: answer }));
       void refresh().catch(() => undefined);
@@ -200,19 +200,20 @@ export function PaperTranslateSidePanel({
     return (
       <section
         className="paper-translate-panel"
-        aria-label={t("논문 번역·요약")}
+        aria-label={t("논문 번역")}
       >
-        <div className="paper-translate-head">
-          <h2>{t("논문 번역·요약")}</h2>
+        <div className="paper-translate-head panel-head">
+          <h2>{t("논문 번역")}</h2>
           <div className="paper-translate-head-meta">
-            <PanelModeActions iconSize={16} />
+            <PanelModeActions />
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={t("사이드 창 닫기")}
+              className="ia-panel-close"
+              aria-label={t("논문 번역 창 닫기")}
               onClick={onClose}
             >
-              <Icon name="close" size={16} />
+              <Icon name="close" size={18} />
             </Button>
           </div>
         </div>
@@ -243,7 +244,7 @@ export function PaperTranslateSidePanel({
     if (!activeText) return;
     try {
       await navigator.clipboard.writeText(activeText);
-      toast.success(t("번역·요약 결과를 복사했어요."));
+      toast.success(t("번역문과 요약을 복사했어요."));
     } catch {
       toast.error(t("복사하지 못했어요. 본문을 직접 선택해 복사해 주세요."));
     }
@@ -268,30 +269,31 @@ export function PaperTranslateSidePanel({
 
   const ctaLabel =
     scope === "page"
-      ? t("{page}쪽 번역·요약", { page: currentPage })
+      ? t("{page}쪽 번역과 요약", { page: currentPage })
       : scope === "selection"
         ? t("선택 문단 번역")
-        : t("전체 번역·요약");
+        : t("전체 번역과 요약");
 
   return (
     <section
       className="paper-translate-panel"
-      aria-label={t("논문 번역·요약")}
+      aria-label={t("논문 번역")}
     >
-      <div className="paper-translate-head">
-        <h2>{t("논문 번역·요약")}</h2>
+      <div className="paper-translate-head panel-head">
+        <h2>{t("논문 번역")}</h2>
         <div className="paper-translate-head-meta">
           <span className="paper-translate-page-badge">
             v{version.number} · {t("{page}쪽", { page: currentPage })}
           </span>
-          <PanelModeActions iconSize={16} />
+          <PanelModeActions />
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={t("사이드 창 닫기")}
+            className="ia-panel-close"
+            aria-label={t("논문 번역 창 닫기")}
             onClick={onClose}
           >
-            <Icon name="close" size={16} />
+            <Icon name="close" size={18} />
           </Button>
         </div>
       </div>
@@ -358,12 +360,12 @@ export function PaperTranslateSidePanel({
             <Spinner size={15} />
             <p>
               {scope === "page"
-                ? t("{page}쪽을 학술 한국어로 번역·요약하고 있어요.", {
+                ? t("{page}쪽을 한국어 논문 문체로 번역하고 요약하는 중이에요.", {
                     page: currentPage,
                   })
                 : scope === "selection"
                   ? t("선택한 문단을 번역하고 핵심을 정리하고 있어요.")
-                  : t("논문 전체를 읽고 번역·요약하고 있어요.")}
+                  : t("논문 전체를 읽고 번역문과 요약을 만들고 있어요.")}
             </p>
           </div>
           <Button
@@ -402,10 +404,10 @@ export function PaperTranslateSidePanel({
                   text: activeText,
                   question: `${material.title} (${
                     scope === "page"
-                      ? t("{page}쪽 번역·요약", { page: currentPage })
+                      ? t("{page}쪽 번역과 요약", { page: currentPage })
                       : scope === "selection" && hasSelection
                         ? t("{page}쪽 문단 번역", { page: selectedSnippet.page })
-                        : t("번역·요약")
+                        : t("번역과 요약")
                   })`,
                   contexts: [
                     {
@@ -462,7 +464,7 @@ export function PaperTranslateSidePanel({
               : scope === "selection"
                 ? t("드래그해 고른 문단을 학술 한국어로 번역하고 용어를 정리해요.")
                 : t(
-                    "논문 전체의 연구 목적·방법·결과를 요약하고 주요 내용을 번역해요. 스캔 PDF도 읽을 수 있어요.",
+                    "연구 목적과 방법, 결과를 요약하고 주요 내용을 번역해요. 스캔한 PDF도 읽을 수 있어요.",
                   )}
           </p>
           <Button

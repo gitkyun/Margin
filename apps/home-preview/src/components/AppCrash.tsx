@@ -3,6 +3,7 @@ import { useRouteError } from "react-router-dom";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 /**
  * 화면을 그리다 예외가 났을 때 흰 화면 대신 보여 주는 안내(라우터 errorElement).
@@ -22,7 +23,8 @@ export function AppCrash() {
       <h1>{t("화면을 표시하지 못했어요")}</h1>
       <p>
         {t(
-          "저장한 기록은 그대로 있어요. 새로고침해도 같은 문제가 계속되면 admin@margin.com으로 알려 주세요.",
+          "저장한 기록은 그대로 있어요. 새로고침해도 같은 문제가 계속되면 {email}로 알려 주세요.",
+          { email: CONTACT_EMAIL },
         )}
       </p>
       <Button onClick={() => window.location.reload()}>{t("새로고침")}</Button>

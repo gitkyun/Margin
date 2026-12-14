@@ -1654,7 +1654,7 @@ export function InclusiveDesignPage({ go }: { go?: (route: string) => void }) {
             <div>
               <span className="dsf-b-focus-sample">교수님께 보내기</span>
             </div>
-            <span className="dsf-b-meta">2px --semantic-line-brand-focus</span>
+            <span className="dsf-b-meta">2px --focus-ring</span>
           </div>
         </div>
       </Preview>
@@ -1740,7 +1740,7 @@ export function InclusiveDesignPage({ go }: { go?: (route: string) => void }) {
                 "터치·모바일 화면 최소 누름 영역",
               ],
               [
-                <CopyToken key="a-focus" token="--semantic-line-brand-focus" />,
+                <CopyToken key="a-focus" token="--focus-ring" />,
                 <code key="a-focus-v">2px solid</code>,
                 "키보드 초점(focus-visible) 테두리, 겹침 층 없이 모든 상태와 결합",
               ],

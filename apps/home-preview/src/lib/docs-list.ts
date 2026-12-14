@@ -161,3 +161,15 @@ export function documentOutline(content: unknown, limit = 12): string[] {
   walk(content);
   return out;
 }
+
+/** 자료 보기 주소(05 §4): 그 버전의 그 쪽을 엽니다. 첫 쪽이면 `page`를 붙이지 않아요. */
+export function materialPageHref(
+  researchId: string,
+  materialId: string,
+  versionId: string,
+  page?: number,
+): string {
+  const params = new URLSearchParams({ ver: versionId });
+  if (page && page > 1) params.set("page", String(page));
+  return `/r/${researchId}/docs/m/${materialId}?${params}`;
+}

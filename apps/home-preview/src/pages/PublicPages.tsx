@@ -11,6 +11,7 @@ import { Link, useSearchParams, useLocation } from "react-router-dom";
 import { Icon } from "@/components/icons";
 import { Disclosure } from "@/components/ui/disclosure";
 import { t } from "@/lib/i18n";
+import { safeNext } from "@/lib/social-login";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { CloudShader } from "@/components/marketing/CloudShader";
 import { CoverText, RevealLine } from "@/components/marketing/TextEffects";
@@ -35,6 +36,7 @@ import { configured } from "@/lib/supabase";
 import { GuideReplay } from "@/components/GuideReplay";
 import { PRIVATE_BY_DEFAULT, PROFESSOR_VISIBILITY } from "@/lib/sharing-copy";
 import { TextLink } from "@/components/common";
+import { CONTACT_MAILTO } from "@/lib/contact";
 
 /** 히어로 제목 등장(최대 600ms)이 끝난 뒤에 시작 버튼 강조를 돌립니다. */
 const HERO_SETTLE_MS = 700;
@@ -56,7 +58,7 @@ const INTRO_FAQ: readonly FaqItem[] = [
   [
     t("어떻게 가입하나요?"),
     configured
-      ? t("초대 없이 이메일이나 카카오로 가입할 수 있어요. 이메일로 가입하면 확인 메일을 한 번 받아요.")
+      ? t("초대 없이 이메일이나 카카오로 가입할 수 있어요.")
       : t("현재는 가입 과정을 미리 볼 수 있어요."),
   ],
 ];
@@ -66,7 +68,7 @@ const GUIDE_FAQ: readonly FaqItem[] = [
   [
     t("동료와 함께 쓰려면 어떻게 하나요?"),
     t(
-      "연구 설정에서 마진 계정이 있는 동료를 초대하세요. 동료가 수락하면 공동 기록과 할 일, 일정 조율을 함께 쓸 수 있어요. 개인 메모와 AI 대화는 자동으로 공개되지 않아요.",
+      "연구 설정에서 초대 링크를 만들어 동료에게 전달해 주세요. 동료가 수락하면 공동 기록과 할 일, 일정 조율을 함께 쓸 수 있어요. 개인 메모와 AI 대화는 자동으로 공개되지 않아요.",
     ),
   ],
   [
@@ -130,6 +132,13 @@ export function PublicFrame({
   // 맨 위에서는 평평한 막대, 스크롤하면 가운데 떠 있는 유리 알약(디자인 시스템 '패딩'과 같은 방식)
   const [floating, setFloating] = useState(false);
   const location = useLocation();
+  const [params] = useSearchParams();
+  // 검토 링크로 로그인·가입 화면에 온 교수님이 위·아래의 로그인·가입 링크를 눌러도
+  // 그 검토로 돌아오게 합니다. 그냥 가입하면 연구 만들기 화면부터 나와요(07 3-1의 7).
+  const reviewNext = safeNext(params.get("next"));
+  const returnTo = reviewNext.startsWith("/reviews/")
+    ? `?next=${encodeURIComponent(reviewNext)}`
+    : "";
   useEffect(() => {
     if (menu) header.current?.querySelector<HTMLButtonElement>(".lp-nav-trigger")?.focus();
   }, [menu]);
@@ -174,16 +183,17 @@ export function PublicFrame({
           <PublicNavigation
             open={menu}
             signedIn={signedIn}
+            returnTo={returnTo}
             onNavigate={() => setMenu(false)}
           />
           <div className="lp-nav-actions">
             {!signedIn && (
-              <Link className="lp-login" to="/login">
+              <Link className="lp-login" to={`/login${returnTo}`}>
                 {t("로그인")}
               </Link>
             )}
             <Button asChild>
-              <Link to={signedIn ? "/r" : "/signup"}>
+              <Link to={signedIn ? "/r" : `/signup${returnTo}`}>
                 {signedIn ? t("내 연구 열기") : t("시작하기")}
                 <Icon name="arrow-right" variant="thick" size={16} />
               </Link>
@@ -227,7 +237,7 @@ export function PublicFrame({
               <Link to="/">{t("서비스 소개")}</Link>
               <Link to="/features">{t("주요 기능")}</Link>
               <Link to="/pricing">{t("플랜")}</Link>
-              <a href="mailto:admin@margin.com">{t("문의")}</a>
+              <a href={CONTACT_MAILTO}>{t("문의")}</a>
               <Link to={signedIn ? "/r" : "/login"}>
                 {signedIn ? t("내 연구") : t("로그인")}
               </Link>
@@ -246,7 +256,7 @@ export function PublicFrame({
               <Link to="/privacy">{t("자료와 개인정보")}</Link>
               {/* 서비스 밖의 별도 페이지(디자인 시스템 문서)라 라우터 링크가 아닌 일반 링크 */}
               <a href="/design-system.html">{t("패딩 디자인 시스템")}</a>
-              <Link to="/signup">
+              <Link to={`/signup${returnTo}`}>
                 {configured ? t("가입하기") : t("가입 과정 미리보기")}
               </Link>
             </div>
@@ -480,7 +490,7 @@ const tourPages = [
       t("볼 위치는 확인할 곳을 안내할 뿐이에요. 보낸 파일 전체가 공유돼요."),
       t("링크를 만든 뒤 복사해서 직접 전달해요. 자동으로 보내지지 않아요."),
       t("교수님은 항목마다 ‘수정 내용 확인’ 또는 ‘추가 수정 필요’를 남기고, ‘추가 수정 필요’에는 이유를 적어요."),
-      t("다시 고친 항목은 2차, 3차 검토로 따로 쌓이고, 이전 설명·파일·응답은 그대로 남아요."),
+      t("다시 검토를 요청하면 새 회차가 생겨요. 이전 회차의 설명과 파일, 답변은 그대로 남아요."),
     ],
     note: PROFESSOR_VISIBILITY,
   },
@@ -812,7 +822,7 @@ export function InfoPage({
               ],
               [
                 t("교수님께 보이는 기록"),
-                t("교수님은 검토 요청의 항목과 파일, 연구 이름과 연구 목적·질문을 볼 수 있어요. 일정 조율에 초대하면 해당 일정도 보여요."),
+                t("교수님은 검토를 요청한 항목과 파일, 연구 이름, 연구 목적과 질문을 볼 수 있어요. 일정 조율에 초대하면 해당 일정도 볼 수 있어요."),
               ],
               [
                 t("AI 처리"),
@@ -837,7 +847,7 @@ export function InfoPage({
               [
                 t("라인 로그인과 이메일"),
                 t(
-                  "라인으로 시작하면 라인에서 이름, 프로필 사진, 이메일 주소를 받아요. 이메일 주소는 마진 계정을 만들고 확인하는 데, 그리고 검토 요청·초대 같은 서비스 알림 메일을 보내는 데에만 쓰고 광고에는 쓰지 않아요. 이메일 제공에 동의하지 않으면 라인으로 가입할 수 없어요. 받은 정보를 지우려면 문의 주소로 알려 주세요.",
+                  "라인으로 시작하면 라인에서 이름, 프로필 사진, 이메일 주소를 받아요. 이메일 주소는 마진 계정을 만들고 확인하는 데만 쓰고 광고에는 쓰지 않아요. 이메일 제공에 동의하지 않으면 라인으로 가입할 수 없어요. 받은 정보를 지우려면 문의 주소로 알려 주세요.",
                 ),
               ],
               [
@@ -849,7 +859,7 @@ export function InfoPage({
               [
                 t("가입"),
                 configured
-                  ? t("초대 없이 이메일이나 카카오로 가입할 수 있어요. 이메일로 가입하면 확인 메일을 한 번 받아요.")
+                  ? t("초대 없이 이메일이나 카카오로 가입할 수 있어요.")
                   : t("현재는 가입 과정을 미리 볼 수 있어요."),
               ],
             ]

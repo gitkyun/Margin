@@ -240,14 +240,14 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
           (inRouter ? (
             <Link
               className="mt-2 inline-flex h-8 items-center rounded-full px-3 text-xs text-[var(--brand)] hover:bg-[var(--hover-fill)]"
-              to={`/r/${recording.researchId}/meetings/${recording.meetingId}?mode=record&src=transcript#audio-${recording.id}`}
+              to={`/r/${recording.researchId}/meetings/${recording.meetingId}?tab=record&src=transcript#audio-${recording.id}`}
             >
               {t("전체 녹음으로 이동")}
             </Link>
           ) : (
             <a
               className="mt-2 inline-flex h-8 items-center rounded-full px-3 text-xs text-[var(--brand)] hover:bg-[var(--hover-fill)]"
-              href={`/r/${recording.researchId}/meetings/${recording.meetingId}?mode=record&src=transcript#audio-${recording.id}`}
+              href={`/r/${recording.researchId}/meetings/${recording.meetingId}?tab=record&src=transcript#audio-${recording.id}`}
             >
               {t("전체 녹음으로 이동")}
             </a>

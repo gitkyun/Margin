@@ -21,7 +21,8 @@ export interface WorkspaceContextValue {
   error: string | null;
   refreshError: string | null;
   refresh(): Promise<void>;
-  savePreparation(meeting: Meeting, questions: Question[]): Promise<void>;
+  /** 미팅 준비(질문·순서·준비 표시)를 저장하고 저장된 미팅을 돌려줍니다. */
+  savePreparation(meeting: Meeting, questions: Question[]): Promise<Meeting>;
   responseHistory(roundId: string): Promise<ReviewResponse[]>;
   save<K extends EntityKind>(
     kind: K,
@@ -43,6 +44,7 @@ export interface WorkspaceContextValue {
     title: string;
     professorEmail: string;
     resultIds: string[];
+    manuscriptVersionId?: string;
     requestKey?: string;
     citationSummary?: import("./scholar/citation-share").CitationShare;
   }): Promise<ReviewRequest>;
@@ -52,10 +54,25 @@ export interface WorkspaceContextValue {
     resultId: string;
     requestKey?: string;
   }): Promise<void>;
+  /**
+   * 첫 원고 항목의 다음 차수(07 3-2): 고친 PDF와 바뀐 곳을 붙입니다.
+   * `afterRoundId`는 학생이 보고 있던 최신 차수입니다. 그새 다음 차수가 생겼으면 서버가 멈춥니다.
+   */
+  recheckManuscript(input: {
+    requestId: string;
+    itemId: string;
+    afterRoundId: string;
+    versionId: string;
+    description: string;
+    location: string;
+    requestKey?: string;
+  }): Promise<void>;
   respond(input: {
     roundId: string;
     result: "confirmed" | "changes_requested";
     comment: string;
+    /** 읽던 쪽. 없으면 null로 보내 지난 값을 지웁니다. */
+    page?: number | null;
   }): Promise<void>;
   comment(input: {
     roundId: string;

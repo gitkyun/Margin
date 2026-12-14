@@ -90,6 +90,32 @@ describe("새 검토 소식과 계정별 읽음", () => {
       "/reviews/request?item=item&round=round",
     );
   });
+  it("첫 원고 1차 의견은 교수님이 본 쪽으로 알리고 그 쪽을 연다(07 3-1의 10)", () => {
+    const data = fixture();
+    data.reviews[0] = { ...data.reviews[0], firstManuscript: true };
+    data.rounds[0] = { ...data.rounds[0], number: 1 };
+    data.responses[0] = { ...data.responses[0], page: 4 };
+    const event = unreadReviewNotifications(data, student).find(
+      (e) => e.kind === "response",
+    )!;
+    expect(event.message).toBe("교수님이 4쪽에 의견을 남겼어요.");
+    expect(notificationHref(event)).toBe(
+      "/reviews/request?item=item&round=round&page=4",
+    );
+    data.responses[0] = { ...data.responses[0], page: undefined };
+    expect(
+      unreadReviewNotifications(data, student).find(
+        (e) => e.kind === "response",
+      )?.message,
+    ).toBe("교수님이 원고에 의견을 남겼어요.");
+    // 고친 원고를 다시 보낸 2차부터는 수정본 말로 알려요.
+    data.rounds[0] = { ...data.rounds[0], number: 2 };
+    expect(
+      unreadReviewNotifications(data, student).find(
+        (e) => e.kind === "response",
+      )?.message,
+    ).toBe("교수님이 추가 수정을 요청했어요.");
+  });
   it("교수는 공유받은 새 차수·다른 작성자의 답글을 볼 수 있다", () => {
     const data = fixture();
     data.researches = []; // Professor bootstrap deliberately excludes private research.
