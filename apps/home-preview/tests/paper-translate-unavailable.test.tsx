@@ -57,7 +57,7 @@ afterEach(() => {
 
 it("결과 화면에서도 AI를 쓸 수 없으면 [다시 번역]을 끄고 같은 문구를 보여 준다", async () => {
   const view = render(<PaperTranslateSidePanel onClose={() => undefined} />);
-  fireEvent.click(screen.getByRole("button", { name: /1쪽 번역·요약/ }));
+  fireEvent.click(screen.getByRole("button", { name: /1쪽 번역과 요약/ }));
   await waitFor(() => expect(screen.getByText("번역 결과")).toBeTruthy());
   const again = screen.getByRole("button", { name: "다시 번역" });
   expect((again as HTMLButtonElement).disabled).toBe(false);

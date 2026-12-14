@@ -168,7 +168,7 @@ export function TaskRow({
         },
         {
           id: "open",
-          label: t("마감일·내용 고치기"),
+          label: t("할 일 수정"),
           icon: "edit",
           onSelect: () =>
             navigate(

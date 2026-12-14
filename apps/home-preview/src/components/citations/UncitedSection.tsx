@@ -21,11 +21,11 @@ import {
 import { useWorkspace } from "@/lib/workspace";
 
 const reasonLabels = {
-  statistic: () => t("수치·통계"),
+  statistic: () => t("수치와 통계"),
   causal: () => t("인과 주장"),
   generalization: () => t("일반화"),
   prior_work: () => t("선행연구 언급"),
-  definition: () => t("정의·개념 출처"),
+  definition: () => t("정의와 개념의 출처"),
 };
 
 export function UncitedSection({

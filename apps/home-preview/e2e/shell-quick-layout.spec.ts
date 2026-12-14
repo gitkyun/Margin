@@ -54,7 +54,7 @@ test("사이드 창 머리 제목은 탭이 바뀌어도 같은 높이에 있다
   await openResearch(page);
   const rail = page.getByRole("toolbar", { name: "옆 창 열기" });
   const tops: number[] = [];
-  for (const name of ["연구 도우미", "할 일", "결정·질문"]) {
+  for (const name of ["연구 도우미", "할 일", "결정"]) {
     const tab = rail.getByRole("button", { name, exact: true });
     if ((await tab.getAttribute("aria-pressed")) !== "true") await tab.click();
     const heading = page

@@ -9,7 +9,7 @@ export function SoundSetting() {
     <section className="display-row display-sound">
       <div>
         <h3>{t("효과음")}</h3>
-        <p>{t("녹음 시작·종료, 할 일 완료, 링크 복사 때 소리가 나요.")}</p>
+        <p>{t("녹음을 시작하거나 끝낼 때, 할 일을 완료할 때, 링크를 복사할 때 소리가 나요.")}</p>
       </div>
       <Switch
         size="small"

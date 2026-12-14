@@ -83,7 +83,7 @@ export function SmartSuggestionCard({
         )}
         {candidate.requiredMaterials && (
           <dl>
-            <dt>{t("필요한 자료·할 일")}</dt>
+            <dt>{t("필요한 자료와 할 일")}</dt>
             <dd>{candidate.requiredMaterials}</dd>
           </dl>
         )}

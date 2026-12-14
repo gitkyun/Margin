@@ -181,7 +181,7 @@ export function ComparisonCreate({
         </div>
       )}
       <p className="compare-note">
-        {t("기본 열은 연구 목적·질문·방법·대상·표본 규모·주요 결과·한계·내 연구와의 관계예요. 표에서 바꿀 수 있어요.")}
+        {t("연구 목적, 질문, 방법, 대상, 표본 규모, 주요 결과, 한계, 내 연구와의 관계를 비교해요. 비교할 항목은 표에서 바꿀 수 있어요.")}
       </p>
       <Button disabled={!enough || busy} onClick={create}>
         {busy ? t("만드는 중") : t("비교표 만들기")}
@@ -572,7 +572,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
               <p className="compare-value">{cell.value || cellLabel(cell.state)}</p>
               {cellRow.unreadablePages?.length ? (
                 <p className="compare-ai">
-                  {t("텍스트를 읽지 못한 쪽: {pages}. 이 쪽의 그림·내용은 확인되지 않았어요.", {
+                  {t("{pages}쪽은 글을 읽을 수 없어 그림과 내용을 확인하지 못했어요.", {
                     pages: cellRow.unreadablePages.join(", "),
                   })}
                 </p>

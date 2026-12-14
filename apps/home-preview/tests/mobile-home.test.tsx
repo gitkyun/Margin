@@ -298,7 +298,7 @@ it.each([true, false])(
     expect(!!screen.queryByText("남은 할 일이 없어요.")).toBe(!hasTask);
     if (hasTask)
       expect(
-        screen.getByText("내 남은 할 일 1개 · 미팅에 가져갈 일 1개"),
+        screen.getByText("남은 할 일 1개 중 1개는 미팅에 포함돼요."),
       ).toBeTruthy();
   },
 );

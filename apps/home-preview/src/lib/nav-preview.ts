@@ -59,7 +59,7 @@ export function navPreview(
   switch (path) {
     case "": {
       const open = myRemainingTasks(data, researchId, userId);
-      return summary(t("내 남은 할 일 {count}개", { count: open.length }));
+      return summary(t("내 할 일 {count}개", { count: open.length }));
     }
     case "planning": {
       const planned = mine(data.milestones).filter(

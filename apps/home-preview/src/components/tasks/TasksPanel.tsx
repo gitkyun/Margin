@@ -128,38 +128,40 @@ export function TasksPanel({
 
   return (
     <section className="tasks-panel" aria-labelledby="tasks-panel-heading">
-      <header className="tasks-panel-head panel-head">
-        <h2 id="tasks-panel-heading">{t("할 일")}</h2>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("할 일 추가")}
-          onClick={startAdding}
-        >
-          <Icon name="plus" size={18} />
-        </Button>
-        <PanelModeActions />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="ia-panel-close"
-          aria-label={t("할 일 창 닫기")}
-          onClick={onClose}
-        >
-          <Icon name="close" size={18} />
-        </Button>
-      </header>
-      <div className="tasks-panel-tabs">
-        <Tabs
-          label={t("할 일 보기")}
-          value={tab}
-          onChange={(value) => setTab(value as PanelTab)}
-          options={[
-            { value: "all", label: t("모두") },
-            { value: "tasks", label: t("할 일") },
-            { value: "feedback", label: t("피드백") },
-          ]}
-        />
+      <div className="panel-toolbar">
+        <header className="tasks-panel-head panel-head">
+          <h2 id="tasks-panel-heading">{t("할 일")}</h2>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("할 일 추가")}
+            onClick={startAdding}
+          >
+            <Icon name="plus" size={18} />
+          </Button>
+          <PanelModeActions />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="ia-panel-close"
+            aria-label={t("할 일 창 닫기")}
+            onClick={onClose}
+          >
+            <Icon name="close" size={18} />
+          </Button>
+        </header>
+        <div className="tasks-panel-tabs">
+          <Tabs
+            label={t("할 일 보기")}
+            value={tab}
+            onChange={(value) => setTab(value as PanelTab)}
+            options={[
+              { value: "all", label: t("모두") },
+              { value: "tasks", label: t("할 일") },
+              { value: "feedback", label: t("피드백") },
+            ]}
+          />
+        </div>
       </div>
       <div className="tasks-panel-body">
         {adding && (

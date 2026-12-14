@@ -163,7 +163,7 @@ export function HomePage() {
           </h1>
           <p className="hm-today">{todayLine()}</p>
         </div>
-        <Link className="hm-stage-link" to={stageHref} data-tour="flow">
+        <Link className="hm-stage-link" title={stageLabel} to={stageHref} data-tour="flow">
           <span>{stageLabel}</span>
           <Icon name="chevron-right" size={16} />
         </Link>
@@ -289,7 +289,7 @@ function NextMeetingCard({
                 t("미팅을 잡거나 지난 피드백을 붙여 넣으면 여기에 정리돼요.")
               ) : (
                 <Link to={`${base}/meetings?new=review`}>
-                  {t("첫 원고가 준비됐나요? 미팅에서 검토 요청을 열어 보세요.")}
+                  {t("첫 원고 검토 요청하기")}
                 </Link>
               )}
             </p>
@@ -440,14 +440,14 @@ function NextMeetingCard({
           ) : (
             <p className="hm-col-empty">
               <Link to={`${base}/meetings/${next.id}?tab=prepare`}>
-                {t("가져갈 할 일이나 여쭤볼 것을 더해 주세요.")}
+                {t("할 일이나 질문을 추가해 주세요.")}
               </Link>
             </p>
           )}
         </section>
         <section className="hm-col" aria-labelledby="hm-said-heading">
           <div className="hm-col-head">
-            <h3 id="hm-said-heading">{t("지난번 말씀")}</h3>
+            <h3 id="hm-said-heading">{t("지난 미팅 피드백")}</h3>
             {previous && previousNumber !== undefined && (
               <Link className="hm-more" to={`${base}/meetings/${previous.id}`}>
                 {t("제{ordinal}차", { ordinal: previousNumber })}

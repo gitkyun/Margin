@@ -495,9 +495,9 @@ export const phaseTitles = [
   t("주제 정의"),
   t("선행연구"),
   t("연구 설계"),
-  t("자료 수집·분석"),
+  t("자료 수집과 분석"),
   t("집필"),
-  t("최종 수정·제출"),
+  t("최종 수정과 제출"),
 ];
 
 export interface CitationCheck extends BaseRecord {

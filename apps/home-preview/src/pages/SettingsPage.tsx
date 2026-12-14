@@ -264,7 +264,7 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
             ["appearance", "sun", t("화면 설정")],
             ["notifications", "bell", t("알림")],
             ["ai", "sparkles", t("AI 기본 설정")],
-            ["usage", "chart", t("사용량·플랜")],
+            ["usage", "chart", t("사용량")],
           ].map(([id, icon, label]) => (
             <button
               key={id}
@@ -298,7 +298,7 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
               <section className="display-row">
                 <div>
                   <h3>{t("언어")}</h3>
-                  <p>{t("언어를 바꾸면 화면을 다시 불러와요. 기록과 답장은 원문으로 보여요.")}</p>
+                  <p>{t("언어를 바꾸면 화면을 새로고침해요. 기록과 답장은 그대로예요.")}</p>
                 </div>
                 <LanguageSwitch />
               </section>
@@ -306,7 +306,7 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
               <SoundSetting />
               <p className="display-storage">
                 {mode === "preview"
-                  ? t("미리보기에서는 사이드 창 위치를 제외한 설정만 이 브라우저에 저장돼요.")
+                  ? t("미리보기 설정은 이 브라우저에만 저장돼요. 사이드 창 위치는 저장되지 않아요.")
                   : t("사이드 창 위치는 계정에, 나머지 설정은 이 브라우저에 저장돼요.")}
               </p>
             </section>
@@ -486,7 +486,7 @@ function PreferenceSettings({ kind }: { kind: "notifications" | "ai" }) {
           ) : (
             <div className="preferences-list">
               {[
-                ["review", t("검토 요청·응답·댓글")],
+                ["review", t("검토 요청과 답변, 댓글")],
                 ["assignment", t("할 일 변경")],
                 ["schedule", t("미팅 일정과 조율")],
                 ["collaboration", t("공동연구 변경")],
@@ -662,7 +662,7 @@ export function ResearchSettingsPage({
             ["basic", "file", t("기본 정보")],
             ["members", "users", t("공동연구자")],
             ["phases", "chart", t("연구 단계")],
-            ["lifecycle", "folder", t("보관·삭제")],
+            ["lifecycle", "folder", t("보관 및 삭제")],
           ].map(([id, icon, label]) => (
             <button
               key={id}
@@ -806,7 +806,7 @@ export function ResearchSettingsPage({
                   <FormField
                     label={
                       <>
-                        {t("투고·제출 목표일")}{" "}
+                        {t("투고 또는 제출 목표일")}{" "}
                         <small>{tc("optional", "선택")}</small>
                       </>
                     }
@@ -1029,7 +1029,7 @@ export function ResearchSettingsPage({
               <h2>{t("연구 단계")}</h2>
               <p>
                 {t(
-                  "단계 이름, 순서, 현재 단계는 계획·일정에서 바꿀 수 있어요. 단계를 바꿔도 할 일 기한은 그대로예요.",
+                  "계획과 일정에서 단계 이름과 순서를 바꾸고 현재 단계를 선택할 수 있어요. 할 일 기한은 그대로 유지돼요.",
                 )}
               </p>
               <div className="settings-list">
@@ -1061,7 +1061,7 @@ export function ResearchSettingsPage({
             </section>
           ) : (
             <section className="settings-section">
-              <h2>{t("보관·삭제")}</h2>
+              <h2>{t("보관 및 삭제")}</h2>
               <section className="lifecycle-block">
                 <h3>{t("연구 보관")}</h3>
                 <p>

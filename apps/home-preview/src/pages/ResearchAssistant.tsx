@@ -373,7 +373,7 @@ export function ResearchAssistant({
       ? {
           id: "calendar",
           label: t("일정 확인"),
-          description: t("이 연구의 미팅·할 일·주요 목표 일정을 확인해요"),
+          description: t("미팅 일정과 할 일, 주요 목표의 기한을 확인해요"),
           icon: "calendar",
         }
       : drafting
@@ -391,7 +391,7 @@ export function ResearchAssistant({
     {
       id: "calendar",
       label: t("일정 확인"),
-      description: t("이 연구의 미팅·할 일·주요 목표 일정을 확인해요"),
+      description: t("미팅 일정과 할 일, 주요 목표의 기한을 확인해요"),
       icon: "calendar",
     },
     {
@@ -1820,7 +1820,7 @@ export function ResearchAssistant({
                   : t("어떤 기록을 찾을까요?")}
               </h2>
               <p className="assistant-welcome-note">
-                {t("이 연구의 미팅 기록·글·자료를 모두 읽고 답해요.")}
+                {t("연구 기록과 자료를 참고해 답해요.")}
               </p>
               {!unavailable && (
                 <div
@@ -2486,7 +2486,7 @@ export function ResearchAssistant({
           <DialogHeader>
             <DialogTitle>{t("자료 붙이기")}</DialogTitle>
             <DialogDescription>
-              {t("이 연구의 글·자료·미팅 기록을 골라 먼저 읽게 할 수 있어요.")}
+              {t("참고할 기록이나 자료를 선택하세요.")}
             </DialogDescription>
           </DialogHeader>
           <DialogBody>

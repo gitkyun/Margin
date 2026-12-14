@@ -232,7 +232,7 @@ export function RecordSide({
     ) : null;
   };
   return (
-    <aside className="record-side" aria-label={t("요약·할 일")}>
+    <aside className="record-side" aria-label={t("요약과 할 일")}>
       <Fold id="summary" title={t("요약")}>
         <SummaryBody
           meeting={meeting}
@@ -362,7 +362,7 @@ export function RecordSide({
           )}
           <p className="record-side-note">
             {t(
-              "가져간 할 일 {tasks}개 · 보여 준 글·자료 {docs}개 · 물어본 질문 {questions}개",
+              "가져간 할 일 {tasks}개 · 보여 준 글과 자료 {docs}개 · 질문 {questions}개",
               {
                 tasks: meeting.taskIds.length,
                 docs:

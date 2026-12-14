@@ -1,5 +1,4 @@
 import { t } from "@/lib/i18n";
-import { keepParticle } from "@/lib/keep-particle";
 import { commentDisplayText } from "@/lib/comment-display";
 import type {
   AppUser,
@@ -126,10 +125,10 @@ export function reviewNotifications(
                 ? page
                   ? t("교수님이 {page}쪽에 의견을 남겼어요.", { page })
                   : t("교수님이 원고에 의견을 남겼어요.")
-                : keepParticle(t("교수님이 ‘추가 수정 필요’를 남겼어요."))
+                : t("교수님이 추가 수정을 요청했어요.")
               : manuscript
                 ? t("교수님이 원고를 확인했어요.")
-                : keepParticle(t("교수님이 ‘수정 내용 확인’을 남겼어요.")),
+                : t("교수님이 수정한 내용을 확인했어요."),
           excerpt: response.comment || undefined,
           ...(page ? { page } : {}),
           tone: response.result === "changes_requested" ? "amber" : "green",

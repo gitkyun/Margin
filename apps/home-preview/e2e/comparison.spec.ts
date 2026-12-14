@@ -112,7 +112,7 @@ for (const [width, theme] of [
     const { server, comparisons, documents } = await setup(page, width, theme);
     await page.goto(`/r/${RESEARCH_ID}/docs?panel=materials`);
     const panel = page.locator(".materials-panel");
-    await expect(panel.getByRole("tab", { name: "자료", exact: true })).toBeVisible();
+    await expect(panel.getByRole("tab", { name: "자료 목록", exact: true })).toBeVisible();
     await panel.getByRole("button", { name: "자료 추가" }).click();
     await page.getByRole("menuitem", { name: "선행연구 비교표" }).click();
     await expect(page.getByRole("menu")).toBeHidden();

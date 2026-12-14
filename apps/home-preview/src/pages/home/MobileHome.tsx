@@ -109,7 +109,7 @@ export function MobileHome({
           {firstRun ? t("첫 원고가 준비됐나요?") : t("다음 미팅이 아직 없어요")}
         </h2>
         {firstRun && (
-          <p className="mh-meta">{t("미팅에서 검토 요청을 열어 보세요.")}</p>
+          <p className="mh-meta">{t("원고 파일을 첨부해 교수님께 검토를 요청하세요.")}</p>
         )}
         {canEdit && (
           <div className="mh-actions">

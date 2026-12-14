@@ -46,7 +46,7 @@ export function ResearchProfileFields({
             </>
           }
           hint={t(
-            "Enter나 쉼표로 하나씩 넣어요. {count}개까지, 하나에 {length}자까지 적을 수 있어요.",
+            "Enter나 쉼표로 구분하세요. 최대 {count}개까지, 각 {length}자 이내로 입력해 주세요.",
             { count: MAX_KEYWORDS, length: KEYWORD_MAX_LENGTH },
           )}
         >
@@ -70,16 +70,16 @@ export function ResearchProfileFields({
       <FormField
         label={
           <>
-            {t("목표 학회 인용 양식")} <small>{tc("optional", "선택")}</small>
+            {t("인용 양식")} <small>{tc("optional", "선택")}</small>
           </>
         }
         hint={t(
-          "투고할 곳이 쓰는 양식을 골라 두면 연구 정보에 함께 기록돼요. 원고의 인용을 자동으로 바꾸지는 않아요.",
+          "연구 정보에만 저장돼요. 원고는 바뀌지 않아요.",
         )}
       >
         <Choice
           value={citation}
-          label={t("목표 학회 인용 양식")}
+          label={t("인용 양식")}
           options={citationStyleOptions()}
           onChange={onCitationChange}
           disabled={disabled}

@@ -395,7 +395,7 @@ export function App() {
                                     : path.includes("/results")
                                       ? t("수정 결과")
                                       : path.includes("/planning")
-                                        ? t("계획·일정")
+                                        ? t("계획과 일정")
                                         : t("연구 홈")
                           : path.startsWith("/reviews")
                             ? t("검토 요청")

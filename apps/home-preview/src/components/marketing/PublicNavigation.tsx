@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import "./public-navigation.css";
 
 const features = [
-  ["meeting", "microphone", t("미팅과 기록"), t("녹음·전사와 피드백 정리")],
+  ["meeting", "microphone", t("미팅과 기록"), t("녹음부터 피드백 정리까지")],
   ["ai", "sparkles", t("AI와 수정 방법"), t("내 연구 기록으로 제안받기")],
   ["writing", "edit", t("작성과 버전 비교"), t("버전별로 바뀐 문장 비교하기")],
   ["review", "check-circle", t("교수 검토"), t("항목마다 교수님 응답 받기")],

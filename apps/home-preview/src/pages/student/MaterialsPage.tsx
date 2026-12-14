@@ -258,7 +258,7 @@ export function MaterialsPage() {
                           onClick={toggleTranslate}
                         >
                           <Icon name="book" variant="fill" size={14} />
-                          {t("번역·요약")}
+                          {t("번역과 요약")}
                         </Button>
                       </>
                     }

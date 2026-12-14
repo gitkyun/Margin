@@ -268,12 +268,12 @@ test("사이드 창을 전환하거나 닫아도 각 창에서 고른 보기가 
     name: "연구 도우미",
     exact: true,
   });
-  const log = rail.getByRole("button", { name: "결정·질문", exact: true });
+  const log = rail.getByRole("button", { name: "결정", exact: true });
   const panel = page.locator("#margin-panel");
-  // 12-02: 연구 도우미 창의 보기 탭은 뺐어요. 결정·질문 창에서 고른 보기가 다른 창을 다녀와도 남는지 봅니다.
+  // 12-02: 연구 도우미 창의 보기 탭은 뺐어요. 결정 창에서 고른 보기가 다른 창을 다녀와도 남는지 봅니다.
   await log.click();
-  // 시안 A: 결정·질문 창의 보기는 밑줄 탭(정한 것 · 여쭤볼 것)이에요.
-  const questions = panel.getByRole("tab", { name: /^여쭤볼 것/ });
+  // 시안 A: 결정 창의 보기는 밑줄 탭(결정 사항, 질문)이에요.
+  const questions = panel.getByRole("tab", { name: /^질문/ });
   await questions.click();
   await expect(questions).toHaveAttribute("aria-selected", "true");
   await assistant.click();
@@ -574,8 +574,8 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   // D26: 정리할 것이 남은 서면 피드백은 정리 탭으로 열려요. 피드백 옆 할 일 추가는 기록 탭의 오른쪽 열에 있어요.
   await page.getByRole("tab", { name: "기록", exact: true }).click();
   // 회차 목록과 옆 창이 함께 열린 좁은 본문에서는 오른쪽 열이 접혀 있어요(D9).
-  const fold = page.getByRole("button", { name: "요약·피드백 열기" });
-  const side = page.getByRole("complementary", { name: "요약·할 일" });
+  const fold = page.getByRole("button", { name: "요약과 피드백 보기" });
+  const side = page.getByRole("complementary", { name: "요약과 할 일" });
   await expect(fold.or(side.getByRole("button", { name: "할 일 추가", exact: true }))).toBeVisible();
   if (await fold.isVisible()) await fold.click();
   await side.getByRole("button", { name: "할 일 추가", exact: true }).click();

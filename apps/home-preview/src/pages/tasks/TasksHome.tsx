@@ -836,7 +836,7 @@ function FeedbackList({
     <>
       <div className="tasks-tabs-bar">
         {tabs}
-        <div className="tasks-tools">
+        <div className="tasks-tools tasks-feedback-tools">
           <CompactSelect
             className="tasks-quiet-select"
             label={t("피드백 상태")}
@@ -853,7 +853,7 @@ function FeedbackList({
             ]}
           />
           <CompactSelect
-            className="tasks-quiet-select"
+            className="tasks-quiet-select tasks-record-select"
             label={t("기록")}
             value={meetingId}
             onChange={setMeetingId}

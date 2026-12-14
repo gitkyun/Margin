@@ -134,7 +134,10 @@ export function RecordHeader({
   return (
     <>
       {confirmDialog}
-      <header className="record-head">
+      <header
+        className="record-head"
+        data-menu-only={!offerMemo && mode !== "drafting" ? "" : undefined}
+      >
         <Link
           className="record-head-back"
           to={`/r/${meeting.researchId}/meetings`}
@@ -161,7 +164,7 @@ export function RecordHeader({
             <button
               type="button"
               className="record-head-when"
-              aria-label={t("날짜·시각 바꾸기, 지금 {when}", { when })}
+              aria-label={t("미팅 일시 변경, 현재 {when}", { when })}
               onClick={onEditInfo}
             >
               {when}

@@ -155,7 +155,7 @@ describe("QA-51 바닥 줄 제거", () => {
   it("작업 화면에 고정 바닥 줄이 없고 안내 링크는 계정 메뉴에 있다", () => {
     const shell = read("../components/WorkspaceShell.tsx");
     expect(shell).not.toContain("workspace-footer");
-    expect(shell).toContain(`label: t("자료·개인정보 안내")`);
+    expect(shell).toContain(`label: t("자료와 개인정보 안내")`);
   });
 });
 

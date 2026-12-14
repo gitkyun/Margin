@@ -65,7 +65,7 @@ export const DEMO_METHODS: readonly DemoMethod[] = [
   {
     id: "table",
     name: t("비교표의 기준부터 정리하기"),
-    summary: t("선행연구를 연구 목적·자료 수집 방법·분석 관점의 세 기준으로 나눈 표부터 만들어요."),
+    summary: t("연구 목적, 자료 수집 방법, 분석 관점에 따라 선행연구를 비교하는 표를 만들어요."),
     assumption: t("세 기준이 내 연구 질문과 바로 이어진다고 가정해요. 고른 이유는 다음 미팅에서 확인받아요."),
     steps: [
       t("선행연구 5편을 세 기준으로 표에 정리"),

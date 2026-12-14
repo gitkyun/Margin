@@ -134,7 +134,7 @@ export function MaterialFolders({
             },
             {
               id: "edit",
-              label: t("이름·위치 바꾸기"),
+              label: t("폴더 수정"),
               icon: "edit",
               onSelect: () => {
                 setDraft({ ...f });

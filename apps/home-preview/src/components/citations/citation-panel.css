@@ -59,7 +59,7 @@
     gap: var(--spacing-6);
   }
 
-  .citation-summary > li {
+  .citation-summary > li:not(.citation-issue) {
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-6);
@@ -72,7 +72,9 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .citation-summary > li::before {
+  .citation-summary > li:not(.citation-issue)::before,
+  .citation-issue .disclosure-trigger::before {
+    flex: none;
     content: "";
     inline-size: 6px;
     block-size: 6px;
@@ -84,8 +86,48 @@
     background: var(--success);
   }
 
-  .citation-summary > li[data-tone="caution"]::before {
+  .citation-summary > li[data-tone="caution"]::before,
+  .citation-issue .disclosure-trigger::before {
     background: var(--warning);
+  }
+
+  .citation-issue {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  .citation-issue .disclosure-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 44px;
+    padding-inline: var(--spacing-8);
+    border-radius: var(--radius-8);
+    font-weight: 500;
+  }
+
+  .citation-issue .disclosure-trigger:is(:hover, :focus-visible) {
+    background: var(--hover-fill);
+  }
+
+  .citation-issue .disclosure-trigger > svg {
+    margin-inline-start: auto;
+    color: var(--text-secondary);
+  }
+
+  .citation-issue .disclosure-trigger[aria-expanded="true"] > svg {
+    transform: rotate(180deg);
+  }
+
+  .citation-issue .disclosure-panel ul {
+    display: grid;
+    gap: var(--spacing-8);
+    padding: var(--spacing-4) var(--spacing-8) var(--spacing-12) var(--spacing-20);
+    color: var(--text-secondary);
+  }
+
+  .citation-results:empty {
+    display: none;
   }
 
   .citation-results {

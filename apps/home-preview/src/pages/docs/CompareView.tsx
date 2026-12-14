@@ -108,7 +108,7 @@ export function CompareView({
           </dd>
         </div>
         <div>
-          <dt>{t("본문·서식")}</dt>
+          <dt>{t("본문과 서식")}</dt>
           <dd>
             {diff.textChanged
               ? t("본문이 달라요")

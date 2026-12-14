@@ -32,7 +32,7 @@ it("extracts the body and conclusion, not just the cover", async () => {
 it("identifies pages it could not read without pretending to have seen figures", async () => {
   const result = await extractPDFText(doc(["표지", "", "본문"]));
   expect(result.unreadablePages).toEqual([2]);
-  expect(result.text).toContain("확인되지 않았어요");
+  expect(result.text).toContain("2쪽은 글을 읽을 수 없어 그림과 내용을 확인하지 못했어요.");
 });
 it("rejects scanned-only or oversized PDFs instead of silently sending partial text", async () => {
   await expect(extractPDFText(doc(["", ""]))).rejects.toThrow("텍스트");

@@ -333,12 +333,6 @@ export function MeetingsPage() {
         onOpenChange={setWriting}
         imported={imported}
       />
-      {/* 목록 화면의 제목(결정 C5): 한 열(판 48rem 미만)에서는 목록 위에, 넓은 판에서는 오른쪽 칸 위에 하나만 보여요. */}
-      {!meetingId && (
-        <div className="meetings-page-head">
-          <PageHeader title={t("미팅")} />
-        </div>
-      )}
       <div
         className="meetings-layout"
         data-has-record={meetingId ? "" : undefined}
@@ -1429,7 +1423,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   {/* 목표 → 질문 → 자료 → 할 일(D-PRD-17). 홈의 다음 미팅 지정은 머리의 ⋯ 메뉴 한 곳에 둡니다. */}
                   <section className="surface preparation-goal">
                     <div className="section-heading">
-                      <h2><Icon name="flag" size={16} variant="fill" />{t("이번 미팅에서 보여줄 결과")}</h2>
+                      <h2><Icon name="flag" size={16} variant="fill" />{t("미팅 목표")}</h2>
                       <Button variant="ghost" size="sm" onClick={beginPreparation}>
                         <Icon name="edit" size={16} />
                         {t("준비 편집")}
@@ -1947,7 +1941,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 </Button>
               </div>
             </section>
-            <FoldableSide label={t("요약·피드백 열기")}>
+            <FoldableSide label={t("요약과 피드백 보기")}>
               <RecordSide
                 meeting={meeting}
                 numbers={anchorNumbers}
@@ -1993,7 +1987,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
             <div className="section-heading">
               {/* 개수는 아직 여쭤볼(미해결) 질문만 셉니다. 해결한 줄은 아래에 '해결됨'으로 남아요. */}
               <h2>
-                {t("여쭤볼 것")}
+                {t("질문")}
                 <SectionCount
                   value={
                     linkedQuestions.filter((q) => q.status === "open").length
@@ -2064,7 +2058,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           <section className="surface">
             <div className="section-heading">
               <h2>
-                {t("정한 것")}
+                {t("결정 사항")}
                 <SectionCount value={decisions.length} />
               </h2>
               <Button

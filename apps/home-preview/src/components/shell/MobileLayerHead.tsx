@@ -37,7 +37,7 @@ export function MobileLayerHead({
           label={t("옆 창 보기")}
           options={[
             { value: "assistant", label: t("연구 도우미") },
-            { value: "log", label: t("결정·질문") },
+            { value: "log", label: t("결정") },
             { value: "materials", label: t("자료") },
             ...contextualItems.map(({ tab, label }) => ({ value: tab, label: label() })),
           ]}

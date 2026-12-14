@@ -30,6 +30,7 @@ function PanelAction({
         variant="ghost"
         size="icon-sm"
         aria-label={label}
+        className={pressed === undefined ? undefined : "panel-size-action"}
         aria-pressed={pressed}
         onClick={onClick}
       >

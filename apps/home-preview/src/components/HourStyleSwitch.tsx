@@ -14,15 +14,15 @@ export function HourStyleSwitch() {
   return (
     <section className="display-row">
       <div>
-        <h3>{t("시각 표기")}</h3>
+        <h3>{t("시간 형식")}</h3>
         <p role="status" className="display-time">
-          {t("미팅 시작 시각 예시 · {time}", {
+          {t("예시 {time}", {
             time: formatClock("14:30", hourStyle()),
           })}
         </p>
       </div>
       <SegmentedControl
-        label={t("시각 표기")}
+        label={t("시간 형식")}
         value={preference}
         size="small"
         onValueChange={(value) => {

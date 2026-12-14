@@ -169,7 +169,7 @@ test("왼쪽 창의 집중 보기는 레일 옆에 펼쳐지고 탭을 바꾸면
   await action(page, "넓게 보기").click();
   await expectPanelWidth(page, 440);
   await rail(page)
-    .getByRole("button", { name: "결정·질문", exact: true })
+    .getByRole("button", { name: "결정", exact: true })
     .click();
   await expect(shell(page)).toHaveAttribute("data-panel-mode", "wide");
   await action(page, "크게 보기").click();

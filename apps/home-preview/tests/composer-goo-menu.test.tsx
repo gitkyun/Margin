@@ -18,6 +18,6 @@ it("onAttachPhoto가 없으면 사진 첨부 버블이 없다", () => {
   expect(screen.queryByRole("button", { name: "사진 첨부" })).toBeNull();
   expect(screen.getByRole("button", { name: "파일 첨부" })).toBeTruthy();
   expect(
-    screen.getByRole("button", { name: "이 연구의 기록·자료 붙이기" }),
+    screen.getByRole("button", { name: "연구 자료 첨부" }),
   ).toBeTruthy();
 });

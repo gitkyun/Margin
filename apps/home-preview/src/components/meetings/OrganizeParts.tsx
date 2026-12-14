@@ -400,8 +400,8 @@ export const SUGGESTION_PREVIEW_LIMIT = 5;
 /** 고르기 버튼 이름: 할 일은 '다음 미팅까지' 계획에, 나머지는 정리 탭의 그 목록에 들어갑니다(D14). */
 const ADOPT_LABEL = {
   feedback: () => t("피드백에 넣기"),
-  decision: () => t("정한 것에 넣기"),
-  question: () => t("여쭤볼 것에 넣기"),
+  decision: () => t("결정으로 추가"),
+  question: () => t("질문으로 추가"),
   task: () => t("계획에 넣기"),
 } as const;
 

@@ -144,11 +144,11 @@ export function HomeTasksCard({
         {!mobile && (
           <p className="hm-mini-sub">
             {carrying
-              ? t("내 남은 할 일 {count}개 · 미팅에 가져갈 일 {carry}개", {
+              ? t("남은 할 일 {count}개 중 {carry}개는 미팅에 포함돼요.", {
                   count: remaining.length,
                   carry: carrying,
                 })
-              : t("내 남은 할 일 {count}개", { count: remaining.length })}
+              : t("내 할 일 {count}개", { count: remaining.length })}
           </p>
         )}
       </div>

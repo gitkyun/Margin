@@ -115,7 +115,7 @@ test("원고에서만 인용 탭을 열고 서지를 대조한 뒤 원문 선택
     exact: true,
   });
   const log = rail(page).getByRole("button", {
-    name: "결정·질문",
+    name: "결정",
     exact: true,
   });
   await expect(citations).toHaveCount(0);
@@ -787,7 +787,7 @@ for (const theme of ["light", "dark"] as const) {
     await section.getByRole("button", { name: "문장 찾기" }).click();
     await expect(section.getByText(uncitedClaim)).toBeVisible();
     await expect(section.getByText("AI 판단")).toBeVisible();
-    await expect(section.getByText("수치·통계")).toBeVisible();
+    await expect(section.getByText("수치와 통계")).toBeVisible();
     await expect(section.getByText(uncitedNote)).toBeVisible();
     await expect(section.getByRole("button", { name: "문장 찾기" })).toBeEnabled();
     await expect.poll(() => server.calls.find(({ name, body }) =>

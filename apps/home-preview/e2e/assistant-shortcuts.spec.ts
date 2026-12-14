@@ -242,7 +242,7 @@ for (const profile of [
     await expect(scholarInput).toHaveValue("생성형 인공지능");
     await expect(
       materialsRegion.getByText(
-        "논문 찾기는 영어 검색어만 지원해요. 영어 제목·키워드나 DOI로 검색해 주세요.",
+        "논문은 영어 제목이나 키워드, DOI로 검색해 주세요.",
       ),
     ).toBeVisible();
     expect(ctx.aiPostCount()).toBe(0);

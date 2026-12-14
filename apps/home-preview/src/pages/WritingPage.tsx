@@ -1276,7 +1276,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         <div className="editor-phone-bar" role="note">
           <p>
             {t(
-              "휴대폰에서는 읽고 메모를 남길 수 있어요. 고쳐 쓰기는 PC에서 이어 해요.",
+              "휴대폰에서는 읽고 메모할 수 있어요. 수정은 PC에서 해 주세요.",
             )}
           </p>
           <Button
@@ -1448,7 +1448,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
           quote={memoQuote}
           hint={
             memoQuote
-              ? t("고른 문단 옆 여백에 할 일로 남아요.")
+              ? t("선택한 문단 옆에 할 일로 저장돼요.")
               : t("글 맨 위 여백에 할 일로 남아요. 문단을 길게 누르면 그 문단에 남길 수 있어요.")
           }
           doneMessage={t("메모를 글 여백에 남겼어요. PC에서 이어 고칠 수 있어요.")}
@@ -1561,7 +1561,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
                   </div>
                   {diff.formattingOnly && (
                     <div>
-                      <dt>{t("본문·서식")}</dt>
+                      <dt>{t("본문과 서식")}</dt>
                       <dd>
                         {t("서식이나 문서 구조가 달라요")}
                       </dd>

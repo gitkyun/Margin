@@ -18,7 +18,7 @@ export function DecisionLog({ entries, researchId }: DecisionLogProps) {
     return (
       <InlineEmpty>
         {t(
-          "아직 기록한 결정이 없어요. 미팅 기록의 ‘결정·질문’에서 남길 수 있어요.",
+          "아직 결정한 내용이 없어요.",
         )}
       </InlineEmpty>
     );

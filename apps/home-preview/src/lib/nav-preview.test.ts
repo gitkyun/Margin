@@ -35,7 +35,7 @@ describe("navPreview", () => {
       navPreview("", "연구 홈", data({ tasks }), "r1", "u1", today),
     ).toEqual({
       title: "연구 홈",
-      detail: "내 남은 할 일 1개",
+      detail: "내 할 일 1개",
     });
   });
 
@@ -53,7 +53,7 @@ describe("navPreview", () => {
     expect(
       navPreview("", "연구 홈", data({ tasks, members }), "r1", "u1", today)
         ?.detail,
-    ).toBe("내 남은 할 일 2개");
+    ).toBe("내 할 일 2개");
   });
 
   it("describes the next preparing meeting with its relative day", () => {

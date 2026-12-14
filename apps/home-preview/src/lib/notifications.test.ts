@@ -114,7 +114,7 @@ describe("새 검토 소식과 계정별 읽음", () => {
       unreadReviewNotifications(data, student).find(
         (e) => e.kind === "response",
       )?.message,
-    ).toContain("추가 수정 필요");
+    ).toBe("교수님이 추가 수정을 요청했어요.");
   });
   it("교수는 공유받은 새 차수·다른 작성자의 답글을 볼 수 있다", () => {
     const data = fixture();

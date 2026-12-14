@@ -372,14 +372,14 @@ export function RoadmapProposalDialog({
                   <ul>
                     <li>
                       {research.purpose?.trim() || research.questions?.length
-                        ? t("연구 이름과 연구 설정에 적은 목적·연구 질문")
+                        ? t("연구 이름과 설정에 입력한 연구 목적, 연구 질문")
                         : t(
                             "연구 이름(목적과 연구 질문이 비어 있어 일반적인 논문 순서로 제안해요)",
                           )}
                     </li>
                     <li>
                       {unfinished.length
-                        ? t("끝나지 않은 단계 {count}개의 이름·상태·목표일", {
+                        ? t("진행 전이거나 진행 중인 단계 {count}개의 이름, 상태, 목표일", {
                             count: unfinished.length,
                           })
                         : t("단계가 없어 새 단계를 제안받아요")}
@@ -547,7 +547,7 @@ export function RoadmapProposalDialog({
               </label>
               <p className="roadmap-proposal-note">
                 {t(
-                  "적용하면 기존 단계의 시작일·목표일이 바뀌고 새 단계가 ‘예정’으로 추가돼요. 끝난 단계와 할 일 기한은 바뀌지 않아요.",
+                  "적용하면 기존 단계의 시작일과 목표일이 바뀌고 새 단계가 ‘예정’으로 추가돼요. 완료한 단계와 할 일 기한은 그대로예요.",
                 )}
                 {proposal.model
                   ? ` ${t("응답한 AI 모델 · {model}", { model: proposal.model })}`

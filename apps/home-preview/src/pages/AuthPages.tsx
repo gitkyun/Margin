@@ -584,7 +584,7 @@ export function ResearchSelectPage() {
                       ) : (
                         <>
                           <span className="research-card-meta-text">
-                            {t("미팅 {meetings}개 · 내 남은 할 일 {tasks}개", {
+                            {t("미팅 {meetings}회 · 남은 할 일 {tasks}개", {
                               meetings: data.meetings.filter(
                                 (m) =>
                                   m.researchId === research.id && !m.archivedAt,

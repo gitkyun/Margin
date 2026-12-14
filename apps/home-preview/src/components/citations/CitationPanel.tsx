@@ -480,17 +480,49 @@ export function CitationPanel({
                 </li>
               )}
               {manuscript.unmatchedCitations.length > 0 && (
-                <li data-tone="caution">
-                  {t("짝 없는 본문 인용 {count}개", {
-                    count: manuscript.unmatchedCitations.length,
-                  })}
+                <li className="citation-issue">
+                  <Disclosure
+                    summary={
+                      <>
+                        {t("짝 없는 본문 인용 {count}개", {
+                          count: manuscript.unmatchedCitations.length,
+                        })}
+                        <Icon name="chevron-down" size={16} />
+                      </>
+                    }
+                  >
+                    <ul>
+                      {manuscript.unmatchedCitations.map((citation, index) => (
+                        <li key={index}>
+                          {citation.text}
+                          {citation.kind === "number" &&
+                          citation.text !== `[${citation.number}]`
+                            ? ` · ${citation.number}`
+                            : ""}
+                        </li>
+                      ))}
+                    </ul>
+                  </Disclosure>
                 </li>
               )}
               {manuscript.uncitedReferences.length > 0 && (
-                <li data-tone="caution">
-                  {t("인용되지 않은 목록 항목 {count}개", {
-                    count: manuscript.uncitedReferences.length,
-                  })}
+                <li className="citation-issue">
+                  <Disclosure
+                    summary={
+                      <>
+                        {t("인용되지 않은 목록 항목 {count}개", {
+                          count: manuscript.uncitedReferences.length,
+                        })}
+                        <Icon name="chevron-down" size={16} />
+                      </>
+                    }
+                  >
+                    <ul>
+                      {manuscript.uncitedReferences.map((entry, index) => (
+                        <li key={index}>{entry.text}</li>
+                      ))}
+                    </ul>
+                  </Disclosure>
                 </li>
               )}
               {!manuscript.unmatchedCitations.length &&
@@ -576,7 +608,7 @@ export function CitationPanel({
                             <div key={field}>
                               <dt>
                                 {status === "variant"
-                                  ? t("학술지·학회 이름 표기 차이")
+                                  ? t("학술지나 학회 이름의 표기가 달라요")
                                   : fieldLabel(field)}
                               </dt>
                               <dd>
@@ -630,38 +662,6 @@ export function CitationPanel({
                 );
               })}
             </ul>
-            {!!manuscript.unmatchedCitations.length && (
-              <Disclosure
-                summary={t("짝 없는 본문 인용 {count}개", {
-                  count: manuscript.unmatchedCitations.length,
-                })}
-              >
-                <ul>
-                  {manuscript.unmatchedCitations.map((citation, index) => (
-                    <li key={index}>
-                      {citation.text}
-                      {citation.kind === "number" &&
-                      citation.text !== `[${citation.number}]`
-                        ? ` · ${citation.number}`
-                        : ""}
-                    </li>
-                  ))}
-                </ul>
-              </Disclosure>
-            )}
-            {!!manuscript.uncitedReferences.length && (
-              <Disclosure
-                summary={t("인용되지 않은 목록 항목 {count}개", {
-                  count: manuscript.uncitedReferences.length,
-                })}
-              >
-                <ul>
-                  {manuscript.uncitedReferences.map((entry, index) => (
-                    <li key={index}>{entry.text}</li>
-                  ))}
-                </ul>
-              </Disclosure>
-            )}
           </>
         )}
         <UncitedSection

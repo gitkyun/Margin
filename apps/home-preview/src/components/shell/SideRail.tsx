@@ -156,7 +156,7 @@ export function SideRail({
           />
           <RailButton
             icon="flag"
-            label={t("결정·질문")}
+            label={t("결정")}
             pressed={openTab === "log"}
             onClick={() => onTab("log")}
           />

@@ -146,7 +146,7 @@ export function FeedbackPlans({
             )}
             {plan.requiredMaterials && (
               <p className="item-detail-plan-extra">
-                <span>{t("필요한 자료·준비할 것")}</span>{" "}
+                <span>{t("준비물")}</span>{" "}
                 {plan.requiredMaterials}
               </p>
             )}
@@ -337,7 +337,7 @@ export function FeedbackPlans({
                   rows={2}
                 />
                 <LabeledText
-                  label={t("필요한 자료·준비할 것")}
+                  label={t("준비물")}
                   value={draft.requiredMaterials}
                   onChange={(requiredMaterials) =>
                     setDraft((v) => (v ? { ...v, requiredMaterials } : v))

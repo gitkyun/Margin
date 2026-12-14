@@ -127,7 +127,7 @@ test.describe("Wave 2 Slice 1 — 글·자료 다중 수집 경험", () => {
       .locator('input[aria-label="PDF 파일 여러 개 선택"]')
       .setInputFiles([paper]);
     const dupDialog = page.getByRole("dialog", {
-      name: /같은 이름·크기의 파일이 이미 있어요/,
+      name: /이름과 크기가 같은 파일이 있어요/,
     });
     await expect(dupDialog).toBeVisible();
     await dupDialog
@@ -285,7 +285,7 @@ test.describe("Wave 2 Slice 1 — 글·자료 다중 수집 경험", () => {
     await row.click({ button: "right" });
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
-    for (const name of ["열기", "이름·정보 바꾸기", "폴더로 옮기기", "보관"])
+    for (const name of ["열기", "정보 수정", "폴더로 옮기기", "보관"])
       await expect(
         menu.getByRole("menuitem", { name, exact: true }),
       ).toBeVisible();

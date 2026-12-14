@@ -1416,7 +1416,7 @@ function FeedbackBody({
         title={t("개인 메모")}
         value={feedback.notes ?? ""}
         empty={t("아직 메모가 없어요.")}
-        note={t("나만 보는 메모예요. 교수·공동연구자에게 보이지 않아요.")}
+        note={t("나만 볼 수 있는 메모예요. 교수님과 공동연구자에게는 보이지 않아요.")}
         onSave={async (notes) => {
           await save("feedback", { ...feedback, notes });
         }}
@@ -1609,7 +1609,7 @@ function ResultBody({
           </p>
         )}
       </Section>
-      <Section title={t("연결된 피드백·할 일")}>
+      <Section title={t("연결된 피드백과 할 일")}>
         {feedback.map((item) => (
           <DetailRow key={item.id} target={{ kind: "feedback", id: item.id }}>
             <Icon name="feedback" size={16} />

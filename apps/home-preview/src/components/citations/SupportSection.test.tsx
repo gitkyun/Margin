@@ -196,7 +196,7 @@ it("혼합 PDF로 근거 대조를 실행하면 서버가 full을 돌려줘도 �
   expect(screen.queryByText(/원문 범위: 전문/)).toBeNull();
   expect(
     screen.getByText(
-      "텍스트를 읽지 못한 쪽: 2. 이 쪽의 그림·내용은 확인되지 않았어요.",
+      "2쪽은 글을 읽을 수 없어 그림과 내용을 확인하지 못했어요.",
     ),
   ).toBeTruthy();
 });
@@ -207,7 +207,7 @@ it("정상 PDF 근거 대조 결과는 원문 범위를 전문으로 표시하�
   expect(
     screen.getByText("AI 판단 · 근거 1문장 · 원문 범위: 전문"),
   ).toBeTruthy();
-  expect(screen.queryByText(/텍스트를 읽지 못한 쪽/)).toBeNull();
+  expect(screen.queryByText(/그림과 내용을 확인하지 못했어요/)).toBeNull();
 });
 
 it("글자·문장 수 상한으로 잘린 PDF 근거 대조 결과는 누락 쪽 안내 없이 원문 범위를 일부로 표시한다", () => {
@@ -216,5 +216,5 @@ it("글자·문장 수 상한으로 잘린 PDF 근거 대조 결과는 누락 �
   expect(
     screen.getByText("AI 판단 · 근거 1문장 · 원문 범위: 일부"),
   ).toBeTruthy();
-  expect(screen.queryByText(/텍스트를 읽지 못한 쪽/)).toBeNull();
+  expect(screen.queryByText(/그림과 내용을 확인하지 못했어요/)).toBeNull();
 });

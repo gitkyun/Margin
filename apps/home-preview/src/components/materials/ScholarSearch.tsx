@@ -369,7 +369,7 @@ export function ScholarSearch({
               {invalidLanguage && (
                 <p id={languageNoticeId} className="reference-metadata" role="alert">
                   {t(
-                    "논문 찾기는 영어 검색어만 지원해요. 영어 제목·키워드나 DOI로 검색해 주세요.",
+                    "논문은 영어 제목이나 키워드, DOI로 검색해 주세요.",
                   )}
                 </p>
               )}
@@ -454,7 +454,11 @@ export function ScholarSearch({
         {channel === "scholar" && (
           <>
             {unavailable && (
-              <p role="status">{t("서지 조회는 온라인에서만 돼요")}</p>
+              <p role="status" className="reference-metadata">
+                {mode === "preview"
+                  ? t("미리보기에서는 논문 검색을 지원하지 않아요.")
+                  : t("인터넷에 연결한 후 다시 검색해 주세요.")}
+              </p>
             )}
             {loading && (
               <div role="status" aria-label={t("논문을 찾는 중")}>
@@ -470,7 +474,7 @@ export function ScholarSearch({
               !loading &&
               results === null && (
                 <p className="reference-metadata">
-                  {t("검색어를 입력하면 논문을 찾을 수 있어요.")}
+                  {t("영어 제목이나 키워드, DOI를 입력하세요.")}
                 </p>
               )}
             {results?.length === 0 && (

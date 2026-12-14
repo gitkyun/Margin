@@ -77,7 +77,7 @@ export async function extractPDFText(
     );
   const notice = unreadablePages.length
     ? t(
-        "텍스트를 읽지 못한 쪽: {pages}. 이 쪽의 그림·내용은 확인되지 않았어요.",
+        "{pages}쪽은 글을 읽을 수 없어 그림과 내용을 확인하지 못했어요.",
         { pages: unreadablePages.join(", ") },
       ) + "\n\n"
     : "";

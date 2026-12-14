@@ -50,7 +50,7 @@ export function NewDocDialog({
   // 실패 뒤 다시 누르면 같은 id로 저장해 글이 두 개 생기지 않게 합니다.
   const base = useRef<ReturnType<typeof recordBase> | null>(null);
   const reason = useDisabledReason(
-    !title.trim() && t("제목을 적으면 만들 수 있어요."),
+    !title.trim() && t("글 제목을 입력해 주세요."),
   );
   useEffect(() => {
     if (!open) return;
@@ -102,7 +102,7 @@ export function NewDocDialog({
         <DialogHeader>
           <DialogTitle>{t("새 글")}</DialogTitle>
           <DialogDescription>
-            {t("만든 뒤에도 종류·공개 범위·폴더를 바꿀 수 있어요.")}
+            {t("글 종류와 공개 범위, 폴더는 나중에 바꿔도 돼요.")}
           </DialogDescription>
         </DialogHeader>
         <form

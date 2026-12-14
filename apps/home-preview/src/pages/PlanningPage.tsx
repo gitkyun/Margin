@@ -210,7 +210,7 @@ export function PlanningPage() {
             value={tab}
             onChange={(v) => setParams({ tab: v })}
             options={[
-              { value: "roadmap", label: t("단계·주요 목표") },
+              { value: "roadmap", label: t("단계와 주요 목표") },
               { value: "calendar", label: t("달력") },
             ]}
           />
@@ -562,7 +562,7 @@ export function PlanningPage() {
                 ...(research.submissionDate
                   ? [{
                       id: "submission-" + researchId,
-                      title: t("투고·제출 목표일"),
+                      title: t("투고 또는 제출 목표일"),
                       start: research.submissionDate,
                       allDay: true,
                       url: "?tab=calendar&settings=research",

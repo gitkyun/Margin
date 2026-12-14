@@ -928,7 +928,7 @@ export function PdfViewer({
                 }}
               >
                 <Icon name="book" variant="fill" size={14} />
-                {t("번역·해설")}
+                {t("번역과 해설")}
               </Button>
             )}
             {onSuggestSelection && (

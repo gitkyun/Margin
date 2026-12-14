@@ -28,7 +28,7 @@ import {
 import "./material-upload.css";
 
 export const MATERIAL_TYPE_LABELS: Record<Material["type"], string> = {
-  draft: t("논문·초안"),
+  draft: t("논문과 초안"),
   reference: t("참고문헌"),
   analysis: t("분석 자료"),
   other: t("기타"),

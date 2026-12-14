@@ -307,7 +307,7 @@ export function DocsPage() {
       },
       {
         id: "edit",
-        label: t("이름·정보 바꾸기"),
+        label: t("정보 수정"),
         icon: "edit",
         separated: true,
         onSelect: () => setEditing(row),
@@ -394,7 +394,7 @@ export function DocsPage() {
         description={
           phone
             ? t(
-                "휴대폰에서는 읽고 메모를 남길 수 있어요. 고쳐 쓰기는 PC에서 이어 해요.",
+                "휴대폰에서는 읽고 메모할 수 있어요. 수정은 PC에서 해 주세요.",
               )
             : undefined
         }
@@ -532,7 +532,7 @@ export function DocsPage() {
               value={sort}
               onChange={(value) => set({ sort: value === "name" ? "name" : null })}
               options={[
-                { value: "recent", label: t("최근 고친 순") },
+                { value: "recent", label: t("최근 수정순") },
                 { value: "name", label: t("이름순") },
               ]}
             />
@@ -632,7 +632,9 @@ export function DocsPage() {
                     : folderTitle
                       ? t("이 폴더가 비어 있어요.")
                       : kind === "writing"
-                        ? t("아직 작성한 글이 없어요.")
+                        ? phone
+                          ? t("PC에서 쓴 글이 여기에 보여요.")
+                          : t("아직 작성한 글이 없어요.")
                         : kind === "material"
                           ? t("아직 등록한 자료가 없어요.")
                           : t("아직 글이나 자료가 없어요.")}

@@ -30,7 +30,7 @@ export function writingDocumentId(pathname: string) {
 
 const CONTEXTUAL_TABS = [
   { tab: "citations", when: ({ pathname }: RailContext) => !!writingDocumentId(pathname), icon: "quote", label: () => t("인용"), name: () => t("인용") },
-  { tab: "translate", when: ({ pdf }: RailContext) => pdf, icon: "book", label: () => t("번역"), name: () => t("논문 번역·요약") },
+  { tab: "translate", when: ({ pdf }: RailContext) => pdf, icon: "book", label: () => t("번역"), name: () => t("논문 번역") },
 ] as const;
 
 const ALL_TABS: readonly SidePanelTab[] = [

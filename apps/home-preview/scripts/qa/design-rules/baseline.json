@@ -335,7 +335,6 @@
   {"rule":"S-SHADOW-01","file":"src/components/ai/ai-controls.css","value":"box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--text) 18%, transparent)","count":1},
   {"rule":"S-SHADOW-01","file":"src/components/home/home-tour.css","value":"box-shadow: 0 0 0 200vmax var(--semantic-effect-dimmer-primary)","count":1},
   {"rule":"S-SHADOW-01","file":"src/components/material-library.css","value":"box-shadow: inset 0 0 0 2px var(--brand)","count":1},
-  {"rule":"S-SHADOW-01","file":"src/components/materials/comparison.css","value":"box-shadow: inset -1px 0 0 var(--line)","count":1},
   {"rule":"S-SHADOW-01","file":"src/components/slide-to-confirm.css","value":"box-shadow: inset 0 1px 2px\n      rgba(var(--semantic-static-black-rgb), var(--opacity-5))","count":1},
   {"rule":"S-SHADOW-01","file":"src/components/ui/ds.css","value":"box-shadow: 0 0 0 2px var(--surface)","count":2},
   {"rule":"S-SHADOW-01","file":"src/components/ui/ds.css","value":"box-shadow: inset 0 -1px 0 var(--line)","count":1},
