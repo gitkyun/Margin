@@ -22,6 +22,7 @@ import {
   type AppUser,
   type EntityKind,
   type EntityMap,
+  type Meeting,
   type Research,
   type ReviewRequest,
   type ReviewResponse,
@@ -143,13 +144,14 @@ export function WorkspaceProvider({
     saveResearch,
     async savePreparation(meeting, questions) {
       if (mode === "connected") {
-        await rpc("rms_save_preparation", {
+        const stored = await rpc<Meeting>("rms_save_preparation", {
           p_meeting: meeting,
           p_questions: questions,
         });
         await refresh();
-        return;
+        return stored;
       }
+      let stored: Meeting | undefined;
       await localChange((data) => {
         for (const question of questions) {
           const at = data.questions.findIndex((q) => q.id === question.id);
@@ -162,8 +164,10 @@ export function WorkspaceProvider({
         const index = data.meetings.findIndex((m) => m.id === meeting.id);
         if (index < 0) throw new Error(t("미팅을 찾을 수 없어요."));
         assertUnchanged(data.meetings[index], meeting);
-        data.meetings[index] = { ...meeting, updatedAt: now() };
+        stored = { ...meeting, updatedAt: now() };
+        data.meetings[index] = stored;
       });
+      return stored!;
     },
     async remove(kind, id) {
       if (mode === "connected") {

@@ -21,7 +21,8 @@ export interface WorkspaceContextValue {
   error: string | null;
   refreshError: string | null;
   refresh(): Promise<void>;
-  savePreparation(meeting: Meeting, questions: Question[]): Promise<void>;
+  /** 미팅 준비(질문·순서·준비 표시)를 저장하고 저장된 미팅을 돌려줍니다. */
+  savePreparation(meeting: Meeting, questions: Question[]): Promise<Meeting>;
   responseHistory(roundId: string): Promise<ReviewResponse[]>;
   save<K extends EntityKind>(
     kind: K,

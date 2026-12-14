@@ -37,6 +37,7 @@ import { Segments } from "@/components/experience";
 import { parseReviewShare, reviewMatchesShare } from "@/lib/results-section";
 import { ResultsSection } from "./ResultsSection";
 import { reviewListProgress } from "@/lib/review-progress";
+import { canEditResearch } from "@/lib/review-permissions";
 import { HiddenFileInput } from "@/components/ui/file-upload";
 import "./record-list.css";
 import { handleListKeys } from "@/lib/list-keys";
@@ -537,18 +538,20 @@ export function RecordList({
           )}
         </div>
       )}
-      {/* 시안 A: 목록 맨 아래 구분선 뒤 검토 요청 입구 */}
-      <div className="record-list-foot" hidden={folded}>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="record-list-review"
-          onClick={() => navigate("?type=review&new=review")}
-        >
-          <Icon name="send" size={16} />
-          {t("검토 요청")}
-        </Button>
-      </div>
+      {/* 시안 A: 목록 맨 아래 구분선 뒤 검토 요청 입구. 보관한 연구·편집 권한이 없으면 두지 않아요. */}
+      {canEditResearch(research, user.id, data) && (
+        <div className="record-list-foot" hidden={folded}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="record-list-review"
+            onClick={() => navigate("?type=review&new=review")}
+          >
+            <Icon name="send" size={16} />
+            {t("검토 요청")}
+          </Button>
+        </div>
+      )}
     </nav>
   );
 }

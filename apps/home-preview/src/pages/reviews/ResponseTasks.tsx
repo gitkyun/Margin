@@ -87,7 +87,10 @@ export function ResponseTasks({
           duration: 6000,
           action: {
             label: t("되돌리기"),
-            onClick: () => void remove("tasks", saved.id),
+            onClick: () =>
+              void remove("tasks", saved.id).catch((failure) =>
+                toast.error(errorText(failure)),
+              ),
           },
         });
       } catch (failure) {

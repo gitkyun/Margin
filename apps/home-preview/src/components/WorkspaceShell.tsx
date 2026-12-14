@@ -890,7 +890,12 @@ export function WorkspaceShell({
       {/* 어느 화면에서든 `?new=result`로 수정 결과 작성 창을 그 자리에서 엽니다(01 §3.3, 06 §6.6). */}
       {inResearch && researchId && <ResultCreateHost researchId={researchId} />}
       {/* `?new=review&result=`로 검토 요청 만들기 창을 그 자리에서 엽니다(01 §3.3). */}
-      {inResearch && researchId && <ReviewCreateHost researchId={researchId} />}
+      {inResearch && researchId && (
+        <ReviewCreateHost
+          researchId={researchId}
+          canCompose={canComposeReview}
+        />
+      )}
       {/* `?new=feedback`으로 피드백 직접 추가 창을 그 자리에서 엽니다(01 §3.3). */}
       {inResearch && researchId && (
         <FeedbackCreateHost researchId={researchId} />

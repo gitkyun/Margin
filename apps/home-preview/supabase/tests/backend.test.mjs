@@ -1245,6 +1245,9 @@ test('역할 분리 적용 뒤 기존 겸직은 보존하고 신규 지정·초�
  await inputCall('rms_member_action',{action:'accept',researchId:rid})
  await as(ids.student)
  await failure(()=>send('next@example.test'),'22023')
+ // 만들기 전 미리 보기(rms_validate_reviewer)도 같은 겸직을 알린다. 겸직이 아닌 교수님은 그대로 통과한다.
+ await failure(()=>call('rms_validate_reviewer',[rid,'next@example.test']),'22023')
+ assert.equal(await call('rms_validate_reviewer',[rid,'professor@example.test']),true)
  await inputCall('rms_set_sharing',{requestId:request.id,status:'stopped'})
  await failure(()=>add('professor@example.test'),'22023')
  await db.exec('reset role')
@@ -1305,4 +1308,30 @@ test('첫 원고 2차 검토는 같은 항목의 최신 차수에서 고친 PDF�
  } finally {
   await db.exec('rollback')
  }
+})
+test('역할 분리 전부터 소유자가 교수로 지정된 연구도 저장하고, 만료 초대를 되살릴 때도 역할을 가른다',async()=>{
+ const rid=crypto.randomUUID()
+ await as(ids.student)
+ let research=await inputCall('rms_save_research',{...base(rid,rid),name:'옛 겸직 연구',description:'',ownerId:ids.student})
+ // D20 이전에 생긴 겸직을 그대로 만든다: 다른 편집자가 연구 소유자를 같은 연구 검토의 교수로 지정해 뒀다(운영에 2건).
+ await db.exec('reset role')
+ await db.exec('alter table public.rms_review_requests disable trigger rms_check_reviewer')
+ await db.query("insert into public.rms_review_requests(id,research_id,owner_id,professor_id,professor_email,title,status) values($1,$2,$3,$4,'student@example.test','옛 겸직','stopped')",[crypto.randomUUID(),rid,ids.stranger,ids.student])
+ await db.exec('alter table public.rms_review_requests enable trigger rms_check_reviewer')
+ // 저장할 때마다 넣는 소유자 행(on conflict do nothing)이 겸직 검사에 걸리지 않는다.
+ await as(ids.student)
+ research=await inputCall('rms_save_research',{...research,name:'옛 겸직 연구(이름 바꿈)'})
+ assert.equal(research.name,'옛 겸직 연구(이름 바꿈)')
+ research=await inputCall('rms_save_research',{...research,archivedAt:'2026-12-14T00:00:00Z'})
+ research=await inputCall('rms_save_research',{...research,archivedAt:null})
+ assert.equal(research.archivedAt,null)
+ // 만료된 편집자 초대를 '새 링크 만들기'로 되살려도, 그사이 교수님으로 지정됐다면 막는다(expires_at 감시).
+ const editorInvite=await invite(201,'next@example.test','editor',rid)
+ await db.exec('reset role')
+ await db.query("update public.rms_project_invites set expires_at=now()-interval '1 day',last_sent_at=now()-interval '2 days' where id=$1",[editorInvite.id])
+ await as(ids.student)
+ const result=await save('results',{...base(crypto.randomUUID(),rid),kind:'other',title:'원고 검토',description:'검토 요청',feedbackIds:[],taskIds:[],location:''})
+ await inputCall('rms_create_review',{researchId:rid,title:'만료 뒤 지정',professorEmail:'next@example.test',resultIds:[result.id]})
+ await failure(()=>inputCall('rms_project_invite_resend',{id:editorInvite.id,tokenHash:'a'.repeat(64)}),'22023')
+ await db.exec('reset role')
 })

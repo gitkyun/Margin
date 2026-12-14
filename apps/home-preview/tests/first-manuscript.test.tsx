@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { NavigationGuardProvider } from "@/lib/navigation-guard";
 import { afterEach, expect, it, vi } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -179,6 +180,19 @@ it("수정 결과가 없으면 곧장 PDF를 고르고, 확인 한 화면에서 
   expect(screen.getByText("공유 중")).toBeTruthy();
   fireEvent.click(button("링크 다시 복사"));
   await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
+  expect(createReview).toHaveBeenCalledTimes(1);
+});
+it("화면이 다시 그려지기 전에 두 번 눌러도 검토 요청은 한 번만 만든다", async () => {
+  const { createReview } = mount({ preview: true });
+  await select();
+  const create = button("검토 요청 만들기");
+  await act(async () => {
+    create.click();
+    create.click();
+  });
+  expect(
+    await screen.findByText("미리보기에서는 이 브라우저에서만 열 수 있어요."),
+  ).toBeTruthy();
   expect(createReview).toHaveBeenCalledTimes(1);
 });
 it("수정 결과가 있으면 무엇을 보낼지 먼저 묻고, 복사에 실패하면 고를 수 있는 주소를 보인다", async () => {

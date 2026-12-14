@@ -49,7 +49,7 @@ npx supabase functions deploy ai-assist
 ## RPC 계약
 
 - `rms_bootstrap()` → `WorkspaceData`. 학생은 자신의 연구 기록, 교수는 공유 중인 지정 요청의 스냅샷·파일 메타데이터·대화만 받는다.
-- `rms_save_research(p_value)`·`rms_save_record(p_kind,p_value)` → 서버 저장 값. 업데이트 시 **이전에 저장된 `updatedAt`을 그대로 보내야 한다**. 서버가 시각을 변경한다. 다른 창의 변경과 충돌하면 SQLSTATE `40001`로 거부하고 입력을 유지한다.
+- `rms_save_research(p_value)`·`rms_save_record(p_kind,p_value)` → 서버 저장 값. 업데이트 시 **이전에 저장된 `updatedAt`을 그대로 보내야 한다**. 서버가 시각을 변경한다. 다른 창의 변경과 충돌하면 SQLSTATE `PT409`(HTTP 409, 2026-12-12 전에는 `40001`)로 거부하고 입력을 유지한다.
 - `rms_save_preparation(p_meeting,p_questions)` → 저장한 Meeting. 질문 저장과 연결을 한 트랜잭션으로 처리한다. 질문을 준비 목록에서 빼도 질문 원본은 삭제하지 않는다.
 - `rms_delete_record(p_kind,p_id)` → 편집 가능한 기록을 보관한다. 보존 파일/문서 버전은 삭제하지 않는다.
 - `rms_create_review(p_input)` → ReviewRequest. 입력은 `{researchId,title,professorEmail,resultIds,requestKey?}`. 교수 이메일은 확인 완료된 허용 계정과 일치해야 한다.

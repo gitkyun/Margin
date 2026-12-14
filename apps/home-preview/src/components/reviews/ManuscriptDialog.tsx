@@ -83,6 +83,8 @@ export function ManuscriptDialog({
   const recipient = email.trim().toLowerCase();
   /** 같은 파일·주소로 다시 누르면 서버가 같은 요청을 돌려줍니다. 고른 값이 바뀌면 새 키를 씁니다. */
   const requestKey = useRef(uid());
+  // 화면이 다시 그려지기 전에 두 번 눌러도 한 번만 보내요(빠른 두 번 누름·이메일 칸 Enter 연타).
+  const sending = useRef(false);
   const header = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
   const emailErrorId = useId();
@@ -154,13 +156,14 @@ export function ManuscriptDialog({
   }
 
   async function submit() {
-    if (!file || busy || request) return;
+    if (!file || busy || request || sending.current) return;
     const issue = emailIssue();
     setEmailError(issue);
     if (issue) {
       setEditingEmail(true);
       return;
     }
+    sending.current = true;
     setSubmitting(true);
     setProblem("");
     const creating = createReview({
@@ -189,6 +192,7 @@ export function ManuscriptDialog({
     } catch (error) {
       setProblem(errorText(error));
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
   }
@@ -262,10 +266,11 @@ export function ManuscriptDialog({
           >
             {back && (
               <span className="manuscript-back">
+                {/* 올렸지만 연구에 등록하지 못한 파일이 있으면 그 화면의 '다시 등록'을 지키려고 뒤로 가지 않아요. */}
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  disabled={busy}
+                  disabled={busy || pending}
                   aria-label={t("뒤로")}
                   onClick={() => go(back)}
                 >

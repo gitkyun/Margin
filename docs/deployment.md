@@ -20,6 +20,14 @@ GitHub **Settings → Secrets and variables → Actions**에 설정합니다. �
 
 마진은 메일을 보내지 않습니다(2026-12-12). 연구 초대와 검토 요청은 링크를 만들어 사용자가 직접 전합니다. 그래서 Resend 같은 메일 발송 Secrets는 필요 없습니다. 예전에 넣어 둔 `RESEND_API_KEY`·`RESEND_FROM_EMAIL`은 쓰는 코드가 없으니 콘솔에서 지워도 됩니다.
 
+배포는 함수를 올리기만 하고 지우지 않습니다. 저장소와 배포 목록에서 뺀 함수는 운영에 남아 있으므로, 그 변경이 배포된 뒤 관리자가 직접 지웁니다. 2026-12-12에 뺀 `review-notify`(검토 알림 메일)와 `file-copy-to-r2`(한 번 쓴 파일 옮기기)가 여기에 해당합니다. `file-copy-to-r2`는 JWT 검사 없이 누구나 부를 수 있고 서버 키로 모든 파일을 읽어 R2로 복사하는 함수라, 화면이 부르지 않으므로 바로 지웁니다. `review-notify`는 그 전 화면이 부르므로 새 화면이 배포된 뒤에 지웁니다. 지운 뒤 함수 목록에 `ai-assist`·`delete-research`·`project-invite`·`scholar` 네 개만 남았는지 확인합니다. 저장소에 없는 함수가 더 보이면 누가 왜 올렸는지 확인한 뒤 정리합니다.
+
+```sh
+supabase functions delete file-copy-to-r2 --project-ref <SUPABASE_PROJECT_ID>
+supabase functions delete review-notify --project-ref <SUPABASE_PROJECT_ID>
+supabase functions list --project-ref <SUPABASE_PROJECT_ID>
+```
+
 초대 링크용 서버 Secrets(Supabase **Edge Functions → Secrets**):
 
 | 이름 | 용도 |

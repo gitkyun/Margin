@@ -41,7 +41,7 @@ export function ManuscriptRecheckDialog({
 }: {
   request: ReviewRequest;
   item: ReviewItem;
-  /** 학생이 보고 있는 최신 차수. 새 차수는 이 다음 번호입니다. */
+  /** 창을 열 때 학생이 보고 있던 최신 차수. 새 차수는 이 다음 번호입니다. */
   latest: ReviewRound;
   onClose(): void;
   onDone(result: { number: number; copied: boolean }): void;
@@ -49,7 +49,10 @@ export function ManuscriptRecheckDialog({
   const { mode, recheckManuscript } = useWorkspace();
   const connected = mode === "connected";
   const [confirmDialog, ask] = useConfirm();
-  const next = latest.number + 1;
+  // 창을 연 순간의 최신 차수를 끝까지 기준으로 씁니다. 창이 열린 동안 다른 탭이나 편집자가 새 차수를
+  // 만들어 목록이 바뀌어도, 이 기준을 보내야 서버가 충돌(PT409)로 알려 주고 차수를 건너뛰지 않아요.
+  const [base] = useState(latest);
+  const next = base.number + 1;
   const [fileId, setFileId] = useState("");
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
@@ -60,6 +63,8 @@ export function ManuscriptRecheckDialog({
   const [pending, setPending] = useState(false);
   const busy = submitting || uploading;
   const requestKey = useRef(uid());
+  // 화면이 다시 그려지기 전에 두 번 눌러도 한 번만 보내요(빠른 두 번 누름·Enter 연타).
+  const sending = useRef(false);
   const descriptionInput = useRef<HTMLTextAreaElement>(null);
   const pickerLabel = useId();
   const dirty =
@@ -108,18 +113,19 @@ export function ManuscriptRecheckDialog({
   }
 
   async function submit() {
-    if (busy || !fileId || pending) return;
+    if (busy || sending.current || !fileId || pending) return;
     if (!description.trim()) {
       setDescriptionError(t("바뀐 곳을 적어 주세요."));
       descriptionInput.current?.focus();
       return;
     }
+    sending.current = true;
     setSubmitting(true);
     setProblem("");
     const saving = recheckManuscript({
       requestId: request.id,
       itemId: item.id,
-      afterRoundId: latest.id,
+      afterRoundId: base.id,
       versionId: fileId,
       description: description.trim(),
       location: location.trim(),
@@ -141,6 +147,7 @@ export function ManuscriptRecheckDialog({
     } catch (error) {
       setProblem(errorText(error));
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
   }
@@ -166,7 +173,7 @@ export function ManuscriptRecheckDialog({
             <DialogDescription>
               {t(
                 "고친 PDF와 바뀐 곳을 적어 주세요. {previous}차 파일과 의견은 그대로 남고, 교수님은 같은 링크에서 {number}차 검토를 봐요.",
-                { previous: latest.number, number: next },
+                { previous: base.number, number: next },
               )}
             </DialogDescription>
           </DialogHeader>
@@ -186,11 +193,11 @@ export function ManuscriptRecheckDialog({
                 value={fileId}
                 onChange={edit(setFileId)}
                 locked={
-                  latest.versionId
+                  base.versionId
                     ? {
-                        id: latest.versionId,
+                        id: base.versionId,
                         reason: t("{number}차에 보낸 파일", {
-                          number: latest.number,
+                          number: base.number,
                         }),
                       }
                     : undefined

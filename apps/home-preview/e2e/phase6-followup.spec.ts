@@ -151,3 +151,46 @@ test("자료 창에서 PDF를 여러 개 고르면 같은 업로드 확인 창�
   await expect(panel.getByRole("button", { name: /둘째 자료/ })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(base + "$"));
 });
+
+test("홈 '가져갈 것'과 미팅 준비의 준비함을 같은 순간에 둘 눌러도 앞 체크가 빠지지 않는다", async ({
+  page,
+}) => {
+  const base = await openSample(page);
+  const errorToast = page.locator('[data-sonner-toast][data-type="error"]');
+  /** 아직 고르지 않은 두 칸을 화면이 다시 그려지기 전에 함께 누르고, 누른 칸의 이름을 돌려줘요. */
+  async function checkTwo(boxes: ReturnType<Page["locator"]>) {
+    const open = boxes.and(page.locator('[aria-checked="false"]'));
+    await expect(open.nth(1)).toBeVisible();
+    const names = await open.evaluateAll((els) =>
+      els.slice(0, 2).map((el) => el.getAttribute("aria-label") ?? ""),
+    );
+    await open.evaluateAll((els) => {
+      (els[0] as HTMLElement).click();
+      (els[1] as HTMLElement).click();
+    });
+    return names;
+  }
+  // 홈은 끝내지 않은 일을 앞에 세 개까지만 보여 체크한 줄이 빠질 수 있어, 'n / n 준비함'으로 확인해요.
+  const progress = page.getByText(/^\d+ \/ \d+ 준비함$/);
+  const count = async () =>
+    Number((await progress.textContent())?.match(/^(\d+)/)?.[1] ?? NaN);
+  const done = await count();
+  const fromHome = await checkTwo(page.locator(".hm-carry [role=checkbox]"));
+  await expect(progress).toHaveText(new RegExp(`^${done + 2} / `));
+  await expect(errorToast).toHaveCount(0);
+  await page.getByRole("link", { name: "미팅 준비하기" }).first().click();
+  await expect(page).toHaveURL(/tab=prepare/);
+  const prepared = (name: string) =>
+    page.locator(".prepare-row").getByRole("checkbox", { name, exact: true });
+  for (const name of fromHome)
+    await expect(prepared(name)).toHaveAttribute("aria-checked", "true");
+  const fromMeeting = await checkTwo(
+    page.locator(".prepare-row [role=checkbox]"),
+  );
+  for (const name of fromMeeting)
+    await expect(prepared(name)).toHaveAttribute("aria-checked", "true");
+  await expect(errorToast).toHaveCount(0);
+  await page.reload();
+  for (const name of [...fromHome, ...fromMeeting])
+    await expect(prepared(name)).toHaveAttribute("aria-checked", "true");
+});

@@ -558,6 +558,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
   const [memoTick, setMemoTick] = useState(0);
   const latest = useRef(meeting);
   latest.current = meeting;
+  // 준비 체크와 '준비에서 빼기'는 같은 미팅 기록을 고칩니다. 앞 저장이 끝나기 전에 다시 누르면 앞 변경이
+  // 빠진 기록으로 저장해 충돌하므로, 누른 순서대로 하나씩 저장해요(홈 '가져갈 것'과 같은 규칙).
+  const preparationQueue = useRef<Promise<void>>(Promise.resolve());
   const metaBase = useRef(meeting);
   const prepBase = useRef(meeting);
   const draftMemo = useRef(memo);
@@ -1207,44 +1210,69 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       [],
     );
   }
-  // 준비함 표시는 미팅에만 남기고 할 일·질문 상태는 바꾸지 않아요(07 3단계).
-  async function togglePreparedItem(id: string) {
-    try {
-      await savePreparation(togglePrepared(latest.current, id), []);
-    } catch (error) {
-      toast.error(friendlyError(error));
-    }
+  /**
+   * 준비 체크·빼기를 누른 순서대로 하나씩 저장합니다. 도구를 잠그지 않아 키보드 초점이 그대로 남고,
+   * 각 저장은 앞 저장이 돌려준 기록에서 계산해 충돌하지 않아요. 실패하면 알리고 다음 저장을 이어 가요.
+   */
+  function oneAtATime(
+    change: (meeting: Meeting) => Meeting,
+    after?: () => void,
+  ) {
+    const run = preparationQueue.current.then(async () => {
+      try {
+        latest.current = await savePreparation(change(latest.current), []);
+        after?.();
+      } catch (error) {
+        toast.error(friendlyError(error));
+      }
+    });
+    preparationQueue.current = run;
+    return run;
   }
-  async function removeFromPreparation(
+  // 준비함 표시는 미팅에만 남기고 할 일·질문 상태는 바꾸지 않아요(07 3단계).
+  function togglePreparedItem(id: string) {
+    return oneAtATime((meeting) => togglePrepared(meeting, id));
+  }
+  function removeFromPreparation(
     field: "taskIds" | "questionIds",
     id: string,
   ) {
-    const before = latest.current;
-    const ids = before[field];
-    const prepared = before.preparedIds ?? [];
-    try {
-      await savePreparation(
-        {
-          ...before,
-          [field]: ids.filter((item) => item !== id),
-          preparedIds: prepared.filter((item) => item !== id),
-        },
-        [],
-      );
-      toast.success(t("준비에서 뺐어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () =>
-            void savePreparation(
-              { ...latest.current, [field]: ids, preparedIds: prepared },
-              [],
-            ).catch((error) => toast.error(friendlyError(error))),
-        },
-      });
-    } catch (error) {
-      toast.error(friendlyError(error));
-    }
+    // 되돌리기는 뺀 항목 하나만 원래 자리에 되돌려요. 그 사이에 바꾼 다른 준비 내용은 그대로 둡니다.
+    let index = -1;
+    let wasPrepared = false;
+    return oneAtATime(
+      (meeting) => {
+        index = meeting[field].indexOf(id);
+        wasPrepared = (meeting.preparedIds ?? []).includes(id);
+        return {
+          ...meeting,
+          [field]: meeting[field].filter((item) => item !== id),
+          preparedIds: (meeting.preparedIds ?? []).filter(
+            (item) => item !== id,
+          ),
+        };
+      },
+      () =>
+        toast.success(t("준비에서 뺐어요."), {
+          duration: 6000,
+          action: {
+            label: t("되돌리기"),
+            onClick: () =>
+              void oneAtATime((meeting) => {
+                const ids = meeting[field].filter((item) => item !== id);
+                const at = index < 0 ? ids.length : Math.min(index, ids.length);
+                const prepared = (meeting.preparedIds ?? []).filter(
+                  (item) => item !== id,
+                );
+                return {
+                  ...meeting,
+                  [field]: [...ids.slice(0, at), id, ...ids.slice(at)],
+                  preparedIds: wasPrepared ? [...prepared, id] : prepared,
+                };
+              }),
+          },
+        }),
+    );
   }
   function openEntry(
     kind: "feedback" | "decision" | "question",

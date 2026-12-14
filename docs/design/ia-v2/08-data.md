@@ -7,7 +7,7 @@
 - 연구 안의 기록은 `rms_records(kind, data jsonb)` 한 표에 종류(`kind`)별로 들어갑니다. `data`에 모르는 키를 넣어도 그대로 보존됩니다. 그래서 **새 필드는 마이그레이션 없이** 넣을 수 있습니다. 한 줄은 1MB까지입니다.
 - 새 `kind`를 만들려면 `rms_records_kind_check`와 `rms_save_record` 전체를 다시 정의하는 마이그레이션이 필요합니다. 그래서 새 종류를 만들지 않습니다.
 - 연구 정보도 `rms_save_research`가 받은 `p_value`를 거의 그대로 `data`에 넣습니다(`supabase/migrations/20261107001631_restore_research_references.sql`에서 확인. 이후 마이그레이션이 다시 정의했을 수 있으니 구현 전에 최신 정의를 대조).
-- 화면은 `rms_bootstrap()` 한 번으로 전부 불러오고(React Query, 30초마다 다시), 저장하면 전체를 다시 불러옵니다. 저장 충돌은 `updatedAt` 비교로 막습니다(SQLSTATE 40001).
+- 화면은 `rms_bootstrap()` 한 번으로 전부 불러오고(React Query, 30초마다 다시), 저장하면 전체를 다시 불러옵니다. 저장 충돌은 `updatedAt` 비교로 막습니다(SQLSTATE PT409, 2026-12-12 전에는 40001).
 - 미리보기 모드는 같은 모양의 데이터를 IndexedDB(`rms-preview-v1`)에 둡니다. 새 키도 그대로 저장됩니다. AI는 미리보기에서 실행되지 않습니다.
 - 필드 이름의 기준은 `apps/home-preview/src/lib/domain.ts`입니다.
 

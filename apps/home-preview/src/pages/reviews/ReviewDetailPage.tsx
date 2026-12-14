@@ -688,15 +688,22 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         comment: ownResponse?.comment ?? "",
       })
     : { result: "" as const, comment: "" };
-  // 이미 남긴 응답은 바꾼 것이 있을 때만 저장할 수 있어요(감사 B2·B4).
+  // 이미 남긴 응답은 바꾼 것이 있을 때만 저장할 수 있어요(감사 B2·B4). 함께 남길 쪽 번호만 바꾸거나
+  // '빼기'로 지운 것도 바뀐 것이에요. PDF가 아직 읽는 쪽을 알려 주지 않았으면 남겨 둔 쪽을 그대로 써요.
+  const nextPage =
+    draft.result !== "changes_requested" || pageOmitted
+      ? null
+      : (readingPage ?? ownResponse?.page ?? null);
+  const unchanged =
+    !!ownResponse &&
+    draft.result === ownResponse.result &&
+    draft.comment.trim() === (ownResponse.comment ?? "").trim() &&
+    nextPage === (ownResponse.page ?? null);
   const responseReason = useDisabledReason(
     !busy &&
       (!draft.result
         ? t("검토 결과를 고르면 저장할 수 있어요.")
-        : !!ownResponse &&
-          draft.result === ownResponse.result &&
-          draft.comment.trim() === (ownResponse.comment ?? "").trim() &&
-          t("바뀐 내용이 없어요.")),
+        : unchanged && t("바뀐 내용이 없어요.")),
   );
   const responseIsDirty = Object.entries(responseDrafts).some(([id, value]) => {
     const saved = data.responses.find(
@@ -934,8 +941,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       return;
     }
     setReasonError("");
-    const page =
-      chosenResult === "changes_requested" && !pageOmitted ? readingPage : null;
+    const page = nextPage;
     const saved = await doAction(
       "response",
       () =>
@@ -1266,7 +1272,13 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               <Button variant="outline" onClick={() => void refresh()}>
                 {t("다시 불러오기")}
               </Button>
-              <Button onClick={() => void context.signOut()}>
+              <Button
+                onClick={() =>
+                  void context
+                    .signOut()
+                    .catch((failure) => toast.error(errorText(failure)))
+                }
+              >
                 {t("다른 계정으로 로그인")}
               </Button>
             </div>
@@ -1395,7 +1407,13 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   {t("화면 설정")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => void context.signOut()}>
+                <DropdownMenuItem
+                  onSelect={() =>
+                    void context
+                      .signOut()
+                      .catch((failure) => toast.error(errorText(failure)))
+                  }
+                >
                   <Icon name="logout" size={16} />
                   {t("로그아웃")}
                 </DropdownMenuItem>
@@ -1956,14 +1974,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       {/* 이미 남긴 응답은 바꾼 것이 있을 때만 저장할 수 있어요. */}
                       <Button
                         type="submit"
-                        disabled={
-                          !!busy ||
-                          !draft.result ||
-                          (!!ownResponse &&
-                            draft.result === ownResponse.result &&
-                            draft.comment.trim() ===
-                              (ownResponse.comment ?? "").trim())
-                        }
+                        disabled={!!busy || !draft.result || unchanged}
                         aria-describedby={responseReason.describedBy}
                       >
                         {busy === "response"
@@ -2366,9 +2377,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* 공유 중일 때만 여는 창이에요(recheckButton). 연 뒤에 다른 탭에서 공유를 멈추거나 새로고침으로
+          권한·차수가 바뀌어도 창을 닫지 않아 적던 내용을 지키고, 보내면 서버가 이유를 알려 줘요. */}
       {manuscriptRecheckOpen &&
-        canManageSending &&
-        request.status === "shared" &&
         item &&
         rounds[0] && (
           <ManuscriptRecheckDialog
