@@ -274,7 +274,6 @@
         return `matrix3d(${a / IW},${d / IW},0,${g / IW},${b / IH},${ee / IH},0,${h / IH},0,0,1,0,${x0},${y0},0,1)`;
       };
 
-      const heroSpans = $$('span', e.hero);
       const screens = $$('.slot', e.screen);
       const accItems = $$('.acc-item', e.acc);
       const heading = $('h2', e.asset);
@@ -293,11 +292,10 @@
         const gnb = GNB; // 상단 바 높이(CSS --gnb-h, 데스크톱 64 · 휴대폰 56)
         // A. 카드 → 전체 화면 (0~0.05)
         const a = eio(seg(p, 0, 0.05));
-        const fx = lerp(8, 0, a), fy = lerp(gnb + 6, 0, a), fw = lerp(W - 16, W, a), fh = lerp(H - gnb - 14, H, a);
-        setRect(e.frame, fx, fy, fw, fh, lerp(18, 0, a));
-
-        // B. 첫 문장이 오른쪽부터 사라짐 (0.04~0.11)
-        heroSpans.forEach((s, i) => fade(s, 1 - eo(seg(p, 0.04 + (2 - i) * 0.015, 0.07 + (2 - i) * 0.015)), 0, 8));
+        const inset = 16;
+        const fx = lerp(inset, 0, a), fy = lerp(gnb, 0, a);
+        const fw = W - 2 * fx, fh = H - fy - lerp(mobile ? 16 : 24, 0, a);
+        setRect(e.frame, fx, fy, fw, fh, lerp(mobile ? 30 : 40, 0, a));
 
         // 0. 맨 위 대기 루프: 스크롤을 시작하면 스크롤 영상(같은 장면)으로 넘어감
         if (e.idle) { const k = eo(seg(p, 0, 0.025)); e.idle.style.opacity = 1 - k; e.idle.style.visibility = k >= 1 ? 'hidden' : 'visible'; holdVideos(e.idle, k >= 1); }
@@ -312,9 +310,11 @@
         const r0 = { x: vx + SCREEN.x * vw, y: vy + SCREEN.y * vh, w: SCREEN.w * vw, h: SCREEN.h * vh };
         // 다음 장면에서 화면이 놓일 자리
         const ar = r0.w / r0.h;
-        const tw = mobile ? W * 0.92 : Math.min(W * 0.56, H * 0.62 * ar);
+        // 작은 화면에서는 아래 설명과 위 메뉴 사이에 예시를 맞춥니다.
+        const room = H - GNB - 390;
+        const tw = mobile ? Math.min(W - 40, Math.max(1, room) * ar) : Math.min(W * 0.56, H * 0.62 * ar);
         const th = tw / ar;
-        const tcx = mobile ? W / 2 : W * 0.655, tcy = mobile ? H * 0.3 : H * 0.5;
+        const tcx = mobile ? W / 2 : W * 0.655, tcy = mobile ? GNB + 10 + room / 2 : H * 0.5;
 
         // C-2. 아이맥 화면: 영상이 실제로 그린 프레임 시간에 맞춰 네 모서리를 보간하고 원근으로 붙임
         if (e.imac && e.imac.isConnected) {
@@ -347,7 +347,7 @@
         const dw = lerp(r0.w, tw, m), ds = dw / tw;
         e.desk.style.transform = `translate(${lerp(r0.x, tx, m) - tx}px, ${lerp(r0.y, ty, m) - ty}px) scale(${ds})`;
         e.desk.style.borderRadius = lerp(0, 14, m) / ds + 'px';
-        e.desk.style.opacity = on;
+        e.desk.style.opacity = mobile && room < 90 ? on * (1 - m) : on;
         e.desk.style.visibility = on > 0 ? 'visible' : 'hidden';
         e.screen.style.filter = 'none';
         // 그림자는 미리 그려 둔 층의 투명도만 바꿉니다(큰 흐림 그림자를 매 프레임 다시 그리지 않음)
@@ -658,7 +658,7 @@
         items.forEach((li, i) => fade(li, eo(seg(p, 0.08 + i * 0.02, 0.14 + i * 0.02)), 16, 0));
         // 오른쪽 검토 화면: 아래에서 흐리게 → 제자리(투명도 + 크기)
         const r = eio(seg(p, 0.04, 0.24));
-        const cx = mobile ? W / 2 : W * 0.655, cy = mobile ? H * 0.3 : H * 0.5;
+        const cx = mobile ? W / 2 : W * 0.655, cy = mobile ? GNB + 10 + (H - 464) / 2 : H * 0.5;
         const y = cy - bh / 2 + (1 - r) * H * 0.18;
         e.browser.style.opacity = r;
         e.browser.style.transform = `translate(${cx - W / 2 - bw / 2}px, ${y}px) scale(${lerp(0.9, 1, r)})`;
@@ -700,7 +700,7 @@
         [13.30, 13.55, 50, -1],  // 마지막 전경 정지
       ];
       const INTRO = 340; // 글자 → 막대 → 전체 화면까지(vh). 2026-12-09 토스 대비 늘어지는 구간을 줄이며 396 → 340
-      const TOTAL = INTRO + FILM.reduce((s, f) => s + f[2], 0); // index.html의 --len = TOTAL + 100vh
+      const TOTAL = INTRO + FILM.reduce((s, f) => s + f[2], 0); // PC 기준 길이. 모바일도 같은 비율로 각 구간을 재생합니다.
       const filmAt = v => { // v: 영상 구간에 들어온 뒤 스크롤한 거리(vh)
         let acc = 0, prev = -1;
         for (const [a, b, len, step] of FILM) {
@@ -1008,7 +1008,7 @@
     }
 
     // 아코디언 제목을 단추로 바꿈: 누르면 그 항목이 펼쳐지는 자리로 스크롤합니다.
-    const go = y => (window.lenis ? window.lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }));
+    const go = y => (window.lenis ? window.lenis.scrollTo(y, { duration: 0.58 }) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }));
     [['intro', [0.7, 0.81, 0.92]], ['advisor', [0.28, 0.57, 0.84]]].forEach(([name, ps]) => {
       const s = scenes.find(x => x.el.dataset.scene === name);
       if (!s) return;
@@ -1092,7 +1092,7 @@
       });
       if (moved) {
         if (mid >= footerTop) tone = 'dark';
-        rail.classList.toggle('away', y + H * 0.6 >= footerTop);
+        rail.classList.toggle('away', y < scenes[0].len * 0.6 || y + H * 0.6 >= footerTop);
         if (document.body.dataset.tone !== tone) document.body.dataset.tone = tone;
         // 상단 바: 어두운 화면이 무대를 다 덮었거나 어두운 하단이 상단 바 아래로 오면 어두운 판(토스 dark 값)
         if (gnb) gnb.classList.toggle('tone-dark', headTone === 'dark' || y + GNB >= footerTop);

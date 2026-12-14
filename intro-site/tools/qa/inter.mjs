@@ -86,6 +86,11 @@ const watch = pg => { pg.on('pageerror', e => errs.push('PAGEERR ' + e.message))
   const ticks = await pg.evaluate(() => [...document.querySelectorAll('.progress a')].map(a => Math.round(a.getBoundingClientRect().top)));
   out('rail tick tops', JSON.stringify(ticks));
   let f = await pg.evaluate(() => document.querySelector('.gnb').className); out('home top gnb', f);
+  // 첫 영상 구간(첫 장면 60%까지)에는 진행 막대를 숨겨요(D-DS-19). 그 구간을 지난 뒤 누릅니다.
+  f = await pg.evaluate(() => document.querySelector('.progress').classList.contains('away')); out('rail hidden on intro', f);
+  await pg.evaluate(() => { const s = document.querySelector('.scene'); const y = (s.offsetHeight - innerHeight) * 0.7; window.lenis ? window.lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); });
+  await pg.waitForTimeout(900);
+  f = await pg.evaluate(() => document.querySelector('.progress').classList.contains('away')); out('rail hidden after intro', f);
   // 진행 막대 '할 일' 누름
   const idx = await pg.evaluate(() => [...document.querySelectorAll('.progress a')].findIndex(a => a.getAttribute('aria-label') === '할 일'));
   await pg.click(`.progress a >> nth=${idx}`); await pg.waitForTimeout(2200);

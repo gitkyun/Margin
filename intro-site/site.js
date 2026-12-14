@@ -24,14 +24,14 @@
 
   const MENU = [
     { key: 'service', label: '서비스', groups: [
-      { title: '미팅을 놓치지 않고', items: [['미팅 기록', 'service/meeting.html'], ['녹음 · 받아쓰기', 'service/meeting.html#s1'], ['미팅 요약', 'service/meeting.html#s2'], ['다음 미팅 준비', 'service/meeting.html#s3']] },
-      { title: '피드백을 할 일로 바꾸며', items: [['피드백 정리', 'service/meeting.html#s2'], ['할 일', 'service/meeting.html#s2'], ['연구 도우미', 'service/manuscript.html#s3']] },
-      { title: '원고를 단단하게 만들고', items: [['원고 버전', 'service/manuscript.html'], ['수정 전후 비교', 'service/manuscript.html#s1'], ['보존 파일', 'service/manuscript.html#s2']] },
-      { title: '교수님과 함께 가는', items: [['교수 검토', 'lab/advisor.html'], ['검토 링크', 'lab/advisor.html#a1'], ['검토 이력', 'lab/advisor.html#a3']] },
+      { title: '미팅', items: [['미팅 기록', 'service/meeting.html'], ['녹음과 받아쓰기', 'service/meeting.html#s1'], ['미팅 요약', 'service/meeting.html#s2'], ['다음 미팅 준비', 'service/meeting.html#s3']] },
+      { title: '피드백', items: [['피드백 정리', 'service/meeting.html#s2'], ['할 일', 'service/meeting.html#s2'], ['연구 도우미', 'service/manuscript.html#s3']] },
+      { title: '원고', items: [['원고 버전', 'service/manuscript.html'], ['수정 전후 비교', 'service/manuscript.html#s1'], ['보존 파일', 'service/manuscript.html#s2']] },
+      { title: '검토', items: [['교수 검토', 'lab/advisor.html'], ['검토 링크', 'lab/advisor.html#a1'], ['검토 이력', 'lab/advisor.html#a3']] },
     ] },
     { key: 'lab', label: '연구실', groups: [
-      { title: '지도는 가볍게', items: [['교수 검토 화면', 'lab/advisor.html'], ['바뀐 문장만 보기', 'lab/advisor.html#a2']] },
-      { title: '연구실은 하나로', items: [['여러 학생 한눈에', 'lab/advisor.html#a4'], ['공동 연구 미팅', 'service/meeting.html']] },
+      { title: '원고 검토', items: [['교수 검토 화면', 'lab/advisor.html'], ['바뀐 문장만 보기', 'lab/advisor.html#a2']] },
+      { title: '연구실 활동', items: [['검토 결과', 'lab/advisor.html#a4'], ['공동 연구 미팅', 'service/meeting.html']] },
       { title: '함께 시작하기', items: [['연구실 도입 문의', CONTACT + '?subject=' + encodeURIComponent(T('연구실 도입 문의'))], ['학과 도입 문의', CONTACT + '?subject=' + encodeURIComponent(T('학과 도입 문의'))], ['기타 제휴 문의', CONTACT + '?subject=' + encodeURIComponent(T('제휴 문의'))]] },
     ] },
     { label: '마진 소개', href: 'index.html#top' },
@@ -222,7 +222,12 @@
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (window.Lenis && fine && !still) {
     // 홈은 scenes.js가 매 프레임 맨 앞에서 lenis.raf를 불러 장면과 같은 프레임에 맞춤. 나머지 페이지는 Lenis가 스스로 돌림
-    window.lenis = new window.Lenis({ autoRaf: !hasScenes, anchors: false });
+    // 영상이 있는 홈에서만 휠 이동량과 감속을 조정합니다. 터치는 브라우저 기본 동작을 유지합니다.
+    window.lenis = new window.Lenis({
+      autoRaf: !hasScenes,
+      anchors: false,
+      ...(hasScenes ? { lerp: 0.105, wheelMultiplier: 0.8 } : {}),
+    });
     // 키보드(Space·Page·Home/End·화살표)나 스크롤 막대로 움직이면 진행 중인 부드러운 스크롤을 멈춰 서로 끌어당기지 않게
     const keys = new Set([' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']);
     addEventListener('keydown', e => { if (keys.has(e.key) && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable]'))) window.lenis.reset(); }, true);
@@ -273,10 +278,10 @@
     foot.innerHTML = `
       <canvas class="footer-field" data-glyph-field data-palette="${light ? 'paper' : 'dark'}" data-layout="peek" aria-hidden="true"></canvas>
       <div class="footer-in footer-card">
-        <p class="footer-lead">미팅부터 원고까지<br />마침내 마진 하나로.</p>
+        <p class="footer-lead">흩어진 기록을 모아,<br />다음 연구가 되도록.</p>
         <div class="footer-cols">
           <div><h4>서비스</h4><a href="${u('service/meeting.html')}">미팅 기록</a><a href="${u('service/meeting.html#s2')}">할 일</a><a href="${u('service/manuscript.html')}">원고 버전</a><a href="${u('lab/advisor.html')}">교수 검토</a><a href="${u('service/manuscript.html#s3')}">연구 도우미</a></div>
-          <div><h4>연구실</h4><a href="${u('lab/advisor.html')}">교수 검토 화면</a><a href="${u('lab/advisor.html#a4')}">여러 학생 한눈에</a><a href="${CONTACT}?subject=${encodeURIComponent(T('도입 문의'))}">도입 문의</a></div>
+          <div><h4>연구실</h4><a href="${u('lab/advisor.html')}">교수 검토 화면</a><a href="${u('lab/advisor.html#a4')}">검토 결과</a><a href="${CONTACT}?subject=${encodeURIComponent(T('도입 문의'))}">도입 문의</a></div>
           <div><h4>마진</h4><a href="${u('index.html#top')}">마진 소개</a><a href="${u('newsroom.html')}">소식</a><a href="${APP}">마진 시작하기</a><a href="/design-system">디자인 시스템</a></div>
           <div><h4>정책</h4><a class="footer-strong" href="${PRIVACY}">개인정보 처리방침</a><a href="${u('terms.html')}">이용약관</a></div>
         </div>

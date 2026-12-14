@@ -107,6 +107,9 @@ ol, ul { list-style: none; }
 
 /* ---------- 고정 장면 공통 ---------- */
 .scene { position: relative; height: var(--len); }
+@media (max-width: 767px) {
+  .scene { height: calc(var(--phone-len) * 1vh); height: calc(var(--phone-len) * 1svh); }
+}
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 
 /* ---------- 01 첫 화면 ---------- */
@@ -115,9 +118,7 @@ ol, ul { list-style: none; }
 .intro-frame .slot { background: transparent; }
 .intro-frame video { opacity: 0; transition: opacity .22s ease; }
 .intro-frame video.ready { opacity: 1; }
-.hero-line { position: absolute; left: 24px; right: 24px; bottom: 30px; display: flex; justify-content: space-between;
-  color: #fff; font-size: clamp(26px, 2.6vw, 40px); font-weight: 700; letter-spacing: -0.02em; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
-.hero-line span:nth-child(2) { margin-right: 12%; }
+.intro-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* 영상 속 모니터 화면 → 테두리 없이 빠져나오는 데스크톱 화면 */
 .desk { position: absolute; left: 0; top: 0; z-index: 3; opacity: 0; visibility: hidden; will-change: left, top, width, height, box-shadow; }
@@ -323,13 +324,14 @@ ol, ul { list-style: none; }
 @media (max-width: 767px) {
   :root { --gnb-h: 52px; }
   .gnb-nav, .gnb-lang { display: none; }
-  .hero-line { flex-direction: column; gap: 4px; bottom: 28px; }
-  .hero-line span:nth-child(2) { margin: 0; }
   .record-copy { left: 24px; right: 24px; top: 20%; transform: none; }
   .phone { height: min(52vh, 460px); }
   .asset-copy { left: 24px; right: 24px; width: auto; top: auto; bottom: 4vh; transform: none; }
-  .asset-copy h2 { margin-bottom: 12px; font-size: 22px; }
-  .acc-item { padding: 12px 0; }
+  .asset-copy h2 { margin-bottom: 16px; font-size: clamp(24px, 7vw, 32px); line-height: 1.25; }
+  .acc-item { padding: 0; }
+  .acc-btn { min-height: 46px; }
+  .acc-inner { padding-inline: 1px; }
+  .acc-inner > .pill-btn { margin-bottom: 12px; }
   .acc-item h3 { font-size: 16px; }
   .acc-body p { font-size: 13px; }
   .acc-body p br { display: none; }
@@ -380,7 +382,7 @@ body[data-tone="dark"] .progress a.on { color: #fff; }
 
 /* ---------- 01 대기 루프 ---------- */
 .intro-idle { z-index: 1; }
-.intro-frame .hero-line { z-index: 2; }
+
 
 /* ---------- 03 카드: 바깥 32px, 안쪽 패널은 16px 들여 16px (곡률이 같은 중심을 공유) ---------- */
 .cards3 { max-width: 1180px; gap: 20px; }
@@ -610,7 +612,7 @@ body[data-tone="dark"] .progress a.on { color: #fff; }
    v4: 자신감 섹션(토스 구성) · 하단 이음
    ===================================================================== */
 .conf { max-width: 1180px; margin: 30vh auto 0; text-align: center; }
-.cloud { position: relative; height: 170px; margin: 0 auto 10px; width: 320px; }
+.cloud { position: relative; height: 170px; margin: 0 auto 10px; width: min(100%, 320px); }
 .cloud span { position: absolute; left: 50%; top: 50%; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))); white-space: nowrap; font-weight: 700; letter-spacing: -0.01em;
   animation: cloudFloat 6s ease-in-out var(--d) infinite alternate, cloudShade 4.8s ease-in-out var(--d) infinite alternate; }
 .cloud .hi { font-size: 17px; color: #191f28; }
@@ -762,7 +764,25 @@ body.mnav-open { overflow: hidden; }
 @media (max-width: 767px) {
   .advisor-copy { left: 24px; right: 24px; width: auto; top: auto; bottom: 5vh; transform: none; }
   .advisor-copy h2 { margin-bottom: 14px; font-size: 24px; }
-  .advisor .browser { width: 92vw; }
+  .advisor .browser {
+    width: calc(100vw - 40px); max-height: max(0px, 100svh - 464px);
+    aspect-ratio: 16 / 10; border-radius: 14px;
+  }
+  .advisor .browser-bar { display: none; }
+  .advisor .browser > .slot.fill { top: 0; }
+  .advisor .browser .slot > img { object-position: center top; }
+  .advisor .advisor-modal { top: 7%; max-height: 86%; border-radius: 6px; }
+  .asset-copy { bottom: clamp(16px, 25svh - 141px, 96px); }
+  .advisor-copy { bottom: clamp(16px, 20svh - 110px, 80px); }
+  .advisor-copy .eyebrow { margin-bottom: 6px; }
+  .asset-copy .acc-body p, .advisor-copy .acc-body p { margin-top: 0; }
+}
+@media (max-width: 767px) and (max-height: 540px) {
+  .advisor .browser, .advisor-copy .eyebrow { display: none; }
+  .asset-copy h2, .advisor-copy h2 { font-size: 21px; margin-bottom: 8px; }
+  .asset-copy h2 br, .advisor-copy h2 br { display: none; }
+  .asset-copy h2 .word, .advisor-copy h2 .word { margin-right: .12em; }
+  .asset-copy, .advisor-copy { bottom: 12px; }
   .bound-steps { width: auto; height: 300px; }
   .night-copy { font-size: 22px; }
 }
@@ -896,7 +916,12 @@ body[data-tone="dark"] .progress a:hover { color: rgba(255, 255, 255, .75); }
 body[data-tone="dark"] .progress a::after { color: #fff; background: rgba(30, 32, 38, .9); }
 
 /* 아코디언 제목은 눌러서 그 단계로 이동 */
-.acc-btn { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.acc-btn::after {
+  content: ""; flex: 0 0 auto; width: 8px; height: 8px; margin: -4px 5px 0 auto;
+  border: solid currentColor; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg);
+}
+.acc-btn[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 4px; color: var(--brand); }
+.acc-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .acc-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
 
 /* 03·자신감 카드 전체가 눌림 */
@@ -980,7 +1005,7 @@ body.mnav-open .gnb.gnb { background: var(--g-panel); backdrop-filter: none; -we
 
 /* 진행 막대: 선 모양은 그대로 두고 누르는 영역만 24×24 */
 .progress { transition: opacity .4s, visibility 0s; }
-.progress a { width: 24px; height: 24px; background-size: 14px 1.5px; }
+.progress a { width: 24px; height: 24px; background-size: 10px 1.5px; }
 .progress a.on, .progress a:hover { background-size: 14px 2px; }
 .progress a::after { left: 26px; }
 .progress.away { visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
