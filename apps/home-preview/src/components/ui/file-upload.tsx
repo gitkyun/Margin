@@ -208,17 +208,21 @@ export function HiddenFileInput({
   accept,
   multiple = false,
   onFiles,
+  "aria-label": label,
 }: {
   ref: Ref<HTMLInputElement>;
   accept: string;
   multiple?: boolean;
   onFiles(files: File[]): void;
+  /** 파일 고르기 칸의 이름(보이지 않지만 테스트·자동화 도구가 이 이름으로 찾습니다) */
+  "aria-label"?: string;
 }) {
   return (
     <input
       ref={ref}
       hidden
       type="file"
+      aria-label={label}
       accept={accept}
       multiple={multiple}
       onChange={(event) => {

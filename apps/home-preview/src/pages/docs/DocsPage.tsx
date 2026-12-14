@@ -57,7 +57,7 @@ import { DocInfoDialog } from "./DocInfoDialog";
 import { MaterialInfoDialog, MoveFolderDialog } from "./MaterialView";
 import { NewDocDialog } from "./NewDocDialog";
 import { useMaterialUpload } from "./MaterialUpload";
-import { FileDropzone } from "@/components/ui/file-upload";
+import { FileDropzone, HiddenFileInput } from "@/components/ui/file-upload";
 import { useFileDrop } from "@/lib/use-file-drop";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { queryDown } from "@/design/responsive";
@@ -376,24 +376,18 @@ export function DocsPage() {
       data-dropping={drop.isDragActive ? "" : undefined}
     >
       <input {...drop.getInputProps()} />
-      <input
+      <HiddenFileInput
         ref={fileInputRef}
-        type="file"
         accept=".pdf,application/pdf"
         multiple
-        className="sr-only"
         aria-label={t("PDF 파일 여러 개 선택")}
-        onChange={(event) => {
-          const picked = Array.from(event.target.files ?? []);
-          event.target.value = "";
-          if (picked.length) {
-            uploadQueue.enqueueCapture(picked, {
-              researchId,
-              folderId: uploadFolder,
-              forceReview: true,
-            });
-          }
-        }}
+        onFiles={(picked) =>
+          uploadQueue.enqueueCapture(picked, {
+            researchId,
+            folderId: uploadFolder,
+            forceReview: true,
+          })
+        }
       />
       <PageHeader
         title={t("원고")}

@@ -30,6 +30,7 @@ import { useWorkspace } from "@/lib/workspace";
 import type { Material, MaterialVersion } from "@/lib/domain";
 import { bibliographyItem, previewImport } from "./reference-data";
 import { scholarMessage, scholarUnavailable } from "./ScholarSearch";
+import { HiddenFileInput } from "@/components/ui/file-upload";
 
 const exportFormats = [
   {
@@ -429,16 +430,10 @@ export function ReferenceImport({
   return (
     <div className="reference-stack">
       <h3>{t("참고문헌 가져오기")}</h3>
-      <input
+      <HiddenFileInput
         ref={fileInput}
-        type="file"
-        hidden
         accept=".bib,.ris"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) void load(file);
-          event.target.value = "";
-        }}
+        onFiles={(files) => void load(files[0])}
       />
       <div className="reference-actions">
         <Button

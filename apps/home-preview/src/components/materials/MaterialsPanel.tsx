@@ -42,6 +42,7 @@ import { MaterialBibliography } from "./WorkCard";
 import { findReference, newReference } from "./reference-data";
 import { DocReadOnly } from "./DocReadOnly";
 import { ComparisonCreate, ComparisonList, ComparisonView } from "./ComparisonView";
+import { HiddenFileInput } from "@/components/ui/file-upload";
 import "./materials-panel.css";
 
 /**
@@ -249,16 +250,11 @@ export function MaterialsPanel({
     >
       <input {...drop.getInputProps()} />
       {canUpload && (
-        <input
+        <HiddenFileInput
           ref={fileInput}
-          type="file"
           accept=".pdf,application/pdf"
           multiple
-          hidden
-          onChange={(event) => {
-            upload(Array.from(event.target.files ?? []));
-            event.target.value = "";
-          }}
+          onFiles={upload}
         />
       )}
       <header className="materials-panel-head panel-head">

@@ -40,6 +40,7 @@ import {
   DialogFooter,
 } from "./ui/dialog";
 import { Checkbox, ProgressIndicator } from "@montage-ui/core";
+import { HiddenFileInput } from "@/components/ui/file-upload";
 
 export type { TranscriptPick } from "./SavedTranscript";
 
@@ -570,17 +571,11 @@ function RecordingPanelView({
         ) : (
           <div className="recording-start">
             <div className="recording-start-actions">
-              <input
+              <HiddenFileInput
                 ref={audioFileInput}
-                type="file"
                 aria-label={t("음성 파일 선택")}
                 accept=".m4a,.mp4,.webm,.ogg,audio/mp4,audio/x-m4a,audio/webm,audio/ogg"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  void handleAudioUpload(file);
-                }}
+                onFiles={(files) => void handleAudioUpload(files[0])}
               />
               <Button
                 variant="ghost"

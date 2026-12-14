@@ -37,6 +37,7 @@ import { Choice, Segments } from "@/components/experience";
 import { parseReviewShare, reviewMatchesShare } from "@/lib/results-section";
 import { ResultsSection } from "./ResultsSection";
 import { reviewListProgress } from "@/lib/review-progress";
+import { HiddenFileInput } from "@/components/ui/file-upload";
 import "./record-list.css";
 import { handleListKeys } from "@/lib/list-keys";
 
@@ -309,16 +310,10 @@ export function RecordList({
             </Link>
           </Button>
         </div>
-        <input
+        <HiddenFileInput
           ref={fileInput}
-          type="file"
           accept=".txt,.md,text/plain,text/markdown"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            if (file) onImport?.(file);
-          }}
+          onFiles={(files) => onImport?.(files[0])}
         />
         <SearchField
           className="record-list-search"
