@@ -6,8 +6,9 @@
  * 새 화면은 별칭 대신 --semantic-* 변수나 Montage 컴포넌트를 바로 씁니다.
  * 별칭 목록과 제거 계획은 docs/design/migration.md에 있습니다.
  *
- * 토스 테마 값(D23)은 design/toss-theme.css 한 곳에서 이 별칭과 Montage 의미 변수를 덮어씁니다.
- * 금지: 화면 CSS에 hex 색상표 만들기, toss-theme.css 밖에 다크 전용 색 블록 추가하기.
+ * 토스 테마 원시 색 값(D23, --toss-*)은 이 파일에 두고, design/toss-theme.css가 var(--toss-*)로
+ * 이 별칭과 Montage 의미 변수를 덮어씁니다.
+ * 금지: 화면 CSS에 hex 색상표 만들기, 새 다크 전용 색 블록 추가하기.
  */
 :root {
   /* 움직임 3단계(docs/design/patterns.md §3). Montage에는 움직임 토큰이 없습니다. */
@@ -111,6 +112,99 @@
   --z-context-menu: 1000;
   /* Montage 대화상자(1300)는 원본 토큰을 사용합니다. */
   --z-theme-transition: 9999;
+
+  /*
+   * 토스 테마 원시 색 값(D1–D6, D23): 색 리터럴의 단일 출처입니다.
+   * design/toss-theme.css가 이 원시 변수를 Montage 의미 변수(--semantic-*)와 별칭에 연결합니다.
+   * 어두운 화면 값은 아래 기존 html[data-theme="dark"] 블록에서 바꿉니다.
+   */
+  --toss-sample-light-canvas: #f1f3f6;
+  --toss-sample-light-paper: #ffffff;
+  --toss-sample-ink: #4e5968;
+  --toss-sample-dark-canvas: #191f28;
+  --toss-sample-dark-paper: #333d4b;
+  --toss-sample-current-canvas: var(--toss-sample-light-canvas);
+  --toss-sample-current-paper: var(--toss-sample-light-paper);
+  --toss-sample-current-ink: var(--toss-sample-ink);
+
+  --toss-bg-neutral-primary: #ffffff;
+  --toss-bg-neutral-primary-rgb: 255, 255, 255;
+  --toss-bg-neutral-secondary: #f4f5f8;
+  --toss-bg-neutral-secondary-rgb: 244, 245, 248;
+  --toss-surface-neutral-primary: #ffffff;
+  --toss-surface-neutral-primary-rgb: 255, 255, 255;
+  --toss-surface-elevated-primary: #ffffff;
+  --toss-surface-elevated-primary-rgb: 255, 255, 255;
+  --toss-surface-neutral-secondary: rgba(7, 25, 76, 0.04);
+  --toss-surface-neutral-secondary-rgb: 7, 25, 76;
+  --toss-surface-neutral-tertiary: rgba(13, 25, 74, 0.02);
+  --toss-surface-neutral-tertiary-rgb: 13, 25, 74;
+  --toss-surface-neutral-strong: rgba(3, 31, 63, 0.09);
+  --toss-surface-neutral-strong-rgb: 3, 31, 63;
+
+  --toss-fg-neutral-primary: rgba(26, 31, 41, 0.89);
+  --toss-fg-neutral-primary-rgb: 26, 31, 41;
+  --toss-fg-neutral-secondary: rgba(24, 31, 43, 0.77);
+  --toss-fg-neutral-secondary-rgb: 24, 31, 43;
+  --toss-fg-neutral-tertiary: rgba(22, 31, 46, 0.64);
+  --toss-fg-neutral-tertiary-rgb: 22, 31, 46;
+  --toss-fg-neutral-quaternary: rgba(18, 31, 51, 0.52);
+  --toss-fg-neutral-quaternary-rgb: 18, 31, 51;
+
+  --toss-line-neutral-primary: rgba(2, 32, 59, 0.17);
+  --toss-line-neutral-primary-rgb: 2, 32, 59;
+  --toss-line-neutral-secondary: rgba(3, 31, 63, 0.09);
+  --toss-line-neutral-secondary-rgb: 3, 31, 63;
+  --toss-line-neutral-tertiary: rgba(7, 25, 76, 0.04);
+  --toss-line-neutral-tertiary-rgb: 7, 25, 76;
+
+  --toss-surface-brand-primary: #3182f6;
+  --toss-surface-brand-primary-rgb: 49, 130, 246;
+  --toss-surface-brand-strong: #2272eb;
+  --toss-surface-brand-strong-rgb: 34, 114, 235;
+  --toss-surface-brand-heavy: #1b59c5;
+  --toss-surface-brand-heavy-rgb: 27, 89, 197;
+  --toss-surface-brand-subtle: rgba(26, 122, 249, 0.05);
+  --toss-surface-brand-subtle-rgb: 26, 122, 249;
+  --toss-fg-brand-primary: #2272eb;
+  --toss-fg-brand-primary-rgb: 34, 114, 235;
+  --toss-line-brand-focus: rgba(26, 122, 249, 0.14);
+  --toss-line-brand-focus-rgb: 26, 122, 249;
+  --toss-line-brand-primary: rgba(26, 122, 249, 0.27);
+  --toss-line-brand-primary-rgb: 26, 122, 249;
+  --toss-line-brand-strong: rgba(26, 122, 249, 0.47);
+  --toss-line-brand-strong-rgb: 26, 122, 249;
+
+  --toss-fg-negative-primary: #d22030;
+  --toss-fg-negative-primary-rgb: 210, 32, 48;
+  --toss-surface-negative-primary: rgba(237, 40, 49, 0.08);
+  --toss-surface-negative-primary-rgb: 237, 40, 49;
+  --toss-line-negative-primary: rgba(237, 40, 49, 0.24);
+  --toss-line-negative-primary-rgb: 237, 40, 49;
+  --toss-fg-cautionary-primary: #ad5700;
+  --toss-fg-cautionary-primary-rgb: 173, 87, 0;
+  --toss-fg-positive-primary: #1f9d6f;
+  --toss-fg-positive-primary-rgb: 31, 157, 111;
+
+  --toss-effect-dimmer-primary: rgba(0, 0, 0, 0.2);
+  --toss-effect-dimmer-primary-rgb: 0, 0, 0;
+  --toss-surface-neutral-inverse: #1c1f25;
+  --toss-surface-neutral-inverse-rgb: 28, 31, 37;
+  --toss-fg-neutral-inverse: #F7F7F8;
+  --toss-fg-neutral-inverse-rgb: 247, 247, 248;
+  --toss-fg-brand-inverse: #4391ff;
+  --toss-fg-brand-inverse-rgb: 67, 145, 255;
+
+  --toss-focus-ring: #2272eb;
+  --toss-success-text: #187a56;
+  --toss-brand-on-selected: #1957c2;
+  --toss-selected-fill: rgba(26, 122, 249, 0.09);
+  --toss-brand-soft: rgba(26, 122, 249, 0.09);
+  --toss-button-soft-fill: rgba(26, 122, 249, 0.09);
+  --toss-button-soft-fill-hover: rgba(26, 122, 249, 0.14);
+  --toss-button-soft-fill-pressed: rgba(26, 122, 249, 0.27);
+  --toss-segment-selected-fill: #ffffff;
+  --toss-recording-live: #ef3341;
 }
 
 /*
@@ -173,6 +267,85 @@ html[data-theme="dark"] {
   --shadow-s1: 0 1px 4px 0 rgba(var(--semantic-static-black-rgb), 0.32);
   --shadow-s2: 0 2px 10px 0 rgba(var(--semantic-static-black-rgb), 0.4);
   --shadow-s3: 0 4px 16px 0 rgba(var(--semantic-static-black-rgb), 0.48);
+
+  /* 토스 테마 다크 원시 색 값(D6): 새 다크 분기를 늘리지 않고 기존 블록에서 전환합니다. */
+  --toss-sample-current-canvas: var(--toss-sample-dark-canvas);
+  --toss-sample-current-paper: var(--toss-sample-dark-paper);
+  --toss-sample-current-ink: var(--toss-sample-light-canvas);
+
+  --toss-bg-neutral-primary: #17171c;
+  --toss-bg-neutral-primary-rgb: 23, 23, 28;
+  --toss-bg-neutral-secondary: #101013;
+  --toss-bg-neutral-secondary-rgb: 16, 16, 19;
+  --toss-surface-neutral-primary: #17171c;
+  --toss-surface-neutral-primary-rgb: 23, 23, 28;
+  --toss-surface-elevated-primary: #2a2b31;
+  --toss-surface-elevated-primary-rgb: 42, 43, 49;
+  --toss-surface-neutral-secondary: rgba(214, 224, 239, 0.09);
+  --toss-surface-neutral-secondary-rgb: 214, 224, 239;
+  --toss-surface-neutral-tertiary: rgba(218, 223, 233, 0.04);
+  --toss-surface-neutral-tertiary-rgb: 218, 223, 233;
+  --toss-surface-neutral-strong: rgba(213, 223, 244, 0.13);
+  --toss-surface-neutral-strong-rgb: 213, 223, 244;
+
+  --toss-fg-neutral-primary: rgba(242, 246, 255, 0.9);
+  --toss-fg-neutral-primary-rgb: 242, 246, 255;
+  --toss-fg-neutral-secondary: rgba(217, 223, 235, 0.8);
+  --toss-fg-neutral-secondary-rgb: 217, 223, 235;
+  --toss-fg-neutral-tertiary: rgba(216, 223, 237, 0.59);
+  --toss-fg-neutral-tertiary-rgb: 216, 223, 237;
+  --toss-fg-neutral-quaternary: rgba(211, 224, 243, 0.42);
+  --toss-fg-neutral-quaternary-rgb: 211, 224, 243;
+
+  --toss-line-neutral-primary: rgba(212, 223, 248, 0.19);
+  --toss-line-neutral-primary-rgb: 212, 223, 248;
+  --toss-line-neutral-secondary: rgba(213, 223, 244, 0.13);
+  --toss-line-neutral-secondary-rgb: 213, 223, 244;
+  --toss-line-neutral-tertiary: rgba(214, 224, 239, 0.09);
+  --toss-line-neutral-tertiary-rgb: 214, 224, 239;
+
+  --toss-surface-brand-primary: #3182f6;
+  --toss-surface-brand-primary-rgb: 49, 130, 246;
+  --toss-surface-brand-strong: #2562b9;
+  --toss-surface-brand-strong-rgb: 37, 98, 185;
+  --toss-surface-brand-heavy: #29518e;
+  --toss-surface-brand-heavy-rgb: 41, 81, 142;
+  --toss-surface-brand-subtle: rgba(71, 134, 235, 0.11);
+  --toss-surface-brand-subtle-rgb: 71, 134, 235;
+  --toss-fg-brand-primary: #4391ff;
+  --toss-fg-brand-primary-rgb: 67, 145, 255;
+  --toss-line-brand-focus: rgba(67, 145, 255, 0.14);
+  --toss-line-brand-focus-rgb: 67, 145, 255;
+  --toss-line-brand-primary: rgba(67, 145, 255, 0.27);
+  --toss-line-brand-primary-rgb: 67, 145, 255;
+  --toss-line-brand-strong: rgba(67, 145, 255, 0.47);
+  --toss-line-brand-strong-rgb: 67, 145, 255;
+
+  --toss-fg-negative-primary: #fb6f7c;
+  --toss-fg-negative-primary-rgb: 251, 111, 124;
+  --toss-fg-cautionary-primary: #f57800;
+  --toss-fg-cautionary-primary-rgb: 245, 120, 0;
+  --toss-fg-positive-primary: #1f9d6f;
+  --toss-fg-positive-primary-rgb: 31, 157, 111;
+
+  --toss-effect-dimmer-primary: rgba(0, 0, 0, 0.56);
+  --toss-effect-dimmer-primary-rgb: 0, 0, 0;
+  --toss-surface-neutral-inverse: #2a2b31;
+  --toss-surface-neutral-inverse-rgb: 42, 43, 49;
+  --toss-fg-neutral-inverse: #f7f7f8;
+  --toss-fg-neutral-inverse-rgb: 247, 247, 248;
+  --toss-fg-brand-inverse: #4391ff;
+  --toss-fg-brand-inverse-rgb: 67, 145, 255;
+
+  --toss-focus-ring: #4391ff;
+  --toss-success-text: #2bb07f;
+  --toss-brand-on-selected: #6aa8ff;
+  --toss-selected-fill: rgba(71, 134, 235, 0.11);
+  --toss-brand-soft: rgba(71, 134, 235, 0.11);
+  --toss-button-soft-fill: rgba(71, 134, 235, 0.11);
+  --toss-button-soft-fill-hover: rgba(71, 134, 235, 0.16);
+  --toss-button-soft-fill-pressed: rgba(71, 134, 235, 0.29);
+  --toss-segment-selected-fill: rgba(214, 224, 239, 0.09);
 }
 
 [data-theme="dark"] {

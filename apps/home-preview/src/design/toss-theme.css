@@ -1,119 +1,131 @@
 /*
- * 토스 테마(D1–D6, D23): 앱 색·모서리·글자 역할의 값을 이 파일 한 곳에서 정합니다.
+ * 토스 테마(D1–D6, D23): 앱 색·모서리·글자 역할의 연결을 이 파일 한 곳에서 정합니다.
  *
  * D23: Montage 의미 변수(--semantic-*)에 토스증권 값을 한 번에 넣습니다. Montage 부품도 색을 이 변수로 읽으므로
- * 직접 만든 화면과 Montage 부품이 같은 값을 씁니다. 화면 CSS에는 hex를 따로 쓰지 않습니다.
+ * 직접 만든 화면과 Montage 부품이 같은 값을 씁니다.
+ * 원시 색 리터럴과 다크 전환(--toss-*)은 design/tokens.css 한 곳에 두고, 이 파일은 var(--toss-*) 참조만 씁니다.
  * 값의 근거(결정 폴더 마진-의사결정-종합_2026-12-12):
  *   07-최종-기획안.md 5절, 자료/references/tokens/toss-securities.md(토스증권 웹 토큰),
  *   자료/margin-plan-src/v5/spec/contrast.md 5절(대비 보정값과 코드 별칭 대응).
  * 회색 채움은 Montage와 같은 무게의 토스 단계로 옮겼습니다(Montage 옅은 채움 8% ≈ 토스 greyOpacity100).
- * 로고·파비콘·소개 사이트(intro-site)의 #0066FF는 브랜드 표시라 바꾸지 않습니다(07 5-1).
+ * 로고·파비콘·소개 사이트(intro-site)의 브랜드 파랑은 브랜드 표시라 바꾸지 않습니다(07 5-1).
  *
  * main.tsx가 이 파일을 가장 마지막에 불러와 Montage theme.css·tokens.css·glass*.css의 같은 이름을 덮어씁니다.
+ * 밝게·어둡게 모두 덮는 변수는 html:root(명시도 0,1,1)로 Montage의 html[data-theme='dark'](0,1,1)와 명시도를 맞추고,
+ * 밝게에서만 덮던 변수(부정 면·선 4개)와 고정·비색상 변수는 :root(0,1,0)로 둡니다.
  */
 
-/* ── 밝은 화면 ─────────────────────────────────────────────────────────── */
-:root {
-  /* 화면 설정에서 두 모드를 동시에 비교하는 축소 그림. 선택한 테마와 무관하게 고정합니다. */
-  --sample-light-canvas: #f1f3f6;
-  --sample-light-paper: #ffffff;
-  --sample-ink: #4e5968;
-  --sample-dark-canvas: #191f28;
-  --sample-dark-paper: #333d4b;
-  /* 사이드 창 위치 그림처럼 지금 테마를 따르는 축소 그림(다크 값은 아래 다크 블록). */
-  --sample-current-canvas: var(--sample-light-canvas);
-  --sample-current-paper: var(--sample-light-paper);
-  --sample-current-ink: var(--sample-ink);
-  /* D4 바탕: 회색 바닥 #f4f5f8 위 흰 판 한 겹 */
-  --semantic-background-neutral-primary: #ffffff;
-  --semantic-background-neutral-primary-rgb: 255, 255, 255;
-  --semantic-background-neutral-secondary: #f4f5f8;
-  --semantic-background-neutral-secondary-rgb: 244, 245, 248;
-  --semantic-surface-neutral-primary: #ffffff;
-  --semantic-surface-neutral-primary-rgb: 255, 255, 255;
-  --semantic-surface-elevated-primary: #ffffff;
-  --semantic-surface-elevated-primary-rgb: 255, 255, 255;
+/* ── 밝게·어둡게 공통 매핑(원시 값은 tokens.css에서 테마에 따라 전환) ─────────── */
+html:root {
+  /* 사이드 창 위치 그림처럼 지금 테마를 따르는 축소 그림 */
+  --sample-current-canvas: var(--toss-sample-current-canvas);
+  --sample-current-paper: var(--toss-sample-current-paper);
+  --sample-current-ink: var(--toss-sample-current-ink);
+  /* D4 바탕: 회색 바닥 위 흰 판 한 겹(다크는 토스 다크 면) */
+  --semantic-background-neutral-primary: var(--toss-bg-neutral-primary);
+  --semantic-background-neutral-primary-rgb: var(--toss-bg-neutral-primary-rgb);
+  --semantic-background-neutral-secondary: var(--toss-bg-neutral-secondary);
+  --semantic-background-neutral-secondary-rgb: var(--toss-bg-neutral-secondary-rgb);
+  --semantic-surface-neutral-primary: var(--toss-surface-neutral-primary);
+  --semantic-surface-neutral-primary-rgb: var(--toss-surface-neutral-primary-rgb);
+  --semantic-surface-elevated-primary: var(--toss-surface-elevated-primary);
+  --semantic-surface-elevated-primary-rgb: var(--toss-surface-elevated-primary-rgb);
   /* 옅은 채움·올림 greyOpacity100, 더 옅은 채움 50, 진한 채움(스위치 바닥) 200 */
-  --semantic-surface-neutral-secondary: rgba(7, 25, 76, 0.04);
-  --semantic-surface-neutral-secondary-rgb: 7, 25, 76;
-  --semantic-surface-neutral-tertiary: rgba(13, 25, 74, 0.02);
-  --semantic-surface-neutral-tertiary-rgb: 13, 25, 74;
-  --semantic-surface-neutral-strong: rgba(3, 31, 63, 0.09);
-  --semantic-surface-neutral-strong-rgb: 3, 31, 63;
+  --semantic-surface-neutral-secondary: var(--toss-surface-neutral-secondary);
+  --semantic-surface-neutral-secondary-rgb: var(--toss-surface-neutral-secondary-rgb);
+  --semantic-surface-neutral-tertiary: var(--toss-surface-neutral-tertiary);
+  --semantic-surface-neutral-tertiary-rgb: var(--toss-surface-neutral-tertiary-rgb);
+  --semantic-surface-neutral-strong: var(--toss-surface-neutral-strong);
+  --semantic-surface-neutral-strong-rgb: var(--toss-surface-neutral-strong-rgb);
 
-  /* 글자: 투명 남색. 3차·흐린 글자는 대비 보정값(contrast.md 1절) */
-  --semantic-foreground-neutral-primary: rgba(26, 31, 41, 0.89);
-  --semantic-foreground-neutral-primary-rgb: 26, 31, 41;
-  --semantic-foreground-neutral-secondary: rgba(24, 31, 43, 0.77);
-  --semantic-foreground-neutral-secondary-rgb: 24, 31, 43;
-  --semantic-foreground-neutral-tertiary: rgba(22, 31, 46, 0.64);
-  --semantic-foreground-neutral-tertiary-rgb: 22, 31, 46;
-  --semantic-foreground-neutral-quaternary: rgba(18, 31, 51, 0.52);
-  --semantic-foreground-neutral-quaternary-rgb: 18, 31, 51;
+  /* 글자: 투명 남색(다크는 밝은 중립 글자). 3차·흐린 글자는 대비 보정값(contrast.md 1절) */
+  --semantic-foreground-neutral-primary: var(--toss-fg-neutral-primary);
+  --semantic-foreground-neutral-primary-rgb: var(--toss-fg-neutral-primary-rgb);
+  --semantic-foreground-neutral-secondary: var(--toss-fg-neutral-secondary);
+  --semantic-foreground-neutral-secondary-rgb: var(--toss-fg-neutral-secondary-rgb);
+  --semantic-foreground-neutral-tertiary: var(--toss-fg-neutral-tertiary);
+  --semantic-foreground-neutral-tertiary-rgb: var(--toss-fg-neutral-tertiary-rgb);
+  --semantic-foreground-neutral-quaternary: var(--toss-fg-neutral-quaternary);
+  --semantic-foreground-neutral-quaternary-rgb: var(--toss-fg-neutral-quaternary-rgb);
 
   /* 선: 테두리 greyOpacity300, 기본 선 200, 구분선 100 */
-  --semantic-line-neutral-primary: rgba(2, 32, 59, 0.17);
-  --semantic-line-neutral-primary-rgb: 2, 32, 59;
-  --semantic-line-neutral-secondary: rgba(3, 31, 63, 0.09);
-  --semantic-line-neutral-secondary-rgb: 3, 31, 63;
-  --semantic-line-neutral-tertiary: rgba(7, 25, 76, 0.04);
-  --semantic-line-neutral-tertiary-rgb: 7, 25, 76;
+  --semantic-line-neutral-primary: var(--toss-line-neutral-primary);
+  --semantic-line-neutral-primary-rgb: var(--toss-line-neutral-primary-rgb);
+  --semantic-line-neutral-secondary: var(--toss-line-neutral-secondary);
+  --semantic-line-neutral-secondary-rgb: var(--toss-line-neutral-secondary-rgb);
+  --semantic-line-neutral-tertiary: var(--toss-line-neutral-tertiary);
+  --semantic-line-neutral-tertiary-rgb: var(--toss-line-neutral-tertiary-rgb);
 
-  /* D1 파랑(토스증권 규칙): 주 버튼 #3182f6 · 올림 #2272eb · 누름 #1b59c5, 링크·파란 글자 #2272eb */
-  --semantic-surface-brand-primary: #3182f6;
-  --semantic-surface-brand-primary-rgb: 49, 130, 246;
-  --semantic-surface-brand-strong: #2272eb;
-  --semantic-surface-brand-strong-rgb: 34, 114, 235;
-  --semantic-surface-brand-heavy: #1b59c5;
-  --semantic-surface-brand-heavy-rgb: 27, 89, 197;
+  /* D1·D6 파랑(토스증권 규칙) */
+  --semantic-surface-brand-primary: var(--toss-surface-brand-primary);
+  --semantic-surface-brand-primary-rgb: var(--toss-surface-brand-primary-rgb);
+  --semantic-surface-brand-strong: var(--toss-surface-brand-strong);
+  --semantic-surface-brand-strong-rgb: var(--toss-surface-brand-strong-rgb);
+  --semantic-surface-brand-heavy: var(--toss-surface-brand-heavy);
+  --semantic-surface-brand-heavy-rgb: var(--toss-surface-brand-heavy-rgb);
   /* 칩 바탕 blueOpacity50 */
-  --semantic-surface-brand-subtle: rgba(26, 122, 249, 0.05);
-  --semantic-surface-brand-subtle-rgb: 26, 122, 249;
-  --semantic-foreground-brand-primary: #2272eb;
-  --semantic-foreground-brand-primary-rgb: 34, 114, 235;
+  --semantic-surface-brand-subtle: var(--toss-surface-brand-subtle);
+  --semantic-surface-brand-subtle-rgb: var(--toss-surface-brand-subtle-rgb);
+  --semantic-foreground-brand-primary: var(--toss-fg-brand-primary);
+  --semantic-foreground-brand-primary-rgb: var(--toss-fg-brand-primary-rgb);
   /* 입력칸 초점 번짐(Montage가 4px로 씀)과 파란 선: blueOpacity200·300·400 */
-  --semantic-line-brand-focus: rgba(26, 122, 249, 0.14);
-  --semantic-line-brand-focus-rgb: 26, 122, 249;
-  --semantic-line-brand-primary: rgba(26, 122, 249, 0.27);
-  --semantic-line-brand-primary-rgb: 26, 122, 249;
-  --semantic-line-brand-strong: rgba(26, 122, 249, 0.47);
-  --semantic-line-brand-strong-rgb: 26, 122, 249;
+  --semantic-line-brand-focus: var(--toss-line-brand-focus);
+  --semantic-line-brand-focus-rgb: var(--toss-line-brand-focus-rgb);
+  --semantic-line-brand-primary: var(--toss-line-brand-primary);
+  --semantic-line-brand-primary-rgb: var(--toss-line-brand-primary-rgb);
+  --semantic-line-brand-strong: var(--toss-line-brand-strong);
+  --semantic-line-brand-strong-rgb: var(--toss-line-brand-strong-rgb);
 
   /* 상태: 위험·경고 글자는 대비 보정값, 완료는 토스 초록(면). 완료 글자는 --success-text */
-  --semantic-foreground-negative-primary: #d22030;
-  --semantic-foreground-negative-primary-rgb: 210, 32, 48;
-  --semantic-surface-negative-primary: rgba(237, 40, 49, 0.08);
-  --semantic-surface-negative-primary-rgb: 237, 40, 49;
-  --semantic-line-negative-primary: rgba(237, 40, 49, 0.24);
-  --semantic-line-negative-primary-rgb: 237, 40, 49;
-  --semantic-foreground-cautionary-primary: #ad5700;
-  --semantic-foreground-cautionary-primary-rgb: 173, 87, 0;
-  --semantic-foreground-positive-primary: #1f9d6f;
-  --semantic-foreground-positive-primary-rgb: 31, 157, 111;
+  --semantic-foreground-negative-primary: var(--toss-fg-negative-primary);
+  --semantic-foreground-negative-primary-rgb: var(--toss-fg-negative-primary-rgb);
+  --semantic-foreground-cautionary-primary: var(--toss-fg-cautionary-primary);
+  --semantic-foreground-cautionary-primary-rgb: var(--toss-fg-cautionary-primary-rgb);
+  --semantic-foreground-positive-primary: var(--toss-fg-positive-primary);
+  --semantic-foreground-positive-primary-rgb: var(--toss-fg-positive-primary-rgb);
 
-  /* 딤, 토스트·툴팁 바탕(반전 면)과 그 위 파란 글자(되돌리기 5.29:1) */
-  --semantic-effect-dimmer-primary: rgba(0, 0, 0, 0.2);
-  --semantic-effect-dimmer-primary-rgb: 0, 0, 0;
-  --semantic-surface-neutral-inverse: #1c1f25;
-  --semantic-surface-neutral-inverse-rgb: 28, 31, 37;
-  --semantic-foreground-brand-inverse: #4391ff;
-  --semantic-foreground-brand-inverse-rgb: 67, 145, 255;
+  /* 딤, 토스트·툴팁 바탕(반전 면)과 그 위 글자 */
+  --semantic-effect-dimmer-primary: var(--toss-effect-dimmer-primary);
+  --semantic-effect-dimmer-primary-rgb: var(--toss-effect-dimmer-primary-rgb);
+  --semantic-surface-neutral-inverse: var(--toss-surface-neutral-inverse);
+  --semantic-surface-neutral-inverse-rgb: var(--toss-surface-neutral-inverse-rgb);
+  --semantic-foreground-neutral-inverse: var(--toss-fg-neutral-inverse);
+  --semantic-foreground-neutral-inverse-rgb: var(--toss-fg-neutral-inverse-rgb);
+  --semantic-foreground-brand-inverse: var(--toss-fg-brand-inverse);
+  --semantic-foreground-brand-inverse-rgb: var(--toss-fg-brand-inverse-rgb);
 
   /* tokens.css 별칭 가운데 토스 값이 따로 정해진 것(contrast.md 5절) */
   /* 포커스 링: 2px 실선 링크 파랑. 토스증권의 반투명 흰 링은 쓰지 않습니다(07 5-1). */
-  --focus-ring: #2272eb;
-  --success-text: #187a56;
-  /* 연한 파랑 위 파란 글자(고른 칩·연한 파랑 버튼) 5.9:1 */
-  --brand-on-selected: #1957c2;
-  /* 고른 값 채움 blueOpacity100 */
-  --selected-fill: rgba(26, 122, 249, 0.09);
-  --brand-soft: rgba(26, 122, 249, 0.09);
-  /* 연한 파랑 버튼: 바탕 0.09 · 올림 0.14 · 누름 0.27 */
-  --button-soft-fill: rgba(26, 122, 249, 0.09);
-  --button-soft-fill-hover: rgba(26, 122, 249, 0.14);
-  --button-soft-fill-pressed: rgba(26, 122, 249, 0.27);
-  /* 고른 세그먼트: 흰 칸 */
-  --segment-selected-fill: #ffffff;
+  --focus-ring: var(--toss-focus-ring);
+  --success-text: var(--toss-success-text);
+  /* 연한 파랑 위 파란 글자(고른 칩·연한 파랑 버튼) */
+  --brand-on-selected: var(--toss-brand-on-selected);
+  /* 고른 값 채움 */
+  --selected-fill: var(--toss-selected-fill);
+  --brand-soft: var(--toss-brand-soft);
+  /* 연한 파랑 버튼: 바탕·올림·누름 */
+  --button-soft-fill: var(--toss-button-soft-fill);
+  --button-soft-fill-hover: var(--toss-button-soft-fill-hover);
+  --button-soft-fill-pressed: var(--toss-button-soft-fill-pressed);
+  /* 고른 세그먼트: 밝게 흰 칸, 어둡게 연한 회색 칸 */
+  --segment-selected-fill: var(--toss-segment-selected-fill);
+}
+
+/* ── 고정 색·밝게 전용 덮어쓰기·모서리·글자 역할(:root 명시도 0,1,0 유지) ───────── */
+:root {
+  /* 화면 설정에서 두 모드를 동시에 비교하는 축소 그림. 선택한 테마와 무관하게 고정합니다. */
+  --sample-light-canvas: var(--toss-sample-light-canvas);
+  --sample-light-paper: var(--toss-sample-light-paper);
+  --sample-ink: var(--toss-sample-ink);
+  --sample-dark-canvas: var(--toss-sample-dark-canvas);
+  --sample-dark-paper: var(--toss-sample-dark-paper);
+
+  /* 부정 면·선: 밝게에서만 토스 값을 쓰고, 어둡게에서는 Montage html[data-theme='dark'] 값을 유지합니다. */
+  --semantic-surface-negative-primary: var(--toss-surface-negative-primary);
+  --semantic-surface-negative-primary-rgb: var(--toss-surface-negative-primary-rgb);
+  --semantic-line-negative-primary: var(--toss-line-negative-primary);
+  --semantic-line-negative-primary-rgb: var(--toss-line-negative-primary-rgb);
+
   /*
    * 현재 위치 채움(레일·회차 목록·폴더·설정 메뉴): 토스증권 캡처 실측(T16 레일 선택 칸, T20 왼쪽 목록 선택 행)이
    * 옅은 채움 greyOpacity100(올림과 같은 4%)입니다. 예전 2%(--semantic-surface-neutral-tertiary)는 회색 바탕에서
@@ -121,7 +133,7 @@
    */
   --navigation-selected-fill: var(--semantic-surface-neutral-secondary);
   /* D7 녹음 중 점. 빨강은 위험·지우기·녹음 점에만 씁니다(07 5-2). 밝기와 관계없이 같은 빨강이에요. */
-  --recording-live: #ef3341;
+  --recording-live: var(--toss-recording-live);
   /* 위 막대는 비치지 않는 흰 판 */
   --topbar: var(--semantic-background-neutral-primary);
 
@@ -155,91 +167,6 @@
   :root {
     --type-manuscript-size: 1.0625rem;
   }
-}
-
-/* ── 어두운 화면(D6): 토스 다크 면, 밝은 링크를 따로 ─────────────────────── */
-html[data-theme="dark"] {
-  --sample-current-canvas: var(--sample-dark-canvas);
-  --sample-current-paper: var(--sample-dark-paper);
-  --sample-current-ink: var(--sample-light-canvas);
-  --semantic-background-neutral-primary: #17171c;
-  --semantic-background-neutral-primary-rgb: 23, 23, 28;
-  --semantic-background-neutral-secondary: #101013;
-  --semantic-background-neutral-secondary-rgb: 16, 16, 19;
-  --semantic-surface-neutral-primary: #17171c;
-  --semantic-surface-neutral-primary-rgb: 23, 23, 28;
-  --semantic-surface-elevated-primary: #2a2b31;
-  --semantic-surface-elevated-primary-rgb: 42, 43, 49;
-  --semantic-surface-neutral-secondary: rgba(214, 224, 239, 0.09);
-  --semantic-surface-neutral-secondary-rgb: 214, 224, 239;
-  --semantic-surface-neutral-tertiary: rgba(218, 223, 233, 0.04);
-  --semantic-surface-neutral-tertiary-rgb: 218, 223, 233;
-  --semantic-surface-neutral-strong: rgba(213, 223, 244, 0.13);
-  --semantic-surface-neutral-strong-rgb: 213, 223, 244;
-
-  --semantic-foreground-neutral-primary: rgba(242, 246, 255, 0.9);
-  --semantic-foreground-neutral-primary-rgb: 242, 246, 255;
-  --semantic-foreground-neutral-secondary: rgba(217, 223, 235, 0.8);
-  --semantic-foreground-neutral-secondary-rgb: 217, 223, 235;
-  --semantic-foreground-neutral-tertiary: rgba(216, 223, 237, 0.59);
-  --semantic-foreground-neutral-tertiary-rgb: 216, 223, 237;
-  --semantic-foreground-neutral-quaternary: rgba(211, 224, 243, 0.42);
-  --semantic-foreground-neutral-quaternary-rgb: 211, 224, 243;
-
-  --semantic-line-neutral-primary: rgba(212, 223, 248, 0.19);
-  --semantic-line-neutral-primary-rgb: 212, 223, 248;
-  --semantic-line-neutral-secondary: rgba(213, 223, 244, 0.13);
-  --semantic-line-neutral-secondary-rgb: 213, 223, 244;
-  --semantic-line-neutral-tertiary: rgba(214, 224, 239, 0.09);
-  --semantic-line-neutral-tertiary-rgb: 214, 224, 239;
-
-  /* 주 버튼 채움은 밝은 화면과 같은 #3182f6(어두운 떠 있는 면 위 3.80:1), 올림 #2562b9 · 누름 #29518e */
-  --semantic-surface-brand-primary: #3182f6;
-  --semantic-surface-brand-primary-rgb: 49, 130, 246;
-  --semantic-surface-brand-strong: #2562b9;
-  --semantic-surface-brand-strong-rgb: 37, 98, 185;
-  --semantic-surface-brand-heavy: #29518e;
-  --semantic-surface-brand-heavy-rgb: 41, 81, 142;
-  --semantic-surface-brand-subtle: rgba(71, 134, 235, 0.11);
-  --semantic-surface-brand-subtle-rgb: 71, 134, 235;
-  /* 링크·파란 글자·포커스 #4391ff(#101013 위 6.09:1). 파란 선은 밝은 화면과 같은 투명도 단계 */
-  --semantic-foreground-brand-primary: #4391ff;
-  --semantic-foreground-brand-primary-rgb: 67, 145, 255;
-  --semantic-line-brand-focus: rgba(67, 145, 255, 0.14);
-  --semantic-line-brand-focus-rgb: 67, 145, 255;
-  --semantic-line-brand-primary: rgba(67, 145, 255, 0.27);
-  --semantic-line-brand-primary-rgb: 67, 145, 255;
-  --semantic-line-brand-strong: rgba(67, 145, 255, 0.47);
-  --semantic-line-brand-strong-rgb: 67, 145, 255;
-
-  --semantic-foreground-negative-primary: #fb6f7c;
-  --semantic-foreground-negative-primary-rgb: 251, 111, 124;
-  --semantic-foreground-cautionary-primary: #f57800;
-  --semantic-foreground-cautionary-primary-rgb: 245, 120, 0;
-  --semantic-foreground-positive-primary: #1f9d6f;
-  --semantic-foreground-positive-primary-rgb: 31, 157, 111;
-
-  /* 토스트·툴팁은 어두운 떠 있는 면 위 밝은 글자(contrast.md 3절, 14.11:1) */
-  --semantic-effect-dimmer-primary: rgba(0, 0, 0, 0.56);
-  --semantic-effect-dimmer-primary-rgb: 0, 0, 0;
-  --semantic-surface-neutral-inverse: #2a2b31;
-  --semantic-surface-neutral-inverse-rgb: 42, 43, 49;
-  --semantic-foreground-neutral-inverse: #f7f7f8;
-  --semantic-foreground-neutral-inverse-rgb: 247, 247, 248;
-  --semantic-foreground-brand-inverse: #4391ff;
-  --semantic-foreground-brand-inverse-rgb: 67, 145, 255;
-
-  --focus-ring: #4391ff;
-  --success-text: #2bb07f;
-  --brand-on-selected: #6aa8ff;
-  --selected-fill: rgba(71, 134, 235, 0.11);
-  --brand-soft: rgba(71, 134, 235, 0.11);
-  /* 다크 올림·누름은 토스 기록에 값이 없어, 밝은 화면과 같은 간격(+0.05, +0.18)으로 올렸습니다. */
-  --button-soft-fill: rgba(71, 134, 235, 0.11);
-  --button-soft-fill-hover: rgba(71, 134, 235, 0.16);
-  --button-soft-fill-pressed: rgba(71, 134, 235, 0.29);
-  /* 고른 세그먼트: 연한 회색 칸 greyOpacity100 */
-  --segment-selected-fill: rgba(214, 224, 239, 0.09);
 }
 
 /*

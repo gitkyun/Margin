@@ -579,10 +579,6 @@
         "reason": "색 토큰을 정의하는 파일"
       },
       {
-        "file": "**/toss-theme.css",
-        "reason": "토스 테마 색 토큰을 정의하는 파일(D23, 2026-12-13)"
-      },
-      {
         "value": "rgb()·rgba()·hsl()·hsla()의 인자가 모두 var(--…)",
         "reason": "권장 반투명 패턴 rgba(var(--semantic-…-rgb), var(--opacity-…))(docs/design/README.md)"
       }
@@ -713,12 +709,7 @@
     "expect": {
       "baseline": "data-theme=\"dark\" 증가 금지"
     },
-    "exceptions": [
-      {
-        "file": "**/tokens.css, **/toss-theme.css",
-        "reason": "다크 값을 정의하는 색 토큰 파일(D23, 2026-12-13). 화면 CSS의 다크 분기만 셉니다."
-      }
-    ],
+    "exceptions": [],
     "severity": "block"
   },
   {
