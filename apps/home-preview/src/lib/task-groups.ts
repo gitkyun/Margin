@@ -122,6 +122,24 @@ export function dueLabel(
   return { text: t("{month}월 {day}일", { month, day }), overdue: false };
 }
 
+/** 할 일 행 메타 줄의 기한 글자(시안 A): 지난 기한은 "기한 지남 · 12월 8일", 그 밖은 "오늘"·"내일"·"12월 15일". */
+export function taskDueLabel(
+  dueDate: string | null,
+  today: string,
+): { text: string; overdue: boolean } | null {
+  if (!dueDate) return null;
+  if (dueDate === today) return { text: t("오늘"), overdue: false };
+  if (dueDate === addDays(today, 1)) return { text: t("내일"), overdue: false };
+  const [, month, day] = dueDate.split("-").map(Number);
+  if (dueDate < today) {
+    return {
+      text: t("기한 지남 · {month}월 {day}일", { month, day }),
+      overdue: true,
+    };
+  }
+  return { text: t("{month}월 {day}일", { month, day }), overdue: false };
+}
+
 /** 기록에서 만든 항목의 출처를 우선하고, 예전 항목의 연결도 읽습니다. */
 export function taskRecordId(
   task: Pick<Task, "id" | "feedbackIds" | "sourceRecordId">,

@@ -8,7 +8,8 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { HomeTasksCard } from "@/pages/home/HomeCards";
+import { HomeTasksCard, sentStatusLabel } from "@/pages/home/HomeCards";
+import { TasksPanel } from "@/components/tasks/TasksPanel";
 import { ThemeProvider } from "@montage-ui/core";
 import {
   emptyWorkspace,
@@ -301,3 +302,67 @@ it.each([true, false])(
       ).toBeTruthy();
   },
 );
+
+it("보낸 검토 상태 문구는 답장 0·1·여러 건과 첫 원고 여부를 구분한다", () => {
+  const base = {
+    request: { id: "r1", firstManuscript: false } as never,
+    sentAt: stamp,
+    round: 1,
+  };
+  expect(sentStatusLabel({ ...base, state: "waiting", replies: 0 })).toBe(
+    "응답 전",
+  );
+  expect(sentStatusLabel({ ...base, state: "reply", replies: 1 })).toBe(
+    "답장 1",
+  );
+  expect(sentStatusLabel({ ...base, state: "reply", replies: 3 })).toBe(
+    "답장 3",
+  );
+  expect(sentStatusLabel({ ...base, state: "confirmed", replies: 0 })).toBe(
+    "확인함",
+  );
+  expect(
+    sentStatusLabel({
+      ...base,
+      request: { id: "r2", firstManuscript: true } as never,
+      state: "changes",
+      replies: 0,
+    }),
+  ).toBe("수정 의견 있음");
+});
+
+it("할 일 옆 창은 숫자 없는 모두·할 일·피드백 탭과 하단 '할 일 전체 보기'를 보여 주고 빈 상태를 구분한다", () => {
+  workspace.current = {
+    data: {
+      ...emptyWorkspace(),
+      researches: [research],
+      tasks: [],
+      feedback: [],
+    },
+    user: { id: "me", email: "me@example.com", name: "나" },
+    save: vi.fn(),
+    remove: vi.fn(),
+  };
+  const router = createMemoryRouter([
+    {
+      path: "*",
+      element: (
+        <ThemeProvider>
+          <TasksPanel researchId="research" onClose={() => {}} />
+        </ThemeProvider>
+      ),
+    },
+  ]);
+  render(<RouterProvider router={router} />);
+  expect(screen.getAllByRole("tab").map((el) => el.textContent)).toEqual([
+    "모두",
+    "할 일",
+    "피드백",
+  ]);
+  expect(screen.getByText("남은 할 일이 없어요.")).toBeTruthy();
+  expect(
+    screen.getByRole("link", { name: "할 일 전체 보기" }).getAttribute("href"),
+  ).toBe("/r/research/tasks");
+  fireEvent.click(screen.getByRole("tab", { name: "피드백" }));
+  expect(screen.getByText("남은 피드백이 없어요.")).toBeTruthy();
+});

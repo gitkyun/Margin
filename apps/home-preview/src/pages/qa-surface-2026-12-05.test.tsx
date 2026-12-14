@@ -141,11 +141,11 @@ describe("QA-11·C5 제목 단계", () => {
 });
 
 describe("QA-10·17 홈 다음 미팅 카드", () => {
-  it("카드 바탕은 중립 면, 날짜 칸은 프레임 993:384대로 72×84 테두리 칸", () => {
+  it("카드 바탕은 중립 면, 날짜 칸은 시안 A 56×64 달력 카드", () => {
     const css = read("home/home.css");
     expect(css).not.toContain("color-mix");
     expect(css).toMatch(
-      /\.hm-date-tile \{[^}]*width: 72px;[^}]*height: 84px;[^}]*--line-strong/s,
+      /\.hm-date-tile \{[^}]*56px[^}]*64px[^}]*--line/s,
     );
     expect(css).toMatch(/\.hm-meeting-title \{[^}]*title3-fontSize/s);
   });

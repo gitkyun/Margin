@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n";
 import { EXPANDING_CLASS } from "@/lib/expand-home";
-import { formatInstant, weekdayOf } from "@/lib/datetime";
+import { formatInstant } from "@/lib/datetime";
 import { formatDate, type Meeting } from "@/lib/domain";
 import { hourStyle } from "@/lib/time-format";
 import { useEffect, useState } from "react";
@@ -30,6 +30,7 @@ import {
   togglePrepared,
   daysUntil,
   lastSaid,
+  meetingOrdinal,
   previousMeeting,
   topRows,
   type CarryItem,
@@ -45,9 +46,7 @@ import { MobileHome } from "./home/MobileHome";
 const TOUR_DELAY_MS = 500;
 /** 온보딩 전환(바뀌기·멈춤·커지기 2.5초)이 끝난 뒤 */
 const TOUR_DELAY_AFTER_EXPAND_MS = 3200;
-/** 연구 흐름 막대 수(프레임 993:285는 다섯 단계) */
-const FLOW_MAX = 5;
-/** 가져갈 것·지난번 말씀에 보이는 줄 수(프레임: 3줄씩) */
+/** 가져갈 것·지난번 말씀에 보이는 줄 수(시안 A: 3줄씩) */
 const BRIEF_MAX = 3;
 
 /**
@@ -132,13 +131,12 @@ export function HomePage() {
     );
   }
   const days = next ? daysUntil(next.date, today) : null;
-  const currentIndex = current ? phases.indexOf(current) : -1;
-  // 지금 단계가 보이도록 다섯 칸 창을 옮깁니다.
-  const flowStart = Math.max(
-    0,
-    Math.min(currentIndex - 1, phases.length - FLOW_MAX),
-  );
-  const flow = phases.slice(flowStart, flowStart + FLOW_MAX);
+  const stageHref = current ? `${base}/flow?phase=${current.id}` : `${base}/flow`;
+  const stageLabel = current
+    ? current.title
+    : phases.length > 0
+      ? t("연구 흐름")
+      : t("단계와 주요 목표 정하기");
 
   return (
     <div className="rh-home hm-home">
@@ -147,7 +145,6 @@ export function HomePage() {
       )}
       <header className="hm-head">
         <div className="hm-head-copy">
-          <p className="hm-today">{todayLine()}</p>
           <h1>
             {!next ? (
               t("다음 미팅을 잡아 볼까요")
@@ -160,57 +157,16 @@ export function HomePage() {
               </>
             ) : (
               <>
-                {t("다음 미팅까지")} <em>{t("D-{days}일", { days })}</em>
+                {t("다음 미팅까지")} <em>{t("{days}일", { days })}</em>
               </>
             )}
           </h1>
+          <p className="hm-today">{todayLine()}</p>
         </div>
-        <section
-          className="hm-flow"
-          aria-labelledby="hm-flow-heading"
-          data-tour="flow"
-        >
-          <div className="hm-flow-head">
-            <h2 id="hm-flow-heading">{t("연구 흐름")}</h2>
-            <Link className="hm-more" to={`${base}/flow`}>
-              {t("열기")}
-              <Icon name="chevron-right" size={14} />
-            </Link>
-          </div>
-          {flow.length ? (
-            <ol className="hm-flow-track">
-              {flow.map((phase) => {
-                const index = phases.indexOf(phase);
-                const state =
-                  phase.id === current?.id
-                    ? "current"
-                    : phase.status === "done" ||
-                        (currentIndex >= 0 && index < currentIndex)
-                      ? "done"
-                      : "later";
-                return (
-                  <li key={phase.id} data-state={state}>
-                    <Link
-                      to={`${base}/flow?phase=${phase.id}`}
-                      aria-current={state === "current" ? "step" : undefined}
-                      title={phase.title}
-                    >
-                      <span className="hm-flow-bar" aria-hidden="true" />
-                      <span className="hm-flow-name">{phase.title}</span>
-                      {state === "current" && (
-                        <span className="rh-sr-only">{t("현재 단계")}</span>
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
-          ) : (
-            <Link className="hm-flow-empty" to={`${base}/flow`}>
-              {t("단계와 주요 목표 정하기")}
-            </Link>
-          )}
-        </section>
+        <Link className="hm-stage-link" to={stageHref} data-tour="flow">
+          <span>{stageLabel}</span>
+          <Icon name="chevron-right" size={16} />
+        </Link>
       </header>
       <NextMeetingCard
         base={base}
@@ -271,7 +227,7 @@ function LeadButton({
     <Button className="rh-lead-action" fullWidth="mobile" asChild>
       <Link to={href} data-action={kind}>
         {label}
-        <Icon name={icon} size={20} />
+        <Icon name={icon} size={18} />
       </Link>
     </Button>
   );
@@ -311,7 +267,10 @@ function NextMeetingCard({
   const researchId = base.slice(3);
   if (!next)
     return (
-      <section className="hm-card hm-meeting" aria-labelledby="hm-next-heading">
+      <section
+        className="hm-card workspace-paper hm-meeting"
+        aria-labelledby="hm-next-heading"
+      >
         <div className="hm-meeting-top hm-meeting-empty">
           <div className="hm-meeting-copy">
             <h2 id="hm-next-heading" className="hm-meeting-title">
@@ -363,12 +322,14 @@ function NextMeetingCard({
   );
   const ready = carry.filter((item) => item.ready).length;
   const previous = previousMeeting(meetings, next);
+  const previousNumber = previous
+    ? meetingOrdinal(previous, meetings)
+    : undefined;
   const said = lastSaid(
     previous,
     data.feedback.filter((item) => item.researchId === researchId),
     meetings,
   );
-  const left = said.filter((item) => item.state === "left").length;
 
   // 준비함 체크는 미팅에만 남기고 할 일 상태·질문 상태는 바꾸지 않아요(HP-04, 07 3단계).
   async function toggle(item: CarryItem) {
@@ -384,38 +345,36 @@ function NextMeetingCard({
   }
 
   return (
-    <section className="hm-card hm-meeting" aria-labelledby="hm-next-heading">
+    <section
+      className="hm-card workspace-paper hm-meeting"
+      aria-labelledby="hm-next-heading"
+    >
       <div className="hm-meeting-top">
         {next.date && <DateTile date={next.date} />}
         <div className="hm-meeting-copy">
-          <div className="hm-meeting-line">
-            <h2 id="hm-next-heading" className="hm-meeting-title">
-              <Link
-                to={`${base}/meetings/${next.id}?tab=prepare`}
-                title={next.title}
-              >
-                {next.title}
-              </Link>
-            </h2>
-            <LeadButton
-              label={lead.label}
-              href={lead.href}
-              icon={lead.kind === "prepare_meeting" ? "arrow-right" : lead.icon}
-              kind={lead.kind}
-              disabled={disabled}
-            />
-          </div>
+          <h2 id="hm-next-heading" className="hm-meeting-title">
+            <Link
+              to={`${base}/meetings/${next.id}?tab=prepare`}
+              title={next.title}
+            >
+              {next.title}
+            </Link>
+          </h2>
           {next.goal?.trim() ? (
-            <p className="hm-meeting-goal">
-              <span className="hm-goal-badge">{t("목표")}</span>
-              <span>{next.goal}</span>
-            </p>
+            <p className="hm-meeting-goal">{next.goal}</p>
           ) : (
             <p className="hm-meeting-goal hm-muted">
               {t("미팅 목표를 아직 정하지 않았어요.")}
             </p>
           )}
         </div>
+        <LeadButton
+          label={lead.label}
+          href={lead.href}
+          icon={lead.kind === "prepare_meeting" ? "arrow-right" : lead.icon}
+          kind={lead.kind}
+          disabled={disabled}
+        />
       </div>
       <div className="hm-meeting-cols">
         <section className="hm-col" aria-labelledby="hm-carry-heading">
@@ -433,7 +392,7 @@ function NextMeetingCard({
                 >
                   <span style={{ width: `${(ready / carry.length) * 100}%` }} />
                 </span>
-                {t("{done} / {total} 준비", {
+                {t("{done} / {total} 준비함", {
                   done: ready,
                   total: carry.length,
                 })}
@@ -453,7 +412,9 @@ function NextMeetingCard({
                     aria-label={t("{title} 준비함", { title: item.title })}
                     onCheckedChange={() => void toggle(item)}
                   />
-                  <span title={item.title}>{item.title}</span>
+                  <span className="hm-carry-title" title={item.title}>
+                    {item.title}
+                  </span>
                   {item.ready && <small aria-hidden="true">{t("준비함")}</small>}
                 </li>
               ))}
@@ -469,10 +430,11 @@ function NextMeetingCard({
         <section className="hm-col" aria-labelledby="hm-said-heading">
           <div className="hm-col-head">
             <h3 id="hm-said-heading">{t("지난번 말씀")}</h3>
-            {said.length > 0 && (
-              <span className="hm-col-meta">
-                {t("{total}개 중 {left}개 남음", { total: said.length, left })}
-              </span>
+            {previous && previousNumber !== undefined && (
+              <Link className="hm-more" to={`${base}/meetings/${previous.id}`}>
+                {t("제{ordinal}차", { ordinal: previousNumber })}
+                <Icon name="chevron-right" size={14} />
+              </Link>
             )}
           </div>
           {said.length ? (
@@ -480,18 +442,18 @@ function NextMeetingCard({
               {topRows(said, BRIEF_MAX, (item) => item.state === "left").map(
                 (item) => (
                   <li key={item.feedback.id} data-state={item.state}>
-                    <span className="hm-said-no">{item.label}</span>
                     <Link
-                      className="hm-said-text"
+                      className="hm-said-row"
                       to={`?detail=feedback:${item.feedback.id}`}
                       // 항목 상세는 지금 화면(홈) 위에 덮어 엽니다(02 §4.3).
                       title={item.feedback.title}
                     >
-                      {item.feedback.title}
+                      <span className="hm-said-no">{item.label}</span>
+                      <span className="hm-said-text">{item.feedback.title}</span>
+                      <span className="hm-said-state">
+                        {saidLabel(item.state)}
+                      </span>
                     </Link>
-                    <span className="hm-said-state">
-                      {saidLabel(item.state)}
-                    </span>
                   </li>
                 ),
               )}
@@ -509,16 +471,12 @@ function NextMeetingCard({
   );
 }
 
-/** 날짜 칸: 월 · 일 · 요일(주말은 빨강) */
+/** 날짜 칸: 월 띠 · 날짜(시안 A) */
 function DateTile({ date }: { date: string }) {
-  const day = weekdayOf(date);
   return (
     <div className="hm-date-tile" aria-hidden="true">
-      <span>{formatDate(date, { month: "short" })}</span>
+      <span className="hm-date-month">{formatDate(date, { month: "short" })}</span>
       <strong>{date.slice(8, 10).replace(/^0/, "")}</strong>
-      <span data-weekend={day === 0 || day === 6 || undefined}>
-        {formatDate(date, { weekday: "short" })}
-      </span>
     </div>
   );
 }

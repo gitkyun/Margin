@@ -1,15 +1,14 @@
 @layer margin {
-  /* 휴대폰 홈(D21 M1, 08 시연 ①): 연한 바닥 위에 흰 판을 한 겹 놓고, 판 사이 간격은 12입니다.
-     상단 막대도 바닥색을 따라 판들이 막대 바로 아래에서 시작합니다(빈 영역 0). */
+  /* 휴대폰 홈(D21 M1, 시안 A 표면): 흰 상단 줄 아래 연한 바닥(--canvas)에 종이 카드(.workspace-paper)를 12px 간격으로 놓습니다. */
   @media (max-width: 767px) {
     .app-shell.floating-workspace.ia-shell:has(.mh)
-      :is(.ia-body, .ia-topbar, .main-shell) {
+      :is(.ia-body, .main-shell) {
       background: var(--canvas);
     }
     .app-shell.floating-workspace.ia-shell
       .main-shell
       > .workspace-content:has(> .mh) {
-      padding: var(--spacing-4) var(--spacing-12) var(--spacing-24);
+      padding: var(--spacing-12) var(--spacing-12) var(--spacing-24);
     }
     /* 둘러보기(투어)처럼 휴대폰에서 PC 홈을 그릴 때 빈 미팅 카드의 버튼을 아래로 내립니다. */
     .hm-meeting-top.hm-meeting-empty {
@@ -32,15 +31,15 @@
     margin: 0;
   }
 
-  /* 판: 맨 위 카드, 세 묶음, 할 일 카드(HomeTasksCard)가 같은 판을 씁니다. */
+  /* 판: 맨 위 카드, 세 묶음, 할 일 카드(HomeTasksCard)가 같은 종이 카드를 씁니다. */
   .mh-board,
   .mh > .hm-card {
     min-width: 0;
     padding: var(--spacing-20) var(--spacing-20) var(--spacing-16);
     border: 0;
-    border-radius: var(--radius-16);
+    border-radius: var(--radius-shell-paper);
     background: var(--surface);
-    box-shadow: none;
+    box-shadow: var(--ia-paper-shadow);
   }
   .mh-board.ds-section,
   .mh > .hm-mini {
@@ -54,10 +53,10 @@
   .mh .ds-section-title,
   .mh .hm-mini-head h2,
   .mh-carry-head h3 {
-    font-size: var(--typography-body2-fontSize);
+    font-size: var(--typography-headline2-fontSize);
     font-weight: 700;
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-headline2-letterSpacing);
+    line-height: var(--typography-headline2-lineHeight);
   }
   .mh-tile {
     display: grid;
@@ -88,10 +87,10 @@
     flex-direction: column;
   }
   .mh-lead > h2 {
-    font-size: var(--typography-headline1-fontSize);
+    font-size: var(--typography-heading2-fontSize);
     font-weight: 700;
-    letter-spacing: var(--typography-headline1-letterSpacing);
-    line-height: var(--typography-headline1-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    line-height: var(--typography-heading2-lineHeight);
   }
   .mh-meta {
     margin: var(--spacing-2) 0 0;
