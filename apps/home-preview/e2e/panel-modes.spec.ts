@@ -21,6 +21,13 @@ const action = (page: Page, name: string) =>
 // 시안 A 공통 틀: 아이콘 줄 60px, 바탕과 종이 사이 12px. 크게 보기는 아이콘 줄과 바깥 간격 하나를 뺀 폭이에요.
 const RAIL = 60;
 const GAP = 12;
+// html의 scrollbar-gutter: stable 때문에 윈도·리눅스는 스크롤바 자리(얇게 약 10px)만큼 배치 폭이 좁아요.
+// 맥은 스크롤바가 겹쳐 떠서 0이에요. 창 폭 대신 실제 배치 폭에서 뺍니다.
+const focusWidth = (page: Page) =>
+  page.evaluate(
+    ([rail, gap]) => document.documentElement.clientWidth - rail - gap,
+    [RAIL, GAP],
+  );
 
 async function expectPanelWidth(page: Page, width: number) {
   await expect
@@ -86,7 +93,7 @@ test("1440px에서 기본 → 넓게 → 집중 → Esc 두 번 뒤 원고의 �
   await action(page, "크게 보기").click();
   await expect(main(page)).toHaveAttribute("inert", "");
   await expect(main(page)).toBeHidden();
-  await expectPanelWidth(page, 1440 - RAIL - GAP);
+  await expectPanelWidth(page, await focusWidth(page));
   const topbar = page.locator(".ia-topbar");
   await expect(topbar).toBeVisible();
   await topbar.getByRole("link", { name: "홈", exact: true }).click({ trial: true });
@@ -151,7 +158,7 @@ test("1100px에서는 넓게 창이 본문을 밀지 않고 화면 안에 겹친
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(1100);
   await action(page, "크게 보기").click();
-  await expectPanelWidth(page, 1100 - RAIL - GAP);
+  await expectPanelWidth(page, await focusWidth(page));
   const topbar = page.locator(".ia-topbar");
   await topbar.getByRole("link", { name: "홈", exact: true }).click({ trial: true });
   expect((await panel(page).boundingBox())!.y).toBeGreaterThanOrEqual((await topbar.boundingBox())!.height);
@@ -173,7 +180,7 @@ test("왼쪽 창의 집중 보기는 레일 옆에 펼쳐지고 탭을 바꾸면
     .click();
   await expect(shell(page)).toHaveAttribute("data-panel-mode", "wide");
   await action(page, "크게 보기").click();
-  await expectPanelWidth(page, 1440 - RAIL - GAP);
+  await expectPanelWidth(page, await focusWidth(page));
   expect((await panel(page).boundingBox())?.x).toBe(60);
   await rail(page).getByRole("button", { name: "화면 배치" }).click();
   await expect(page.getByRole("menuitemradio", { name: "왼쪽" })).toBeVisible();
