@@ -32,7 +32,9 @@ export function resultRows(
   matches: (text: string, query: string) => boolean = (text, q) =>
     text.toLowerCase().includes(q.toLowerCase()),
 ): RevisionResult[] {
-  const requested = new Set(reviewItems.map((item) => item.resultId));
+  const requested = new Set(
+    reviewItems.map((item) => item.resultId).filter((id) => id !== null),
+  );
   return results
     .filter(
       (result) =>
@@ -50,7 +52,9 @@ export function resultCounts(
   reviewItems: Pick<ReviewItem, "resultId">[],
   researchId: string,
 ): Record<ResultView, number> {
-  const requested = new Set(reviewItems.map((item) => item.resultId));
+  const requested = new Set(
+    reviewItems.map((item) => item.resultId).filter((id) => id !== null),
+  );
   const counts: Record<ResultView, number> = {
     pending: 0,
     requested: 0,
@@ -82,7 +86,9 @@ export function inHiddenReview(
   hidden: ReadonlyArray<Pick<ReviewItem, "resultId">> | undefined,
   resultIds: readonly string[],
 ): boolean {
-  return !!hidden?.some((entry) => resultIds.includes(entry.resultId));
+  return !!hidden?.some(
+    (entry) => entry.resultId !== null && resultIds.includes(entry.resultId),
+  );
 }
 
 /** 보기 나누기에 쓰는 '요청에 담긴 수정 결과' 목록. 볼 수 없는 요청에 담긴 것도 포함해요. */

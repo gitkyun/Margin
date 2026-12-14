@@ -44,7 +44,7 @@ export function contextualRailItems(context: RailContext) {
 
 export type ContextualRailItem = ReturnType<typeof contextualRailItems>[number];
 
-/** 문맥이 바뀔 때만 자동 전환합니다. 선택한 상시 탭의 기억은 유지합니다. */
+/** S1. 도구가 나타나도 사용자가 연 창은 그대로 둡니다. 도구가 사라질 때만 이전 창으로 돌아갑니다. */
 export function contextualRailTab(
   items: ReturnType<typeof contextualRailItems>,
   active: SidePanelTab | null,
@@ -52,7 +52,6 @@ export function contextualRailTab(
 ): SidePanelTab | null {
   if (CONTEXTUAL_TABS.some(({ tab }) => tab === active) && !items.some(({ tab }) => tab === active))
     return overlay ? null : lastPanelTab();
-  if (!overlay && active && active !== "assistant") return items[0]?.tab ?? active;
   return active;
 }
 
@@ -162,7 +161,7 @@ export interface MaterialsOpen {
   at: number;
 }
 
-/** 휴대폰 층(02 §6, D16)의 세그먼트. 할 일은 아래 탭에 따로 있어 빠집니다. */
+/** 휴대폰 층(02 §6, D16)의 세그먼트. 할 일은 휴대폰 홈의 남은 할 일에서 목록으로 들어가므로 빠집니다(D21 M1). */
 export const LAYER_SEGMENTS = ["assistant", "log", "materials"] as const;
 export type LayerSegment = (typeof LAYER_SEGMENTS)[number] | (typeof CONTEXTUAL_TABS)[number]["tab"];
 const LAYER_KEY = "margin-phone-layer";
@@ -174,7 +173,7 @@ export function isLayerSegment(tab: string | null): tab is LayerSegment {
   );
 }
 
-/** 아래 탭 '연구 도우미'로 층을 열 때 보일 세그먼트: 마지막에 본 상시 세그먼트, 없으면 연구 도우미 */
+/** 위 막대 [연구 도우미]로 층을 열 때 보일 세그먼트: 마지막에 본 상시 세그먼트, 없으면 연구 도우미 */
 export function lastLayerSegment(): LayerSegment {
   const segment = read(LAYER_KEY);
   return (LAYER_SEGMENTS as readonly string[]).includes(segment ?? "")

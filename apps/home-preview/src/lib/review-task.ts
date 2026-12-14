@@ -1,4 +1,10 @@
-import { recordBase, type ID, type Task, type WorkspaceData } from "./domain";
+import {
+  recordBase,
+  type ID,
+  type Task,
+  type TaskReviewRef,
+  type WorkspaceData,
+} from "./domain";
 
 /**
  * 검토 항목 → 수정 결과 → 그 결과가 다룬 피드백. 교수 응답·댓글에서 만든 할 일을
@@ -28,11 +34,14 @@ export function feedbackTask(
     description = "",
     feedbackIds = [],
     documentId,
+    reviewRef,
   }: {
     title: string;
     description?: string;
     feedbackIds?: ID[];
     documentId?: ID;
+    /** 교수님 응답에서 만들 때 그 응답의 자리. 할 일 상세가 이 값으로 검토의 그 쪽을 엽니다. */
+    reviewRef?: TaskReviewRef;
   },
 ): Task {
   return {
@@ -46,5 +55,20 @@ export function feedbackTask(
     visibility: "private",
     feedbackIds,
     ...(documentId ? { documentId } : {}),
+    ...(reviewRef ? { reviewRef } : {}),
   } as Task;
+}
+
+/** 이 응답에 이어진 할 일. 한 응답은 할 일 하나로만 이어요(두 번 눌러도 하나). */
+export function responseTask(tasks: Task[], responseId: ID): Task | undefined {
+  return tasks.find(
+    (task) => !task.archivedAt && task.reviewRef?.responseId === responseId,
+  );
+}
+
+/** 할 일 상세의 '검토로 돌아가기' 주소. 쪽이 있으면 그 쪽을 엽니다. */
+export function reviewRefHref(ref: TaskReviewRef): string {
+  const params = new URLSearchParams({ round: ref.roundId });
+  if (ref.page) params.set("page", String(ref.page));
+  return `/reviews/${ref.requestId}?${params}`;
 }

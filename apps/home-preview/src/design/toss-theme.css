@@ -1,0 +1,340 @@
+/*
+ * 토스 테마(D1–D6, D23): 앱 색·모서리·글자 역할의 값을 이 파일 한 곳에서 정합니다.
+ *
+ * D23: Montage 의미 변수(--semantic-*)에 토스증권 값을 한 번에 넣습니다. Montage 부품도 색을 이 변수로 읽으므로
+ * 직접 만든 화면과 Montage 부품이 같은 값을 씁니다. 화면 CSS에는 hex를 따로 쓰지 않습니다.
+ * 값의 근거(결정 폴더 마진-의사결정-종합_2026-12-12):
+ *   07-최종-기획안.md 5절, 자료/references/tokens/toss-securities.md(토스증권 웹 토큰),
+ *   자료/margin-plan-src/v5/spec/contrast.md 5절(대비 보정값과 코드 별칭 대응).
+ * 회색 채움은 Montage와 같은 무게의 토스 단계로 옮겼습니다(Montage 옅은 채움 8% ≈ 토스 greyOpacity100).
+ * 로고·파비콘·소개 사이트(intro-site)의 #0066FF는 브랜드 표시라 바꾸지 않습니다(07 5-1).
+ *
+ * main.tsx가 이 파일을 가장 마지막에 불러와 Montage theme.css·tokens.css·glass*.css의 같은 이름을 덮어씁니다.
+ */
+
+/* ── 밝은 화면 ─────────────────────────────────────────────────────────── */
+:root {
+  /* 화면 설정에서 두 모드를 동시에 비교하는 축소 그림. 선택한 테마와 무관하게 고정합니다. */
+  --sample-light-canvas: #f1f3f6;
+  --sample-light-paper: #ffffff;
+  --sample-ink: #4e5968;
+  --sample-dark-canvas: #191f28;
+  --sample-dark-paper: #333d4b;
+  /* 사이드 창 위치 그림처럼 지금 테마를 따르는 축소 그림(다크 값은 아래 다크 블록). */
+  --sample-current-canvas: var(--sample-light-canvas);
+  --sample-current-paper: var(--sample-light-paper);
+  --sample-current-ink: var(--sample-ink);
+  /* D4 바탕: 회색 바닥 #f4f5f8 위 흰 판 한 겹 */
+  --semantic-background-neutral-primary: #ffffff;
+  --semantic-background-neutral-primary-rgb: 255, 255, 255;
+  --semantic-background-neutral-secondary: #f4f5f8;
+  --semantic-background-neutral-secondary-rgb: 244, 245, 248;
+  --semantic-surface-neutral-primary: #ffffff;
+  --semantic-surface-neutral-primary-rgb: 255, 255, 255;
+  --semantic-surface-elevated-primary: #ffffff;
+  --semantic-surface-elevated-primary-rgb: 255, 255, 255;
+  /* 옅은 채움·올림 greyOpacity100, 더 옅은 채움 50, 진한 채움(스위치 바닥) 200 */
+  --semantic-surface-neutral-secondary: rgba(7, 25, 76, 0.04);
+  --semantic-surface-neutral-secondary-rgb: 7, 25, 76;
+  --semantic-surface-neutral-tertiary: rgba(13, 25, 74, 0.02);
+  --semantic-surface-neutral-tertiary-rgb: 13, 25, 74;
+  --semantic-surface-neutral-strong: rgba(3, 31, 63, 0.09);
+  --semantic-surface-neutral-strong-rgb: 3, 31, 63;
+
+  /* 글자: 투명 남색. 3차·흐린 글자는 대비 보정값(contrast.md 1절) */
+  --semantic-foreground-neutral-primary: rgba(26, 31, 41, 0.89);
+  --semantic-foreground-neutral-primary-rgb: 26, 31, 41;
+  --semantic-foreground-neutral-secondary: rgba(24, 31, 43, 0.77);
+  --semantic-foreground-neutral-secondary-rgb: 24, 31, 43;
+  --semantic-foreground-neutral-tertiary: rgba(22, 31, 46, 0.64);
+  --semantic-foreground-neutral-tertiary-rgb: 22, 31, 46;
+  --semantic-foreground-neutral-quaternary: rgba(18, 31, 51, 0.52);
+  --semantic-foreground-neutral-quaternary-rgb: 18, 31, 51;
+
+  /* 선: 테두리 greyOpacity300, 기본 선 200, 구분선 100 */
+  --semantic-line-neutral-primary: rgba(2, 32, 59, 0.17);
+  --semantic-line-neutral-primary-rgb: 2, 32, 59;
+  --semantic-line-neutral-secondary: rgba(3, 31, 63, 0.09);
+  --semantic-line-neutral-secondary-rgb: 3, 31, 63;
+  --semantic-line-neutral-tertiary: rgba(7, 25, 76, 0.04);
+  --semantic-line-neutral-tertiary-rgb: 7, 25, 76;
+
+  /* D1 파랑(토스증권 규칙): 주 버튼 #3182f6 · 올림 #2272eb · 누름 #1b59c5, 링크·파란 글자 #2272eb */
+  --semantic-surface-brand-primary: #3182f6;
+  --semantic-surface-brand-primary-rgb: 49, 130, 246;
+  --semantic-surface-brand-strong: #2272eb;
+  --semantic-surface-brand-strong-rgb: 34, 114, 235;
+  --semantic-surface-brand-heavy: #1b59c5;
+  --semantic-surface-brand-heavy-rgb: 27, 89, 197;
+  /* 칩 바탕 blueOpacity50 */
+  --semantic-surface-brand-subtle: rgba(26, 122, 249, 0.05);
+  --semantic-surface-brand-subtle-rgb: 26, 122, 249;
+  --semantic-foreground-brand-primary: #2272eb;
+  --semantic-foreground-brand-primary-rgb: 34, 114, 235;
+  /* 입력칸 초점 번짐(Montage가 4px로 씀)과 파란 선: blueOpacity200·300·400 */
+  --semantic-line-brand-focus: rgba(26, 122, 249, 0.14);
+  --semantic-line-brand-focus-rgb: 26, 122, 249;
+  --semantic-line-brand-primary: rgba(26, 122, 249, 0.27);
+  --semantic-line-brand-primary-rgb: 26, 122, 249;
+  --semantic-line-brand-strong: rgba(26, 122, 249, 0.47);
+  --semantic-line-brand-strong-rgb: 26, 122, 249;
+
+  /* 상태: 위험·경고 글자는 대비 보정값, 완료는 토스 초록(면). 완료 글자는 --success-text */
+  --semantic-foreground-negative-primary: #d22030;
+  --semantic-foreground-negative-primary-rgb: 210, 32, 48;
+  --semantic-surface-negative-primary: rgba(237, 40, 49, 0.08);
+  --semantic-surface-negative-primary-rgb: 237, 40, 49;
+  --semantic-line-negative-primary: rgba(237, 40, 49, 0.24);
+  --semantic-line-negative-primary-rgb: 237, 40, 49;
+  --semantic-foreground-cautionary-primary: #ad5700;
+  --semantic-foreground-cautionary-primary-rgb: 173, 87, 0;
+  --semantic-foreground-positive-primary: #1f9d6f;
+  --semantic-foreground-positive-primary-rgb: 31, 157, 111;
+
+  /* 딤, 토스트·툴팁 바탕(반전 면)과 그 위 파란 글자(되돌리기 5.29:1) */
+  --semantic-effect-dimmer-primary: rgba(0, 0, 0, 0.2);
+  --semantic-effect-dimmer-primary-rgb: 0, 0, 0;
+  --semantic-surface-neutral-inverse: #1c1f25;
+  --semantic-surface-neutral-inverse-rgb: 28, 31, 37;
+  --semantic-foreground-brand-inverse: #4391ff;
+  --semantic-foreground-brand-inverse-rgb: 67, 145, 255;
+
+  /* tokens.css 별칭 가운데 토스 값이 따로 정해진 것(contrast.md 5절) */
+  /* 포커스 링: 2px 실선 링크 파랑. 토스증권의 반투명 흰 링은 쓰지 않습니다(07 5-1). */
+  --focus-ring: #2272eb;
+  --success-text: #187a56;
+  /* 연한 파랑 위 파란 글자(고른 칩·연한 파랑 버튼) 5.9:1 */
+  --brand-on-selected: #1957c2;
+  /* 고른 값 채움 blueOpacity100 */
+  --selected-fill: rgba(26, 122, 249, 0.09);
+  --brand-soft: rgba(26, 122, 249, 0.09);
+  /* 연한 파랑 버튼: 바탕 0.09 · 올림 0.14 · 누름 0.27 */
+  --button-soft-fill: rgba(26, 122, 249, 0.09);
+  --button-soft-fill-hover: rgba(26, 122, 249, 0.14);
+  --button-soft-fill-pressed: rgba(26, 122, 249, 0.27);
+  /* 고른 세그먼트: 흰 칸 */
+  --segment-selected-fill: #ffffff;
+  /*
+   * 현재 위치 채움(레일·회차 목록·폴더·설정 메뉴): 토스증권 캡처 실측(T16 레일 선택 칸, T20 왼쪽 목록 선택 행)이
+   * 옅은 채움 greyOpacity100(올림과 같은 4%)입니다. 예전 2%(--semantic-surface-neutral-tertiary)는 회색 바탕에서
+   * 거의 보이지 않아 올림보다 옅었어요(2026-12-13). 현재 위치는 이 채움에 진한 글자·굵기를 함께 씁니다.
+   */
+  --navigation-selected-fill: var(--semantic-surface-neutral-secondary);
+  /* D7 녹음 중 점. 빨강은 위험·지우기·녹음 점에만 씁니다(07 5-2). 밝기와 관계없이 같은 빨강이에요. */
+  --recording-live: #ef3341;
+  /* 위 막대는 비치지 않는 흰 판 */
+  --topbar: var(--semantic-background-neutral-primary);
+
+  /*
+   * D5 모서리 4·6·8·12·16·999. 6은 새로 둡니다.
+   * 앱 CSS는 이 단계만 쓰고, 아래 접기는 Montage 부품이 안에서 쓰는 단계 밖 이름(10·14·20·24·28·32)을
+   * 가까운 단계로 맞추기 위한 것입니다.
+   */
+  --radius-6: 6px;
+  --radius-10: 8px;
+  --radius-14: 12px;
+  --radius-20: 16px;
+  --radius-24: 16px;
+  --radius-28: 16px;
+  --radius-32: 16px;
+  /* 찾기 칸 8 */
+  --field-radius-toolbar: var(--radius-8);
+
+  /* D2·D3 글자 역할: 목록 14/20 500, 메뉴·보조 창 13/20 500, 원고 PC 16/28 · 휴대폰 17/28 */
+  --type-list-size: 0.875rem;
+  --type-list-line: 1.25rem;
+  --type-list-weight: 500;
+  --type-menu-size: 0.8125rem;
+  --type-menu-line: 1.25rem;
+  --type-menu-weight: 500;
+  --type-manuscript-size: 1rem;
+  --type-manuscript-line: 1.75rem;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --type-manuscript-size: 1.0625rem;
+  }
+}
+
+/* ── 어두운 화면(D6): 토스 다크 면, 밝은 링크를 따로 ─────────────────────── */
+html[data-theme="dark"] {
+  --sample-current-canvas: var(--sample-dark-canvas);
+  --sample-current-paper: var(--sample-dark-paper);
+  --sample-current-ink: var(--sample-light-canvas);
+  --semantic-background-neutral-primary: #17171c;
+  --semantic-background-neutral-primary-rgb: 23, 23, 28;
+  --semantic-background-neutral-secondary: #101013;
+  --semantic-background-neutral-secondary-rgb: 16, 16, 19;
+  --semantic-surface-neutral-primary: #17171c;
+  --semantic-surface-neutral-primary-rgb: 23, 23, 28;
+  --semantic-surface-elevated-primary: #2a2b31;
+  --semantic-surface-elevated-primary-rgb: 42, 43, 49;
+  --semantic-surface-neutral-secondary: rgba(214, 224, 239, 0.09);
+  --semantic-surface-neutral-secondary-rgb: 214, 224, 239;
+  --semantic-surface-neutral-tertiary: rgba(218, 223, 233, 0.04);
+  --semantic-surface-neutral-tertiary-rgb: 218, 223, 233;
+  --semantic-surface-neutral-strong: rgba(213, 223, 244, 0.13);
+  --semantic-surface-neutral-strong-rgb: 213, 223, 244;
+
+  --semantic-foreground-neutral-primary: rgba(242, 246, 255, 0.9);
+  --semantic-foreground-neutral-primary-rgb: 242, 246, 255;
+  --semantic-foreground-neutral-secondary: rgba(217, 223, 235, 0.8);
+  --semantic-foreground-neutral-secondary-rgb: 217, 223, 235;
+  --semantic-foreground-neutral-tertiary: rgba(216, 223, 237, 0.59);
+  --semantic-foreground-neutral-tertiary-rgb: 216, 223, 237;
+  --semantic-foreground-neutral-quaternary: rgba(211, 224, 243, 0.42);
+  --semantic-foreground-neutral-quaternary-rgb: 211, 224, 243;
+
+  --semantic-line-neutral-primary: rgba(212, 223, 248, 0.19);
+  --semantic-line-neutral-primary-rgb: 212, 223, 248;
+  --semantic-line-neutral-secondary: rgba(213, 223, 244, 0.13);
+  --semantic-line-neutral-secondary-rgb: 213, 223, 244;
+  --semantic-line-neutral-tertiary: rgba(214, 224, 239, 0.09);
+  --semantic-line-neutral-tertiary-rgb: 214, 224, 239;
+
+  /* 주 버튼 채움은 밝은 화면과 같은 #3182f6(어두운 떠 있는 면 위 3.80:1), 올림 #2562b9 · 누름 #29518e */
+  --semantic-surface-brand-primary: #3182f6;
+  --semantic-surface-brand-primary-rgb: 49, 130, 246;
+  --semantic-surface-brand-strong: #2562b9;
+  --semantic-surface-brand-strong-rgb: 37, 98, 185;
+  --semantic-surface-brand-heavy: #29518e;
+  --semantic-surface-brand-heavy-rgb: 41, 81, 142;
+  --semantic-surface-brand-subtle: rgba(71, 134, 235, 0.11);
+  --semantic-surface-brand-subtle-rgb: 71, 134, 235;
+  /* 링크·파란 글자·포커스 #4391ff(#101013 위 6.09:1). 파란 선은 밝은 화면과 같은 투명도 단계 */
+  --semantic-foreground-brand-primary: #4391ff;
+  --semantic-foreground-brand-primary-rgb: 67, 145, 255;
+  --semantic-line-brand-focus: rgba(67, 145, 255, 0.14);
+  --semantic-line-brand-focus-rgb: 67, 145, 255;
+  --semantic-line-brand-primary: rgba(67, 145, 255, 0.27);
+  --semantic-line-brand-primary-rgb: 67, 145, 255;
+  --semantic-line-brand-strong: rgba(67, 145, 255, 0.47);
+  --semantic-line-brand-strong-rgb: 67, 145, 255;
+
+  --semantic-foreground-negative-primary: #fb6f7c;
+  --semantic-foreground-negative-primary-rgb: 251, 111, 124;
+  --semantic-foreground-cautionary-primary: #f57800;
+  --semantic-foreground-cautionary-primary-rgb: 245, 120, 0;
+  --semantic-foreground-positive-primary: #1f9d6f;
+  --semantic-foreground-positive-primary-rgb: 31, 157, 111;
+
+  /* 토스트·툴팁은 어두운 떠 있는 면 위 밝은 글자(contrast.md 3절, 14.11:1) */
+  --semantic-effect-dimmer-primary: rgba(0, 0, 0, 0.56);
+  --semantic-effect-dimmer-primary-rgb: 0, 0, 0;
+  --semantic-surface-neutral-inverse: #2a2b31;
+  --semantic-surface-neutral-inverse-rgb: 42, 43, 49;
+  --semantic-foreground-neutral-inverse: #f7f7f8;
+  --semantic-foreground-neutral-inverse-rgb: 247, 247, 248;
+  --semantic-foreground-brand-inverse: #4391ff;
+  --semantic-foreground-brand-inverse-rgb: 67, 145, 255;
+
+  --focus-ring: #4391ff;
+  --success-text: #2bb07f;
+  --brand-on-selected: #6aa8ff;
+  --selected-fill: rgba(71, 134, 235, 0.11);
+  --brand-soft: rgba(71, 134, 235, 0.11);
+  /* 다크 올림·누름은 토스 기록에 값이 없어, 밝은 화면과 같은 간격(+0.05, +0.18)으로 올렸습니다. */
+  --button-soft-fill: rgba(71, 134, 235, 0.11);
+  --button-soft-fill-hover: rgba(71, 134, 235, 0.16);
+  --button-soft-fill-pressed: rgba(71, 134, 235, 0.29);
+  /* 고른 세그먼트: 연한 회색 칸 greyOpacity100 */
+  --segment-selected-fill: rgba(214, 224, 239, 0.09);
+}
+
+/*
+ * 앱 안 유리 효과는 쓰지 않습니다(07 5-2). 원고의 종이 표현만 남겨요.
+ * glass.css·glass-overlays.css의 '투명도 줄이기' 단색 값을 기본으로 씁니다. 부품 CSS는 그대로 두고
+ * 재질 변수만 단색으로 바꿔 메뉴·대화상자·렌즈가 흰 판(어두운 화면은 떠 있는 면)으로 보입니다.
+ * glass.css의 다크 블록([data-theme="dark"])과 선택자 세기가 같고 이 파일이 뒤에 오므로 :root 하나로 두 모드를 덮습니다.
+ */
+:root {
+  --glass-fill-thin: var(--surface-raised);
+  --glass-fill: var(--surface-raised);
+  --glass-fill-thick: var(--surface-raised);
+  --glass-control-fill: var(--surface-raised);
+  --glass-control-fill-hover: var(--surface-muted);
+  --glass-lens-fill: var(--surface-raised);
+  --glass-lens-fill-active: var(--surface-raised);
+  --glass-brand-solid: var(--semantic-surface-brand-primary);
+  --glass-brand-solid-rgb: var(--semantic-surface-brand-primary-rgb);
+  --glass-droplet-fill: var(--glass-brand-solid);
+  --glass-tint-brand: var(--glass-brand-solid);
+  --glass-tint-negative: var(--semantic-foreground-negative-primary);
+  --glass-blur-thin: 0px;
+  --glass-blur: 0px;
+  --glass-blur-thick: 0px;
+  --glass-control-blur: 0px;
+  --glass-lens-blur: 0px;
+  --glass-saturate: 100%;
+  --glass-sheen: none;
+  --glass-specular: none;
+  --glass-specular-tinted: none;
+  --glass-press-bloom: none;
+  /* 빛 테두리는 머리카락 선 하나로 */
+  --glass-rim: inset 0 0 0 1px var(--line);
+  --glass-refract-rim: inset 0 0 0 1px var(--line);
+  --glass-rim-tinted: inset 0 0 0 1px transparent;
+  --glass-lens-rim: inset 0 0 0 1px var(--line);
+  --glass-droplet-rim: inset 0 0 0 1px transparent;
+  --glass-overlay-rim: inset 0 0 0 1px var(--line);
+  --glass-overlay-fill: var(--surface-raised);
+  --glass-dialog-fill: var(--surface-raised);
+  --glass-overlay-filter: none;
+  --glass-lens-filter: none;
+  /* 렌즈 확대, 누를 때 부풀기 같은 유리 움직임도 걷어 냅니다. 누를 때 살짝 작아지는 것(0.97)은 남깁니다. */
+  --glass-lens-magnify: 1;
+  --glass-hover-scale: 1;
+  --glass-cap-scale: 1;
+  --glass-switch-swell-y: 1;
+}
+
+/* 대화상자·시트: 뒤를 흐리지 않는 판(원래 규칙과 같은 선택자) */
+:is(.command-palette, [data-slot="dialog-content"], [data-slot="sheet-content"])[role="dialog"][data-status],
+[data-slot="alert-content"][role="alertdialog"][data-status] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-slot="dialog-overlay"] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 토스트: 반투명·흐림 대신 반전 면 그대로 */
+[data-sonner-toast][data-styled="true"].margin-toast {
+  background: var(--semantic-surface-neutral-inverse);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.margin-toast[data-sonner-toast][data-styled="true"] [data-close-button] {
+  background: var(--semantic-surface-neutral-inverse);
+}
+
+/* 스위치 손잡이·재생 위치 손잡이는 Montage 원본처럼 흰 손잡이 */
+button[role="switch"][aria-checked],
+.recording-player-seek {
+  --glass-lens-fill: var(--semantic-static-white);
+  --glass-lens-fill-active: var(--semantic-static-white);
+}
+/* 체크박스를 누를 때 덮던 유리 뚜껑은 걷습니다(단색이면 체크 표시를 가립니다). */
+[data-component="checkbox"][role="checkbox"] [data-role="checkbox-icon-wrapper"]::after {
+  content: none;
+}
+/* 세그먼트: 고른 칸은 흰 칸(어두운 화면은 연한 회색 칸), 옮길 때 부풀지 않음 */
+.ds-segmented {
+  --glass-lens-fill: var(--segment-selected-fill);
+  --glass-lens-fill-active: var(--segment-selected-fill);
+}
+.ds-segmented[data-traveling] .ds-segmented-lens {
+  scale: none;
+}
+
+/* D2 메뉴 13/20 500. Montage 메뉴는 항목 안 글자 칸(list-text-wrapper)이 크기를 정합니다. */
+[role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]),
+[role="menu"] [data-role="list-text-wrapper"] {
+  font-size: var(--type-menu-size);
+  line-height: var(--type-menu-line);
+}
+[role="menu"] [role="menuitem"] {
+  font-weight: var(--type-menu-weight);
+}

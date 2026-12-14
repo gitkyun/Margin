@@ -105,8 +105,9 @@ test("지정 교수 겸 공동편집자는 답장을 쓰고 발신 도구는 보
   const reason = response.getByRole("textbox", { name: "추가로 수정할 내용" });
   await reason.fill("비교 기준의 출처를 보완해 주세요.");
   await response.getByRole("button", { name: "응답 저장" }).click();
+  // 수정 의견을 남기면 몇 차 검토에 남겼는지 알려 줘요(07 3-1-9).
   await expect(
-    page.getByText("검토 결과를 저장했어요."),
+    page.getByText("1차 검토에 의견을 남겼어요."),
   ).toBeVisible();
   expect(
     server.calls.find((call) => call.name === "rms_respond")?.body,

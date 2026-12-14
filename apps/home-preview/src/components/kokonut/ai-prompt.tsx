@@ -306,7 +306,7 @@ function AttachmentChip({
       layout="position"
       transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-(--radius-10) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] text-[var(--text-tertiary)]  ">
+      <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-(--radius-8) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] text-[var(--text-tertiary)]  ">
         {previewUrl ? (
           // biome-ignore lint/performance/noImgElement: object URL preview, nothing to optimise
           <img
@@ -330,7 +330,7 @@ function AttachmentChip({
       </span>
       <button
         aria-label={t("{name} 첨부 해제", { name: file.name })}
-        className="flex size-6 shrink-0 items-center justify-center rounded-(--radius-10) text-[var(--text-tertiary)] transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--brand)]   "
+        className="flex size-6 shrink-0 items-center justify-center rounded-(--radius-8) text-[var(--text-tertiary)] transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--brand)]   "
         onClick={onRemove}
         type="button"
       >
@@ -573,7 +573,7 @@ export function PromoHeader({
       {action && canSwitch && (
         <button
           className={cn(
-            "flex h-6 shrink-0 items-center gap-1 rounded-(--radius-10) px-2 font-medium",
+            "flex h-6 shrink-0 items-center gap-1 rounded-(--radius-8) px-2 font-medium",
             "transition-[background-color,color] duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
             "focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--brand)]",
             inUse
@@ -1079,7 +1079,7 @@ export default function AI_Prompt({
       <div
         className={cn(
           (header || headerText) &&
-            "rounded-(--radius-24) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1",
+            "rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1",
         )}
       >
         {header ??
@@ -1102,7 +1102,7 @@ export default function AI_Prompt({
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: drop target for files; keyboard users have the attach button */}
         <div
           className={cn(
-            "relative flex flex-col rounded-(--radius-20) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
+            "relative flex flex-col rounded-(--radius-16) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
             "shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04),0_6px_20px_-10px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.12)]",
             "transition-shadow duration-(--motion-duration-micro) has-[textarea:focus-visible]:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
             isDragging &&
@@ -1282,7 +1282,7 @@ export default function AI_Prompt({
           <div
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute inset-0 flex items-center justify-center rounded-(--radius-20) border border-[color-mix(in_srgb,var(--brand)_50%,transparent)] border-dashed bg-[color-mix(in_srgb,var(--surface-raised)_85%,transparent)] text-[var(--brand)] kn-caption1 transition-opacity duration-(--motion-duration-micro)  ",
+              "pointer-events-none absolute inset-0 flex items-center justify-center rounded-(--radius-16) border border-[color-mix(in_srgb,var(--brand)_50%,transparent)] border-dashed bg-[color-mix(in_srgb,var(--surface-raised)_85%,transparent)] text-[var(--brand)] kn-caption1 transition-opacity duration-(--motion-duration-micro)  ",
               isDragging ? "opacity-100" : "opacity-0",
             )}
           >

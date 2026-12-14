@@ -38,17 +38,17 @@ afterEach(() => {
 });
 
 describe("QA-12 메뉴 이름 = 화면 제목", () => {
-  it("원고 메뉴 이름이 원고 화면 h1·옆 창 레일 이름과 같다", () => {
+  it("상단 원고는 화면 h1과, 옆 창 자료는 패널 제목과 일치한다", () => {
     const docs = SHELL_MENUS.find((menu) => menu.key === "docs")!;
     expect(docs.label).toBe("원고");
     expect(read("docs/DocsPage.tsx")).toContain(
       `<PageHeader\n        title={t("${docs.label}")}`,
     );
     expect(read("../components/shell/SideRail.tsx")).toContain(
-      `label={t("${docs.label}")}`,
+      `label={t("자료")}`,
     );
     expect(read("../components/materials/MaterialsPanel.tsx")).toContain(
-      `{t("${docs.label}")}`,
+      `id="materials-panel-heading" tabIndex={-1}>{t("자료")}</h2>`,
     );
   });
 });

@@ -1395,7 +1395,7 @@ export function ResearchAssistant({
             : targetKind === "plans" && feedback
               ? `/r/${researchId}/feedback/${feedback.id}`
               : meeting
-                ? `/r/${researchId}/meetings/${meeting.id}?tab=questions`
+                ? `/r/${researchId}/meetings/${meeting.id}?tab=organize`
                 : undefined;
       toast.success(
         t("선택한 내용을 나만 볼 수 있는 기록으로 저장했어요."),
@@ -1709,7 +1709,7 @@ export function ResearchAssistant({
     <div className="assistant-experience" data-variant="panel">
       {confirmDialog}
       <header className="assistant-panel-head">
-        <div className="assistant-panel-head-row">
+        <div className="assistant-panel-head-row panel-head">
           <h2>{t("연구 도우미")}</h2>
           <span className="assistant-panel-actions">
             {conversations.length > 0 && (

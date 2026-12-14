@@ -162,7 +162,7 @@
   }
 
   .dsf-a-ov-card:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -300,7 +300,7 @@
     width: var(--dimension-48);
     height: var(--dimension-48);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--semantic-background-neutral-primary);
     color: var(--text-secondary);
     font-size: var(--typography-caption2-fontSize);
@@ -374,7 +374,7 @@
     height: 68px;
     padding: var(--spacing-8);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--semantic-background-neutral-primary);
   }
 
@@ -429,12 +429,10 @@
 
   .dsf-a-r-0 { border-radius: var(--radius-0); }
   .dsf-a-r-4 { border-radius: var(--radius-4); }
+  .dsf-a-r-6 { border-radius: var(--radius-6); }
   .dsf-a-r-8 { border-radius: var(--radius-8); }
-  .dsf-a-r-10 { border-radius: var(--radius-10); }
   .dsf-a-r-12 { border-radius: var(--radius-12); }
   .dsf-a-r-16 { border-radius: var(--radius-16); }
-  .dsf-a-r-20 { border-radius: var(--radius-20); }
-  .dsf-a-r-24 { border-radius: var(--radius-24); }
   .dsf-a-r-full { border-radius: var(--radius-full); }
 
   .dsf-a-mini-motion {
@@ -503,7 +501,7 @@
     place-items: center;
     padding: var(--spacing-8) var(--spacing-10);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--semantic-background-neutral-primary);
     color: var(--text);
     font-size: var(--typography-caption2-fontSize);
@@ -533,7 +531,7 @@
     gap: var(--spacing-8);
     padding: var(--spacing-8) var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--semantic-background-neutral-primary);
     font-size: var(--typography-caption1-fontSize);
   }
@@ -609,7 +607,7 @@
     gap: var(--spacing-8);
     padding: var(--spacing-14);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--semantic-background-neutral-primary);
     text-align: left;
   }
@@ -709,7 +707,7 @@
     gap: var(--spacing-8);
     padding: var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--semantic-background-neutral-primary);
     text-align: left;
   }
@@ -717,7 +715,7 @@
   .dsf-a-col-block {
     height: var(--dimension-56);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
   }
 
   .dsf-a-col-block.is-bg-primary { background: var(--semantic-background-neutral-primary); }
@@ -746,7 +744,7 @@
     gap: var(--spacing-8);
     padding: var(--spacing-16) var(--spacing-20);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--semantic-background-neutral-primary);
     text-align: left;
   }
@@ -993,7 +991,7 @@
   .dsf-a-nested-shadow-bad > div {
     padding: var(--spacing-10) var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--semantic-background-neutral-primary);
     box-shadow: var(--shadow-s3);
     font-size: var(--typography-label2-fontSize);
@@ -1048,7 +1046,7 @@
     justify-content: space-between;
     padding: var(--spacing-8) var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--semantic-surface-neutral-secondary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: var(--typography-caption1-weight-bold);
@@ -1068,7 +1066,7 @@
     gap: var(--spacing-4);
     padding: var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--semantic-surface-neutral-secondary);
     text-align: left;
   }
@@ -1218,7 +1216,7 @@
     gap: var(--spacing-16);
     padding: var(--spacing-16);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--semantic-background-neutral-primary);
   }
 
@@ -1299,7 +1297,7 @@
     width: min(100%, 440px);
     padding: var(--spacing-8);
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--semantic-surface-neutral-secondary);
   }
 
@@ -1311,7 +1309,7 @@
     gap: var(--spacing-10);
     padding: var(--spacing-14) var(--spacing-16);
     border: 1px solid var(--selected-line);
-    border-radius: var(--radius-12);
+    border-radius: var(--radius-8);
     background: var(--semantic-background-neutral-primary);
     color: var(--text);
     font-size: var(--typography-label1-fontSize);
@@ -1335,7 +1333,7 @@
     min-width: 110px;
     padding: var(--spacing-8) var(--spacing-12);
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius-12);
+    border-radius: var(--radius-8);
     background: var(--semantic-background-neutral-primary);
     color: var(--text-tertiary);
     font-size: var(--typography-label2-fontSize);
@@ -1349,7 +1347,7 @@
   .dsf-a-rad-fake-btn {
     padding: var(--spacing-8) var(--spacing-12);
     border: 0;
-    border-radius: var(--radius-12);
+    border-radius: var(--radius-8);
     background: var(--glass-brand-solid);
     color: var(--semantic-static-white);
     font-size: var(--typography-label2-fontSize);

@@ -84,13 +84,16 @@ function groupLabel(group: RecordGroup, today: string): string {
  */
 export function RecordList({
   onImport,
+  collapsible = false,
 }: {
+  collapsible?: boolean;
   /** 파일에서 가져오기(04 §7.3). 고른 파일을 미팅 화면에 넘깁니다. */
   onImport?(file: File): void;
 } = {}) {
   const fileInput = useRef<HTMLInputElement>(null);
   const { researchId = "", meetingId } = useParams();
   const cancelledId = useId();
+  const [compact, setCompact] = useState(false);
   const { data, user, save, remove } = useWorkspace();
   const recorder = useOptionalRecorder();
   const navigate = useNavigate();
@@ -151,6 +154,12 @@ export function RecordList({
           .filter((group) => group.rows.length > 0)
       : allGroups;
 
+  // 같은 필터 결과의 회차만 날짜로 줄여 표시합니다. 검색·검토·보관 중에는 원래 목록을 유지합니다.
+  const canFold = collapsible && !!meetingId && !showArchived && !query &&
+    filter === "all" && groups.some((group) =>
+      group.rows.some((row) => row.kind === "meeting" && row.id === meetingId),
+    );
+  const folded = canFold && compact;
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function archive(meeting: Meeting) {
@@ -197,14 +206,51 @@ export function RecordList({
   return (
     <nav
       className="record-list"
+      data-compact={folded || undefined}
       aria-label={t("기록 목록")}
       onKeyDown={handleListKeys}
     >
-      <div className="record-list-top">
+      {canFold && (
+        <div className="record-index-head">
+          <h2>{t("미팅")}</h2>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-expanded={!folded}
+            aria-label={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
+            title={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
+            onClick={() => setCompact(!compact)}
+          >
+            <Icon name={folded ? "chevrons-right" : "chevrons-left"} size={16} />
+          </Button>
+        </div>
+      )}
+      {folded && (
+        <div className="record-date-index">
+          {groups.flatMap((group) => group.rows.map((row) => {
+            if (row.kind !== "meeting") return null;
+            const { id, date, title, time } = row.meeting;
+            const label = [date ? formatDate(date) : t("날짜 미정"), date && time ? formatClock(time) : null, title].filter(Boolean).join(" · ");
+            return (
+              <Link key={id} className="record-line" to={base + "/meetings/" + id}
+                aria-current={id === meetingId ? "page" : undefined}
+                title={label} aria-label={label}>
+                {date ? (
+                  <>
+                    <small>{formatDate(date, { month: "short" })}</small>
+                    <strong>{Number(date.slice(8, 10))}</strong>
+                  </>
+                ) : <Icon name="calendar" size={16} />}
+              </Link>
+            );
+          }))}
+        </div>
+      )}
+      <div className="record-list-top" hidden={folded}>
         <div className="record-list-actions">
           <DropdownMenu>
             <DropdownMenuTrigger>
-              <Button variant="outline" size="sm" className="record-list-add">
+              <Button variant="ghost" size="sm" className="record-list-add">
                 <Icon name="plus" size={16} />
                 {t("기록 추가")}
                 <Icon name="chevron-down" size={14} />
@@ -235,18 +281,20 @@ export function RecordList({
                 <Icon name="calendar" size={16} />
                 {t("다음 미팅 잡기")}
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() => navigate("?type=review&new=review")}
-              >
-                <Icon name="send" size={16} />
-                {t("교수님께 검토 요청")}
-              </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => navigate("?type=poll&new=poll")}>
                 <Icon name="clock" size={16} />
                 {t("시간 조율")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate("?type=review&new=review")}
+          >
+            <Icon name="send" size={16} />
+            {t("검토 요청")}
+          </Button>
           <Button
             variant="ghost"
             size="icon-sm"
@@ -307,7 +355,7 @@ export function RecordList({
         </div>
       </div>
       {showArchived ? (
-        <div className="record-list-groups">
+        <div className="record-list-groups" hidden={folded}>
           <section aria-label={t("보관한 기록")}>
             <div className="record-list-archived-head">
               <h3>{t("보관한 기록")}</h3>
@@ -351,7 +399,7 @@ export function RecordList({
           </section>
         </div>
       ) : (
-        <div className="record-list-groups">
+        <div className="record-list-groups" hidden={folded}>
           {filter === "poll" && (
             // 시간 조율 보기(예전 연구 흐름의 시간 조율 탭, 07 §4)에서 바로 새 조율을 엽니다.
             <div className="record-results-actions">
@@ -457,13 +505,13 @@ export function RecordList({
       {!showArchived && archived.length > 0 && (
         <button
           type="button"
-          className="record-list-archived"
+          className="record-list-archived" hidden={folded}
           onClick={() => set("archived", "1")}
         >
           {t("보관한 기록 {count}개", { count: archived.length })}
         </button>
       )}
-      <label className="record-list-cancelled" htmlFor={cancelledId}>
+      <label className="record-list-cancelled" hidden={folded} htmlFor={cancelledId}>
         <Checkbox
           id={cancelledId}
           size="small"
@@ -496,20 +544,32 @@ function RecordLine({
   if (row.kind === "review") {
     // 항목마다 최근 차수의 응답만 셉니다. 아이콘도 결과마다 달라요(QA-42).
     const progress = reviewListProgress(data, row.review.id);
+    // 첫 원고의 1차 응답만 결과 이름(원고 확인 / 수정 의견 있음)으로 보여요. 2차부터는 수정본 말을 써요.
+    const round = Math.max(
+      1,
+      ...data.rounds
+        .filter((item) => item.requestId === row.review.id)
+        .map((item) => item.number),
+    );
+    const manuscript = !!row.review.firstManuscript && round === 1;
     const state =
       row.review.status === "stopped"
         ? t("공유 중지")
         : row.review.status === "draft"
           ? t("초안")
-          : progress.state === "changes"
-            ? t("공유 중 · 응답 {answered}/{total} · 추가 수정 필요", {
-                answered: progress.answered,
-                total: progress.total,
-              })
-            : t("공유 중 · 응답 {answered}/{total}", {
-                answered: progress.answered,
-                total: progress.total,
-              });
+          : manuscript && progress.answered
+            ? progress.state === "changes"
+              ? t("수정 의견 있음")
+              : t("원고 확인")
+            : progress.state === "changes"
+              ? t("공유 중 · 응답 {answered}/{total} · 추가 수정 필요", {
+                  answered: progress.answered,
+                  total: progress.total,
+                })
+              : t("공유 중 · 응답 {answered}/{total}", {
+                  answered: progress.answered,
+                  total: progress.total,
+                });
     return (
       <Link className="record-line" to={`/reviews/${row.review.id}`}>
         {progress.state === "changes" ? (
@@ -607,11 +667,12 @@ function RecordLine({
       </span>
       {isNext && <span className="record-line-tag">{t("다음")}</span>}
       {remaining > 0 && state === "recorded" && (
+        // 숫자만 두면 무엇을 세는지 알 수 없어 '할 일 n'으로 적습니다.
         <span
           className="record-line-count"
           aria-label={t("남은 할 일 {count}개", { count: remaining })}
         >
-          {remaining}
+          {t("할 일 {count}", { count: remaining })}
         </span>
       )}
     </Link>

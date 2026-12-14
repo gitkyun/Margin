@@ -14,7 +14,7 @@ import type {
 import { t } from "@/lib/i18n";
 import {
   checkSupport,
-  claimHash,
+  currentSupportClaims,
   findSourcePdf,
   pdfMaterials,
   SUPPORT_CLAIM_LIMIT,
@@ -111,8 +111,7 @@ export function SupportSection({
   }));
   const support = row.support;
   const unreadablePages = support?.unreadablePages ?? [];
-  const current = new Map(claims.map((text) => [claimHash(text), text]));
-  const shown = support?.claims.filter(({ hash }) => current.has(hash)) ?? [];
+  const shown = currentSupportClaims(support, claims);
   const changed = !!support && shown.length < Math.min(claims.length, SUPPORT_CLAIM_LIMIT);
 
   async function run() {

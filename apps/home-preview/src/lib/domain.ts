@@ -1,5 +1,4 @@
-import { dateLocale, t } from "@/lib/i18n";
-import { timeParts } from "./time-format";
+import { t } from "@/lib/i18n";
 import type { MeetingCadence } from "./recurrence";
 import type { MarkKind } from "./mark-kinds";
 import type { BibCheck } from "./scholar/citation-check";
@@ -75,6 +74,11 @@ export interface Meeting extends BaseRecord {
   summary?: MeetingSummary;
   /** 준비: 보여 줄 글 */
   documentIds?: ID[];
+  /**
+   * 준비: 가져갈 준비를 마쳤다고 표시한 할 일·질문 id. 할 일을 끝내거나 질문을 해결하는 것과는
+   * 따로 저장해서, 준비 체크가 할 일을 끝내지 않게 합니다(07 3단계).
+   */
+  preparedIds?: ID[];
 }
 export interface MeetingSummary {
   text: string;
@@ -140,6 +144,27 @@ export interface Task extends BaseRecord {
   documentId?: ID;
   /** 그 글의 어느 제목 아래인지(제목 글자). 없거나 찾지 못하면 글 맨 위 여백. */
   sectionAnchor?: string;
+  /**
+   * 그 제목 아래에서 고른 문단의 앞 60자(04 결정안 3절). 여백은 이 문단 높이에만 보이고,
+   * 문단을 찾지 못하면 '위치 다시 지정'을 권합니다.
+   */
+  sectionExcerpt?: string;
+  /** 이 할 일이 이어진 교수님 응답(07 기획안 3-1의 10). 할 일 상세에서 그 검토의 그 쪽으로 돌아갑니다. */
+  reviewRef?: TaskReviewRef;
+  /** 휴대폰에서 PDF를 읽다 남긴 메모가 가리키는 파일 버전과 쪽(D22). 할 일 상세에서 그 쪽을 다시 엽니다. */
+  pdfRef?: TaskPdfRef;
+}
+export interface TaskPdfRef {
+  versionId: ID;
+  /** 메모를 남길 때 보던 쪽. 없으면 첫 쪽을 엽니다. */
+  page?: number;
+}
+export interface TaskReviewRef {
+  requestId: ID;
+  roundId: ID;
+  responseId: ID;
+  /** 응답에 남은 쪽. 없으면 검토 첫 화면을 엽니다. */
+  page?: number;
 }
 export interface Question extends BaseRecord {
   origin?: RecordOrigin;
@@ -206,6 +231,7 @@ export interface RevisionResult extends BaseRecord {
   location: string;
 }
 export interface ReviewRequest extends BaseRecord {
+  firstManuscript?: boolean;
   title: string;
   professorEmail: string;
   professorId?: ID;
@@ -220,7 +246,7 @@ export interface ReviewRequest extends BaseRecord {
 export interface ReviewItem {
   id: ID;
   requestId: ID;
-  resultId: ID;
+  resultId: ID | null;
   title: string;
 }
 export interface ReviewRound {
@@ -245,6 +271,8 @@ export interface ReviewResponse {
   userId: ID;
   result: "confirmed" | "changes_requested";
   comment: string;
+  /** 교수님이 의견을 남길 때 읽던 PDF 쪽(1부터). 학생 화면의 "교수님이 4쪽에 의견을 남겼어요"에 씁니다. */
+  page?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -623,6 +651,8 @@ export interface WorkspaceData {
    * 수정 결과(QA-32). 화면이 '아직 검토 요청 전'으로 잘못 보이지 않게 씁니다.
    */
   hiddenReviewResults?: HiddenReviewResult[];
+  /** 검토 링크를 열었지만 볼 수 없을 때 그 이유. 받는 주소가 다르면 mismatch(07 3-1의 8). */
+  reviewAccess?: { requestId: ID; reason: "mismatch" | "unavailable" };
 }
 export interface HiddenReviewResult {
   resultId: ID;
@@ -784,79 +814,37 @@ export const responseLabels = {
   confirmed: t("수정 내용 확인"),
   changes_requested: t("추가 수정 필요"),
 } as const;
+/** 첫 원고의 1차 응답 문구(07 기획안 3-1). 고친 PDF를 다시 보낸 2차부터는 responseLabels를 씁니다. */
+export const manuscriptResponseLabels = {
+  confirmed: t("원고 확인"),
+  changes_requested: t("수정 의견 있음"),
+} as const;
+/**
+ * 차수에 맞는 응답 문구. 첫 원고 요청의 1차만 '원고 확인 / 수정 의견 있음'이고,
+ * 수정 결과 요청과 첫 원고의 2차부터는 '수정 내용 확인 / 추가 수정 필요'입니다(04 결정안 2절).
+ */
+export function responseLabelsFor(
+  request: Pick<ReviewRequest, "firstManuscript"> | undefined,
+  roundNumber: number,
+) {
+  return request?.firstManuscript && roundNumber === 1
+    ? manuscriptResponseLabels
+    : responseLabels;
+}
 export const uid = () => crypto.randomUUID();
 export const now = () => new Date().toISOString();
 export function recordBase(researchId: string): BaseRecord {
   const stamp = now();
   return { id: uid(), researchId, createdAt: stamp, updatedAt: stamp };
 }
-const KST_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Seoul",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-/** 오늘 날짜(YYYY-MM-DD, 한국 시간 기준) */
-export function kstToday(now = new Date()): string {
-  return KST_DATE_FORMATTER.format(now);
-}
-
-/**
- * UTC ISO 타임스탬프(또는 YYYY-MM-DD)를 한국 시간(Asia/Seoul) 날짜 키(YYYY-MM-DD)로 바꿉니다.
- * 잘못된 입력은 빈 문자열을 돌려줍니다.
- */
-export function kstDateKey(iso?: string | null): string {
-  if (!iso) return "";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
-  const d = new Date(iso);
-  if (Number.isNaN(d.valueOf())) return "";
-  return KST_DATE_FORMATTER.format(d);
-}
-
-export function formatDate(
-  date?: string | null,
-  options?: Intl.DateTimeFormatOptions,
-) {
-  if (!date) return t("날짜 미정");
-  return new Intl.DateTimeFormat(
-    dateLocale(),
-    options ?? { month: "long", day: "numeric", weekday: "short" },
-  ).format(new Date(`${date.slice(0, 10)}T12:00:00`));
-}
-/**
- * 기록 시각(ISO 타임스탬프)을 화면 표기 하나로 씁니다: ‘11월 9일 (월) 오후 2:00’(기기가 24시간제면 ‘14:00’, lib/time-format.ts).
- * 올해가 아니면 연도를 앞에 붙이고, 초는 쓰지 않습니다. `time: false`면 날짜만.
- */
-export function formatDateTime(
-  value?: string | null,
-  { time = true }: { time?: boolean } = {},
-) {
-  if (!value) return "";
-  const d = new Date(value);
-  if (Number.isNaN(d.valueOf())) return "";
-  return new Intl.DateTimeFormat(dateLocale(), {
-    ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }),
-    month: "long",
-    day: "numeric",
-    weekday: "short",
-    ...(time && timeParts()),
-  }).format(d);
-}
-const DAY_MS = 86_400_000;
-/** 오늘 기준 남은 날 수를 ‘오늘·내일·3일 뒤·2일 지남’으로 씁니다. */
-export function relativeDay(date?: string | null, today = new Date()) {
-  if (!date) return null;
-  const target = new Date(`${date.slice(0, 10)}T12:00:00`);
-  const base = new Date(today);
-  base.setHours(12, 0, 0, 0);
-  const days = Math.round((target.getTime() - base.getTime()) / DAY_MS);
-  if (days === 0) return t("오늘");
-  if (days === 1) return t("내일");
-  return days > 0
-    ? t("{days}일 뒤", { days })
-    : t("{days}일 지남", { days: -days });
-}
+// 날짜·시간은 한 모듈(lib/datetime, D24)에서 다룹니다. 많이 쓰는 이름은 여기서도 그대로 씁니다.
+export {
+  dateKey as kstDateKey,
+  formatDate,
+  formatDateTime,
+  relativeDay,
+  todayKey as kstToday,
+} from "./datetime";
 export function safeUrl(value: string): string | null {
   try {
     const url = new URL(value);

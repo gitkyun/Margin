@@ -276,7 +276,7 @@ describe("SourceAudioClip (REC-04)", () => {
 
     const link = screen.getByRole("link", { name: "전체 녹음으로 이동" });
     expect(link.getAttribute("href")).toBe(
-      "/r/r1/meetings/m1?mode=record&src=transcript#audio-rec-1",
+      "/r/r1/meetings/m1?tab=record&src=transcript#audio-rec-1",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "녹음 구간 재생" }));

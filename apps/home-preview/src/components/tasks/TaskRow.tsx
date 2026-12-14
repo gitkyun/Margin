@@ -10,6 +10,7 @@ import type { useTaskRowMotion } from "@/components/task-row-motion";
 import type { useTaskCompletion } from "@/lib/use-task-completion";
 import type { DetailHistoryState } from "@/lib/item-detail";
 import { dueLabel } from "@/lib/task-groups";
+import { addDays } from "@/lib/datetime";
 import { now, type Task } from "@/lib/domain";
 import { selectNextMeeting } from "@/lib/home-meeting";
 import {
@@ -23,13 +24,6 @@ import { friendlyError } from "@/lib/supabase";
 import { TaskCreateDialog, type TaskCreateContext } from "./TaskCreateDialog";
 import "./tasks.css";
 
-/** YYYY-MM-DD에 날짜를 더해요(달력 날짜만, 시간대 영향 없음). */
-export function addDays(day: string, days: number): string {
-  const date = new Date(`${day}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
 type Completion = ReturnType<typeof useTaskCompletion>;
 
 /**
@@ -41,6 +35,7 @@ export function TaskRow({
   task,
   today,
   source,
+  excerpt,
   completion,
   rowMotion,
   swipeable = false,
@@ -48,6 +43,7 @@ export function TaskRow({
   task: Task;
   today: string;
   source?: string;
+  excerpt?: string;
   completion: Completion;
   rowMotion: ReturnType<typeof useTaskRowMotion>;
   swipeable?: boolean;
@@ -238,6 +234,7 @@ export function TaskRow({
                 {source}
               </small>
             )}
+            {excerpt && <span className="task-source-quote">“{excerpt}”</span>}
           </Link>
           <span className="task-line-cols" aria-hidden="true">
             <span>{source ?? ""}</span>

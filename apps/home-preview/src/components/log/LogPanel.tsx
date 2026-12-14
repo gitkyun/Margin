@@ -59,7 +59,7 @@ export function LogPanel({
   ).length;
   return (
     <section className="tasks-panel" aria-labelledby="log-panel-heading">
-      <header className="tasks-panel-head">
+      <header className="tasks-panel-head panel-head">
         <h2 id="log-panel-heading">{t("결정·질문")}</h2>
         <Button
           variant="ghost"
@@ -331,7 +331,7 @@ function Decisions({
         </ol>
       ) : (
         <div className="panel-empty">
-          <Icon name="flag" size={24} variant="fill" />
+          <Icon name="flag" size={20} variant="fill" />
           <p>{t("아직 기록한 결정이 없어요.")}</p>
         </div>
       )}
@@ -514,7 +514,7 @@ function Questions({
         </ul>
       ) : (
         <div className="panel-empty">
-          <Icon name="help" size={24} variant="fill" />
+          <Icon name="help" size={20} variant="fill" />
           <p>{t("열린 질문이 없어요.")}</p>
         </div>
       )}

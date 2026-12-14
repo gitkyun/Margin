@@ -116,7 +116,7 @@
     color: var(--primary);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
-    border-radius: var(--radius-0) var(--radius-0) var(--radius-10) var(--radius-10);
+    border-radius: var(--radius-0) var(--radius-0) var(--radius-8) var(--radius-8);
     letter-spacing: var(--typography-label1-letterSpacing);
   }
   .lp-header .lp-nav-help-panel {
@@ -129,7 +129,7 @@
     align-items: center;
     gap: var(--spacing-12);
     padding: 15px var(--spacing-12);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
     letter-spacing: var(--typography-label1-letterSpacing);
@@ -242,7 +242,7 @@
       min-height: 44px;
       flex: 1;
       border: 1px solid var(--line);
-      border-radius: var(--radius-10);
+      border-radius: var(--radius-8);
     }
     .lp-header .lp-mobile-auth .lp-mobile-start {
       background: var(--primary);

@@ -40,14 +40,17 @@ describe("editorOutline", () => {
 });
 
 describe("savedTime", () => {
-  const now = new Date(2026, 10, 18, 15, 0);
+  const now = new Date("2026-11-18T15:00:00+09:00");
   it("오늘이면 시각만, 아니면 날짜와 시각", () => {
-    const today = savedTime(new Date(2026, 10, 18, 14, 2).toISOString(), now);
+    const today = savedTime("2026-11-18T14:02:00+09:00", now);
     expect(today).toMatch(/2/);
     expect(today).not.toMatch(/11월|18일/);
-    const before = savedTime(new Date(2026, 10, 10, 9, 5).toISOString(), now);
+    const before = savedTime("2026-11-10T09:05:00+09:00", now);
     expect(before).toMatch(/10/);
     expect(before.length).toBeGreaterThan(today.length);
+  });
+  it("한국 시간으로 오늘을 정한다(D24): UTC 전날 15:03은 오늘 0:03", () => {
+    expect(savedTime("2026-11-17T15:03:00Z", now)).toBe("00:03");
   });
   it("값이 없거나 날짜가 아니면 빈 글자", () => {
     expect(savedTime(undefined, now)).toBe("");

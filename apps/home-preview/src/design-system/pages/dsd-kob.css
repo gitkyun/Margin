@@ -19,12 +19,12 @@
   }
 
   .dsx-preview:has(.dsd-kob-pop-stage) > .dsx-preview-bar {
-    border-radius: var(--radius-20) var(--radius-20) 0 0;
+    border-radius: var(--radius-16) var(--radius-16) 0 0;
   }
 
   .dsx-preview:has(.dsd-kob-pop-stage) > .dsx-stage {
     overflow: visible;
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
   }
 
   .dsx-preview:has(.dsd-kob-pop-stage) > .dsx-preview-bar + .dsx-stage {
@@ -245,7 +245,7 @@
     min-width: 0;
     padding: var(--spacing-14) var(--spacing-16);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--semantic-background-neutral-primary);
     color: var(--text);
     font-size: var(--typography-label1-fontSize);

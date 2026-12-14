@@ -215,7 +215,7 @@ export default function AISchedule({
         data-state={error ? "error" : status}
       >
         {shown.prompt ? (
-          <p className="max-w-[85%] self-end rounded-(--radius-16) rounded-br-(--radius-10) bg-[var(--surface-muted)] px-3.5 py-2 kn-fs-label1 text-[var(--text)] leading-snug  ">
+          <p className="max-w-[85%] self-end rounded-(--radius-16) rounded-br-(--radius-8) bg-[var(--surface-muted)] px-3.5 py-2 kn-fs-label1 text-[var(--text)] leading-snug  ">
             {shown.prompt}
           </p>
         ) : null}
@@ -225,7 +225,7 @@ export default function AISchedule({
           </p>
         ) : null}
 
-        <div className="rounded-(--radius-24) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 ">
+        <div className="rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 ">
           <div className="flex h-8 items-center justify-between px-3 kn-caption1 text-[var(--text-tertiary)] ">
             <span className="truncate">
               <span className="font-medium text-[var(--text-secondary)] ">
@@ -240,7 +240,7 @@ export default function AISchedule({
           </div>
 
           <fieldset
-            className="min-w-0 rounded-(--radius-20) bg-[var(--surface-raised)] p-1 shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] ring-1 ring-[color-mix(in_srgb,var(--text)_6%,transparent)]  "
+            className="min-w-0 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] ring-1 ring-[color-mix(in_srgb,var(--text)_6%,transparent)]  "
             disabled={status !== "pick" || availability?.disabled}
           >
             <legend className="sr-only">{t("가능한 시간 선택")}</legend>
@@ -387,7 +387,7 @@ function SlotRow({
   return (
     <label
       className={cn(
-        "relative block rounded-(--radius-14) p-2.5 transition-colors duration-(--motion-duration-micro) has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-[color-mix(in_srgb,var(--brand)_40%,transparent)]",
+        "relative block rounded-(--radius-12) p-2.5 transition-colors duration-(--motion-duration-micro) has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-[color-mix(in_srgb,var(--brand)_40%,transparent)]",
         booked ? "cursor-default" : "cursor-pointer",
         !booked &&
           checked &&

@@ -1,4 +1,10 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { t } from "@/lib/i18n";
 import { Icon } from "@/components/icons";
@@ -12,10 +18,11 @@ import {
 } from "@/lib/invites";
 import { KakaoLoginButton } from "@/components/KakaoLoginButton";
 import { LineLoginButton } from "@/components/LineLoginButton";
-import { lineLoginEnabled } from "@/lib/social-login";
+import { safeNext, lineLoginEnabled } from "@/lib/social-login";
 import { MIN_PASSWORD_LENGTH, PASSWORD_HELP } from "@/lib/password-policy";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { assertConnected, friendlyError } from "@/lib/supabase";
+import { useManuscriptHint } from "@/lib/manuscript-hint";
 import { AuthStory, PublicFrame } from "./PublicPages";
 
 const NAME_MAX = 40;
@@ -88,6 +95,14 @@ export function InviteSignupPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const code = inviteCodeFrom(params.get(INVITE_PARAM));
+  const next = safeNext(params.get("next"));
+  const reviewing = !code && next.startsWith("/reviews/");
+  const target = reviewing ? next : "/r";
+  const login = reviewing
+    ? "/login?next=" + encodeURIComponent(target)
+    : "/login";
+  const recipient = useManuscriptHint(target);
+  const emailHint = useId();
   // 초대 없이도 가입할 수 있습니다. 초대 링크로 왔을 때만 그 링크가 유효한지 확인합니다.
   const [invite, setInvite] = useState<InviteState>(code ? "checking" : "open");
   const [name, setName] = useState("");
@@ -142,7 +157,7 @@ export function InviteSignupPage() {
       if (data.user && data.user.identities?.length === 0)
         throw new Error(signupProblem("already registered"));
       setPassword("");
-      if (data.session) navigate("/r", { replace: true });
+      if (data.session) navigate(target, { replace: true });
       else setSent(true);
     } catch (failure) {
       setProblem(
@@ -157,15 +172,11 @@ export function InviteSignupPage() {
     return (
       <AuthLayout>
         <div className="signup-finish" role="status">
-          <Icon name="check-circle" size={38} />
-          <h2>{t("확인 메일을 보냈어요")}</h2>
+          <Icon name="arrow-right" size={38} />
+          <h2>{t("로그인이 필요해요")}</h2>
           <p>{email.trim()}</p>
-          <p>
-            {t("메일에 있는 링크를 누른 뒤 로그인하면")}
-            <br />
-            {t("바로 시작할 수 있어요.")}
-          </p>
-          <Link className="rms-action primary full" to="/login">
+          <p>{t("가입한 이메일로 로그인해 주세요.")}</p>
+          <Link className="rms-action primary full" to={login}>
             {t("로그인")}
             <Icon name="arrow-right" variant="thick" size={18} />
           </Link>
@@ -207,19 +218,27 @@ export function InviteSignupPage() {
           </Link>
         </p>
         <p className="auth-switch">
-          {t("이미 가입했나요?")} <Link to="/login">{t("로그인")}</Link>
+          {t("이미 가입했나요?")} <Link to={login}>{t("로그인")}</Link>
         </p>
       </AuthLayout>
     );
 
   return (
     <AuthLayout>
-      <h2>{t("마진 시작하기")}</h2>
+      <h2>{reviewing ? t("검토할 계정 만들기") : t("마진 시작하기")}</h2>
       <p>
-        {code
-          ? t("초대받은 링크로 들어왔어요. 계정을 만들면 바로 쓸 수 있어요.")
-          : t("계정을 만들면 바로 쓸 수 있어요.")}
+        {reviewing
+          ? t("학생이 적은 이메일로 가입하면 원고가 열려요.")
+          : code
+            ? t("초대받은 링크로 들어왔어요. 계정을 만들면 바로 쓸 수 있어요.")
+            : t("계정을 만들면 바로 쓸 수 있어요.")}
       </p>
+      {recipient && (
+        <p className="auth-recipient">
+          <Icon name="user" size={16} />
+          {t("받는 주소 {email}", { email: recipient })}
+        </p>
+      )}
       <form noValidate onSubmit={submit}>
         <label className="field">
           {t("이름")}
@@ -243,10 +262,15 @@ export function InviteSignupPage() {
             onChange={(event) => setEmail(event.target.value)}
             placeholder="name@university.ac.kr"
             disabled={pending}
+            // 안내 문장은 칸 이름이 아니라 설명으로 읽히게 합니다(이름표 안에 있어도 이름은 ‘이메일’).
+            aria-label={t("이메일")}
+            aria-describedby={reviewing ? emailHint : undefined}
           />
-          <small>
-            {t("검토 요청을 받는 교수님은 학생이 적은 이메일로 가입해 주세요.")}
-          </small>
+          {reviewing && (
+            <small id={emailHint}>
+              {t("학생이 적은 이메일과 같은 주소로 가입해야 원고가 열려요.")}
+            </small>
+          )}
         </label>
         <label className="field">
           {t("비밀번호")}
@@ -273,19 +297,19 @@ export function InviteSignupPage() {
         </Button>
       </form>
       <KakaoLoginButton
-        next="/r"
+        next={target}
         label={t("카카오로 시작하기")}
         disabled={pending}
       />
       {lineLoginEnabled() && (
         <LineLoginButton
-          next="/r"
+          next={target}
           label={t("라인으로 시작하기")}
           disabled={pending}
         />
       )}
       <p className="auth-switch">
-        {t("이미 가입했나요?")} <Link to="/login">{t("로그인")}</Link>
+        {t("이미 가입했나요?")} <Link to={login}>{t("로그인")}</Link>
       </p>
     </AuthLayout>
   );

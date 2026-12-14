@@ -133,8 +133,8 @@
     text-align: right;
   }
 
-  /* 방금 추가된 목록 행 하이라이트 */
-  .docs-row[data-fresh] {
+  /* 방금 추가된 목록 행 하이라이트. 행 바탕은 안쪽 칸(.docs-row-inner)이 칠해서 그 칸에 겁니다. */
+  .docs-row[data-fresh] .docs-row-inner {
     animation: margin-row-fresh 1.6s ease-out;
   }
 
@@ -176,7 +176,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .upload-tray,
-    .docs-row[data-fresh] {
+    .docs-row[data-fresh] .docs-row-inner {
       animation: none;
     }
     .upload-tray-body {

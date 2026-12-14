@@ -52,7 +52,7 @@ for (const [w, h] of [
   }) => {
     await page.setViewportSize({ width: w, height: h });
     await openResearch(page);
-    await page.locator(".ia-tabbar").getByRole("link", { name: "할 일" }).click();
+    await page.locator(".mh #hm-tasks-heading").locator("..").getByRole("link", { name: "모두 보기" }).click();
     const check = page.locator('button[aria-label$=" 완료"]').first();
     await expect(check).toBeVisible();
     const title = (await check.getAttribute("aria-label"))!.replace(/ 완료$/, "");
@@ -79,18 +79,19 @@ for (const [w, h] of [
     await toast.getByRole("button", { name: "되돌리기" }).click();
     await expect(page.locator(".task-line.is-complete", { hasText: title })).toHaveCount(0);
 
-    // 토스트가 떠 있는 상태에서도 하단 탭을 누를 수 있다
+    // 토스트가 떠 있는 상태에서도 위 막대의 '홈으로'를 누를 수 있다(아래 탭 없음, D21 M1)
     await check.click();
     await expect(toast).toBeVisible();
-    await page.locator(".ia-tabbar").getByRole("link", { name: "홈" }).click();
-    await expect(page.locator(".ia-tabbar").getByRole("link", { name: "홈" })).toHaveAttribute("aria-current", "page");
+    await page.locator(".ia-topbar").getByRole("link", { name: "홈으로" }).click();
+    await expect(page.locator(".mh-lead")).toBeVisible();
+    await expect(page.locator(".ia-topbar").getByRole("link", { name: "홈으로" })).toHaveCount(0);
   });
 }
 
 test("RQA-001: Dock 높이가 바뀌면 --dock-height와 토스트 위치가 함께 갱신되고, 페이지를 떠나면 값이 남지 않는다", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openResearch(page);
-  await page.locator(".ia-tabbar").getByRole("link", { name: "할 일" }).click();
+  await page.locator(".mh #hm-tasks-heading").locator("..").getByRole("link", { name: "모두 보기" }).click();
   const before = await page.evaluate(() => document.documentElement.style.getPropertyValue("--dock-height"));
   // 녹음 줄처럼 Dock이 자라는 상황을 흉내 냅니다.
   await page.evaluate(() => {
@@ -242,7 +243,9 @@ for (const [w, h] of [
   test(`RQA-002 ${w}×${h}: 모바일 패널은 열고·닫고·다시 열 수 있고, 마지막 항목까지 Dock 위에서 스크롤된다`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await openResearch(page);
-    const assistantBtn = page.locator(".ia-tabbar").getByRole("button", { name: /연구 도우미/ });
+    // 홈에는 아래 탭이 없어요(D21 M1). 홈 아래쪽 도구 줄에서 열고, 층 머리의 닫기(×)로 닫아요.
+    const assistantBtn = page.locator(".mh-tools").getByRole("link", { name: "연구 도우미" });
+    const closeBtn = page.locator(".ia-layer-head").getByRole("button", { name: "닫기" });
     const panelState = () =>
       page.evaluate(() => {
         // 열려 있는 창의 탭만 봅니다(닫힌 창의 숨은 탭 제외).
@@ -287,9 +290,10 @@ for (const [w, h] of [
       expect(st.tabBottom, `${name} 층 하단`).toBeLessThanOrEqual(st.dockTop + 1);
     }
 
-    // 3) 닫기(같은 탭 다시 누르기) → 다시 열기
-    await assistantBtn.click();
+    // 3) 닫기 → 다시 열기
+    await closeBtn.click();
     await expect.poll(async () => (await panelState()) === null, { timeout: 5000 }).toBe(true);
+    await expect(page.locator(".mh-lead")).toBeVisible();
     await assistantBtn.click();
     await settled();
   });

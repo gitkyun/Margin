@@ -91,7 +91,7 @@ export function ComparisonList({
         </ul>
       ) : (
         <div className="panel-empty">
-          <Icon name="table" size={24} variant="fill" />
+          <Icon name="table" size={20} variant="fill" />
           <p>{t("아직 만든 비교표가 없어요.")}</p>
         </div>
       )}
@@ -176,7 +176,7 @@ export function ComparisonCreate({
         </fieldset>
       ) : (
         <div className="panel-empty">
-          <Icon name="file" size={24} variant="fill" />
+          <Icon name="file" size={20} variant="fill" />
           <p>{t("비교할 논문이 아직 없어요. 논문을 찾거나 PDF를 올려 주세요.")}</p>
         </div>
       )}
@@ -227,7 +227,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
   if (!comparison)
     return (
       <div className="panel-empty">
-        <Icon name="table" size={24} variant="fill" />
+        <Icon name="table" size={20} variant="fill" />
         <p>{t("비교표를 찾을 수 없어요.")}</p>
       </div>
     );

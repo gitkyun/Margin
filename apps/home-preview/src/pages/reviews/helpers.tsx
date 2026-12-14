@@ -1,4 +1,5 @@
-import { dateLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatInstant } from "@/lib/datetime";
 import { timeParts } from "@/lib/time-format";
 import { friendlyError } from "@/lib/supabase";
 import { StatusBadge } from "@/components/common";
@@ -23,20 +24,20 @@ export const sharingTone = {
   stopped: "cautionary",
 } as const;
 export function timeText(value?: string) {
-  if (!value) return "";
-  const d = new Date(value);
-  return Number.isNaN(d.valueOf())
-    ? ""
-    : new Intl.DateTimeFormat(dateLocale(), {
-        month: "short",
-        day: "numeric",
-        ...timeParts(),
-      }).format(d);
+  return formatInstant(value, {
+    month: "short",
+    day: "numeric",
+    ...timeParts(),
+  });
 }
 export function errorText(e: unknown) {
   return e instanceof Error
     ? friendlyError(e)
     : t("요청을 처리하지 못했어요. 다시 시도해 주세요.");
+}
+/** 교수님께 전하는 검토 링크. 차수를 붙이지 않으면 각 항목의 최신 차수로 열립니다. */
+export function reviewLink(requestId: string) {
+  return new URL(`/reviews/${requestId}`, window.location.origin).href;
 }
 export function latestRound(data: WorkspaceData, itemId: string) {
   return data.rounds
@@ -129,7 +130,14 @@ export function versionForRound(
   };
 }
 /** 교수 결과. 학생 작업 상태(채운 배지)와 섞이지 않게 테두리 배지 + 고정 아이콘으로 표시합니다. */
-export function ResponseStatus({ response }: { response?: ReviewResponse }) {
+export function ResponseStatus({
+  response,
+  labels = responseLabels,
+}: {
+  response?: ReviewResponse;
+  /** 차수에 맞는 문구(responseLabelsFor). 없으면 수정 결과 문구 */
+  labels?: Record<ReviewResponse["result"], string>;
+}) {
   return (
     <StatusBadge
       variant="outlined"
@@ -153,7 +161,7 @@ export function ResponseStatus({ response }: { response?: ReviewResponse }) {
             : "neutral"
       }
     >
-      {response ? responseLabels[response.result] : t("응답 전")}
+      {response ? labels[response.result] : t("응답 전")}
     </StatusBadge>
   );
 }

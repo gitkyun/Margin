@@ -8,14 +8,14 @@
     --ia-topbar-height: 60px;
     /* 오른쪽 열(사이드 창 + 아이콘 줄)은 화면 위에서 아래까지 붙은 평평한 열입니다(토스증권 골조 참고, 2026-11-19).
        바탕과 같은 면이고 모서리·그림자 없이 선 하나로 본문과 나뉩니다. 상단 줄은 이 열의 왼쪽에만 놓입니다.
-       이름은 짧게(도우미·할 일·결정·질문·의견) 두고 폭 60. */
+       도우미·할 일·결정·질문·자료는 고정하고, 인용·번역은 아래에 둡니다. 폭 60. */
     --ia-rail-width: 60px;
     --ia-gap: var(--spacing-12);
     --ia-pane-edge: inset 0 0 0 1px var(--line);
     --ia-column-edge: inset 1px 0 0 0 var(--line);
     --ia-topbar-edge: inset 0 -1px 0 var(--line);
     --ia-kbd-edge: inset 0 -1px 0 var(--line-strong);
-    --margin-panel-width: 312px;
+    --margin-panel-width: 304px;
     --ia-panel-transition: 240ms cubic-bezier(0.22, 1, 0.36, 1);
     --ia-panel-actual: min(
       var(--margin-panel-user-width, var(--margin-panel-width)),
@@ -40,6 +40,13 @@
   }
   .app-shell.floating-workspace.ia-shell.ia-panel-wide {
     --margin-panel-width: 440px;
+  }
+
+  /* 큰 화면(배율 1 초과, lib/ui-scale.ts)은 옆 창을 처음부터 넓게 엽니다(D11, 시연 ①). 끌어 둔 폭은 그대로 지킵니다.
+     레일과 옆 창 폭도 글자·간격과 같은 배율로 키웁니다(04 결정안 6절 2). */
+  html[data-ui-wide] .app-shell.floating-workspace.ia-shell {
+    --ia-rail-width: calc(60px * var(--ui-scale));
+    --margin-panel-width: calc(440px * var(--ui-scale));
   }
 
   /* ── 상단 줄 52 ─────────────────────────────────────────── */
@@ -97,14 +104,15 @@
      상단 줄에서는 메뉴 글자와 같은 평면 버튼: 배경·그림자 없이 누를 때만 옅은 채움. */
   .app-shell.floating-workspace.ia-shell .ia-switch {
     width: auto;
-    max-width: 200px;
+    /* 큰 화면 배율(D11)은 글자를 키우므로 폭 상한도 같이 키워요. 고정 200이면 2560에서 연구 이름이 '연구 도구 사…'로 잘렸어요. */
+    max-width: calc(200px * var(--ui-scale));
     min-width: 0;
     min-height: 36px;
     margin: 0;
     padding: 0 var(--spacing-8) 0 var(--spacing-10);
     gap: var(--spacing-4);
     border: 0;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: transparent;
     box-shadow: none;
     font-size: var(--typography-label1-fontSize);
@@ -142,7 +150,7 @@
     gap: var(--spacing-4);
     height: 36px;
     padding: var(--spacing-8) var(--spacing-12);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     font-weight: 500;
@@ -178,6 +186,15 @@
     margin-top: 2px;
   }
   /* 오른쪽 행동 묶음: 검색·알림·아바타를 36px 높이와 같은 간격으로 통일 */
+  .ia-shell .ia-topbar-recorder {
+    display: flex;
+    justify-content: center;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .ia-shell .ia-topbar-recorder:empty {
+    display: none;
+  }
   .ia-shell .ia-topbar-actions {
     display: flex;
     align-items: center;
@@ -194,7 +211,7 @@
     height: 36px;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
@@ -255,8 +272,8 @@
   }
   /* 연구 전환 메뉴: 목록만 스크롤되고 '모든 연구 보기'는 하단 구분선 아래 한 줄 고정 */
   .workspace-menu {
-    min-width: 260px;
-    max-width: min(320px, calc(100vw - 24px));
+    min-width: calc(260px * var(--ui-scale));
+    max-width: min(calc(320px * var(--ui-scale)), calc(100vw - 24px));
     overflow: hidden;
   }
   .workspace-menu .research-switch-list {
@@ -264,7 +281,7 @@
     flex-direction: column;
     align-items: stretch;
     width: 100%;
-    max-height: min(280px, 42dvh);
+    max-height: min(calc(280px * var(--ui-scale)), 42dvh);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -272,7 +289,7 @@
     display: block;
     flex: 1 1 auto;
     min-width: 0;
-    max-width: 210px;
+    max-width: calc(210px * var(--ui-scale));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -380,14 +397,14 @@
     /* 본문 최대 폭 컨테이너는 남은 공간에서 가운데 정렬합니다. 사이드 창 개폐에 따라 자동으로 재계산됩니다. */
     .app-shell.floating-workspace.ia-shell .main-shell > .workspace-content > * {
       width: 100%;
-      max-width: 1120px;
+      max-width: var(--workspace-max-width);
       margin-inline: auto;
     }
     .app-shell.floating-workspace.ia-shell
       .main-shell
       > .workspace-content
       > .hm-home {
-      max-width: 896px;
+      max-width: var(--home-max-width);
     }
     .app-shell.floating-workspace.ia-shell
       .main-shell
@@ -471,6 +488,8 @@
     height: calc(100dvh - var(--dock-height, 0px));
     margin-top: calc(-1 * var(--ia-topbar-height));
     padding: 0 0 var(--spacing-16);
+    overflow-y: auto;
+    scrollbar-width: none;
     background: var(--canvas);
     box-shadow: var(--ia-column-edge);
   }
@@ -502,9 +521,9 @@
   }
   .ia-shell .ia-rail-divider {
     flex: none;
-    width: 100%;
+    width: 32px;
     height: 1px;
-    margin: var(--spacing-6) 0;
+    margin: var(--spacing-8) 0;
     background: var(--line);
   }
   .ia-shell .ia-rail-spacer {
@@ -514,11 +533,12 @@
   .ia-layout-menu {
     min-width: 220px;
   }
-  /* 아이콘 줄 항목: 36 칸 안 아이콘 + 아래 작은 이름. 켜지면 칸만 옅게 채우고 글자를 진하게. */
+  /* 아이콘 줄 항목: 32 칸 안 아이콘 + 아래 작은 이름. 켜지면 칸만 옅게 채우고 글자를 진하게. */
   .ia-shell .ia-rail-item {
     display: flex;
     flex-direction: column;
     align-items: center;
+    flex: none;
     gap: var(--spacing-2);
     width: 100%;
     padding: var(--spacing-4) var(--spacing-2);
@@ -531,16 +551,16 @@
   .ia-shell .ia-rail-icon {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: var(--spacing-32);
+    height: var(--spacing-32);
     border-radius: var(--radius-8);
-    /* 12-03 토스증권 레일: 늘 채운 아이콘, 쉬는 상태는 옅은 회색(28%), 선택은 진하게. 전환 효과 없음. */
-    color: var(--semantic-foreground-neutral-quaternary);
+    color: var(--text-secondary);
   }
   .ia-shell .ia-rail-item:hover .ia-rail-icon {
     background: var(--hover-fill);
-    color: var(--text-tertiary);
+    color: var(--text);
   }
+  /* 토스증권 T16. 레일의 선택은 중성 면과 채운 아이콘으로, 포커스는 외곽선으로 표시합니다. */
   .ia-shell .ia-rail-item.on .ia-rail-icon {
     background: var(--navigation-selected-fill);
     color: var(--text);
@@ -566,10 +586,10 @@
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    color: var(--text-tertiary);
+    color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 500;
-    line-height: 16px;
+    line-height: var(--typography-caption1-lineHeight);
     letter-spacing: var(--typography-caption1-letterSpacing);
     word-break: keep-all;
   }
@@ -606,17 +626,18 @@
     color: var(--text-secondary);
     cursor: pointer;
   }
+  /* 늘 채운 정사각형이라 올림·열림·켜짐은 한 단계 진한 채움으로 구분합니다(평상시 채움과 현재 위치 채움이 같은 4%). */
   .ia-shell .ia-rail-square:hover,
   .ia-shell .ia-rail-square[aria-expanded="true"],
   .ia-shell .ia-rail-square.on {
-    background: var(--navigation-selected-fill);
+    background: var(--semantic-surface-neutral-strong);
     color: var(--text);
   }
   .ia-shell .ia-rail-square:focus-visible {
     outline-offset: 2px;
   }
 
-  /* ── 아래 묶음: 녹음 줄 + 휴대폰 아래 탭(02 §5) ──────────── */
+  /* ── 아래 묶음: 녹음 막대(02 §5). 휴대폰도 아래 탭 없이 이 줄만(D21 M1) ──────────── */
   .ia-shell .ia-dock {
     position: fixed;
     left: 0;
@@ -626,7 +647,8 @@
     display: flex;
     flex-direction: column;
   }
-  .ia-shell .ia-tabbar {
+  /* 휴대폰 전용 단추(홈으로·연구 도우미). 넓은 화면은 상단 메뉴와 오른쪽 아이콘 줄이 같은 일을 해요. */
+  .ia-shell .ia-phone-only {
     display: none;
   }
 
@@ -742,7 +764,7 @@
     }
   }
 
-  /* 767px 이하: 메뉴는 아래 탭, 아이콘 줄 없음(02 §6) */
+  /* 767px 이하: 아래 탭 없이 홈에서 각 화면으로 들어가고, 위 막대 왼쪽 '홈으로'로 돌아와요(D21 M1). 아이콘 줄 없음. */
   @media (max-width: 767px) {
     .ia-shell .ia-topbar {
       padding: 0 var(--spacing-8) 0 var(--spacing-12);
@@ -771,7 +793,7 @@
     .ia-shell .ia-topbar {
       padding-inline: var(--spacing-20) var(--spacing-12);
     }
-    /* 끝까지 내렸을 때 하단 탭 주변도 본문 바탕과 같은 색 */
+    /* 끝까지 내렸을 때 아래 녹음 막대 주변도 본문 바탕과 같은 색 */
     .ia-shell .ia-body {
       background: var(--surface);
     }
@@ -794,97 +816,18 @@
       background: var(--surface);
       box-shadow: none;
     }
-    /* Montage iOS 하단 탭: 높이 62, 좌우·아래 20 띄운 유리 알약. 본문은 뒤로 비쳐 지나가고,
-       끝까지 내리면 .ia-body의 아래 여백(--dock-height + 16)만큼 비켜 선다. */
+    /* 아래 녹음 막대는 본문 위에 떠 있고, 끝까지 내리면 .ia-body의 아래 여백(--dock-height + 16)만큼 비켜 선다.
+       막대 밖 빈자리는 눌러도 본문에 닿게 합니다. */
     .ia-shell .ia-dock {
       pointer-events: none;
     }
     .ia-shell .ia-dock > * {
       pointer-events: auto;
     }
-    .ia-shell .ia-tabbar {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      align-items: center;
-      height: 62px;
-      margin: 0 var(--spacing-20) max(var(--spacing-20), env(safe-area-inset-bottom));
-      padding: 0 var(--spacing-6);
-      border-radius: var(--radius-full);
-      background-color: var(--glass-overlay-fill);
-      background-image: var(--glass-specular);
-      -webkit-backdrop-filter: var(--glass-overlay-filter);
-      backdrop-filter: var(--glass-overlay-filter);
-      box-shadow: var(--glass-overlay-rim), var(--glass-shadow-raised);
+    .ia-shell .ia-phone-only {
+      display: inline-flex;
     }
-    .ia-shell .ia-tab {
-      position: relative;
-      isolation: isolate;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: var(--spacing-2);
-      height: 50px;
-      padding: 0 var(--spacing-2);
-      border-radius: var(--radius-full);
-      color: var(--semantic-foreground-neutral-tertiary);
-      font-size: var(--typography-caption2-fontSize);
-      line-height: var(--typography-caption2-lineHeight);
-      font-weight: 500;
-      letter-spacing: var(--typography-caption2-letterSpacing);
-      white-space: nowrap;
-      -webkit-tap-highlight-color: transparent;
-      transition: color var(--motion-duration-micro) var(--motion-ease-standard);
-    }
-    /* 선택 탭 뒤 연회색 캡슐(Montage iOS) */
-    .ia-shell .ia-tab::before {
-      content: "";
-      position: absolute;
-      inset: 0 var(--spacing-2);
-      z-index: -1;
-      border-radius: inherit;
-      background: rgba(var(--semantic-foreground-neutral-primary-rgb), var(--opacity-8));
-      opacity: 0;
-      scale: 0.9;
-      transition:
-        opacity var(--motion-duration-micro) var(--motion-ease-standard),
-        scale var(--motion-duration-spring) var(--motion-ease-spring);
-    }
-    .ia-shell .ia-tab.active::before {
-      opacity: 1;
-      scale: 1;
-    }
-    /* 누름: 겹침 normal 12%와 2px 축소(basis 50 → 0.96) */
-    .ia-shell .ia-tab:active {
-      scale: 0.96;
-    }
-    .ia-shell .ia-tab:active:not(.active)::before {
-      opacity: 0.6;
-      scale: 1;
-    }
-    .ia-shell .ia-tab svg {
-      width: 24px;
-      height: 24px;
-    }
-    /* 이름은 한 줄(02 §6). 일본어가 길면 사전의 아래 탭 전용 짧은 이름을 씀(V14) */
-    .ia-shell .ia-tab > span {
-      max-width: 100%;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-    /* 연구 도우미 칸은 창을 여닫는 버튼입니다(링크 칸과 같은 모양). */
-    .ia-shell button.ia-tab {
-      border: 0;
-      background: transparent;
-      font-family: inherit;
-      cursor: pointer;
-    }
-    .ia-shell .ia-tab.active {
-      color: var(--brand);
-      font-weight: 700;
-    }
-    /* 휴대폰 층(D16): 맨 위 세그먼트가 탭 이름과 보기 전환을 맡고, 닫기는 아래 탭·뒤로 가기가 맡습니다. */
+    /* 휴대폰 층(D16): 맨 위 세그먼트가 탭 이름과 보기 전환을, 층 머리의 닫기(×)·뒤로 가기가 닫기를 맡습니다. */
     .ia-shell .ia-panel-frame[data-layer] .ia-panel-close,
     .ia-shell .ia-panel-frame[data-layer] .assistant-panel-views {
       display: none !important;

@@ -9,6 +9,7 @@ import {
 } from "@/components/common";
 import { Segments } from "@/components/experience";
 import { Icon } from "@/components/icons";
+import { CopyAddress } from "@/components/ui/copy-address";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { FormField, Input } from "@/components/ui/input";
@@ -50,19 +51,6 @@ function statusLabel(status: ProjectInvite["status"]): string {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-async function copyLink(link: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(link);
-    toast.success(t("링크를 복사했어요. 초대할 분께 직접 전달해 주세요."));
-  } catch {
-    // 클립보드를 못 쓰는 브라우저에서는 링크를 보여 주고 직접 복사하게 합니다.
-    toast.message(t("초대 링크를 직접 복사해 주세요."), {
-      description: link,
-      duration: 20000,
-    });
-  }
-}
-
 /**
  * 초대 링크 만들기와 초대 목록(새 링크·취소). 연구 설정의 공동연구자 탭에서 씁니다.
  * 마진은 메일을 보내지 않아요. 만든 링크를 복사해 직접 전합니다.
@@ -91,6 +79,16 @@ function ProjectInvitesForTarget({
   const [latest, setLatest] = useState<
     (InviteLinkOutcome & { renewed: boolean }) | null
   >(null);
+  const [manualLink, setManualLink] = useState("");
+  async function copyLink(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      setManualLink("");
+      toast.success(t("링크를 복사했어요. 초대할 분께 직접 전달해 주세요."));
+    } catch {
+      setManualLink(link);
+    }
+  }
   const typed = email.trim();
   const emailReason = useDisabledReason(
     !busy &&
@@ -203,6 +201,15 @@ function ProjectInvitesForTarget({
                     "링크를 복사해 직접 전달해 주세요. 이 이메일로 로그인해야 수락할 수 있어요.",
                   )}
             </p>
+            {manualLink === latest.link && (
+              <label className="invite-manual-link">
+                {t("초대 링크를 직접 복사해 주세요.")}
+                <CopyAddress
+                  label={t("초대 링크를 직접 복사해 주세요.")}
+                  url={latest.link}
+                />
+              </label>
+            )}
           </div>
           <Button
             type="button"

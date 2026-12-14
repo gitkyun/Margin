@@ -75,6 +75,15 @@
     letter-spacing: var(--typography-body2-letterSpacing);
     word-break: var(--text-word-break, keep-all);
   }
+  .ob-optional > summary {
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 24px;
+  }
+  .ob-optional[open] > * + * {
+    margin-top: 16px;
+  }
   .ob-fields {
     display: grid;
     gap: var(--spacing-16);
@@ -361,7 +370,7 @@
     min-height: 40px;
     padding: 0 var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface);
     color: var(--text);
     font-size: var(--typography-label1-fontSize);
@@ -415,7 +424,7 @@
     cursor: pointer;
   }
   .ob-progress-actions > button:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus);
+    outline: 2px solid var(--focus-ring);
   }
 
   /* 고르는 칸: 한 줄에 하나, 고른 것은 테두리와 옅은 채움으로 표시합니다. */
@@ -447,6 +456,7 @@
     border-color: var(--hover-line);
   }
   .ob-choice:has([role="radio"][aria-checked="true"]) {
+    font-weight: 600;
     border-color: var(--selected-line);
     background: var(--selected-fill);
   }
@@ -475,7 +485,7 @@
   }
   .ob-date-fields {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-12);
     margin-top: var(--spacing-16);
   }
@@ -487,7 +497,7 @@
     margin-top: var(--spacing-32);
   }
   .ob-actions .rms-start-glow {
-    --start-glow-radius: var(--radius-14);
+    --start-glow-radius: var(--radius-12);
   }
   .ob-sr-only {
     position: absolute;
@@ -689,7 +699,7 @@
     gap: var(--spacing-8);
     padding: var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface);
     min-width: 0;
     font-size: var(--typography-caption1-fontSize);
@@ -972,7 +982,7 @@
     align-content: start;
     padding: var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     min-width: 0;
   }
   .ob-card-label {
@@ -1166,7 +1176,7 @@
   }
   html.ob-framed .app-shell {
     transform: scale(var(--ob-vt-scale, 0.7));
-    border-radius: var(--radius-24, 24px);
+    border-radius: var(--radius-16);
     box-shadow:
       0 0 0 22px var(--brand-soft),
       var(--shadow-pop);

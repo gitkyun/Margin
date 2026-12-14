@@ -97,7 +97,7 @@
   .pd-marquee-card:focus-visible,
   .pd-footer a:focus-visible,
   .pd-footer button:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -107,7 +107,7 @@
     z-index: 20;
     padding-block: var(--spacing-72) var(--spacing-80);
     /* 위 모서리를 둥글게 두면 뒤에 고정된 파란 바닥글이 양 끝에 비쳐요 → 아래만 둥글게 */
-    border-radius: 0 0 var(--radius-20) var(--radius-20);
+    border-radius: 0 0 var(--radius-16) var(--radius-16);
     background: var(--semantic-background-neutral-primary);
   }
 
@@ -199,7 +199,7 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    border-radius: var(--radius-24);
+    border-radius: var(--radius-16);
     background: var(--semantic-surface-neutral-secondary);
     color: var(--text);
     box-shadow: inset 0 0 0 1px var(--line);
@@ -546,7 +546,7 @@
     width: 100%;
     padding: var(--spacing-8) var(--spacing-12);
     border: 0;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: transparent;
     color: var(--text);
     font: inherit;
@@ -728,7 +728,7 @@
     display: grid;
     gap: var(--spacing-20);
     padding: var(--spacing-24);
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--cur-card);
     box-shadow: inset 0 0 0 1px rgba(var(--cur-ink-rgb), var(--opacity-12));
   }
@@ -873,7 +873,7 @@
 
   .pd-demo-glass-bad span {
     padding: var(--spacing-10) var(--spacing-12);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--semantic-surface-neutral-tertiary);
     color: var(--text-tertiary);
     font-size: var(--typography-label2-fontSize);
@@ -920,7 +920,7 @@
     position: relative;
     z-index: 30;
     padding-block: var(--spacing-72) var(--spacing-80);
-    border-radius: 0 0 var(--radius-20) var(--radius-20);
+    border-radius: 0 0 var(--radius-16) var(--radius-16);
     background: var(--semantic-background-neutral-primary);
   }
 
@@ -1003,7 +1003,7 @@
     min-height: 156px;
     padding: var(--spacing-20) var(--spacing-24);
     border: 0;
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--semantic-surface-neutral-secondary);
     color: var(--text);
     box-shadow: inset 0 0 0 1px var(--line);

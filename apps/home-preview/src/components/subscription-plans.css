@@ -28,7 +28,7 @@
     min-width: 0;
     padding: var(--spacing-24);
     border: 1px solid var(--line);
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--surface);
   }
   .subscription-card-top {
@@ -44,7 +44,7 @@
     width: 44px;
     height: 44px;
     background: var(--surface-muted);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
   }
   .subscription-card h3 {
     font-size: var(--typography-title3-fontSize);
@@ -147,7 +147,7 @@
     min-height: 42px;
     padding: var(--spacing-10) var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     display: flex;
     align-items: center;
     gap: var(--spacing-8);

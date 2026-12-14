@@ -40,7 +40,13 @@ import {
   type WorkspaceData,
 } from "@/lib/domain";
 import { feedbackProgress } from "@/lib/feedback-progress";
-import { documentOutline } from "@/lib/docs-list";
+import { documentOutline, materialPageHref } from "@/lib/docs-list";
+import {
+  blockExcerpt,
+  docBlocks,
+  relinkMessage,
+  taskPlace,
+} from "@/lib/doc-margin";
 import { selectNextMeeting } from "@/lib/home-meeting";
 import {
   detailValue,
@@ -62,7 +68,7 @@ import {
 } from "@/pages/reviews/helpers";
 import { inHiddenReview } from "@/lib/results-section";
 import { commentDisplayText } from "@/lib/comment-display";
-import { feedbackTask } from "@/lib/review-task";
+import { feedbackTask, reviewRefHref } from "@/lib/review-task";
 import "./item-detail.css";
 
 const KIND_LABEL: Record<DetailKind, string> = {
@@ -377,7 +383,12 @@ function LongTextSection({
   const [text, setText] = useState(value);
   const [saving, setSaving] = useState(false);
   const dirty = editing && text !== value;
-  useNavigationGuard({ dirty, busy: saving, label: title });
+  useNavigationGuard({
+    dirty,
+    busy: saving,
+    label: title,
+    exportDraft: () => ({ title, text }),
+  });
   return (
     <section className="item-detail-section">
       <div className="item-detail-section-head">
@@ -549,6 +560,82 @@ function SourceMeeting({
         <Icon name="calendar" size={16} />
         <span>{meeting.title}</span>
         <small>{formatDate(meeting.date)}</small>
+      </Link>
+    </Section>
+  );
+}
+
+/** 휴대폰에서 PDF를 읽다 남긴 메모가 가리키는 파일. 누르면 그 버전의 그 쪽이 열립니다(D22). */
+function SourcePdf({ researchId, task }: { researchId: string; task: Task }) {
+  const { data } = useWorkspace();
+  const reference = task.pdfRef;
+  if (!reference) return null;
+  const version = data.versions.find(
+    (item) => item.id === reference.versionId && !item.archivedAt,
+  );
+  const material = version
+    ? data.materials.find(
+        (item) =>
+          item.id === version.materialId &&
+          item.researchId === researchId &&
+          !item.archivedAt,
+      )
+    : undefined;
+  if (!version || !material)
+    return (
+      <Section title={t("나온 PDF")}>
+        <p className="item-detail-empty">{t("PDF를 열 수 없어요.")}</p>
+      </Section>
+    );
+  return (
+    <Section title={t("나온 PDF")}>
+      <Link
+        className="item-detail-row"
+        to={materialPageHref(researchId, material.id, version.id, reference.page)}
+      >
+        <Icon name="file" size={16} />
+        <span>{material.title}</span>
+        <small>
+          {reference.page
+            ? t("v{number} · {page}쪽", {
+                number: version.number,
+                page: reference.page,
+              })
+            : `v${version.number}`}
+        </small>
+      </Link>
+    </Section>
+  );
+}
+
+/** 교수님 의견에서 옮긴 할 일이 나온 검토. 누르면 그 검토의 그 쪽이 열립니다(07 3-1의 10). */
+function SourceReview({ task }: { task: Task }) {
+  const { data } = useWorkspace();
+  const reference = task.reviewRef;
+  if (!reference) return null;
+  const round = data.rounds.find(
+    (item) =>
+      item.id === reference.roundId && item.requestId === reference.requestId,
+  );
+  if (!round)
+    return (
+      <Section title={t("나온 검토")}>
+        <p className="item-detail-empty">{t("검토를 열 수 없어요.")}</p>
+      </Section>
+    );
+  return (
+    <Section title={t("나온 검토")}>
+      <Link className="item-detail-row" to={reviewRefHref(reference)}>
+        <Icon name="file" size={16} />
+        <span>{round.title}</span>
+        <small>
+          {reference.page
+            ? t("{number}차 검토 · {page}쪽", {
+                number: round.number,
+                page: reference.page,
+              })
+            : t("{number}차 검토", { number: round.number })}
+        </small>
       </Link>
     </Section>
   );
@@ -776,6 +863,8 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
         researchId={researchId}
       />
       {!task.sourceQuote && <SourceMeeting meetingId={sourceRecordId} researchId={researchId} />}
+      <SourceReview task={task} />
+      <SourcePdf researchId={researchId} task={task} />
       <LongTextSection
         title={t("설명")}
         value={task.description}
@@ -919,6 +1008,30 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
   const doc = docs.find((d) => d.id === task.documentId);
   const headings = doc ? [...new Set(documentOutline(doc.content, 200))] : [];
   const anchor = task.sectionAnchor ?? "";
+  // 고른 제목 아래 문단(04 결정안 3절). 여백은 고른 문단 높이에만 보이고, 잃으면 다시 지정을 권해요.
+  const blocks = doc ? docBlocks(doc.content) : [];
+  const place = taskPlace(task, blocks);
+  const section =
+    place.block !== null && blocks[place.block]
+      ? blocks[place.block].section
+      : anchor
+        ? blocks.findIndex(
+            (block) => block.kind === "heading" && block.text === anchor,
+          )
+        : -1;
+  const paragraphs = [
+    ...new Set(
+      blocks
+        .filter(
+          (block) =>
+            block.kind === "text" && block.section === section && block.text,
+        )
+        .map((block) => blockExcerpt(block.text)),
+    ),
+  ];
+  const excerpt = task.sectionExcerpt ?? "";
+  const shorten = (text: string) =>
+    text.length > 40 ? `${text.slice(0, 40)}…` : text;
   return (
     <Section title={t("고칠 글")}>
       <div className="item-detail-fields">
@@ -932,6 +1045,7 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
               void instant("task", task, {
                 documentId: value || undefined,
                 sectionAnchor: undefined,
+                sectionExcerpt: undefined,
               })
             }
             options={[
@@ -953,6 +1067,7 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
               onChange={(value) =>
                 void instant("task", task, {
                   sectionAnchor: value || undefined,
+                  sectionExcerpt: undefined,
                 })
               }
               options={[
@@ -975,7 +1090,48 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
             />
           </label>
         )}
+        {doc && (paragraphs.length > 0 || excerpt) && (
+          <label>
+            <span>{t("문단")}</span>
+            <CompactCombobox
+              label={t("문단")}
+              placeholder={anchor ? t("제목 바로 아래") : t("글 맨 위")}
+              value={excerpt}
+              onChange={(value) =>
+                void instant("task", task, {
+                  sectionExcerpt: value || undefined,
+                })
+              }
+              options={[
+                {
+                  value: "",
+                  label: anchor ? t("제목 바로 아래") : t("글 맨 위"),
+                },
+                ...(excerpt && !paragraphs.includes(excerpt)
+                  ? [
+                      {
+                        value: excerpt,
+                        label: t("찾을 수 없는 문단 · {text}", {
+                          text: shorten(excerpt),
+                        }),
+                      },
+                    ]
+                  : []),
+                ...paragraphs.map((text) => ({
+                  value: text,
+                  label: shorten(text),
+                })),
+              ]}
+            />
+          </label>
+        )}
       </div>
+      {doc && place.relink && (
+        <p className="item-detail-relink" role="status">
+          <Icon name="warning" size={14} />
+          {relinkMessage(place.relink)}
+        </p>
+      )}
       {doc && (
         <Link
           className="item-detail-link"
@@ -994,7 +1150,7 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
 /** 이 수정 결과가 담긴 검토 요청의 최신 차수와 교수 응답 */
 function latestReview(data: WorkspaceData, resultIds: string[]) {
   const items = data.reviewItems.filter((item) =>
-    resultIds.includes(item.resultId),
+    item.resultId !== null && resultIds.includes(item.resultId),
   );
   const rounds = data.rounds
     .filter((round) => items.some((item) => item.id === round.itemId))
@@ -1184,13 +1340,14 @@ function FeedbackBody({
         <Section title={t("고칠 글")}>
           {linkedDocuments.map(({ task, doc }) => {
             const anchor = task.sectionAnchor;
-            const hasAnchor = !!anchor && documentOutline(doc.content, 200).includes(anchor);
+            const place = taskPlace(task, docBlocks(doc.content));
+            const hasAnchor = !!anchor && place.block !== null;
             return (
               <Link key={task.id} className="item-detail-row"
                 to={`/r/${researchId}/docs/w/${doc.id}${hasAnchor ? `?at=${encodeURIComponent(anchor)}` : ""}`}>
                 <Icon name="file" size={16} />
-                <span>{doc.title}{hasAnchor && <small>{anchor}</small>}{anchor && !hasAnchor &&
-                  <small>{t("제목을 찾을 수 없어요. 연결된 할 일에서 위치를 다시 골라 주세요.")}</small>}</span>
+                <span>{doc.title}{hasAnchor && <small>{anchor}</small>}{place.relink &&
+                  <small>{relinkMessage(place.relink)}</small>}</span>
               </Link>
             );
           })}

@@ -1,0 +1,197 @@
+/* 첫 원고 검토 요청 창(ManuscriptDialog). 틀·버튼·입력은 공용 부품이 그리고, 이 파일은 배치만 정합니다. */
+@layer margin {
+  .manuscript-dialog {
+    --margin-dialog-max-width: 480px;
+  }
+  .manuscript-dialog .margin-dialog {
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
+
+  /* 머리: 뒤로 버튼 줄 → 제목·설명. 확인·완료 단계는 가운데 정렬(토스 송금 확인 구성). */
+  .manuscript-header {
+    outline: none;
+  }
+  .manuscript-back {
+    display: flex;
+    margin-block: calc(var(--spacing-4) * -1) var(--spacing-4);
+    margin-inline-start: calc(var(--spacing-8) * -1);
+  }
+  .manuscript-header.is-centered {
+    justify-items: center;
+    text-align: center;
+  }
+  .manuscript-header.is-centered > .manuscript-back {
+    justify-self: start;
+  }
+  .manuscript-header.is-centered > .manuscript-tile {
+    margin-block-end: var(--spacing-4);
+  }
+  /* 가운데 제목은 닫기 버튼 자리를 양쪽에 같이 비워야 가운데에 놓입니다. */
+  .margin-dialog.has-close > .manuscript-header.is-centered > :first-child {
+    padding-inline: 0;
+  }
+  .margin-dialog.has-close
+    > .manuscript-header.is-centered
+    > :not(.manuscript-back) {
+    padding-inline: var(--spacing-40);
+  }
+
+  /* 아이콘 칸: 목록 줄 40, 머리 56 */
+  .manuscript-tile {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--dimension-40);
+    height: var(--dimension-40);
+    color: var(--text-secondary);
+    background: var(--surface-muted);
+    border-radius: var(--radius-12);
+  }
+  .manuscript-tile.is-brand {
+    color: var(--brand);
+    background: var(--selected-fill);
+  }
+  .manuscript-tile.is-large {
+    width: var(--dimension-56);
+    height: var(--dimension-56);
+    border-radius: var(--radius-16);
+  }
+
+  .manuscript-body {
+    gap: var(--spacing-16);
+  }
+  .manuscript-rows .ds-row {
+    min-height: var(--dimension-64);
+  }
+
+  .manuscript-upload .ds-row-title {
+    color: var(--text-secondary);
+  }
+
+  /* 다음 차수 요청의 'PDF 고르기' 묶음. 이름표는 아래 입력 칸(FormField)과 같은 글자 역할이에요. */
+  .manuscript-field {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+  .manuscript-field-label {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 600;
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+
+  .manuscript-note {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    text-align: center;
+  }
+
+  /* 확인·완료 단계의 이름-값 줄. 오른쪽 끝은 바꾸기·열어 보기 같은 짧은 행동 하나. */
+  .manuscript-summary {
+    display: grid;
+    margin: 0;
+    padding-block-start: var(--spacing-8);
+    border-top: 1px solid var(--line);
+  }
+  .manuscript-summary > div {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--spacing-12);
+    padding-block: var(--spacing-12);
+  }
+  .manuscript-summary dt {
+    padding-block-start: var(--spacing-2);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .manuscript-summary dd {
+    display: grid;
+    gap: var(--spacing-2);
+    min-width: 0;
+    margin: 0;
+  }
+  .manuscript-summary > div > :last-child:not(dd) {
+    align-self: center;
+  }
+  .manuscript-summary dd:last-child {
+    grid-column: 2 / -1;
+  }
+  .manuscript-value {
+    overflow-wrap: anywhere;
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .manuscript-summary small {
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .manuscript-error {
+    color: var(--danger);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .manuscript-state {
+    align-self: center;
+    padding: var(--spacing-2) var(--spacing-8);
+    color: var(--brand);
+    background: var(--selected-fill);
+    border-radius: var(--radius-full);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-label2-lineHeight);
+    white-space: nowrap;
+  }
+  .manuscript-state[data-state="stopped"] {
+    color: var(--text-secondary);
+    background: var(--surface-muted);
+  }
+  .manuscript-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+  .manuscript-dialog .review-file-preview {
+    height: min(60vh, 560px);
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+  }
+
+  /* 이름과 파일, 받는 주소에 열 너비를 우선 배정합니다. */
+  .manuscript-summary > div + div {
+    border-top: 1px solid var(--line);
+  }
+  .manuscript-summary dd,
+  .manuscript-summary dd > * {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  @media (width < 480px) {
+    .manuscript-summary > div {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--spacing-4) var(--spacing-8);
+      align-items: center;
+    }
+    .manuscript-summary dt {
+      padding: 0;
+    }
+    .manuscript-summary > div > dd,
+    .manuscript-summary > div > dd:last-child {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+    .manuscript-summary > div > :last-child:not(dd) {
+      grid-area: 1 / 2;
+    }
+    .manuscript-dialog .review-file-preview {
+      height: min(52dvh, 32rem);
+    }
+  }
+}

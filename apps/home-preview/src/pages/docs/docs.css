@@ -112,20 +112,21 @@
     padding: 0;
     list-style: none;
   }
-  .docs-row {
-    border-bottom: 1px solid var(--line);
-  }
+  /* 행 사이 선 없이 포인터가 올라간 행만 채워요(토스증권 T20·T14). 열 머리 아래 선 하나만 남아요. */
   .docs-row-inner {
     display: flex;
     align-items: center;
     gap: var(--spacing-4);
     min-height: 52px;
+    border-radius: var(--radius-8);
     background: var(--surface);
   }
-  /* 고른 행: 파란 바탕 대신 옅은 회색 + 왼쪽 선(브랜드 색은 주요 행동에만) */
+  /* 마우스를 올린 다른 행과 구분되도록 미리보기 중인 제목에만 굵기를 더합니다. */
+  .docs-row[data-selected] .docs-row-title {
+    font-weight: 700;
+  }
   .docs-row[data-selected] .docs-row-inner {
-    background: color-mix(in srgb, var(--text) 5%, var(--surface));
-    box-shadow: inset 2px 0 0 var(--text);
+    background: var(--navigation-selected-fill);
   }
   .docs-row-link {
     display: flex;
@@ -137,7 +138,7 @@
     color: inherit;
     text-decoration: none;
   }
-  .docs-row:hover .docs-row-inner {
+  .docs-row:not([data-selected]):is(:hover, :focus-within) .docs-row-inner {
     background: var(--hover-fill);
   }
   .docs-row-icon {
@@ -195,11 +196,21 @@
     padding-right: var(--spacing-4);
   }
   .docs-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+    padding-block: var(--spacing-24);
     margin: 0;
-    color: var(--text-tertiary);
+    color: var(--text-secondary);
     font-size: var(--typography-body2-fontSize);
     letter-spacing: var(--typography-body2-letterSpacing);
     line-height: var(--typography-body2-lineHeight);
+  }
+  .docs-empty p {
+    margin: 0;
+    max-width: 36em;
+    text-wrap: pretty;
   }
   .docs-preview {
     position: sticky;
@@ -388,6 +399,9 @@
   .doc-tab:hover {
     background: var(--hover-fill);
   }
+  .doc-tab[data-active] .doc-tab-link {
+    font-weight: 700;
+  }
   .doc-tab[data-active] {
     background: var(--navigation-selected-fill);
     color: var(--text);
@@ -469,12 +483,18 @@
       align-items: center;
       color: var(--text-secondary);
       font-size: var(--typography-caption1-fontSize);
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
     .docs-layout:not([data-preview]) .docs-row-cols > *,
     .docs-layout:not([data-preview]) .docs-cols-head > * {
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    /* 버전·고친 날은 숫자 끝선을 맞춰 오른쪽 정렬(토스증권 T20) */
+    .docs-layout:not([data-preview]) .docs-row-cols > :nth-child(n + 4),
+    .docs-layout:not([data-preview]) .docs-cols-head > :nth-child(n + 5) {
+      text-align: right;
     }
     .docs-layout:not([data-preview]) .docs-col-folder {
       visibility: hidden;
@@ -533,10 +553,12 @@
     .docs-side-item span {
       flex: none;
     }
+    /* 고른 칩은 본문 글자색으로 채우고 글자는 바탕색으로 뒤집어요(계정 메뉴·녹음 버튼과 같은 짝).
+       반전 글자 토큰(foreground-neutral-inverse)은 토스트 전용이라 다크에서도 밝아, 다크에서 글자가 안 보였어요. */
     .docs-side-item[aria-pressed="true"] {
-      border-color: var(--semantic-foreground-neutral-primary);
-      background: var(--semantic-foreground-neutral-primary);
-      color: var(--semantic-foreground-neutral-inverse);
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--surface);
     }
     .docs-side-item[aria-pressed="true"] small {
       color: inherit;
@@ -561,6 +583,24 @@
       color: var(--text-secondary);
       font-size: var(--typography-label1-fontSize);
       font-weight: 500;
+    }
+  }
+
+  @container (width < 41.5rem) {
+    .docs-row-title {
+      white-space: normal;
+      word-break: var(--text-word-break, keep-all);
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    .docs-row-link {
+      gap: var(--spacing-8);
+      padding-block: var(--spacing-10);
+    }
+    .docs-row-copy {
+      gap: var(--spacing-4);
     }
   }
 }

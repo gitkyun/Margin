@@ -57,9 +57,8 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .editor-type-badge {
-    padding: 0 var(--spacing-6);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-4);
+    padding-inline-end: var(--spacing-8);
+    border-inline-end: 1px solid var(--line-strong);
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
@@ -67,10 +66,15 @@
   }
   .editor-save {
     display: inline-flex;
-    white-space: nowrap;
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
   }
   .editor-save > span {
     display: inline-flex;
+    min-width: 0;
     align-items: center;
     gap: var(--spacing-4);
   }
@@ -229,6 +233,10 @@
     background: var(--hover-fill);
     color: var(--text);
   }
+  /* 위치를 잃은 할 일: 경고 색 단추로 '위치 다시 지정'을 알려요(04 결정안 3절). */
+  .editor-gutter-open[data-relink] {
+    color: var(--warning);
+  }
   .editor-gutter-num {
     display: inline-flex;
     align-items: center;
@@ -325,7 +333,23 @@
     line-height: var(--typography-body2-lineHeight);
     word-break: keep-all;
   }
+  @container (max-width: 799px) {
+    .editor-head {
+      flex-direction: column;
+      gap: var(--spacing-8);
+    }
+    .editor-head-main {
+      width: 100%;
+      flex: auto;
+    }
+    .editor-head-actions {
+      flex: auto;
+      max-width: 100%;
+      gap: var(--spacing-4);
+    }
+  }
   .editor-body .writing-paper {
+    border-radius: var(--radius-4);
     width: 100%;
     min-width: 0;
     padding: 40px clamp(24px, 4vw, 64px) 72px;
@@ -569,12 +593,11 @@
     padding: 0;
     border: 0;
   }
+  /* 고른 문장 인용: 글쓰기 메모 인용(.doc-memo-quote)처럼 왼쪽 회색 2px 선만(파란 막대·채운 면 없음) */
   .suggest-request-selection {
     margin: 0;
-    padding: var(--spacing-8) var(--spacing-12);
-    border-left: 3px solid var(--brand);
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
+    padding: var(--spacing-4) var(--spacing-12);
+    border-left: 2px solid var(--line-strong);
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     letter-spacing: var(--typography-label1-letterSpacing);
@@ -679,8 +702,13 @@
       display: block;
     }
   }
-  /* 판이 864px보다 좁으면 목차 열을 접고 머리의 [목차] 팝오버로(05 §3.1). 같은 특이도 규칙보다 뒤에 둡니다. */
-  @container (max-width: 863px) {
+  /*
+   * 옆 창을 열어도 종이(760) 폭을 지켜 글줄과 커서가 다시 나뉘지 않게 합니다(12-13, W1).
+   * 판이 목차 232 + 왼쪽 맞춤 56 + 종이 760 + 오른쪽 칸 56 = 1104보다 좁아질 때 종이를 줄이기 전에 목차 열을 먼저
+   * 머리의 [목차] 팝오버로 접습니다(05 §3.1, 예전 경곗값 864). 1440 화면에서 옆 창 304를 열면 판은 약 1000이에요.
+   * 같은 특이도 규칙보다 뒤에 둡니다.
+   */
+  @container (width < 1104px) {
     .editor-page > .editor-toolbar,
     .editor-page > .editor-toolbar-2 {
       --editor-aside: 0px;
@@ -704,13 +732,15 @@
       display: inline-flex;
     }
   }
-  @container (max-width: 639px) {
-    /* 휴대폰 폭에서는 왼쪽을 비우지 않고 종이를 본문 시작선에 맞춥니다. */
+  /* 그래도 좁으면(종이 760 + 양쪽 칸 112 미만) 왼쪽 맞춤 여백을 먼저 걷어 종이 폭을 지킵니다. */
+  @container (width < 872px) {
     .editor-sheet,
     .editor-page > .editor-toolbar,
     .editor-page > .editor-toolbar-2 {
       --editor-gutter-start: 0px;
     }
+  }
+  @container (max-width: 639px) {
     /* 서식 도구 줄은 가로로 넘겨 보므로 휴대폰 폭에서는 본문 폭을 다 씁니다(예전 배치). */
     .editor-page > .editor-toolbar,
     .editor-page > .editor-toolbar-2 {
@@ -719,8 +749,6 @@
     .editor-head {
       flex-wrap: wrap;
     }
-    .editor-head-actions {
-      flex-basis: 100%;
-    }
+
   }
 }

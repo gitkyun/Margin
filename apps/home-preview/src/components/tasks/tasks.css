@@ -107,18 +107,16 @@
     color: var(--text-tertiary);
     font-weight: 500;
   }
+  /* 할 일 줄: 줄마다 선을 긋지 않고 포인터가 올라간 줄만 칠해요(토스증권 T14·T20). 원고 목록·창 안 목록과 같은 행이에요. */
   .task-line {
     display: flex;
     align-items: center;
     gap: var(--spacing-12);
     min-height: 44px;
     padding: var(--spacing-6) var(--spacing-8);
-    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-8);
     color: var(--text);
     text-decoration: none;
-  }
-  .task-line:last-child {
-    border-bottom: 0;
   }
   .task-line-text {
     display: flex;
@@ -135,8 +133,10 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
+    /* D2 목록 글자 14/20 500 */
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    font-weight: var(--type-list-weight);
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
@@ -177,13 +177,14 @@
     color: var(--danger);
     font-weight: 600;
   }
+  /* 교수 응답 결과: 테두리 알약 없이 오른쪽 글자 하나(원고 목록·미팅 준비 행의 상태 글자와 같음) */
   .task-line-badge {
     flex: none;
-    padding: 2px var(--spacing-8);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-8);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    white-space: nowrap;
   }
   .task-line-feedback:hover,
   .task-line:has(.task-line-text:hover) {
@@ -256,26 +257,13 @@
   }
   /* 할 일 창(P2) */
   .tasks-panel {
+    container: task-panel / inline-size;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-12);
     padding: var(--spacing-8) var(--spacing-16);
   }
-  .tasks-panel-head {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    min-height: 36px;
-  }
-  .tasks-panel-head h2 {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    font-weight: 700;
-  }
+  /* 창 머리(.tasks-panel-head)는 옆 창 공통 규격(.panel-head, margin-panel.css)을 씁니다. */
   .tasks-panel-group {
     display: flex;
     gap: var(--spacing-6);
@@ -284,11 +272,51 @@
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
   }
+  .tasks-panel-group {
+    align-items: baseline;
+    flex-wrap: wrap;
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
   .tasks-panel-group span {
+    font-variant-numeric: tabular-nums;
     color: var(--text-tertiary);
   }
   .tasks-panel .task-line {
-    padding-inline: 0;
+    padding-inline: var(--spacing-8);
+    margin-inline: calc(-1 * var(--spacing-8));
+    border-radius: var(--radius-8);
+  }
+  .tasks-panel .task-line:is(:hover, :focus-within) {
+    background: var(--hover-fill);
+  }
+  .tasks-panel .task-line {
+    min-height: 3.25rem;
+  }
+  .tasks-panel .task-line-text small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .tasks-panel .task-line-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .task-source-quote {
+    display: none;
+  }
+  @container task-panel (min-width: 380px) {
+    .task-source-quote {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      margin-top: var(--spacing-4);
+      font-size: var(--typography-label2-fontSize);
+      line-height: var(--typography-label2-lineHeight);
+      color: var(--text-secondary);
+    }
   }
 
   /* 휴대폰: 주 행동을 가로 꽉 찬 버튼 대신 제목 오른쪽 + 아이콘으로(첫 할 일이 더 위로 올라와요). */

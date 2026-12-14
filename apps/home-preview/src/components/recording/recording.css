@@ -71,7 +71,7 @@
     min-width: 0;
     padding: var(--spacing-8) var(--spacing-10);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
   }
   .recording-player-toggle {
@@ -203,7 +203,7 @@
     margin: var(--spacing-12) 0;
     padding: var(--spacing-10) var(--spacing-12);
     border: 1px solid var(--danger-line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--danger-soft);
     color: var(--text);
     animation: field-shake var(--motion-duration-page)
@@ -250,12 +250,6 @@
     animation: mini-recorder-in var(--motion-duration-enter)
       var(--motion-ease-standard);
   }
-  .mini-recorder-wave {
-    flex: none;
-    width: 52px;
-    height: 20px;
-    gap: 2px;
-  }
   .mini-recorder-button {
     display: inline-grid;
     place-items: center;
@@ -279,6 +273,51 @@
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
+  /* 마이크 오류와 '메모로 시작', 남은 녹음 다시 올리기, 저장 단계 */
+  .recording-error,
+  .recording-recovery {
+    display: grid;
+    gap: var(--spacing-8);
+    justify-items: start;
+  }
+  .recording-error .rms-error,
+  .recording-recovery p {
+    margin: 0;
+  }
+  .recording-recovery {
+    padding: var(--spacing-12) var(--spacing-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .recording-save-steps {
+    display: grid;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .recording-save-steps li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+  }
+  .recording-save-steps li > span:last-child {
+    color: var(--text-secondary);
+  }
+  .recording-save-steps li[data-step="done"] > span:last-child {
+    color: var(--success);
+  }
+  .recording-save-steps li[data-step="failed"] > span:last-child {
+    color: var(--danger);
+    font-weight: 600;
+  }
   .mini-recorder-stop {
     background: var(--danger-soft);
     color: var(--danger);
@@ -295,12 +334,13 @@
   .mini-recorder[data-alert] {
     border-color: var(--danger-line);
   }
+  /* D7: 녹음 중 표시는 빨간 점 하나(#ef3341, 녹음 색 예외)와 글자·경과 시간 */
   .mini-recorder-dot {
     flex: none;
     width: 8px;
     height: 8px;
     border-radius: var(--radius-full);
-    background: var(--danger);
+    background: var(--recording-live);
   }
   .mini-recorder[data-state="recording"] .mini-recorder-dot {
     animation: mini-recorder-pulse 1.6s var(--motion-ease-standard) infinite;
@@ -335,6 +375,16 @@
   }
   @media (max-width: 767px) {
     .mini-recorder-title {
+      display: none;
+    }
+    /* D8: 휴대폰은 녹음 중일 때만 아래 막대에 보여요. 위 막대 자리는 쓰지 않아요. */
+    .mini-recorder[data-placement="top"] {
+      display: none;
+    }
+  }
+  @media (min-width: 768px) {
+    /* D8: 넓은 화면은 상단 막대 가운데에만 둡니다. */
+    .mini-recorder[data-placement="bottom"] {
       display: none;
     }
   }

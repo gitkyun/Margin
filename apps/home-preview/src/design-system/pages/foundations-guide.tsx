@@ -409,7 +409,7 @@ const STATE_TOKEN_NAMES = [
   "--hover-fill",
   "--navigation-selected-fill",
   "--selected-fill",
-  "--semantic-line-brand-focus",
+  "--focus-ring",
   "--semantic-foreground-disable-primary",
   "--semantic-surface-disable-primary",
   "--semantic-foreground-negative-primary",
@@ -695,9 +695,9 @@ export function StatePage({ go }: { go?: (route: string) => void }) {
               ],
               [
                 "포커스 링",
-                <CopyToken key="foc" token="--semantic-line-brand-focus" />,
+                <CopyToken key="foc" token="--focus-ring" />,
                 <span key="foc-p" className="dsx-state-chip is-focus" />,
-                <code key="foc-v">{stateComputed["--semantic-line-brand-focus"] || "—"}</code>,
+                <code key="foc-v">{stateComputed["--focus-ring"] || "—"}</code>,
                 "키보드 Tab 탐색 시 2px 초점 테두리",
               ],
               [
@@ -781,7 +781,7 @@ export function StatePage({ go }: { go?: (route: string) => void }) {
         <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
-            ["키보드 초점", "focus-visible에 2px solid var(--semantic-line-brand-focus)를 유지하고 겹침 층 없이 모든 상태와 결합해요."],
+            ["키보드 초점", "focus-visible에 2px solid var(--focus-ring)를 유지하고 겹침 층 없이 모든 상태와 결합해요."],
             ["비활성 이유 연결", "disabled 버튼에는 aria-describedby로 이유 한 줄(예: 바뀐 내용이 없어요.)을 연결해요."],
             ["로딩·오류 상태 알림", "loading 중에는 추가 입력을 막고, error는 aria-invalid='true'와 해결 문장을 함께 제공해요."],
             ["색 외 신호", "선택 상태는 aria-selected · aria-pressed · aria-checked와 fill 아이콘을 함께 바꿔요."],

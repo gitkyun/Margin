@@ -1,0 +1,218 @@
+@layer margin {
+  .display-settings {
+    min-width: 0;
+    container-type: inline-size;
+    color: var(--text);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .display-settings h2,
+  .display-settings h3,
+  .display-settings p {
+    margin: 0;
+  }
+  .display-settings h2 {
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    font-weight: 700;
+  }
+  .display-settings h3 {
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 600;
+  }
+  .display-settings p {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  .display-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--spacing-24);
+    padding-block: var(--spacing-32) var(--spacing-24);
+  }
+  .display-layout > div + div {
+    padding-inline-start: var(--spacing-24);
+    border-inline-start: 1px solid var(--line);
+  }
+  .display-settings .display-choices {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--spacing-12);
+    max-width: 24rem;
+  }
+  .display-settings .display-choice {
+    flex-direction: column;
+    justify-content: start;
+    min-width: 0;
+    text-align: center;
+  }
+  .display-settings .display-thumbnail {
+    width: min(100%, 7rem);
+    height: auto;
+    aspect-ratio: 7 / 5;
+    border-radius: var(--radius-8);
+  }
+  .display-settings .display-choice[aria-checked="true"] > span {
+    font-weight: 700;
+  }
+  .display-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-12);
+  }
+  .display-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: calc(44px * var(--ui-scale));
+    cursor: pointer;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .display-thumbnail {
+    display: block;
+    width: calc(56px * var(--ui-scale));
+    height: var(--spacing-40);
+    border-radius: var(--radius-6);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+  /* 테마를 바꿔도 선택지의 밝고 어두운 화면은 고정합니다. */
+  .display-light {
+    color: var(--sample-ink);
+    --sample-canvas: var(--sample-light-canvas);
+    --sample-paper: var(--sample-light-paper);
+  }
+  .display-dark {
+    color: var(--sample-light-canvas);
+    --sample-canvas: var(--sample-dark-canvas);
+    --sample-paper: var(--sample-dark-paper);
+  }
+  /* 사이드 창 위치 그림은 테마 선택지가 아니므로 지금 테마를 따라요. 다크에서 밝은 칸 두 개만 튀지 않게 합니다.
+     다크 값은 toss-theme.css의 --sample-current-* 토큰이 정해요(S-THEME-01: 화면 CSS에서 다크 직접 분기 금지). */
+  .display-current {
+    color: var(--sample-current-ink);
+    --sample-canvas: var(--sample-current-canvas);
+    --sample-paper: var(--sample-current-paper);
+  }
+  .display-choice:hover .display-thumbnail {
+    outline-color: var(--line-strong);
+  }
+  .display-choice[aria-checked="true"] .display-thumbnail {
+    outline: 2px solid var(--brand);
+    outline-offset: 0;
+  }
+  .display-choice[aria-checked="true"] > span {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .display-choice:focus-visible .display-thumbnail {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+  .display-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-24);
+    border-block-start: 1px solid var(--line);
+    padding-block: var(--spacing-24);
+  }
+  .display-row > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .display-row p {
+    margin-top: var(--spacing-4);
+  }
+  .display-time {
+    font-variant-numeric: tabular-nums;
+  }
+  .display-row > .ds-segmented[data-size="small"] {
+    --_h: calc(36px * var(--ui-scale));
+    flex: none;
+    min-width: min(9rem, 100%);
+    max-width: 100%;
+  }
+  .display-row .ds-segmented[data-size="small"] .ds-segmented-item {
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    padding-inline: var(--spacing-10);
+  }
+  .display-settings .display-storage {
+    border-block-start: 1px solid var(--line);
+    padding-block: var(--spacing-16);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    color: var(--text-tertiary);
+  }
+  @container (width < 38rem) {
+    .display-layout {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--spacing-24);
+    }
+    .display-layout > div + div {
+      border: 0;
+      padding: 0;
+    }
+    .display-choices {
+      gap: var(--spacing-20);
+    }
+  }
+  @container (width < 30rem) {
+    .display-row {
+      padding-block: var(--spacing-20);
+    }
+    .display-row:not(.display-sound) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--spacing-12);
+    }
+    .display-layout {
+      gap: var(--spacing-16);
+      padding-block: var(--spacing-20);
+    }
+    .display-choices {
+      margin-top: var(--spacing-8);
+      gap: var(--spacing-12);
+    }
+    .display-choice {
+      gap: var(--spacing-6);
+    }
+    .display-thumbnail {
+      width: 48px;
+      height: auto;
+    }
+    .display-row > .ds-segmented[data-size="small"] {
+      --_h: 44px;
+      width: 100%;
+    }
+    .display-row .ds-segmented[data-size="small"] .ds-segmented-item {
+      padding-inline: var(--spacing-2);
+    }
+  }
+  @container (width < 20.5rem) {
+    .display-choice {
+      flex-direction: column;
+      min-width: 60px;
+    }
+    .display-choices {
+      gap: var(--spacing-20);
+    }
+    .display-thumbnail {
+      width: 56px;
+    }
+    .display-row > .ds-segmented[data-size="small"] {
+      grid-auto-columns: minmax(max-content, 1fr);
+    }
+  }
+}

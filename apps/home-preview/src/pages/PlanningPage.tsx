@@ -1,6 +1,6 @@
-import { currentLang, dateLocale, t } from "@/lib/i18n";
+import { currentLang, t } from "@/lib/i18n";
 import { AvailabilityGrid } from "@/components/meeting/AvailabilityGrid";
-import { timeParts } from "@/lib/time-format";
+import { formatTime } from "@/lib/datetime";
 import themePlugin from "@fullcalendar/react/themes/forma";
 import { Input } from "@/components/ui/input";
 import "@fullcalendar/react/skeleton.css";
@@ -1059,23 +1059,9 @@ export function PollPage() {
                   }
                 />
                 <div>
-                  <strong>
-                    {new Date(o.start).toLocaleDateString(dateLocale(), {
-                      month: "long",
-                      day: "numeric",
-                      weekday: "short",
-                    })}
-                  </strong>
+                  <strong>{formatDate(o.start)}</strong>
                   <span>
-                    {new Date(o.start).toLocaleTimeString(
-                      dateLocale(),
-                      timeParts(),
-                    )}{" "}
-                    –{" "}
-                    {new Date(o.end).toLocaleTimeString(
-                      dateLocale(),
-                      timeParts(),
-                    )}
+                    {formatTime(o.start)} – {formatTime(o.end)}
                   </span>
                 </div>
               </label>

@@ -210,7 +210,7 @@ function SourceStack({ sources }: { sources: SearchSource[] }) {
  * (Change, Sources) share it so the bands read as one piece.
  */
 const frameKey = cn(
-  "flex h-6 shrink-0 items-center gap-1.5 rounded-(--radius-10) bg-[var(--surface-raised)] px-2 font-medium kn-caption2 text-[var(--text)] shadow-[0_1px_1px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] outline-hidden ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]",
+  "flex h-6 shrink-0 items-center gap-1.5 rounded-(--radius-8) bg-[var(--surface-raised)] px-2 font-medium kn-caption2 text-[var(--text)] shadow-[0_1px_1px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] outline-hidden ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]",
   "transition-[background-color,box-shadow] duration-(--motion-duration-micro)",
   EASE_OUT_CSS,
   "hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_20%,transparent)]",
@@ -228,7 +228,7 @@ function SourceList({ id, sources }: { id: string; sources: SearchSource[] }) {
       initial={{ height: 0, opacity: 0 }}
       transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
     >
-      <ol className="max-h-60 overflow-y-auto rounded-(--radius-20) bg-[var(--surface-raised)] py-1 shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ">
+      <ol className="max-h-60 overflow-y-auto rounded-(--radius-16) bg-[var(--surface-raised)] py-1 shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ">
         {sources.map((source, i) => (
           <motion.li
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -770,7 +770,7 @@ function FileChip({ file, onRemove }: { file: File; onRemove: () => void }) {
       <span className="truncate">{file.name}</span>
       <button
         aria-label={t("{name} 첨부 해제", { name: file.name })}
-        className="flex size-6 shrink-0 items-center justify-center rounded-(--radius-10) text-[var(--text-tertiary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_15%,transparent)]    "
+        className="flex size-6 shrink-0 items-center justify-center rounded-(--radius-8) text-[var(--text-tertiary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_15%,transparent)]    "
         onClick={onRemove}
         type="button"
       >
@@ -873,7 +873,7 @@ function SendStopButton({
       animate={{ width }}
       aria-label={running ? t("중단") : t("질문 보내기")}
       className={cn(
-        "h-8 shrink-0 overflow-hidden rounded-(--radius-10)",
+        "h-8 shrink-0 overflow-hidden rounded-(--radius-8)",
         "transition-[background-color,color,box-shadow] duration-(--motion-duration-micro)",
         EASE_OUT_CSS,
         "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
@@ -1104,7 +1104,7 @@ export default function AI_Input_Search({
       <div className={cn("mx-auto w-full max-w-lg py-4", className)}>
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents lint/a11y/noNoninteractiveElementInteractions: pointer-only shortcut; the textarea and buttons inside are keyboard reachable */}
         <div
-          className="relative w-full cursor-text rounded-(--radius-24) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 text-left "
+          className="relative w-full cursor-text rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1 text-left "
           onClick={(e) => handleContainerClick(e.target)}
         >
           <ToolHeader
@@ -1115,7 +1115,7 @@ export default function AI_Input_Search({
           {/* Card on a soft frame, as in AI Prompt; the trace opens in the frame. */}
           <div
             className={cn(
-              "flex flex-col rounded-(--radius-20) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
+              "flex flex-col rounded-(--radius-16) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
               "shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04),0_6px_20px_-10px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.12)]",
               "transition-shadow duration-(--motion-duration-micro) has-[textarea:focus-visible]:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
             )}

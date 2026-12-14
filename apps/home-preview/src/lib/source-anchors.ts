@@ -113,3 +113,28 @@ export function anchorsAt(
 ): SourceAnchor[] {
   return anchors.filter((anchor) => anchor.start <= at && at <= anchor.end);
 }
+
+/** 띄어쓰기·줄바꿈 차이는 같은 발언으로 봅니다. */
+const quoteKey = (text: string) => text.replace(/\s+/g, " ").trim();
+
+/**
+ * 같은 미팅의 같은 발언으로 이미 만든 할 일(04 결정안 3절: 다시 만들려 하면 기존 일을 먼저 연다).
+ * 휴지통에 넣은 할 일은 세지 않습니다. 끝낸 할 일은 그대로 찾아 보여 줍니다.
+ */
+export function taskFromSameQuote<
+  T extends {
+    sourceRecordId?: string | null;
+    sourceQuote?: string;
+    archivedAt?: string | null;
+  },
+>(tasks: readonly T[], meetingId: string, text: string): T | undefined {
+  const key = quoteKey(text);
+  if (!key) return undefined;
+  return tasks.find(
+    (task) =>
+      !task.archivedAt &&
+      task.sourceRecordId === meetingId &&
+      !!task.sourceQuote &&
+      quoteKey(task.sourceQuote) === key,
+  );
+}

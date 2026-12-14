@@ -46,6 +46,7 @@ vi.mock("@/components/SavedTranscript", () => ({
   SavedTranscript: () => null,
 }));
 import { RecordingPanel } from "../src/components/RecordingPanel";
+import { forgetRecordingConsent } from "../src/lib/recording-consent";
 class Recognition implements BrowserRecognition {
   static instances: Recognition[] = [];
   lang = "";
@@ -105,6 +106,8 @@ class Recorder {
 const getUserMedia = vi.fn();
 beforeEach(() => {
   vi.clearAllMocks();
+  // D13 동의는 처음 한 번만 묻습니다. 시험마다 처음 쓰는 사람으로 시작해요.
+  forgetRecordingConsent();
   Recognition.instances = [];
   Recorder.instances = [];
   Object.defineProperty(window, "SpeechRecognition", {
@@ -281,5 +284,47 @@ describe("recording and live Korean text", () => {
     expect(screen.getByRole("alert").textContent).toContain("마이크 권한");
     expect(Recognition.instances).toHaveLength(0);
     expect(mocks.transcript).not.toHaveBeenCalled();
+  });
+  it("마이크를 열지 못하면 '메모로 시작'으로 메모 칸에 옮긴다", async () => {
+    getUserMedia.mockRejectedValueOnce(
+      Object.assign(new Error("denied"), { name: "NotAllowedError" }),
+    );
+    const onMemoStart = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RecordingPanel
+          researchId="research"
+          meetingId="meeting"
+          onMemoStart={onMemoStart}
+        />
+      </QueryClientProvider>,
+    );
+    await begin().catch(() => {});
+    fireEvent.click(
+      within(screen.getByRole("alert")).getByRole("button", {
+        name: "메모로 시작",
+      }),
+    );
+    expect(onMemoStart).toHaveBeenCalledTimes(1);
+  });
+  it("동의는 처음 한 번만 묻고, 다음 녹음은 바로 시작한다(D13)", async () => {
+    view();
+    await begin();
+    fireEvent.click(screen.getByRole("button", { name: "녹음 마치기" }));
+    await screen.findByRole("textbox", { name: "받아쓴 글" });
+    fireEvent.click(screen.getByRole("button", { name: "버리기" }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "버리기",
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "녹음 시작" })).toBeTruthy(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "녹음 시작" }));
+    expect(
+      screen.queryByRole("dialog", { name: "녹음을 시작할까요?" }),
+    ).toBeNull();
+    await waitFor(() => expect(Recognition.instances).toHaveLength(2));
   });
 });

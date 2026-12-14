@@ -182,6 +182,8 @@ export function SavedTranscript({
     dirty,
     busy: saving,
     label: t("수정 중인 받아쓴 글"),
+    exportDraft: () =>
+      draft === null ? null : { title: t("수정 중인 받아쓴 글"), text: draft },
     onDiscard: () => {
       setDraft(null);
       base.current = null;

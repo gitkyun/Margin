@@ -17,8 +17,8 @@ import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
 import { formatDate, meetingLabels, type Meeting } from "@/lib/domain";
 import { formatClock } from "@/lib/time-format";
-import { seoulToday } from "@/lib/home-meeting";
-import type { RecordMode } from "@/lib/record-view";
+import { canBeNextMeeting, seoulToday } from "@/lib/home-meeting";
+import type { MeetingTab, RecordMode } from "@/lib/record-view";
 import "./record-header.css";
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -31,7 +31,8 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 
 /** 이 기록이 보여 주는 쪽: 준비 내용 또는 기록 */
-export type RecordView = "prepare" | "record";
+/** 지금 보고 있는 미팅 탭(D27) */
+export type RecordView = MeetingTab;
 
 /**
  * 기록 머리(IA v2 04 §3). 제목은 그 자리에서 고치고, 모드에 따라 버튼이 바뀝니다.
@@ -130,23 +131,20 @@ export function RecordHeader({
           <Icon name="arrow-left" size={16} />
           {t("미팅")}
         </Link>
+        {meeting.date && !written && (
+          <div className="record-date-tile" aria-hidden="true">
+            <span>{formatDate(meeting.date, { month: "short" })}</span>
+            <strong>{Number(meeting.date.slice(8, 10))}</strong>
+          </div>
+        )}
         <div className="record-head-main">
           <TitleEditor
             value={meeting.title}
             onSave={(title) => void update({ title })}
           />
           <div className="record-head-meta">
-            <StatusBadge
-              tone={
-                meeting.status === "recorded" || written
-                  ? "positive"
-                  : meeting.status === "cancelled"
-                    ? "neutral"
-                    : "active"
-              }
-            >
-              {badge}
-            </StatusBadge>
+            {/* 상태는 중립 배지(D-DS-16: 파랑·초록은 행동이 필요한 표시에만). 행동이 필요한 상태는 아래 띠가 맡아요. */}
+            <StatusBadge tone="neutral">{badge}</StatusBadge>
             <button
               type="button"
               className="record-head-when"
@@ -178,10 +176,13 @@ export function RecordHeader({
           )}
           {mode === "drafting" && (
             <>
-              <Button variant="outline" onClick={onStartRecording}>
-                <Icon name="mic" variant="fill" size={16} />
-                {t("녹음 시작")}
-              </Button>
+              {/* 기록 탭의 녹음 동의와 시작은 RecordingPanel 한 곳에서 처리합니다. */}
+              {view !== "record" && (
+                <Button variant="outline" onClick={onStartRecording}>
+                  <Icon name="mic" variant="fill" size={16} />
+                  {t("녹음 시작")}
+                </Button>
+              )}
               <Button
                 onClick={() =>
                   void update(
@@ -209,10 +210,9 @@ export function RecordHeader({
                 <Icon name="edit" size={16} />
                 {t("기록 정보 편집")}
               </DropdownMenuItem>
-              {!written &&
-                research &&
+              {research &&
                 research.nextMeetingId !== meeting.id &&
-                meeting.status === "preparing" && (
+                canBeNextMeeting(meeting) && (
                   <DropdownMenuItem
                     onSelect={() =>
                       void saveResearch({
@@ -229,16 +229,6 @@ export function RecordHeader({
                     {t("홈의 다음 미팅으로 지정")}
                   </DropdownMenuItem>
                 )}
-              {!written && (
-                <DropdownMenuItem
-                  onSelect={() =>
-                    onView(view === "prepare" ? "record" : "prepare")
-                  }
-                >
-                  <Icon name="layers" size={16} />
-                  {view === "prepare" ? t("기록 보기") : t("준비 내용 보기")}
-                </DropdownMenuItem>
-              )}
               {!written &&
                 (meeting.status === "cancelled" ? (
                   <DropdownMenuItem

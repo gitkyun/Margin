@@ -122,7 +122,7 @@
     grid-template-columns: 40px minmax(0, 1fr);
     gap: var(--spacing-8);
     padding: var(--spacing-8) var(--spacing-10);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1Reading-lineHeight, 1.6);
@@ -402,7 +402,7 @@
     gap: var(--spacing-8);
     padding: var(--spacing-16);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
   }
   .lp-review-title {
     font-size: var(--typography-headline2-fontSize);
@@ -453,7 +453,7 @@
     min-height: 36px;
     padding: var(--spacing-6) var(--spacing-12);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface);
     color: var(--text);
     font: inherit;
@@ -505,7 +505,7 @@
     align-content: start;
     gap: var(--spacing-24);
     padding: var(--spacing-24);
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--surface-muted);
   }
   .lp-evidence-side p {
@@ -549,7 +549,7 @@
   .lp-role {
     padding: var(--spacing-24);
     border: 1px solid var(--line);
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--surface);
   }
   .lp-role-professor {
@@ -650,7 +650,7 @@
     display: grid;
     gap: var(--spacing-12);
     padding: var(--spacing-20);
-    border-radius: var(--radius-24);
+    border-radius: var(--radius-16);
     background: var(--surface-muted);
   }
   .lp-tour-action {
@@ -789,7 +789,7 @@
     }
     .lp-tour-stage {
       padding: var(--spacing-12);
-      border-radius: var(--radius-20);
+      border-radius: var(--radius-16);
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -38,7 +38,7 @@
   --color-input: var(--line-strong);
   --color-ring: var(--brand);
   --radius-sm: var(--radius-8);
-  --radius-md: var(--radius-10);
+  --radius-md: var(--radius-8);
   --radius-lg: var(--radius-12);
   --radius-xl: var(--radius-16);
 }
@@ -244,7 +244,7 @@
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     font-weight: 500;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     min-height: 44px;
     background: none;
     border: 0;
@@ -519,7 +519,7 @@
     background: var(--danger-soft);
     color: var(--danger);
     font-size: var(--typography-body2-fontSize);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     line-height: var(--typography-body2-lineHeight);
     letter-spacing: var(--typography-body2-letterSpacing);
   }
@@ -703,7 +703,7 @@
   .notification-event {
     width: 32px;
     height: 32px;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
     display: grid;
     place-items: center;
@@ -935,7 +935,7 @@
     gap: var(--spacing-2);
     padding: var(--spacing-4);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-raised);
     box-shadow: var(--shadow-pop);
     white-space: nowrap;
@@ -1474,7 +1474,7 @@
     padding: 0 10px;
     gap: var(--spacing-4);
     border: 0;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: transparent;
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
@@ -1754,7 +1754,7 @@
     gap: var(--spacing-8);
     padding: var(--spacing-6) var(--spacing-10);
     border: 1px solid var(--selected-line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--selected-fill);
   }
   .writing-autocomplete-bar > small {

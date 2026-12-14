@@ -131,10 +131,54 @@
   }
 }
 
-/* 12-03 토스증권 옆 창 규격(문서_정리/2026-12-03_옆창_재디자인): 머리 제목 600, 섹션 머리 13/600, 빈 상태는 아이콘 + 한 줄. */
+/*
+ * 옆 창 공통 규격(토스증권 T16). 12-03 규격(머리 제목 600, 섹션 머리 13/600, 빈 상태는 아이콘 + 한 줄)을
+ * 도우미·할 일·결정·질문·자료·인용·번역 일곱 창에 한 번에 씁니다(2026-12-13, S1).
+ * 머리: 창마다 44·52px, 굵기 600·700, 아이콘 16·18px로 달랐던 것을 하나로 맞춥니다. 높이는 레일 맨 위
+ * 밀기 버튼 줄(상단 줄 높이)과 같아 창 제목과 ≫ 버튼이 한 줄에 놓입니다. 창 본문이 스크롤돼도 머리는 남습니다.
+ */
 @layer margin {
-  .margin-panel :is(.tasks-panel-head, .assistant-panel-head) h2 {
+  .margin-panel .panel-head {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: var(--ia-topbar-height, 60px);
+    /* 창 안쪽 여백(위 8 · 좌우 16)을 넘어 창 가장자리까지 채워, 스크롤된 내용이 머리 옆으로 비치지 않게 합니다. */
+    margin: calc(-1 * var(--spacing-8)) calc(-1 * var(--spacing-16)) 0;
+    padding: 0 var(--spacing-8) 0 var(--spacing-16);
+    border-bottom: 1px solid var(--line);
+    background: var(--canvas);
+  }
+  /* 인용 창은 바깥 여백이 없는 틀이라 당기지 않습니다. */
+  .margin-panel .citation-panel > .panel-head {
+    margin: 0;
+  }
+  .margin-panel .panel-head > h2 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
     font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* 머리 오른쪽 묶음(번역의 쪽 표시·도우미의 행동 묶음)은 제목을 밀지 않고 한 줄에 둡니다. */
+  .margin-panel .panel-head > :not(h2) {
+    flex: none;
+  }
+  /* 휴대폰 층은 맨 위 세그먼트가 창 이름을 맡고 이 줄에는 행동만 남으므로(shell.css), 레일 줄에 맞출 필요가 없습니다. */
+  @media (max-width: 767px) {
+    .ia-panel-frame[data-layer] .margin-panel .panel-head {
+      min-height: 44px;
+    }
   }
   .margin-panel .tasks-panel-group {
     align-items: center;
@@ -149,19 +193,49 @@
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
+  /* 빈 상태: 토스증권 '대기중인 주문이 없어요'처럼 목록이 시작할 자리에 작은 아이콘과 한 줄. 가운데 큰 여백을 두지 않습니다. */
   .panel-empty {
-    display: grid;
-    justify-items: center;
+    display: flex;
+    align-items: center;
     gap: var(--spacing-8);
-    padding: var(--spacing-40) var(--spacing-16);
+    padding: var(--spacing-8) 0;
     color: var(--semantic-foreground-neutral-quaternary);
-    text-align: center;
+  }
+  .panel-empty > svg {
+    flex: none;
+    width: var(--dimension-20, 20px);
+    height: var(--dimension-20, 20px);
   }
   .panel-empty p {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    font-weight: 600;
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    font-weight: var(--type-list-weight);
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
+  /*
+   * 창 안 목록 행(T16·T14): 행마다 선을 긋지 않고, 포인터를 올린 행 하나만 칠합니다.
+   * 할 일 줄(tasks.css)은 원래 선이 없고, 결정·질문 행은 화면용 줄(log.css)의 아래 선을 창 안에서만 걷습니다.
+   */
+  .margin-panel .log-list > li {
+    border-bottom: 0;
+  }
+  /* 결정 행은 링크 하나가 행 전체, 질문 행은 해결 원·본문·메뉴가 한 줄이라 행(li) 전체를 칠합니다. */
+  .margin-panel .log-list > li:not(.log-question) > .log-row,
+  .margin-panel .log-list > .log-question {
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding-inline: var(--spacing-8);
+    border-radius: var(--radius-8);
+  }
+  .margin-panel .log-list > li:not(.log-question) > .log-row:is(:hover, :focus-visible),
+  .margin-panel .log-list > .log-question:is(:hover, :focus-within) {
+    background: var(--hover-fill);
+  }
+  .margin-panel .log-row strong {
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    font-weight: var(--type-list-weight);
   }
 }

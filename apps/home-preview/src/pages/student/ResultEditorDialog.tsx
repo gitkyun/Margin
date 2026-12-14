@@ -1,6 +1,7 @@
 import { DialogBody } from "@/components/ui/dialog";
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -80,6 +81,7 @@ export function ResultEditorDialog({
   onSaved,
 }: ResultEditorDialogProps) {
   const { data, save } = useWorkspace();
+  const choiceId = useId();
   const form = useSaving();
   const [errors, setErrors] = useState<FieldErrors>({});
   const titleInput = useRef<HTMLInputElement>(null);
@@ -292,8 +294,13 @@ export function ResultEditorDialog({
                 {data.feedback
                   .filter((feedback) => feedback.researchId === researchId)
                   .map((feedback) => (
-                    <label className="student-choice-row" key={feedback.id}>
+                    <label
+                      className="student-choice-row"
+                      key={feedback.id}
+                      htmlFor={`${choiceId}-feedback-${feedback.id}`}
+                    >
                       <Checkbox
+                        id={`${choiceId}-feedback-${feedback.id}`}
                         checked={draft.feedbackIds.includes(feedback.id)}
                         onCheckedChange={(next) =>
                           setDraft((value) =>
@@ -319,8 +326,13 @@ export function ResultEditorDialog({
                 {data.tasks
                   .filter((task) => task.researchId === researchId)
                   .map((task) => (
-                    <label className="student-choice-row" key={task.id}>
+                    <label
+                      className="student-choice-row"
+                      key={task.id}
+                      htmlFor={`${choiceId}-task-${task.id}`}
+                    >
                       <Checkbox
+                        id={`${choiceId}-task-${task.id}`}
                         checked={draft.taskIds.includes(task.id)}
                         onCheckedChange={(next) =>
                           setDraft((value) =>

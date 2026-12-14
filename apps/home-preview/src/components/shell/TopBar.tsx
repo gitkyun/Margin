@@ -17,11 +17,14 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { SHELL_MENUS, isMenuActive } from "./shell-menus";
+import { MiniRecorder } from "../recording/MiniRecorder";
 
 type WorkspaceData = ReturnType<typeof useExperience>["data"];
 
 export interface TopBarProps {
   data: WorkspaceData;
+  /** 메뉴 미리보기의 '내 남은 할 일'을 셀 때 씁니다. */
+  userId: string;
   researchId?: string;
   researchName?: string;
   incomingOnly: boolean;
@@ -33,11 +36,20 @@ export interface TopBarProps {
   onSearch: () => void;
   onNotifications: () => void;
   account: ReactNode;
+  /**
+   * 휴대폰(M1, D21)은 아래 탭이 없어서 홈이 아닌 화면 왼쪽에 '홈으로'를 둡니다.
+   * 넓은 화면은 메뉴가 상단에 있어 이 버튼을 숨깁니다(shell.css).
+   */
+  phoneBack?: boolean;
+  /** 휴대폰에서 연구 도우미 층을 여닫습니다. 넓은 화면은 오른쪽 아이콘 줄에서 엽니다. */
+  assistantOpen?: boolean;
+  onAssistant?: () => void;
 }
 
 /** IA v2 상단 줄(02 §3): 로고 · 연구 이름 · 메뉴 넷 · 찾기 · 만들기 · 알림 · 계정 */
 export function TopBar({
   data,
+  userId,
   researchId,
   researchName,
   incomingOnly,
@@ -46,6 +58,9 @@ export function TopBar({
   onSearch,
   onNotifications,
   account,
+  phoneBack = false,
+  assistantOpen = false,
+  onAssistant,
 }: TopBarProps) {
   const location = useLocation();
   const inResearch = !!researchId && !!researchName;
@@ -57,6 +72,15 @@ export function TopBar({
   return (
     <header className="ia-topbar">
       <div className="ia-topbar-left">
+        {inResearch && phoneBack && (
+          <span className="ia-phone-only">
+            <Button asChild variant="ghost" size="icon-sm">
+              <Link to={`/r/${researchId}`} aria-label={t("홈으로")}>
+                <Icon name="chevron-left" size={20} />
+              </Link>
+            </Button>
+          </span>
+        )}
         <Link
           to={inResearch ? `/r/${researchId}` : "/r"}
           className="brand"
@@ -80,6 +104,7 @@ export function TopBar({
                 menu.label,
                 data,
                 researchId,
+                userId,
               );
               const active = isMenuActive(menu, researchId, location.pathname);
               return (
@@ -107,6 +132,10 @@ export function TopBar({
             })}
           </nav>
         )}
+      </div>
+      {/* D8: 넓은 화면의 녹음 막대는 상단 막대 가운데에 둡니다(휴대폰은 아래 막대). */}
+      <div className="ia-topbar-recorder">
+        <MiniRecorder placement="top" />
       </div>
       <div className="ia-topbar-actions">
         <Hint label={searchLabel} shortcut="⌘K" position="bottom-end">
@@ -146,6 +175,19 @@ export function TopBar({
             {totalUnread > 0 && <i />}
           </button>
         </Hint>
+        {onAssistant && (
+          <span className="ia-phone-only">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("연구 도우미")}
+              aria-pressed={assistantOpen}
+              onClick={onAssistant}
+            >
+              <Icon name="sparkles" size={18} active={assistantOpen} />
+            </Button>
+          </span>
+        )}
         {account}
       </div>
     </header>

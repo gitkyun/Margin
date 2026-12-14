@@ -60,6 +60,32 @@ function readDraftFields(root: HTMLDivElement) {
   );
 }
 
+/** 로그아웃 전에 내려받을 수 있게 입력 칸 내용을 "이름: 값" 줄로 씁니다(O9). */
+function readableFields(root: HTMLElement) {
+  return [
+    ...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      "input, textarea",
+    ),
+  ]
+    .filter(
+      (field) =>
+        !["hidden", "file", "checkbox", "radio", "password"].includes(
+          field.type,
+        ) && field.value.trim(),
+    )
+    .map((field) => {
+      const name = (
+        field.labels?.[0]?.textContent ||
+        field.getAttribute("aria-label") ||
+        ""
+      )
+        .replace(/\s*\*$/, "")
+        .trim();
+      return name ? `${name}: ${field.value.trim()}` : field.value.trim();
+    })
+    .join("\n");
+}
+
 function FormNavigationGuard({
   active,
   busy,
@@ -98,6 +124,10 @@ function FormNavigationGuard({
     dirty: active && dirty,
     busy: active && busy,
     label,
+    exportDraft: () =>
+      root.current
+        ? { title: label, text: readableFields(root.current) }
+        : null,
     onDiscard: () => {
       setDirty(false);
       onDiscard();

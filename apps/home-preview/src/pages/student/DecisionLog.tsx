@@ -50,7 +50,7 @@ export function DecisionLog({ entries, researchId }: DecisionLogProps) {
           <small>
             {meeting ? (
               <Link
-                to={`/r/${researchId}/meetings/${meeting.id}?tab=questions`}
+                to={`/r/${researchId}/meetings/${meeting.id}?tab=organize`}
               >
                 {meeting.title}
                 {meeting.date && (

@@ -23,6 +23,7 @@ export function withoutNewReview(search: string): string {
   const params = new URLSearchParams(search);
   params.delete("new");
   params.delete("result");
+  params.delete("manuscript");
   const query = params.toString();
   return query ? `?${query}` : "";
 }
@@ -35,13 +36,18 @@ export function withoutNewReview(search: string): string {
 export function ReviewCreateHost({ researchId }: { researchId: string }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [request, setRequest] = useState<{ ids: string[]; at: number } | null>(
-    null,
-  );
+  const [request, setRequest] = useState<{
+    ids: string[];
+    versionId?: string;
+    researchId: string;
+    at: number;
+  } | null>(null);
   useEffect(() => {
     const ids = newReviewRequest(location.search);
     if (!ids) return;
-    setRequest({ ids, at: Date.now() });
+    const versionId =
+      new URLSearchParams(location.search).get("manuscript") || undefined;
+    setRequest({ ids, versionId, researchId, at: Date.now() });
     navigate(
       {
         pathname: location.pathname,
@@ -51,7 +57,7 @@ export function ReviewCreateHost({ researchId }: { researchId: string }) {
       { replace: true, state: location.state },
     );
   }, [location.search, researchId]);
-  if (!request) return null;
+  if (!request || request.researchId !== researchId) return null;
   return (
     <Suspense fallback={null}>
       <ReviewComposeDialog
@@ -59,6 +65,7 @@ export function ReviewCreateHost({ researchId }: { researchId: string }) {
         researchId={researchId}
         open
         initialResultIds={request.ids}
+        initialVersionId={request.versionId}
         onClose={() => setRequest(null)}
         onWriteResult={() => {
           const next = new URLSearchParams(location.search);

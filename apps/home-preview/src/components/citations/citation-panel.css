@@ -1,5 +1,6 @@
 @layer margin {
   .citation-panel {
+    container: citation / inline-size;
     display: flex;
     min-height: 100%;
     flex-direction: column;
@@ -8,27 +9,7 @@
     line-height: var(--typography-label1-lineHeight);
   }
 
-  /* 머리는 번역·자료 옆 창과 같은 높이·글자 크기로 맞춥니다. */
-  .citation-panel-head {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    min-height: 52px;
-    padding: var(--spacing-8) var(--spacing-12) var(--spacing-8) var(--spacing-16);
-    border-bottom: 1px solid var(--line);
-    background: var(--surface);
-  }
-
-  .citation-panel-head h2 {
-    flex: 1;
-    margin: 0;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    font-weight: 700;
-  }
+  /* 머리는 옆 창 공통 규격(.panel-head, margin-panel.css)을 씁니다. */
 
   .citation-panel-body {
     display: flex;
@@ -149,6 +130,15 @@
     gap: var(--spacing-12);
   }
 
+  @container citation (width < 23rem) {
+    .citation-fields > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-2);
+    }
+    .citation-fields > div + div {
+      margin-top: var(--spacing-6);
+    }
+  }
   .citation-fields dt {
     color: var(--text-secondary);
     font-weight: 600;

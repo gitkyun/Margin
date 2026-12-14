@@ -22,6 +22,7 @@ import {
   type WorkspaceData,
 } from "./domain";
 import { localizeServerMessage } from "@/lib/server-messages";
+import { reviewRequestId } from "@/lib/manuscript-hint";
 import { aiErrorMessage, readRetryAfter } from "@/lib/ai-errors";
 import {
   normalizeRoadmap,
@@ -147,16 +148,36 @@ export async function rpc<T>(
 export async function loadConnected(): Promise<WorkspaceData> {
   // 공유가 중지돼 볼 수 없는 검토 요청에 담긴 수정 결과(QA-32). 함수가 아직 배포되지
   // 않았거나 실패해도 기록 불러오기는 막지 않아요.
-  const [data, hiddenReviewResults] = await Promise.all([
+  const [initial, hiddenReviewResults] = await Promise.all([
     rpc<WorkspaceData>("rms_bootstrap"),
     rpc<HiddenReviewResult[]>("rms_hidden_review_results").catch(() => []),
   ]);
+  // 첫 원고 링크를 처음 연 교수님: 받는 주소와 계정 이메일이 같을 때만 서버가 요청을 이 계정에 잇는다.
+  // 일반 화면과 이미 보이는 검토에는 추가 호출이 없다. 주소만으로 권한을 만들지 않는다.
+  const id = reviewRequestId(window.location.pathname);
+  const claim =
+    id && !initial.reviews?.some((review) => review.id === id)
+      ? await rpc<string>("rms_claim_manuscript", { p_request_id: id }).catch(
+          () => "unavailable",
+        )
+      : null;
+  const data =
+    claim === "claimed" ? await rpc<WorkspaceData>("rms_bootstrap") : initial;
   return {
     ...emptyWorkspace(),
     ...data,
     hiddenReviewResults: Array.isArray(hiddenReviewResults)
       ? hiddenReviewResults
       : [],
+    // 열 수 없는 이유. 주소가 다르면 "다른 이메일로 요청됐어요"를 보여 줘요(07 3-1의 8).
+    ...(id && claim && claim !== "claimed"
+      ? {
+          reviewAccess: {
+            requestId: id,
+            reason: claim === "mismatch" ? "mismatch" : "unavailable",
+          } as const,
+        }
+      : {}),
   };
 }
 export class UploadConnectionError extends Error {

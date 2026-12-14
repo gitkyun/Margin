@@ -16,6 +16,7 @@ import { ThemeProvider } from "./lib/theme";
 import { MarginToaster } from "./components/ui/toaster";
 import { NavigationGuardProvider } from "./lib/navigation-guard";
 import { installFormValidation } from "./lib/form-validation";
+import { installUiScale } from "./lib/ui-scale";
 import "@montage-ui/core/theme.css";
 import "./styles.css";
 import "./design/tokens.css";
@@ -44,6 +45,7 @@ const router = createBrowserRouter([
   },
 ]);
 installFormValidation();
+installUiScale();
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={client}>
@@ -67,3 +69,5 @@ import "./components/brand/brand.css";
 
 // Montage·외부 부품 조정은 레이어 밖이라 마지막에 불러옵니다.
 import "./design/montage.css";
+// 토스 테마 값(D23)은 모든 스타일 뒤에서 같은 이름의 변수를 덮어씁니다.
+import "./design/toss-theme.css";

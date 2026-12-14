@@ -1,12 +1,13 @@
 /*
- * 마진 토큰 별칭 — 이 파일이 앱 색·그림자 변수의 유일한 출처입니다.
+ * 마진 토큰 별칭: 앱 색·그림자 별칭의 이름과 연결을 정하는 곳입니다.
  *
  * 값은 모두 Montage 4.2.0 공식 CSS 변수(@montage-ui/core/theme.css)를 가리킵니다.
  * Montage가 html[data-theme='dark']에서 시맨틱 변수를 바꿉니다.
  * 새 화면은 별칭 대신 --semantic-* 변수나 Montage 컴포넌트를 바로 씁니다.
  * 별칭 목록과 제거 계획은 docs/design/migration.md에 있습니다.
  *
- * 금지: hex 색상표 만들기, 다른 파일에 다크 전용 색 블록 추가하기.
+ * 토스 테마 값(D23)은 design/toss-theme.css 한 곳에서 이 별칭과 Montage 의미 변수를 덮어씁니다.
+ * 금지: 화면 CSS에 hex 색상표 만들기, toss-theme.css 밖에 다크 전용 색 블록 추가하기.
  */
 :root {
   /* 움직임 3단계(docs/design/patterns.md §3). Montage에는 움직임 토큰이 없습니다. */
@@ -89,6 +90,11 @@
   --field-height-toolbar: 40px;
   --field-radius-toolbar: var(--radius-12);
   --rail-width: 238px;
+  /* 본문 판 최대 폭(홈 896, 그 밖 1120). 큰 화면에서는 아래 배율 블록이 함께 키웁니다. */
+  --home-max-width: 896px;
+  --workspace-max-width: 1120px;
+  /* 큰 화면 배율 기본값. lib/ui-scale.ts가 html 인라인 스타일로 1~2.5를 덮어씁니다(D11). */
+  --ui-scale: 1;
   --shell-gap: var(--spacing-14);
   /* 국소 겹침 → 고정 탐색 → 앱 알림 → 포털 → 테마 전환 */
   --z-behind: -1;
@@ -105,6 +111,51 @@
   --z-context-menu: 1000;
   /* Montage 대화상자(1300)는 원본 토큰을 사용합니다. */
   --z-theme-transition: 9999;
+}
+
+/*
+ * 큰 화면 배율(D11, 07 10절). lib/ui-scale.ts가 html에 --ui-scale(1~2.5)과 data-ui-wide를 적습니다.
+ * 04 결정안 6절대로 화면을 그림처럼 늘리지 않고(transform·zoom 없음), 글자(rem)·간격·치수 토큰과
+ * 본문 최대 폭이 같은 배율을 씁니다. 레일·옆 창 폭은 shell.css가 같은 값을 씁니다.
+ * CSS zoom은 메뉴 위치 계산(Floating UI)과 100dvh 높이를 두 번 키워 쓰지 않습니다(2026-12-13 측정).
+ * 인쇄·PDF 저장은 화면 배율과 나눕니다.
+ */
+@media screen {
+  html[data-ui-wide] {
+    font-size: calc(100% * var(--ui-scale));
+    --spacing-2: calc(2px * var(--ui-scale));
+    --spacing-4: calc(4px * var(--ui-scale));
+    --spacing-6: calc(6px * var(--ui-scale));
+    --spacing-8: calc(8px * var(--ui-scale));
+    --spacing-10: calc(10px * var(--ui-scale));
+    --spacing-12: calc(12px * var(--ui-scale));
+    --spacing-14: calc(14px * var(--ui-scale));
+    --spacing-16: calc(16px * var(--ui-scale));
+    --spacing-20: calc(20px * var(--ui-scale));
+    --spacing-24: calc(24px * var(--ui-scale));
+    --spacing-32: calc(32px * var(--ui-scale));
+    --spacing-40: calc(40px * var(--ui-scale));
+    --spacing-48: calc(48px * var(--ui-scale));
+    --spacing-56: calc(56px * var(--ui-scale));
+    --spacing-64: calc(64px * var(--ui-scale));
+    --spacing-72: calc(72px * var(--ui-scale));
+    --spacing-80: calc(80px * var(--ui-scale));
+    --dimension-12: calc(12px * var(--ui-scale));
+    --dimension-14: calc(14px * var(--ui-scale));
+    --dimension-16: calc(16px * var(--ui-scale));
+    --dimension-18: calc(18px * var(--ui-scale));
+    --dimension-20: calc(20px * var(--ui-scale));
+    --dimension-24: calc(24px * var(--ui-scale));
+    --dimension-28: calc(28px * var(--ui-scale));
+    --dimension-32: calc(32px * var(--ui-scale));
+    --dimension-36: calc(36px * var(--ui-scale));
+    --dimension-40: calc(40px * var(--ui-scale));
+    --dimension-48: calc(48px * var(--ui-scale));
+    --dimension-56: calc(56px * var(--ui-scale));
+    --dimension-64: calc(64px * var(--ui-scale));
+    --home-max-width: calc(896px * var(--ui-scale));
+    --workspace-max-width: calc(1120px * var(--ui-scale));
+  }
 }
 
 /* Montage 높이 단계(xsmall~xlarge)를 SEED 세 단계로 묶어요. Montage 부품도 같은 기준을 따라요. */

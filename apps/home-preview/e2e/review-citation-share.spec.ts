@@ -60,6 +60,7 @@ async function open(page: Page, width: number) {
     return { ...WORKSPACE.reviews[0], id: WORKSPACE.reviews[0].id };
   });
   await page.goto(`${base}/reviews?new=1`);
+  await page.getByRole("button", {name: /수정 결과.*지난 의견/}).click();
   const dialog = page.getByRole("dialog", { name: "교수님께 보내기" });
   await dialog.getByRole("textbox", { name: "검토 요청 제목" }).fill("비교표 검토");
   // 검토할 교수는 지난 요청의 교수로 미리 골라져 있어요.
@@ -74,6 +75,7 @@ async function open(page: Page, width: number) {
 
 test("인용 점검 요약은 켜지 않으면 보내지 않는다", async ({ page }) => {
   const { created, preview } = await open(page, 1440);
+  await expect(preview.locator("dl dd").last()).not.toContainText("인용 점검 요약");
   await expect(
     preview.getByRole("checkbox", { name: /인용 점검 요약 함께 보내기/ }),
   ).not.toBeChecked();
@@ -92,6 +94,7 @@ for (const [width, theme] of [
     await preview
       .getByRole("checkbox", { name: /인용 점검 요약 함께 보내기/ })
       .click();
+    await expect(preview.locator("dl dd").last()).toContainText("인용 점검 요약");
     // 일치한 항목은 고를 수 없고, 확인이 필요한 항목만 목록에 나옵니다.
     await expect(preview.locator(".review-pick-row").filter({ hasText: "Reading study" })).toHaveCount(0);
     await preview

@@ -123,6 +123,18 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
     ).toBe("false");
   });
 
+  it("상시 도구의 순서가 고정되고 인용은 마지막에 추가된다", () => {
+    const tabs = contextualRailItems({ pathname: "/r/a/docs/w/doc", pdf: false });
+    render(
+      <MemoryRouter>
+        <SideRail researchId="a" onTab={() => {}} contextualItems={tabs} />
+      </MemoryRouter>,
+    );
+    expect(items().slice(0, 5).map((i) => i.textContent)).toEqual([
+      "도우미", "할 일", "결정·질문", "자료", "인용",
+    ]);
+  });
+
   it("PDF가 열렸을 때만 문맥형 논문 번역·요약 탭을 나타낸다", () => {
     const opened: string[] = [];
     const { rerender } = render(

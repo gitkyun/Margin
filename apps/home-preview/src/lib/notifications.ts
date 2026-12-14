@@ -19,6 +19,8 @@ export interface ReviewNotification {
   title: string;
   message: string;
   excerpt?: string;
+  /** 교수님이 의견을 남길 때 읽던 쪽. '의견 보기'가 그 쪽을 엽니다(07 3-1의 10). */
+  page?: number;
   tone: "amber" | "green" | "blue";
   createdAt: string;
   readAt?: string;
@@ -68,7 +70,7 @@ export function reviewNotifications(
     round: ReviewRound,
     details: Pick<
       ReviewNotification,
-      "id" | "kind" | "message" | "excerpt" | "tone" | "createdAt"
+      "id" | "kind" | "message" | "excerpt" | "page" | "tone" | "createdAt"
     >,
   ) => {
     const permittedRequest = permitted.get(round.requestId);
@@ -96,8 +98,11 @@ export function reviewNotifications(
       add(round, {
         id: `round:${round.id}`,
         kind: "round",
-        message:
-          round.number > 1
+        message: permission.request.firstManuscript
+          ? round.number > 1
+            ? t("다시 검토를 요청한 원고가 있어요.")
+            : t("검토할 첫 원고가 있어요.")
+          : round.number > 1
             ? t("다시 확인을 요청한 수정 결과가 있어요.")
             : t("검토할 수정 결과가 있어요."),
         tone: "blue",
@@ -106,18 +111,31 @@ export function reviewNotifications(
     if (permission.owner) {
       for (const response of data.responses.filter(
         (r) => r.roundId === round.id && r.userId !== user.id,
-      ))
+      )) {
+        // 첫 원고의 1차만 원고 말로 알리고, 다시 보낸 차수부터는 수정본 말로 알려요(07 2절).
+        const manuscript =
+          !!permission.request.firstManuscript && round.number === 1;
+        const page =
+          response.result === "changes_requested" ? response.page : undefined;
         add(round, {
           id: `response:${response.id}`,
           kind: "response",
           message:
             response.result === "changes_requested"
-              ? keepParticle(t("교수님이 ‘추가 수정 필요’를 남겼어요."))
-              : keepParticle(t("교수님이 ‘수정 내용 확인’을 남겼어요.")),
+              ? manuscript
+                ? page
+                  ? t("교수님이 {page}쪽에 의견을 남겼어요.", { page })
+                  : t("교수님이 원고에 의견을 남겼어요.")
+                : keepParticle(t("교수님이 ‘추가 수정 필요’를 남겼어요."))
+              : manuscript
+                ? t("교수님이 원고를 확인했어요.")
+                : keepParticle(t("교수님이 ‘수정 내용 확인’을 남겼어요.")),
           excerpt: response.comment || undefined,
+          ...(page ? { page } : {}),
           tone: response.result === "changes_requested" ? "amber" : "green",
           createdAt: response.updatedAt,
         });
+      }
     }
     for (const comment of data.comments.filter(
       (c) => c.roundId === round.id && c.userId !== user.id && !c.deletedAt,
@@ -145,7 +163,8 @@ export function reviewNotifications(
 }
 
 export function notificationHref(event: ReviewNotification): string {
-  return `/reviews/${event.requestId}?item=${event.itemId}&round=${event.roundId}`;
+  const page = event.page ? `&page=${event.page}` : "";
+  return `/reviews/${event.requestId}?item=${event.itemId}&round=${event.roundId}${page}`;
 }
 
 export function activityEnabled(

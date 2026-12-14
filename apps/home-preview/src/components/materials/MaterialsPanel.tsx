@@ -261,8 +261,8 @@ export function MaterialsPanel({
           }}
         />
       )}
-      <header className="materials-panel-head">
-        <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("원고")}</h2>
+      <header className="materials-panel-head panel-head">
+        <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("자료")}</h2>
         {/* 12-03 토스증권식: 추가·가져오기 기능은 머리 줄 + 메뉴 하나에 모아요. */}
         <DropdownMenu>
           <DropdownMenuTrigger>
@@ -311,7 +311,7 @@ export function MaterialsPanel({
           variant="ghost"
           size="icon-sm"
           className="ia-panel-close"
-          aria-label={t("원고 창 닫기")}
+          aria-label={t("자료 창 닫기")}
           onClick={onClose}
         >
           <Icon name="close" size={18} />
@@ -394,8 +394,8 @@ export function MaterialsPanel({
             className="materials-panel-search"
             width="100%"
             value={query}
-            aria-label={t("원고에서 찾기")}
-            placeholder={t("원고에서 찾기")}
+            aria-label={t("자료에서 찾기")}
+            placeholder={t("자료에서 찾기")}
             onChange={(event) => setQuery(event.target.value)}
           />
         )}
@@ -420,7 +420,12 @@ export function MaterialsPanel({
                       <MaterialBibliography material={row.material} />
                     </span>
                   ) : <span className="materials-panel-row-title">{row.title}</span>}
-                  <small>{sinceLabel(row.updatedAt)}</small>
+                  <small className="material-row-meta">
+                    {row.kind === "material" && row.latest && (
+                      <span>v{row.latest.number}</span>
+                    )}
+                    <span>{sinceLabel(row.updatedAt)}</span>
+                  </small>
                   <span className="sr-only">
                     {row.kind === "writing" ? t("글") : t("자료")}
                   </span>

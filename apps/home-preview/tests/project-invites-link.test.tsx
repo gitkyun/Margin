@@ -74,6 +74,12 @@ it("메일 없이 초대 링크를 만들고, 만든 링크를 복사할 수 있
     screen.getByText("person@example.test 초대 링크를 만들었어요."),
   ).toBeTruthy();
   expect(screen.getByRole("button", { name: "링크 복사" })).toBeTruthy();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "링크 복사" }));
+  });
+  const manual = screen.getByLabelText("초대 링크를 직접 복사해 주세요.") as HTMLInputElement;
+  expect(manual.readOnly).toBe(true);
+  expect(manual.value).toBe("https://x.test/join?token=t");
   expect(document.body.textContent).not.toMatch(/메일을? ?보내|발송/);
 });
 

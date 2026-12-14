@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyWorkspace, type WorkspaceData } from "./domain";
-import { buildWeek, seoulTodayKey, shiftDay, weekKeys } from "./week-strip";
+import { addDays, todayKey } from "./datetime";
+import { buildWeek, weekKeys } from "./week-strip";
 
 const R = "r1";
 
@@ -60,13 +61,13 @@ describe("week strip dates", () => {
   });
 
   it("shifts days across month ends without a time-zone slip", () => {
-    expect(shiftDay("2026-11-30", 1)).toBe("2026-12-01");
-    expect(shiftDay("2026-03-01", -1)).toBe("2026-02-28");
+    expect(addDays("2026-11-30", 1)).toBe("2026-12-01");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
   });
 
   it("reads today in Seoul time", () => {
     // 2026-11-09 23:30 UTC is already 11-10 in Seoul.
-    expect(seoulTodayKey(new Date("2026-11-09T23:30:00Z"))).toBe("2026-11-10");
+    expect(todayKey(new Date("2026-11-09T23:30:00Z"))).toBe("2026-11-10");
   });
 });
 

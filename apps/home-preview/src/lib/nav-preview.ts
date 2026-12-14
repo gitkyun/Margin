@@ -1,6 +1,12 @@
 import { t } from "./i18n";
-import { formatDate, relativeDay, type WorkspaceData } from "./domain";
+import {
+  formatDate,
+  kstToday,
+  relativeDay,
+  type WorkspaceData,
+} from "./domain";
 import { selectNextMeeting } from "./home-meeting";
+import { myRemainingTasks } from "./task-groups";
 
 export type NavPreview = { title: string; detail: string };
 
@@ -13,6 +19,7 @@ export type PreviewData = Pick<
   | "materials"
   | "reviews"
   | "milestones"
+  | "members"
 >;
 
 type Scoped = { researchId: string; deletedAt?: string };
@@ -26,10 +33,7 @@ function meetingDetail(
   meetings: WorkspaceData["meetings"],
   today: Date,
 ): string {
-  const todayKey = today.toLocaleDateString("en-CA", {
-    timeZone: "Asia/Seoul",
-  });
-  const next = selectNextMeeting(meetings, null, todayKey);
+  const next = selectNextMeeting(meetings, null, kstToday(today));
   if (!next) return t("예정된 미팅이 없어요.");
   if (!next.date) return t("다음 미팅 · 날짜 미정");
   return t("다음 미팅 {date} · {relative}", {
@@ -47,14 +51,15 @@ export function navPreview(
   label: string,
   data: PreviewData,
   researchId: string,
+  userId: string,
   today: Date = new Date(),
 ): NavPreview | null {
   const mine = inResearch(researchId);
   const summary = (detail: string): NavPreview => ({ title: label, detail });
   switch (path) {
     case "": {
-      const open = mine(data.tasks).filter((task) => task.status !== "done");
-      return summary(t("남은 할 일 {count}개", { count: open.length }));
+      const open = myRemainingTasks(data, researchId, userId);
+      return summary(t("내 남은 할 일 {count}개", { count: open.length }));
     }
     case "planning": {
       const planned = mine(data.milestones).filter(

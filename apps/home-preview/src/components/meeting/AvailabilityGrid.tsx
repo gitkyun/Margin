@@ -1,6 +1,6 @@
-import { dateLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import type { MeetingPoll } from "@/lib/domain";
-import { timeParts } from "@/lib/time-format";
+import { clockKey, dateKey, formatInstant, formatTime } from "@/lib/datetime";
 import AISchedule, {
   type ScheduleSlot,
 } from "@/components/kokonut/ai-schedule";
@@ -13,6 +13,12 @@ export interface AvailabilityGridProps {
   describedBy?: string;
 }
 
+/** 한국 시간 시각을 시 단위 소수로(14:30 → 14.5) */
+function hourOf(value: string): number {
+  const [hour, minute] = clockKey(value).split(":").map(Number);
+  return hour + minute / 60;
+}
+
 /** Kokonut AI Schedule 원본 카드에 실제 후보·참여자 응답을 연결합니다. */
 export function AvailabilityGrid({
   poll,
@@ -22,22 +28,18 @@ export function AvailabilityGrid({
   describedBy,
 }: AvailabilityGridProps) {
   const total = poll.participants.length;
+  // 공동 일정이라 기기와 관계없이 한국 시간으로 보여 줘요(D24, lib/datetime).
   const slots: ScheduleSlot[] = poll.options.map((option) => {
-    const start = new Date(option.start),
-      end = new Date(option.end);
-    const at: [number, number] = [
-      start.getHours() + start.getMinutes() / 60,
-      end.getHours() + end.getMinutes() / 60,
-    ];
+    const at: [number, number] = [hourOf(option.start), hourOf(option.end)];
     const count = poll.participants.filter((person) =>
       person.available.includes(option.id),
     ).length;
     return {
       id: option.id,
-      weekday: start.toLocaleDateString(dateLocale(), { weekday: "short" }),
-      month: start.toLocaleDateString(dateLocale(), { month: "short" }),
-      day: start.getDate(),
-      time: `${start.toLocaleTimeString(dateLocale(), timeParts())} – ${end.toLocaleTimeString(dateLocale(), timeParts())}`,
+      weekday: formatInstant(option.start, { weekday: "short" }),
+      month: formatInstant(option.start, { month: "short" }),
+      day: Number(dateKey(option.start).slice(8, 10)),
+      time: `${formatTime(option.start)} – ${formatTime(option.end)}`,
       at,
       you: available.includes(option.id) ? [] : [at],
       them: count === total ? [] : [at],
@@ -52,7 +54,7 @@ export function AvailabilityGrid({
         slots={slots}
         title={poll.title}
         duration={t("시간 조율")}
-        timezone={Intl.DateTimeFormat().resolvedOptions().timeZone}
+        timezone={t("한국 시간")}
         with={{
           name: t("참여자 {count}명", { count: total }),
           initials: String(total),

@@ -771,12 +771,12 @@ test("예전 연구 도우미 주소는 화면을 옮기지 않고 사이드 창
   expect(errors).toEqual([]);
 });
 
-test("휴대폰 아래 탭의 연구 도우미는 화면을 옮기지 않고 창을 여닫는다(IA v2 02 §6)", async ({
+test("휴대폰 위 막대의 연구 도우미는 화면을 옮기지 않고 창을 여닫는다(IA v2 02 §6, D21 M1)", async ({
   page,
 }) => {
   const { errors } = await open(page, 390, 844, 0, `/r/${RESEARCH_ID}/tasks`);
   const tab = page
-    .getByRole("navigation", { name: "주요 메뉴" })
+    .locator(".ia-topbar")
     .getByRole("button", { name: "연구 도우미" });
   await expect(tab).toHaveAttribute("aria-pressed", "false");
   await tab.click();

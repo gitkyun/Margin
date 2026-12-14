@@ -245,7 +245,7 @@
     position: relative;
     display: block;
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--surface);
     padding: 14px 16px 10px;
     transition: border-color var(--motion-duration-micro) ease;
@@ -431,7 +431,7 @@
   .roadmap-diagram {
     height: min(64dvh, 560px);
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     overflow: hidden;
     background: var(--surface-muted);
     position: relative;
@@ -575,7 +575,7 @@
   /* ── 미팅 녹음 (팟캐스트 재생 카드) ───────────────────── */
   .recording-panel {
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--surface);
     padding: 16px;
     display: flex;
@@ -583,7 +583,47 @@
     gap: 14px;
   }
   .memo-surface > .recording-panel {
-    margin-bottom: 22px;
+    margin-bottom: var(--spacing-20);
+    padding: 0 0 var(--spacing-16);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-0);
+    gap: var(--spacing-12);
+  }
+  /* 대기 중에는 같은 줄에 놓고, 복구·오류 안내는 온전한 한 줄을 씁니다. */
+  .memo-surface > .recording-panel:has(> .recording-start) {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .memo-surface > .recording-panel:has(> .recording-start) > :not(.section-heading, .recording-start) {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .memo-surface .recording-start {
+    flex: 1 1 280px;
+    justify-content: flex-end;
+    min-width: 0;
+    padding: 0;
+    gap: var(--spacing-12);
+    background: transparent;
+    border: 0;
+  }
+  .memo-surface .recording-start-actions {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .memo-surface .recording-start .student-choice-row {
+    margin: 0;
+  }
+  @container meeting (max-width: 539px) {
+    .memo-surface .recording-start {
+      flex-basis: 100%;
+      justify-content: flex-start;
+    }
+  }
+  .memo-surface .recording-panel .section-heading {
+    margin-bottom: 0;
   }
   .recording-panel > .section-heading {
     display: flex;

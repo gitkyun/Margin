@@ -1,6 +1,7 @@
 import { MaterialBibliography } from "@/components/materials/WorkCard";
 import { PdfBibliography } from "@/components/materials/ReferenceLookup";
-import { dateLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatDate } from "@/lib/datetime";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Popover } from "radix-ui";
@@ -44,7 +45,8 @@ function byteSize(bytes: number) {
 /**
  * 자료 보기(W3) 머리(IA v2 05 §4): 제목 · 종류 배지 · 버전 고르기 |
  * [새 버전 올리기] [⋯]. 머리 행동은 보조 하나 + 더보기(DR-DENS-02, QA-14)라
- * [정보](정보 열이 접혔을 때)와 [내려받기]는 ⋯ 안에 있어요. 정보는 ⋯ 자리에서 같은 팝오버로 열려요.
+ * [정보](정보 열이 접혔을 때), [내려받기], [이 PDF로 검토 요청]은 ⋯ 안에 있어요.
+ * 정보는 ⋯ 자리에서 같은 팝오버로 열려요. 휴대폰은 검토 요청을 PDF 아래 줄에 둡니다(D22 시안 B-3).
  */
 export function MaterialHeader({
   material,
@@ -58,6 +60,7 @@ export function MaterialHeader({
   onMove,
   archived,
   onArchive,
+  onReview,
   info,
 }: {
   material: Material;
@@ -72,6 +75,8 @@ export function MaterialHeader({
   /** 보관한 자료를 주소로 열었을 때는 ⋯에 '복원'을 둡니다. */
   archived: boolean;
   onArchive: () => void;
+  /** 고른 버전이 PDF이고 검토 요청을 만들 수 있을 때: 그 파일을 골라 둔 검토 요청 창을 엽니다(D18 ②). */
+  onReview?: () => void;
   info: ReactNode;
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
@@ -127,8 +132,8 @@ export function MaterialHeader({
                 }}
               >
                 <DropdownMenuTrigger>
-                  <Button variant="outline" size="icon" aria-label={t("자료 메뉴")}>
-                    <Icon name="more" size={16} />
+                  <Button variant="ghost" size="icon-sm" aria-label={t("자료 메뉴")}>
+                    <Icon name="more" size={18} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -144,7 +149,13 @@ export function MaterialHeader({
                       {t("내려받기")}
                     </DropdownMenuItem>
                   )}
-                  {(infoInMenu || selected) && <DropdownMenuSeparator />}
+                  {onReview && (
+                    <DropdownMenuItem onSelect={onReview}>
+                      <Icon name="send" size={16} />
+                      {t("이 PDF로 검토 요청")}
+                    </DropdownMenuItem>
+                  )}
+                  {(infoInMenu || selected || onReview) && <DropdownMenuSeparator />}
                   <DropdownMenuItem onSelect={onEdit}>
                     {t("정보 편집")}
                   </DropdownMenuItem>
@@ -201,10 +212,6 @@ export function MaterialInfo({
           meeting.versionIds.includes(selected.id) && !meeting.archivedAt,
       )
     : [];
-  const day = new Intl.DateTimeFormat(dateLocale(), {
-    month: "long",
-    day: "numeric",
-  });
   const latestVersion = versions[0];
   const viewingOlder =
     !!latestVersion && !!selected && selected.id !== latestVersion.id;
@@ -241,7 +248,7 @@ export function MaterialInfo({
                 >
                   <strong>v{version.number}</strong>
                   <span>
-                    {day.format(new Date(version.createdAt))} ·{" "}
+                    {formatDate(version.createdAt, { month: "long", day: "numeric" })} ·{" "}
                     {byteSize(version.size)}
                   </span>
                   {selected?.id === version.id && (

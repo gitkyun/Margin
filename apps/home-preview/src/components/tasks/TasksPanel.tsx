@@ -11,7 +11,8 @@ import { useWorkspace } from "@/lib/workspace";
 import { useTaskCompletion } from "@/lib/use-task-completion";
 import { seoulToday } from "@/lib/home-meeting";
 import { friendlyError } from "@/lib/supabase";
-import { groupTasks, taskSource } from "@/lib/task-groups";
+import { writingDocumentId } from "@/lib/side-panel";
+import { groupTasks, taskSource, taskReviewExcerpt } from "@/lib/task-groups";
 import { documentTasks } from "@/lib/doc-margin";
 import { recordBase, type Task } from "@/lib/domain";
 import { QuickTaskInput, TaskRow } from "./TaskRow";
@@ -49,7 +50,7 @@ export function TasksPanel({
         completion.held.has(task.id) ||
         completion.recent.has(task.id)),
   );
-  const documentId = pathname.match(/\/docs\/w\/([^/]+)\/?$/)?.[1];
+  const documentId = writingDocumentId(pathname);
   const activeDocument = data.documents.find(
     (doc) => doc.researchId === researchId && doc.id === documentId && !doc.archivedAt,
   );
@@ -97,7 +98,8 @@ export function TasksPanel({
       key={task.id}
       task={task}
       today={today}
-      source={taskSource(task, feedback, meetings)}
+      source={taskSource(task, feedback, meetings, data)}
+      excerpt={taskReviewExcerpt(task, data)}
       completion={completion}
       rowMotion={rowMotion}
     />
@@ -105,7 +107,7 @@ export function TasksPanel({
 
   return (
     <section className="tasks-panel" aria-labelledby="tasks-panel-heading">
-      <header className="tasks-panel-head">
+      <header className="tasks-panel-head panel-head">
         <h2 id="tasks-panel-heading">{t("할 일")}</h2>
         <Button
           variant="ghost"
@@ -183,7 +185,7 @@ export function TasksPanel({
       )}
       {!open.length && (
         <div className="panel-empty">
-          <Icon name="tasks" size={24} variant="fill" />
+          <Icon name="tasks" size={20} variant="fill" />
           <p>{t("남은 할 일이 없어요.")}</p>
         </div>
       )}

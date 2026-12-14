@@ -1,3 +1,5 @@
+import type { ReviewNotification } from "./notifications";
+import { daysBetween } from "./datetime";
 import { isHandled } from "./doc-margin";
 import type {
   Feedback,
@@ -14,18 +16,13 @@ import { reviewListProgress } from "./review-progress";
  * 화면은 "다음 미팅까지 며칠 · 가져갈 것 · 지난번 말씀" 세 가지만 보여 줍니다.
  */
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 /** 오늘(YYYY-MM-DD)부터 미팅 날까지 남은 날. 날짜가 없으면 null. */
 export function daysUntil(
   date: string | null | undefined,
   today: string,
 ): number | null {
   if (!date) return null;
-  const target = Date.parse(`${date.slice(0, 10)}T00:00:00Z`);
-  const base = Date.parse(`${today.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(target) || Number.isNaN(base)) return null;
-  return Math.round((target - base) / DAY_MS);
+  return daysBetween(today, date);
 }
 
 /** 다음 미팅 바로 전에 끝난 기록. 다음 미팅이 없으면 가장 최근에 끝난 기록입니다. */
@@ -65,13 +62,14 @@ export function meetingOrdinal(meeting: Meeting, meetings: Meeting[]): number {
   return index < 0 ? ordered.length + 1 : index + 1;
 }
 
+/** 가져갈 것 한 줄. `ready`는 준비함 표시(미팅의 preparedIds)이고 할 일 완료와는 따로예요. */
 export type CarryItem =
-  | { kind: "task"; id: string; title: string; done: boolean; task: Task }
+  | { kind: "task"; id: string; title: string; ready: boolean; task: Task }
   | {
       kind: "question";
       id: string;
       title: string;
-      done: boolean;
+      ready: boolean;
       question: Question;
     };
 
@@ -81,6 +79,7 @@ export function carryItems(
   tasks: Task[],
   questions: Question[],
 ): CarryItem[] {
+  const prepared = new Set(next.preparedIds ?? []);
   const items: CarryItem[] = [];
   for (const id of next.taskIds) {
     const task = tasks.find((item) => item.id === id && !item.archivedAt);
@@ -89,7 +88,7 @@ export function carryItems(
         kind: "task",
         id,
         title: task.title,
-        done: task.status === "done",
+        ready: prepared.has(id),
         task,
       });
   }
@@ -102,11 +101,23 @@ export function carryItems(
         kind: "question",
         id,
         title: question.text,
-        done: question.status === "resolved",
+        ready: prepared.has(id),
         question,
       });
   }
   return items;
+}
+
+/** 준비함 표시를 켜거나 끈 미팅. 가져갈 목록에서 빠진 id는 함께 지웁니다. */
+export function togglePrepared(meeting: Meeting, id: string): Meeting {
+  const live = new Set([...meeting.taskIds, ...meeting.questionIds]);
+  const current = (meeting.preparedIds ?? []).filter((item) => live.has(item));
+  return {
+    ...meeting,
+    preparedIds: current.includes(id)
+      ? current.filter((item) => item !== id)
+      : [...current, id],
+  };
 }
 
 export type SaidState = "reflected" | "held" | "unchanged" | "left";
@@ -155,7 +166,7 @@ export function homeTasks(tasks: Task[], carryIds: string[]): Task[] {
 }
 
 export type SentState =
-  "reply" | "changes" | "confirmed" | "partial" | "read" | "waiting";
+  "reply" | "changes" | "confirmed" | "partial" | "waiting";
 
 export interface SentItem {
   request: ReviewRequest;
@@ -164,12 +175,14 @@ export interface SentItem {
   state: SentState;
   /** 내가 아직 안 본 교수님 응답·댓글 수 */
   replies: number;
+  /** 가장 최근 차수(없으면 1). 응답 문구가 차수에 따라 달라요(responseLabelsFor). */
+  round: number;
 }
 
 /**
  * 홈 '교수님께 보낸 것' 카드(프레임 993:285 아래 카드). 초안은 빼고 최근에 보낸 순.
  * 안 본 답장이 있으면 답장, 그다음 응답 결과(추가 수정 · 확인함 · 일부 응답), 응답이 없으면
- * 교수님이 열어 봤는지(읽음)로 나눕니다.
+ * 열람 여부와 관계없이 응답 전으로 표시합니다.
  */
 export function sentReviews(
   data: Pick<
@@ -200,11 +213,6 @@ export function sentReviews(
         (event) => event.requestId === request.id,
       ).length;
       const progress = reviewListProgress(data, request.id);
-      const read = data.reads.some(
-        (entry) =>
-          entry.userId !== userId &&
-          rounds.some((round) => round.id === entry.roundId),
-      );
       const state: SentState = replies
         ? "reply"
         : progress.state === "changes"
@@ -213,10 +221,9 @@ export function sentReviews(
             ? "confirmed"
             : progress.state === "partial"
               ? "partial"
-              : read
-                ? "read"
-                : "waiting";
-      return { request, sentAt, state, replies };
+              : "waiting";
+      const round = Math.max(1, ...rounds.map((item) => item.number));
+      return { request, sentAt, state, replies, round };
     })
     .sort((a, b) => b.sentAt.localeCompare(a.sentAt));
 }
@@ -237,4 +244,18 @@ export function topRows<T>(
     picked.add(item);
   }
   return items.filter((item) => picked.has(item));
+}
+
+/** 현재 차수에서 읽을 의견이 하나로 특정될 때에만 바로 갑니다. */
+export function homeReply(
+  item: Pick<SentItem, "request" | "round">,
+  events: ReviewNotification[],
+): ReviewNotification | undefined {
+  const replies = events.filter((e) =>
+    e.requestId === item.request.id && e.kind !== "round",
+  );
+  const unread = replies.filter((e) => !e.readAt);
+  const candidates = unread.length ? unread : replies.filter((e) => e.roundNumber === item.round);
+  if (candidates.length === 1 && candidates[0].roundNumber === item.round)
+    return candidates[0];
 }

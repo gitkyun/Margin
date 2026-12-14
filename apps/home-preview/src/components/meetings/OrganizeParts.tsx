@@ -23,7 +23,13 @@ import {
   uid,
   type Meeting,
   type SavedAICandidate,
+  type WorkspaceData,
 } from "@/lib/domain";
+import { recordItems } from "@/lib/record-view";
+import {
+  mergeSuggestions,
+  type SuggestionGroup,
+} from "@/lib/organize-suggestions";
 
 /** 이 기록에서 나온, 아직 고르지 않은 정리 제안(본인 것만 서버가 내려줌) */
 export function organizeCandidates(
@@ -47,7 +53,37 @@ export function organizeCandidates(
 }
 
 /**
- * 기록됨 모드 오른쪽 열의 [정리하기](IA v2 04 §5.4 ①, 08 §5.2).
+ * D26 '끝났고 정리할 것이 남음': 고르지 않은 AI 제안이 있거나, 메모는 있는데 이 기록에서
+ * 고른 할 일·결정·질문이 아직 하나도 없을 때예요. 이때 미팅을 열면 정리 탭부터 보여요.
+ */
+export function organizePending(
+  meeting: Meeting,
+  data: Pick<
+    WorkspaceData,
+    "aiCandidates" | "recordings" | "feedback" | "decisions" | "questions" | "tasks"
+  >,
+): boolean {
+  const recordingIds = new Set(
+    data.recordings.filter((r) => r.meetingId === meeting.id).map((r) => r.id),
+  );
+  const suggestions = organizeCandidates(
+    meeting,
+    data.aiCandidates,
+    recordingIds,
+  ).some((c) => c.candidate.category !== "summary");
+  if (suggestions) return true;
+  const items = recordItems(meeting, data);
+  return (
+    !!meeting.memo.trim() &&
+    !items.tasks.length &&
+    !items.decisions.length &&
+    !items.questions.length
+  );
+}
+
+/**
+ * 기록 탭 요약 칸의 [요약 만들기]와 정리 탭의 [기록에서 할 일 찾기](IA v2 04 §5.4 ①, 08 §5.2).
+ * 한 번 실행하면 요약과 할 일·결정·질문 제안이 함께 나옵니다.
  * 고르는 단계 없이 이 기록의 메모와 내 전사문을 보냅니다(서버가 내 전사문만 읽음).
  */
 export function useOrganize(
@@ -142,7 +178,7 @@ export function useOrganize(
     blocked,
     summary,
     suggestions,
-    /** 이 기록에 내 녹음이 있는지(정리하기 안내 문구) */
+    /** 이 기록에 내 녹음이 있는지(요약 안내 문구) */
     hasMyRecording: mine,
   };
 }
@@ -226,8 +262,8 @@ export function SummaryBody({
     </Button>
   );
   const sendNote = organize.hasMyRecording
-    ? t("이 기록의 메모와 내 전사문으로 정리해요.")
-    : t("이 기록의 메모로 정리해요.");
+    ? t("이 기록의 메모와 내 전사문으로 요약하고 할 일 후보를 찾아요.")
+    : t("이 기록의 메모로 요약하고 할 일 후보를 찾아요.");
 
   return (
     <>
@@ -235,7 +271,7 @@ export function SummaryBody({
       {organize.running ? (
         <div className="organize-running">
           <WorkbenchLoading
-            label={t("정리하고 있어요")}
+            label={t("요약하고 있어요")}
             startedAt={organize.startedAt}
             kind="organize"
           />
@@ -317,16 +353,16 @@ export function SummaryBody({
               >
                 {t("편집")}
               </Button>
-              {runButton(t("다시 정리하기"), true)}
+              {runButton(t("다시 요약하기"), true)}
             </div>
           </div>
         )
       ) : (
         <>
           <p className="record-side-empty">{t("요약이 아직 없어요.")}</p>
-          {runButton(t("정리하기"))}
+          {runButton(t("요약 만들기"))}
           <p className="record-side-note">
-            {canRun ? sendNote : t("메모를 적거나 녹음하면 정리할 수 있어요.")}
+            {canRun ? sendNote : t("메모를 적거나 녹음하면 요약할 수 있어요.")}
           </p>
         </>
       )}
@@ -361,24 +397,42 @@ const KIND_LABEL = {
 /** 기본으로 먼저 보여 주는 AI 제안 개수(초과분은 '더 보기'로 펼침) */
 export const SUGGESTION_PREVIEW_LIMIT = 5;
 
-/** ② AI 제안 줄: 점선 · 'AI 제안' · 종류 · 제목 · 근거 · [선택] [제안 닫기] */
+/** 고르기 버튼 이름: 할 일은 '다음 미팅까지' 계획에, 나머지는 정리 탭의 그 목록에 들어갑니다(D14). */
+const ADOPT_LABEL = {
+  feedback: () => t("피드백에 넣기"),
+  decision: () => t("정한 것에 넣기"),
+  question: () => t("여쭤볼 것에 넣기"),
+  task: () => t("계획에 넣기"),
+} as const;
+
+/**
+ * ② AI 제안(D14): 고른 계획 아래에 접어 두고, 펼치면 원문과 '계획에 넣기'가 보입니다.
+ * 같은 출처의 같은 제안은 한 줄로 합쳐(mergeSuggestions) 고르거나 닫으면 함께 닫아요.
+ */
 export function SuggestionRows({
   meeting,
   organize,
+  defaultOpen = false,
 }: {
   meeting: Meeting;
   organize: Organize;
+  defaultOpen?: boolean;
 }) {
   const w = useExperience();
   const [busy, setBusy] = useState<string | null>(null);
+  const [open, setOpen] = useState(defaultOpen);
   const [expandedFor, setExpandedFor] = useState<string | null>(null);
-  const items = organize.suggestions;
-  if (!items.length) return null;
+  const regionId = useId();
+  const groups = mergeSuggestions(organize.suggestions);
+  if (!groups.length) return null;
+  const merged = organize.suggestions.length - groups.length;
   const expanded = expandedFor === meeting.id;
-  const hiddenCount = Math.max(0, items.length - SUGGESTION_PREVIEW_LIMIT);
-  const visible = expanded ? items : items.slice(0, SUGGESTION_PREVIEW_LIMIT);
+  const hiddenCount = Math.max(0, groups.length - SUGGESTION_PREVIEW_LIMIT);
+  const visible = expanded
+    ? groups
+    : groups.slice(0, SUGGESTION_PREVIEW_LIMIT);
 
-  async function adopt(c: SavedAICandidate) {
+  async function adoptOne(c: SavedAICandidate) {
     const value = c.candidate;
     const category = value.category ?? "feedback";
     const body = (value.body ?? value.title).trim();
@@ -455,18 +509,28 @@ export function SuggestionRows({
       setBusy(null);
     }
   }
-  async function dismiss(c: SavedAICandidate) {
+  async function closeAll(items: SavedAICandidate[]) {
+    await Promise.all(
+      items.map((c) => w.save("aiCandidates", { ...c, status: "dismissed" })),
+    );
+  }
+  async function adopt(group: SuggestionGroup) {
+    await adoptOne(group.lead);
+    if (group.duplicates.length)
+      await closeAll(group.duplicates).catch(() => undefined);
+  }
+  async function dismiss(group: SuggestionGroup) {
     try {
-      await w.save("aiCandidates", { ...c, status: "dismissed" });
+      await closeAll([group.lead, ...group.duplicates]);
     } catch (e) {
       toast.error((e as Error).message);
     }
   }
   // '확인 필요' 제안(QA-35)은 한꺼번에 선택하지 않고 하나씩 확인하고 고르게 합니다(접힌 제안 포함).
-  const ready = items.filter((c) => !c.candidate.needsConfirmation);
-  const needsCheck = items.length - ready.length;
+  const ready = groups.filter((g) => !g.lead.candidate.needsConfirmation);
+  const needsCheck = groups.length - ready.length;
   async function adoptAll() {
-    for (const c of ready) await adopt(c);
+    for (const group of ready) await adopt(group);
     if (needsCheck > 0)
       toast.info(
         t(
@@ -479,8 +543,17 @@ export function SuggestionRows({
   return (
     <div className="organize-suggestions" aria-label={t("AI 제안")}>
       <div className="record-side-row-head">
-        <h4>{t("AI 제안 {count}개", { count: items.length })}</h4>
-        {ready.length > 1 && (
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-expanded={open}
+          aria-controls={regionId}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <Icon name={open ? "chevron-down" : "chevron-right"} size={14} />
+          {t("AI 제안 {count}개", { count: groups.length })}
+        </Button>
+        {open && ready.length > 1 && (
           <Button
             size="sm"
             variant="ghost"
@@ -491,68 +564,78 @@ export function SuggestionRows({
           </Button>
         )}
       </div>
-      {visible.map((c) => {
-        const category = (c.candidate.category ??
-          "feedback") as keyof typeof KIND_LABEL;
-        return (
-          <div key={c.id} className="organize-suggestion">
-            <span className="organize-tag">
-              {t("AI 제안")} · {KIND_LABEL[category]?.() ?? t("피드백")}
-              {c.candidate.needsConfirmation && (
-                <> · {t("확인 필요")}</>
-              )}
-            </span>
-            <strong>{c.candidate.title}</strong>
-            {c.candidate.needsConfirmation && (
-              // 원문만으로 종류·주체가 애매한 제안(QA-35): 선택하기 전에 무엇을 확인할지 보여 줍니다.
-              <small className="organize-quote" data-needs-confirmation="">
-                {c.candidate.confirmNote ||
-                  t("원문만으로는 종류를 정하기 어려워요. 선택하기 전에 확인해 주세요.")}
-              </small>
-            )}
-            {c.candidate.sourceQuote && (
-              <small className="organize-quote">
-                {c.candidate.sourceKind === "transcript"
-                  ? t("내 전사문")
-                  : t("메모")}
-                {": "}“{c.candidate.sourceQuote}”
-              </small>
-            )}
-            <div className="record-side-actions">
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={busy === c.id}
-                onClick={() => void adopt(c)}
-              >
-                {t("선택")}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={busy === c.id}
-                onClick={() => void dismiss(c)}
-              >
-                {t("제안 닫기")}
-              </Button>
-            </div>
-          </div>
-        );
-      })}
-      {hiddenCount > 0 && (
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="organize-more-toggle"
-          aria-expanded={expanded}
-          onClick={() => setExpandedFor(expanded ? null : meeting.id)}
-        >
-          {expanded
-            ? t("접기")
-            : t("더 보기 ({count}개 더)", { count: hiddenCount })}
-        </Button>
+      {merged > 0 && (
+        <p className="record-side-note">
+          {t("같은 원문에서 나온 같은 제안은 하나로 합쳤어요(겹친 {count}개)", {
+            count: merged,
+          })}
+        </p>
       )}
+      <div id={regionId} hidden={!open}>
+        {visible.map((group) => {
+          const c = group.lead;
+          const category = (c.candidate.category ??
+            "feedback") as keyof typeof KIND_LABEL;
+          return (
+            <div key={c.id} className="organize-suggestion">
+              <span className="organize-tag">
+                {t("AI 제안")} · {KIND_LABEL[category]?.() ?? t("피드백")}
+                {c.candidate.needsConfirmation && <> · {t("확인 필요")}</>}
+              </span>
+              <strong>{c.candidate.title}</strong>
+              {c.candidate.needsConfirmation && (
+                // 원문만으로 종류·주체가 애매한 제안(QA-35): 선택하기 전에 무엇을 확인할지 보여 줍니다.
+                <small className="organize-quote" data-needs-confirmation="">
+                  {c.candidate.confirmNote ||
+                    t(
+                      "원문만으로는 종류를 정하기 어려워요. 선택하기 전에 확인해 주세요.",
+                    )}
+                </small>
+              )}
+              {c.candidate.sourceQuote && (
+                <small className="organize-quote">
+                  {c.candidate.sourceKind === "transcript"
+                    ? t("내 전사문")
+                    : t("메모")}
+                  {": "}“{c.candidate.sourceQuote}”
+                </small>
+              )}
+              <div className="record-side-actions">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy === c.id}
+                  onClick={() => void adopt(group)}
+                >
+                  {ADOPT_LABEL[category]?.() ?? t("선택")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy === c.id}
+                  onClick={() => void dismiss(group)}
+                >
+                  {t("제안 닫기")}
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+        {hiddenCount > 0 && (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="organize-more-toggle"
+            aria-expanded={expanded}
+            onClick={() => setExpandedFor(expanded ? null : meeting.id)}
+          >
+            {expanded
+              ? t("접기")
+              : t("더 보기 ({count}개 더)", { count: hiddenCount })}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

@@ -6,7 +6,7 @@
     flex-direction: column;
     gap: var(--spacing-32);
     width: 100%;
-    max-width: 896px;
+    max-width: var(--home-max-width);
     margin-inline: auto;
     padding-block: var(--spacing-8);
   }
@@ -132,6 +132,14 @@
     color: var(--text);
   }
   .hm-flow-empty {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--spacing-40);
+    padding-inline: var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+    background: var(--surface);
     color: var(--brand);
     font-size: var(--typography-label1-fontSize);
     font-weight: 600;
@@ -144,7 +152,7 @@
     min-width: 0;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--surface);
   }
   .hm-meeting-top {
@@ -202,7 +210,8 @@
     height: 20px;
     padding: 0 var(--spacing-6);
     border-radius: var(--radius-8);
-    background: var(--brand-soft);
+    border: 1px solid var(--line);
+    background: var(--surface);
     color: var(--brand);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
@@ -234,7 +243,7 @@
     width: 72px;
     height: 84px;
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: var(--surface);
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
@@ -343,9 +352,22 @@
   .hm-carry li > span,
   .hm-said-text {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    word-break: var(--text-word-break, keep-all);
+    padding-block: var(--spacing-4);
+  }
+  .hm-progress, .hm-said-no, .hm-col-meta {
+    font-variant-numeric: tabular-nums;
+  }
+  .hm-said li:focus-within .hm-said-text {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .hm-carry li > small {
+    flex: none;
+    margin-inline-start: auto;
+    font-size: var(--typography-caption1-fontSize);
+    color: var(--text-secondary);
   }
   .hm-carry li[data-done] > span {
     color: var(--text-secondary);
@@ -451,15 +473,21 @@
     margin-left: var(--spacing-4);
     color: var(--text-tertiary);
   }
+  .hm-mini-sub {
+    margin: calc(var(--spacing-4) * -1) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
   .hm-mini-list {
     display: flex;
     flex-direction: column;
   }
+  /* 카드 안 목록 행(토스증권 T14): 선 없이 포인터가 올라간 행만 칠하고, 글자는 카드 제목 시작선에 맞춰요. */
   .hm-mini-list .task-line {
-    padding-inline: 0;
-  }
-  .hm-mini-list .task-line + .task-line {
-    border-top: 1px solid var(--line);
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding-inline: var(--spacing-8);
   }
   .hm-add-field {
     /* 카드 높이가 늘어나도 할 일 추가 칸은 카드 아래에 붙습니다. */
@@ -499,54 +527,19 @@
     padding: 0;
     list-style: none;
   }
-  .hm-sent li + li {
-    border-top: 1px solid var(--line);
-  }
   .hm-sent-row {
     display: flex;
     align-items: center;
     gap: var(--spacing-12);
-    min-height: 64px;
-    padding: var(--spacing-10) 0;
+    min-height: 56px;
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding: var(--spacing-8);
+    border-radius: var(--radius-8);
     color: inherit;
     text-decoration: none;
   }
-  .hm-sent-row:hover strong {
-    text-decoration: underline;
-  }
-  .hm-sent-icon {
-    position: relative;
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-12);
-    background: var(--surface-muted);
-    color: var(--text-secondary);
-  }
-  .hm-sent-dot {
-    position: absolute;
-    top: calc(var(--spacing-2) * -1);
-    right: calc(var(--spacing-2) * -1);
-    width: 10px;
-    height: 10px;
-    border: 2px solid var(--surface);
-    border-radius: var(--radius-full);
-    background: var(--brand);
-  }
-  .hm-sent-check {
-    position: absolute;
-    right: calc(var(--spacing-4) * -1);
-    bottom: calc(var(--spacing-4) * -1);
-    display: grid;
-    place-items: center;
-    width: 18px;
-    height: 18px;
-    border: 2px solid var(--surface);
-    border-radius: var(--radius-full);
-    background: var(--success);
-    color: var(--surface);
+  .hm-sent-row:is(:hover, :focus-visible) {
+    background: var(--hover-fill);
   }
   .hm-sent-copy {
     display: flex;
@@ -558,9 +551,9 @@
   .hm-sent-copy strong {
     overflow: hidden;
     color: var(--text);
-    font-size: var(--typography-body2-fontSize);
+    font-size: var(--type-list-size);
     font-weight: 600;
-    line-height: var(--typography-body2-lineHeight);
+    line-height: var(--type-list-line);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -568,43 +561,28 @@
     color: var(--text-tertiary);
     font-size: var(--typography-label2-fontSize);
     line-height: var(--typography-label2-lineHeight);
+    font-variant-numeric: tabular-nums;
   }
-  .hm-sent-badge {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    height: 22px;
-    padding: 0 var(--spacing-8);
-    border-radius: var(--radius-8);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-  }
-  .hm-sent-badge {
-    gap: var(--spacing-4);
-  }
-  .hm-sent-badge[data-tone="brand"]::before {
-    width: 6px;
-    height: 6px;
-    border-radius: var(--radius-full);
-    background: currentColor;
-    content: "";
-  }
-  .hm-sent-badge[data-tone="brand"] {
-    background: var(--brand-soft);
-    color: var(--brand);
-  }
-  .hm-sent-badge[data-tone="success"] {
-    background: var(--semantic-surface-positive-primary);
-    color: var(--success-text);
-  }
-  .hm-sent-badge[data-tone="warning"] {
-    background: var(--semantic-surface-cautionary-primary);
-    color: var(--warning);
-  }
-  .hm-sent-text {
+  /* 상태는 오른쪽 글자 하나. 답장·수정 의견·확인만 색과 굵기로 구분해요. */
+  .hm-sent-state {
     flex: none;
     color: var(--text-tertiary);
     font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    white-space: nowrap;
+  }
+  .hm-sent-state[data-tone] {
+    font-weight: 600;
+  }
+  .hm-sent-state[data-tone="brand"] {
+    color: var(--brand-on-selected);
+  }
+  .hm-sent-state[data-tone="success"] {
+    color: var(--success-text);
+  }
+  .hm-sent-state[data-tone="warning"] {
+    color: var(--warning);
   }
   @container ia-pane (max-width: 559px) {
     .hm-mini {

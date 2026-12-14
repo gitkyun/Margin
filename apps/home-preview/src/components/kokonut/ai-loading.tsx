@@ -514,7 +514,7 @@ export default function AILoadingState({
           <button
             aria-controls={listId}
             aria-expanded={isOpen}
-            className="group/header flex w-full items-center gap-2 rounded-(--radius-10) py-1 text-left font-medium kn-label1 text-[var(--text-secondary)] outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_40%,transparent)] "
+            className="group/header flex w-full items-center gap-2 rounded-(--radius-8) py-1 text-left font-medium kn-label1 text-[var(--text-secondary)] outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_40%,transparent)] "
             onClick={() => setIsOpen((open) => !open)}
             type="button"
           >

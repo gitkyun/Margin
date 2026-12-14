@@ -104,7 +104,7 @@
     background: var(--danger-soft);
     border: 1px solid var(--danger-line);
     padding: var(--spacing-12) var(--spacing-16);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2-lineHeight);
     overflow-wrap: anywhere;
@@ -112,23 +112,16 @@
     letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-preview-heading {
-    padding-bottom: var(--spacing-6);
-  }
-  .review-preview-heading h3 {
-    font-size: var(--typography-heading1-fontSize);
-    line-height: var(--typography-heading1-lineHeight);
-    margin: var(--spacing-16) 0 var(--spacing-6);
-    font-weight: 600;
-    letter-spacing: var(--typography-heading1-letterSpacing);
-  }
-  .review-preview-heading p {
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+    margin: var(--spacing-8) 0 0;
+    font-weight: 700;
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    overflow-wrap: anywhere;
   }
   .review-preview-item {
     border: 1px solid var(--line);
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     padding: var(--spacing-20);
     display: grid;
     gap: var(--spacing-16);
@@ -145,7 +138,7 @@
   /* 묶음 안의 약한 구분은 채움만(patterns §1-1). 선을 더하지 않아요. */
   .review-source-block {
     background: var(--surface-muted);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     padding: var(--spacing-16) var(--spacing-16);
   }
   .review-source-block > span {
@@ -177,7 +170,7 @@
     width: 100%;
     padding: var(--spacing-16);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
     text-align: left;
     color: var(--text-secondary);
@@ -466,6 +459,16 @@
     letter-spacing: var(--typography-headline1-letterSpacing);
     line-height: var(--typography-headline1-lineHeight);
   }
+  /* "2차 검토 · 4쪽 표 2": 제목 바로 아래, 브랜드 색 글자로 지금 보는 차수와 볼 곳을 먼저 알려요. */
+  .review-round-line {
+    margin: var(--spacing-4) 0 0;
+    color: var(--brand);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    font-weight: 600;
+    letter-spacing: var(--typography-body2-letterSpacing);
+    overflow-wrap: anywhere;
+  }
   /* 선택 상자와 버튼은 둘 다 높이 40, 아래쪽을 맞춥니다. */
   .review-round-actions {
     display: flex;
@@ -491,7 +494,7 @@
   .review-round-picker select {
     height: 36px;
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
     color: var(--text);
@@ -505,7 +508,7 @@
     gap: var(--spacing-8);
     padding: var(--spacing-12) var(--spacing-16);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     font-size: var(--typography-body2-fontSize);
     color: var(--text-secondary);
     background: var(--surface);
@@ -519,7 +522,7 @@
   }
   .review-reading-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 30%, 24rem);
     gap: var(--spacing-24);
     align-items: start;
   }
@@ -619,15 +622,6 @@
     flex-shrink: 0;
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
-  .review-file-note {
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    padding: var(--spacing-12) var(--spacing-20);
-    border-top: 1px solid var(--line);
-    margin: 0;
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
   .review-missing-file,
   .review-nondocument {
     border: 1px solid var(--line);
@@ -667,7 +661,7 @@
   }
   .review-saved-response {
     padding: var(--spacing-16);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
     margin-bottom: var(--spacing-20);
   }
@@ -711,7 +705,7 @@
     align-items: center;
     gap: var(--spacing-8);
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     padding: var(--spacing-12) var(--spacing-12);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
@@ -720,12 +714,17 @@
     margin-top: var(--spacing-8);
     letter-spacing: var(--typography-label1-letterSpacing);
   }
+  .review-response-option:hover:not(.selected) {
+    background: var(--hover-fill);
+  }
+  .review-response-option:has(:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
   .review-response-option.selected {
+    font-weight: 600;
     border-color: var(--selected-line);
     background: var(--selected-fill);
-  }
-  .review-response-option svg {
-    color: var(--text-secondary);
   }
   .review-response-form > button {
     width: 100%;
@@ -745,7 +744,7 @@
     gap: var(--spacing-8);
     margin-top: var(--spacing-12);
     padding: var(--spacing-12);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--surface-muted);
   }
   .review-progress > p {
@@ -780,9 +779,24 @@
     padding-top: var(--spacing-16);
     margin-top: var(--spacing-16);
   }
-  .review-response-history > div {
+  .review-response-history ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .review-response-history li {
     padding: var(--spacing-12) 0;
     border-bottom: 1px solid var(--line);
+  }
+  .review-response-history li.is-current {
+    border-bottom: 0;
+  }
+  .review-history-now {
+    margin-left: var(--spacing-8);
+    color: var(--primary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .review-response-history time {
     display: block;
@@ -912,11 +926,56 @@
     overflow: hidden;
     border-radius: var(--radius-8);
   }
-  /* ‘추가 수정 필요’ 아래 [수정 결과에서 고치기]·[할 일 추가] 한 줄(QA-30) */
+  /* 의견 아래 [수정 결과에서 고치기]·[새 할 일]·[기존 할 일에 연결] 한 줄(QA-30, 07 3-1의 10) */
   .review-response-actions {
     flex-wrap: wrap;
     gap: var(--spacing-8);
     margin-block: var(--spacing-12);
+  }
+  /* 이 의견을 이미 할 일로 옮겼을 때: 확인 표시와 그 할 일 링크 */
+  .review-task-linked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4) var(--spacing-8);
+    min-width: 0;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .review-task-linked > svg {
+    color: var(--success-text);
+  }
+  .review-task-linked > a {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* 저장한 의견의 '4쪽 보기' */
+  .review-page-jump {
+    margin-top: var(--spacing-8);
+    margin-inline-start: calc(var(--spacing-4) * -1);
+  }
+  /* 의견을 고르면 보이는 '읽던 쪽 4쪽을 함께 남겨요 [빼기]' */
+  .review-reading-page {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: var(--dimension-40);
+    margin-top: calc(var(--spacing-8) * -1);
+    padding: var(--spacing-4) var(--spacing-4) var(--spacing-4)
+      var(--spacing-12);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    background: var(--surface-muted);
+    border-radius: var(--radius-8);
+  }
+  .review-reading-page > span {
+    flex: 1;
+    min-width: 0;
   }
   .review-comment-form > button,
   .review-fit-button > a {
@@ -1222,10 +1281,6 @@
       font-size: var(--typography-body2-fontSize);
       letter-spacing: var(--typography-body2-letterSpacing);
     }
-    .review-preview-heading h3 {
-      font-size: var(--typography-heading2-fontSize);
-      letter-spacing: var(--typography-heading2-letterSpacing);
-    }
     .review-preview-item {
       padding: var(--spacing-16);
     }
@@ -1503,5 +1558,30 @@
   .review-citation-share > p.muted {
     margin: 0;
     font-size: var(--typography-caption1-fontSize);
+  }
+
+  .review-round-picker, .review-round-picker select {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .review-response-column :is(.review-response-card, .review-comments-card) {
+    overflow-wrap: anywhere;
+  }
+  .review-response-column .review-response-card {
+    padding: var(--spacing-20);
+  }
+  .review-response-column .review-comments-card {
+    padding: var(--spacing-16) 0;
+    border: 0;
+    border-block-start: 1px solid var(--line);
+    border-radius: 0;
+  }
+  @media (width < 768px) {
+    .review-response-column .review-response-card {
+      padding: var(--spacing-16);
+    }
+    .review-response-option {
+      min-height: calc(var(--spacing-40) + var(--spacing-4));
+    }
   }
 }

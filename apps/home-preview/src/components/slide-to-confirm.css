@@ -103,7 +103,7 @@
     transition: opacity var(--motion-duration-enter) var(--motion-ease-standard);
   }
   .slide-confirm-handle:focus-visible {
-    outline: 2px solid var(--semantic-line-brand-focus);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
   }
   .slide-confirm-handle .spinner {

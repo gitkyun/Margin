@@ -1,16 +1,11 @@
+import { monthKey as seoulMonthKey } from "./datetime";
 import type { WorkspaceData } from "./domain";
 
 /** 저장 공간 눈금 한 칸(파일 하나의 최대 크기와 같은 500MB, 바이트) */
 export const STORAGE_TICK_BYTES = 524_288_000;
 
-/** 서울 기준 달(YYYY-MM). 월간 사용량을 셀 때 씁니다. */
-export function seoulMonthKey(date: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "2-digit",
-  }).format(date);
-}
+/** 서울 기준 달(YYYY-MM). 월간 사용량을 셀 때 씁니다(lib/datetime). */
+export { seoulMonthKey };
 
 export interface MonthlyAIUsage {
   total: number;

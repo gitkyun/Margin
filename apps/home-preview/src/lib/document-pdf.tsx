@@ -1,4 +1,5 @@
-import { dateLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatInstant } from "./datetime";
 import { timeParts } from "./time-format";
 import {
   Document,
@@ -108,7 +109,7 @@ export async function documentPDF(
         <Text style={styles.title}>{version.title}</Text>
         <Text style={styles.meta}>
           v{version.number} ·{" "}
-          {new Date(version.createdAt).toLocaleString(dateLocale(), {
+          {formatInstant(version.createdAt, {
             year: "numeric",
             month: "long",
             day: "numeric",

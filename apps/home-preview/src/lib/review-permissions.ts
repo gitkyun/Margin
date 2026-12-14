@@ -1,4 +1,26 @@
-import type { ReviewRequest, WorkspaceData } from "./domain";
+import type { Research, ReviewRequest, WorkspaceData } from "./domain";
+
+/**
+ * 이 연구에서 검토 요청을 만들고 원고를 고칠 수 있는지: 보관하지 않은 연구의 소유자 또는 활성 편집자.
+ * 상단 [검토 요청], 휴대폰 홈, 자료 화면의 [이 PDF로 검토 요청]이 같은 규칙을 씁니다.
+ */
+export function canEditResearch(
+  research: Research | undefined,
+  userId: string,
+  data: Pick<WorkspaceData, "members">,
+): boolean {
+  if (!research || research.archivedAt) return false;
+  return (
+    research.ownerId === userId ||
+    data.members.some(
+      (member) =>
+        member.researchId === research.id &&
+        member.userId === userId &&
+        member.status === "active" &&
+        member.role === "editor",
+    )
+  );
+}
 
 export interface ReviewPermissions {
   /** 연구 소유자 또는 활성 연구 멤버인지 */

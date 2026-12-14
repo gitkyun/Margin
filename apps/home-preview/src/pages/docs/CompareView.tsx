@@ -1,4 +1,5 @@
-import { dateLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatDate } from "@/lib/datetime";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
 import { Segments } from "@/components/experience";
@@ -65,10 +66,7 @@ export function CompareView({
           {t("{version}({date})와 지금", {
             version: label,
             // 괄호 안에 또 괄호가 생기지 않게 요일 없이 씁니다.
-            date: new Intl.DateTimeFormat(dateLocale(), {
-              month: "long",
-              day: "numeric",
-            }).format(new Date(version.createdAt)),
+            date: formatDate(version.createdAt, { month: "long", day: "numeric" }),
           })}
         </h2>
         <Segments

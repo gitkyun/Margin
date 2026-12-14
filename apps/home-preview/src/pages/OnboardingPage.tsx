@@ -14,7 +14,13 @@ import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/input";
 import { addAdvisor } from "@/lib/advisors";
 import { EmailChips } from "@/components/EmailChips";
-import { PURPOSE_MAX, parseQuestions } from "@/lib/research-direction";
+import {
+  PURPOSE_MAX,
+  parseQuestions,
+  questionLines,
+  QUESTIONS_MAX,
+  QUESTION_MAX,
+} from "@/lib/research-direction";
 import { Textarea } from "@/components/ui/textarea";
 import {
   ProgressStepIndicator,
@@ -57,7 +63,7 @@ import "./onboarding.css";
 
 const STEP_COUNT = 4;
 const QUESTIONS = [
-  t("어떤 연구를 하고 있나요?"),
+  t("연구 이름"),
   t("지금 어느 단계인가요?"),
   t("다음 지도 미팅은 언제인가요?"),
   t("이 연구로 무엇을 밝히려 하나요?"),
@@ -132,6 +138,19 @@ export function OnboardingPage() {
   const advisorEmails = addAdvisor(advisors, advisorDraft);
   const [purpose, setPurpose] = useState("");
   const [questions, setQuestions] = useState("");
+  const lines = questionLines(questions);
+  const long = lines.findIndex((line) => line.length > QUESTION_MAX);
+  const questionError =
+    lines.length > QUESTIONS_MAX
+      ? t("질문이 {count}개예요. 5개 이하로 줄여 주세요.", {
+          count: lines.length,
+        })
+      : long >= 0
+        ? t("{index}번째 질문이 {count}자예요. 200자 이하로 줄여 주세요.", {
+            index: long + 1,
+            count: lines[long].length,
+          })
+        : undefined;
   // undefined: 아직 답하지 않음, null: 나중에 정하기
   const [phaseIndex, setPhaseIndex] = useState<number | null | undefined>();
   const [meetingKind, setMeetingKind] = useState<
@@ -220,7 +239,11 @@ export function OnboardingPage() {
 
   function next(event: FormEvent) {
     event.preventDefault();
-    if (step === 0 && !requireName()) return;
+    if (step === 0) {
+      void finish({ phaseIndex: phaseIndex ?? null, meeting: meetingAnswer });
+      return;
+    }
+    if (step === 3 && questionError) return;
     if (step === 1 && phaseIndex === undefined) setPhaseIndex(null);
     if (step === 2 && meetingKind === undefined) setMeetingKind("skip");
     moveTo(step + 1);
@@ -232,6 +255,10 @@ export function OnboardingPage() {
   }) {
     const saved = progress.current;
     if (saved.saving || !requireName()) return;
+    if (questionError) {
+      moveTo(3);
+      return;
+    }
     saved.saving = true;
     setPending(true);
     try {
@@ -370,33 +397,35 @@ export function OnboardingPage() {
                 ))}
               </ol>
             )}
-            <div
-              className="ob-progress-meter"
-              role="group"
-              aria-label={t("단계 이동")}
-            >
-              <ProgressStepIndicator value={String(step)} aria-hidden="true">
-                {QUESTIONS.map((question, index) => (
-                  <ProgressStepIndicatorItem
-                    key={question}
-                    value={String(index)}
-                  />
-                ))}
-              </ProgressStepIndicator>
-              <div className="ob-progress-actions">
-                {QUESTIONS.map((question, index) => (
-                  <button
-                    key={question}
-                    type="button"
-                    title={question}
-                    aria-label={question}
-                    aria-current={step === index ? "step" : undefined}
-                    disabled={pending}
-                    onClick={() => pick(index)}
-                  />
-                ))}
+            {step > 0 && (
+              <div
+                className="ob-progress-meter"
+                role="group"
+                aria-label={t("단계 이동")}
+              >
+                <ProgressStepIndicator value={String(step)} aria-hidden="true">
+                  {QUESTIONS.map((question, index) => (
+                    <ProgressStepIndicatorItem
+                      key={question}
+                      value={String(index)}
+                    />
+                  ))}
+                </ProgressStepIndicator>
+                <div className="ob-progress-actions">
+                  {QUESTIONS.map((question, index) => (
+                    <button
+                      key={question}
+                      type="button"
+                      title={question}
+                      aria-label={question}
+                      aria-current={step === index ? "step" : undefined}
+                      disabled={pending}
+                      onClick={() => pick(index)}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             <AutoHeight>
               <div className="ob-step" data-dir={direction} key={step}>
                 {reviewing ? (
@@ -410,18 +439,18 @@ export function OnboardingPage() {
                   </>
                 ) : (
                   <>
-                    <p className="ob-progress">
-                      {step + 1} / {STEP_COUNT}
-                    </p>
+                    {step > 0 && (
+                      <p className="ob-progress">
+                        {step + 1} / {STEP_COUNT}
+                      </p>
+                    )}
                     <h1>{QUESTIONS[step]}</h1>
                   </>
                 )}
                 {step === 0 && (
                   <div className="ob-fields">
                     <p className="ob-help">
-                      {t(
-                        "지도받는 연구마다 하나씩 만들어요. 이름은 나중에 바꿀 수 있어요.",
-                      )}
+                      {t("이름은 나중에 바꿀 수 있어요.")}
                     </p>
                     <FormField
                       label={t("연구 이름")}
@@ -443,32 +472,37 @@ export function OnboardingPage() {
                         placeholder={t("예: 대학원생의 연구 도구 사용 경험")}
                       />
                     </FormField>
-                    <FormField
-                      label={t("한 줄 설명")}
-                      hint={t("나중에 적어도 돼요.")}
-                    >
-                      <Textarea
-                        value={description}
-                        onChange={(event) => setDescription(event.target.value)}
-                        placeholder={t(
-                          "예: 대학원생 12명 심층 인터뷰를 바탕으로 한 질적 연구",
+                    <details className="ob-optional">
+                      <summary>{t("설명과 지도교수 추가")}</summary>
+                      <FormField
+                        label={t("한 줄 설명")}
+                        hint={t("나중에 적어도 돼요.")}
+                      >
+                        <Textarea
+                          value={description}
+                          onChange={(event) =>
+                            setDescription(event.target.value)
+                          }
+                          placeholder={t(
+                            "예: 대학원생 12명 심층 인터뷰를 바탕으로 한 질적 연구",
+                          )}
+                        />
+                      </FormField>
+                      <FormField
+                        label={t("지도교수 이메일")}
+                        hint={t(
+                          "Enter나 쉼표로 한 명씩 넣어요. 나중에 연구 설정에서 바꿀 수 있어요.",
                         )}
-                      />
-                    </FormField>
-                    <FormField
-                      label={t("지도교수 이메일")}
-                      hint={t(
-                        "Enter나 쉼표로 한 명씩 넣어요. 나중에 연구 설정에서 바꿀 수 있어요.",
-                      )}
-                    >
-                      <EmailChips
-                        emails={advisors}
-                        onChange={setAdvisors}
-                        draft={advisorDraft}
-                        onDraftChange={setAdvisorDraft}
-                        placeholder="professor@example.com"
-                      />
-                    </FormField>
+                      >
+                        <EmailChips
+                          emails={advisors}
+                          onChange={setAdvisors}
+                          draft={advisorDraft}
+                          onDraftChange={setAdvisorDraft}
+                          placeholder="professor@example.com"
+                        />
+                      </FormField>
+                    </details>
                   </div>
                 )}
                 {step === 1 && (
@@ -604,7 +638,10 @@ export function OnboardingPage() {
                     </FormField>
                     <FormField
                       label={t("연구 질문")}
-                      hint={t("한 줄에 하나씩, 5개까지 적을 수 있어요.")}
+                      hint={t(
+                        "한 줄에 하나씩, 질문마다 200자까지 적을 수 있어요. 최대 5개예요.",
+                      )}
+                      error={questionError}
                     >
                       <Textarea
                         value={questions}
@@ -627,8 +664,16 @@ export function OnboardingPage() {
                   </Button>
                 </StartGlow>
               ) : (
-                <Button type="submit" size="lg">
-                  {t("계속")}
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={pending || (step === 3 && !!questionError)}
+                >
+                  {pending
+                    ? t("만드는 중")
+                    : step === 0
+                      ? t("연구 시작하기")
+                      : t("계속")}
                   <Icon name="arrow-right" variant="thick" size={18} />
                 </Button>
               )}
@@ -638,10 +683,17 @@ export function OnboardingPage() {
                   className="ob-skip"
                   disabled={pending}
                   onClick={() =>
-                    void finish({ phaseIndex: null, meeting: null })
+                    step === 0
+                      ? pick(1)
+                      : void finish({
+                          phaseIndex: phaseIndex ?? null,
+                          meeting: meetingAnswer,
+                        })
                   }
                 >
-                  {t("건너뛰고 빈 연구로 시작")}
+                  {step === 0
+                    ? t("단계와 미팅도 설정하기")
+                    : t("여기까지 저장하고 시작")}
                 </button>
               )}
             </div>

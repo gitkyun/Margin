@@ -148,16 +148,6 @@ export function SideRail({
             pressed={openTab === "assistant"}
             onClick={() => onTab("assistant")}
           />
-          {contextualItems.map(({ tab, icon, label, name }) => (
-            <RailButton
-              key={tab}
-              icon={icon}
-              label={label()}
-              name={name()}
-              pressed={openTab === tab}
-              onClick={() => onTab(tab)}
-            />
-          ))}
           <RailButton
             icon="tasks"
             label={t("할 일")}
@@ -172,10 +162,21 @@ export function SideRail({
           />
           <RailButton
             icon="folder"
-            label={t("원고")}
+            label={t("자료")}
             pressed={openTab === "materials"}
             onClick={() => onTab("materials")}
           />
+          {contextualItems.length > 0 && <span className="ia-rail-divider" aria-hidden="true" />}
+          {contextualItems.map(({ tab, icon, label, name }) => (
+            <RailButton
+              key={tab}
+              icon={icon}
+              label={label()}
+              name={name()}
+              pressed={openTab === tab}
+              onClick={() => onTab(tab)}
+            />
+          ))}
         </>
       )}
       <span className="ia-rail-spacer" />
@@ -235,7 +236,7 @@ function RailFace({
   return (
     <>
       <span className="ia-rail-icon">
-        <Icon name={icon} size={18} variant="fill" />
+        <Icon name={icon} size={18} variant={active ? "fill" : "line"} />
       </span>
       <span className="ia-rail-label">{label}</span>
     </>

@@ -76,6 +76,7 @@ function renderRows(meeting: Meeting, count: number) {
       <SuggestionRows
         meeting={meeting}
         organize={makeOrganize(makeSuggestions(count))}
+        defaultOpen
       />
     </ThemeProvider>,
   );

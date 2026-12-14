@@ -14,7 +14,7 @@
     min-height: 300px;
     padding: clamp(var(--spacing-24), 5vw, var(--spacing-64));
     border: 1px solid var(--line);
-    border-radius: var(--radius-28);
+    border-radius: var(--radius-16);
     background:
       radial-gradient(ellipse at 86% 80%, color-mix(in srgb, var(--brand) 35%, var(--surface)), transparent 62%),
       radial-gradient(ellipse at 100% 0%, var(--brand-soft), transparent 75%),
@@ -57,7 +57,7 @@
     justify-self: end;
     padding: var(--spacing-16);
     border: 1px solid var(--line);
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--glass-sheen), var(--glass-fill);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -123,7 +123,7 @@
     grid-template-columns: 5ch minmax(0, 1fr);
     gap: var(--spacing-8);
     padding: var(--spacing-8);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     color: var(--text);
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2-lineHeight);
@@ -172,7 +172,7 @@
       min-height: auto;
       gap: var(--spacing-24);
       padding: var(--spacing-20) var(--spacing-12) var(--spacing-12);
-      border-radius: var(--radius-20);
+      border-radius: var(--radius-16);
     }
 
     .lp-voice-copy {

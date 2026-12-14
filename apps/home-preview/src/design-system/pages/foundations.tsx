@@ -232,7 +232,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
         <div className="dsf-a-mini-radii" aria-hidden="true">
           <span className="dsf-a-mini-rad dsf-a-r-4" />
           <span className="dsf-a-mini-rad dsf-a-r-12" />
-          <span className="dsf-a-mini-rad dsf-a-r-20" />
+          <span className="dsf-a-mini-rad dsf-a-r-16" />
           <span className="dsf-a-mini-rad dsf-a-r-full" />
         </div>
       ),
@@ -491,7 +491,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
             ["글자 대비", "본문·제목은 4.5:1 이상(기본 본문 라이트 17.90:1 · 다크 15.93:1), 큰 글자·테두리는 3:1 이상을 지켜요."],
             ["누름 영역", "데스크톱 아이콘 버튼 32×32px, 터치 영역 40×40px 이상을 유지하고 24px 아래로 두지 않아요."],
             ["동작·투명도 줄이기", "prefers-reduced-motion에서는 확대·스프링을 끄고, prefers-reduced-transparency에서는 유리를 불투명 면으로 바꿔요."],
-            ["키보드·낭독", "모든 조작 요소에 2px 초점 링(--semantic-line-brand-focus)을 두고 장식 견본은 aria-hidden으로 숨겨요."],
+            ["키보드·낭독", "모든 조작 요소에 2px 초점 링(--focus-ring)을 두고 장식 견본은 aria-hidden으로 숨겨요."],
           ]}
         />
       </DocSection>
@@ -2069,11 +2069,11 @@ export function LayoutPage({ go }: { go?: (route: string) => void }) {
         <SpecTable reflow
           head={["너비 기준점", "역할", "화면 배치 변화"]}
           rows={[
-            ["768px 미만 (xs)", "휴대폰", "한 열 흐름. 메뉴는 아래 탭, 사이드 창은 탭처럼 여닫는 층(WorkspaceShell PHONE_QUERY)"],
+            ["768px 미만 (xs)", "휴대폰", "한 열 흐름. 아래 탭 없이 홈에서 들어가고 위 막대 '홈으로'로 돌아와요. 사이드 창은 위 막대 [연구 도우미]로 여닫는 층(WorkspaceShell PHONE_QUERY, D21 M1)"],
             ["768px (sm)", "태블릿", "왼쪽 메뉴 표시, 사이드 창은 본문 위에 겹쳐 떠요"],
             ["992px (md)", "좁은 데스크톱", "992px 미만에서는 왼쪽 메뉴 폭·본문 여백을 줄여요"],
             ["1200px (lg)", "사이드 창 고정", "1200px 이상에서 사이드 창이 본문을 밀어 나란히 놓여요(OVERLAY_PANEL_QUERY)"],
-            ["1600px (xl)", "넓은 데스크톱", "사이드 창 400px, 홈 열 배치를 넓혀요. 본문은 최대 폭을 지켜 가운데 정렬"],
+            ["1600px (xl)", "넓은 데스크톱", "홈 열 배치를 넓혀요. 창이 1536×864보다 크면 글자·간격·옆 창(440)이 같은 배율로 커져요(lib/ui-scale.ts, D11). 본문은 최대 폭을 지켜 가운데 정렬"],
           ]}
         />
 
@@ -2379,23 +2379,23 @@ export function SpacingPage({ go }: { go?: (route: string) => void }) {
 export function RadiusPage({ go }: { go?: (route: string) => void }) {
   const heroRadii = [
     { key: "4", cls: "dsf-a-r-4", label: "4px", role: "태그 · 코드" },
-    { key: "8", cls: "dsf-a-r-8", label: "8px", role: "칩 · 작은 메뉴" },
-    { key: "12", cls: "dsf-a-r-12", label: "12px", role: "버튼 · 입력칸" },
-    { key: "16", cls: "dsf-a-r-16", label: "16px", role: "카드 · 도구 막대" },
-    { key: "20", cls: "dsf-a-r-20", label: "20px", role: "대화상자 · 무대" },
-    { key: "full", cls: "dsf-a-r-full", label: "full", role: "배지 · 유리 알약" },
+    { key: "6", cls: "dsf-a-r-6", label: "6px", role: "작은 버튼 · 배지" },
+    { key: "8", cls: "dsf-a-r-8", label: "8px", role: "버튼 · 입력칸 · 찾기 칸" },
+    { key: "12", cls: "dsf-a-r-12", label: "12px", role: "카드" },
+    { key: "16", cls: "dsf-a-r-16", label: "16px", role: "패널 · 사이드 창 · 대화상자" },
+    { key: "full", cls: "dsf-a-r-full", label: "full", role: "알약 · 상태 배지" },
   ] as const;
 
   return (
     <DocPage
       eyebrow="파운데이션 · 모서리"
       title="모서리"
-      description={`Montage 모서리 ${RADIUS_TOKENS.length}단계(--radius-0부터 --radius-full)예요. 요소의 크기와 중첩 깊이에 따라 곡률을 맞춰요.`}
+      description={`Margin은 4·6·8·12·16·999 여섯 단계만 써요(D5). Montage의 나머지 ${RADIUS_TOKENS.length}단계 이름 가운데 10·14·20·24·28·32는 toss-theme.css가 가까운 단계로 접어요.`}
     >
       <Preview
         backdrop="canvas"
         minHeight={280}
-        caption="실제 --radius-* 토큰으로 그린 대표 6단계 곡률과 중첩 모서리 동심원 공식(20 − 8 = 12) 견본이에요."
+        caption="실제 --radius-* 토큰으로 그린 6단계 곡률과 중첩 모서리 동심원 공식(16 − 8 = 8) 견본이에요."
       >
         <div className="dsf-a-rad-stage">
           <div className="dsf-a-rad-samples">
@@ -2411,8 +2411,8 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
           <div className="dsf-a-rad-nest-demo">
             <div className="dsf-a-rad-nest-outer">
               <div className="dsf-a-rad-nest-inner">
-                <span>바깥 radius-20 · 패딩 8px → 안쪽 radius-12</span>
-                <Badge tone="positive">20 − 8 = 12</Badge>
+                <span>바깥 radius-16 · 패딩 8px → 안쪽 radius-8</span>
+                <Badge tone="positive">16 − 8 = 8</Badge>
               </div>
             </div>
           </div>
@@ -2475,15 +2475,15 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
           minHeight={180}
           code={`.outer-card {
   padding: var(--spacing-8);
-  border-radius: var(--radius-20);
+  border-radius: var(--radius-16);
 }
 .inner-item {
-  border-radius: var(--radius-12); /* 20 - 8 = 12 */
+  border-radius: var(--radius-8); /* 16 - 8 = 8 */
 }`}
         >
           <div className="dsx-radius-nest-outer">
             <div className="dsx-radius-nest-inner">
-              바깥 radius-20 · 패딩 8px → 안쪽 radius-12
+              바깥 radius-16 · 패딩 8px → 안쪽 radius-8
             </div>
           </div>
         </Preview>
@@ -2491,11 +2491,12 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
         <SpecTable reflow
           head={["요소", "권장 토큰", "예"]}
           rows={[
-            ["인라인 코드·작은 태그", "--radius-4 · --radius-8", "키보드 배지(Kbd), 작은 칩"],
-            ["버튼·입력칸·메뉴 항목", "--radius-10 · --radius-12", "Button, TextField, Select, ListRow"],
-            ["카드·도구 막대·대화상자", "--radius-16 · --radius-20", "미리보기 틀, 유리 메뉴, 모달"],
-            ["대형 시트·벤토 타일", "--radius-24 · --radius-32", "첫 화면 벤토, 바텀 시트 상단"],
-            ["알약·원형 버튼", "--radius-full", "상단 유리 알약, 상태 배지, 아이콘 버튼"],
+            ["인라인 코드·작은 태그", "--radius-4", "키보드 배지(Kbd), 코드"],
+            ["작은 버튼·배지", "--radius-6", "작은 버튼, 개수 배지"],
+            ["버튼·입력칸·메뉴 항목·찾기 칸", "--radius-8", "Button, TextField, Select, ListRow"],
+            ["카드", "--radius-12", "목록 카드, 미리보기 틀"],
+            ["패널·사이드 창·대화상자", "--radius-16", "사이드 창, 시트, 모달"],
+            ["알약·원형 버튼", "--radius-full", "상태 배지, 칩, 아이콘 버튼"],
           ]}
         />
       </DocSection>
@@ -2504,13 +2505,13 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
         <DoDont
           doContent={
             <div className="dsx-radius-nest-outer">
-              <div className="dsx-radius-nest-inner">안쪽 radius-12</div>
+              <div className="dsx-radius-nest-inner">안쪽 radius-8</div>
             </div>
           }
-          doText="바깥(20)과 안쪽(12) 모서리가 패딩(8)만큼 동심원으로 맞물리게 해요."
+          doText="바깥(16)과 안쪽(8) 모서리가 패딩(8)만큼 동심원으로 맞물리게 해요."
           dontContent={
             <div className="dsx-radius-nest-outer">
-              <div className="dsx-radius-nest-inner is-wrong">안쪽도 radius-20</div>
+              <div className="dsx-radius-nest-inner is-wrong">안쪽도 radius-16</div>
             </div>
           }
           dontText="안쪽과 바깥에 똑같은 큰 반지름을 주면 모서리 틈이 두꺼워져 어색해져요."
@@ -2523,7 +2524,7 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
               <Badge tone="active">3건</Badge>
             </div>
           }
-          doText="같은 도구 줄의 입력칸과 버튼은 --radius-12로 맞추고, 상태 배지만 --radius-full로 구분해요."
+          doText="같은 도구 줄의 입력칸과 버튼은 --radius-8로 맞추고, 상태 배지만 --radius-full로 구분해요."
           dontContent={
             <div className="dsf-a-rad-bar-good">
               <span className="dsf-a-rad-fake-input is-sharp">받아쓴 글 검색</span>
@@ -2540,8 +2541,8 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
           head={["항목", "기준"]}
           rows={[
             ["초점 링 일치", "키보드 focus-visible 외곽선이 버튼·카드 모양을 자연스럽게 따라가도록 요소마다 표준 --radius-* 토큰을 유지해요."],
-            ["안쪽 콘텐츠 잘림 방지", "overflow: hidden과 --radius-20 이상을 함께 쓸 때는 안쪽 여백을 --spacing-16 이상 두어 글자나 체크박스가 깎이지 않게 해요."],
-            ["모양으로 역할 구분", "완전한 알약(--radius-full)은 상태 배지·상단 유리 알약·아이콘 버튼에만 써서 입력칸(--radius-12)과 형태만으로 구별되게 해요."],
+            ["안쪽 콘텐츠 잘림 방지", "overflow: hidden과 --radius-16을 함께 쓸 때는 안쪽 여백을 --spacing-16 이상 두어 글자나 체크박스가 깎이지 않게 해요."],
+            ["모양으로 역할 구분", "완전한 알약(--radius-full)은 상태 배지·칩·아이콘 버튼에만 써서 입력칸(--radius-8)과 형태만으로 구별되게 해요."],
           ]}
         />
       </DocSection>

@@ -3,7 +3,7 @@ import { PUSH_MIN_WIDTH } from "./side-panel";
 export type PanelMode = "default" | "wide" | "focus";
 
 export const MAIN_MIN_WIDTH = 640;
-export const WIDE_DEFAULT_WIDTH = 560;
+export const WIDE_DEFAULT_WIDTH = 440;
 export const WIDE_MIN_WIDTH = 440;
 export const WIDE_PANEL_WIDTH_KEY = "margin-panel-width-wide";
 

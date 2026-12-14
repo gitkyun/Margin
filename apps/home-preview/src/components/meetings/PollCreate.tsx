@@ -3,11 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { t } from "@/lib/i18n";
 import { useExperience } from "@/lib/experience";
 import { uid, type MeetingPoll } from "@/lib/domain";
-import {
-  POLL_OPTION_LIMIT,
-  localTimeZone,
-  validatePollDraft,
-} from "@/lib/meeting-poll";
+import { POLL_OPTION_LIMIT, validatePollDraft } from "@/lib/meeting-poll";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/icons";
@@ -93,7 +89,6 @@ export function PollCreate({
     [titleError, setTitleError] = useState(""),
     [emailError, setEmailError] = useState(""),
     [slotErrors, setSlotErrors] = useState<Record<string, string>>({});
-  const timeZone = localTimeZone();
   const optionLimitReason = useDisabledReason(
     options.length >= POLL_OPTION_LIMIT &&
       t("후보 시간은 {count}개까지 넣을 수 있어요.", {
@@ -191,7 +186,7 @@ export function PollCreate({
               )}
             </label>
             <p className="student-footnote">
-              {t("기준 시간대: {timeZone}", { timeZone })}
+              {t("기준 시간대: {timeZone}", { timeZone: t("한국 시간") })}
             </p>
             {options.map((o, i) => (
               <div className="schedule-option-input" key={o.id}>

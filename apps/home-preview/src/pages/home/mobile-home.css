@@ -1,0 +1,211 @@
+@layer margin {
+  /* 휴대폰 홈(D21 M1, 08 시연 ①): 연한 바닥 위에 흰 판을 한 겹 놓고, 판 사이 간격은 12입니다.
+     상단 막대도 바닥색을 따라 판들이 막대 바로 아래에서 시작합니다(빈 영역 0). */
+  @media (max-width: 767px) {
+    .app-shell.floating-workspace.ia-shell:has(.mh)
+      :is(.ia-body, .ia-topbar, .main-shell) {
+      background: var(--canvas);
+    }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell
+      > .workspace-content:has(> .mh) {
+      padding: var(--spacing-4) var(--spacing-12) var(--spacing-24);
+    }
+    /* 둘러보기(투어)처럼 휴대폰에서 PC 홈을 그릴 때 빈 미팅 카드의 버튼을 아래로 내립니다. */
+    .hm-meeting-top.hm-meeting-empty {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  .mh {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-12);
+    min-width: 0;
+    color: var(--text);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .mh h2,
+  .mh h3 {
+    margin: 0;
+  }
+
+  /* 판: 맨 위 카드, 세 묶음, 할 일 카드(HomeTasksCard)가 같은 판을 씁니다. */
+  .mh-board,
+  .mh > .hm-card {
+    min-width: 0;
+    padding: var(--spacing-20) var(--spacing-20) var(--spacing-16);
+    border: 0;
+    border-radius: var(--radius-16);
+    background: var(--surface);
+    box-shadow: none;
+  }
+  .mh-board.ds-section,
+  .mh > .hm-mini {
+    gap: var(--spacing-8);
+  }
+  .mh .ds-section-head,
+  .mh .hm-mini-head {
+    align-items: center;
+    min-height: 32px;
+  }
+  .mh .ds-section-title,
+  .mh .hm-mini-head h2,
+  .mh-carry-head h3 {
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .mh-tile {
+    display: grid;
+    place-items: center;
+    width: var(--spacing-40);
+    height: var(--spacing-40);
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+  .mh-empty {
+    margin: 0;
+    padding-block: var(--spacing-8);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  /* 판 아래 가운데 ‘모두 보기’(미팅과 검토 요청, 녹음 카드) */
+  .mh .mh-all {
+    align-self: center;
+    justify-self: center;
+    margin-top: var(--spacing-4);
+  }
+
+  /* 맨 위 카드 */
+  .mh-lead {
+    display: flex;
+    flex-direction: column;
+  }
+  .mh-lead > h2 {
+    font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    line-height: var(--typography-headline1-lineHeight);
+  }
+  .mh-meta {
+    margin: var(--spacing-2) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .mh-goal {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    margin: var(--spacing-16) 0 0;
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: 1.6;
+    font-weight: 500;
+  }
+  .mh-goal > svg {
+    flex: none;
+    margin-top: var(--spacing-4);
+    color: var(--text-secondary);
+  }
+  .mh-goal > span {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .mh-goal + .mh-carry {
+    padding-top: var(--spacing-12);
+    border-top: 1px solid var(--line);
+  }
+  .mh-quote {
+    display: -webkit-box;
+    margin: var(--spacing-12) 0 0;
+    padding: var(--spacing-12) var(--spacing-14);
+    overflow: hidden;
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .mh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-16);
+  }
+  .mh-actions > * {
+    flex: 1 1 7.25rem;
+    min-width: 0;
+  }
+
+  /* 가져갈 것: 제목 + 진행 막대, 남은 것 세 줄까지 */
+  .mh-carry {
+    margin-top: var(--spacing-16);
+  }
+  .mh-carry-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    margin-bottom: var(--spacing-4);
+  }
+  .mh-carry .ds-row {
+    min-height: 44px;
+    padding-block: var(--spacing-6);
+  }
+
+  /* 녹음 카드: 빨간 점은 녹음 중일 때만(07 5-2 빨강은 녹음 점에만) */
+  .mh-rec {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 700;
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .mh-rec-dot {
+    flex: none;
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--text-tertiary);
+  }
+  .mh-lead[data-state="recording"] .mh-rec {
+    color: var(--danger);
+  }
+  .mh-lead[data-state="recording"] .mh-rec-dot {
+    background: var(--danger);
+  }
+  .mh-timer {
+    margin: var(--spacing-6) 0 0;
+    color: var(--text);
+    font-size: var(--typography-title2-fontSize);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: var(--typography-title2-letterSpacing);
+    line-height: var(--typography-title2-lineHeight);
+  }
+
+  /* 맨 아래 연구 도구(아래 탭이 없는 홈에서 연구 도우미·연구 흐름·자료로 가는 길) */
+  .mh-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-8) var(--spacing-24);
+    padding: var(--spacing-8) 0;
+  }
+}

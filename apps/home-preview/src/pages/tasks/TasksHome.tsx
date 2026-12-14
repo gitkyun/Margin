@@ -262,7 +262,10 @@ function TaskList({
   // 거르기는 한 줄의 [필터] 메뉴 하나에 모아요(QA-16). 아무것도 고르지 않으면 전체예요.
   const [priorities, setPriorities] = useState<string[]>([]);
   const [meetingIds, setMeetingIds] = useState<string[]>([]);
-  const [scopes, setScopes] = useState<string[]>([]);
+  // 홈 할 일 카드의 '모두 보기'는 ?assignee=me로 와요. 홈에서 센 것과 같은 범위(내 할 일 + 담당자 없음)로 시작합니다.
+  const [scopes, setScopes] = useState<string[]>(() =>
+    params.get("assignee") === "me" ? [userId, "unassigned"] : [],
+  );
   const [day, setDay] = useState<string | null>(null);
   const [weekOpen, setWeekOpen] = useState(readWeekStripOpen);
   const [showDone, setShowDone] = useState(false);
@@ -338,8 +341,8 @@ function TaskList({
       ? doneToday(filtered, today).filter((task) => !lingering(task))
       : [];
   const source = useMemo(
-    () => (task: Task) => taskSource(task, feedback, meetings),
-    [feedback, meetings],
+    () => (task: Task) => taskSource(task, feedback, meetings, data),
+    [feedback, meetings, data],
   );
   const filtering =
     !!query || !!priorities.length || !!meetingIds.length || !!scopes.length || !!day;
@@ -739,7 +742,7 @@ function FeedbackLine({
     .filter((result) => result.feedbackIds.includes(feedback.id))
     .map((result) => result.id);
   const items = data.reviewItems.filter((item) =>
-    results.includes(item.resultId),
+    item.resultId !== null && results.includes(item.resultId),
   );
   const round = data.rounds
     .filter((item) => items.some((reviewItem) => reviewItem.id === item.itemId))

@@ -1,18 +1,64 @@
 @layer margin {
   /* 기록 화면 오른쪽 열(IA v2 04 §4.2, §5.4) */
   .record-columns {
-    container-type: inline-size;
+    container: meeting / inline-size;
   }
   .record-with-side {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    /* 큰 화면 배율(D11)에서는 글자·간격이 함께 커지므로 보조 칸도 같은 배율로 넓힙니다.
+       300px 고정이면 2560 화면에서 23px 글자가 한두 글자씩 끊겼어요(2026-12-14 실측). */
+    grid-template-columns: minmax(0, 1fr) calc(300px * var(--ui-scale, 1));
     align-items: start;
     gap: var(--spacing-24);
   }
-  /* 본문 최소 400 + 오른쪽 열 340 + 간격 24(04 §1). 그보다 좁으면 한 열. */
-  @container (max-width: 763px) {
+  /* 접기 버튼은 컨테이너가 좁을 때만 본문 위에 보입니다. */
+  .record-side-slot {
+    min-width: 0;
+  }
+  .record-side-fold {
+    display: none;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-height: 36px;
+    padding: 0 var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+    letter-spacing: var(--typography-label1-letterSpacing);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .record-side-fold:hover {
+    background: var(--hover-fill);
+  }
+  .record-side-fold:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  /* D9(D-PRD-23): 메모 실폭 520 + 간격 24 + 보조 칸 300 = 844.
+     12-13 메모·준비를 카드 없이 본문 판 위에 바로 두면서 처음 계산의 카드 안쪽 여백 48과 경계 2가 빠졌습니다.
+     같은 520을 지키도록 경곗값만 옮겼어요(예전 894). 패널 방향이나 창 너비가 아니라 미팅에 실제 배정된 폭으로 판단합니다.
+     52.75rem은 배율 1에서 844px입니다. rem은 큰 화면 배율을 따르므로 배율 s에서는 844·s(메모 520·s + 간격 24·s + 보조 300·s)가 돼요. */
+  @container meeting (width < 52.75rem) {
     .record-with-side {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-12);
+    }
+    .record-side-slot {
+      grid-row: 1;
+      display: grid;
+      gap: var(--spacing-12);
+    }
+    .record-side-fold {
+      display: inline-flex;
+      justify-self: start;
+    }
+    .record-side-slot:not([data-open]) .record-side-slot-body {
+      display: none;
     }
   }
   .record-side {
@@ -31,10 +77,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-6);
-    padding: var(--spacing-12) var(--spacing-14);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface);
+    padding: var(--spacing-12) var(--spacing-4);
+    border-bottom: 1px solid var(--line);
   }
   .record-side-section h3,
   .record-side-group h4 {
@@ -228,6 +272,27 @@
     justify-content: space-between;
     gap: var(--spacing-8);
   }
+  /* AI 제안 접기(D14): 제목 줄 전체가 누르는 자리예요. */
+  /* 기록 탭은 빠르게 더하기만(D28). 목록은 정리 탭에 있어요. */
+  .record-side-quick {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12) 0;
+    border-top: 1px solid var(--line);
+  }
+  .record-side-asks {
+    margin: 0;
+    padding-left: var(--spacing-16);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .record-side-asks li + li {
+    margin-top: var(--spacing-4);
+  }
   .record-side-carry {
     display: flex;
     align-items: center;
@@ -249,14 +314,160 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
   }
-  /* 준비 쪽 본문이 좁으면(오른쪽 열이 붙은 판) 할 일·자료 두 칸을 한 칸으로 쌓습니다.
-     한국어 제목이 한 글자씩 줄바꿈되지 않게 컨테이너 폭으로 판단합니다. */
-  .record-with-side > .meeting-preparation {
-    container-type: inline-size;
+  /*
+   * 준비·기록은 흰 본문 판 위에 바로 놓습니다(지도 03 "안쪽 카드는 가는 선으로 대체", 카드 안 카드 금지).
+   * 준비는 목표 → 질문 → 자료 → 할 일을 한 열에서 가는 선으로 나눠 읽고, 기록은 녹음 한 줄 아래 메모가 가장 넓습니다.
+   * 구획 제목의 시작선은 미팅 제목·탭과 같은 왼쪽 선입니다.
+   */
+  /* A. 지난 기록을 한 번만 렌더링하고 목표 아래 또는 오른쪽에 배치합니다. */
+  #meeting-prepare .record-with-side {
+    display: block;
   }
-  @container (max-width: 639px) {
-    .preparation-columns {
+  .record-with-side > .meeting-preparation {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .meeting-preparation .preparation-goal .section-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 600;
+  }
+  .preparation-goal .section-heading h2 svg {
+    flex: none;
+  }
+  .meeting-preparation .preparation-goal-text:not(.is-empty) {
+    margin-top: var(--spacing-4);
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    font-weight: 700;
+    text-wrap: pretty;
+  }
+  .prepare-file {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--spacing-40);
+    height: var(--spacing-40);
+    background: var(--surface-muted);
+    border-radius: var(--radius-8);
+    color: var(--text-secondary);
+  }
+  .meeting-preparation .prepare-history {
+    grid-row: auto;
+    min-width: 0;
+  }
+  .prepare-history .record-side-fold {
+    justify-content: flex-start;
+    min-width: 0;
+    min-height: var(--spacing-40);
+    border: 0;
+    background: var(--surface-muted);
+    font-weight: 600;
+  }
+  .prepare-history .record-side-fold:hover {
+    background: var(--hover-fill);
+  }
+  .prepare-history .record-side-fold svg {
+    flex: none;
+  }
+  .prepare-history .record-side-fold svg:last-child {
+    margin-inline-start: auto;
+  }
+  .history-preview {
+    min-width: 0;
+    padding-inline-start: var(--spacing-8);
+    margin-inline-start: var(--spacing-4);
+    border-inline-start: 1px solid var(--line-strong);
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .prepare-history .record-side-slot-body {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .prepare-history .record-side-section:last-child {
+    border-bottom: 0;
+  }
+  .prepare-history .previous-memo {
+    white-space: pre-wrap;
+    line-height: 1.6;
+    -webkit-line-clamp: 5;
+  }
+  @container meeting (width >= 52.75rem) {
+    .prepare-history .record-side-fold {
+      display: none;
+    }
+    .record-with-side > .meeting-preparation:has(.prepare-history) {
+      grid-template-columns: minmax(0, 1fr) calc(300px * var(--ui-scale, 1));
+      column-gap: var(--spacing-24);
+      grid-template-rows: auto 1fr;
+    }
+    .meeting-preparation .prepare-history {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      padding-block-start: var(--spacing-12);
+      padding-inline-start: var(--spacing-20);
+      border-inline-start: 1px solid var(--line);
+    }
+  }
+  @container meeting (width < 52.75rem) {
+    .meeting-preparation .prepare-history {
       grid-template-columns: minmax(0, 1fr);
+      margin-bottom: var(--spacing-16);
+    }
+    .prepare-history .record-side-title {
+      display: none;
+    }
+    .record-with-side .meeting-preparation > .preparation-goal:has(+ .prepare-history) {
+      padding-bottom: var(--spacing-12);
+    }
+  }
+  .record-with-side .meeting-preparation .surface,
+  .record-with-side > .surface.memo-surface {
+    margin: 0;
+    border: 0;
+    border-radius: var(--radius-0);
+    background: transparent;
+    box-shadow: none;
+    padding: var(--spacing-24) 0;
+  }
+  .record-with-side .meeting-preparation > .surface:first-child,
+  .record-with-side > .surface.memo-surface {
+    padding-top: var(--spacing-8);
+  }
+  .record-with-side .meeting-preparation .preparation-columns > section {
+    border-top: 1px solid var(--line);
+  }
+  /* 정리: 다음 미팅까지 → 여쭤볼 것 → 정한 것을 한 열에서 가는 선으로 읽습니다(D-PRD-22, 카드 없음). */
+  .meeting-organize .surface.next-plan,
+  .meeting-organize .meeting-outcomes > .surface {
+    margin: 0;
+    border: 0;
+    border-radius: var(--radius-0);
+    background: transparent;
+    box-shadow: none;
+    padding: var(--spacing-24) 0;
+  }
+  .meeting-organize .surface.next-plan {
+    padding-top: var(--spacing-8);
+  }
+  .meeting-outcomes {
+    display: flex;
+    flex-direction: column;
+  }
+  .meeting-organize .meeting-outcomes > .surface {
+    min-width: 0;
+    border-top: 1px solid var(--line);
+  }
+  @container meeting (max-width: 639px) {
+    .record-with-side .meeting-preparation .surface {
+      padding-block: var(--spacing-20);
     }
   }
   /* 메모 형광펜(04 §5.3): 글 칸 뒤에 같은 글을 같은 글꼴·간격으로 그려 칠합니다. */
@@ -277,8 +488,10 @@
   }
   .memo-backdrop {
     position: absolute;
-    inset: 12px 0 0 0;
-    padding: 20px 0;
+    /* 글 칸(.meeting-memo)의 위 여백·안쪽 여백과 같은 토큰을 씁니다. 고정 px이면 큰 화면 배율에서
+       뒤 그림만 위로 어긋나 밑줄이 글자 가운데를 지나갔어요(2026-12-14, 2560 화면). */
+    inset: var(--spacing-12) 0 0 0;
+    padding: var(--spacing-20) 0;
     overflow: hidden;
     color: transparent;
     font-size: var(--typography-body1-fontSize);
@@ -426,5 +639,77 @@
   }
   .organize-error {
     color: var(--danger);
+  }
+
+  /* B는 휴대폰의 미팅 상세에만. 준비·기록·정리가 같은 여백과 종이 면을 씁니다. */
+  @media (width < 768px) {
+    .app-shell.floating-workspace.ia-shell:has(.meeting-tab-panel)
+      :is(.ia-body, .main-shell) {
+      background: var(--canvas);
+    }
+    .app-shell.floating-workspace.ia-shell .main-shell
+      > .workspace-content:has(.meeting-tab-panel) {
+      padding: 0 0 var(--spacing-24);
+    }
+    .meetings-record > .student-page:has(.meeting-tab-panel) {
+      background: var(--surface);
+      padding-top: var(--spacing-12);
+    }
+    .meetings-record :is(.record-head, .record-banner, .tabs-line) {
+      margin-inline: var(--spacing-20);
+    }
+    .meetings-record .student-page > .tabs-line {
+      margin-bottom: 0;
+    }
+    .meetings-record .meeting-tab-panel {
+      background: var(--canvas);
+      padding: var(--spacing-12);
+    }
+    .meeting-preparation, .meeting-preparation .preparation-columns,
+    .meeting-organize, .meeting-organize .meeting-outcomes {
+      gap: var(--spacing-12);
+    }
+    .record-with-side .meeting-preparation .surface,
+    .record-with-side .meeting-preparation .preparation-columns > section,
+    .record-with-side > .surface.memo-surface,
+    .meeting-organize .surface.next-plan,
+    .meeting-organize .meeting-outcomes > .surface {
+      padding: var(--spacing-16);
+      border: 0;
+      background: var(--surface);
+      border-radius: var(--radius-16);
+    }
+    .meeting-preparation .prepare-history {
+      margin: calc(-1 * var(--spacing-12)) 0 0;
+      padding: 0 var(--spacing-16) var(--spacing-16);
+      background: var(--surface);
+      border-radius: 0 0 var(--radius-16) var(--radius-16);
+    }
+    .record-with-side .meeting-preparation > .preparation-goal:has(+ .prepare-history) {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+    .record-with-side > .record-side-slot[data-open] {
+      padding: var(--spacing-16);
+      background: var(--surface);
+      border-radius: var(--radius-16);
+    }
+    .meeting-tab-panel .section-heading {
+      flex-wrap: wrap;
+      gap: var(--spacing-4) var(--spacing-8);
+    }
+    .meeting-tab-panel .section-heading h2 {
+      font-size: var(--typography-headline1-fontSize, 1.125rem);
+      line-height: var(--typography-headline1-lineHeight, 1.5rem);
+    }
+    .meeting-tab-panel .prepare-row {
+      gap: var(--spacing-4);
+    }
+    .meeting-tab-panel .prepare-row .student-simple-row {
+      flex-wrap: wrap;
+    }
+    .meeting-tab-panel .prepare-row .student-simple-row > .grow {
+      flex-basis: 7rem;
+    }
   }
 }

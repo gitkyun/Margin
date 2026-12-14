@@ -151,7 +151,7 @@ const NAV_KEYS = new Set([
 ]);
 
 const ITEM_CLASS =
-  "flex w-full cursor-default items-center gap-2.5 rounded-(--radius-10) px-2.5 py-2 text-left kn-label1 text-[var(--text-secondary)] outline-none transition-colors duration-(--motion-duration-micro) focus:bg-[var(--surface-muted)] focus:text-[var(--text)]   ";
+  "flex w-full cursor-default items-center gap-2.5 rounded-(--radius-8) px-2.5 py-2 text-left kn-label1 text-[var(--text-secondary)] outline-none transition-colors duration-(--motion-duration-micro) focus:bg-[var(--surface-muted)] focus:text-[var(--text)]   ";
 
 type Phase = "closed" | "open" | "closing";
 type Page = "main" | "accounts";
@@ -447,7 +447,7 @@ function HoldSignOut({
       {/* The fill: an inverted copy of the row, revealed left to right. */}
       <span
         aria-hidden="true"
-        className="absolute inset-0 flex items-center gap-2.5 rounded-(--radius-10) bg-[var(--text)] px-2.5 text-[var(--surface-raised)]  "
+        className="absolute inset-0 flex items-center gap-2.5 rounded-(--radius-8) bg-[var(--text)] px-2.5 text-[var(--surface-raised)]  "
         style={{
           clipPath:
             holding || done
@@ -530,7 +530,7 @@ export function ProfileThemeRow({
       <span className="kn-label1 text-[var(--text-tertiary)] ">
         {t("화면 테마")}
       </span>
-      <span className="flex rounded-(--radius-10) bg-[var(--surface-muted)] p-0.5 ">
+      <span className="flex rounded-(--radius-8) bg-[var(--surface-muted)] p-0.5 ">
         {THEMES.map(({ id, label, Icon }) => {
           const checked = id === theme;
           return (

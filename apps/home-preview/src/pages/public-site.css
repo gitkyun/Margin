@@ -96,7 +96,7 @@
   .lp-mark-small {
     width: 32px;
     height: 32px;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
   }
   .lp-mark i {
     position: absolute;
@@ -253,13 +253,13 @@
   }
   /* 강조 고리의 모서리를 Montage 큰 버튼(14px)에 맞춥니다. */
   .lp-hero-actions .rms-start-glow {
-    --start-glow-radius: var(--radius-14);
+    --start-glow-radius: var(--radius-12);
   }
   .lp-hero-stage {
     height: 680px;
     min-height: 0;
     position: relative;
-    border-radius: var(--radius-28);
+    border-radius: var(--radius-16);
     overflow: hidden;
     isolation: isolate;
     display: grid;
@@ -299,7 +299,7 @@
     background: var(--topbar);
     border: 1px solid
       rgba(var(--semantic-background-neutral-primary-rgb), var(--opacity-61));
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     width: max-content;
     max-width: 100%;
     box-shadow: var(--semantic-elevation-shadow-normal-small);
@@ -311,7 +311,7 @@
     align-items: center;
     gap: 7px;
     border: 0;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
@@ -454,7 +454,7 @@
     margin: 16px 0 8px;
     padding: 10px 13px;
     border: 1px solid var(--semantic-line-brand-primary);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     background: var(--brand-soft);
   }
   .lp-method > span:first-child {
@@ -552,7 +552,7 @@
     align-items: center;
     gap: 10px;
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     padding: 12px;
     margin-top: 18px;
     font-size: var(--typography-label1-fontSize);
@@ -644,7 +644,7 @@
    */
   .lp-feature-card {
     border: 0;
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--surface-muted);
     overflow: hidden;
     min-width: 0;
@@ -654,7 +654,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     transition: box-shadow var(--motion-duration-micro) ease-out;
   }
   .lp-feature-more:focus-visible::after {
@@ -727,7 +727,7 @@
     color: var(--text);
     background: var(--surface-muted);
     padding: 12px;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     margin-top: 15px;
     margin-left: 30px;
     letter-spacing: var(--typography-body2-letterSpacing);
@@ -754,7 +754,7 @@
     flex-wrap: wrap;
     gap: 9px;
     border: 1px solid var(--line);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-8);
     padding: 10px;
     color: var(--text-tertiary);
   }
@@ -846,7 +846,7 @@
     grid-template-columns: 0.8fr 1.2fr;
     margin: 0 auto;
     max-width: 1336px;
-    border-radius: var(--radius-24);
+    border-radius: var(--radius-16);
     overflow: hidden;
   }
   .lp-workflow-select {
@@ -870,7 +870,7 @@
     padding: 15px 18px;
     min-height: 58px;
     border: 1px solid transparent;
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-12);
     background: transparent;
     color: var(--text-secondary);
     font-size: var(--typography-heading2-fontSize);
@@ -969,7 +969,7 @@
   }
   .lp-stack-rail {
     padding: 40px 36px;
-    border-radius: var(--radius-24);
+    border-radius: var(--radius-16);
     background: var(--surface-muted);
   }
   .lp-workflow-stack .lp-workflow-select button {
@@ -1041,7 +1041,7 @@
     height: min(640px, calc(100dvh - 140px));
     padding: 40px 44px 44px;
     border: 1px solid var(--line);
-    border-radius: var(--radius-24);
+    border-radius: var(--radius-16);
     box-shadow: var(--semantic-elevation-shadow-normal-medium);
     transform-origin: center top;
   }
@@ -1222,7 +1222,7 @@
     padding: clamp(var(--spacing-16), 3vw, var(--spacing-40));
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: var(--radius-24);
+    border-radius: var(--radius-16);
     background: var(--selected-fill);
     color: var(--text);
   }
@@ -1232,7 +1232,7 @@
     width: min(100%, 420px);
     gap: var(--spacing-24);
     padding: clamp(var(--spacing-20), 4vw, var(--spacing-40));
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-16);
     background: var(--surface);
     box-shadow: var(--semantic-elevation-shadow-normal-small);
   }
@@ -1287,7 +1287,7 @@
     width: 100%;
     max-width: 1216px;
     margin: 0 auto;
-    border-radius: var(--radius-28);
+    border-radius: var(--radius-16);
     box-shadow: var(--semantic-elevation-shadow-normal-xlarge);
     padding: 56px 48px 25px;
     background: var(--surface);
@@ -1635,14 +1635,14 @@
       letter-spacing: var(--typography-label2-letterSpacing);
     }
     .lp-hero-stage {
-      border-radius: var(--radius-20);
+      border-radius: var(--radius-16);
       height: 610px;
       min-height: 0;
       padding: 22px 12px 47px;
     }
     .lp-demo-tabs {
       gap: 0;
-      border-radius: var(--radius-10);
+      border-radius: var(--radius-8);
       padding: 3px;
       width: 100%;
       margin-bottom: 12px;
@@ -1735,7 +1735,7 @@
     }
     .lp-workflow {
       margin-inline: 14px;
-      border-radius: var(--radius-20);
+      border-radius: var(--radius-16);
     }
     .lp-workflow-select {
       padding: 25px 20px;
@@ -1808,7 +1808,7 @@
     .lp-close {
       min-height: 420px;
       margin: 0 14px var(--spacing-24);
-      border-radius: var(--radius-20);
+      border-radius: var(--radius-16);
     }
     .lp-close-image {
       object-position: 57% center;
@@ -1821,7 +1821,7 @@
       padding: 72px 14px 230px;
     }
     .lp-footer-inner {
-      border-radius: var(--radius-20);
+      border-radius: var(--radius-16);
       padding: 35px 24px 23px;
       gap: 35px;
     }
@@ -1977,7 +1977,7 @@
     letter-spacing: var(--typography-body2-letterSpacing);
   }
   .lp-tour-preview {
-    border-radius: var(--radius-24);
+    border-radius: var(--radius-16);
   }
   .lp-tour-preview h2 {
     display: flex;

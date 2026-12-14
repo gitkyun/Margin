@@ -1,3 +1,4 @@
+import { addDays, daysBetween } from "./datetime";
 import { recordBase, type BaseRecord, type ResearchPhase } from "./domain";
 import {
   ROADMAP_MAX_INPUT_STAGES,
@@ -15,13 +16,8 @@ export {
   type StageDateProblem,
 } from "../../supabase/functions/ai-assist/roadmap";
 
-const DAY_MS = 86400000;
-
-/** 이 기기 시간대의 오늘(YYYY-MM-DD) */
-export function todayKey(date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
+/** 오늘(YYYY-MM-DD, 한국 시간, lib/datetime) */
+export { todayKey } from "./datetime";
 
 /**
  * AI에 보낼 계획 입력. 끝나지 않은 단계는 이름·상태·목표일을, 끝난 단계는 이름만 보냅니다.
@@ -148,19 +144,10 @@ export function timelineOffset(
   edge: "start" | "end" = "start",
 ): number {
   if (!months.length) return 0;
-  const origin = Date.parse(`${months[0].key}-01T00:00:00Z`);
   const total = months.reduce((sum, m) => sum + m.days, 0);
   const day =
-    Math.round((Date.parse(`${date}T00:00:00Z`) - origin) / DAY_MS) +
-    (edge === "end" ? 1 : 0);
+    (daysBetween(`${months[0].key}-01`, date) ?? 0) + (edge === "end" ? 1 : 0);
   return Math.min(1, Math.max(0, day / total));
-}
-
-/** YYYY-MM-DD에 날짜 수를 더합니다(시간대 영향이 없게 UTC로 계산). */
-function addDays(date: string, days: number): string {
-  return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS)
-    .toISOString()
-    .slice(0, 10);
 }
 
 /**
@@ -174,14 +161,9 @@ export function evenRoadmapDraft(
   today: string,
   submissionDate: string,
 ): ProposedStage[] | null {
-  const total =
-    Math.round(
-      (Date.parse(`${submissionDate}T00:00:00Z`) -
-        Date.parse(`${today}T00:00:00Z`)) /
-        DAY_MS,
-    ) + 1;
-  if (!sent.length || !Number.isFinite(total) || total < sent.length)
-    return null;
+  const span = daysBetween(today, submissionDate);
+  if (span === null || !sent.length || span + 1 < sent.length) return null;
+  const total = span + 1;
   return sent.map((phase, i) => ({
     title: phase.title,
     startDate: addDays(today, Math.floor((i * total) / sent.length)),

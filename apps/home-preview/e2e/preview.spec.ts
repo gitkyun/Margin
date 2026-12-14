@@ -298,11 +298,11 @@ test("글·자료 창에서 찾아 훑어보고, 준비 중인 미팅에 자료�
   await page.locator(".hm-meeting-title a").first().click();
   await expect(page).toHaveURL(/\/meetings\/[^/?]+\?tab=prepare$/);
   const rail = page.getByRole("toolbar", { name: "옆 창 열기" });
-  await rail.getByRole("button", { name: "원고", exact: true }).click();
+  await rail.getByRole("button", { name: "자료", exact: true }).click();
   const panel = page.locator("#margin-panel");
   const list = panel.locator(".materials-panel-rows");
   await expect(list.getByRole("button")).toHaveCount(2);
-  const search = panel.getByRole("searchbox", { name: "원고에서 찾기" });
+  const search = panel.getByRole("searchbox", { name: "자료에서 찾기" });
   await search.fill("계획서");
   await expect(list.getByRole("button")).toHaveCount(1);
 
@@ -331,7 +331,7 @@ test("글·자료 창에서 찾아 훑어보고, 준비 중인 미팅에 자료�
   ).toBeDisabled();
 });
 
-test("휴대폰에서 주소로 연 원고 층은 그 세그먼트로 열리고 뒤로 가기로 닫는다(02 §6)", async ({
+test("휴대폰에서 주소로 연 자료 층은 그 세그먼트로 열리고 뒤로 가기로 닫는다(02 §6)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -342,18 +342,14 @@ test("휴대폰에서 주소로 연 원고 층은 그 세그먼트로 열리고 
     .click();
   // 홈의 바로가기 줄은 프레임 993:285에 없어 뺐어요(03 §1). 같은 층을 주소로 엽니다.
   await page.goto(`${new URL(page.url()).pathname}?panel=materials`);
-  const tab = page
-    .getByRole("navigation", { name: "주요 메뉴" })
-    .getByRole("button", { name: "연구 도우미" });
-  await expect(tab).toHaveAttribute("aria-pressed", "true");
   const segments = page.getByRole("tablist", { name: "옆 창 보기" });
-  await expect(segments.getByRole("tab", { name: "원고" })).toHaveAttribute(
+  await expect(segments.getByRole("tab", { name: "자료" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
   await page.goBack();
-  await expect(tab).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator(".hm-home")).toBeVisible();
+  await expect(segments).toBeHidden();
+  await expect(page.locator(".mh")).toBeVisible();
 });
 
 test("피드백 상세에서 수정 방법을 직접 쓰고, 할 일로 만들고, 선택을 취소했다가 다시 고른다(06 §6.2)", async ({
@@ -531,17 +527,17 @@ test("검토 요청은 예전 화면으로 가지 않고 그 자리의 창에서
   // 예전 만들기 주소(피드백 상세의 '교수에게 보내기'와 같은 꼴)는 미팅 검토 보기 위의 창으로 엽니다.
   await page.goto(`${base}/reviews?new=1`);
   await expect(page).toHaveURL(new RegExp(`${base}/meetings\\?type=review$`));
+  await page.getByRole("button", {name: /수정 결과.*지난 의견/}).click();
   const dialog = page.getByRole("dialog", { name: "교수님께 보내기" });
   await expect(dialog).toBeVisible();
   await dialog
     .getByRole("textbox", { name: "검토 요청 제목" })
     .fill("비교표 검토");
-  await dialog
-    .locator(".review-pick-row")
-    .filter({ hasText: "선행연구 비교표 보완" })
-    .getByRole("checkbox")
-    .click();
+  await dialog.getByText("선행연구 비교표 보완", { exact: true }).click();
+  await expect(dialog.getByRole("checkbox", { name: /선행연구 비교표 보완/ })).toBeChecked();
   await dialog.getByRole("button", { name: /공유할 내용 확인/ }).click();
+  await expect(page.getByRole("dialog", { name: "공유할 내용 확인" }).locator("dl dt"))
+    .toHaveText(["받는 교수님", "파일", "보이는 것"]);
   await page.getByRole("button", { name: /검토 링크 만들기/ }).click();
   await expect(page).toHaveURL(/\/reviews\/[^/?]+/);
 });
@@ -556,7 +552,7 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await expect(intro.or(name)).toBeVisible();
   if (await intro.isVisible()) await intro.click();
   await name.fill("검수용 신규 연구");
-  await page.getByRole("button", { name: "건너뛰고 빈 연구로 시작" }).click();
+  await page.getByRole("button", { name: "연구 시작하기" }).click();
   await expect(page).toHaveURL(/\/r\/[0-9a-f-]{36}$/);
   const base = new URL(page.url()).pathname;
 
@@ -601,9 +597,10 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await expect(body).toHaveText("비교 기준과 출처를 표에 함께 적었습니다.");
   await expect(saveStatus).toContainText("저장됨");
 
-  await page.goto(`${page.url()}${page.url().includes("?") ? "&" : "?"}new=review`);
-  const send = page.getByRole("dialog", { name: "교수님께 보내기" });
-  await send.getByRole("button", { name: "수정 결과 작성" }).click();
+  // 수정 결과가 없는 연구의 검토 요청은 첫 원고 창으로 열려요(D18 시안 A).
+  // 고친 원고를 수정 결과로 보내려면 먼저 수정 결과를 쓰고(⌘K '수정 결과 작성'과 같은 주소), 그다음 검토를 요청해요.
+  const docUrl = page.url();
+  await page.goto(`${docUrl}${docUrl.includes("?") ? "&" : "?"}new=result`);
   const result = page.getByRole("dialog", { name: "수정 결과 작성" });
   await result.getByRole("textbox", { name: /제목/ }).fill("비교표 출처 보완");
   await result
@@ -621,20 +618,29 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await expect(result.getByText(/research-sample.pdf · v1/)).toBeVisible();
   await result.getByRole("textbox", { name: "볼 위치" }).fill("첫 페이지 표 1");
   await result.getByRole("button", { name: /저장/ }).click();
+  await expect(result).toBeHidden();
 
+  await page.goto(`${docUrl}${docUrl.includes("?") ? "&" : "?"}new=review`);
+  await expect(
+    page.getByRole("dialog", { name: "무엇을 검토받을까요?" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /수정 결과.*지난 의견/ }).click();
+  const send = page.getByRole("dialog", { name: "교수님께 보내기" });
   await send
     .getByRole("textbox", { name: "검토 요청 제목" })
     .fill("비교표 확인 요청");
   await send
     .getByRole("textbox", { name: "교수 계정 이메일" })
     .fill("advisor@example.test");
-  await expect(
-    send
-      .locator(".review-pick-row")
-      .filter({ hasText: "비교표 출처 보완" })
-      .getByRole("checkbox"),
-  ).toBeChecked();
+  const pick = send
+    .locator(".review-pick-row")
+    .filter({ hasText: "비교표 출처 보완" })
+    .getByRole("checkbox");
+  await pick.check();
+  await expect(pick).toBeChecked();
   await send.getByRole("button", { name: /공유할 내용 확인/ }).click();
+  await expect(page.getByRole("dialog", { name: "공유할 내용 확인" }).locator("dl dt"))
+    .toHaveText(["받는 교수님", "파일", "보이는 것"]);
   await page.getByRole("button", { name: /검토 링크 만들기/ }).click();
   await expect(page).toHaveURL(/\/reviews\/[^/?]+/);
   await expect(

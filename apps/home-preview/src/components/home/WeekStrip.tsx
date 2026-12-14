@@ -12,10 +12,9 @@ import { Icon } from "../icons";
 import { IconButton } from "../common";
 import { Button } from "../ui/button";
 import type { WorkspaceData } from "@/lib/domain";
+import { addDays, todayKey } from "@/lib/datetime";
 import {
   buildWeek,
-  seoulTodayKey,
-  shiftDay,
   weekKeys,
   type WeekDay,
   type WeekItem,
@@ -113,7 +112,7 @@ export function WeekStrip({
   filterDay,
   onFilterDay,
 }: WeekStripProps) {
-  const today = seoulTodayKey();
+  const today = todayKey();
   const [selected, setSelected] = useState(today);
   const moved = useRef(false);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
@@ -135,7 +134,7 @@ export function WeekStrip({
     if (delta === null) return;
     event.preventDefault();
     moved.current = true;
-    setSelected((key) => shiftDay(key, delta));
+    setSelected((key) => addDays(key, delta));
   }
 
   return (
@@ -150,13 +149,13 @@ export function WeekStrip({
         <div className="rh-week-nav">
           <IconButton
             label={t("지난주")}
-            onClick={() => setSelected((key) => shiftDay(key, -WEEK))}
+            onClick={() => setSelected((key) => addDays(key, -WEEK))}
           >
             <Icon name="chevron-left" size={18} />
           </IconButton>
           <IconButton
             label={t("다음 주")}
-            onClick={() => setSelected((key) => shiftDay(key, WEEK))}
+            onClick={() => setSelected((key) => addDays(key, WEEK))}
           >
             <Icon name="chevron-right" size={18} />
           </IconButton>

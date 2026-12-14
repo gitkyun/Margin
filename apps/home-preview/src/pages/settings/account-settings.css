@@ -7,72 +7,6 @@
     border: 0;
   }
 
-  /* 화면 설정 › 시각 표기: 선택지 옆에 미팅 카드 모양 미리보기 */
-  .hour-style-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-16) var(--spacing-24);
-  }
-  .hour-preview {
-    display: grid;
-    gap: var(--spacing-6);
-    margin: 0;
-  }
-  .hour-preview-card {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-12);
-    min-width: 220px;
-    padding: var(--spacing-12) var(--spacing-16);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface);
-  }
-  .hour-preview-icon {
-    display: inline-grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-8);
-    background: var(--brand-soft);
-    color: var(--brand);
-  }
-  .hour-preview-text {
-    display: grid;
-    gap: var(--spacing-2);
-  }
-  .hour-preview-text strong {
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .hour-preview-text > span {
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .hour-preview figcaption {
-    color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  /* 시각이 바뀌면 숫자가 아래에서 살짝 튀어나와요(Number pop-in). */
-  .hour-pop {
-    display: inline-block;
-    color: var(--brand);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    animation: hour-pop-in var(--motion-duration-enter)
-      var(--motion-ease-standard);
-  }
-  @keyframes hour-pop-in {
-    from {
-      opacity: 0;
-      transform: translateY(40%) scale(0.85);
-      filter: blur(2px);
-    }
-  }
-
   /* 사용량 › 저장 공간 게이지(500MB 눈금) */
   .storage-meter {
     margin: var(--spacing-20) 0 var(--spacing-12);
@@ -137,9 +71,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hour-pop {
-      animation: none;
-    }
     .storage-meter-fill {
       transition: none;
     }

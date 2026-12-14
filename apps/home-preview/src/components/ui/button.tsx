@@ -19,7 +19,8 @@ import {
  *
  * | variant      | Montage                                  |
  * |--------------|------------------------------------------|
- * | default      | Button solid · primary                    |
+ * | default      | Button solid · primary (올림·누름은 토스 값, D1) |
+ * | soft         | Button solid · primary 자리의 연한 파랑 채움(07 5-1) |
  * | secondary    | Button solid · assistive                  |
  * | outline      | Button outlined · assistive               |
  * | destructive  | Button solid · negative                   |
@@ -42,6 +43,7 @@ import {
  */
 export type ButtonVariant =
   | "default"
+  | "soft"
   | "destructive"
   | "outline"
   | "secondary"
@@ -108,6 +110,41 @@ function splitIcons(content: ReactNode) {
       : undefined;
   return { leading, body: items, trailing };
 }
+
+const ENABLED = "&:not(:disabled):not([aria-disabled='true'])";
+
+/**
+ * 토스 주 버튼(D1): 올림 #2272eb · 누름 #1b59c5(다크 #2562b9 · #29518e).
+ * Montage는 글자색 덮개 5%·12%로 그려 이 값과 달라서, 덮개를 끄고 의미 변수 색을 씁니다.
+ */
+const PRIMARY_STATES = {
+  "@media (hover: hover)": {
+    [`${ENABLED}:hover`]: {
+      backgroundColor: "var(--semantic-surface-brand-strong)",
+    },
+  },
+  [`${ENABLED}:active`]: {
+    backgroundColor: "var(--semantic-surface-brand-heavy)",
+  },
+};
+
+/** 연한 파랑 버튼(07 5-1): 바탕 0.09 · 올림 0.14 · 누름 0.27, 글자는 대비 보정 파랑(5.9:1). */
+const SOFT_STATES = {
+  [ENABLED]: {
+    color: "var(--brand-on-selected)",
+    backgroundColor: "var(--button-soft-fill)",
+  },
+  "& [data-role='button-loading']": { color: "inherit" },
+  "@media (hover: hover)": {
+    [`${ENABLED}:hover`]: { backgroundColor: "var(--button-soft-fill-hover)" },
+  },
+  [`${ENABLED}:active`]: {
+    backgroundColor: "var(--button-soft-fill-pressed)",
+  },
+};
+
+/** 회색 버튼: Montage 원본의 배경 흐림(유리)을 끕니다(앱 안 유리 없음, 07 5-2). */
+const ASSISTIVE_STATES = { backdropFilter: "none" };
 
 /** Montage 반응형 속성은 모바일 우선(min-width)입니다. */
 function fullWidthProps(fullWidth: ButtonProps["fullWidth"]) {
@@ -220,9 +257,21 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         color={
           variant === "destructive"
             ? "negative"
-            : variant === "default"
+            : variant === "default" || variant === "soft"
               ? "primary"
               : "assistive"
+        }
+        disableInteraction={
+          variant === "default" || variant === "soft" || undefined
+        }
+        sx={
+          variant === "default"
+            ? PRIMARY_STATES
+            : variant === "soft"
+              ? SOFT_STATES
+              : variant === "secondary"
+                ? ASSISTIVE_STATES
+                : undefined
         }
       >
         {body}

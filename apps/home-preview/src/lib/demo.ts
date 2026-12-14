@@ -1,3 +1,4 @@
+import { addDays, todayKey } from "./datetime";
 import {
   emptyWorkspace,
   now,
@@ -11,16 +12,7 @@ export const previewUser: AppUser = {
   email: "preview@example.invalid",
   name: "김학생",
 };
-const dateAt = (offset: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d);
-};
+const dateAt = (offset: number) => addDays(todayKey(), offset);
 export function buildDemo(ownerId = previewUser.id): WorkspaceData {
   const data = emptyWorkspace();
   const rid = uid(),

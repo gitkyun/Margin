@@ -104,7 +104,7 @@ describe("buildCommands", () => {
     expect(found[0].keywords).toContain("모집이 가능한 범위라서");
     expect(found[0].action).toEqual({
       kind: "navigate",
-      to: `/r/${RESEARCH}/meetings/m1?tab=questions`,
+      to: `/r/${RESEARCH}/meetings/m1?tab=organize`,
     });
   });
 

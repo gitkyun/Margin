@@ -2,6 +2,7 @@ import { assertConnected } from "@/lib/supabase";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -24,7 +25,7 @@ import {
   DialogBody,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Field, StatusBadge } from "@/components/common";
+import { Field } from "@/components/common";
 import { SectionBoundary } from "@/components/SectionBoundary";
 import { Icon } from "@/components/icons";
 import { PdfViewer } from "@/components/PdfViewer";
@@ -51,27 +52,56 @@ import {
 // 창의 모양(공개 미리보기·수정 결과 고르기)은 검토 화면과 같은 스타일 파일에 있습니다. 이 파일은 창을 열 때만 불러옵니다.
 import "@/pages/reviews/reviews.css";
 import { stripChatHeader } from "@/lib/memo-selection";
+import { ManuscriptDialog } from "./ManuscriptDialog";
+
+export interface ReviewComposeProps {
+  researchId: string;
+  open: boolean;
+  /** 항목에서 고른 수정 결과. 있으면 종류를 묻지 않고 수정 결과 요청 창을 엽니다. */
+  initialResultIds?: string[];
+  /** 자료 화면에서 고른 PDF 버전(`?manuscript=`). 있으면 첫 원고 창이 그 파일을 골라 둔 채 열립니다. */
+  initialVersionId?: string;
+  onClose(): void;
+  /** 수정 결과가 없을 때 [수정 결과 작성]: 이 창을 닫고 작성 창을 엽니다. */
+  onWriteResult(): void;
+}
 
 /**
- * 검토 요청 만들기 창(01 §3.3 `new=review`). 예전 검토 요청 화면에 있던 창을 그대로 옮겼습니다:
- * 제목·교수 계정·수정 결과 고르기 → 공유할 내용 확인 → 검토 링크 만들기. 링크를 만들 뿐 보내지는 않습니다.
+ * 검토 요청 만들기 창(01 §3.3 `new=review`). 링크를 만들 뿐 보내지는 않습니다.
+ * 첫 원고(PDF 한 개)는 ManuscriptDialog, 수정 결과는 RevisionDialog가 맡습니다(시연 ① D18 시안 A):
+ * 수정 결과가 있을 때만 무엇을 보낼지 먼저 묻습니다.
+ */
+export function ReviewComposeDialog(props: ReviewComposeProps) {
+  const { data } = useWorkspace();
+  const [revision, setRevision] = useState(false);
+  if (!props.open) return null;
+  const results = data.results.filter(
+    (r) => r.researchId === props.researchId && !r.archivedAt,
+  );
+  const picked = results.some((r) => props.initialResultIds?.includes(r.id));
+  if (revision || picked) return <RevisionDialog {...props} />;
+  return (
+    <ManuscriptDialog
+      {...props}
+      resultCount={results.length}
+      onRevision={() => setRevision(true)}
+    />
+  );
+}
+
+/**
+ * 수정 결과 검토 요청: 제목·교수 계정·수정 결과 고르기 → 공유할 내용 확인 → 검토 링크 만들기.
  * `initialResultIds`가 있으면 그 수정 결과를 골라 둔 채 엽니다.
  */
-export function ReviewComposeDialog({
+function RevisionDialog({
   researchId,
   open,
   initialResultIds = [],
   onClose,
   onWriteResult,
-}: {
-  researchId: string;
-  open: boolean;
-  initialResultIds?: string[];
-  onClose(): void;
-  /** 수정 결과가 없을 때 [수정 결과 작성]: 이 창을 닫고 작성 창을 엽니다. */
-  onWriteResult(): void;
-}) {
+}: ReviewComposeProps) {
   const { data, createReview, saveResearch, user, mode } = useWorkspace();
+  const choiceId = useId();
   const navigate = useNavigate();
   const [step, setStep] = useState<"compose" | "preview">("compose");
   const [title, setTitle] = useState("");
@@ -100,6 +130,19 @@ export function ReviewComposeDialog({
   const emailEdited = email.trim() !== (professors[0] ?? "");
   const requestGuard = useNavigationGuard({
     dirty: open && (!!title.trim() || emailEdited || selected.length > 0),
+    exportDraft: () => ({
+      title: t("검토 요청 · {title}", { title: title.trim() || t("제목 없음") }),
+      text: [
+        t("받는 교수님: {email}", { email: email.trim() || t("없음") }),
+        t("고른 수정 결과: {titles}", {
+          titles:
+            data.results
+              .filter((result) => selected.includes(result.id))
+              .map((result) => result.title)
+              .join(", ") || t("없음"),
+        }),
+      ].join("\n"),
+    }),
     busy,
     label: t("검토 요청"),
     onDiscard: onClose,
@@ -121,6 +164,28 @@ export function ReviewComposeDialog({
     shareChoices[0];
   const share =
     shareOn && shareChoice ? buildCitationShare(shareChoice, sharePicks) : undefined;
+  // 확인 표와 상세 항목이 같은 PDF 버전과 피드백을 가리키게 합니다.
+  const items =
+    step === "preview"
+      ? picks.map((result) => ({
+          result,
+          version: data.versions.find(
+            (v) => v.researchId === researchId && v.id === result.versionId,
+          ),
+          excerpt: sourceExcerpt(result, data),
+        }))
+      : [];
+  const files = new Map<string, string>();
+  for (const { version } of items) {
+    if (version) files.set(version.id, version.fileName);
+  }
+  const scope = [
+    t("제목과 연구 방향"),
+    ...(items.some((item) => item.excerpt) ? [t("연결된 피드백")] : []),
+    t("수정한 내용"),
+    ...(files.size ? [t("PDF 전체")] : []),
+    ...(share ? [t("인용 점검 요약")] : []),
+  ].join(" · ");
   // 열 때마다 새로 시작합니다. 골라 둔 수정 결과가 있으면 제목을 그 이름으로 채웁니다.
   const initialKey = initialResultIds.join(",");
   useEffect(() => {
@@ -282,9 +347,7 @@ export function ReviewComposeDialog({
                 ? t(
                     "링크를 만들기 전에 교수님께 공개될 내용을 확인할 수 있어요.",
                   )
-                : t(
-                    "링크를 만들면 아래 연구 방향과 내용, 첨부 파일 전체가 지정한 교수 계정에 공개돼요.",
-                  )}
+                : t("링크를 만들면 아래 내용이 지정한 교수 계정에 공개돼요.")}
             </DialogDescription>
           </DialogHeader>
           {step === "compose" ? (
@@ -365,8 +428,13 @@ export function ReviewComposeDialog({
                     results.map((result) => {
                       const issue = evidenceIssue(result, data);
                       return (
-                        <label className="review-pick-row" key={result.id}>
+                        <label
+                          className="review-pick-row"
+                          key={result.id}
+                          htmlFor={`${choiceId}-revision-${result.id}`}
+                        >
                           <Checkbox
+                            id={`${choiceId}-revision-${result.id}`}
                             checked={selected.includes(result.id)}
                             onCheckedChange={(checked: boolean) =>
                               setSelected((current) =>
@@ -432,26 +500,38 @@ export function ReviewComposeDialog({
           ) : (
             <>
               <DialogBody className="review-public-preview">
-                <div className="review-preview-heading">
-                  <StatusBadge tone="active">
-                    {t("교수에게 공개될 내용")}
-                  </StatusBadge>
-                  <h3>{title}</h3>
-                  <p className="muted">
-                    {t("열 수 있는 계정 · {email}", { email })}
-                  </p>
-                </div>
+                <dl className="manuscript-summary">
+                  <div>
+                    <dt>{t("받는 교수님")}</dt>
+                    <dd className="manuscript-value">
+                      {email.trim().toLowerCase()}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("파일")}</dt>
+                    <dd className="manuscript-value">
+                      {files.size === 0
+                        ? t("파일 없음 · 설명으로 검토")
+                        : files.size === 1
+                          ? files.values().next().value
+                          : t("PDF {count}개", { count: files.size })}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("보이는 것")}</dt>
+                    <dd className="manuscript-value" aria-live="polite">
+                      {scope}
+                    </dd>
+                  </div>
+                </dl>
+                <h3 className="review-preview-heading">{title.trim()}</h3>
                 <RequestDirection
                   name={research?.name}
                   purpose={research?.purpose}
                   questions={research?.questions}
                   showEmpty
                 />
-                {picks.map((result, index) => {
-                  const version = data.versions.find(
-                      (r) => r.id === result.versionId,
-                    ),
-                    excerpt = sourceExcerpt(result, data);
+                {items.map(({ result, version, excerpt }, index) => {
                   return (
                     <article className="review-preview-item" key={result.id}>
                       <span className="meta">
@@ -495,7 +575,7 @@ export function ReviewComposeDialog({
                     </article>
                   );
                 })}
-                {previewFile && (
+                {previewFile && files.has(previewFile.id) && (
                   <div className="review-compose-pdf">
                     <SectionBoundary resetKeys={[previewFile.id]}>
                       <PdfViewer version={previewFile} />
@@ -505,8 +585,12 @@ export function ReviewComposeDialog({
                 {shareChoice && (
                   <fieldset className="review-citation-pick">
                     <legend className="sr-only">{t("인용 점검 요약")}</legend>
-                    <label className="review-pick-row">
+                    <label
+                      className="review-pick-row"
+                      htmlFor={`${choiceId}-citations`}
+                    >
                       <Checkbox
+                        id={`${choiceId}-citations`}
                         checked={shareOn}
                         onCheckedChange={(checked: boolean) => setShareOn(checked)}
                       />
@@ -537,8 +621,13 @@ export function ReviewComposeDialog({
                         {shareChoice.rows
                           .filter((row) => SHAREABLE_VERDICTS.includes(row.bib.verdict))
                           .map((row) => (
-                            <label className="review-pick-row" key={row.id}>
+                            <label
+                              className="review-pick-row"
+                              key={row.id}
+                              htmlFor={`${choiceId}-citation-${row.id}`}
+                            >
                               <Checkbox
+                                id={`${choiceId}-citation-${row.id}`}
                                 checked={sharePicks.includes(row.id)}
                                 onCheckedChange={(checked: boolean) =>
                                   setSharePicks((current) =>
@@ -561,7 +650,7 @@ export function ReviewComposeDialog({
                 )}
                 <p className="review-inline-note">
                   <Icon name="info" size={17} />
-                  {picks.some((result) => !!result.versionId)
+                  {files.size > 0
                     ? t(
                         "교수님은 첨부한 PDF 전체를 열고 내려받을 수 있어요.",
                       )
@@ -588,6 +677,7 @@ export function ReviewComposeDialog({
                   variant="outline"
                   disabled={busy}
                   onClick={() => {
+                    setPreviewFile(null);
                     setStep("compose");
                     setPreviewFile(null);
                     setError("");

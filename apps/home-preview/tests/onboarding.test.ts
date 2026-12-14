@@ -66,7 +66,7 @@ it("retries the same phase and first meeting when their save responses are lost"
   fireEvent.change(screen.getByRole("textbox", { name: /연구 이름/ }), {
     target: { value: "다시 시도하는 연구" },
   });
-  next();
+  fireEvent.click(screen.getByRole("button", {name:"단계와 미팅도 설정하기"}));
   fireEvent.click(screen.getByRole("radio", { name: new RegExp(phaseTitles[0]) }));
   next();
   fireEvent.click(screen.getByRole("radio", { name: "방금 미팅을 마쳤어요" }));

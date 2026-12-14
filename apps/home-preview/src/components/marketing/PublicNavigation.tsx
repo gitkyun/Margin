@@ -16,10 +16,13 @@ export function PublicNavigation({
   open,
   onNavigate,
   signedIn = false,
+  returnTo = "",
 }: {
   open: boolean;
   onNavigate: () => void;
   signedIn?: boolean;
+  /** 로그인·가입 뒤 돌아갈 곳(`?next=…`). 검토 링크로 왔을 때만 PublicFrame이 넘겨요. */
+  returnTo?: string;
 }) {
   const { pathname } = useLocation();
   return (
@@ -109,13 +112,13 @@ export function PublicNavigation({
       <div className="lp-mobile-auth">
         <LanguageMenu className="language-segments-in-menu" />
         {!signedIn && (
-          <Link to="/login" onClick={onNavigate}>
+          <Link to={`/login${returnTo}`} onClick={onNavigate}>
             {t("로그인")}
           </Link>
         )}
         <Link
           className="lp-mobile-start"
-          to={signedIn ? "/r" : "/signup"}
+          to={signedIn ? "/r" : `/signup${returnTo}`}
           onClick={onNavigate}
         >
           {signedIn ? t("내 연구 열기") : t("시작하기")}

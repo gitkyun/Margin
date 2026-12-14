@@ -6,9 +6,17 @@ import {
   maxWideWidth,
   widePanelWidthLimit,
 } from "@/lib/panel-mode";
+import { clampPanelWidth } from "@/components/margin-panel/PanelResizer";
 import { contextualRailItems, contextualRailTab } from "@/lib/side-panel";
 
 describe("옆 창 너비", () => {
+  it("기본 폭에서 더 좁혀도 오히려 넓어지지 않고 저장된 폭은 유지한다", () => {
+    expect(clampPanelWidth(304 - 16)).toBe(304);
+    expect(clampPanelWidth(304)).toBe(304);
+    expect(clampPanelWidth(312)).toBe(312);
+    expect(clampPanelWidth(654)).toBe(640);
+  });
+
   it.each([
     [1440, 740],
     [1280, 580],
@@ -37,12 +45,17 @@ describe("옆 창 너비", () => {
 });
 
 describe("PDF 문맥형 레일", () => {
-  it("PDF에서만 나타나고 데스크톱에서 열린 상시 탭을 번역으로 바꾼다", () => {
+  it("PDF와 원고를 열어도 작업 중인 상시 탭을 유지하고 문맥 도구를 벗어나면 복귀한다", () => {
     const pdf = contextualRailItems({ pathname: "/r/a/docs/m/m1", pdf: true });
     const other = contextualRailItems({ pathname: "/r/a", pdf: false });
     expect(pdf.map(({ tab }) => tab)).toEqual(["translate"]);
     expect(other).toEqual([]);
-    expect(contextualRailTab(pdf, "materials", false)).toBe("translate");
+    const writing = contextualRailItems({ pathname: "/r/a/docs/w/doc", pdf: false });
+    for (const active of ["materials", "tasks", "log", "assistant", null] as const) {
+      expect(contextualRailTab(pdf, active, false)).toBe(active);
+      expect(contextualRailTab(writing, active, false)).toBe(active);
+    }
+    expect(contextualRailTab(writing, "citations", false)).toBe("citations");
     expect(contextualRailTab(pdf, "assistant", false)).toBe("assistant");
     expect(contextualRailTab(pdf, null, false)).toBeNull();
     expect(contextualRailTab(pdf, "materials", true)).toBe("materials");

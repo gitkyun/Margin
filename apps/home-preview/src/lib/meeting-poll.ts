@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n";
+import { fromWallClock } from "@/lib/datetime";
 
 export const POLL_OPTION_LIMIT = 12;
 export const POLL_EMAIL_LIMIT = 20;
@@ -19,15 +20,6 @@ export interface PollValidationResult {
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** 현재 브라우저의 기준 시간대 이름을 돌려줘요(예: Asia/Seoul). */
-export function localTimeZone(): string {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Seoul";
-  } catch {
-    return "Asia/Seoul";
-  }
-}
 
 /**
  * 시간 조율 만들기 입력을 검증해요(POL-01).
@@ -71,8 +63,9 @@ export function validatePollDraft(input: {
       slotErrors[option.id] = t("시작 시각과 종료 시각을 모두 입력해 주세요.");
       continue;
     }
-    const startMs = Date.parse(option.start);
-    const endMs = Date.parse(option.end);
+    // 공동 일정이라 고른 시각은 기기와 관계없이 한국 시간으로 읽어요(D24, lib/datetime).
+    const startMs = fromWallClock(option.start)?.getTime() ?? Number.NaN;
+    const endMs = fromWallClock(option.end)?.getTime() ?? Number.NaN;
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
       slotErrors[option.id] = t("날짜와 시각 형식을 확인해 주세요.");
       continue;

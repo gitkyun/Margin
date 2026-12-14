@@ -127,7 +127,7 @@ export function recordEntries(
       updatedAt: d.updatedAt,
       action: {
         kind: "navigate" as const,
-        to: `/r/${researchId}/meetings/${d.meetingId}?tab=questions`,
+        to: `/r/${researchId}/meetings/${d.meetingId}?tab=organize`,
       },
     }));
   return [

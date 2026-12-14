@@ -6,21 +6,7 @@
     gap: var(--spacing-12);
     padding: var(--spacing-8) var(--spacing-16);
   }
-  .materials-panel-head {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    min-height: 36px;
-  }
-  .materials-panel-head h2 {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    font-weight: 700;
-  }
+  /* 창 머리는 옆 창 공통 규격(.panel-head, margin-panel.css)을 씁니다. */
   .materials-panel-list {
     display: flex;
     flex-direction: column;
@@ -36,14 +22,14 @@
     padding: 0;
     list-style: none;
   }
-  /* 한 줄 44px: 종류 · 제목 · 고친 때 */
+  /* 긴 파일명과 버전 번호를 함께 읽을 수 있게 제목을 감쌉니다. */
   .materials-panel-row {
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
     width: 100%;
     min-height: 44px;
-    padding: 0 var(--spacing-8);
+    padding: var(--spacing-8);
     border: 0;
     border-radius: var(--radius-8);
     background: none;
@@ -55,7 +41,7 @@
     text-align: start;
     cursor: pointer;
   }
-  .materials-panel-row:hover {
+  .materials-panel-row:is(:hover, :focus-visible) {
     background: var(--hover-fill);
   }
   .materials-panel-row > svg {
@@ -65,9 +51,9 @@
   .materials-panel-row-title {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
   }
   .materials-panel-row small {
     flex: none;
@@ -75,6 +61,16 @@
     font-size: var(--typography-label2-fontSize);
     letter-spacing: var(--typography-label2-letterSpacing);
     line-height: var(--typography-label2-lineHeight);
+  }
+  .material-row-meta {
+    display: grid;
+    justify-items: end;
+    gap: var(--spacing-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .material-row-meta span:first-child:not(:only-child) {
+    color: var(--text-secondary);
+    font-weight: 600;
   }
   .materials-panel-empty {
     display: flex;

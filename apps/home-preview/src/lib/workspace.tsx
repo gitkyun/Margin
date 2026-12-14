@@ -207,21 +207,37 @@ export function WorkspaceProvider({
     },
     async createReview(input) {
       if (mode === "connected") {
-        const result = await rpc<ReviewRequest>("rms_create_review", {
-          p_input: input,
-        });
+        const result = input.manuscriptVersionId
+          ? await rpc<ReviewRequest>("rms_create_manuscript", {
+              p_input: {
+                researchId: input.researchId,
+                versionId: input.manuscriptVersionId,
+                professorEmail: input.professorEmail,
+                requestKey: input.requestKey,
+              },
+            })
+          : await rpc<ReviewRequest>("rms_create_review", { p_input: input });
         await refresh();
         return result;
       }
       let result: ReviewRequest | null = null;
       await localChange((data) => {
-        if (!input.resultIds.length)
+        const file = input.manuscriptVersionId
+          ? data.versions.find(
+              (version) =>
+                version.id === input.manuscriptVersionId &&
+                version.researchId === input.researchId &&
+                !version.archivedAt,
+            )
+          : undefined;
+        if (!file && !input.resultIds.length)
           throw new Error(t("검토할 수정 결과를 선택해 주세요."));
         const time = now();
         result = {
           id: uid(),
           researchId: input.researchId,
-          title: input.title,
+          title: file?.fileName ?? input.title,
+          ...(file && { firstManuscript: true }),
           professorEmail: input.professorEmail,
           status: "shared",
           createdAt: time,
@@ -229,6 +245,31 @@ export function WorkspaceProvider({
           ...(input.citationSummary ? { citationSummary: input.citationSummary } : {}),
         };
         data.reviews.push(result);
+        if (file) {
+          // 첫 원고: 가짜 수정 결과 없이 항목 하나와 1차를 그 PDF로 만듭니다(07 4절).
+          const item = {
+            id: uid(),
+            requestId: result.id,
+            resultId: null,
+            title: file.fileName,
+          };
+          data.reviewItems.push(item);
+          data.rounds.push({
+            id: uid(),
+            requestId: result.id,
+            itemId: item.id,
+            number: 1,
+            title: file.fileName,
+            description: "",
+            feedbackExcerpt: "",
+            location: "",
+            versionId: file.id,
+            fileName: file.fileName,
+            storagePath: file.storagePath,
+            createdAt: time,
+          });
+          return;
+        }
         for (const resultId of input.resultIds) {
           const record = data.results.find(
             (r) => r.id === resultId && r.researchId === input.researchId,
@@ -275,6 +316,68 @@ export function WorkspaceProvider({
             Math.max(...rounds.map((r) => r.number), 0) + 1,
           ),
         );
+      });
+    },
+    async recheckManuscript(input) {
+      if (mode === "connected") {
+        await rpc("rms_recheck_manuscript", { p_input: input });
+        await refresh();
+        return;
+      }
+      // 미리보기: 서버와 같은 조건(공유 중, 첫 원고 항목, 최신 차수, 다른 PDF, 바뀐 곳 필수)을 확인합니다.
+      await localChange((data) => {
+        const request = data.reviews.find((r) => r.id === input.requestId);
+        if (!request || request.status !== "shared")
+          throw new Error(
+            t("공유 중인 검토 요청에서만 다시 확인을 요청할 수 있어요."),
+          );
+        const item = data.reviewItems.find(
+          (r) =>
+            r.id === input.itemId &&
+            r.requestId === request.id &&
+            r.resultId === null,
+        );
+        if (!item)
+          throw new Error(t("첫 원고 항목에서 다시 검토를 요청해 주세요."));
+        const latest = data.rounds
+          .filter((r) => r.itemId === item.id)
+          .sort((a, b) => b.number - a.number)[0];
+        if (!latest || latest.id !== input.afterRoundId)
+          throw new Error(
+            t("새 검토 차수가 있어요. 새로고침한 뒤 다시 시도해 주세요."),
+          );
+        const description = input.description.trim();
+        if (!description) throw new Error(t("바뀐 곳을 적어 주세요."));
+        const file = data.versions.find(
+          (v) =>
+            v.id === input.versionId &&
+            v.researchId === request.researchId &&
+            !v.archivedAt &&
+            v.mimeType === "application/pdf",
+        );
+        if (!file)
+          throw new Error(
+            t("연결한 파일을 찾을 수 없어요. 파일을 확인해 주세요."),
+          );
+        if (file.id === latest.versionId)
+          throw new Error(
+            t("지난 차수와 같은 파일이에요. 고친 PDF를 골라 주세요."),
+          );
+        data.rounds.push({
+          id: uid(),
+          requestId: request.id,
+          itemId: item.id,
+          number: latest.number + 1,
+          title: item.title,
+          description,
+          feedbackExcerpt: "",
+          location: input.location.trim(),
+          versionId: file.id,
+          fileName: file.fileName,
+          storagePath: file.storagePath,
+          createdAt: now(),
+        });
+        request.updatedAt = now();
       });
     },
     async respond(input) {

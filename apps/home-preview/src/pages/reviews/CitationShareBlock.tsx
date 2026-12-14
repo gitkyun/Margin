@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { t } from "@/lib/i18n";
+import { formatDate } from "@/lib/datetime";
 import {
   verdictLabel,
   type CitationShare,
@@ -9,10 +10,7 @@ import type { BibVerdict } from "@/lib/scholar/citation-check";
 const ORDER: BibVerdict[] = ["match", "mismatch", "not-found", "unverified", "excluded"];
 
 function when(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? ""
-    : date.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+  return formatDate(value, { month: "long", day: "numeric" });
 }
 
 /**

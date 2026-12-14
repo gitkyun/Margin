@@ -202,17 +202,18 @@ export function PaperTranslateSidePanel({
         className="paper-translate-panel"
         aria-label={t("논문 번역·요약")}
       >
-        <div className="paper-translate-head">
+        <div className="paper-translate-head panel-head">
           <h2>{t("논문 번역·요약")}</h2>
           <div className="paper-translate-head-meta">
-            <PanelModeActions iconSize={16} />
+            <PanelModeActions />
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={t("사이드 창 닫기")}
+              className="ia-panel-close"
+              aria-label={t("논문 번역·요약 창 닫기")}
               onClick={onClose}
             >
-              <Icon name="close" size={16} />
+              <Icon name="close" size={18} />
             </Button>
           </div>
         </div>
@@ -278,20 +279,21 @@ export function PaperTranslateSidePanel({
       className="paper-translate-panel"
       aria-label={t("논문 번역·요약")}
     >
-      <div className="paper-translate-head">
+      <div className="paper-translate-head panel-head">
         <h2>{t("논문 번역·요약")}</h2>
         <div className="paper-translate-head-meta">
           <span className="paper-translate-page-badge">
             v{version.number} · {t("{page}쪽", { page: currentPage })}
           </span>
-          <PanelModeActions iconSize={16} />
+          <PanelModeActions />
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={t("사이드 창 닫기")}
+            className="ia-panel-close"
+            aria-label={t("논문 번역·요약 창 닫기")}
             onClick={onClose}
           >
-            <Icon name="close" size={16} />
+            <Icon name="close" size={18} />
           </Button>
         </div>
       </div>

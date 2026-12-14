@@ -48,8 +48,9 @@ describe("roadmap proposal request", () => {
     expect(plan.completedStages).toEqual(["주제 정하기"]);
   });
 
-  it("uses the local calendar date for today", () => {
-    expect(todayKey(new Date(2026, 10, 4, 23, 30))).toBe("2026-11-04");
+  it("uses the Korea calendar date for today (D24)", () => {
+    expect(todayKey(new Date("2026-11-04T23:30:00+09:00"))).toBe("2026-11-04");
+    expect(todayKey(new Date("2026-11-04T15:30:00Z"))).toBe("2026-11-05");
   });
 });
 

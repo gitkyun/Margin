@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AIResult, Material, MaterialVersion } from "@/lib/domain";
-import { readManuscript } from "./citation-check";
+import { readManuscript, type BibCheck } from "./citation-check";
 import {
   checkSupport,
+  citationNeedsReview,
+  claimHash,
+  contradictsSource,
   findSourcePdf,
   pdfMaterials,
   withoutReferenceList,
@@ -215,5 +218,48 @@ describe("checkSupport scope", () => {
 
     expect(result.scope).toBe("partial");
     expect(result.unreadablePages).toBeUndefined();
+  });
+});
+
+describe("인용 점검 ‘확인 필요’ 판정(DC-17)", () => {
+  const claim = "피드백을 받은 학생의 68%가 초안을 수정했다(Kim, 2024).";
+  const bib: BibCheck = { verdict: "match", fields: [] };
+  const support = (verdict: "supported" | "contradicted" | "partial") => ({
+    materialId: "m1",
+    versionId: "v1",
+    claims: [{ text: claim, hash: claimHash(claim), verdict, subclaims: [] }],
+    scope: "full" as const,
+    model: "test",
+    checkedAt: "2026-12-13T00:00:00Z",
+  });
+  const now = { stale: false, claims: [claim] };
+
+  it("서지는 맞아도 원문과 다른 문장이 있으면 확인 필요에 남고 요약 칩에 센다", () => {
+    const row = { bib, support: support("contradicted") };
+    expect(citationNeedsReview(row, now)).toBe(true);
+    expect(contradictsSource(row, now.claims)).toBe(true);
+    expect(citationNeedsReview({ bib, support: support("partial") }, now)).toBe(true);
+  });
+
+  it("서지가 맞고 근거도 뒷받침하면 확인 필요가 아니다", () => {
+    const row = { bib, support: support("supported") };
+    expect(citationNeedsReview(row, now)).toBe(false);
+    expect(contradictsSource(row, now.claims)).toBe(false);
+    expect(citationNeedsReview({ bib }, now)).toBe(false);
+  });
+
+  it("원고에서 바뀐 문장의 옛 대조 결과는 판정에 쓰지 않는다", () => {
+    const row = { bib, support: support("contradicted") };
+    const edited = { stale: false, claims: ["고친 문장(Kim, 2024)."] };
+    expect(citationNeedsReview(row, edited)).toBe(false);
+    expect(contradictsSource(row, edited.claims)).toBe(false);
+  });
+
+  it("서지 불일치·지난 점검은 확인 필요, 점검 대상 아님은 아니다", () => {
+    const mismatch: BibCheck = { verdict: "mismatch", fields: [] };
+    const excluded: BibCheck = { verdict: "excluded", fields: [] };
+    expect(citationNeedsReview({ bib: mismatch }, now)).toBe(true);
+    expect(citationNeedsReview({ bib }, { ...now, stale: true })).toBe(true);
+    expect(citationNeedsReview({ bib: excluded }, now)).toBe(false);
   });
 });

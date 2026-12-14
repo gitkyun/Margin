@@ -67,7 +67,9 @@ export function SegmentedControl({
     const host = root.current;
     if (!host) return;
     const start = host.scrollLeft > 2;
-    const end = host.scrollLeft + host.clientWidth < host.scrollWidth - 2;
+    // 창을 줄일 때 움직이는 선택 배경은 잠깐 칸 밖에 남습니다. 마지막 선택지의 끝만 봅니다.
+    const last = host.lastElementChild as HTMLElement | null;
+    const end = !!last && last.offsetLeft + last.offsetWidth > host.scrollLeft + host.clientWidth + 2;
     setOverflow((prev) =>
       prev.start === start && prev.end === end ? prev : { start, end },
     );

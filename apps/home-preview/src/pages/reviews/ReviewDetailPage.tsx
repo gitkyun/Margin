@@ -78,6 +78,7 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import { playCue } from "@/lib/ui-sound";
 import { useWorkspace } from "@/lib/workspace";
 import {
+  responseLabelsFor,
   uid,
   type ReviewComment,
   type ReviewItem,
@@ -112,8 +113,10 @@ import {
 } from "./column-width";
 import { firstLine, splitPageReferences } from "./review-text";
 import { reviewDecision } from "@/lib/home-inbox";
-import { feedbackTask, reviewFeedbackIds } from "@/lib/review-task";
+import { reviewFeedbackIds } from "@/lib/review-task";
+import { ResponseTasks } from "./ResponseTasks";
 import { unchangedSinceRound } from "@/lib/recheck-change";
+import { ManuscriptRecheckDialog } from "@/components/reviews/ManuscriptRecheckDialog";
 
 /** 맥에서는 ⌘, 그 밖에서는 Ctrl을 안내해요. */
 /** 댓글 id → PDF 핀 번호. 댓글 속 위치 표시를 PDF의 같은 번호 배지로 보여 줘요. */
@@ -541,6 +544,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     .sort((a, b) => b.number - a.number);
   const nextRoundNumber = (rounds[0]?.number ?? 0) + 1;
   const round = rounds.find((r) => r.id === params.get("round")) ?? rounds[0];
+  // 첫 원고의 1차만 '원고 확인 / 수정 의견 있음'으로 묻고, 2차부터는 수정본 말을 써요(07 2절).
+  const manuscriptRound = !!request?.firstManuscript && round?.number === 1;
+  const labels = responseLabelsFor(request, round?.number ?? 1);
   // Pin the opened round so background refresh never replaces an in-progress response.
   useEffect(() => {
     if (round && !params.get("round")) {
@@ -592,6 +598,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     setMobilePanel("document");
     pdfViewer.current?.goToPage(page);
   };
+  // 교수님이 지금 보는 쪽. 의견을 고르면 함께 보여 주고 저장해요(07 3-1의 9). '빼기'를 누르면 쪽 없이 저장해요.
+  const [readingPage, setReadingPage] = useState<number | null>(null);
+  const [pageOmitted, setPageOmitted] = useState(false);
   const [responseDrafts, setResponseDrafts] = useState<
     Record<
       string,
@@ -623,6 +632,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const [sharingOpen, setSharingOpen] = useState(false);
   const [sharingEmail, setSharingEmail] = useState("");
   const [recheckOpen, setRecheckOpen] = useState(false);
+  const [manuscriptRecheckOpen, setManuscriptRecheckOpen] = useState(false);
   const [recheckConfirmed, setRecheckConfirmed] = useState(false);
   const [history, setHistory] = useState<Record<string, ReviewResponse[]>>({});
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -705,6 +715,17 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         sharingEmail.trim().toLowerCase() !== request?.professorEmail),
     busy: !!busy && busy !== "history",
     label: t("교수 응답·댓글"),
+    exportDraft: () => ({
+      title: t("검토 · {title}", { title: request?.title ?? "" }),
+      text: [
+        ...Object.values(responseDrafts)
+          .filter((draft) => draft.comment.trim())
+          .map((draft) => t("응답 의견: {text}", { text: draft.comment.trim() })),
+        ...Object.values(commentDrafts)
+          .filter((text) => text.trim())
+          .map((text) => t("댓글: {text}", { text: text.trim() })),
+      ].join("\n\n"),
+    }),
     onDiscard: () => {
       setResponseDrafts({});
       setCommentDrafts({});
@@ -765,7 +786,20 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     setHistoryError("");
     setPinMode(false);
     setResolvedOpen(false);
+    setReadingPage(null);
+    setPageOmitted(false);
   }, [round?.id]);
+  // 알림의 '의견 보기'는 ?page=로 교수님이 의견을 남긴 쪽을 열어요(07 3-1의 10). 같은 주소에서는 한 번만 옮겨요.
+  const pageParam = Number(params.get("page"));
+  const openedPage = useRef("");
+  useEffect(() => {
+    if (!round || !version || !Number.isInteger(pageParam) || pageParam < 1)
+      return;
+    const key = `${round.id}:${pageParam}`;
+    if (openedPage.current === key) return;
+    openedPage.current = key;
+    jumpToPage(pageParam);
+  }, [round?.id, version?.id, pageParam]);
   const activeCommentCount = comments.filter((c) => !c.deletedAt).length;
   const commentThreads = comments.filter(
     (r) =>
@@ -870,6 +904,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     next.set("item", value.id);
     next.delete("round");
     next.delete("comment");
+    next.delete("page");
     setParams(next);
     setMobilePanel("document");
   };
@@ -878,6 +913,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     if (item) next.set("item", item.id);
     next.set("round", id);
     next.delete("comment");
+    next.delete("page");
     setParams(next);
   };
   const submitResponse = async (event: FormEvent) => {
@@ -889,11 +925,17 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     }
     const chosenResult = draft.result;
     if (draft.result === "changes_requested" && !draft.comment.trim()) {
-      setReasonError(t("추가로 수정할 내용을 적어 주세요."));
+      setReasonError(
+        manuscriptRound
+          ? t("어떤 부분을 어떻게 고치면 좋을지 적어 주세요.")
+          : t("추가로 수정할 내용을 적어 주세요."),
+      );
       reasonInput.current?.focus();
       return;
     }
     setReasonError("");
+    const page =
+      chosenResult === "changes_requested" && !pageOmitted ? readingPage : null;
     const saved = await doAction(
       "response",
       () =>
@@ -901,8 +943,11 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           roundId: round.id,
           result: chosenResult,
           comment: draft.comment.trim(),
+          page,
         }),
-      t("검토 결과를 저장했어요."),
+      chosenResult === "changes_requested"
+        ? t("{number}차 검토에 의견을 남겼어요.", { number: round.number })
+        : t("검토 결과를 저장했어요."),
     );
     if (saved)
       setResponseDrafts((current) => {
@@ -1020,7 +1065,22 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     );
   };
   // 제안을 모두 처리했으면 이 버튼을 차수 선택보다 앞에 둬요(allSuggestionsHandled).
-  const recheckButton = canManageSending && request?.status === "shared" && (
+  // 첫 원고는 고친 PDF와 바뀐 곳으로 다음 차수를 만들고(07 3-2), 수정 결과 요청은 수정 결과로 다시 물어요.
+  const recheckButton = canManageSending &&
+    request?.status === "shared" &&
+    (request.firstManuscript ? (
+      <Button
+        variant="outline"
+        disabled={!!busy || !item || !rounds[0]}
+        onClick={() => {
+          setError("");
+          setManuscriptRecheckOpen(true);
+        }}
+      >
+        <Icon name="refresh" size={15} />
+        {t("{number}차 검토 요청", { number: nextRoundNumber })}
+      </Button>
+    ) : (
     <Button
       variant="outline"
       disabled={!!busy || !privateResult}
@@ -1034,7 +1094,37 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       <Icon name="refresh" size={15} />
       {t("다시 확인 요청")}
     </Button>
-  );
+    ));
+  const manuscriptRechecked = ({
+    number,
+    copied,
+  }: {
+    number: number;
+    copied: boolean;
+  }) => {
+    setManuscriptRecheckOpen(false);
+    toast.success(
+      mode !== "connected"
+        ? t(
+            "{number}차 검토를 만들었어요. 미리보기에서는 이 브라우저에서만 열 수 있어요.",
+            { number },
+          )
+        : copied
+          ? t(
+              "{number}차 검토를 요청했어요. 링크를 복사했어요. 교수님께 다시 전달해 주세요.",
+              { number },
+            )
+          : t(
+              "{number}차 검토를 요청했어요. 위의 '링크 복사'로 교수님께 다시 전달해 주세요.",
+              { number },
+            ),
+    );
+    if (!item) return;
+    const next = new URLSearchParams(params);
+    next.set("item", item.id);
+    next.delete("round");
+    setParams(next);
+  };
   const copyLink = async () => {
     if (!canManageSending) return;
     try {
@@ -1118,32 +1208,6 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       setParams(next);
     }
   };
-  const addResponseTask = async () => {
-    if (!request || !item || !response) return;
-    const task = feedbackTask(request.researchId, {
-      title: reviewDecision({
-        kind: "response",
-        tone: "amber",
-        title: item.title,
-      }).taskTitle,
-      description: response.comment,
-      feedbackIds: reviewFeedbackIds(data, item.id),
-    });
-    await runBusy("task", async () => {
-      try {
-        const saved = await save("tasks", task);
-        toast.success(t("할 일을 추가했어요."), {
-          duration: 6000,
-          action: {
-            label: t("되돌리기"),
-            onClick: () => void remove("tasks", saved.id),
-          },
-        });
-      } catch (failure) {
-        toast.error(errorText(failure));
-      }
-    });
-  };
   const loadHistory = async () => {
     if (!round) return;
     if (historyOpen) {
@@ -1173,6 +1237,10 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         <LoadingState />
       </div>
     );
+  // 첫 원고 링크인데 로그인한 계정의 이메일이 받는 주소와 다를 때(07 3-1의 8). 원고와 첨부는 열지 않아요.
+  const mismatch =
+    data.reviewAccess?.requestId === requestId &&
+    data.reviewAccess.reason === "mismatch";
   if (!request || !canRead)
     return (
       <main className="review-access-page">
@@ -1181,10 +1249,18 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           <BrandWordmark />
         </span>
         <EmptyState
-          title={t("이 검토를 열 수 없어요")}
-          description={t(
-            "공유가 중지됐거나 이 계정에 열람 권한이 없어요.",
-          )}
+          title={
+            mismatch
+              ? t("이 검토는 다른 이메일로 요청됐어요")
+              : t("이 검토를 열 수 없어요")
+          }
+          description={
+            mismatch
+              ? t("학생에게 받는 주소를 확인해 달라고 해 주세요.")
+              : t(
+                  "학생이 적은 이메일로 로그인했는지 확인해 주세요. 공유가 중지된 링크는 열 수 없어요.",
+                )
+          }
           action={
             <div className="button-row">
               <Button variant="outline" onClick={() => void refresh()}>
@@ -1377,7 +1453,10 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 </span>
                 <strong>{latest?.title ?? record.title}</strong>
                 <span className="review-badge-fit">
-                  <ResponseStatus response={result} />
+                  <ResponseStatus
+                    labels={responseLabelsFor(request, latest?.number ?? 1)}
+                    response={result}
+                  />
                 </span>
                 <span className="review-item-version">
                   {t("{number}차 검토", { number: latest?.number ?? 1 })}
@@ -1413,6 +1492,21 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   })}
                 </span>
                 <h2>{round.title}</h2>
+                {/* 다음 차수부터는 지금 보는 차수와 바뀐 곳을 양쪽 화면에서 같은 말로 먼저 보여 줘요(07 3-2). */}
+                {round.number > 1 && (
+                  <p className="review-round-line">
+                    {t("{number}차 검토", { number: round.number })}
+                    {round.location && (
+                      <>
+                        {" · "}
+                        <WithPageLinks
+                          text={round.location}
+                          onPage={version ? jumpToPage : undefined}
+                        />
+                      </>
+                    )}
+                  </p>
+                )}
               </div>
               <div className="review-round-actions">
                 {allSuggestionsHandled && recheckButton}
@@ -1460,7 +1554,10 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               value={mobilePanel}
               onChange={(value) => setMobilePanel(value as typeof mobilePanel)}
               options={[
-                { value: "document", label: t("수정 내용·파일") },
+                {
+                  value: "document",
+                  label: manuscriptRound ? t("원고") : t("수정 내용·파일"),
+                },
                 { value: "response", label: t("교수 응답·댓글") },
               ]}
             />
@@ -1477,7 +1574,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             >
               <section
                 className="review-document-column"
-                aria-label={t("수정 내용과 파일")}
+                aria-label={
+                  manuscriptRound ? t("첫 원고") : t("수정 내용과 파일")
+                }
               >
                 <article className="review-description-card">
                   <div className="review-description-meta">
@@ -1501,10 +1600,19 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       <p>{round.feedbackExcerpt}</p>
                     </div>
                   )}
-                  <h3>{t("수정한 내용")}</h3>
-                  <p className="review-preserved-description">
-                    {round.description}
-                  </p>
+                  {!manuscriptRound && (
+                    <>
+                      {/* 첫 원고의 다음 차수는 학생이 적은 칸 이름(바뀐 곳)을 그대로 써요. */}
+                      <h3>
+                        {request.firstManuscript
+                          ? t("바뀐 곳")
+                          : t("수정한 내용")}
+                      </h3>
+                      <p className="review-preserved-description">
+                        {round.description}
+                      </p>
+                    </>
+                  )}
                   {round.location && (
                     <div className="review-location">
                       <Icon name="eye" size={16} />
@@ -1564,6 +1672,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           ];
                         })}
                         pinMode={pinMode && canComment}
+                        onPageChange={setReadingPage}
                         onSuggestSelection={
                           isProfessor && canWrite
                             ? (pick) => {
@@ -1598,9 +1707,6 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                         }}
                       />
                     </SectionBoundary>
-                    <p className="review-file-note">
-                      {t("먼저 볼 위치뿐 아니라 PDF 전체를 볼 수 있어요.")}
-                    </p>
                   </section>
                 ) : round.versionId ? (
                   <div className="review-missing-file" role="status">
@@ -1638,7 +1744,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   <div className="section-heading">
                     <h3>{t("교수 응답")}</h3>
                     <span className="review-badge-fit">
-                      <ResponseStatus response={response} />
+                      <ResponseStatus labels={labels} response={response} />
                     </span>
                   </div>
                   {suggestionCount > 0 && (
@@ -1655,6 +1761,19 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                         · {timeText(response.updatedAt)}
                       </span>
                       {response.comment && <p>{response.comment}</p>}
+                      {/* 학생은 교수님이 의견을 남긴 쪽을 바로 열어요(07 3-1의 10). */}
+                      {response.page && version && (
+                        <Button
+                          type="button"
+                          variant="link"
+                          size="sm"
+                          className="review-page-jump"
+                          onClick={() => jumpToPage(response.page!)}
+                        >
+                          <Icon name="file" size={14} />
+                          {t("{page}쪽 보기", { page: response.page })}
+                        </Button>
+                      )}
                       {response.createdAt !== response.updatedAt && (
                         <span className="review-edited-label">
                           {t("응답 변경됨")}
@@ -1679,17 +1798,28 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             </Link>
                           </Button>
                         )}
-                        {/* 홈 알림·항목 상세와 같은 방식으로 할 일을 만들고 피드백에 이어요(QA-30). */}
-                        {item && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={!!busy}
-                            onClick={addResponseTask}
-                          >
-                            <Icon name="plus" size={14} />
-                            {busy === "task" ? t("추가하는 중") : t("할 일 추가")}
-                          </Button>
+                        {/* 의견 하나는 할 일 하나로 이어요. 새로 만들거나 열린 할 일에 잇습니다(07 3-1의 10). */}
+                        {item && round && response && (
+                          <ResponseTasks
+                            researchId={request.researchId}
+                            reference={{
+                              requestId: request.id,
+                              roundId: round.id,
+                              responseId: response.id,
+                              ...(response.page ? { page: response.page } : {}),
+                            }}
+                            title={
+                              manuscriptRound
+                                ? t("‘{title}’ 의견 반영", { title: item.title })
+                                : reviewDecision({
+                                    kind: "response",
+                                    tone: "amber",
+                                    title: item.title,
+                                  }).taskTitle
+                            }
+                            description={response.comment}
+                            feedbackIds={reviewFeedbackIds(data, item.id)}
+                          />
                         )}
                       </span>
                     )}
@@ -1729,8 +1859,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                               size="small"
                               value="confirmed"
                             />
-                            <Icon name="check" size={17} />
-                            {t("수정 내용 확인")}
+                            {labels.confirmed}
                           </label>
                           <label
                             htmlFor={`response-${round.id}-changes`}
@@ -1741,16 +1870,17 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                               size="small"
                               value="changes_requested"
                             />
-                            <Icon name="edit" size={17} />
-                            {t("추가 수정 필요")}
+                            {labels.changes_requested}
                           </label>
                         </RadioGroup>
                       </fieldset>
                       <Field
                         label={
-                          draft.result === "changes_requested"
-                            ? t("추가로 수정할 내용")
-                            : t("응답 댓글")
+                          draft.result !== "changes_requested"
+                            ? t("응답 댓글")
+                            : manuscriptRound
+                              ? t("수정 의견")
+                              : t("추가로 수정할 내용")
                         }
                         required={draft.result === "changes_requested"}
                         error={
@@ -1760,16 +1890,20 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                         }
                         hint={
                           draft.result === "changes_requested"
-                            ? t("무엇을 더 고쳐야 하는지 알려 주세요.")
+                            ? manuscriptRound
+                              ? t("어떤 부분을 어떻게 고치면 좋을까요?")
+                              : t("무엇을 더 고쳐야 하는지 알려 주세요.")
                             : t("필요할 때만 남겨 주세요.")
                         }
                       >
                         <Textarea
                           ref={reasonInput}
                           aria-label={
-                            draft.result === "changes_requested"
-                              ? t("추가로 수정할 내용")
-                              : t("응답 댓글")
+                            draft.result !== "changes_requested"
+                              ? t("응답 댓글")
+                              : manuscriptRound
+                                ? t("수정 의견")
+                                : t("추가로 수정할 내용")
                           }
                           value={draft.comment}
                           maxLength={10000}
@@ -1798,6 +1932,27 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           }
                         />
                       </Field>
+                      {/* 의견과 함께 지금 보는 쪽을 남겨요. 학생 알림이 "교수님이 4쪽에 의견을 남겼어요"로 이 값을 씁니다. */}
+                      {draft.result === "changes_requested" && readingPage && (
+                        <div className="review-reading-page">
+                          <Icon name="file" size={15} />
+                          <span>
+                            {pageOmitted
+                              ? t("쪽 번호 없이 남겨요")
+                              : t("읽던 쪽 {page}쪽을 함께 남겨요", {
+                                  page: readingPage,
+                                })}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="xs"
+                            onClick={() => setPageOmitted((value) => !value)}
+                          >
+                            {pageOmitted ? t("쪽 넣기") : t("빼기")}
+                          </Button>
+                        </div>
+                      )}
                       {/* 이미 남긴 응답은 바꾼 것이 있을 때만 저장할 수 있어요. */}
                       <Button
                         type="submit"
@@ -1868,20 +2023,39 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       {historyError}
                     </p>
                   )}
-                  {historyOpen && (
+                  {historyOpen && response && (
                     <div className="review-response-history">
                       {!history[round.id]?.length ? (
                         <p className="meta">
                           {t("이 검토에서 응답을 바꾼 기록이 없어요.")}
                         </p>
                       ) : (
-                        history[round.id].map((r, index) => (
-                          <div key={`${r.id}-${r.updatedAt}-${index}`}>
-                            <ResponseStatus response={r} />
-                            <time>{timeText(r.updatedAt)}</time>
-                            {r.comment && <p>{r.comment}</p>}
-                          </div>
-                        ))
+                        // 서버 이력에는 바꾸기 전 값만 있어요. 오래된 순으로 늘어놓고 끝에 지금 응답을 붙여
+                        // 마지막 줄이 위의 현재 결과와 같게 합니다(PF-02).
+                        <ol aria-label={t("응답 변경 이력")}>
+                          {[...history[round.id]]
+                            .sort((a, b) =>
+                              a.updatedAt.localeCompare(b.updatedAt),
+                            )
+                            .map((r, index) => (
+                              <li key={`${r.id}-${r.updatedAt}-${index}`}>
+                                <ResponseStatus labels={labels} response={r} />
+                                <time>{timeText(r.updatedAt)}</time>
+                                {r.comment && <p>{r.comment}</p>}
+                              </li>
+                            ))}
+                          <li className="is-current" aria-current="true">
+                            <ResponseStatus
+                              labels={labels}
+                              response={response}
+                            />
+                            <span className="review-history-now">
+                              {t("현재")}
+                            </span>
+                            <time>{timeText(response.updatedAt)}</time>
+                            {response.comment && <p>{response.comment}</p>}
+                          </li>
+                        </ol>
                       )}
                     </div>
                   )}
@@ -2192,6 +2366,19 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {manuscriptRecheckOpen &&
+        canManageSending &&
+        request.status === "shared" &&
+        item &&
+        rounds[0] && (
+          <ManuscriptRecheckDialog
+            request={request}
+            item={item}
+            latest={rounds[0]}
+            onClose={() => setManuscriptRecheckOpen(false)}
+            onDone={manuscriptRechecked}
+          />
+        )}
       <Dialog
         open={canManageSending && request.status === "shared" && recheckOpen}
         onOpenChange={(value: boolean) => {

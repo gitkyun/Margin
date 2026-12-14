@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   carriedTasks,
+  initialMeetingTab,
   isMeetingRecord,
   recordGroups,
   recordItems,
   recordMode,
+  tabFromUrl,
 } from "../src/lib/record-view";
 import type {
   Feedback,
@@ -199,5 +201,47 @@ describe("기록 계산(IA v2 08 §4)", () => {
     expect(ids("open")).toEqual(["a"]);
     expect(ids("written")).toEqual(["w"]);
     expect(ids("review")).toEqual(["q"]);
+  });
+});
+
+describe("미팅 탭(D26·D27)", () => {
+  const read = (search: string, written = false) =>
+    tabFromUrl(new URLSearchParams(search), written);
+  const base = {
+    status: "preparing",
+    memo: "",
+    recordType: "meeting",
+  } as const;
+  const idle = { recording: false, organizePending: false };
+
+  it("주소의 탭과 예전 주소를 같은 탭으로 읽는다", () => {
+    expect(read("tab=organize")).toBe("organize");
+    expect(read("tab=questions")).toBe("organize");
+    expect(read("tab=decisions")).toBe("organize");
+    expect(read("mode=prepare")).toBe("prepare");
+    expect(read("tab=record")).toBe("record");
+    expect(read("src=transcript")).toBe("record");
+    expect(read("")).toBeNull();
+    expect(read("tab=prepare", true)).toBe("record");
+  });
+
+  it("녹음 → 정리할 것 → 기록 → 준비 순서로 처음 탭을 고른다", () => {
+    expect(initialMeetingTab(base, idle)).toBe("prepare");
+    expect(initialMeetingTab(base, { ...idle, recording: true })).toBe(
+      "record",
+    );
+    expect(initialMeetingTab({ ...base, memo: "메모" }, idle)).toBe("record");
+    expect(
+      initialMeetingTab(
+        { ...base, status: "recorded" },
+        { ...idle, organizePending: true },
+      ),
+    ).toBe("organize");
+    expect(initialMeetingTab({ ...base, status: "recorded" }, idle)).toBe(
+      "record",
+    );
+    expect(initialMeetingTab({ ...base, status: "cancelled" }, idle)).toBe(
+      "record",
+    );
   });
 });

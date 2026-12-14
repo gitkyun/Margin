@@ -41,7 +41,7 @@ function reviewStep(input: FeedbackProgressInput): ProgressStep {
   const resultIds = new Set(input.results.map((result) => result.id));
   const itemIds = new Set(
     input.reviewItems
-      .filter((item) => resultIds.has(item.resultId))
+      .filter((item) => item.resultId !== null && resultIds.has(item.resultId))
       .map((item) => item.id),
   );
   const rounds = input.rounds.filter((round) => itemIds.has(round.itemId));

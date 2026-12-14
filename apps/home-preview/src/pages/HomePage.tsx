@@ -1,5 +1,6 @@
-import { dateLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { EXPANDING_CLASS } from "@/lib/expand-home";
+import { formatInstant, weekdayOf } from "@/lib/datetime";
 import { formatDate, type Meeting } from "@/lib/domain";
 import { hourStyle } from "@/lib/time-format";
 import { useEffect, useState } from "react";
@@ -22,9 +23,11 @@ import { useOptionalRecorder } from "@/components/recording/RecordingProvider";
 import { selectHomeAction, type HomeAction } from "@/lib/home-action";
 import { HomeTour } from "@/components/home/HomeTour";
 import { clearTourRequest, isTourRequested, shouldShowTour } from "@/lib/tour";
-import { useTaskCompletion } from "@/lib/use-task-completion";
+import { toast } from "sonner";
+import { friendlyError } from "@/lib/supabase";
 import {
   carryItems,
+  togglePrepared,
   daysUntil,
   lastSaid,
   previousMeeting,
@@ -35,6 +38,9 @@ import {
 import { HomeCards } from "./home/HomeCards";
 import "./research-home.css";
 import "./home/home.css";
+import { queryDown } from "@/design/responsive";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { MobileHome } from "./home/MobileHome";
 
 const TOUR_DELAY_MS = 500;
 /** 온보딩 전환(바뀌기·멈춤·커지기 2.5초)이 끝난 뒤 */
@@ -52,6 +58,7 @@ export function HomePage() {
   const { researchId = "" } = useParams();
   const { data, user } = useWorkspace();
   const [params, setParams] = useSearchParams();
+  const phone = useMediaQuery(queryDown("sm"));
   const forcedTour = params.get("tour") === "1";
   const [tour, setTour] = useState(false);
   const recorder = useOptionalRecorder();
@@ -114,6 +121,16 @@ export function HomePage() {
       })),
   });
   const archived = !!research.archivedAt;
+  if (phone && !tour) {
+    return (
+      <MobileHome
+        research={research}
+        next={next}
+        meetings={meetings}
+        updates={updates}
+      />
+    );
+  }
   const days = next ? daysUntil(next.date, today) : null;
   const currentIndex = current ? phases.indexOf(current) : -1;
   // 지금 단계가 보이도록 다섯 칸 창을 옮깁니다.
@@ -214,17 +231,15 @@ export function HomePage() {
 /** "11월 26일 목요일 오후 2시": 오늘 날짜와 지금 시(시각 표기 설정을 따름). */
 function todayLine(): string {
   const now = new Date();
-  const date = new Intl.DateTimeFormat(dateLocale(), {
-    timeZone: "Asia/Seoul",
+  const date = formatInstant(now, {
     month: "long",
     day: "numeric",
     weekday: "long",
-  }).format(now);
-  const hour = new Intl.DateTimeFormat(dateLocale(), {
-    timeZone: "Asia/Seoul",
+  });
+  const hour = formatInstant(now, {
     hour: "numeric",
     hourCycle: hourStyle() === "12h" ? "h12" : "h23",
-  }).format(now);
+  });
   return `${date} ${hour}`;
 }
 
@@ -292,13 +307,12 @@ function NextMeetingCard({
   disabled: boolean;
 }) {
   const { data, save } = useWorkspace();
-  const completion = useTaskCompletion(save);
-  const [savingQuestion, setSavingQuestion] = useState<string | null>(null);
+  const [savingPrepared, setSavingPrepared] = useState<string | null>(null);
   const researchId = base.slice(3);
   if (!next)
     return (
       <section className="hm-card hm-meeting" aria-labelledby="hm-next-heading">
-        <div className="hm-meeting-top">
+        <div className="hm-meeting-top hm-meeting-empty">
           <div className="hm-meeting-copy">
             <h2 id="hm-next-heading" className="hm-meeting-title">
               {meetings.length
@@ -306,7 +320,13 @@ function NextMeetingCard({
                 : t("아직 기록이 없어요.")}
             </h2>
             <p className="hm-meeting-goal">
-              {t("미팅을 잡거나 지난 피드백을 붙여 넣으면 여기에 정리돼요.")}
+              {meetings.length || disabled ? (
+                t("미팅을 잡거나 지난 피드백을 붙여 넣으면 여기에 정리돼요.")
+              ) : (
+                <Link to={`${base}/meetings?new=review`}>
+                  {t("첫 원고가 준비됐나요? 미팅에서 검토 요청을 열어 보세요.")}
+                </Link>
+              )}
             </p>
           </div>
           <LeadButton
@@ -341,7 +361,7 @@ function NextMeetingCard({
     data.tasks.filter((task) => task.researchId === researchId),
     data.questions,
   );
-  const ready = carry.filter((item) => item.done).length;
+  const ready = carry.filter((item) => item.ready).length;
   const previous = previousMeeting(meetings, next);
   const said = lastSaid(
     previous,
@@ -350,16 +370,16 @@ function NextMeetingCard({
   );
   const left = said.filter((item) => item.state === "left").length;
 
+  // 준비함 체크는 미팅에만 남기고 할 일 상태·질문 상태는 바꾸지 않아요(HP-04, 07 3단계).
   async function toggle(item: CarryItem) {
-    if (item.kind === "task") return completion.toggle(item.task);
-    setSavingQuestion(item.id);
+    if (!next) return;
+    setSavingPrepared(item.id);
     try {
-      await save("questions", {
-        ...item.question,
-        status: item.done ? "open" : "resolved",
-      });
+      await save("meetings", togglePrepared(next, item.id));
+    } catch (error) {
+      toast.error(friendlyError(error));
     } finally {
-      setSavingQuestion(null);
+      setSavingPrepared(null);
     }
   }
 
@@ -422,23 +442,19 @@ function NextMeetingCard({
           </div>
           {carry.length ? (
             <ul className="hm-carry">
-              {topRows(carry, BRIEF_MAX, (item) => !item.done).map((item) => (
+              {topRows(carry, BRIEF_MAX, (item) => !item.ready).map((item) => (
                 <li
                   key={`${item.kind}:${item.id}`}
-                  data-done={item.done || undefined}
+                  data-done={item.ready || undefined}
                 >
                   <Checkbox
-                    checked={item.done}
-                    disabled={
-                      disabled ||
-                      (item.kind === "task"
-                        ? completion.busy.has(item.id)
-                        : savingQuestion === item.id)
-                    }
+                    checked={item.ready}
+                    disabled={disabled || savingPrepared === item.id}
                     aria-label={t("{title} 준비함", { title: item.title })}
                     onCheckedChange={() => void toggle(item)}
                   />
                   <span title={item.title}>{item.title}</span>
+                  {item.ready && <small aria-hidden="true">{t("준비함")}</small>}
                 </li>
               ))}
             </ul>
@@ -495,7 +511,7 @@ function NextMeetingCard({
 
 /** 날짜 칸: 월 · 일 · 요일(주말은 빨강) */
 function DateTile({ date }: { date: string }) {
-  const day = new Date(`${date.slice(0, 10)}T12:00:00`).getDay();
+  const day = weekdayOf(date);
   return (
     <div className="hm-date-tile" aria-hidden="true">
       <span>{formatDate(date, { month: "short" })}</span>
