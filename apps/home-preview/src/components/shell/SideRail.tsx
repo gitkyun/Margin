@@ -180,25 +180,35 @@ export function SideRail({
         </>
       )}
       <span className="ia-rail-spacer" />
-      {onFeedback ? (
-        <button
-          type="button"
-          className="ia-rail-item"
-          aria-label={t("의견 보내기")}
-          onClick={onFeedback}
-        >
-          <RailFace icon="message" label={t("의견")} />
-        </button>
-      ) : (
-        <a
-          className="ia-rail-item"
-          href={CONTACT_MAILTO}
-          aria-label={t("의견 보내기")}
-        >
-          <RailFace icon="message" label={t("의견")} />
-        </a>
-      )}
       <div className="ia-rail-squares">
+        {onFeedback ? (
+          <Hint
+            label={t("의견 보내기")}
+            position={side === "left" ? "right-center" : "left-center"}
+          >
+            <button
+              type="button"
+              className="ia-rail-item ia-rail-square"
+              aria-label={t("의견 보내기")}
+              onClick={onFeedback}
+            >
+              <Icon name="message" size={18} />
+            </button>
+          </Hint>
+        ) : (
+          <Hint
+            label={t("의견 보내기")}
+            position={side === "left" ? "right-center" : "left-center"}
+          >
+            <a
+              className="ia-rail-item ia-rail-square"
+              href={CONTACT_MAILTO}
+              aria-label={t("의견 보내기")}
+            >
+              <Icon name="message" size={18} />
+            </a>
+          </Hint>
+        )}
         <LayoutMenu
           panelWidth={panelWidth}
           onResetPanelWidth={onResetPanelWidth}
@@ -236,7 +246,7 @@ function RailFace({
   return (
     <>
       <span className="ia-rail-icon">
-        <Icon name={icon} size={18} variant={active ? "fill" : "line"} />
+        <Icon name={icon} size={20} variant={active ? "fill" : "line"} />
       </span>
       <span className="ia-rail-label">{label}</span>
     </>

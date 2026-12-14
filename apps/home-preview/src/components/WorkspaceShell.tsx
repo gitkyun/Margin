@@ -35,6 +35,7 @@ import {
 import type { PanelLayerState } from "@/lib/use-panel-nav";
 import { TopBar } from "./shell/TopBar";
 import { SideRail } from "./shell/SideRail";
+import { shellSurfaceForPath } from "./shell/shell-menus";
 import { ProductFeedbackDialog } from "./shell/ProductFeedbackDialog";
 import { ItemDetail } from "./item-detail/ItemDetail";
 import { TasksPanel } from "./tasks/TasksPanel";
@@ -132,7 +133,7 @@ const activityTitles: Record<string, string> = {
   // i18n-ignore: 서버에 저장된 알림 제목(자료)
   "시간 조율이 취소되었습니다": t("시간 조율을 취소했어요"),
 };
-function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: boolean; researchId?: string; onFeedback(): void }) {
+function AccountMenu({ incomingOnly, researchId, phone, onFeedback }: { incomingOnly: boolean; researchId?: string; phone: boolean; onFeedback(): void }) {
   const { user } = useWorkspace();
   const navigate = useNavigate();
   const openSettings = useOpenSettings();
@@ -169,6 +170,15 @@ function AccountMenu({ incomingOnly, researchId, onFeedback }: { incomingOnly: b
         theme={theme}
         onThemeChange={setTheme}
         items={[
+          ...(phone && researchId && !incomingOnly
+            ? [
+                {
+                  label: t("연구 전환"),
+                  icon: "grid",
+                  onSelect: () => navigate("/r"),
+                },
+              ]
+            : []),
           {
             label: t("설정"),
             icon: "settings",
@@ -424,7 +434,6 @@ export function WorkspaceShell({
       setRailTab(railSelection.beforeCitations ?? lastPanelTab());
     } else setRailTab(null);
   }, [location.pathname, overlayPanel]);
-  const onHomePage = /^\/r\/[^/]+\/?$/.test(location.pathname);
   // 할 일 화면에서 사이드 창도 '할 일'이면 같은 목록이 두 번 보여요. 할 일 화면에 들어올 때 결정·질문으로 바꿔 보여 줍니다
   // (들어온 뒤 사람이 다시 '할 일'을 고르면 그대로 둬요. 고른 탭 기억은 바꾸지 않아요).
   const onTasksPage = /^\/r\/[^/]+\/tasks\/?$/.test(location.pathname);
@@ -620,6 +629,7 @@ export function WorkspaceShell({
       ? railTab
       : railSelection.closing
     : null;
+  const mainSurface = shellSurfaceForPath(location.pathname);
   return (
     <ActivePdfProvider value={pdfContext}>
     <div
@@ -648,12 +658,12 @@ export function WorkspaceShell({
         totalUnread={totalUnread}
         onSearch={() => setSearch(true)}
         onNotifications={() => setNotifications(true)}
-        account={<AccountMenu incomingOnly={incomingOnly} researchId={researchId} onFeedback={() => setFeedbackOpen(true)} />}
-        phoneBack={inResearch && !incomingOnly && !onHomePage}
+        account={<AccountMenu incomingOnly={incomingOnly} researchId={inResearch ? researchId : undefined} phone={phone} onFeedback={() => setFeedbackOpen(true)} />}
+        phoneBack={false}
         assistantOpen={!!layerSegment}
-        // 휴대폰 홈은 도구 줄에 연구 도우미가 있어 상단 단추는 다른 화면에서만 둡니다.
+        // 시안 휴대폰 머리: 홈을 포함한 연구 안 모든 화면에서 상단 옆 창 단추로 옆 창 층을 여닫습니다.
         onAssistant={
-          inResearch && !incomingOnly && phone && !onHomePage
+          inResearch && !incomingOnly && phone
             ? () => (layerSegment ? closeLayer() : openLayer())
             : undefined
         }
@@ -661,6 +671,7 @@ export function WorkspaceShell({
       <div className="ia-body workspace-body">
         <div
           className="main-shell"
+          data-surface={mainSurface}
           ref={mainShell}
           inert={focusPanel}
           style={focusPanel ? { width: focusMainWidth.current } : undefined}

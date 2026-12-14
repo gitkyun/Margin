@@ -98,21 +98,23 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      left: -5px;
+      left: calc(-1 * var(--ia-gap));
       z-index: calc(var(--z-raised) + 1);
       display: block;
-      width: 9px;
+      width: var(--ia-gap);
       cursor: col-resize;
       touch-action: none;
     }
-    /* 선 자체는 패널의 왼쪽 선. 올리거나 끌거나 초점이 가면 브랜드 색 2px로 보여요. */
+    /* 본문과 옆 창 사이 12px 여백 가운데에 놓입니다. 올리거나 끌거나 초점이 가면 브랜드 색 2px 막대로 보여요. */
     .margin-panel-resizer::after {
       content: "";
       position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 4px;
+      top: var(--spacing-16);
+      bottom: var(--spacing-16);
+      left: 50%;
       width: 2px;
+      transform: translateX(-50%);
+      border-radius: var(--radius-full);
       background: transparent;
       transition: background var(--motion-duration-micro)
         var(--motion-ease-standard);
@@ -146,12 +148,12 @@
     flex: none;
     align-items: center;
     gap: var(--spacing-2);
-    min-height: var(--ia-topbar-height, 60px);
+    min-height: calc(64px * var(--ui-scale, 1));
     /* 창 안쪽 여백(위 8 · 좌우 16)을 넘어 창 가장자리까지 채워, 스크롤된 내용이 머리 옆으로 비치지 않게 합니다. */
     margin: calc(-1 * var(--spacing-8)) calc(-1 * var(--spacing-16)) 0;
-    padding: 0 var(--spacing-8) 0 var(--spacing-16);
-    border-bottom: 1px solid var(--line);
-    background: var(--canvas);
+    padding: var(--spacing-16) var(--spacing-12) var(--spacing-12) var(--spacing-20);
+    border-bottom: 0;
+    background: var(--surface);
   }
   /* 인용 창은 바깥 여백이 없는 틀이라 당기지 않습니다. */
   .margin-panel .citation-panel > .panel-head {
@@ -163,10 +165,10 @@
     margin: 0;
     overflow: hidden;
     color: var(--text);
-    font-size: var(--typography-body1-fontSize);
-    line-height: var(--typography-body1-lineHeight);
-    letter-spacing: var(--typography-body1-letterSpacing);
-    font-weight: 600;
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -174,10 +176,11 @@
   .margin-panel .panel-head > :not(h2) {
     flex: none;
   }
-  /* 휴대폰 층은 맨 위 세그먼트가 창 이름을 맡고 이 줄에는 행동만 남으므로(shell.css), 레일 줄에 맞출 필요가 없습니다. */
+  /* 휴대폰 층은 맨 위 세그먼트가 창 이름을 맡고 이 줄에는 행동만 남으므로(shell.css), 높이를 줄입니다. */
   @media (max-width: 767px) {
     .ia-panel-frame[data-layer] .margin-panel .panel-head {
       min-height: 44px;
+      padding-block: var(--spacing-6);
     }
   }
   .margin-panel .tasks-panel-group {

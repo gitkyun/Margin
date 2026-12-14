@@ -62,3 +62,17 @@ export function isMenuActive(
     return true;
   return menu.path ? startsWithSegment(rest, `/${menu.path}`) : rest === "";
 }
+
+/**
+ * 본문 틀(`.main-shell`)의 표면 방식(시안 A 공통 틀).
+ * - `paper`(기본): 원고·편집기·전체 할 일·연구 흐름·연구 목록 등 흰 종이 한 장 위에 놓이는 화면
+ * - `canvas`: 홈(카드 여러 장)·미팅(회차 목록 + 종이)처럼 바탕 위에 페이지가 직접 종이를 그리는 화면
+ */
+export type ShellSurface = "paper" | "canvas";
+
+export function shellSurfaceForPath(pathname: string): ShellSurface {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  if (/^\/r\/[^/]+$/.test(normalized)) return "canvas";
+  if (/^\/r\/[^/]+\/meetings(?:\/[^/]+)?$/.test(normalized)) return "canvas";
+  return "paper";
+}
