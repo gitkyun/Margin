@@ -776,15 +776,15 @@ body.mnav-open { overflow: hidden; }
   .advisor-copy { bottom: clamp(16px, 20svh - 110px, 80px); }
   .advisor-copy .eyebrow { margin-bottom: 6px; }
   .asset-copy .acc-body p, .advisor-copy .acc-body p { margin-top: 0; }
+  .bound-steps { width: auto; height: 300px; }
+  .night-copy { font-size: 22px; }
 }
 @media (max-width: 767px) and (max-height: 540px) {
   .advisor .browser, .advisor-copy .eyebrow { display: none; }
   .asset-copy h2, .advisor-copy h2 { font-size: 21px; margin-bottom: 8px; }
   .asset-copy h2 br, .advisor-copy h2 br { display: none; }
-  .asset-copy h2 .word, .advisor-copy h2 .word { margin-right: .12em; }
+  .asset-copy h2 .w, .advisor-copy h2 .w { margin-right: .12em; }
   .asset-copy, .advisor-copy { bottom: 12px; }
-  .bound-steps { width: auto; height: 300px; }
-  .night-copy { font-size: 22px; }
 }
 
 
