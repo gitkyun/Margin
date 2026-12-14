@@ -1,17 +1,32 @@
 import { t } from "@/lib/i18n";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  Fragment,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Checkbox } from "@montage-ui/core";
 import { DrawnCheck } from "@/components/DrawnCheck";
+import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { RowUndoButton, TaskRowFrame } from "@/components/TaskRowFrame";
 import type { useTaskRowMotion } from "@/components/task-row-motion";
 import type { useTaskCompletion } from "@/lib/use-task-completion";
 import type { DetailHistoryState } from "@/lib/item-detail";
-import { dueLabel } from "@/lib/task-groups";
+import { taskDueLabel } from "@/lib/task-groups";
 import { addDays } from "@/lib/datetime";
-import { now, type Task } from "@/lib/domain";
+import {
+  feedbackLabels,
+  now,
+  responseLabels,
+  type Feedback,
+  type Task,
+  type WorkspaceData,
+} from "@/lib/domain";
 import { selectNextMeeting } from "@/lib/home-meeting";
 import {
   RowContextMenu,
@@ -49,7 +64,7 @@ export function TaskRow({
   swipeable?: boolean;
 }) {
   const done = task.status === "done";
-  const due = dueLabel(task.dueDate, today);
+  const due = taskDueLabel(task.dueDate, today);
   const [changing, setChanging] = useState(false);
   const changingRef = useRef(false);
   const openerId = useId();
@@ -178,6 +193,25 @@ export function TaskRow({
           : []),
       ];
   const postponeAction = actions.find((a) => a.swipe === "end");
+  const metaItems: ReactNode[] = [];
+  if (due) {
+    metaItems.push(
+      <span
+        key="due"
+        className={due.overdue && !done ? "task-line-overdue" : undefined}
+      >
+        {due.text}
+      </span>,
+    );
+  }
+  if (source) metaItems.push(<span key="source">{source}</span>);
+  if (task.priority === "high") {
+    metaItems.push(
+      <span key="priority" className="task-line-priority">
+        {t("우선순위 높음")}
+      </span>,
+    );
+  }
   return (
     <RowContextMenu actions={actions}>
       <div className="task-row-ctx">
@@ -202,7 +236,7 @@ export function TaskRow({
             onCheckedChange={() => void completion.toggle(task)}
             disabled={!canEdit || !!task.archivedAt || busy}
             icon={<DrawnCheck />}
-            className={recent ? "task-check-draw" : undefined}
+            className={recent ? "task-check-draw task-line-check" : "task-line-check"}
             aria-label={t("{title} 완료", { title: task.title })}
           />
           <Link
@@ -212,37 +246,20 @@ export function TaskRow({
             state={detailState}
           >
             <strong>
-              {task.priority === "high" && (
-                <span
-                  className="priority-dot"
-                  role="img"
-                  aria-label={t("우선순위 높음")}
-                />
-              )}
               <span className="task-line-title">{task.title}</span>
             </strong>
-            {(due || source) && (
-              <small>
-                {due && (
-                  <span
-                    className={due.overdue ? "task-line-overdue" : undefined}
-                  >
-                    {due.text}
-                  </span>
-                )}
-                {due && source && " · "}
-                {source}
+            {metaItems.length > 0 && (
+              <small className="task-line-meta">
+                {metaItems.map((item, index) => (
+                  <Fragment key={index}>
+                    {index > 0 && " · "}
+                    {item}
+                  </Fragment>
+                ))}
               </small>
             )}
             {excerpt && <span className="task-source-quote">“{excerpt}”</span>}
           </Link>
-          <span className="task-line-cols" aria-hidden="true">
-            <span>{source ?? ""}</span>
-            <span>{task.priority === "high" ? t("높음") : ""}</span>
-            <span className={due?.overdue ? "task-line-overdue" : undefined}>
-              {due?.text ?? ""}
-            </span>
-          </span>
           {recent !== undefined && (
             <RowUndoButton
               title={task.title}
@@ -260,10 +277,79 @@ export function TaskRow({
 }
 
 /** 지금 주소의 검색어에 상세만 바꿔 넣은 값(줄의 링크) */
-function detailSearch(id: string): string {
+function detailSearch(id: string, kind: "task" | "feedback" = "task"): string {
   const params = new URLSearchParams(window.location.search);
-  params.set("detail", `task:${id}`);
+  params.set("detail", `${kind}:${id}`);
   return `?${params.toString()}`;
+}
+
+const FEEDBACK_DETAIL_STATE: DetailHistoryState = { layer: "detail", depth: 1 };
+
+/**
+ * 공통 피드백 줄(할 일 옆 창 · 전체 할 일 화면). 할 일 줄과 같은 여백·시작선·메타 문법을 씁니다.
+ * 긴 글은 2줄에서 말줄임하고, 누르면 지금 화면 위에 항목 상세(`?detail=feedback:<id>`)가 열립니다.
+ */
+export function FeedbackRow({
+  data,
+  feedback,
+  showMeeting = true,
+}: {
+  data: WorkspaceData;
+  feedback: Feedback;
+  /** 이미 미팅 이름으로 묶인 목록에서는 미팅 이름을 중복 표기하지 않습니다. */
+  showMeeting?: boolean;
+}) {
+  const meetingTitle =
+    showMeeting && feedback.meetingId
+      ? data.meetings.find((item) => item.id === feedback.meetingId)?.title
+      : undefined;
+  const tasks = data.tasks.filter(
+    (task) => task.feedbackIds.includes(feedback.id) && !task.archivedAt,
+  );
+  const done = tasks.filter((task) => task.status === "done").length;
+  const results = data.results
+    .filter((result) => result.feedbackIds.includes(feedback.id))
+    .map((result) => result.id);
+  const items = data.reviewItems.filter(
+    (item) => item.resultId !== null && results.includes(item.resultId),
+  );
+  const round = data.rounds
+    .filter((item) => items.some((reviewItem) => reviewItem.id === item.itemId))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  const response = round
+    ? data.responses
+        .filter((item) => item.roundId === round.id)
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
+    : undefined;
+  const metaParts: string[] = [];
+  if (meetingTitle) metaParts.push(meetingTitle);
+  metaParts.push(feedbackLabels[feedback.status]);
+  if (tasks.length > 0) {
+    metaParts.push(t("할 일 {done}/{total}", { done, total: tasks.length }));
+  }
+  return (
+    <Link
+      className="task-line task-line-feedback"
+      to={{ search: detailSearch(feedback.id, "feedback") }}
+      state={FEEDBACK_DETAIL_STATE}
+    >
+      <span className="task-feedback-lead" aria-hidden="true">
+        <Icon name="quote" size={16} />
+      </span>
+      <span className="task-line-text">
+        <strong title={feedback.title}>{feedback.title}</strong>
+        <small className="task-line-meta">{metaParts.join(" · ")}</small>
+      </span>
+      {response && (
+        <span
+          className="task-line-badge"
+          data-result={response.result}
+        >
+          {responseLabels[response.result]}
+        </span>
+      )}
+    </Link>
+  );
 }
 
 /**

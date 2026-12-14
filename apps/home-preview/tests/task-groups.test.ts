@@ -5,6 +5,7 @@ import {
   endOfWeek,
   groupTasks,
   myRemainingTasks,
+  taskDueLabel,
   taskSource,
   taskReviewExcerpt,
 } from "../src/lib/task-groups";
@@ -82,6 +83,20 @@ describe("할 일 묶음(IA v2 06 §3.1)", () => {
       overdue: true,
     });
     expect(dueLabel("2026-12-03", TODAY)?.text).toBe("12월 3일");
+  });
+
+  it("행 메타 기한 글자(시안 A): 지난 기한은 '기한 지남 · M월 D일'", () => {
+    expect(taskDueLabel(null, TODAY)).toBeNull();
+    expect(taskDueLabel(TODAY, TODAY)).toEqual({ text: "오늘", overdue: false });
+    expect(taskDueLabel("2026-11-18", TODAY)).toEqual({ text: "내일", overdue: false });
+    expect(taskDueLabel("2026-11-15", TODAY)).toEqual({
+      text: "기한 지남 · 11월 15일",
+      overdue: true,
+    });
+    expect(taskDueLabel("2026-12-03", TODAY)).toEqual({
+      text: "12월 3일",
+      overdue: false,
+    });
   });
 
   it("출처는 피드백의 기록 → 가져간 미팅 → 직접 추가", () => {

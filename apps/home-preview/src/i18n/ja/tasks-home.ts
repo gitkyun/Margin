@@ -26,6 +26,9 @@ const dictionary: Record<string, string> = {
   "조건에 맞는 피드백이 없어요.": "条件に合うフィードバックはありません。",
   "남은 피드백이 없어요.": "残っているフィードバックはありません。",
   "할 일 {done}/{total}": "タスク {done}/{total}",
+  "기한 지남 · {month}월 {day}일": "期限切れ · {month}月{day}日",
+  "이전 화면": "前の画面",
+  "남은 피드백": "残っているフィードバック",
 };
 
 export default dictionary;

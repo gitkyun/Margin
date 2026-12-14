@@ -116,37 +116,42 @@ export function HomeTasksCard({
   }
 
   return (
-    <section className="hm-card hm-mini" aria-labelledby="hm-tasks-heading">
-      <div className="hm-mini-head">
-        {/* 휴대폰은 시안 M1대로 제목에 수를 붙이고, PC는 제목 아래 한 줄로 가져갈 일까지 나눠 셉니다. */}
-        <h2 id="hm-tasks-heading">
-          {mobile ? (
-            <>
-              {t("남은 할 일")}{" "}
-              <span className="hm-mini-count">{remaining.length}</span>
-            </>
-          ) : (
-            t("할 일")
-          )}
-        </h2>
-        <Link
-          className="hm-more"
-          to={`${base}/tasks${collaborative ? "?assignee=me" : ""}`}
-        >
-          {t("모두 보기")}
-          <Icon name="chevron-right" size={14} />
-        </Link>
+    <section
+      className="hm-card workspace-paper hm-mini"
+      aria-labelledby="hm-tasks-heading"
+    >
+      <div className="hm-mini-top">
+        <div className="hm-mini-head">
+          {/* 휴대폰은 시안 M1대로 제목에 수를 붙이고, PC는 제목 아래 한 줄로 가져갈 일까지 나눠 셉니다. */}
+          <h2 id="hm-tasks-heading">
+            {mobile ? (
+              <>
+                {t("남은 할 일")}{" "}
+                <span className="hm-mini-count">{remaining.length}</span>
+              </>
+            ) : (
+              t("할 일")
+            )}
+          </h2>
+          <Link
+            className="hm-more"
+            to={`${base}/tasks${collaborative ? "?assignee=me" : ""}`}
+          >
+            {t("모두 보기")}
+            <Icon name="chevron-right" size={14} />
+          </Link>
+        </div>
+        {!mobile && (
+          <p className="hm-mini-sub">
+            {carrying
+              ? t("내 남은 할 일 {count}개 · 미팅에 가져갈 일 {carry}개", {
+                  count: remaining.length,
+                  carry: carrying,
+                })
+              : t("내 남은 할 일 {count}개", { count: remaining.length })}
+          </p>
+        )}
       </div>
-      {!mobile && (
-        <p className="hm-mini-sub">
-          {carrying
-            ? t("내 남은 할 일 {count}개 · 미팅에 가져갈 일 {carry}개", {
-                count: remaining.length,
-                carry: carrying,
-              })
-            : t("내 남은 할 일 {count}개", { count: remaining.length })}
-        </p>
-      )}
       {tasks.length ? (
         <div className="hm-mini-list">
           {tasks.slice(0, TASK_MAX).map((task) => (
@@ -197,7 +202,10 @@ function HomeSentCard({ researchId }: { researchId: string }) {
   const sent = sentReviews(data, researchId, user.id, unread);
 
   return (
-    <section className="hm-card hm-mini" aria-labelledby="hm-sent-heading">
+    <section
+      className="hm-card workspace-paper hm-mini"
+      aria-labelledby="hm-sent-heading"
+    >
       <div className="hm-mini-head">
         <h2 id="hm-sent-heading">{t("교수님께 보낸 것")}</h2>
         <Link className="hm-more" to={`${base}/meetings?type=review`}>
