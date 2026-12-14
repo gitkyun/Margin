@@ -120,6 +120,14 @@ export function OnboardingPage() {
     phasesSaved: 0,
     saving: false,
   });
+  // 저장하는 사이 '내 연구로 돌아가기'로 나가면, 저장은 마치되 끝난 뒤 새 연구로 끌고 가지 않아요.
+  const abandoned = useRef(false);
+  useEffect(() => {
+    abandoned.current = false;
+    return () => {
+      abandoned.current = true;
+    };
+  }, []);
   const nameInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   // 처음 열 때는 연구 이름 칸에 초점을 두고, 단계를 옮긴 뒤에만 초점을 다시 놓습니다.
@@ -293,7 +301,9 @@ export function OnboardingPage() {
         };
       }
       if (saved.meeting) await save("meetings", saved.meeting);
+      if (abandoned.current) return;
       await untilZoomedOut(zoomOut);
+      if (abandoned.current) return;
       openHome(id);
     } catch (error) {
       // 입력은 그대로 두고 같은 자리에서 다시 시도할 수 있게 합니다.

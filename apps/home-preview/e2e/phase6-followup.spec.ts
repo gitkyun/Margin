@@ -214,3 +214,12 @@ test("회차 목록 보관함은 종류·취소 보기와 섞이지 않고, 다�
   await expect(page.locator(".record-list-chip")).toHaveCount(1);
   await expect(page.locator(".record-list-chip")).toContainText("검토 요청");
 });
+
+test("홈 카드에서 온 ?assignee=me는 처음 범위만 정하고 주소에서 지워진다", async ({ page }) => {
+  const base = await openSample(page);
+  await page.goto(base + "/tasks?assignee=me&status=active");
+  // 필터를 바꾸거나 지운 뒤 새로 고쳐도 홈 카드의 범위가 되살아나지 않게, 읽은 뒤 주소에서 지워요. 다른 값은 그대로 둡니다.
+  await expect(page).toHaveURL(new RegExp(`${base}/tasks\\?status=active$`));
+  await page.reload();
+  await expect(page).toHaveURL(new RegExp(`${base}/tasks\\?status=active$`));
+});

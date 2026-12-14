@@ -367,3 +367,41 @@ for (const [w, h] of [
     await settled();
   });
 }
+
+test("휴대폰 옆 창 층을 연 채 창을 데스크톱 폭으로 넓히면, 다음 화면 이동에도 데스크톱 옆 창이 닫히지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openResearch(page);
+  const trigger = page.locator(".ia-topbar-panel-trigger");
+  await trigger.click();
+  await expect(page.locator(".ia-layer-head")).toBeVisible();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const panel = page.locator("#margin-panel");
+  await expect(panel).toBeVisible();
+  const pressed = page.getByRole("toolbar", { name: "옆 창 열기" }).getByRole("button", { pressed: true });
+  await expect(pressed).toHaveCount(1);
+  const tab = (await pressed.textContent())?.trim() || (await pressed.getAttribute("aria-label"));
+  await page.locator(".ia-topbar").getByRole("link", { name: /^미팅/ }).click();
+  await expect(page).toHaveURL(/\/meetings$/);
+  // 닫히는 동안에도 창이 잠깐 보이므로(240ms), 전환이 끝난 뒤에 열림을 확인해요.
+  await page.waitForTimeout(500);
+  await expect(page.locator(".ia-panel-frame")).not.toHaveClass(/is-closed/);
+  await expect(panel).toBeVisible();
+  await expect(pressed).toHaveCount(1);
+  expect((await pressed.textContent())?.trim() || (await pressed.getAttribute("aria-label"))).toBe(tab);
+});
+
+test("휴대폰 옆 창 머리: 키보드 초점이 보이는 순서(탭 → ＋)를 따른다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openResearch(page);
+  await page.locator(".ia-topbar-panel-trigger").click();
+  await page.locator(".ia-layer-head").getByRole("tab", { name: "결정" }).click();
+  const toolbar = page.locator("#margin-panel .panel-toolbar");
+  const tab = toolbar.getByRole("tab", { name: "결정 사항" });
+  const add = toolbar.getByRole("button", { name: "결정 추가" });
+  // 탭은 왼쪽, ＋는 오른쪽이에요.
+  expect((await tab.boundingBox())!.x).toBeLessThan((await add.boundingBox())!.x);
+  await tab.focus();
+  await page.keyboard.press("Tab");
+  await expect(add).toBeFocused();
+});

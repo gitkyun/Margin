@@ -249,7 +249,7 @@ const saidLabel = (state: SaidState): string =>
   })[state];
 
 /** 다음 미팅 한 장(프레임 993:384) */
-function NextMeetingCard({
+export function NextMeetingCard({
   base,
   next,
   meetings,
@@ -339,12 +339,16 @@ function NextMeetingCard({
 
   // 준비함 체크는 미팅에만 남기고 할 일 상태·질문 상태는 바꾸지 않아요(HP-04, 07 3단계).
   function toggle(item: CarryItem) {
+    // 누른 그 미팅에만 반영해요. 줄 선 사이 다음 미팅이 바뀌어도(연구 전환·배경 갱신) 새 미팅을 고치지 않습니다.
+    const clicked = next!;
     const run = preparing.current.then(async () => {
-      const current = shown.current;
-      if (!current) return;
-      // 화면이 앞 저장을 아직 받지 못했으면 앞 저장이 돌려준 기록에서 이어 고쳐요.
+      // 그 미팅의 가장 새 기록에서 이어 고쳐요: 앞 저장이 돌려준 기록 → 화면의 기록 → 누를 때의 기록 순.
       const base =
-        lastSaved.current?.id === current.id ? lastSaved.current : current;
+        lastSaved.current?.id === clicked.id
+          ? lastSaved.current
+          : shown.current?.id === clicked.id
+            ? shown.current
+            : clicked;
       try {
         lastSaved.current = await save(
           "meetings",

@@ -1008,7 +1008,8 @@ body.mnav-open .gnb.gnb { background: var(--g-panel); backdrop-filter: none; -we
 .progress a { width: 24px; height: 24px; background-size: 10px 1.5px; }
 .progress a.on, .progress a:hover { background-size: 14px 2px; }
 .progress a::after { left: 26px; }
-.progress.away { visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+/* 숨긴 동안에도 키보드로는 닿게 두고(visibility로 숨기지 않음), 초점이 들어오면 보여 줘요. */
+.progress.away:focus-within { opacity: 1; pointer-events: auto; }
 
 /* 닫힌 아코디언 본문·꺼진 단계 단추는 누르기·초점 대상에서 뺌(투명한 채로 클릭을 가로채던 문제) */
 .acc-body { visibility: hidden; transition: grid-template-rows .5s var(--ease), opacity .4s, visibility 0s .5s; }
