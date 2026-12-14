@@ -770,8 +770,13 @@ for (const theme of ["light", "dark"] as const) {
     async function openCitations() {
       if (mobile) {
         const tab = panel(page).getByRole("tab", { name: "인용", exact: true });
-        if (!(await tab.isVisible()))
-          await page.locator(".ia-topbar").getByRole("button", { name: "옆 창 열기" }).click();
+        const open = page.locator(".ia-topbar").getByRole("button", { name: "옆 창 열기" });
+        // 새로 고친 직후에는 쌓아 둔 옆 창 층을 다시 열고 원고를 불러오는 중이라 단추 이름과 탭이 잠깐 바뀔 수 있어요.
+        // 화면이 자리 잡을 때까지 짧게 다시 시도합니다.
+        await expect(async () => {
+          if (!(await tab.isVisible())) await open.click({ timeout: 2_000 });
+          await expect(tab).toBeVisible({ timeout: 2_000 });
+        }).toPass({ timeout: 20_000 });
         await tab.click();
       } else {
         const button = rail(page).getByRole("button", { name: "인용", exact: true });
