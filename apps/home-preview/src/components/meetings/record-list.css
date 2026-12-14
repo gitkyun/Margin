@@ -123,6 +123,10 @@
     border-radius: var(--radius-full);
     background: var(--danger);
   }
+  .record-line-live {
+    margin-top: var(--spacing-6);
+    margin-inline: var(--spacing-4);
+  }
   .record-line-dot {
     background: var(--brand);
   }
@@ -231,8 +235,15 @@
       top: var(--spacing-6);
       right: var(--spacing-6);
     }
-    .record-line-row:is(:hover, :focus-within) :is(.record-line-tag, .record-line-count) {
+    /* 메뉴가 열린 동안(초점이 메뉴로 옮겨 가도) 표시를 숨긴 채 둬요. 다시 보이면 ⋯ 밑에 겹쳐요. */
+    .record-line-row:is(:hover, :focus-within, :has(.record-line-menu [aria-expanded="true"]))
+      :is(.record-line-tag, .record-line-count) {
       visibility: hidden;
+    }
+    /* 메뉴 폭은 미리 확보해 포인터가 올라와도 제목의 줄바꿈과 행 높이가 그대로입니다. */
+    .record-line-row:has(.record-line-menu)
+      .record-line-title:not(:has(.record-line-tag, .record-line-count)) {
+      padding-inline-end: var(--spacing-32);
     }
   }
   .record-line-row:hover .record-line-menu,
@@ -316,7 +327,7 @@
   .record-date-index {
     display: none;
   }
-  /* 시안 A 목록 머리: "미팅" 제목 + 아이콘 단추 셋. 한 열(48rem 미만)에서는 화면 제목이 위에 있어 단추만 보여요. */
+  /* 시안 A 목록 머리: "미팅" 제목 + 아이콘 단추 셋. 한 열에서는 같은 자리에 페이지 제목을 둡니다. */
   .record-index-head {
     display: flex;
     align-items: center;
@@ -352,8 +363,13 @@
     .record-list[data-compact] .record-index-head h2 {
       display: none;
     }
+    /* 접힌 목록(4rem)은 펼치기 단추 하나만 가운데에 둡니다. */
     .record-list[data-compact] .record-index-head {
       justify-content: center;
+      padding-inline: 0;
+    }
+    .record-list[data-compact] .record-index-tools {
+      margin-left: 0;
     }
     .record-date-index {
       display: grid;
@@ -590,13 +606,21 @@
     text-align: center;
   }
   @container meeting-frame (width < 48rem) {
-    .meetings-page-head {
+    .record-index-head .meetings-page-head {
       display: block;
+      margin: 0;
+    }
+    .meetings-layout > .record-list .record-index-head {
+      padding: 0;
+    }
+    .meetings-layout > .record-list .record-index-tools {
+      gap: var(--spacing-8);
     }
     .meetings-layout {
       grid-template-columns: minmax(0, 1fr);
     }
     .meetings-layout > .record-list {
+      padding-inline: 0;
       position: static;
       max-height: none;
     }

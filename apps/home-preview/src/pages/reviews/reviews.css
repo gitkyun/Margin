@@ -704,14 +704,13 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
-    border: 1px solid var(--line);
+    min-height: 44px;
     border-radius: var(--radius-8);
-    padding: var(--spacing-12) var(--spacing-12);
+    padding: var(--spacing-10) var(--spacing-12);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
     color: var(--text);
     cursor: pointer;
-    margin-top: var(--spacing-8);
     letter-spacing: var(--typography-label1-letterSpacing);
   }
   .review-response-option:hover:not(.selected) {
@@ -723,7 +722,6 @@
   }
   .review-response-option.selected {
     font-weight: 600;
-    border-color: var(--selected-line);
     background: var(--selected-fill);
   }
   .review-response-form > button {
@@ -1228,11 +1226,22 @@
       padding: var(--spacing-20) var(--spacing-16) var(--spacing-32);
     }
     .review-item-sidebar {
-      padding: var(--spacing-12) var(--spacing-16);
+      padding: var(--spacing-12) 0;
+      scroll-padding-inline: var(--spacing-8);
     }
     .review-item-nav {
-      width: 195px;
-      min-width: 195px;
+      flex: 0 0 min(78%, 14rem);
+      min-width: 0;
+      width: auto;
+      padding: var(--spacing-12);
+    }
+    .review-item-nav:only-of-type {
+      flex-basis: 100%;
+    }
+    .review-item-version {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
     /* 세로로 쌓일 때 제목 칸의 기본 폭(280)이 높이로 바뀌지 않게 합니다. */
     .review-item-heading > div:first-child {
@@ -1576,12 +1585,9 @@
     border-block-start: 1px solid var(--line);
     border-radius: 0;
   }
-  @media (width < 768px) {
+  @media (max-width: 767px) {
     .review-response-column .review-response-card {
       padding: var(--spacing-16);
-    }
-    .review-response-option {
-      min-height: calc(var(--spacing-40) + var(--spacing-4));
     }
   }
 }

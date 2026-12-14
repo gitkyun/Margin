@@ -78,7 +78,7 @@ test("전체 할 일에서 기록 출처로 거르고, 빈 검색을 해제한 �
   await expect(task.getByRole("link")).toBeInViewport();
 
   await task.getByRole("button", { name: "대응표 출처 확인 메뉴" }).click();
-  await page.getByRole("menuitem", { name: "마감일·내용 고치기" }).click();
+  await page.getByRole("menuitem", { name: "할 일 수정" }).click();
   await page.getByRole("button", { name: "할 일 닫기" }).click();
   await expect(task.getByRole("link")).toBeFocused();
   await expect(task.getByRole("link")).toBeInViewport();
@@ -193,4 +193,24 @@ test("홈 '가져갈 것'과 미팅 준비의 준비함을 같은 순간에 둘 
   await page.reload();
   for (const name of [...fromHome, ...fromMeeting])
     await expect(prepared(name)).toHaveAttribute("aria-checked", "true");
+});
+
+test("회차 목록 보관함은 종류·취소 보기와 섞이지 않고, 다른 보기를 고르면 보관함에서 나온다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const base = await openSample(page);
+  // 예전 주소처럼 보관함과 종류·취소 보기가 함께 있어도 보관함만 보이고, 칩과 목록이 어긋나지 않아요.
+  await page.goto(base + "/meetings?archived=1&type=review&cancelled=1");
+  await expect(page.locator(".record-list-archived-head")).toBeVisible();
+  await expect(page.locator(".record-list-chip")).toHaveCount(0);
+  const view = page.getByRole("button", { name: "기록 보기 고르기" });
+  await expect(view).toHaveAttribute("data-active", "true");
+  await view.click();
+  await page.getByRole("menuitemradio", { name: /검토 요청/ }).click();
+  await expect(page).toHaveURL(/type=review/);
+  await expect(page).not.toHaveURL(/archived=/);
+  await expect(page.locator(".record-list-archived-head")).toHaveCount(0);
+  await expect(page.locator(".record-list-chip")).toHaveCount(1);
+  await expect(page.locator(".record-list-chip")).toContainText("검토 요청");
 });

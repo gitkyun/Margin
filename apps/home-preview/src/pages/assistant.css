@@ -1987,12 +1987,14 @@
     resize: none;
   }
   /* 입력 칸 틀(시안 A): Kokonut 원본의 ring 그림자가 계산 단계에서 none이 되어, 밝게에서 흰 칸이 흰 옆 창에 묻혔습니다.
-     그림자 대신 1px 선을 직접 그립니다(초점이 들어오면 조금 진하게). */
+     그림자 대신 1px 선을 직접 그립니다. 초점이 들어오면 다른 선택 상자와 같은 파란 선으로 바꿔 어디에 쓰는지 보이게 합니다. */
   .assistant-composer-wrap div:has(> textarea) {
     border: 1px solid var(--line);
   }
   .assistant-composer-wrap div:has(> textarea:focus-visible) {
-    border-color: var(--line-strong);
+    border-color: var(--selected-line);
+    outline: 1px solid var(--focus-ring);
+    outline-offset: 0;
   }
   .assistant-composer-wrap textarea::placeholder {
     white-space: nowrap;

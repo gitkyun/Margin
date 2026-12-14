@@ -229,6 +229,58 @@ test("휴대폰 머리: 연구 전환은 계정 메뉴에서 모든 연구 목�
   await expect(page).toHaveURL(/\/r\/?$/);
 });
 
+test("휴대폰 옆 창 층: 항목 상세·위 막대·뒤로 가기가 쌓은 주소와 어긋나지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openResearch(page);
+  const base = new URL(page.url()).pathname.match(/^\/r\/[^/]+/)![0];
+  await page.goto(base + "/tasks");
+  const trigger = page.locator(".ia-topbar-panel-trigger");
+  const layerHead = page.locator(".ia-layer-head");
+  const detail = page.locator(".item-detail");
+
+  // 1) 상세가 옆 창 자리를 덮으면 위 막대 단추는 '닫기'이고, 누르면 상세만 닫혀요(층을 몰래 쌓지 않음).
+  await page.locator('main a[href*="detail=task"]').first().click();
+  await expect(detail).toBeVisible();
+  await expect(trigger).toHaveAttribute("aria-label", "옆 창 닫기");
+  await trigger.click();
+  await expect(detail).toHaveCount(0);
+  await expect(page).not.toHaveURL(/detail=/);
+  await expect(trigger).toHaveAttribute("aria-label", "옆 창 열기");
+
+  // 2) 층에서 연 상세를 닫으면 층으로 돌아와요.
+  await trigger.click();
+  await expect(layerHead).toBeVisible();
+  await layerHead.getByRole("tab", { name: "결정" }).click();
+  await page.locator("#margin-panel a.log-row").first().click();
+  await expect(detail).toBeVisible();
+  await detail.getByRole("button", { name: "결정 닫기" }).click();
+  await expect(detail).toHaveCount(0);
+  await expect(layerHead).toBeVisible();
+
+  // 3) 층이 열린 채 위 막대(찾기)를 눌러도 층은 남고, 뒤로 가기 한 번에 닫혀요.
+  await page.locator(".ia-topbar-actions").getByRole("button", { name: "이 연구에서 찾기" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(layerHead).toBeVisible();
+  await page.goBack();
+  await expect(layerHead).toHaveCount(0);
+  await expect(trigger).toHaveAttribute("aria-label", "옆 창 열기");
+
+  // 4) 층에서 다른 화면으로 갔다가 뒤로 오면 층이 다시 열리고, 한 번 더 뒤로 가면 닫혀요(빈 단계 없음).
+  await trigger.click();
+  await expect(layerHead).toBeVisible();
+  await page.locator(".ia-topbar").getByRole("link", { name: "마진 홈" }).click();
+  await expect(page).toHaveURL(new RegExp(`${base}/?$`));
+  await expect(layerHead).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${base}/tasks$`));
+  await expect(layerHead).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${base}/tasks$`));
+  await expect(layerHead).toHaveCount(0);
+});
+
 test("RQA-005 1280 패널 600: 일본어 TopBar 메뉴는 스크롤바가 보이는 상태로 끝까지 스크롤된다", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openResearch(page, "ja");
@@ -298,7 +350,7 @@ for (const [w, h] of [
     await expect(page.locator("[data-kokonut-composer]")).toBeVisible();
 
     // 2) 층 전환: 결정·질문 → 자료 (패널 내용이 바뀌어도 하단 기준 유지)
-    for (const name of ["결정·질문", "자료"]) {
+    for (const name of ["결정", "자료"]) {
       const seg = page.locator(".ia-layer-head").getByText(name, { exact: true }).first();
       if ((await seg.count()) === 0) continue;
       await seg.click();

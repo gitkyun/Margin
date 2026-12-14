@@ -101,13 +101,18 @@ export function RecordList({
   const [params, setParams] = useSearchParams();
   const today = seoulToday();
   const raw = params.get("type") as RecordFilter | null;
-  const filter: RecordFilter = raw && FILTERS.includes(raw) ? raw : "all";
-  const query = params.get("q") ?? "";
-  const showCancelled = params.get("cancelled") === "1";
+  // 보관함은 종류·취소 보기와 함께 쓰지 않아요. 주소에 함께 있어도 보관함만 보여 칩과 목록이 어긋나지 않게 합니다.
   const showArchived = params.get("archived") === "1";
+  const filter: RecordFilter = !showArchived && raw && FILTERS.includes(raw) ? raw : "all";
+  const query = params.get("q") ?? "";
+  const showCancelled = !showArchived && params.get("cancelled") === "1";
   const archived = data.meetings
     .filter((item) => item.researchId === researchId && item.archivedAt)
     .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  // 보관함에서도 찾기 칸은 보관한 기록 안에서 찾아요.
+  const archivedShown = query
+    ? archived.filter((item) => koreanScore(item.title, query) > 0)
+    : archived;
   const base = `/r/${researchId}`;
   const research = data.researches.find((item) => item.id === researchId);
   const next = selectNextMeeting(
@@ -201,6 +206,18 @@ export function RecordList({
     const rest = new URLSearchParams(params);
     if (value) rest.set(key, value);
     else rest.delete(key);
+    // 보관한 기록은 따로 보는 목록이에요. 들어가면 종류·취소 보기를 비우고,
+    // 보관함에서 다른 보기를 고르면 보관함에서 나와 그 보기를 보여 줘요(칩·주소·목록이 늘 같게).
+    if (key === "archived" && value) {
+      rest.delete("type");
+      rest.delete("cancelled");
+      rest.delete("share");
+    } else if ((key === "type" || key === "cancelled") && rest.has("archived")) {
+      // 보관함에서 나올 때는 보관함에서 보이지 않던 보기 값을 남기지 않아요(고른 보기 하나만 켜져요).
+      rest.delete("archived");
+      rest.delete(key === "type" ? "cancelled" : "type");
+      rest.delete("share");
+    }
     setParams(rest, { replace: true });
   }
 
@@ -213,6 +230,9 @@ export function RecordList({
     >
       {/* 시안 A: "미팅" 제목과 아이콘 단추 셋(기록 추가 · 보기 고르기 · 목록 접기). */}
       <div className="record-index-head">
+        {collapsible && !meetingId && (
+          <h1 className="meetings-page-head page-title">{t("미팅")}</h1>
+        )}
         <h2>{t("미팅")}</h2>
         <div className="record-index-tools">
           {!folded && (
@@ -261,7 +281,7 @@ export function RecordList({
                 </DropdownMenuContent>
               </DropdownMenu>
               {/* 종류 거르기·취소한 미팅·보관함·달력은 보기 메뉴 하나에 모아요. */}
-              <DropdownMenu value={filter}>
+              <DropdownMenu value={showArchived ? undefined : filter}>
                 <DropdownMenuTrigger>
                   <Button
                     variant="ghost"
@@ -269,7 +289,7 @@ export function RecordList({
                     className="record-list-view"
                     aria-label={t("기록 보기 고르기")}
                     title={t("기록 보기 고르기")}
-                    data-active={filter !== "all" || showCancelled || undefined}
+                    data-active={filter !== "all" || showCancelled || showArchived || undefined}
                   >
                     <Icon name="filter" size={18} />
                   </Button>
@@ -404,7 +424,7 @@ export function RecordList({
               </Button>
             </div>
             <ul>
-              {archived.map((meeting) => (
+              {archivedShown.map((meeting) => (
                 <li key={meeting.id} className="record-line-row">
                   <span className="record-line">
                     <Icon
@@ -429,8 +449,10 @@ export function RecordList({
                 </li>
               ))}
             </ul>
-            {!archived.length && (
-              <p className="record-list-empty">{t("보관한 기록이 없어요.")}</p>
+            {!archivedShown.length && (
+              <p className="record-list-empty">
+                {archived.length ? t("조건에 맞는 기록이 없어요.") : t("보관한 기록이 없어요.")}
+              </p>
             )}
           </section>
         </div>
@@ -742,7 +764,7 @@ function meetingRowActions({
     },
     {
       id: "edit",
-      label: t("일정·정보 바꾸기"),
+      label: t("미팅 수정"),
       icon: "edit",
       separated: true,
       onSelect: onEdit,

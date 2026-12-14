@@ -77,6 +77,8 @@
     padding-bottom: var(--spacing-6);
   }
   .tasks-tools .tasks-quiet-select {
+    /* 기록 선택은 미팅 제목을 그대로 보여 줘요. 긴 제목이 탭 줄을 밀지 않게 폭을 묶고 말줄임해요. */
+    max-width: min(14rem, 100%);
     min-height: 32px;
     padding: var(--spacing-4) var(--spacing-8);
     border-color: transparent;
@@ -514,6 +516,12 @@
     .tasks-head-actions > * {
       width: 100%;
     }
+    .tasks-home .rh-week-day {
+      min-height: 48px;
+    }
+  }
+  /* 화면이 넓어도 옆 창이 열리면 탭과 필터를 두 줄로 나눕니다. */
+  @container tasks (max-width: 680px) {
     .tasks-tabs-bar {
       flex-direction: column;
       align-items: stretch;
@@ -535,8 +543,14 @@
     .tasks-search-bar .page-search {
       max-width: none;
     }
-    .tasks-home .rh-week-day {
-      min-height: 48px;
+    /* 상태 · 기록 · 찾기 순서를 유지하고 기록명만 남은 폭에서 줄입니다. */
+    .tasks-tools.tasks-feedback-tools {
+      display: grid;
+      grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto;
+    }
+    .tasks-feedback-tools .tasks-record-select {
+      justify-self: start;
+      min-width: 0;
     }
   }
 }

@@ -530,6 +530,23 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     remove,
   } = context;
   const request = data.reviews.find((r) => r.id === requestId);
+  // 첫 원고 링크를 앱 안 이동으로 열면(이미 로그인한 채 /login?next=에서 '계속하기') 기록을 다른 주소에서
+  // 불러온 뒤라, 교수님 계정에 요청을 잇는 단계(rms_claim_manuscript)를 건너뛰어요. 이 주소로 아직
+  // 확인하지 않은 요청이면 한 번만 다시 불러와 잇습니다.
+  const claimChecked = useRef<string | null>(null);
+  const [claiming, setClaiming] = useState(false);
+  useEffect(() => {
+    if (mode !== "connected" || loading || request || !requestId) return;
+    if (
+      data.reviewAccess?.requestId === requestId ||
+      claimChecked.current === requestId
+    )
+      return;
+    claimChecked.current = requestId;
+    setClaiming(true);
+    void refresh().finally(() => setClaiming(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, loading, !!request, requestId, data.reviewAccess?.requestId]);
   const back = useBackState();
   const items = data.reviewItems.filter((r) => r.requestId === requestId);
   const queryRound = data.rounds.find(
@@ -573,6 +590,25 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   );
   const pdfViewer = useRef<PdfViewerHandle>(null);
   const responseColumn = useRef<HTMLElement>(null);
+  const itemStrip = useRef<HTMLElement>(null);
+  // 알림으로 뒤쪽 항목을 열 때 가로 목록만 옮기고 원고의 세로 읽기 위치는 지킵니다.
+  useEffect(() => {
+    const strip = itemStrip.current;
+    if (!strip) return;
+    const reveal = () => {
+      const current = strip.querySelector<HTMLElement>('[aria-current="true"]');
+      if (!current || strip.scrollWidth <= strip.clientWidth) return;
+      const bounds = strip.getBoundingClientRect();
+      const row = current.getBoundingClientRect();
+      if (row.left < bounds.left || row.right > bounds.right) {
+        strip.scrollLeft += row.left - bounds.left - (bounds.width - row.width) / 2;
+      }
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(strip);
+    return () => observer.disconnect();
+  }, [item?.id, items.length]);
   const [pinMode, setPinMode] = useState(false);
   // 1200px 이상에서만 문서 열과 응답 열 사이 경계를 끌어 너비를 바꿔요.
   const resizable = useMediaQuery("(min-width: 1200px)");
@@ -721,7 +757,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       (sharingOpen &&
         sharingEmail.trim().toLowerCase() !== request?.professorEmail),
     busy: !!busy && busy !== "history",
-    label: t("교수 응답·댓글"),
+    label: t("답변과 댓글"),
     exportDraft: () => ({
       title: t("검토 · {title}", { title: request?.title ?? "" }),
       text: [
@@ -1237,7 +1273,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     });
     if (saved) setHistoryOpen(true);
   };
-  if (loading)
+  if (loading || claiming)
     return (
       <div className="review-loading">
         <LoadingState />
@@ -1450,7 +1486,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         </div>
       )}
       <div className="review-workspace-body">
-        <aside className="review-item-sidebar" aria-label={t("검토 항목")}>
+        <aside ref={itemStrip} className="review-item-sidebar" aria-label={t("검토 항목")}>
           <div className="review-sidebar-title">
             <h2>{t("검토 항목")}</h2>
             <span>{items.length}</span>
@@ -1574,9 +1610,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               options={[
                 {
                   value: "document",
-                  label: manuscriptRound ? t("원고") : t("수정 내용·파일"),
+                  label: manuscriptRound ? t("원고") : t("수정 내용과 파일"),
                 },
-                { value: "response", label: t("교수 응답·댓글") },
+                { value: "response", label: t("답변과 댓글") },
               ]}
             />
             <div
@@ -2422,7 +2458,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   <>
                     <p className="review-evidence-warning" role="status">
                       {t(
-                        "{number}차 검토와 버전·설명이 같아요. 고친 내용을 수정 결과에 먼저 적어 두면 교수님이 바뀐 점을 알 수 있어요. 그대로 보내도 돼요.",
+                        "{number}차 검토와 같은 버전과 설명이에요. 변경 사항을 적거나 그대로 보내세요.",
                         { number: rounds[0]?.number ?? 1 },
                       )}
                     </p>

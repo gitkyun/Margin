@@ -195,7 +195,7 @@ function AccountMenu({ incomingOnly, researchId, phone, onFeedback }: { incoming
             onSelect: onFeedback,
           },
           // 작업 화면 바닥글은 12-05에 뺐어요(QA-51). 문의는 위 '의견 보내기', 개인정보 안내는 여기서 열어요.
-          { label: t("자료·개인정보 안내"), icon: "lock", onSelect: () => navigate("/privacy") },
+          { label: t("자료와 개인정보 안내"), icon: "lock", onSelect: () => navigate("/privacy") },
         ]}
         onSignOut={() => void leave()}
       />
@@ -478,7 +478,16 @@ export function WorkspaceShell({
   const atLayerEntry = () =>
     (location.state as PanelLayerState | null)?.layer === "panel";
   useEffect(() => {
-    if (!layerPushed.current || atLayerEntry()) return;
+    if (atLayerEntry()) {
+      // 층 자리로 돌아왔는데(층에서 연 상세를 닫음, 층에서 간 화면에서 뒤로) 층이 닫혀 있으면 다시 엽니다.
+      // 그래야 뒤로 가기 한 번이 늘 화면 하나를 되돌리고, 빈 단계가 남지 않아요.
+      if (phone && !layerPushed.current) {
+        layerPushed.current = true;
+        setRailTab(lastLayerSegment());
+      }
+      return;
+    }
+    if (!layerPushed.current) return;
     layerPushed.current = false;
     setRailTab(null);
   }, [location.key]);
@@ -489,6 +498,8 @@ export function WorkspaceShell({
     setRailTab(lastLayerSegment());
     if (layerPushed.current) return;
     layerPushed.current = true;
+    // 이미 층 자리(뒤로 와서 닿은 자리)에 있으면 주소를 더 쌓지 않아요.
+    if (atLayerEntry()) return;
     navigate(
       {
         pathname: location.pathname,
@@ -548,8 +559,11 @@ export function WorkspaceShell({
   }, [location.search, research?.id]);
   // 겹쳐 뜬 사이드 창은 뒤를 가리지 않고, 바깥을 누르면 닫힙니다(D15).
   // 휴대폰 위 막대의 옆 창 단추는 스스로 여닫으므로 빼요. 빼지 않으면 누를 때 닫혔다가 클릭에서 다시 열려요.
+  // 휴대폰 층은 위 막대 아래를 모두 덮어서 바깥이 위 막대뿐이에요. 위 막대를 눌러도 닫지 않고
+  // [×]·위 막대 옆 창 단추·뒤로 가기·화면 이동으로만 닫아, 쌓아 둔 주소와 어긋나지 않게 합니다.
+  const phoneLayerOpen = !!(phone && inResearch && isLayerSegment(railTab));
   useEffect(() => {
-    if (!overlapsMain || !railTab || focusPanel) return;
+    if (!overlapsMain || !railTab || focusPanel || phoneLayerOpen) return;
     const onPointer = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -563,7 +577,7 @@ export function WorkspaceShell({
     };
     document.addEventListener("pointerdown", onPointer);
     return () => document.removeEventListener("pointerdown", onPointer);
-  }, [overlapsMain, railTab, focusPanel]);
+  }, [overlapsMain, railTab, focusPanel, phoneLayerOpen]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -621,8 +635,7 @@ export function WorkspaceShell({
   const railOpen =
     tasksOpen || logOpen || assistantOpen || materialsOpen || translateOpen || (inResearch && railTab === "citations" && !!writingDocument);
   // 휴대폰에서 세그먼트(연구 도우미·결정·질문·자료) 중 하나가 열려 있으면 층입니다.
-  const layerSegment =
-    phone && inResearch && isLayerSegment(railTab) ? railTab : null;
+  const layerSegment = phoneLayerOpen ? railTab : null;
   const panelShown = detailOpen || railOpen;
   // 닫히는 동안 마지막 탭을 그리되, 창 전체는 즉시 조작할 수 없게 합니다.
   const visibleRailTab = inResearch
@@ -660,11 +673,17 @@ export function WorkspaceShell({
         onSearch={() => setSearch(true)}
         onNotifications={() => setNotifications(true)}
         account={<AccountMenu incomingOnly={incomingOnly} researchId={inResearch ? researchId : undefined} phone={phone} onFeedback={() => setFeedbackOpen(true)} />}
-        assistantOpen={!!layerSegment}
+        assistantOpen={!!layerSegment || detailOpen}
         // 시안 휴대폰 머리: 홈을 포함한 연구 안 모든 화면에서 상단 옆 창 단추로 옆 창 층을 여닫습니다.
+        // 항목 상세가 옆 창 자리를 덮고 있으면 단추는 '닫기'이고, 누르면 상세만 닫아요(데스크톱 옆 창 단추와 같은 규칙).
+        // 층에서 연 상세였으면 닫힌 뒤 층으로 돌아갑니다(위 층 자리 효과).
         onAssistant={
           inResearch && !incomingOnly && phone
-            ? () => (layerSegment ? closeLayer() : openLayer())
+            ? () => {
+                if (detailOpen) closeDetail();
+                else if (layerSegment) closeLayer();
+                else openLayer();
+              }
             : undefined
         }
       />

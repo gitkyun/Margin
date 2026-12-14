@@ -393,7 +393,7 @@
    * 포인터를 올리거나 키보드 초점이 들어오면 왼쪽 여백에 끌기 손잡이가, 행 끝에 빼기·위·아래가 겹쳐 나타납니다.
    * 손잡이와 단추는 늘 탭 순서에 있고, 터치 화면과 768 미만에서는 지금처럼 늘 보입니다.
    */
-  @media (hover: hover) and (width >= 768px) {
+  @media (hover: hover) and (min-width: 768px) {
     .meeting-preparation .sortable-list {
       gap: 0;
     }
@@ -711,7 +711,7 @@
   }
 
   /* B는 휴대폰의 미팅 상세에만. 준비·기록·정리가 같은 여백과 종이 면을 씁니다. */
-  @media (width < 768px) {
+  @media (max-width: 767px) {
     .app-shell.floating-workspace.ia-shell:has(.meeting-tab-panel)
       :is(.ia-body, .main-shell) {
       background: var(--canvas);

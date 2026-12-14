@@ -183,6 +183,58 @@
       padding-block: var(--spacing-6);
     }
   }
+  .panel-toolbar {
+    display: contents;
+  }
+  /* 휴대폰에서는 상단 전환 줄에 창 이름이 있으므로 탭과 동작을 한 줄에 둡니다. */
+  @media (max-width: 767px) {
+    .ia-panel-frame[data-layer] .panel-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-sticky);
+      display: flex;
+      flex: none;
+      align-items: center;
+      margin: calc(-1 * var(--spacing-8)) calc(-1 * var(--spacing-16)) 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .ia-panel-frame[data-layer] .panel-toolbar .panel-head {
+      position: static;
+      margin: 0;
+      padding-inline: var(--spacing-4) var(--spacing-12);
+    }
+    .panel-toolbar .tasks-panel-tabs {
+      order: -1;
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+    }
+    .panel-toolbar .margin-tabs .margin-tabs-list {
+      border-bottom: 0;
+      padding-inline: var(--spacing-16) var(--spacing-8);
+    }
+    .panel-toolbar .tasks-panel-tabs .margin-tabs .margin-tabs-list .margin-tabs-tab {
+      height: 44px;
+    }
+  }
+
+  /* 제목 옆에는 추가 동작을 붙이고, 창 조절은 오른쪽에 모읍니다. */
+  @media (min-width: 768px) {
+    .margin-panel .panel-toolbar .panel-head > h2 {
+      flex: 0 1 auto;
+      margin-inline-end: var(--spacing-4);
+    }
+    .margin-panel .panel-toolbar .panel-head > h2 + * {
+      margin-inline-end: auto;
+    }
+  }
+  /* 터치, 키보드, 넓힌 창에서 돌아가는 동작은 항상 유지합니다. */
+  @media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+    .margin-panel .panel-head:not(:hover, :focus-within) :is(.panel-size-action[aria-pressed="false"], .ia-panel-close) {
+      opacity: 0;
+    }
+  }
   .margin-panel .tasks-panel-group {
     align-items: center;
     min-height: 28px;
@@ -222,8 +274,15 @@
    * 창 안 목록 행(T16·T14): 행마다 선을 긋지 않고, 포인터를 올린 행 하나만 칠합니다.
    * 할 일 줄(tasks.css)은 원래 선이 없고, 결정·질문 행은 화면용 줄(log.css)의 아래 선을 창 안에서만 걷습니다.
    */
+  /* 결정 행은 안쪽 링크(.log-row)만 칠하고 시작선을 질문 행과 맞춰요(li까지 칠하면 색이 두 겹이 돼요). */
   .margin-panel .log-list > li {
     border-bottom: 0;
+  }
+  .margin-panel .log-list > li:not(.log-question) {
+    padding-inline: 0;
+  }
+  .margin-panel .log-list > li:not(.log-question):is(:hover, :focus-within) {
+    background: none;
   }
   /* 결정 행은 링크 하나가 행 전체, 질문 행은 해결 원·본문·메뉴가 한 줄이라 행(li) 전체를 칠합니다. */
   .margin-panel .log-list > li:not(.log-question) > .log-row,

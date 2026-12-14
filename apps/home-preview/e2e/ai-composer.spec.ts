@@ -288,7 +288,7 @@ test("AI 기본 설정에서 원본 선택기의 모델과 답변 깊이를 바�
 test("입력 검증에 실패해도 적은 질문을 잃지 않는다", async ({ page }) => {
   const { server } = await open(page);
   // 요약할 파일이 하나도 없으면 AI를 부르지 않고 질문을 남긴다.
-  await input(page).fill("/논문");
+  await input(page).fill("/자료");
   await input(page).press("Enter");
   await input(page).fill("이 논문을 요약해 줘");
   await input(page).press("Enter");
@@ -450,7 +450,7 @@ test("슬래시에서 실제 연결된 여덟 기능을 고르고 일정 요청�
     "수정 방법",
     "원고 검토",
     "할 일 정리",
-    "논문·자료 요약",
+    "자료 요약",
     "초안 쓰기",
     "웹 검색",
     "일정 확인",
@@ -520,7 +520,7 @@ test("기존 PDF 전체 본문을 다시 추출하고 보낸 첨부와 후속 �
   await page.reload();
   // 기록을 고르지 않아도 자료 요약은 가장 최근에 올린 파일을 전체 본문으로 읽는다.
   await input(page).fill("/");
-  await page.getByRole("option", { name: /^논문·자료 요약/ }).click();
+  await page.getByRole("option", { name: /^자료 요약/ }).click();
   await input(page).fill("이 논문의 내용을 요약해 줘");
   await input(page).press("Enter");
   await expect
@@ -796,7 +796,7 @@ test("휴대폰 위 막대의 옆 창 단추는 화면을 옮기지 않고 창�
   const segments = layer.getByRole("tablist", { name: "옆 창 보기" });
   await expect(segments.getByRole("tab")).toHaveText([
     "연구 도우미",
-    "결정·질문",
+    "결정",
     "자료",
   ]);
   await expect(layer.getByRole("button", { name: "닫기", exact: true })).toBeVisible();
@@ -808,7 +808,7 @@ test("휴대폰 위 막대의 옆 창 단추는 화면을 옮기지 않고 창�
   ).toHaveCount(0);
 
   // 세그먼트를 바꾸고 뒤로 가기로 닫으면 화면은 그대로이고, 다시 열면 마지막 세그먼트로 열립니다.
-  await segments.getByRole("tab", { name: "결정·질문" }).click();
+  await segments.getByRole("tab", { name: "결정" }).click();
   await expect(
     page.locator(".tasks-panel").filter({ hasText: "결정" }),
   ).toBeVisible();
@@ -817,7 +817,7 @@ test("휴대폰 위 막대의 옆 창 단추는 화면을 옮기지 않고 창�
   await expect(page).toHaveURL(new RegExp(`/r/${RESEARCH_ID}/tasks$`));
   await openButton.click();
   await expect(
-    segments.getByRole("tab", { name: "결정·질문" }),
+    segments.getByRole("tab", { name: "결정" }),
   ).toHaveAttribute("aria-selected", "true");
 
   await closeButton.click();

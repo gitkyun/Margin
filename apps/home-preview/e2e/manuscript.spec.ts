@@ -216,6 +216,31 @@ test("교수님은 지정 이메일로 가입하면 연구 만들기를 거치�
   await expect.poll(() => server.count("rms_respond")).toBe(1);
 });
 
+test("이미 로그인한 교수님이 로그인 화면의 ‘계속하기’로 들어와도 첫 원고를 이 계정에 잇는다", async ({
+  page,
+}) => {
+  await signInAs(page, GUEST);
+  const server = await mockServer(page);
+  server.account(GUEST);
+  server.rpc("rms_join", () => true);
+  let linked = false;
+  server.rpc("rms_claim_manuscript", () => {
+    linked = true;
+    return "claimed";
+  });
+  server.rpc("rms_bootstrap", () =>
+    linked ? received : { ...empty, researches: [], versions: [] },
+  );
+  // 로그인 화면에서 기록을 먼저 불러오므로, 검토 주소로는 앱 안 이동만 일어나요.
+  await page.goto(`/login?next=${encodeURIComponent(path)}`);
+  await page.getByRole("link", { name: "계속하기" }).click();
+  await expect(page).toHaveURL(new RegExp(path + "$"));
+  await expect(
+    page.locator(".review-response-form").getByText("원고 확인", { exact: true }),
+  ).toBeVisible();
+  expect(server.count("rms_claim_manuscript")).toBe(1);
+});
+
 test("다른 이메일로 로그인하면 원고를 열지 않고 받는 주소를 확인해 달라고 안내한다", async ({
   page,
 }) => {
