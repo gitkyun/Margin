@@ -40,6 +40,8 @@ test("전체 할 일에서 기록 출처로 거르고, 빈 검색을 해제한 �
 }) => {
   const base = await openSample(page);
   await page.goto(base + "/tasks");
+  // 시안 A: 찾기 칸은 도구 줄의 돋보기 단추로 열어요.
+  await page.getByRole("button", { name: "할 일에서 찾기" }).click();
   await page
     .getByPlaceholder("할 일에서 찾기")
     .fill("일치하지 않는 검색어 4283");

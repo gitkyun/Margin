@@ -76,7 +76,7 @@ async function openMaterials(
   await page.goto(`/r/${RESEARCH_ID}/docs?panel=materials`);
   const panel = page.locator(".materials-panel");
   await expect(
-    panel.getByRole("radio", { name: "자료", exact: true }),
+    panel.getByRole("tab", { name: "자료", exact: true }),
   ).toBeVisible();
   return { server, panel, materials, versions };
 }
@@ -617,7 +617,7 @@ for (const { width, height, theme } of [
     if (existing.length)
       await panel.getByRole("button", { name: "목록", exact: true }).click();
 
-    await panel.getByRole("radio", { name: "자료", exact: true }).click();
+    await panel.getByRole("tab", { name: "자료", exact: true }).click();
     await addMenu(page, panel, "참고문헌 가져오기");
     await panel.getByRole("combobox", { name: /참고문헌을 찾을 PDF/ }).click();
     await expect(

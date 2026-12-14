@@ -77,8 +77,11 @@ test("목록 위 찾기·고르기 칸은 화면마다 높이 40이다", async (
   for (const path of ["/meetings", "/docs", "/tasks"]) {
     const base = new URL(page.url()).pathname.match(/^\/r\/[^/]+/)![0];
     await page.goto(base + path);
+    // 시안 A: 전체 할 일의 찾기 칸은 도구 줄의 돋보기 단추로 열어요.
+    if (path === "/tasks")
+      await page.getByRole("button", { name: "할 일에서 찾기" }).click();
     const fields = page.locator(
-      "main .record-list-search, main .record-list-filter select, main .docs-search, main .docs-filters select, main .tasks-filters .rms-choice, main .tasks-toolbar .page-search",
+      "main .record-list-search, main .docs-search, main .docs-filters select, main .tasks-search-bar .page-search",
     );
     await expect(fields.first()).toBeVisible();
     const heights = await fields.evaluateAll((els) =>
@@ -97,7 +100,8 @@ test("우선순위가 있는 할 일도 제목 시작선이 같다", async ({ pa
     els.map((el) => Math.round(el.getBoundingClientRect().left)),
   );
   expect(new Set(starts).size).toBe(1);
-  await expect(page.locator("main .priority-dot").first()).toBeVisible();
+  // 우선순위는 제목 앞 점 대신 메타 줄 끝 '우선순위 높음' 글자로 보여요(홈 작업자, 시안 A).
+  await expect(page.locator("main .task-line-priority").first()).toBeVisible();
 });
 
 test("휴대폰 할 일 목록은 묶음 제목 바로 아래에 첫 줄이 온다", async ({

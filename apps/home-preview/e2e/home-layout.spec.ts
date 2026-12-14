@@ -38,7 +38,8 @@ test("넓은 홈은 제목 옆에 연구 흐름, 카드 안에 가져갈 것·�
   await page.goto("/r");
   await page.getByRole("link", { name: /연구 도구 사용 경험/ }).first().click();
   const title = page.locator(".hm-head h1");
-  const flow = page.locator(".hm-flow");
+  // 시안 A: 제목 옆 연구 흐름은 '현재 단계 ›' 링크 하나예요.
+  const flow = page.locator(".hm-stage-link");
   const cols = page.locator(".hm-meeting-cols .hm-col");
   await expect(title).toHaveText(/다음 미팅까지|미팅 날/);
   await expect(flow).toBeVisible();

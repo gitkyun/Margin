@@ -216,9 +216,10 @@ test("일정 단계는 키보드로 순서를 저장하고 편집·현재 단계
   await dialog.getByRole("button", { name: "단계 저장", exact: true }).click();
   await expect(cards.nth(1).getByRole("heading")).toHaveText("연구 설계 수정");
   await page.goto(home);
+  // 시안 A: 홈 머리 오른쪽의 '현재 단계 ›' 링크 하나가 그 단계 카드로 데려가요(다섯 칸 흐름 줄은 뺐어요).
   await page
-    .locator(".hm-flow-track")
-    .getByRole("link", { name: /연구 설계 수정/ })
+    .locator(".hm-stage-link")
+    .filter({ hasText: "연구 설계 수정" })
     .click();
   await expect(cards.nth(1)).toBeFocused();
   for (const width of [360, 390, 768, 1024, 1440]) {
@@ -271,18 +272,19 @@ test("사이드 창을 전환하거나 닫아도 각 창에서 고른 보기가 
   const panel = page.locator("#margin-panel");
   // 12-02: 연구 도우미 창의 보기 탭은 뺐어요. 결정·질문 창에서 고른 보기가 다른 창을 다녀와도 남는지 봅니다.
   await log.click();
-  const questions = panel.getByRole("radio", { name: /^질문/ });
+  // 시안 A: 결정·질문 창의 보기는 밑줄 탭(정한 것 · 여쭤볼 것)이에요.
+  const questions = panel.getByRole("tab", { name: /^여쭤볼 것/ });
   await questions.click();
-  await expect(questions).toHaveAttribute("aria-checked", "true");
+  await expect(questions).toHaveAttribute("aria-selected", "true");
   await assistant.click();
   await expect(panel.getByRole("heading", { name: "연구 도우미" })).toBeVisible();
   await expect(questions).toBeHidden();
   await log.click();
-  await expect(questions).toHaveAttribute("aria-checked", "true");
+  await expect(questions).toHaveAttribute("aria-selected", "true");
   await log.click();
   await expect(questions).toBeHidden();
   await log.click();
-  await expect(questions).toHaveAttribute("aria-checked", "true");
+  await expect(questions).toHaveAttribute("aria-selected", "true");
 });
 
 test("글·자료 창에서 찾아 훑어보고, 준비 중인 미팅에 자료를 가져간다", async ({
