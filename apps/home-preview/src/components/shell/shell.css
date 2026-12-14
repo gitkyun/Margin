@@ -801,7 +801,7 @@
     display: flex;
     flex-direction: column;
   }
-  /* 휴대폰 전용 단추(홈으로·연구 도우미). 넓은 화면은 상단 메뉴와 오른쪽 아이콘 줄이 같은 일을 해요. */
+  /* 휴대폰 전용 단추(옆 창 열기·닫기). 넓은 화면은 오른쪽 아이콘 줄이 같은 일을 해요. */
   .ia-shell .ia-phone-only {
     display: none;
   }
@@ -955,7 +955,8 @@
       margin-left: var(--spacing-4);
       gap: var(--spacing-16);
       overflow-x: auto;
-      scrollbar-width: none;
+      /* RQA-005: 메뉴가 넘치면(일본어 390 이하) 가려진 메뉴를 찾을 수 있게 얇은 스크롤바를 보여요. 한국어는 넘치지 않아요. */
+      scrollbar-width: thin;
     }
     .ia-shell .ia-topbar .ia-nav-item {
       height: 100%;

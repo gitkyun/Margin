@@ -220,7 +220,7 @@ test("390px 휴대폰 층에서 인용 탭과 결과를 열고 원고에서 해�
   await page.setViewportSize({ width: 390, height: 844 });
   await setup(page);
   await page.goto(`${base}/docs/w/${doc.id}`);
-  await page.locator(".ia-topbar").getByRole("button", { name: "연구 도우미" }).click();
+  await page.locator(".ia-topbar").getByRole("button", { name: "옆 창 열기" }).click();
   await panel(page).getByRole("tab", { name: "인용", exact: true }).click();
   await expect(panel(page).locator(".citation-panel-head")).toBeHidden();
   await panel(page).getByRole("button", { name: "서지 점검 시작" }).click();
@@ -458,7 +458,7 @@ for (const phone of [false, true]) {
       if (phone) {
         await page
           .locator(".ia-topbar")
-          .getByRole("button", { name: "연구 도우미" })
+          .getByRole("button", { name: "옆 창 열기" })
           .click();
         await panel(page)
           .getByRole("tab", { name: "인용", exact: true })
@@ -771,7 +771,7 @@ for (const theme of ["light", "dark"] as const) {
       if (mobile) {
         const tab = panel(page).getByRole("tab", { name: "인용", exact: true });
         if (!(await tab.isVisible()))
-          await page.locator(".ia-topbar").getByRole("button", { name: "연구 도우미" }).click();
+          await page.locator(".ia-topbar").getByRole("button", { name: "옆 창 열기" }).click();
         await tab.click();
       } else {
         const button = rail(page).getByRole("button", { name: "인용", exact: true });

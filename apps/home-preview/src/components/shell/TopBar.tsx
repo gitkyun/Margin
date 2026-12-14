@@ -37,11 +37,9 @@ export interface TopBarProps {
   onNotifications: () => void;
   account: ReactNode;
   /**
-   * 휴대폰(M1, D21)은 아래 탭이 없어서 홈이 아닌 화면 왼쪽에 '홈으로'를 둡니다.
-   * 넓은 화면은 메뉴가 상단에 있어 이 버튼을 숨깁니다(shell.css).
+   * 휴대폰에서 옆 창 층(연구 도우미·결정·질문·자료)을 여닫습니다. 넓은 화면은 오른쪽 아이콘 줄에서 엽니다.
+   * 휴대폰 머리에는 홈·미팅·원고 메뉴가 함께 있어 따로 '홈으로'를 두지 않습니다(시안 A).
    */
-  phoneBack?: boolean;
-  /** 휴대폰에서 연구 도우미 층을 여닫습니다. 넓은 화면은 오른쪽 아이콘 줄에서 엽니다. */
   assistantOpen?: boolean;
   onAssistant?: () => void;
 }
@@ -58,7 +56,6 @@ export function TopBar({
   onSearch,
   onNotifications,
   account,
-  phoneBack = false,
   assistantOpen = false,
   onAssistant,
 }: TopBarProps) {
@@ -72,15 +69,6 @@ export function TopBar({
   return (
     <header className="ia-topbar">
       <div className="ia-topbar-left">
-        {inResearch && phoneBack && (
-          <span className="ia-phone-only">
-            <Button asChild variant="ghost" size="icon-sm">
-              <Link to={`/r/${researchId}`} aria-label={t("홈으로")}>
-                <Icon name="chevron-left" size={20} />
-              </Link>
-            </Button>
-          </span>
-        )}
         <Link
           to={inResearch ? `/r/${researchId}` : "/r"}
           className="brand"
@@ -181,8 +169,8 @@ export function TopBar({
               variant="ghost"
               size="icon-sm"
               className="ia-topbar-panel-trigger"
-              aria-label={t("옆 창 열기")}
-              aria-pressed={assistantOpen}
+              // 이름이 상태를 말해요(시안 A의 옆 창 단추와 같은 방식). 눌림 상태를 함께 두면 '열기, 눌림'처럼 겹쳐 읽혀요.
+              aria-label={assistantOpen ? t("옆 창 닫기") : t("옆 창 열기")}
               onClick={onAssistant}
             >
               <Icon name="panel" size={18} active={assistantOpen} />

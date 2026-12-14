@@ -569,14 +569,19 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await expect(
     page.getByRole("heading", { name: "비교표 미팅 후 받은 의견" }),
   ).toBeVisible();
+  // D26: 정리할 것이 남은 서면 피드백은 정리 탭으로 열려요. 피드백 옆 할 일 추가는 기록 탭의 오른쪽 열에 있어요.
+  await page.getByRole("tab", { name: "기록", exact: true }).click();
+  // 회차 목록과 옆 창이 함께 열린 좁은 본문에서는 오른쪽 열이 접혀 있어요(D9).
+  const fold = page.getByRole("button", { name: "요약·피드백 열기" });
   const side = page.getByRole("complementary", { name: "요약·할 일" });
+  await expect(fold.or(side.getByRole("button", { name: "할 일 추가", exact: true }))).toBeVisible();
+  if (await fold.isVisible()) await fold.click();
   await side.getByRole("button", { name: "할 일 추가", exact: true }).click();
   const task = side.getByRole("textbox", { name: "새 할 일 제목" });
   await task.fill("비교 기준 출처 확인");
   await task.press("Enter");
-  await expect(
-    side.getByText("비교 기준 출처 확인", { exact: true }),
-  ).toBeVisible();
+  // D28: 기록 탭은 빠르게 더하기만 하고 목록은 정리 탭·할 일 화면에서 봐요. 저장은 할 일 화면에서 확인합니다.
+  await expect(task).toHaveValue("");
   await page.goto(`${base}/tasks`);
   await expect(
     page.getByText("비교 기준 출처 확인", { exact: true }).first(),

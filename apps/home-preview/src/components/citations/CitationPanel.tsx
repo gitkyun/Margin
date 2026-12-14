@@ -77,6 +77,19 @@ function fieldLabel(field: BibCheck["fields"][number]["field"]) {
   }[field];
 }
 
+/** 읽기 전용 편집기에서 한 구간을 브라우저 선택으로 표시해요. 고를 수 없으면 스크롤만 남아요. */
+function selectInView(editor: Editor, range: { from: number; to: number }) {
+  try {
+    const start = editor.view.domAtPos(range.from);
+    const end = editor.view.domAtPos(range.to);
+    editor.view.dom.ownerDocument
+      .getSelection()
+      ?.setBaseAndExtent(start.node, start.offset, end.node, end.offset);
+  } catch {
+    // 문서가 바뀌어 위치가 맞지 않으면 선택 없이 둡니다.
+  }
+}
+
 function referenceLocation(
   editor: Editor,
   quote: string,
@@ -351,8 +364,11 @@ export function CitationPanel({
     }
     onRevealEditor();
     requestAnimationFrame(() => {
-      if (!editor.isDestroyed)
-        editor.chain().setTextSelection(range).focus().scrollIntoView().run();
+      if (editor.isDestroyed) return;
+      editor.chain().setTextSelection(range).focus().scrollIntoView().run();
+      // D22 휴대폰 읽기 화면은 편집기가 읽기 전용이라 ProseMirror가 화면 선택을 옮기지 않아요.
+      // 브라우저 선택을 직접 맞춰서 찾은 문장이 눈에 보이게 합니다.
+      if (!editor.isEditable) selectInView(editor, range);
     });
   }
 

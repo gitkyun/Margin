@@ -547,6 +547,7 @@ export function WorkspaceShell({
     );
   }, [location.search, research?.id]);
   // 겹쳐 뜬 사이드 창은 뒤를 가리지 않고, 바깥을 누르면 닫힙니다(D15).
+  // 휴대폰 위 막대의 옆 창 단추는 스스로 여닫으므로 빼요. 빼지 않으면 누를 때 닫혔다가 클릭에서 다시 열려요.
   useEffect(() => {
     if (!overlapsMain || !railTab || focusPanel) return;
     const onPointer = (event: PointerEvent) => {
@@ -554,7 +555,7 @@ export function WorkspaceShell({
       if (!(target instanceof Element)) return;
       if (
         target.closest(
-          ".margin-panel, .ia-rail, .ia-tab-assistant, .margin-panel-resizer, [data-radix-popper-content-wrapper], [role='dialog'], [role='menu'], [role='listbox']",
+          ".margin-panel, .ia-rail, .ia-tab-assistant, .ia-topbar-panel-trigger, .margin-panel-resizer, [data-radix-popper-content-wrapper], [role='dialog'], [role='menu'], [role='listbox']",
         )
       )
         return;
@@ -659,7 +660,6 @@ export function WorkspaceShell({
         onSearch={() => setSearch(true)}
         onNotifications={() => setNotifications(true)}
         account={<AccountMenu incomingOnly={incomingOnly} researchId={inResearch ? researchId : undefined} phone={phone} onFeedback={() => setFeedbackOpen(true)} />}
-        phoneBack={false}
         assistantOpen={!!layerSegment}
         // 시안 휴대폰 머리: 홈을 포함한 연구 안 모든 화면에서 상단 옆 창 단추로 옆 창 층을 여닫습니다.
         onAssistant={

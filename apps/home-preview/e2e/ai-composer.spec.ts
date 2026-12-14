@@ -771,16 +771,17 @@ test("예전 연구 도우미 주소는 화면을 옮기지 않고 사이드 창
   expect(errors).toEqual([]);
 });
 
-test("휴대폰 위 막대의 연구 도우미는 화면을 옮기지 않고 창을 여닫는다(IA v2 02 §6, D21 M1)", async ({
+test("휴대폰 위 막대의 옆 창 단추는 화면을 옮기지 않고 창을 여닫는다(IA v2 02 §6, D21 M1, 시안 A)", async ({
   page,
 }) => {
   const { errors } = await open(page, 390, 844, 0, `/r/${RESEARCH_ID}/tasks`);
-  const tab = page
-    .locator(".ia-topbar")
-    .getByRole("button", { name: "연구 도우미" });
-  await expect(tab).toHaveAttribute("aria-pressed", "false");
-  await tab.click();
-  await expect(tab).toHaveAttribute("aria-pressed", "true");
+  const topbar = page.locator(".ia-topbar");
+  // 단추 이름이 상태를 말해요: 닫혀 있으면 '옆 창 열기', 열려 있으면 '옆 창 닫기'.
+  const openButton = topbar.getByRole("button", { name: "옆 창 열기" });
+  const closeButton = topbar.getByRole("button", { name: "옆 창 닫기" });
+  await expect(openButton).toBeVisible();
+  await openButton.click();
+  await expect(closeButton).toBeVisible();
   const panel = page.locator(".assistant-side-panel");
   await expect(
     panel
@@ -790,14 +791,15 @@ test("휴대폰 위 막대의 연구 도우미는 화면을 옮기지 않고 창
   await expect(page).toHaveURL(new RegExp(`/r/${RESEARCH_ID}/tasks$`));
   await shot(page, "mobile-tab-assistant");
 
-  // 층(D16): 맨 위 밑줄 탭(옆 창 보기). 닫기(×)·창 안 보기 줄·[⋯] 보기 메뉴는 없어요(12-02).
+  // 층(D16): 맨 위 밑줄 탭(옆 창 보기)과 층 머리 끝 닫기(×) 하나. 창 안 닫기·[⋯] 보기 메뉴는 없어요(12-02).
   const layer = page.locator(".ia-layer-head");
   const segments = layer.getByRole("tablist", { name: "옆 창 보기" });
   await expect(segments.getByRole("tab")).toHaveText([
     "연구 도우미",
     "결정·질문",
-    "원고",
+    "자료",
   ]);
+  await expect(layer.getByRole("button", { name: "닫기", exact: true })).toBeVisible();
   await expect(
     panel.getByRole("button", { name: "연구 도우미 창 닫기" }),
   ).toBeHidden();
@@ -811,15 +813,15 @@ test("휴대폰 위 막대의 연구 도우미는 화면을 옮기지 않고 창
     page.locator(".tasks-panel").filter({ hasText: "결정" }),
   ).toBeVisible();
   await page.goBack();
-  await expect(tab).toHaveAttribute("aria-pressed", "false");
+  await expect(openButton).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/r/${RESEARCH_ID}/tasks$`));
-  await tab.click();
+  await openButton.click();
   await expect(
     segments.getByRole("tab", { name: "결정·질문" }),
   ).toHaveAttribute("aria-selected", "true");
 
-  await tab.click();
-  await expect(tab).toHaveAttribute("aria-pressed", "false");
+  await closeButton.click();
+  await expect(openButton).toBeVisible();
   await expect(layer).toBeHidden();
   expect(errors).toEqual([]);
 });

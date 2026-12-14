@@ -126,10 +126,10 @@ test("아이콘 줄 맨 위 밀기 버튼으로 사이드 창을 접고 다시 �
     await tasks.click();
   const panel = page.locator("#margin-panel");
   await expect(panel).toBeVisible();
-  // 768 이상에서는 창 머리의 닫기(×) 대신 밀기 버튼을 씁니다.
+  // 시안 A: 창 머리 끝에 닫기(×)가 있고, 아이콘 줄 맨 위 밀기 버튼도 같은 창을 접어요.
   await expect(
     panel.getByRole("button", { name: "할 일 창 닫기" }),
-  ).toBeHidden();
+  ).toBeVisible();
 
   await rail.getByRole("button", { name: "사이드 창 접기" }).click();
   await expect(panel).toBeHidden();

@@ -114,7 +114,7 @@ test("자료 창에서 PDF를 여러 개 고르면 같은 업로드 확인 창�
 }) => {
   const base = await openSample(page);
   await page.goto(base + "?panel=materials");
-  const panel = page.getByRole("region", { name: "원고" });
+  const panel = page.getByRole("region", { name: "자료" });
   await panel.getByRole("button", { name: "자료 추가" }).click();
   await page.getByRole("menuitem", { name: "폴더 관리" }).click();
   await panel.getByRole("button", { name: "폴더 만들기" }).click();

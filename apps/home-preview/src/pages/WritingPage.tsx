@@ -327,7 +327,8 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
   const [memo, setMemo] = useState<{ block: number | null } | null>(null);
   const pickedBlock = useRef<number | null>(null);
   useEffect(() => {
-    if (editor && !editor.isDestroyed) editor.setEditable(!phone);
+    // 두 번째 인자 false: TipTap은 기본으로 update를 내보내서, 글을 열기만 해도 고친 것으로 잡혀 자동 저장이 돌아요.
+    if (editor && !editor.isDestroyed) editor.setEditable(!phone, false);
   }, [editor, phone]);
   useEffect(() => {
     const root = paper.current?.querySelector<HTMLElement>(

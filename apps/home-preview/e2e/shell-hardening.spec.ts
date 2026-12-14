@@ -79,12 +79,13 @@ for (const [w, h] of [
     await toast.getByRole("button", { name: "되돌리기" }).click();
     await expect(page.locator(".task-line.is-complete", { hasText: title })).toHaveCount(0);
 
-    // 토스트가 떠 있는 상태에서도 위 막대의 '홈으로'를 누를 수 있다(아래 탭 없음, D21 M1)
+    // 토스트가 떠 있는 상태에서도 위 막대의 '홈' 메뉴를 누를 수 있다(아래 탭 없음, D21 M1 · 시안 A 휴대폰 머리)
     await check.click();
     await expect(toast).toBeVisible();
-    await page.locator(".ia-topbar").getByRole("link", { name: "홈으로" }).click();
+    const home = page.locator(".ia-topbar").getByRole("link", { name: "홈", exact: true });
+    await home.click();
     await expect(page.locator(".mh-lead")).toBeVisible();
-    await expect(page.locator(".ia-topbar").getByRole("link", { name: "홈으로" })).toHaveCount(0);
+    await expect(home).toHaveAttribute("aria-current", "page");
   });
 }
 
@@ -179,6 +180,8 @@ for (const [w, h] of [
 }
 
 // ── RQA-005: TopBar 컨테이너 폭과 일본어 ────────────────────────────
+// 메뉴 항목은 Hint 감싸개 안에 있어요. 마지막 감싸개의 항목을 집어야 실제 마지막 메뉴예요.
+const LAST_NAV_ITEM = ".ia-nav > :last-child .ia-nav-item, .ia-nav > .ia-nav-item:last-child";
 const TOPBAR_WIDTHS = [320, 767, 768, 991, 992, 1199, 1200, 1280, 1440, 1920];
 for (const lang of ["ko", "ja"] as const) {
   test(`RQA-005 ${lang}: 여러 폭에서 TopBar 주요 컨트롤이 눌리고, 가려진 메뉴는 스크롤로 닿는다`, async ({ page }) => {
@@ -197,20 +200,34 @@ for (const lang of ["ko", "ja"] as const) {
       if (await page.locator(".ia-search").isVisible()) {
         expect(await isPointerReachable(page, ".ia-search"), `${lang} ${w}px 검색`).toBe(true);
       }
-      expect(await isPointerReachable(page, ".ia-switch"), `${lang} ${w}px 연구 전환기`).toBe(true);
+      // 휴대폰 머리(767 이하)는 연구 전환을 계정 메뉴로 옮겨요(시안 A). 넓은 화면은 상단 줄의 전환기를 눌러요.
+      if (w >= 768) {
+        expect(await isPointerReachable(page, ".ia-switch"), `${lang} ${w}px 연구 전환기`).toBe(true);
+      } else {
+        await expect(page.locator(".ia-switch"), `${lang} ${w}px 연구 전환기 숨김`).toBeHidden();
+        expect(await isPointerReachable(page, ".ia-topbar-actions .kokonut-profile-trigger"), `${lang} ${w}px 계정 메뉴`).toBe(true);
+      }
       // 숨겨진 메뉴가 있으면 스크롤로 마지막 항목까지 닿아야 한다
       if (r.navScrollable > 1) {
         // 가려진 부분이 있으면 스크롤바가 보여야 발견할 수 있습니다(숨기지 않음).
         expect(r.navBar, `${lang} ${w}px 숨긴 메뉴의 스크롤바`).toBe("thin");
         await page.evaluate(() => { document.querySelector<HTMLElement>(".ia-nav")!.scrollLeft = 9999; });
         const lastItem = page.locator(".ia-nav .ia-nav-item").last();
-        expect(await isPointerReachable(page, ".ia-nav .ia-nav-item:last-child"), `${lang} ${w}px 마지막 메뉴`).toBe(true);
+        expect(await isPointerReachable(page, LAST_NAV_ITEM), `${lang} ${w}px 마지막 메뉴`).toBe(true);
         await page.evaluate(() => { document.querySelector<HTMLElement>(".ia-nav")!.scrollLeft = 0; });
         await expect(lastItem).toBeAttached();
       }
     }
   });
 }
+
+test("휴대폰 머리: 연구 전환은 계정 메뉴에서 모든 연구 목록으로 이어진다(시안 A)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openResearch(page);
+  await page.locator(".ia-topbar").getByRole("button", { name: "계정 메뉴" }).click();
+  await page.getByRole("menuitem", { name: "연구 전환" }).click();
+  await expect(page).toHaveURL(/\/r\/?$/);
+});
 
 test("RQA-005 1280 패널 600: 일본어 TopBar 메뉴는 스크롤바가 보이는 상태로 끝까지 스크롤된다", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -230,7 +247,7 @@ test("RQA-005 1280 패널 600: 일본어 TopBar 메뉴는 스크롤바가 보이
     expect(nav.scrollbar).toBe("thin");
   }
   await page.evaluate(() => { document.querySelector<HTMLElement>(".ia-nav")!.scrollLeft = 9999; });
-  expect(await isPointerReachable(page, ".ia-nav .ia-nav-item:last-child")).toBe(true);
+  expect(await isPointerReachable(page, LAST_NAV_ITEM)).toBe(true);
 });
 
 // ── RQA-002 공통 패널: 모바일 층(연구 도우미·결정·질문·자료)을 실제로 열어 끝까지 스크롤 ──
