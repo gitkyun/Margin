@@ -1,4 +1,5 @@
-import { SegmentedControl } from "@/components/ui/segmented";
+import { Tabs } from "@/components/ui/tabs";
+import "@/components/tasks/tasks.css";
 import { usePanelNav } from "@/lib/use-panel-nav";
 import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { SearchField } from "@/components/ui/input";
@@ -313,18 +314,21 @@ export function MaterialsPanel({
           <Icon name="close" size={18} />
         </Button>
       </header>
-      <SegmentedControl
-        value={isSearch ? "search" : "materials"}
-        label={t("자료 창 보기")}
-        options={[
-          { value: "materials", label: t("자료") },
-          { value: "search", label: t("논문 찾기") },
-        ]}
-        onValueChange={(value) => {
-          setTab(value);
-          nav.reset();
-        }}
-      />
+      {/* 시안 A: 옆 창 세 곳(할 일·결정·질문·자료)이 같은 밑줄 탭을 씁니다. */}
+      <div className="tasks-panel-tabs">
+        <Tabs
+          label={t("자료 창 보기")}
+          value={isSearch ? "search" : "materials"}
+          onChange={(value) => {
+            setTab(value as typeof tab);
+            nav.reset();
+          }}
+          options={[
+            { value: "materials", label: t("자료") },
+            { value: "search", label: t("논문 찾기") },
+          ]}
+        />
+      </div>
       <div className="reference-stack" hidden={!isSearch}>
         <ScholarSearch
           active={isSearch}

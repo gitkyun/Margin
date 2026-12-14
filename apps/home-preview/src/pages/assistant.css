@@ -1986,6 +1986,14 @@
   .assistant-composer-wrap textarea {
     resize: none;
   }
+  /* 입력 칸 틀(시안 A): Kokonut 원본의 ring 그림자가 계산 단계에서 none이 되어, 밝게에서 흰 칸이 흰 옆 창에 묻혔습니다.
+     그림자 대신 1px 선을 직접 그립니다(초점이 들어오면 조금 진하게). */
+  .assistant-composer-wrap div:has(> textarea) {
+    border: 1px solid var(--line);
+  }
+  .assistant-composer-wrap div:has(> textarea:focus-visible) {
+    border-color: var(--line-strong);
+  }
   .assistant-composer-wrap textarea::placeholder {
     white-space: nowrap;
     overflow: hidden;
@@ -2308,3 +2316,41 @@
     color: var(--text-tertiary);
   }
 }
+
+/* 12-14 시안 A(D-DS-17): 도우미 첫 화면 — 가운데 물음표 마스코트 · 인사 · 한 줄 안내,
+   그 아래 예시 질문은 앞 아이콘 칸 없이 글자와 › 만 있는 행입니다. */
+@layer margin {
+  .assistant-welcome {
+    padding: var(--spacing-32) 0 var(--spacing-16);
+  }
+  .assistant-welcome .assistant-welcome-mascot {
+    align-self: center;
+  }
+  .assistant-welcome .assistant-welcome-title {
+    margin: var(--spacing-16) var(--spacing-8) var(--spacing-6);
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    line-height: var(--typography-headline2-lineHeight);
+    letter-spacing: var(--typography-headline2-letterSpacing);
+    font-weight: 700;
+    text-align: center;
+  }
+  .assistant-welcome .assistant-welcome-note {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    text-align: center;
+  }
+  .assistant-welcome .assistant-prompts {
+    margin-top: var(--spacing-24);
+  }
+  .assistant-prompts button {
+    min-height: 48px;
+    padding: var(--spacing-8) var(--spacing-12);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+}
+

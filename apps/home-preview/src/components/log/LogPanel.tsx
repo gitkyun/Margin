@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CompactCombobox } from "@/components/ui/compact-select";
 import { Icon } from "@/components/icons";
-import { Segments } from "@/components/experience";
+import { Tabs } from "@/components/ui/tabs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -81,19 +81,21 @@ export function LogPanel({
           <Icon name="close" size={18} />
         </Button>
       </header>
-      <Segments
-        value={view}
-        onChange={(value) => {
-          setView(value as typeof view);
-          setAdding(false);
-        }}
-        label={t("결정·질문 보기")}
-        size="small"
-        options={[
-          { value: "decisions", label: t("결정") },
-          { value: "questions", label: t("질문"), count: openQuestions },
-        ]}
-      />
+      {/* 시안 A: 옆 창 세 곳(할 일·결정·질문·자료)이 같은 밑줄 탭을 씁니다. 말은 미팅 정리 탭과 같게. */}
+      <div className="tasks-panel-tabs">
+        <Tabs
+          label={t("결정·질문 보기")}
+          value={view}
+          onChange={(value) => {
+            setView(value as typeof view);
+            setAdding(false);
+          }}
+          options={[
+            { value: "decisions", label: t("정한 것") },
+            { value: "questions", label: t("여쭤볼 것"), count: openQuestions },
+          ]}
+        />
+      </div>
       {view === "decisions" ? (
         <Decisions researchId={researchId} adding={adding} setAdding={setAdding} />
       ) : (

@@ -1806,19 +1806,28 @@ export function ResearchAssistant({
         >
           {running && !messages.length ? null : !messages.length ? (
             <div className="assistant-welcome">
-              {/* 12-03 토스증권 옆 창 구성: 마스코트·큰 인사 없이 한 줄 안내 + 섹션 머리 + 목록 행. */}
-              <p className="assistant-welcome-note">
+              {/* 12-14 시안 A(D-DS-17): 물음표 마스코트 · 인사 · 한 줄 안내, 그 아래 예시 질문 행.
+                  안내 문장은 도우미가 볼 수 있는 기록을 전부 읽는다는 약속(D-PRD-02)을 그대로 말합니다. */}
+              <AssistantMascot
+                state="question"
+                size={72}
+                eager
+                className="assistant-welcome-mascot"
+              />
+              <h2 className="assistant-welcome-title">
                 {agent.name
                   ? t("{name}에게 물어보세요", { name: agent.name })
-                  : t("이 연구의 미팅 기록·글·자료를 모두 읽고 답해요.")}
+                  : t("어떤 기록을 찾을까요?")}
+              </h2>
+              <p className="assistant-welcome-note">
+                {t("이 연구의 미팅 기록·글·자료를 모두 읽고 답해요.")}
               </p>
               {!unavailable && (
-                <h2 className="assistant-welcome-label">
-                  {t("이렇게 물어볼 수 있어요")}
-                </h2>
-              )}
-              {!unavailable && (
-                <div className="assistant-prompts" role="list">
+                <div
+                  className="assistant-prompts"
+                  role="list"
+                  aria-label={t("이렇게 물어볼 수 있어요")}
+                >
                   {/* 지금 화면과 기록에 맞춰 해 볼 만한 것(06 §2.6). 없으면 늘 쓰는 예시 질문. */}
                   {(starters.length
                     ? starters
@@ -1837,9 +1846,6 @@ export function ResearchAssistant({
                           composerRef.current?.focus();
                         }}
                       >
-                        <span className="assistant-prompt-icon" aria-hidden="true">
-                          <Icon name="chat" size={16} />
-                        </span>
                         <span>{starter.label}</span>
                         <Icon name="chevron-right" size={16} />
                       </button>
