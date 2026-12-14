@@ -513,11 +513,11 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
   if (!carried.length && !openQuestions.length && !previous) return null;
 
   // 접힌 줄에는 직전 기록의 첫 문장을 보여 줘요(시안 A). 메모가 없으면 회차 이름, 기록이 없으면 넘어온 개수.
-  const memoLine = previous?.memo
+  const memoFirst = previous?.memo
     ?.split("\n")
     .map((line) => line.trim())
-    .find(Boolean)
-    ?.split(/(?<=[.?!。])\s+/)[0];
+    .find(Boolean);
+  const memoLine = memoFirst?.match(/^.*?[.?!。](?=\s|$)/)?.[0] ?? memoFirst;
   const preview =
     memoLine ||
     previous?.title ||
