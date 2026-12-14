@@ -8,6 +8,8 @@ import { VISITOR_KEYS } from "@babel/types";
 import postcss from "postcss";
 import parseValue from "postcss-value-parser";
 
+// 색 리터럴을 쓸 수 있는 색 토큰 파일(S-COLOR-01 예외). toss-theme.css는 토스 테마 값의 단일 출처(D23)입니다.
+const colorTokenFiles = new Set(["tokens.css", "toss-theme.css"]);
 const darkTheme = /\[\s*data-theme\s*=\s*(?:"dark"|'dark'|dark)\s*\]/g;
 const buttonSelector = /(?:^|[\s,>(+~|])button(?![\w-])|\.(?:[\w-]+-)?(?:button|chip)(?![\w-])|\.ds-action(?![\w-])|\[\s*(?:data-slot|role)\s*=\s*(?:"button"|'button'|button)\s*\]/i;
 const radiusProperty = /^(?:-webkit-)?border(?:-[a-z]+-[a-z]+)?-radius$/;
@@ -77,7 +79,10 @@ function inspectCss(root, report, defined) {
       report("S-MEDIA-01", rule.source.start.line, `@media ${value}`);
     }
   });
+  // 색 토큰 파일은 다크 값을 정의하는 곳이라 다크 분기를 세지 않습니다(S-THEME-01 예외).
+  const tokenFile = colorTokenFiles.has(basename(root.source.input.file ?? ""));
   root.walkRules((rule) => {
+    if (tokenFile) return;
     for (const match of rule.selector.matchAll(darkTheme)) {
       const line = rule.source.start.line + rule.selector.slice(0, match.index).split("\n").length - 1;
       report("S-THEME-01", line, '[data-theme="dark"]');
@@ -99,7 +104,7 @@ function inspectCss(root, report, defined) {
       hasColor ||= isColorLiteral(node);
       hasTime ||= node.type === "word" && timeLiteral.test(node.value);
     });
-    if (hasColor && basename(root.source.input.file ?? "") !== "tokens.css") {
+    if (hasColor && !colorTokenFiles.has(basename(root.source.input.file ?? ""))) {
       report("S-COLOR-01", line, declaration);
     }
 
