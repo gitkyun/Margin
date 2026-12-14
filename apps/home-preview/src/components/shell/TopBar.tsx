@@ -180,11 +180,12 @@ export function TopBar({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={t("연구 도우미")}
+              className="ia-topbar-panel-trigger"
+              aria-label={t("옆 창 열기")}
               aria-pressed={assistantOpen}
               onClick={onAssistant}
             >
-              <Icon name="sparkles" size={18} active={assistantOpen} />
+              <Icon name="panel" size={18} active={assistantOpen} />
             </Button>
           </span>
         )}

@@ -8,6 +8,7 @@ import {
 } from "@/lib/panel-mode";
 import { clampPanelWidth } from "@/components/margin-panel/PanelResizer";
 import { contextualRailItems, contextualRailTab } from "@/lib/side-panel";
+import { shellSurfaceForPath } from "@/components/shell/shell-menus";
 
 describe("옆 창 너비", () => {
   it("기본 폭에서 더 좁혀도 오히려 넓어지지 않고 저장된 폭은 유지한다", () => {
@@ -66,5 +67,24 @@ describe("PDF 문맥형 레일", () => {
     } finally {
       localStorage.removeItem("margin-panel-tab");
     }
+  });
+});
+
+describe("공통 틀 표면 방식(shellSurfaceForPath)", () => {
+  it("홈과 미팅 주소는 바탕(canvas), 나머지는 종이(paper)로 정한다", () => {
+    expect(shellSurfaceForPath("/r/abc")).toBe("canvas");
+    expect(shellSurfaceForPath("/r/abc/")).toBe("canvas");
+    expect(shellSurfaceForPath("/r/abc/meetings")).toBe("canvas");
+    expect(shellSurfaceForPath("/r/abc/meetings/m1")).toBe("canvas");
+    expect(shellSurfaceForPath("/r/abc/meetings/m1/")).toBe("canvas");
+
+    expect(shellSurfaceForPath("/r")).toBe("paper");
+    expect(shellSurfaceForPath("/r/abc/docs")).toBe("paper");
+    expect(shellSurfaceForPath("/r/abc/docs/w/d1")).toBe("paper");
+    expect(shellSurfaceForPath("/r/abc/docs/m/mat1")).toBe("paper");
+    expect(shellSurfaceForPath("/r/abc/tasks")).toBe("paper");
+    expect(shellSurfaceForPath("/r/abc/flow")).toBe("paper");
+    expect(shellSurfaceForPath("/reviews/req1")).toBe("paper");
+    expect(shellSurfaceForPath("/schedule/p1")).toBe("paper");
   });
 });

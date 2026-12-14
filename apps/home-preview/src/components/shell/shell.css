@@ -4,11 +4,32 @@
  * 선택자를 .app-shell.floating-workspace.ia-shell로 시작해 예전 사이드바 규칙보다 앞서게 합니다.
  */
 @layer margin {
+  /*
+   * 시안 A 공용 종이 표면 토큰과 클래스.
+   * 바탕 방식(.main-shell[data-surface="canvas"]) 화면이 본문 종이나 카드를 그릴 때 `.workspace-paper`를 씁니다.
+   * 큰 화면 배율(html[data-ui-wide])에서는 모서리 반지름도 배율을 따릅니다.
+   */
+  :root {
+    --ia-paper-shadow: 0 2px 5px
+      rgba(var(--semantic-static-black-rgb), var(--opacity-5));
+    --radius-shell-paper: var(--radius-16);
+  }
+  @media screen {
+    html[data-ui-wide] {
+      --radius-shell-paper: calc(var(--radius-16) * var(--ui-scale));
+    }
+  }
+  .workspace-paper {
+    border: 0;
+    border-radius: var(--radius-shell-paper);
+    background: var(--surface);
+    box-shadow: var(--ia-paper-shadow);
+    overflow: hidden;
+  }
+
   .app-shell.floating-workspace.ia-shell {
     --ia-topbar-height: 60px;
-    /* 오른쪽 열(사이드 창 + 아이콘 줄)은 화면 위에서 아래까지 붙은 평평한 열입니다(토스증권 골조 참고, 2026-11-19).
-       바탕과 같은 면이고 모서리·그림자 없이 선 하나로 본문과 나뉩니다. 상단 줄은 이 열의 왼쪽에만 놓입니다.
-       도우미·할 일·결정·질문·자료는 고정하고, 인용·번역은 아래에 둡니다. 폭 60. */
+    /* 시안 A 공통 틀: 바탕(--canvas) 위 12px 간격으로 본문 종이와 옆 창 종이가 뜨고, 오른쪽 끝에 폭 60px 레일이 놓입니다. */
     --ia-rail-width: 60px;
     --ia-gap: var(--spacing-12);
     --ia-pane-edge: inset 0 0 0 1px var(--line);
@@ -21,7 +42,6 @@
       var(--margin-panel-user-width, var(--margin-panel-width)),
       50vw
     );
-    /* 상단 줄이 비켜 줄 오른쪽 열 폭: 아이콘 줄만(창이 닫혔거나 겹쳐 뜨는 너비) */
     --ia-column-width: 0px;
     display: flex;
     flex-direction: column;
@@ -43,8 +63,9 @@
   }
 
   /* 큰 화면(배율 1 초과, lib/ui-scale.ts)은 옆 창을 처음부터 넓게 엽니다(D11, 시연 ①). 끌어 둔 폭은 그대로 지킵니다.
-     레일과 옆 창 폭도 글자·간격과 같은 배율로 키웁니다(04 결정안 6절 2). */
+     상단 줄·레일·옆 창 폭도 글자·간격과 같은 배율로 키웁니다(04 결정안 6절 2). */
   html[data-ui-wide] .app-shell.floating-workspace.ia-shell {
+    --ia-topbar-height: calc(60px * var(--ui-scale));
     --ia-rail-width: calc(60px * var(--ui-scale));
     --margin-panel-width: calc(440px * var(--ui-scale));
   }
@@ -68,6 +89,7 @@
   .ia-shell .ia-topbar-left {
     display: flex;
     align-items: center;
+    align-self: stretch;
     gap: var(--spacing-8);
     min-width: 0;
     flex: 1 1 auto;
@@ -97,31 +119,33 @@
   }
   .ia-shell .ia-topbar .brand {
     flex: none;
-    gap: var(--spacing-8);
+    gap: var(--spacing-6);
     margin-right: var(--spacing-4);
   }
   /* 예전 사이드바의 떠 있는 카드 모양(reference.css .workspace-switch)을 이기도록 틀 선택자로 시작합니다.
      상단 줄에서는 메뉴 글자와 같은 평면 버튼: 배경·그림자 없이 누를 때만 옅은 채움. */
   .app-shell.floating-workspace.ia-shell .ia-switch {
     width: auto;
-    /* 큰 화면 배율(D11)은 글자를 키우므로 폭 상한도 같이 키워요. 고정 200이면 2560에서 연구 이름이 '연구 도구 사…'로 잘렸어요. */
-    max-width: calc(200px * var(--ui-scale));
+    /* 큰 화면 배율(D11)은 글자를 키우므로 폭 상한도 같이 키워요. */
+    max-width: calc(248px * var(--ui-scale));
     min-width: 0;
-    min-height: 36px;
+    min-height: var(--dimension-36);
     margin: 0;
-    padding: 0 var(--spacing-8) 0 var(--spacing-10);
-    gap: var(--spacing-4);
+    padding: 0 var(--spacing-8);
+    gap: var(--spacing-6);
     border: 0;
     border-radius: var(--radius-8);
     background: transparent;
     box-shadow: none;
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .ia-shell .ia-switch > svg {
     flex: none;
+    color: var(--text-tertiary);
   }
-  /* 이름이 짧으면 펼침 표시가 이름 바로 옆에 붙도록(휴대폰에서 버튼이 줄을 채워도) */
+  /* 이름이 짧으면 펼침 표시가 이름 바로 옆에 붙도록 */
   .app-shell.floating-workspace.ia-shell .ia-switch {
     justify-content: flex-start;
   }
@@ -137,31 +161,43 @@
   .app-shell.floating-workspace.ia-shell .ia-switch[aria-expanded="true"] {
     background: var(--hover-fill);
   }
+  .app-shell.floating-workspace.ia-shell .ia-switch:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
   .ia-shell .ia-nav {
     display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    margin-left: var(--spacing-12);
+    align-items: stretch;
+    align-self: stretch;
+    height: 100%;
+    gap: var(--spacing-24);
+    margin-left: var(--spacing-16);
   }
   .ia-shell .ia-nav-item {
     position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-4);
-    height: 36px;
-    padding: var(--spacing-8) var(--spacing-12);
-    border-radius: var(--radius-8);
+    height: 100%;
+    padding: 0 var(--spacing-2);
+    border-radius: var(--radius-0);
     color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--typography-body2-fontSize);
     font-weight: 500;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
     white-space: nowrap;
+    transition: color var(--motion-duration-micro) var(--motion-ease-standard);
   }
   .ia-shell .ia-nav-item:hover {
-    background: var(--hover-fill);
+    background: transparent;
     color: var(--text);
   }
-  /* 켜진 메뉴: 글자색과 밑줄(색만으로 구분하지 않기, 02 §3.1) */
+  .ia-shell .ia-nav-item:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -4px;
+    border-radius: var(--radius-8);
+  }
+  /* 켜진 메뉴: 기본 글자색 700과 상단 줄 맨 아래 2px 막대(시안 A · COLOR-02) */
   .ia-shell .ia-nav-item.active {
     color: var(--text);
     font-weight: 700;
@@ -169,21 +205,23 @@
   .ia-shell .ia-nav-item.active::after {
     content: "";
     position: absolute;
-    left: var(--spacing-12);
-    right: var(--spacing-12);
-    bottom: 2px;
+    left: 0;
+    right: 0;
+    bottom: 0;
     height: 2px;
     border-radius: var(--radius-full);
     background: var(--text);
   }
   .ia-shell .ia-nav-item .nav-dot {
-    position: static;
+    position: absolute;
+    top: calc(50% - 10px);
+    right: -8px;
+    left: auto;
     width: 6px;
     height: 6px;
+    border: 0;
     border-radius: var(--radius-full);
     background: var(--danger);
-    align-self: flex-start;
-    margin-top: 2px;
   }
   /* 오른쪽 행동 묶음: 검색·알림·아바타를 36px 높이와 같은 간격으로 통일 */
   .ia-shell .ia-topbar-recorder {
@@ -198,7 +236,7 @@
   .ia-shell .ia-topbar-actions {
     display: flex;
     align-items: center;
-    gap: var(--spacing-6);
+    gap: var(--spacing-8);
     flex: none;
   }
   .ia-shell .ia-topbar-icon,
@@ -207,8 +245,8 @@
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 36px;
-    height: 36px;
+    width: var(--dimension-36);
+    height: var(--dimension-36);
     padding: 0;
     border: 0;
     border-radius: var(--radius-8);
@@ -219,9 +257,15 @@
       background-color var(--motion-duration-micro) var(--motion-ease-standard),
       color var(--motion-duration-micro) var(--motion-ease-standard);
   }
-  .ia-shell .ia-topbar-icon > svg,
+  .ia-shell .ia-topbar-icon > svg {
+    flex: none;
+    width: var(--dimension-18);
+    height: var(--dimension-18);
+  }
   .ia-shell .ia-search > svg {
     flex: none;
+    width: var(--dimension-16);
+    height: var(--dimension-16);
   }
   .ia-shell .ia-topbar-icon:hover,
   .ia-shell .ia-search:hover {
@@ -230,45 +274,50 @@
   }
   .ia-shell .ia-topbar-icon:focus-visible,
   .ia-shell .ia-search:focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
   }
-  /* 피그마 프레임 993:316: 넓은 화면의 찾기는 220px 칸 모양(옅은 면 · 돋보기 · '찾기' · ⌘K) */
+  /* 시안 A 찾기 칸: 216px 옅은 바탕(--canvas) · 돋보기 · '찾기' · 흰 ⌘K 배지 */
   .ia-shell .ia-topbar .ia-search {
     gap: var(--spacing-8);
     justify-content: flex-start;
-    width: 220px;
-    padding: 0 var(--spacing-6) 0 var(--spacing-12);
-    background: var(--surface-muted);
+    width: calc(216px * var(--ui-scale));
+    padding: 0 var(--spacing-8) 0 var(--spacing-12);
+    border-radius: var(--radius-8);
+    background: var(--canvas);
     color: var(--text-tertiary);
   }
   .ia-shell .ia-topbar .ia-search:hover {
-    background: var(--surface-sunken);
+    background: var(--semantic-surface-neutral-strong);
     color: var(--text-secondary);
   }
   .ia-shell .ia-search-text {
     flex: 1 1 auto;
     min-width: 0;
     font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-body2-lineHeight);
+    line-height: var(--typography-label1-lineHeight);
     text-align: start;
   }
   .ia-shell .ia-search-kbd {
     display: inline-flex;
     align-items: center;
-    height: 20px;
+    height: calc(22px * var(--ui-scale));
     padding: 0 var(--spacing-6);
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    box-shadow: var(--ia-kbd-edge);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-6);
+    background: var(--surface);
     color: var(--text-secondary);
     font-family: inherit;
     font-size: var(--typography-caption1-fontSize);
     font-weight: 500;
   }
   .ia-shell .ia-topbar-actions .notification-trigger > i {
-    right: 8px;
+    width: 6px;
+    height: 6px;
+    right: 7px;
     top: 7px;
+    background: var(--primary);
+    outline: 2px solid var(--surface);
   }
   /* 연구 전환 메뉴: 목록만 스크롤되고 '모든 연구 보기'는 하단 구분선 아래 한 줄 고정 */
   .workspace-menu {
@@ -323,13 +372,13 @@
       display: none;
     }
   }
-  /* 계정 메뉴는 Kokonut 원본 그대로 두고, 여는 버튼만 36px 높이에 맞춰 아바타를 가운데 둡니다(02 §3.6). */
+  /* 계정 메뉴 여는 버튼: 36px 높이에 시안 A의 연한 파랑 아바타(32px)를 가운데 둡니다. */
   .ia-shell .ia-topbar-actions .kokonut-profile-trigger {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: var(--dimension-36);
+    height: var(--dimension-36);
     padding: 0;
     gap: 0;
     border: 0;
@@ -338,6 +387,18 @@
   }
   .ia-shell .ia-topbar-actions .kokonut-profile-trigger:hover {
     background: var(--hover-fill);
+  }
+  .ia-shell .ia-topbar-actions .kokonut-profile-trigger:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+  .ia-shell .ia-topbar-actions .account-avatar {
+    width: var(--dimension-32);
+    height: var(--dimension-32);
+    background: var(--brand-soft);
+    color: var(--brand-on-selected);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
   }
   .ia-shell
     .ia-topbar-actions
@@ -356,7 +417,7 @@
     gap: var(--ia-panel-gutter);
     min-width: 0;
     min-height: 0;
-    padding: 0 0 calc(var(--ia-gap) + var(--dock-height, 0px)) var(--ia-panel-gutter);
+    padding: var(--ia-gap) 0 calc(var(--ia-gap) + var(--dock-height, 0px)) var(--ia-panel-gutter);
   }
   .ia-shell.ia-shell-outside .ia-body {
     padding-right: var(--ia-gap);
@@ -369,13 +430,13 @@
     flex-direction: column;
     min-width: 0;
     min-height: calc(
-      100dvh - var(--ia-topbar-height) - var(--ia-gap) - var(--dock-height, 0px)
+      100dvh - var(--ia-topbar-height) - 2 * var(--ia-gap) - var(--dock-height, 0px)
     );
     margin: 0;
     border: 0;
-    border-radius: var(--radius-16);
+    border-radius: var(--radius-shell-paper);
     background: var(--surface);
-    box-shadow: var(--ia-pane-edge);
+    box-shadow: var(--ia-paper-shadow);
     overflow: clip;
   }
   @media (min-width: 768px) {
@@ -387,6 +448,13 @@
       min-height: 0;
       overflow: hidden;
     }
+    /* 바탕 방식(홈·미팅): 본문 틀 자체의 흰 면·모서리·그림자를 걷고 페이지가 .workspace-paper로 종이를 그립니다. */
+    .app-shell.floating-workspace.ia-shell .main-shell[data-surface="canvas"] {
+      border-radius: var(--radius-0);
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
+    }
     .app-shell.floating-workspace.ia-shell .main-shell > .workspace-content {
       position: relative;
       flex: 1;
@@ -394,11 +462,23 @@
       overflow-y: auto;
       overscroll-behavior: contain;
     }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell[data-surface="canvas"]
+      > .workspace-content {
+      max-width: none;
+      padding: var(--spacing-16) var(--spacing-20) var(--spacing-32);
+    }
     /* 본문 최대 폭 컨테이너는 남은 공간에서 가운데 정렬합니다. 사이드 창 개폐에 따라 자동으로 재계산됩니다. */
     .app-shell.floating-workspace.ia-shell .main-shell > .workspace-content > * {
       width: 100%;
       max-width: var(--workspace-max-width);
       margin-inline: auto;
+    }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell[data-surface="canvas"]
+      > .workspace-content
+      > * {
+      max-width: none;
     }
     .app-shell.floating-workspace.ia-shell
       .main-shell
@@ -420,15 +500,79 @@
       > .doc-tabs {
       max-width: 1200px;
     }
+    /* 미팅처럼 바탕 위에서 자체 스크롤 열(회차 목록 + .workspace-paper)을 끝까지 채우는 화면용 Opt-in */
+    .app-shell.floating-workspace.ia-shell
+      .main-shell[data-surface="canvas"]
+      > .workspace-content:has(> [data-canvas-flush]) {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: visible;
+    }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell[data-surface="canvas"]
+      > .workspace-content:has(> [data-canvas-flush])
+      > [data-canvas-flush] {
+      flex: 1;
+      min-height: 0;
+    }
+    /* 원고 편집기처럼 종이 한 장 안에서 자체 머리와 바깥 여백을 그리는 화면용 Opt-in */
+    .app-shell.floating-workspace.ia-shell
+      .main-shell[data-surface="paper"]
+      > .workspace-content:has(> [data-paper-flush]) {
+      padding: 0;
+    }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell[data-surface="paper"]
+      > .workspace-content:has(> [data-paper-flush])
+      > [data-paper-flush] {
+      max-width: none;
+    }
+    /* 미리보기·보관 띠: 종이 방식은 종이 맨 위 얇은 줄, 바탕 방식은 모서리가 둥근 얇은 막대로 맞춥니다. */
+    .app-shell.floating-workspace.ia-shell .main-shell > .preview-banner {
+      min-height: 34px;
+      padding: var(--spacing-6) var(--spacing-20);
+      font-size: var(--typography-label2-fontSize);
+      line-height: var(--typography-label2-lineHeight);
+      letter-spacing: var(--typography-label2-letterSpacing);
+    }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell[data-surface="canvas"]
+      > .preview-banner {
+      margin-bottom: 0;
+      padding: var(--spacing-6) var(--spacing-16);
+      border-bottom: 0;
+      border-radius: var(--radius-12);
+      background: var(--surface);
+      box-shadow: var(--ia-paper-shadow);
+    }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell[data-surface="canvas"]:has(> .workspace-content > [data-canvas-flush])
+      > .preview-banner {
+      margin-bottom: var(--ia-gap);
+    }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell[data-surface="canvas"]
+      > .archived-banner {
+      margin: 0;
+      border: 0;
+      border-radius: var(--radius-12);
+      box-shadow: var(--ia-paper-shadow);
+    }
+    .app-shell.floating-workspace.ia-shell
+      .main-shell[data-surface="canvas"]:has(> .workspace-content > [data-canvas-flush])
+      > .archived-banner {
+      margin-bottom: var(--ia-gap);
+    }
   }
   /* 창을 접을 때 틀만 줄이고, 탭 내용은 원래 너비에서 잘립니다. */
   .ia-shell .ia-panel-frame {
-    position: sticky;
-    top: 0;
+    position: relative;
+    top: auto;
     flex: none;
     width: var(--ia-panel-actual);
-    height: calc(100dvh - var(--dock-height, 0px));
-    margin-top: calc(-1 * var(--ia-topbar-height));
+    height: 100%;
+    margin-top: 0;
     transition:
       width var(--ia-panel-transition),
       visibility 0s;
@@ -448,7 +592,13 @@
     display: flex;
     width: 100%;
     height: 100%;
-    overflow: clip;
+    border-radius: var(--radius-shell-paper);
+    background: var(--surface);
+    box-shadow: var(--ia-paper-shadow);
+    overflow: hidden;
+  }
+  .ia-shell .ia-panel-frame.is-closed .ia-panel-viewport {
+    box-shadow: none;
   }
   .ia-shell .margin-panel {
     position: static;
@@ -458,8 +608,8 @@
     height: 100%;
     border: 0;
     border-radius: var(--radius-0);
-    background: var(--canvas);
-    box-shadow: var(--ia-column-edge);
+    background: var(--surface);
+    box-shadow: none;
   }
   @media (min-width: 1200px) {
     .ia-shell:not(.ia-shell-outside) .ia-panel-frame {
@@ -477,53 +627,57 @@
     overscroll-behavior: contain;
   }
   .ia-shell .ia-rail {
-    position: sticky;
-    top: 0;
+    position: relative;
+    top: auto;
     display: flex;
     flex: none;
     flex-direction: column;
     align-items: center;
-    gap: 0;
+    gap: var(--spacing-6);
     width: var(--ia-rail-width);
-    height: calc(100dvh - var(--dock-height, 0px));
-    margin-top: calc(-1 * var(--ia-topbar-height));
-    padding: 0 0 var(--spacing-16);
+    height: 100%;
+    margin-top: 0;
+    padding: var(--spacing-4) var(--spacing-4) var(--spacing-8);
     overflow-y: auto;
     scrollbar-width: none;
-    background: var(--canvas);
-    box-shadow: var(--ia-column-edge);
+    background: transparent;
+    box-shadow: none;
   }
-  /* 맨 위 밀기 버튼: 상단 줄과 같은 높이 안 가운데 */
+  /* 맨 위 밀기 버튼: 옆 창 머리 제목 줄에 맞춘 간결한 열기·닫기 단추(시안 A) */
   .ia-shell .ia-rail-push {
     display: grid;
     flex: none;
     place-items: center;
     width: 100%;
-    height: var(--ia-topbar-height);
+    padding: var(--spacing-2) 0 var(--spacing-4);
   }
   .ia-shell .ia-rail-item.ia-rail-push-button {
     display: grid;
     place-items: center;
-    width: 32px;
-    min-width: 32px;
-    height: 32px;
+    width: var(--dimension-36);
+    min-width: var(--dimension-36);
+    height: var(--dimension-36);
     padding: 0;
     border-radius: var(--radius-8);
-    color: var(--text-tertiary);
+    color: var(--text-secondary);
+  }
+  .ia-shell .ia-rail-push-button > svg {
+    width: var(--dimension-18);
+    height: var(--dimension-18);
   }
   .ia-shell .ia-rail-push-button:hover {
     background: var(--hover-fill);
     color: var(--text);
   }
   .ia-shell .ia-rail-push-button:focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
   }
   .ia-shell .ia-rail-divider {
     flex: none;
     width: 32px;
     height: 1px;
-    margin: var(--spacing-8) 0;
+    margin: var(--spacing-4) 0;
     background: var(--line);
   }
   .ia-shell .ia-rail-spacer {
@@ -533,51 +687,51 @@
   .ia-layout-menu {
     min-width: 220px;
   }
-  /* 아이콘 줄 항목: 32 칸 안 아이콘 + 아래 작은 이름. 켜지면 칸만 옅게 채우고 글자를 진하게. */
+  /* 시안 A 레일 항목: 둥근 카드 한 덩어리. 선택 시 중립 면(--surface) + 채운 아이콘 + 굵은 기본 글자(파란 채움 금지). */
   .ia-shell .ia-rail-item {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     flex: none;
-    gap: var(--spacing-2);
+    gap: var(--spacing-4);
     width: 100%;
-    padding: var(--spacing-4) var(--spacing-2);
+    padding: var(--spacing-8) var(--spacing-2) var(--spacing-6);
     border: 0;
+    border-radius: var(--radius-12);
     background: transparent;
-    color: var(--text-tertiary);
+    color: var(--text-secondary);
     text-align: center;
     cursor: pointer;
+    transition:
+      background-color var(--motion-duration-micro) var(--motion-ease-standard),
+      color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .ia-shell .ia-rail-item:hover {
+    background: var(--hover-fill);
+    color: var(--text);
+  }
+  .ia-shell .ia-rail-item.on {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--ia-paper-shadow);
   }
   .ia-shell .ia-rail-icon {
     display: grid;
     place-items: center;
-    width: var(--spacing-32);
-    height: var(--spacing-32);
-    border-radius: var(--radius-8);
-    color: var(--text-secondary);
+    color: inherit;
   }
-  .ia-shell .ia-rail-item:hover .ia-rail-icon {
-    background: var(--hover-fill);
-    color: var(--text);
-  }
-  /* 토스증권 T16. 레일의 선택은 중성 면과 채운 아이콘으로, 포커스는 외곽선으로 표시합니다. */
-  .ia-shell .ia-rail-item.on .ia-rail-icon {
-    background: var(--navigation-selected-fill);
-    color: var(--text);
+  .ia-shell .ia-rail-icon > svg {
+    width: var(--dimension-20);
+    height: var(--dimension-20);
   }
   .ia-shell .ia-rail-item.on .ia-rail-label {
     color: var(--text);
-    font-weight: 600;
+    font-weight: 700;
   }
-  .ia-shell .ia-rail-item + .ia-rail-item {
-    margin-top: var(--spacing-2);
-  }
-  .ia-shell .ia-rail-item:focus-visible {
-    outline: none;
-  }
-  .ia-shell .ia-rail-item:focus-visible .ia-rail-icon,
+  .ia-shell .ia-rail-item:focus-visible,
   .ia-shell .ia-rail-square:focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
   }
   .ia-shell .ia-rail-label {
@@ -586,7 +740,7 @@
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    color: var(--text-secondary);
+    color: inherit;
     font-size: var(--typography-caption1-fontSize);
     font-weight: 500;
     line-height: var(--typography-caption1-lineHeight);
@@ -599,39 +753,40 @@
     max-width: 3.5em;
     word-break: normal;
   }
-  /* 아래 묶음의 이름 없는 버튼(화면 배치·연구 설정): 늘 옅게 채운 정사각형, 이름은 툴팁 */
+  /* 아래 보조 단추 묶음(의견 보내기·화면 배치·연구 설정): 평상시는 배경 없는 아이콘 단추, 이름은 툴팁(시안 A) */
   .ia-shell .ia-rail-squares {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--spacing-4);
-    padding-top: var(--spacing-16);
+    padding-top: var(--spacing-12);
   }
-  /* 창 닫기(×)는 휴대폰 시트에서만. 768 이상은 아이콘 줄 맨 위 밀기 버튼이 맡습니다. */
-  @media (min-width: 768px) {
-    /* Montage IconButton 스타일은 레이어 밖이라 일반 규칙으로는 숨길 수 없습니다. */
-    .ia-shell .ia-panel-close {
-      display: none !important;
-    }
-  }
-  .ia-shell .ia-rail-square {
+  .ia-shell .ia-rail-item.ia-rail-square {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: var(--dimension-36);
+    height: var(--dimension-36);
     padding: 0;
     border: 0;
     border-radius: var(--radius-8);
-    background: var(--hover-fill);
+    background: transparent;
     color: var(--text-secondary);
+    box-shadow: none;
     cursor: pointer;
   }
-  /* 늘 채운 정사각형이라 올림·열림·켜짐은 한 단계 진한 채움으로 구분합니다(평상시 채움과 현재 위치 채움이 같은 4%). */
-  .ia-shell .ia-rail-square:hover,
-  .ia-shell .ia-rail-square[aria-expanded="true"],
-  .ia-shell .ia-rail-square.on {
-    background: var(--semantic-surface-neutral-strong);
+  .ia-shell .ia-rail-item.ia-rail-square > svg {
+    width: var(--dimension-18);
+    height: var(--dimension-18);
+  }
+  .ia-shell .ia-rail-item.ia-rail-square:hover {
+    background: var(--hover-fill);
     color: var(--text);
+  }
+  .ia-shell .ia-rail-item.ia-rail-square[aria-expanded="true"],
+  .ia-shell .ia-rail-item.ia-rail-square.on {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--ia-paper-shadow);
   }
   .ia-shell .ia-rail-square:focus-visible {
     outline-offset: 2px;
@@ -734,7 +889,7 @@
     }
     .ia-shell .ia-panel-viewport {
       opacity: 1;
-      box-shadow: var(--shadow-pop);
+      box-shadow: var(--ia-pane-edge), var(--shadow-pop);
       transition:
         transform var(--ia-panel-transition),
         opacity var(--ia-panel-transition);
@@ -747,9 +902,11 @@
     }
   }
 
-  /* 768~1199px: 사이드 창은 아이콘 줄 옆에 겹쳐 뜨고 뒤를 가리지 않음(D15) */
+  /* 768~1199px: 사이드 창은 아이콘 줄 옆에 둥근 종이로 겹쳐 뜨고 뒤를 가리지 않음(시안 A · D15) */
   @media (min-width: 768px) and (max-width: 1199px) {
     .ia-shell .ia-panel-frame {
+      top: calc(var(--ia-topbar-height) + var(--ia-gap));
+      bottom: calc(var(--ia-gap) + var(--dock-height, 0px));
       right: var(--ia-rail-width);
       width: min(
         var(--margin-panel-user-width, var(--margin-panel-width)),
@@ -764,38 +921,82 @@
     }
   }
 
-  /* 767px 이하: 아래 탭 없이 홈에서 각 화면으로 들어가고, 위 막대 왼쪽 '홈으로'로 돌아와요(D21 M1). 아이콘 줄 없음. */
+  /* 767px 이하: 시안 휴대폰 머리(로고 · 홈·미팅·원고 · 찾기 · 알림 · 옆 창 · 계정). 아래 탭 없음. */
   @media (max-width: 767px) {
-    .ia-shell .ia-topbar {
-      padding: 0 var(--spacing-8) 0 var(--spacing-12);
-      gap: var(--spacing-4);
+    .app-shell.floating-workspace.ia-shell {
+      --ia-topbar-height: 54px;
     }
-    .ia-shell .ia-topbar .brand,
-    .ia-shell .ia-nav,
+    .ia-shell .ia-topbar {
+      padding: 0 var(--spacing-12);
+      gap: var(--spacing-4);
+      background: var(--surface);
+      box-shadow: var(--ia-topbar-edge);
+    }
+    .ia-shell .ia-topbar-left {
+      gap: var(--spacing-6);
+    }
+    .ia-shell .ia-topbar .brand {
+      display: inline-flex;
+      margin-right: var(--spacing-2);
+    }
+    .app-shell.floating-workspace.ia-shell.ia-shell-outside
+      .ia-topbar
+      .brand
+      .margin-wordmark {
+      display: inline-grid;
+    }
+    .app-shell.floating-workspace.ia-shell .ia-topbar .ia-switch,
     .ia-shell .ia-rail {
       display: none;
     }
-    .ia-shell.ia-shell-outside .ia-topbar .brand {
-      display: inline-flex;
+    .ia-shell .ia-topbar .ia-nav {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      margin-left: var(--spacing-4);
+      gap: var(--spacing-16);
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    .ia-shell .ia-switch {
-      flex: 1;
-      max-width: none;
-      min-width: 0;
+    .ia-shell .ia-topbar .ia-nav-item {
+      height: 100%;
+      padding: 0 var(--spacing-2);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+      letter-spacing: var(--typography-body2-letterSpacing);
+    }
+    .ia-shell .ia-topbar .ia-nav-item.active::after {
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+    .ia-shell .ia-topbar-actions {
+      gap: var(--spacing-2);
+    }
+    .ia-shell .ia-topbar .ia-search,
+    .ia-shell .ia-topbar-icon,
+    .ia-shell .ia-topbar-actions .kokonut-profile-trigger {
+      width: 32px;
+      height: 32px;
+    }
+    .ia-shell .ia-topbar-actions .account-avatar {
+      width: 30px;
+      height: 30px;
+    }
+    .ia-shell .ia-topbar-actions .notification-trigger > i {
+      right: 6px;
+      top: 6px;
     }
     .ia-shell .ia-body {
       padding: 0 0 calc(var(--dock-height, 0px) + var(--spacing-16));
+      background: var(--surface);
     }
-    /* 휴대폰 본문·상단 막대 좌우 여백 20(세로 시작선 하나로) */
+    .ia-shell .ia-body:has(> .main-shell[data-surface="canvas"]) {
+      background: var(--canvas);
+    }
+    /* 휴대폰 본문 좌우 여백 20 */
     .app-shell.floating-workspace.ia-shell .main-shell > .workspace-content {
       padding: var(--spacing-16) var(--spacing-20) var(--spacing-24);
-    }
-    .ia-shell .ia-topbar {
-      padding-inline: var(--spacing-20) var(--spacing-12);
-    }
-    /* 끝까지 내렸을 때 아래 녹음 막대 주변도 본문 바탕과 같은 색 */
-    .ia-shell .ia-body {
-      background: var(--surface);
     }
     .app-shell.floating-workspace.ia-shell .main-shell {
       border-radius: var(--radius-0);
@@ -804,10 +1005,18 @@
         100dvh - var(--ia-topbar-height) - var(--dock-height, 0px)
       );
     }
+    .app-shell.floating-workspace.ia-shell .main-shell[data-surface="canvas"] {
+      background: var(--canvas);
+    }
     .ia-shell .ia-panel-frame {
       top: var(--ia-topbar-height);
       inset-inline: 0;
+      bottom: var(--dock-height, 0px);
       width: 100%;
+    }
+    .ia-shell .ia-panel-viewport {
+      border-radius: var(--radius-0);
+      box-shadow: none;
     }
     .ia-shell .ia-panel-frame.is-closed .ia-panel-viewport {
       transform: translateY(20px);
@@ -827,8 +1036,11 @@
     .ia-shell .ia-phone-only {
       display: inline-flex;
     }
-    /* 휴대폰 층(D16): 맨 위 세그먼트가 탭 이름과 보기 전환을, 층 머리의 닫기(×)·뒤로 가기가 닫기를 맡습니다. */
-    .ia-shell .ia-panel-frame[data-layer] .ia-panel-close,
+    /* 휴대폰 층(D16): 맨 위 세그먼트가 탭 이름과 보기 전환을, 층 머리의 닫기(×)·뒤로 가기가 닫기를 맡습니다.
+       Montage IconButton/Tabs 스타일이 레이어 밖이라 !important로 숨깁니다. */
+    .ia-shell .ia-panel-frame[data-layer] .ia-panel-close {
+      display: none !important;
+    }
     .ia-shell .ia-panel-frame[data-layer] .assistant-panel-views {
       display: none !important;
     }
@@ -891,7 +1103,7 @@
   @media (min-width: 768px) {
     .ia-shell[data-panel-side="left"] .ia-body {
       flex-direction: row-reverse;
-      padding: 0 var(--ia-panel-gutter) calc(var(--ia-gap) + var(--dock-height, 0px)) 0;
+      padding: var(--ia-gap) var(--ia-panel-gutter) calc(var(--ia-gap) + var(--dock-height, 0px)) 0;
     }
     .ia-shell[data-panel-side="left"] .ia-rail,
     .ia-shell[data-panel-side="left"] .margin-panel {
@@ -907,7 +1119,7 @@
       justify-content: flex-end;
     }
     .ia-shell[data-panel-side="left"] .margin-panel-resizer {
-      right: -5px;
+      right: calc(-1 * var(--ia-gap));
       left: auto;
     }
   }
@@ -929,7 +1141,7 @@
     .app-shell.floating-workspace.ia-shell[data-panel-mode="focus"] .main-shell {
       /* 편집기와 PDF의 레이아웃 크기와 스크롤 컨테이너를 유지합니다. */
       position: absolute;
-      height: calc(100dvh - var(--ia-topbar-height) - var(--ia-gap) - var(--dock-height, 0px));
+      height: calc(100dvh - var(--ia-topbar-height) - 2 * var(--ia-gap) - var(--dock-height, 0px));
       visibility: hidden;
     }
     .ia-shell[data-panel-mode="focus"] .ia-rail {
@@ -953,8 +1165,8 @@
       inset-inline: 0 auto;
     }
     .ia-shell[data-panel-mode="focus"] .ia-panel-viewport {
-      width: calc(100vw - var(--ia-rail-width));
-      box-shadow: none;
+      width: 100%;
+      box-shadow: var(--ia-paper-shadow);
     }
     .ia-shell[data-panel-overlay] .ia-panel-frame.is-open:not(.is-resizing),
     .ia-shell[data-panel-mode="default"] .ia-panel-frame.is-open:not(.is-resizing) {
@@ -991,7 +1203,7 @@
     }
     .ia-shell:not(.ia-shell-outside)[data-panel-overlay] .ia-panel-frame {
       position: fixed;
-      inset: 0 var(--ia-rail-width) var(--dock-height, 0px) auto;
+      inset: calc(var(--ia-topbar-height) + var(--ia-gap)) var(--ia-rail-width) calc(var(--ia-gap) + var(--dock-height, 0px)) auto;
       z-index: var(--z-sheet);
       height: auto;
       margin: 0;
@@ -1000,20 +1212,20 @@
       inset-inline: var(--ia-rail-width) auto;
     }
     .ia-shell[data-panel-overlay]:not([data-panel-mode="focus"]) .ia-panel-viewport {
-      box-shadow: var(--shadow-pop);
+      box-shadow: var(--ia-pane-edge), var(--shadow-pop);
     }
   }
   @media (min-width: 768px) {
     .ia-shell:not(.ia-shell-outside)[data-panel-mode="focus"] .ia-panel-frame {
       position: fixed;
-      inset: var(--ia-topbar-height) var(--ia-rail-width) var(--dock-height, 0px) auto;
+      inset: calc(var(--ia-topbar-height) + var(--ia-gap)) var(--ia-rail-width) calc(var(--ia-gap) + var(--dock-height, 0px)) var(--ia-gap);
       z-index: var(--z-sheet);
-      width: calc(100vw - var(--ia-rail-width));
+      width: auto;
       height: auto;
       margin: 0;
     }
     .ia-shell[data-panel-side="left"]:not(.ia-shell-outside)[data-panel-mode="focus"] .ia-panel-frame {
-      inset-inline: var(--ia-rail-width) auto;
+      inset-inline: var(--ia-rail-width) var(--ia-gap);
     }
     .ia-shell[data-panel-mode="focus"] .ia-panel-tab:not([data-focus-full-width]):not([hidden]) {
       width: 100%;
@@ -1027,30 +1239,24 @@
     .ia-shell .ia-panel-frame.is-closed,
     .ia-shell[data-panel-overlay] .ia-panel-frame.is-open:not(.is-resizing),
     .ia-shell[data-panel-mode="default"] .ia-panel-frame.is-open:not(.is-resizing),
-    .ia-shell .ia-panel-viewport {
+    .ia-shell .ia-panel-viewport,
+    .ia-shell .ia-nav-item,
+    .ia-shell .ia-rail-item {
       transition: none;
     }
   }
 
-  /* 피그마 프레임 993:285: 상단 줄(60, 흰 면 + 아래 선)이 화면 전체 폭을 차지하고, 그 아래에 본문과
-     오른쪽 사이드 바(옆 창 · 아이콘 줄, 모양은 그대로)가 놓입니다. 홈 본문은 판 없이 바탕 위에 카드만 둡니다. */
+  /* 시안 A 데스크톱 틀 최종 보정: 상단 줄은 화면 전체 폭 60px 흰 줄, 레일·옆 창 왼쪽 배치도 테두리 없는 종이 방식을 따릅니다. */
   @media (min-width: 768px) {
     .app-shell.floating-workspace.ia-shell .ia-topbar,
     .app-shell.floating-workspace.ia-shell[data-panel-side="left"] .ia-topbar {
       margin-inline: 0;
-      padding: 0 var(--spacing-16) 0 var(--spacing-24);
+      padding: 0 var(--spacing-20) 0 var(--spacing-24);
       background: var(--surface);
       box-shadow: var(--ia-topbar-edge);
     }
-    .app-shell.floating-workspace.ia-shell .ia-panel-frame,
-    .app-shell.floating-workspace.ia-shell .ia-rail {
-      height: calc(100dvh - var(--ia-topbar-height) - var(--dock-height, 0px));
-      margin-top: 0;
-    }
-    .app-shell.floating-workspace.ia-shell
-      .main-shell:has(> .workspace-content > .hm-home) {
-      border-radius: 0;
-      background: var(--canvas);
+    .app-shell.floating-workspace.ia-shell[data-panel-side="left"] .ia-rail,
+    .app-shell.floating-workspace.ia-shell[data-panel-side="left"] .margin-panel {
       box-shadow: none;
     }
   }
