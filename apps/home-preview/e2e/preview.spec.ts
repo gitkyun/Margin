@@ -552,6 +552,7 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await expect(intro.or(name)).toBeVisible();
   if (await intro.isVisible()) await intro.click();
   await name.fill("검수용 신규 연구");
+  await page.getByRole("button", { name: "다음", exact: true }).click();
   await page.getByRole("button", { name: "연구 시작하기" }).click();
   await expect(page).toHaveURL(/\/r\/[0-9a-f-]{36}$/);
   const base = new URL(page.url()).pathname;

@@ -9,6 +9,7 @@ test("새 연구 홈에서 미팅 없이 검토를 요청할 수 있고 제목 �
   await expect(intro.or(name)).toBeVisible();
   if (await intro.isVisible()) await intro.click();
   await name.fill("배치 확인");
+  await page.getByRole("button", { name: "다음", exact: true }).click();
   await page.getByRole("button", { name: "연구 시작하기" }).click();
   // 피그마 프레임 993:285: 시작하기 체크리스트 없이, 빈 미팅 카드의 주 행동 하나.
   await expect(page.locator(".hm-home")).toBeVisible();

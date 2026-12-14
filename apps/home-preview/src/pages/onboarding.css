@@ -75,29 +75,112 @@
     letter-spacing: var(--typography-body2-letterSpacing);
     word-break: var(--text-word-break, keep-all);
   }
-  .ob-optional > summary {
-    cursor: pointer;
-    color: var(--text-secondary);
-    font-size: 14px;
-    line-height: 24px;
+  /* 단계를 옮긴 뒤 화면 읽기 프로그램이 새 질문을 읽도록 제목에 초점을 둡니다. 마우스로 옮길 때는 테두리를 그리지 않아요. */
+  form.ob-form h1:focus:not(:focus-visible) {
+    outline: none;
   }
-  .ob-optional[open] > * + * {
-    margin-top: 16px;
+  form.ob-form h1:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+    border-radius: var(--radius-4);
   }
+
+  /* 진행 표시: '1 / 2'와 단계 막대 두 칸(시안 A, 2026-12-14) */
+  .ob-progress-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    margin-bottom: var(--spacing-24);
+  }
+  .ob-progress-row .ob-progress {
+    flex: none;
+    margin: 0;
+  }
+  .ob-progress-bars {
+    display: flex;
+    flex: 1;
+    gap: var(--spacing-6);
+  }
+  .ob-progress-bars > i {
+    flex: 1;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--line);
+    transition: background-color var(--motion-duration-enter)
+      var(--motion-ease-standard);
+  }
+  .ob-progress-bars > i[data-on] {
+    background: var(--brand);
+  }
+
   .ob-fields {
     display: grid;
-    gap: var(--spacing-16);
-    margin-bottom: var(--spacing-4);
+    gap: var(--spacing-24);
+    margin-top: var(--spacing-24);
   }
-  .ob-fields .ob-help {
-    margin-bottom: var(--spacing-8);
+  /* 칸 이름 옆의 '선택' 표시 */
+  .ob-optional {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 500;
+    letter-spacing: var(--typography-caption1-letterSpacing);
   }
-  .ob-error {
+  /* 공용 입력 칸(.field)과 같은 이름 글자를 쓰는 칩 묶음 */
+  .ob-field {
+    display: grid;
+    gap: var(--spacing-8);
+    min-width: 0;
+  }
+  .ob-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 600;
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  /* 단계 칩: 공용 칩(ds.css)을 입력 칸과 같은 높이로 키워 누르기 쉽게 합니다. */
+  .ob-phase-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+  .ob-phase-chips .ds-chip {
+    --_chip-height: var(--spacing-40);
+    --_chip-padding: var(--spacing-14);
+    border-radius: var(--radius-10);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 500;
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  .ob-phase-chips .ds-chip[data-selected] {
+    font-weight: 600;
+  }
+  /* 미팅 답: 공용 선택 목록(ChoiceList)을 테두리 있는 카드 세 장으로 둡니다. */
+  .ob-meeting-choices .ds-choices {
+    gap: var(--spacing-8);
+  }
+  .ob-meeting-choices .ds-choice {
+    grid-template-columns: var(--spacing-24) minmax(0, 1fr);
+    min-height: 56px;
+    margin-inline: 0;
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 1px solid var(--line-strong);
+    transition:
+      border-color var(--motion-duration-micro) ease-out,
+      background-color var(--motion-duration-micro) ease-out;
+  }
+  .ob-meeting-choices .ds-choice[data-selected] {
+    border-color: var(--selected-line);
+  }
+  .ob-meeting-choices .ds-choice[data-selected] .ds-row-title {
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .ob-fields > .ob-date-fields {
     margin-top: calc(var(--spacing-8) * -1);
-    color: var(--danger);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
   }
 
   /*
@@ -352,137 +435,6 @@
   }
 
   /* 답한 질문은 한 줄로 접힙니다. 누르면 그 질문으로 돌아갑니다. */
-  .ob-answers {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    gap: var(--spacing-4);
-    margin: 0 0 var(--spacing-24);
-    padding: 0;
-    list-style: none;
-  }
-  .ob-answers button {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    width: 100%;
-    min-width: 0;
-    min-height: 40px;
-    padding: 0 var(--spacing-12);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-8);
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    text-align: left;
-    overflow: hidden;
-    cursor: pointer;
-    transition: border-color var(--motion-duration-micro) ease-out;
-  }
-  .ob-answers button > svg {
-    flex: none;
-    color: var(--brand);
-  }
-  .ob-answers button > span {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .ob-answers button > small {
-    flex: none;
-    white-space: nowrap;
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
-    line-height: var(--typography-label2-lineHeight);
-  }
-  .ob-answers button:hover:not(:disabled) {
-    border-color: var(--hover-line);
-  }
-
-  .ob-progress-meter {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-height: var(--spacing-32);
-  }
-  .ob-progress-actions {
-    position: absolute;
-    inset: 0;
-    display: flex;
-  }
-  .ob-progress-actions > button {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-8);
-    background: transparent;
-    cursor: pointer;
-  }
-  .ob-progress-actions > button:focus-visible {
-    outline: 2px solid var(--focus-ring);
-  }
-
-  /* 고르는 칸: 한 줄에 하나, 고른 것은 테두리와 옅은 채움으로 표시합니다. */
-  .ob-choices {
-    display: grid;
-    gap: var(--spacing-8);
-    margin: var(--spacing-20) 0 0;
-    padding: 0;
-    border: 0;
-  }
-  .ob-choice {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-12);
-    min-height: 48px;
-    padding: 0 var(--spacing-16);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 500;
-    letter-spacing: var(--typography-body2-letterSpacing);
-    cursor: pointer;
-    transition:
-      border-color var(--motion-duration-micro) ease-out,
-      background-color var(--motion-duration-micro) ease-out;
-  }
-  .ob-choice:hover {
-    border-color: var(--hover-line);
-  }
-  .ob-choice:has([role="radio"][aria-checked="true"]) {
-    font-weight: 600;
-    border-color: var(--selected-line);
-    background: var(--selected-fill);
-  }
-  .ob-choice:has([role="radio"]:focus-visible) {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
-  }
-  .ob-choice-number {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: var(--radius-full);
-    background: var(--surface-muted);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .ob-choice:has([role="radio"][aria-checked="true"]) .ob-choice-number {
-    background: var(--brand);
-    color: var(--semantic-static-white);
-  }
-  .ob-choice-later {
-    color: var(--text-secondary);
-  }
   .ob-date-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -496,8 +448,13 @@
     gap: var(--spacing-8) var(--spacing-20);
     margin-top: var(--spacing-32);
   }
-  .ob-actions .rms-start-glow {
-    --start-glow-radius: var(--radius-12);
+  /* 질문 단계의 버튼 줄: 오른쪽 끝에 '다음'·'연구 시작하기', 둘째 단계는 왼쪽 끝에 '이전' */
+  form.ob-form .ob-actions {
+    justify-content: flex-end;
+    gap: var(--spacing-8);
+  }
+  .ob-actions-gap {
+    flex: 1;
   }
   .ob-sr-only {
     position: absolute;
@@ -518,13 +475,6 @@
     padding: var(--spacing-40);
     background: var(--canvas);
     border-left: 1px solid var(--line);
-  }
-  .ob-preview-note {
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    text-align: center;
   }
   /* ── 소개 장면(오른쪽). 실제 화면을 줄인 창 모양이고, 한 번만 움직입니다. ── */
   .ob-stage {
@@ -1211,16 +1161,6 @@
       border-bottom: 1px solid var(--line);
       overflow: hidden;
     }
-    .ob-preview-side.ob-preview-full {
-      height: auto;
-      padding-bottom: var(--spacing-16);
-    }
-    .ob-preview-note {
-      display: none;
-    }
-    .ob-preview-full .ob-preview-note {
-      display: block;
-    }
     .ob-window {
       max-width: 720px;
       height: 100%;
@@ -1229,9 +1169,6 @@
     /* 띠보다 긴 미리보기는 전체가 보이게 줄여서 놓습니다(lib/use-zoom-into.ts). */
     .ob-window-canvas {
       grid-template-columns: minmax(0, 1fr);
-      height: auto;
-    }
-    .ob-preview-full .ob-window {
       height: auto;
     }
     /* 위쪽 띠에 맞게 장면을 줄입니다. 태블릿 폭에서는 상단 줄까지 전체를 보여 줍니다. */
@@ -1266,7 +1203,7 @@
     }
   }
   @media (max-width: 767px) {
-    /* 휴대폰: 미리보기 띠를 줄여 질문과 '계속' 버튼이 첫 화면에 들어오게 합니다(검수 P2). */
+    /* 휴대폰: 미리보기 띠를 줄여 질문과 다음 버튼이 첫 화면에 들어오게 합니다(검수 P2). */
     .ob-preview-side {
       height: 168px;
     }
@@ -1341,8 +1278,8 @@
     .ob-stage-nav span {
       transition: none;
     }
-    .ob-answers button,
-    .ob-choice,
+    .ob-progress-bars > i,
+    .ob-meeting-choices .ds-choice,
     .ob-intro-icon,
     .ob-meter-dot,
     .ob-auto-height {
