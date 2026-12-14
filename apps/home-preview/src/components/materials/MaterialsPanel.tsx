@@ -2,6 +2,7 @@ import { Tabs } from "@/components/ui/tabs";
 import "@/components/tasks/tasks.css";
 import { usePanelNav } from "@/lib/use-panel-nav";
 import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { PanelToolbar } from "@/components/margin-panel/PanelToolbar";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -258,79 +259,83 @@ export function MaterialsPanel({
           onFiles={upload}
         />
       )}
-      <div className="panel-toolbar">
-        <header className="materials-panel-head panel-head">
-          <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("자료")}</h2>
-          {/* 12-03 토스증권식: 추가·가져오기 기능은 머리 줄 + 메뉴 하나에 모아요. */}
-          <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Button variant="ghost" size="icon-sm" aria-label={t("자료 추가")} aria-haspopup="menu">
-                <Icon name="plus" size={18} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {canUpload && (
-                <>
-                  <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
-                    <Icon name="upload" size={16} />
-                    {t("PDF 올리기")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("doi"); }}>
-                    <Icon name="link" size={16} />
-                    {t("DOI로 추가")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("import"); }}>
-                    <Icon name="download" size={16} />
-                    {t("참고문헌 가져오기")}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                </>
-              )}
-              <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("bibliography"); }}>
-                <Icon name="book" size={16} />
-                {t("참고문헌 목록")}
-              </DropdownMenuItem>
-              {canUpload && (
-                <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("comparisons"); }}>
-                  <Icon name="table" size={16} />
-                  {t("선행연구 비교표")}
+      <PanelToolbar
+        head={
+          <header className="materials-panel-head panel-head">
+            <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("자료")}</h2>
+            {/* 12-03 토스증권식: 추가·가져오기 기능은 머리 줄 + 메뉴 하나에 모아요. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger>
+                <Button variant="ghost" size="icon-sm" aria-label={t("자료 추가")} aria-haspopup="menu">
+                  <Icon name="plus" size={18} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {canUpload && (
+                  <>
+                    <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
+                      <Icon name="upload" size={16} />
+                      {t("PDF 올리기")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("doi"); }}>
+                      <Icon name="link" size={16} />
+                      {t("DOI로 추가")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("import"); }}>
+                      <Icon name="download" size={16} />
+                      {t("참고문헌 가져오기")}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                )}
+                <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("bibliography"); }}>
+                  <Icon name="book" size={16} />
+                  {t("참고문헌 목록")}
                 </DropdownMenuItem>
-              )}
-              {canUpload && (
-                <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("folders"); }}>
-                  <Icon name="folder" size={16} />
-                  {t("폴더 관리")}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <PanelModeActions onBack={nav.canGoBack ? nav.back : undefined} />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="ia-panel-close"
-            aria-label={t("자료 창 닫기")}
-            onClick={onClose}
-          >
-            <Icon name="close" size={18} />
-          </Button>
-        </header>
-        {/* 시안 A: 옆 창 세 곳(할 일·결정·질문·자료)이 같은 밑줄 탭을 씁니다. */}
-        <div className="tasks-panel-tabs">
-          <Tabs
-            label={t("자료 창 보기")}
-            value={isSearch ? "search" : "materials"}
-            onChange={(value) => {
-              setTab(value as typeof tab);
-              nav.reset();
-            }}
-            options={[
-              { value: "materials", label: t("자료 목록") },
-              { value: "search", label: t("논문 찾기") },
-            ]}
-          />
-        </div>
-      </div>
+                {canUpload && (
+                  <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("comparisons"); }}>
+                    <Icon name="table" size={16} />
+                    {t("선행연구 비교표")}
+                  </DropdownMenuItem>
+                )}
+                {canUpload && (
+                  <DropdownMenuItem onSelect={() => { setTab("materials"); nav.push("folders"); }}>
+                    <Icon name="folder" size={16} />
+                    {t("폴더 관리")}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <PanelModeActions onBack={nav.canGoBack ? nav.back : undefined} />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="ia-panel-close"
+              aria-label={t("자료 창 닫기")}
+              onClick={onClose}
+            >
+              <Icon name="close" size={18} />
+            </Button>
+          </header>
+        }
+        tabs={
+          // 시안 A: 옆 창 세 곳(할 일·결정·질문·자료)이 같은 밑줄 탭을 씁니다.
+          <div className="tasks-panel-tabs">
+            <Tabs
+              label={t("자료 창 보기")}
+              value={isSearch ? "search" : "materials"}
+              onChange={(value) => {
+                setTab(value as typeof tab);
+                nav.reset();
+              }}
+              options={[
+                { value: "materials", label: t("자료 목록") },
+                { value: "search", label: t("논문 찾기") },
+              ]}
+            />
+          </div>
+        }
+      />
       <div className="reference-stack" hidden={!isSearch}>
         <ScholarSearch
           active={isSearch}

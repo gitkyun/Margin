@@ -489,7 +489,8 @@ export function WorkspaceShell({
     }
     if (!layerPushed.current) return;
     layerPushed.current = false;
-    setRailTab(null);
+    // 층을 연 채 창을 데스크톱 폭으로 넓혔으면 그 탭은 이제 데스크톱 옆 창이라 닫지 않아요.
+    if (phone) setRailTab(null);
   }, [location.key]);
   useEffect(() => {
     if (phone && isLayerSegment(railTab)) rememberLayerSegment(railTab);

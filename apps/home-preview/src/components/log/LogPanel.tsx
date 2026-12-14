@@ -1,4 +1,5 @@
 import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { PanelToolbar } from "@/components/margin-panel/PanelToolbar";
 import { t } from "@/lib/i18n";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -59,45 +60,49 @@ export function LogPanel({
   ).length;
   return (
     <section className="tasks-panel" aria-labelledby="log-panel-heading">
-      <div className="panel-toolbar">
-        <header className="tasks-panel-head panel-head">
-          <h2 id="log-panel-heading">{t("결정")}</h2>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={view === "decisions" ? t("결정 추가") : t("질문 추가")}
-            aria-expanded={adding}
-            onClick={() => setAdding(true)}
-          >
-            <Icon name="plus" size={18} />
-          </Button>
-          <PanelModeActions />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="ia-panel-close"
-            aria-label={t("결정 창 닫기")}
-            onClick={onClose}
-          >
-            <Icon name="close" size={18} />
-          </Button>
-        </header>
-        {/* 시안 A: 옆 창 세 곳(할 일·결정·질문·자료)이 같은 밑줄 탭을 씁니다. 말은 미팅 정리 탭과 같게. */}
-        <div className="tasks-panel-tabs">
-          <Tabs
-            label={t("결정 보기")}
-            value={view}
-            onChange={(value) => {
-              setView(value as typeof view);
-              setAdding(false);
-            }}
-            options={[
-              { value: "decisions", label: t("결정 사항") },
-              { value: "questions", label: t("질문"), count: openQuestions },
-            ]}
-          />
-        </div>
-      </div>
+      <PanelToolbar
+        head={
+          <header className="tasks-panel-head panel-head">
+            <h2 id="log-panel-heading">{t("결정")}</h2>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={view === "decisions" ? t("결정 추가") : t("질문 추가")}
+              aria-expanded={adding}
+              onClick={() => setAdding(true)}
+            >
+              <Icon name="plus" size={18} />
+            </Button>
+            <PanelModeActions />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="ia-panel-close"
+              aria-label={t("결정 창 닫기")}
+              onClick={onClose}
+            >
+              <Icon name="close" size={18} />
+            </Button>
+          </header>
+        }
+        tabs={
+          // 시안 A: 옆 창 세 곳(할 일·결정·질문·자료)이 같은 밑줄 탭을 씁니다. 말은 미팅 정리 탭과 같게.
+          <div className="tasks-panel-tabs">
+            <Tabs
+              label={t("결정 보기")}
+              value={view}
+              onChange={(value) => {
+                setView(value as typeof view);
+                setAdding(false);
+              }}
+              options={[
+                { value: "decisions", label: t("결정 사항") },
+                { value: "questions", label: t("질문"), count: openQuestions },
+              ]}
+            />
+          </div>
+        }
+      />
       {/* 할 일 옆 창과 같은 본문 칸: 머리와 탭은 남고 목록만 스크롤돼요. */}
       <div className="tasks-panel-body">
         {view === "decisions" ? (

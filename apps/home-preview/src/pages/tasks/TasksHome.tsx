@@ -281,6 +281,11 @@ function TaskList({
   const [scopes, setScopes] = useState<string[]>(() =>
     params.get("assignee") === "me" ? [userId, "unassigned"] : [],
   );
+  // ?assignee=me는 처음 범위만 정해요. 읽은 뒤 주소에서 지워, 담당자 필터를 바꾸거나 지운 뒤 새로 고쳐도 되살아나지 않게 합니다.
+  useEffect(() => {
+    if (params.has("assignee")) setParam("assignee", null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.toString()]);
   const [day, setDay] = useState<string | null>(null);
   const [weekOpen, setWeekOpen] = useState(readWeekStripOpen);
   const [showDone, setShowDone] = useState(false);

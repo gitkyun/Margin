@@ -17,10 +17,11 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn(),
   saveResearch: vi.fn(),
   error: vi.fn(),
+  researches: [] as { id: string }[],
 }));
 vi.mock("@/lib/workspace", () => ({
   useWorkspace: () => ({
-    data: { researches: [] },
+    data: { researches: mocks.researches },
     user: { id: "onboarding-user" },
     save: mocks.save,
     saveResearch: mocks.saveResearch,
@@ -40,6 +41,7 @@ vi.mock("@/components/StartGlow", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  mocks.researches.length = 0;
 });
 
 it("retries the same phase and first meeting when their save responses are lost", async () => {
@@ -84,6 +86,45 @@ it("retries the same phase and first meeting when their save responses are lost"
   expect(meetings[0][1]).toEqual(meetings[1][1]);
   expect(persisted.size).toBe(phaseTitles.length + 1);
   expect(mocks.saveResearch).toHaveBeenCalledTimes(1);
+});
+
+it("does not jump into the new research when the user leaves while it is saving", async () => {
+  mocks.researches.push({ id: "earlier-research" });
+  let finishResearch: () => void = () => {};
+  mocks.saveResearch.mockImplementation(
+    (research) => new Promise((resolve) => { finishResearch = () => resolve(research); }),
+  );
+  mocks.save.mockImplementation(async (_kind: string, value: BaseRecord) => value);
+
+  render(
+    h(ThemeProvider, null,
+      h(MemoryRouter, { initialEntries: ["/r/new"] },
+        h(Routes, null,
+          h(Route, { path: "/r/new", element: h(OnboardingPage) }),
+          h(Route, { path: "/r", element: h("div", null, "내 연구 목록") }),
+          h(Route, { path: "/r/:id", element: h("div", null, "연구 홈") }),
+        ),
+      ),
+    ),
+  );
+  fireEvent.change(screen.getByRole("textbox", { name: /연구 이름/ }), {
+    target: { value: "저장 중에 나간 연구" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: phaseTitles[0] }));
+  fireEvent.click(screen.getByRole("button", { name: "다음" }));
+  fireEvent.click(screen.getByRole("button", { name: "연구 시작하기" }));
+  await waitFor(() => expect(mocks.saveResearch).toHaveBeenCalledTimes(1));
+  fireEvent.click(screen.getByRole("link", { name: "내 연구로 돌아가기" }));
+  await screen.findByText("내 연구 목록");
+
+  finishResearch();
+  // 저장은 끝까지 마쳐요(단계 기록까지). 다만 화면은 사용자가 고른 내 연구 목록에 남습니다.
+  await waitFor(() =>
+    expect(mocks.save.mock.calls.filter(([kind]) => kind === "phases")).toHaveLength(phaseTitles.length),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(screen.getByText("내 연구 목록")).toBeTruthy();
+  expect(screen.queryByText("연구 홈")).toBeNull();
 });
 
 const TODAY = "2026-11-10";
