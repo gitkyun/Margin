@@ -749,6 +749,23 @@
     .editor-head {
       flex-wrap: wrap;
     }
-
+  }
+  /* 휴대폰(768px 미만)에서는 글이 읽기 전용이라 머리 도구가 ⋯(버전이 있으면 버전까지)뿐이에요.
+     ⋯가 혼자 한 줄을 차지하지 않게 제목 줄 오른쪽에 두고, 고칠 할 일 표시가 없으면
+     여백 칸(48 + 8)을 걷어 종이가 폭을 다 써요(시안 A 휴대폰 편집기). */
+  @media (width < 768px) {
+    .editor-head {
+      flex-direction: row;
+    }
+    .editor-head-main {
+      width: auto;
+      flex: 1;
+    }
+    .editor-head-actions {
+      flex: none;
+    }
+    .editor-gutter:empty {
+      display: none;
+    }
   }
 }
