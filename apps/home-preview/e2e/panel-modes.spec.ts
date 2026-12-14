@@ -21,11 +21,12 @@ const action = (page: Page, name: string) =>
 // 시안 A 공통 틀: 아이콘 줄 60px, 바탕과 종이 사이 12px. 크게 보기는 아이콘 줄과 바깥 간격 하나를 뺀 폭이에요.
 const RAIL = 60;
 const GAP = 12;
-// html의 scrollbar-gutter: stable 때문에 윈도·리눅스는 스크롤바 자리(얇게 약 10px)만큼 배치 폭이 좁아요.
-// 맥은 스크롤바가 겹쳐 떠서 0이에요. 창 폭 대신 실제 배치 폭에서 뺍니다.
+// html의 scrollbar-gutter: stable 때문에 윈도·리눅스는 스크롤바 자리(CI에서 10px)만큼 배치 폭이 좁아요.
+// 맥은 스크롤바가 겹쳐 떠서 0이에요. 이때 documentElement.clientWidth는 창 폭을 그대로 돌려주므로,
+// 실제로 배치된 틀(.ia-shell)의 폭에서 뺍니다.
 const focusWidth = (page: Page) =>
   page.evaluate(
-    ([rail, gap]) => document.documentElement.clientWidth - rail - gap,
+    ([rail, gap]) => document.querySelector<HTMLElement>(".ia-shell")!.clientWidth - rail - gap,
     [RAIL, GAP],
   );
 
