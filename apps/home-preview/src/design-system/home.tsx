@@ -132,8 +132,21 @@ function HeroVideo() {
     const wrap = wrapRef.current;
     const frame = frameRef.current;
     if (!wrap || !frame) return;
+    // 줄어드는 정도(--hero-p)를 바깥 틀에도 줘서, 영상 둘레 면이 검정에서 바탕색으로 함께 바뀌게 해요.
+    // 면이 절반 넘게 밝아지면 상단 메뉴도 어두운 영상용 색에서 기본 색으로 돌아가요.
+    const apply = (progress: number) => {
+      const value = progress.toFixed(4);
+      frame.style.setProperty("--hero-p", value);
+      wrap.style.setProperty("--hero-p", value);
+      const tone = progress < 0.5 ? "dark" : undefined;
+      if (wrap.dataset.topbarTone !== tone) {
+        if (tone) wrap.dataset.topbarTone = tone;
+        else delete wrap.dataset.topbarTone;
+        window.dispatchEvent(new Event("dsx-topbar-sync"));
+      }
+    };
     if (reduced) {
-      frame.style.setProperty("--hero-p", "0");
+      apply(0);
       return;
     }
 
@@ -141,13 +154,13 @@ function HeroVideo() {
     const update = () => {
       raf = 0;
       if (window.innerWidth <= 600) {
-        frame.style.setProperty("--hero-p", "0");
+        apply(0);
         return;
       }
+      // 줄어들수록 칸 높이도 줄어드니, 진행 거리는 칸 높이가 아니라 화면 높이로 정해요(값이 흔들리지 않게).
       const rect = wrap.getBoundingClientRect();
-      const total = Math.max(1, rect.height - window.innerHeight * 0.45);
-      const progress = Math.min(1, Math.max(0, -rect.top / total));
-      frame.style.setProperty("--hero-p", progress.toFixed(4));
+      const total = Math.max(1, window.innerHeight * 0.65);
+      apply(Math.min(1, Math.max(0, -rect.top / total)));
     };
     const onScroll = () => {
       if (!raf) raf = window.requestAnimationFrame(update);
@@ -181,6 +194,7 @@ function HeroVideo() {
     <section
       ref={wrapRef}
       className="pd-hero-wrap"
+      data-topbar-tone="dark"
       aria-label="패딩 소개 영상"
     >
       <div className="pd-hero-sticky">

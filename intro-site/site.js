@@ -6,7 +6,7 @@
 (() => {
   const here = document.currentScript.src;
   const base = here.slice(0, here.lastIndexOf('/') + 1); // site.js가 있는 폴더 = 사이트 뿌리
-  const u = p => (/^(https?:|#|mailto:)/.test(p) ? p : base + p);
+  const u = p => (/^(https?:|#|mailto:|\/)/.test(p) ? p : base + p);
   // 같은 주소(margin-research.pages.dev)의 서비스 앱으로 갑니다. 로그인해 둔 사람은 내 연구로, 처음 온 사람은 가입으로.
   const signedIn = (() => { try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch { return false; } })();
   const APP = signedIn ? '/r' : '/signup';
@@ -34,7 +34,12 @@
       { title: '연구실 활동', items: [['검토 결과', 'lab/advisor.html#a4'], ['공동 연구 미팅', 'service/meeting.html']] },
       { title: '함께 시작하기', items: [['연구실 도입 문의', CONTACT + '?subject=' + encodeURIComponent(T('연구실 도입 문의'))], ['학과 도입 문의', CONTACT + '?subject=' + encodeURIComponent(T('학과 도입 문의'))], ['기타 제휴 문의', CONTACT + '?subject=' + encodeURIComponent(T('제휴 문의'))]] },
     ] },
-    { label: '마진 소개', href: 'index.html#top' },
+    { key: 'padding', label: '패딩', groups: [
+      { title: '시작하기', items: [['패딩 시작하기', '/design-system#/overview'], ['업데이트', '/design-system#/updates']] },
+      { title: '파운데이션', items: [['디자인 토큰', '/design-system#/foundations/tokens'], ['색', '/design-system#/foundations/color'], ['타이포그래피', '/design-system#/foundations/typography'], ['간격', '/design-system#/foundations/spacing']] },
+      { title: '컴포넌트', items: [['버튼', '/design-system#/components/button'], ['배지', '/design-system#/components/badge'], ['대화상자', '/design-system#/components/dialog'], ['입력칸', '/design-system#/components/input']] },
+      { title: '패턴과 화면', items: [['미팅 기록', '/design-system#/patterns/meeting-record'], ['검토 요청', '/design-system#/patterns/review-request'], ['화면 시안', '/design-system#/screens/home']] },
+    ] },
     { label: '소식', href: 'newsroom.html' },
   ];
 
