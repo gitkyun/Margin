@@ -100,7 +100,7 @@ function HeroVideo() {
       if (isReduced) {
         video.pause();
         try {
-          video.currentTime = 0;
+          if (video.currentTime > 0) video.currentTime = 0;
         } catch {
           // 메타데이터 로드 전이면 무시
         }
@@ -181,7 +181,6 @@ function HeroVideo() {
     <section
       ref={wrapRef}
       className="pd-hero-wrap"
-      data-topbar-tone="light"
       aria-label="패딩 소개 영상"
     >
       <div className="pd-hero-sticky">
@@ -192,7 +191,8 @@ function HeroVideo() {
               className="pd-hero-video"
               autoPlay={!reduced}
               muted
-              loop
+              poster="/brand/padding-intro-poster.jpg"
+              aria-label="코드와 글자가 마진 마스코트로 바뀌는 패딩 디자인 시스템 소개 영상"
               playsInline
               preload="auto"
               onPlay={() => setPaused(false)}
