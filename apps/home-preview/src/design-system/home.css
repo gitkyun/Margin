@@ -5,6 +5,8 @@
     flex-direction: column;
     width: 100%;
     overflow-x: clip;
+    /* 첫 영상 칸이 줄어들며 높이가 바뀌어도 브라우저가 스크롤 위치를 되돌려 떨리지 않게 해요 */
+    overflow-anchor: none;
   }
 
   .pd-section-inner {
@@ -15,24 +17,42 @@
   }
 
   /* ── 1. 히어로 영상 (110dvh, sticky, 스크롤 수축 0->24px / 0->20px) ── */
+  /* 영상 둘레 면: 맨 위에서는 영상과 같은 검정, 줄어들수록(--hero-p 0->1) 페이지 바탕색으로 바뀌어요.
+     그래서 라이트 모드에서도 상단 메뉴 자리가 흰 띠로 끊겨 보이지 않아요. */
   .pd-hero-wrap {
+    --hero-p: 0;
+    --pd-hero-surface: color-mix(
+      in srgb,
+      var(--semantic-background-neutral-primary) calc(var(--hero-p) * 100%),
+      var(--semantic-static-black)
+    );
     position: relative;
     z-index: 10;
-    height: 110dvh;
-    background: var(--semantic-background-neutral-primary);
+    background: var(--pd-hero-surface);
   }
 
+  /* 영상 칸은 언제나 영상과 같은 16:9예요. 화면 비율과 상관없이 양끝 빈 띠도, 잘림도 없어요.
+     화면보다 영상이 높으면(가로로 긴 창) 아래쪽은 내리면서 이어 봐요. */
   .pd-hero-sticky {
-    position: sticky;
-    top: 0;
-    height: 100dvh;
+    position: relative;
     display: flex;
-    align-items: stretch;
+    align-items: flex-start;
   }
 
-  /* 고정 메뉴가 영상 첫 줄을 덮지 않게 해요. */
+  /* 데스크톱: 고정 메뉴(76px) 아래에서 영상이 시작하고, 줄어드는 동안(화면 높이의 65%만큼 내리는 동안)
+     제자리에 머물러요. 바깥 높이는 '다 줄어든 칸 + 머무는 거리'라서 풀릴 때 빈 틈이 생기지 않아요. */
   @media (min-width: 992px) {
+    .pd-hero-wrap {
+      --pd-hero-h0: calc(100vw * 9 / 16 + 76px);
+      --pd-hero-h1: calc(
+        (100vw - 2 * max(24px, (100vw - 1320px) / 2 + var(--spacing-32))) * 9 / 16 + 48px + 76px
+      );
+      height: max(var(--pd-hero-h0), calc(65dvh + var(--pd-hero-h1)));
+    }
+
     .pd-hero-sticky {
+      position: sticky;
+      top: 0;
       box-sizing: border-box;
       padding-top: 76px;
     }
@@ -47,13 +67,15 @@
     padding-inline: calc(
       var(--hero-p) * max(24px, (100vw - 1320px) / 2 + var(--spacing-32))
     );
-    background: var(--semantic-background-neutral-primary);
+    background: var(--pd-hero-surface);
     transition: padding var(--motion-duration-micro) linear;
   }
 
   .pd-hero-media {
     position: relative;
     flex: 1;
+    min-width: 0;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: calc(var(--hero-p) * 20px);
     background: var(--semantic-static-black);
@@ -63,7 +85,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
   }
 
   .pd-hero-toggle {
@@ -1191,19 +1213,6 @@
 
   /* ── 태블릿 (<= 991px) ── */
   @media (max-width: 991px) {
-    .pd-hero-wrap {
-      height: auto;
-    }
-
-    .pd-hero-sticky {
-      position: relative;
-      height: auto;
-    }
-
-    .pd-hero-media {
-      aspect-ratio: 16 / 9;
-    }
-
     .pd-bento {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: none;

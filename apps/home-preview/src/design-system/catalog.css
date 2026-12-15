@@ -196,6 +196,184 @@
     height: auto;
   }
 
+  /* ── 구역 미리보기 패널(데스크톱): 왼쪽 문서 목록 + 오른쪽 실제 문서를 줄인 화면 ── */
+  .dsx-mega {
+    position: absolute;
+    top: 70px;
+    left: 50%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 560px;
+    gap: var(--spacing-24);
+    width: min(1120px, calc(100vw - 48px));
+    padding: var(--spacing-20);
+    border-radius: var(--radius-24);
+    border: 1px solid var(--line);
+    background: var(--semantic-background-neutral-primary);
+    box-shadow: var(--semantic-elevation-shadow-normal-large);
+    color: var(--text);
+    transform: translateX(-50%);
+    animation: dsx-mega-in var(--motion-duration-enter) var(--motion-ease-standard);
+  }
+
+  @keyframes dsx-mega-in {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-6px);
+    }
+  }
+
+  .dsx-mega-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+    max-height: 420px;
+    padding: var(--spacing-4) var(--spacing-8) var(--spacing-4) var(--spacing-4);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .dsx-mega-eyebrow,
+  .dsx-mega-section-title {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: var(--typography-caption1-weight-bold);
+  }
+
+  .dsx-mega-section {
+    display: grid;
+    gap: var(--spacing-6);
+  }
+
+  .dsx-mega-section ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-2) var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 문서가 하나뿐인 구역(시작하기·업데이트)은 한 줄로 */
+  .dsx-mega[data-count="1"] .dsx-mega-section ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dsx-mega-section a {
+    display: block;
+    overflow: hidden;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-10);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: var(--typography-label1-weight-medium);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition:
+      background var(--motion-duration-micro) var(--motion-ease-standard),
+      color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+
+  .dsx-mega-section a:hover,
+  .dsx-mega-section a[data-active] {
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text);
+  }
+
+  .dsx-mega-section a[data-active] {
+    font-weight: var(--typography-label1-weight-bold);
+  }
+
+  .dsx-mega-section a:focus-visible,
+  .dsx-mega-open:focus-visible {
+    outline: 2px solid var(--semantic-surface-brand-primary);
+    outline-offset: 2px;
+  }
+
+  .dsx-mega-preview {
+    display: grid;
+    grid-template-rows: auto auto;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+
+  /* 실제 문서를 1120px 폭으로 그린 뒤 0.5배로 줄여요(560 x 320 창) */
+  .dsx-mega-stage {
+    position: relative;
+    height: 320px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--semantic-background-neutral-primary);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .dsx-mega-doc {
+    width: 1120px;
+    padding: var(--spacing-40);
+    transform: scale(0.5);
+    transform-origin: 0 0;
+  }
+
+  .dsx-mega-doc[data-wide] {
+    padding: var(--spacing-32);
+  }
+
+  .dsx-mega-poster {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--semantic-static-black);
+  }
+
+  .dsx-mega-caption {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding-inline: var(--spacing-4);
+  }
+
+  .dsx-mega-caption > div {
+    display: grid;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+
+  .dsx-mega-caption strong {
+    font-size: var(--typography-body2-fontSize);
+    font-weight: var(--typography-body2-weight-bold);
+  }
+
+  .dsx-mega-caption span {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+  }
+
+  .dsx-mega-open {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: var(--typography-label2-weight-bold);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .dsx-mega-open:hover {
+    background: var(--hover-fill);
+  }
+
   .dsx-tabs a:focus-visible,
   .dsx-brand:focus-visible,
   .dsx-icon-btn:focus-visible,
@@ -3973,6 +4151,10 @@
   }
 
   @media (max-width: 991px) {
+    .dsx-mega {
+      display: none;
+    }
+
     .dsx-topbar {
       height: auto;
       padding: 0;
@@ -4178,6 +4360,10 @@
     .dsx-fb-calc-target:active,
     .dsx-fb-calc-target[data-locked] {
       transform: none;
+    }
+
+    .dsx-mega {
+      animation: none;
     }
 
     .dsx-st-spinner,

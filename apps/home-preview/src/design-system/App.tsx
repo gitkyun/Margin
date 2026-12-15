@@ -6,6 +6,7 @@ import {
   useState,
   type CSSProperties,
   type ReactNode,
+  type Ref,
 } from "react";
 import {
   IconArrowLeft,
@@ -700,6 +701,7 @@ function Catalog() {
         isHome={isHome}
         onTab={(g) => go(g.entries[0].route)}
         onHome={() => go("overview")}
+        onGo={go}
         onSearch={() => setSearching(true)}
         dark={resolvedTheme === "dark"}
         onToggleTheme={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
@@ -806,6 +808,7 @@ function TopBar({
   isHome,
   onTab,
   onHome,
+  onGo,
   onSearch,
   dark,
   onToggleTheme,
@@ -814,12 +817,41 @@ function TopBar({
   isHome: boolean;
   onTab: (g: Group) => void;
   onHome: () => void;
+  onGo: (route: string) => void;
   onSearch: () => void;
   dark: boolean;
   onToggleTheme: () => void;
 }) {
   const [floating, setFloating] = useState(false);
   const [surfaceTone, setSurfaceTone] = useState<"auto" | "dark" | "light">("auto");
+  // 구역 미리보기: 데스크톱에서 구역 이름에 마우스를 올리거나 ↓ 키를 누르면 열려요.
+  const [menu, setMenu] = useState<GroupId | null>(null);
+  const closeTimer = useRef(0);
+  const tabsRef = useRef<HTMLElement>(null);
+  const megaRef = useRef<HTMLDivElement>(null);
+  const canPreview = () =>
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(min-width: 992px)").matches;
+  const openMenu = (id: GroupId) => {
+    window.clearTimeout(closeTimer.current);
+    if (canPreview()) setMenu(id);
+  };
+  const scheduleClose = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setMenu(null), 160);
+  };
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const tab = tabsRef.current?.querySelector<HTMLElement>(`[data-group="${menu}"]`);
+      setMenu(null);
+      tab?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menu]);
 
   useEffect(() => {
     let raf = 0;
@@ -851,12 +883,17 @@ function TopBar({
     sync();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
+    // 영상 구역이 줄어들며 색 표시를 바꾸면 스크롤이 멈춰 있어도 바로 다시 읽어요.
+    window.addEventListener("dsx-topbar-sync", onScroll);
     return () => {
       if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("dsx-topbar-sync", onScroll);
     };
   }, [isHome]);
+
+  const menuGroup = menu ? GROUPS.find((g) => g.id === menu) ?? null : null;
 
   return (
     <header
@@ -865,6 +902,7 @@ function TopBar({
       data-home={isHome || undefined}
       data-over-dark={surfaceTone === "dark" || undefined}
       data-over-light={surfaceTone === "light" || undefined}
+      data-menu-open={menuGroup ? true : undefined}
     >
       <div className="dsx-topbar-track">
         <span className="dsx-topbar-pill-bg" aria-hidden="true" />
@@ -883,14 +921,30 @@ function TopBar({
           </span>
         </a>
 
-        <nav className="dsx-tabs" aria-label="구역">
+        <nav ref={tabsRef} className="dsx-tabs" aria-label="구역">
           {GROUPS.map((g) => (
             <a
               key={g.id}
               href={`#/${g.entries[0].route}`}
+              data-group={g.id}
               aria-current={g.id === current ? "page" : undefined}
+              aria-haspopup="true"
+              aria-expanded={menu === g.id}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") openMenu(g.id);
+              }}
+              onPointerLeave={scheduleClose}
+              onKeyDown={(e) => {
+                if (e.key !== "ArrowDown") return;
+                e.preventDefault();
+                openMenu(g.id);
+                window.requestAnimationFrame(() =>
+                  megaRef.current?.querySelector<HTMLElement>(".dsx-mega-list a")?.focus(),
+                );
+              }}
               onClick={(e) => {
                 e.preventDefault();
+                setMenu(null);
                 onTab(g);
               }}
             >
@@ -925,7 +979,124 @@ function TopBar({
           </a>
         </div>
       </div>
+      {menuGroup ? (
+        <MegaPreview
+          key={menuGroup.id}
+          ref={megaRef}
+          group={menuGroup}
+          onEnter={() => window.clearTimeout(closeTimer.current)}
+          onLeave={scheduleClose}
+          onBlurOut={() => setMenu(null)}
+          onPick={(route) => {
+            setMenu(null);
+            onGo(route);
+          }}
+        />
+      ) : null}
     </header>
+  );
+}
+
+/**
+ * 구역 미리보기 패널: 왼쪽은 그 구역의 문서 목록, 오른쪽은 고른 문서의 실제 화면을 줄여 보여 줘요.
+ * 미리보기는 실제 문서 부품을 그대로 그리되 누르거나 초점이 가지 않게(inert) 막아요.
+ * 시작하기는 첫 화면 전체(영상·스크롤 연출)를 다시 그리지 않고 영상 첫 장면으로 대신해요.
+ */
+function MegaPreview({
+  ref,
+  group,
+  onEnter,
+  onLeave,
+  onBlurOut,
+  onPick,
+}: {
+  ref: Ref<HTMLDivElement>;
+  group: Group;
+  onEnter: () => void;
+  onLeave: () => void;
+  onBlurOut: () => void;
+  onPick: (route: string) => void;
+}) {
+  const sections = group.sections ?? [{ title: group.title, entries: group.entries }];
+  const [previewRoute, setPreviewRoute] = useState(group.entries[0].route);
+  const hoverTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+  const entry = group.entries.find((e) => e.route === previewRoute) ?? group.entries[0];
+  const showSoon = (route: string) => {
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setPreviewRoute(route), 70);
+  };
+
+  return (
+    <div
+      ref={ref}
+      className="dsx-mega"
+      data-group={group.id}
+      data-count={group.entries.length}
+      onPointerEnter={onEnter}
+      onPointerLeave={onLeave}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlurOut();
+      }}
+    >
+      <nav className="dsx-mega-list" aria-label={`${group.title} 문서 미리보기`}>
+        <p className="dsx-mega-eyebrow">
+          {group.title} · 문서 {group.entries.length}개
+        </p>
+        {sections.map((section) => (
+          <div className="dsx-mega-section" key={section.title}>
+            {group.sections ? <p className="dsx-mega-section-title">{section.title}</p> : null}
+            <ul>
+              {section.entries.map((e) => (
+                <li key={e.route}>
+                  <a
+                    href={`#/${e.route}`}
+                    data-active={e.route === entry.route || undefined}
+                    onPointerEnter={() => showSoon(e.route)}
+                    onFocus={() => setPreviewRoute(e.route)}
+                    onClick={(ev) => {
+                      ev.preventDefault();
+                      onPick(e.route);
+                    }}
+                  >
+                    {e.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="dsx-mega-preview">
+        <div className="dsx-mega-stage" inert aria-hidden="true">
+          {group.id === "start" ? (
+            <img className="dsx-mega-poster" src="/brand/padding-intro-poster.jpg" alt="" />
+          ) : (
+            <div className="dsx-mega-doc" data-wide={entry.wide || undefined} key={entry.route}>
+              {entry.render(() => {})}
+            </div>
+          )}
+        </div>
+        <div className="dsx-mega-caption">
+          <div>
+            <strong>{entry.title}</strong>
+            <span>{entry.description}</span>
+          </div>
+          <a
+            className="dsx-mega-open"
+            href={`#/${entry.route}`}
+            onClick={(ev) => {
+              ev.preventDefault();
+              onPick(entry.route);
+            }}
+          >
+            문서 열기
+            <IconArrowRight width={14} height={14} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </div>
   );
 }
 
