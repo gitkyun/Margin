@@ -79,7 +79,7 @@ import { DocTabsFrame } from "@/pages/docs/OpenTabs";
 import { isHomeEntry } from "@/lib/entry-route";
 import { isWorkspaceShellPath } from "@/lib/page-title";
 import { Button } from "@/components/ui/button";
-import { HomePage } from "@/pages/HomePage";
+import { FlowRoute, HomeRoute } from "@/variants/routes";
 import { LoginPage, ResearchSelectPage } from "@/pages/AuthPages";
 const WritingPage = lazy(() =>
   import("@/pages/WritingPage").then((m) => ({ default: m.WritingPage })),
@@ -210,7 +210,7 @@ function WorkspaceRoutes() {
             />
           ))}
           <Route path="/r/:researchId/assistant" element={<LegacyRedirect />} />
-          <Route path="/r/:researchId" element={<HomePage />} />
+          <Route path="/r/:researchId" element={<HomeRoute />} />
           {/* IA v2 0단계: 새 메뉴 주소는 지금 화면을 그대로 띄웁니다(10-build-plan §2). */}
           <Route path="/r/:researchId/docs" element={<DocsPage />} />
           <Route
@@ -234,7 +234,9 @@ function WorkspaceRoutes() {
             path="/r/:researchId/flow"
             element={
               <LegacyOr>
-                <PlanningPage />
+                <FlowRoute>
+                  <PlanningPage />
+                </FlowRoute>
               </LegacyOr>
             }
           />

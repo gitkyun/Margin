@@ -216,7 +216,7 @@ export function MeetingsPage() {
       });
       return;
     }
-    openCreate(pageParams.get("date") ?? undefined);
+    openCreate(pageParams.get("date") ?? undefined, pageParams.get("time") ?? undefined);
   }, [meetingId, researchId, pageParams]);
   /**
    * 즉석 녹음(07 3단계): 오늘 잡힌 미팅이 있으면 그 미팅에서, 없으면 오늘 날짜로 미팅을 바로 만들어
@@ -266,7 +266,7 @@ export function MeetingsPage() {
         (item) => item.id === meetingId && item.researchId === researchId,
       )
     : undefined;
-  function openCreate(explicitDate?: string) {
+  function openCreate(explicitDate?: string, explicitTime?: string) {
     createBase.current = recordBase(researchId);
     setTitle("");
     // 미팅 주기가 있으면 다음 차례를 미리 채워 둡니다(07 §1.3). 만들기는 사용자가 합니다.
@@ -280,7 +280,7 @@ export function MeetingsPage() {
         )
       : "";
     setDate(explicitDate ?? suggestedDate);
-    setTime(!explicitDate && cadence?.time ? cadence.time : "");
+    setTime(/^\d{2}:\d{2}$/.test(explicitTime ?? "") ? explicitTime! : !explicitDate && cadence?.time ? cadence.time : "");
     setCadenceSuggested(!explicitDate && Boolean(suggestedDate));
     form.setError(null);
     setCreating(true);

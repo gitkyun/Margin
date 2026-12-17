@@ -17,6 +17,8 @@ import { MarginToaster } from "./components/ui/toaster";
 import { NavigationGuardProvider } from "./lib/navigation-guard";
 import { installFormValidation } from "./lib/form-validation";
 import { installUiScale } from "./lib/ui-scale";
+import { installDesign } from "./variants/store";
+import { DesignSwitcher } from "./variants/DesignSwitcher";
 import "@montage-ui/core/theme.css";
 import "./styles.css";
 import "./design/tokens.css";
@@ -28,6 +30,8 @@ document.documentElement.lang = currentLang();
 const client = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
 });
+// 주소의 ?design= 을 라우터가 읽기 전에 처리합니다.
+installDesign();
 const router = createBrowserRouter([
   {
     path: "*",
@@ -52,6 +56,7 @@ createRoot(document.getElementById("root")!).render(
       <MotionConfig reducedMotion="user">
         <ThemeProvider>
           <RouterProvider router={router} />
+          <DesignSwitcher />
         </ThemeProvider>
       </MotionConfig>
     </QueryClientProvider>
