@@ -45,8 +45,13 @@ export function ClearCalendar() {
     const main = document.getElementById("main-content");
     return main && getComputedStyle(main).overflowY !== "visible" ? main : document.documentElement;
   }
+  /** 주 띠가 위에 붙었을 때의 아래 끝. 아직 붙기 전에도 붙은 뒤의 자리를 돌려줍니다. */
   function headHeight(): number {
-    return (feed.current?.previousElementSibling?.getBoundingClientRect().bottom ?? 0);
+    const head = feed.current?.previousElementSibling;
+    if (!(head instanceof HTMLElement)) return 0;
+    const view = scroller();
+    const top = view === document.documentElement ? 0 : view.getBoundingClientRect().top;
+    return top + (parseFloat(getComputedStyle(head).top) || 0) + head.offsetHeight;
   }
   function go(date: string, smooth = true) {
     setDay(date);
@@ -56,7 +61,8 @@ export function ClearCalendar() {
     const still = !smooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     going.current = Date.now() + (still ? 80 : 700);
     scroller().scrollBy({
-      top: element.getBoundingClientRect().top - headHeight(),
+      // 앞날의 칸 끝이 띠 바로 아래에 걸치지 않게 칸 사이 간격만큼 띄웁니다.
+      top: element.getBoundingClientRect().top - headHeight() - (parseFloat(getComputedStyle(feed.current!).rowGap) || 0),
       behavior: still ? "auto" : "smooth",
     });
   }
@@ -69,7 +75,7 @@ export function ClearCalendar() {
   useEffect(() => {
     const onScroll = () => {
       if (Date.now() < going.current) return;
-      const line = headHeight() + 4;
+      const line = headHeight() + 24;
       const sections = [...(feed.current?.querySelectorAll<HTMLElement>("[data-date]") ?? [])];
       const current = sections.filter((section) => section.getBoundingClientRect().top <= line).at(-1) ?? sections[0];
       if (current?.dataset.date) setDay(current.dataset.date);
@@ -104,6 +110,9 @@ export function ClearCalendar() {
               {t("오늘")}
             </Press>
           )}
+          <Link className="clear-chip" to={`${base}/flow`}>
+            {t("연구 단계")}
+          </Link>
           {canEdit && (
             <Link className="clear-cal-new" to={`${base}/meetings?new=1&date=${day}`}>
               {t("미팅 잡기")}

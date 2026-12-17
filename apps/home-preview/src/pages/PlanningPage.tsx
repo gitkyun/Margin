@@ -65,6 +65,7 @@ import { todayKey } from "@/lib/roadmap-plan";
 import { dDayLabel, daysUntil } from "@/lib/submission-countdown";
 import { BackLink } from "@/pages/student/shared";
 import { queryDown } from "@/design/responsive";
+import { useDesign } from "@/variants/store";
 
 /**
  * 캘린더 일정 색. FullCalendar v7은 color 하나로 막대·옅은 바탕을 만들고,
@@ -93,6 +94,7 @@ export function PlanningPage() {
     { data, save, saveResearch } = w,
     navigate = useNavigate(),
     [params, setParams] = useSearchParams();
+  const design = useDesign();
   // 시간 조율 탭은 미팅 목록의 '시간 조율' 보기로 옮겼습니다(07 §4).
   const tab = params.get("tab") === "calendar" ? "calendar" : "roadmap";
   const countdownDays = useMemo(() => {
@@ -178,7 +180,14 @@ export function PlanningPage() {
   return (
     <div className="experience-page">
       <PageHeader
-        back={<BackLink to={`/r/${researchId}`}>{t("홈")}</BackLink>}
+        back={
+          // 시안은 달력이 첫 줄 메뉴라, 단계 화면에서 한 단계 위는 달력입니다.
+          design === "base" ? (
+            <BackLink to={`/r/${researchId}`}>{t("홈")}</BackLink>
+          ) : (
+            <BackLink to={`/r/${researchId}/flow?tab=calendar`}>{t("달력")}</BackLink>
+          )
+        }
         title={t("연구 흐름")}
         description={
           countdown

@@ -6,6 +6,38 @@ html:root[data-design="desk"] {
   --desk-small: 0.75rem;
   --shadow-paper: none;
 }
+/* 밀도: 화면마다 따로 고치지 않고 글자·간격 토큰을 한 단계씩 줄입니다(휴대폰은 손가락 크기라 그대로). */
+@media (min-width: 768px) {
+  html:root[data-design="desk"] {
+    --typography-title2-fontSize: 1.25rem;
+    --typography-title2-lineHeight: 1.75rem;
+    --typography-title3-fontSize: 1.125rem;
+    --typography-title3-lineHeight: 1.5rem;
+    --typography-heading1-fontSize: 1.125rem;
+    --typography-heading1-lineHeight: 1.5rem;
+    --typography-heading2-fontSize: 1.0625rem;
+    --typography-heading2-lineHeight: 1.5rem;
+    --typography-headline1-fontSize: 0.9375rem;
+    --typography-headline1-lineHeight: 1.375rem;
+    --typography-headline2-fontSize: 0.875rem;
+    --typography-headline2-lineHeight: 1.25rem;
+    --typography-body1-fontSize: 0.875rem;
+    --typography-body1-lineHeight: 1.375rem;
+    --typography-body2-fontSize: 0.8125rem;
+    --typography-body2-lineHeight: 1.25rem;
+    --typography-label1-fontSize: 0.8125rem;
+    --typography-label1-lineHeight: 1.125rem;
+    --typography-label2-fontSize: 0.75rem;
+    --typography-label2-lineHeight: 1rem;
+    --spacing-40: calc(28px * var(--ui-scale));
+    --spacing-32: calc(22px * var(--ui-scale));
+    --spacing-24: calc(16px * var(--ui-scale));
+    --spacing-20: calc(14px * var(--ui-scale));
+    --spacing-16: calc(12px * var(--ui-scale));
+    --spacing-12: calc(9px * var(--ui-scale));
+    --spacing-8: calc(6px * var(--ui-scale));
+  }
+}
 
 @layer variants {
   html[data-design="desk"] .app-shell.ia-shell {
@@ -1129,6 +1161,10 @@ html:root[data-design="desk"] {
     }
     html[data-design="desk"] .ia-shell .ia-body {
       padding: 0 0 var(--dock-height, 0px);
+      background: var(--surface);
+    }
+    html[data-design="desk"] .meetings-frame {
+      --canvas: var(--surface);
     }
     html[data-design="desk"] .app-shell .main-shell {
       overflow: clip;
@@ -1198,6 +1234,7 @@ html:root[data-design="desk"] {
       border-right: 0;
     }
     .desk-week {
+      flex: none;
       height: calc(100dvh - 160px);
     }
     .desk-month-grid .desk-chip small {
@@ -1206,6 +1243,59 @@ html:root[data-design="desk"] {
     .desk-cal-nav button,
     .desk-seg button {
       height: 36px;
+    }
+  }
+}
+
+/* 시안 C의 다른 화면: 제목은 막대가 맡고, 목록은 사이드바가 맡습니다. */
+@layer variants {
+  @media (min-width: 768px) {
+    html[data-design="desk"] .meetings-frame[data-canvas-flush] > .meetings-layout {
+      gap: 0;
+    }
+    html[data-design="desk"] .meetings-frame[data-canvas-flush] > .meetings-layout:not([data-has-record]) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, calc(380px * var(--ui-scale)));
+    }
+    html[data-design="desk"] .meetings-layout:not([data-has-record]) > .record-list {
+      padding: var(--spacing-8) var(--spacing-12) var(--spacing-24);
+      border-right: 1px solid var(--line);
+    }
+    html[data-design="desk"] .meetings-layout:not([data-has-record]) .meetings-record-head {
+      display: none;
+    }
+    html[data-design="desk"] .meetings-frame[data-canvas-flush] .meetings-record {
+      padding: var(--spacing-16) var(--spacing-20) var(--spacing-32);
+    }
+    html[data-design="desk"] .page-header:not(.has-tabs) .page-title:not(.page-title-detail) {
+      font-size: var(--typography-title3-fontSize);
+      line-height: var(--typography-title3-lineHeight);
+    }
+    html[data-design="desk"] .desk-tabs ~ .ia-panel-tab .panel-toolbar {
+      display: block;
+      position: relative;
+    }
+    html[data-design="desk"] .desk-tabs ~ .ia-panel-tab .panel-head {
+      min-height: calc(40px * var(--ui-scale));
+      padding-block: 0;
+      justify-content: flex-end;
+    }
+    html[data-design="desk"] .desk-tabs ~ .ia-panel-tab .panel-toolbar > .panel-head {
+      position: absolute;
+      top: 0;
+      right: 0;
+      margin: calc(-1 * var(--spacing-8)) calc(-1 * var(--spacing-16)) 0 0;
+      background: none;
+    }
+    html[data-design="desk"] .desk-tabs ~ .ia-panel-tab .panel-toolbar > .panel-head > h2 + * {
+      order: 9;
+      margin-inline-end: 0;
+    }
+    /* 닫기는 본문 막대의 옆 창 단추가 맡습니다. */
+    html[data-design="desk"] .desk-tabs ~ .ia-panel-tab .ia-panel-close {
+      display: none;
+    }
+    html[data-design="desk"] .desk-tabs ~ .ia-panel-tab .panel-toolbar > .tasks-panel-tabs .margin-tabs-tab {
+      height: calc(40px * var(--ui-scale));
     }
   }
 }

@@ -241,7 +241,7 @@ export function useResearch(researchId: string) {
         if (task.dueDate === date) return;
         const saved = await save("tasks", { ...task, dueDate: date });
         toast.success(
-          date ? t("기한을 {date}로 바꿨어요.", { date: formatDate(date) }) : t("기한을 지웠어요."),
+          date ? t("기한을 바꿨어요. {date}", { date: formatDate(date) }) : t("기한을 지웠어요."),
           {
             duration: 6000,
             action: {
@@ -259,7 +259,7 @@ export function useResearch(researchId: string) {
         if (meeting.date === date && meeting.time === at) return;
         const saved = await save("meetings", { ...meeting, date, time: at });
         toast.success(
-          t("미팅을 {when}로 옮겼어요.", { when: meetingWhen({ ...meeting, date, time: at }) }),
+          t("미팅을 옮겼어요. {when}", { when: meetingWhen({ ...meeting, date, time: at }) }),
           {
             duration: 6000,
             action: {

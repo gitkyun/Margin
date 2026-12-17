@@ -185,3 +185,70 @@ html:root[data-design="desk"] {
     }
   }
 }
+
+/* ── 미팅: 시안 A·B는 목록과 한 건을 나란히 두지 않고 한 번에 한 화면, 시안 C는 사이드바가 목록을 대신합니다. ── */
+@layer variants {
+  @media (min-width: 768px) {
+    html:is([data-design="calm"], [data-design="clear"], [data-design="desk"]) .meetings-layout[data-has-record] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    html:is([data-design="calm"], [data-design="clear"], [data-design="desk"]) .meetings-layout[data-has-record] > .record-list {
+      display: none;
+    }
+    html:is([data-design="calm"], [data-design="clear"]) .meetings-layout[data-has-record] .record-list-toggle {
+      display: block;
+      margin-bottom: var(--spacing-12);
+    }
+    html:is([data-design="calm"], [data-design="clear"]) .meetings-frame[data-canvas-flush] > .meetings-layout:not([data-has-record]) {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      width: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    html:is([data-design="calm"], [data-design="clear"]) .meetings-layout:not([data-has-record]) > :is(.meetings-record, .record-list) {
+      flex: none;
+      width: 100%;
+      max-width: var(--vx-column);
+      margin-inline: auto;
+      overflow: visible;
+    }
+    html:is([data-design="calm"], [data-design="clear"]) .meetings-layout:not([data-has-record]) > .record-list {
+      order: 1;
+      padding-bottom: var(--spacing-64);
+    }
+    html:is([data-design="calm"], [data-design="clear"]) .meetings-layout:not([data-has-record]) .record-index-head h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  html:root[data-design="calm"] {
+    --vx-column: calc(680px * var(--ui-scale));
+  }
+  html:root[data-design="clear"] {
+    --vx-column: calc(640px * var(--ui-scale));
+  }
+  /* 떠 있는 창은 닫는 단추를 늘 보여 줍니다. */
+  .ia-shell:is([data-panel-form="inspector"], [data-panel-form="sheet"]) .margin-panel .panel-head .ia-panel-close {
+    opacity: 1;
+  }
+}
+
+/* 목록 안에서 바로 적는 칸은 그 줄의 폭을 다 씁니다. */
+@layer variants {
+  :is(.calm-add, .clear-add, .desk-add).is-open {
+    cursor: auto;
+  }
+  :is(.calm-add, .clear-add, .desk-add) .task-quick-add {
+    flex: 1;
+    min-width: 0;
+  }
+  :is(.calm-add, .clear-add, .desk-add) .task-quick-add input {
+    width: 100%;
+    max-width: none;
+  }
+}

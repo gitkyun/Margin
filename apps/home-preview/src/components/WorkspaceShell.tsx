@@ -660,6 +660,8 @@ export function WorkspaceShell({
     if (!floatingPanel || !panelVisible) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || event.repeat || event.isComposing) return;
+      // 입력칸의 Esc(적던 줄 닫기)는 그 칸이 먼저 씁니다.
+      if (event.target instanceof HTMLElement && event.target.matches("input, textarea, [contenteditable='true']")) return;
       const popup = Array.from(document.querySelectorAll(
         '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [aria-haspopup][aria-expanded="true"]',
       )).some((element) => element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
@@ -667,8 +669,9 @@ export function WorkspaceShell({
       event.preventDefault();
       dismissRef.current();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // 아이콘의 툴팁이 Esc를 먼저 가져가지 않게 앞 단계에서 받습니다.
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [floatingPanel, panelVisible]);
   // 시안을 바꾸면 앞 시안에서 열어 둔 창이 본문을 덮지 않게 닫습니다. 시트는 다른 화면으로 가도 닫습니다.
   const shownDesign = useRef(design);
@@ -678,7 +681,11 @@ export function WorkspaceShell({
     setDeskDrawer(false);
     if (floatingPanel) setRailTab(null);
   }, [design, floatingPanel]);
+  const sheetPath = useRef(location.pathname);
   useEffect(() => {
+    // 처음 들어온 화면은 주소의 ?panel=이 연 창일 수 있어 그대로 둡니다.
+    if (sheetPath.current === location.pathname) return;
+    sheetPath.current = location.pathname;
     if (panelForm === "sheet" && !phone) setRailTab(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);

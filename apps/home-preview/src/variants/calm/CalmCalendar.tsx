@@ -173,6 +173,9 @@ export function CalmCalendar() {
           <span>{month.slice(0, 4)}</span>
         </h1>
         <div className="calm-cal-actions">
+          <Link className="calm-text-button" to={`${base}/flow`}>
+            {t("연구 단계")}
+          </Link>
           {(selected !== today || month !== today.slice(0, 7)) && (
             <Press className="calm-text-button" onClick={() => choose(today)}>
               {t("오늘")}

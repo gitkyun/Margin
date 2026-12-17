@@ -42,6 +42,7 @@ html:root[data-design="clear"] {
     background: none;
     box-shadow: none;
     color: var(--text-tertiary);
+    font-size: 0.8125rem;
   }
 
   .clear-bar {
@@ -693,7 +694,7 @@ html:root[data-design="clear"] {
       border-radius: var(--radius-0);
     }
     html[data-design="clear"] .app-shell .main-shell:has(.clear-home, .clear-cal) > .workspace-content {
-      padding: 0 0 var(--spacing-40);
+      padding: 0 0 96px;
     }
     html[data-design="clear"] .main-shell > .preview-banner:not(.refresh-banner, .offline-banner) {
       justify-content: flex-start;
@@ -744,5 +745,58 @@ html:root[data-design="clear"] {
       right: var(--spacing-16);
       bottom: calc(80px + env(safe-area-inset-bottom) + var(--dock-height, 0px));
     }
+  }
+}
+
+/* 시안 B의 다른 화면: 흰 칸 하나를 가운데에 두고 글자를 한 단계 키웁니다. */
+html:root[data-design="clear"] {
+  --typography-body1-fontSize: 1.0625rem;
+  --typography-body1-lineHeight: 1.625rem;
+  --typography-body2-fontSize: 1rem;
+  --typography-body2-lineHeight: 1.5rem;
+  --typography-label1-fontSize: 0.9375rem;
+  --typography-label1-lineHeight: 1.375rem;
+  --typography-label2-fontSize: 0.875rem;
+  --typography-label2-lineHeight: 1.25rem;
+  --typography-caption1-fontSize: 0.8125rem;
+  --typography-caption1-lineHeight: 1.125rem;
+}
+@layer variants {
+  html[data-design="clear"] .main-shell :is(.page-title, .meetings-page-head) {
+    font-size: 1.75rem;
+    letter-spacing: -0.034em;
+    line-height: 1.34;
+  }
+  @media (min-width: 768px) {
+    html[data-design="clear"] .app-shell {
+      --radius-shell-paper: 20px;
+    }
+    html[data-design="clear"] .main-shell[data-surface="paper"]:not(:has([data-paper-flush], .docs-frame, .doc-tabs, .clear-cal)) {
+      width: 100%;
+      max-width: calc(920px * var(--ui-scale));
+      margin-inline: auto;
+    }
+    html[data-design="clear"] .ia-body:has(.meetings-frame) .main-shell {
+      width: 100%;
+      max-width: calc(1040px * var(--ui-scale));
+      margin-inline: auto;
+    }
+    html[data-design="clear"] .meetings-layout:not([data-has-record]) > :is(.meetings-record, .record-list) {
+      padding: var(--clear-gutter);
+      border-radius: var(--radius-shell-paper);
+      background: var(--surface);
+    }
+    html[data-design="clear"] .meetings-frame[data-canvas-flush] > .meetings-layout:not([data-has-record]) {
+      gap: var(--spacing-12);
+    }
+    html[data-design="clear"] .meetings-layout:not([data-has-record]) .record-line {
+      min-height: calc(68px * var(--ui-scale));
+      align-items: center;
+    }
+  }
+  html[data-design="clear"] .meetings-next-title {
+    font-size: 1.375rem;
+    letter-spacing: -0.026em;
+    line-height: 1.4;
   }
 }

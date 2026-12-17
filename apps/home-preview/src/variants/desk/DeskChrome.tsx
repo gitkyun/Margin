@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ResearchMenu } from "../ResearchMenu";
 import { SPRING_QUICK } from "../motion";
+import { useUiScale } from "../scale";
 import { activeMenu, variantMenus, variantTools, type ChromeProps } from "../nav";
 
 const WIDTH_KEY = "margin-desk-sidebar";
@@ -165,25 +166,26 @@ export function DeskSidebar(
   props: ChromeProps & { width: number; hidden: boolean; onWidth(width: number): void; onClose(): void },
 ) {
   const { phone, hidden, width, onClose } = props;
+  const scale = useUiScale();
   if (!props.researchId) return null;
   if (phone) return <Drawer open={!hidden} onClose={onClose}><SidebarBody {...props} /></Drawer>;
   return (
     <motion.div
       className="desk-side-frame"
       initial={false}
-      animate={{ width: hidden ? 0 : width }}
+      animate={{ width: hidden ? 0 : width * scale }}
       transition={SPRING_QUICK}
       inert={hidden}
     >
-      <nav className="desk-side" style={{ width }} aria-label={t("연구 탐색")}>
+      <nav className="desk-side" style={{ width: width * scale }} aria-label={t("연구 탐색")}>
         <SidebarBody {...props} />
       </nav>
-      {!hidden && <Splitter width={width} onWidth={props.onWidth} />}
+      {!hidden && <Splitter width={width} scale={scale} onWidth={props.onWidth} />}
     </motion.div>
   );
 }
 
-function Splitter({ width, onWidth }: { width: number; onWidth(width: number): void }) {
+function Splitter({ width, scale, onWidth }: { width: number; scale: number; onWidth(width: number): void }) {
   const from = useRef<{ x: number; width: number } | null>(null);
   return (
     <div
@@ -207,7 +209,7 @@ function Splitter({ width, onWidth }: { width: number; onWidth(width: number): v
         event.currentTarget.setPointerCapture(event.pointerId);
       }}
       onPointerMove={(event) => {
-        if (from.current) onWidth(from.current.width + event.clientX - from.current.x);
+        if (from.current) onWidth(Math.round(from.current.width + (event.clientX - from.current.x) / scale));
       }}
       onPointerUp={() => (from.current = null)}
       onPointerCancel={() => (from.current = null)}
