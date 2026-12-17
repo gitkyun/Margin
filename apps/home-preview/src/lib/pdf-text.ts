@@ -101,7 +101,7 @@ export async function readPDFPage(blob: Blob, page = 1) {
     const doc = await loading.promise;
     if (page < 1 || page > doc.numPages)
       throw new Error(
-        t("읽을 페이지를 1~{pages} 사이로 적어 주세요.", {
+        t("읽을 쪽을 1~{pages} 사이로 적어 주세요.", {
           pages: doc.numPages,
         }),
       );
@@ -111,7 +111,7 @@ export async function readPDFPage(blob: Blob, page = 1) {
     if (!text)
       throw new Error(
         t(
-          "이 페이지에는 읽을 수 있는 텍스트가 없어요. 다른 페이지를 고르거나 내용을 직접 적어 주세요.",
+          "지금 쪽에는 읽을 수 있는 글자가 없어요. 다른 쪽을 고르거나 내용을 직접 적어 주세요.",
         ),
       );
     return { text, pages: doc.numPages };

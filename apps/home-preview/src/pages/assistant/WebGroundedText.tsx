@@ -116,7 +116,7 @@ export function WebGroundedText({
       {!sources.length && (
         <p className="assistant-web-source-warning" role="status">
           {t(
-            "확인 가능한 웹 출처가 반환되지 않았어요. 최신 사실은 직접 확인해 주세요.",
+            "확인할 수 있는 웹 출처를 찾지 못했어요. 최신 사실은 직접 확인해 주세요.",
           )}
         </p>
       )}

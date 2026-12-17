@@ -92,11 +92,11 @@ describe("Button on Montage", () => {
 
   it("keeps an explicit aria-label", () => {
     render(
-      <Button variant="ghost" size="icon-sm" aria-label="다음 페이지">
+      <Button variant="ghost" size="icon-sm" aria-label="다음 쪽">
         <svg aria-hidden="true" />
       </Button>,
     );
-    expect(screen.getByRole("button", { name: "다음 페이지" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "다음 쪽" })).toBeTruthy();
   });
 
   it("renders asChild links as links without a button type", () => {

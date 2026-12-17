@@ -148,7 +148,7 @@ function ProjectInvitesForTarget({
           <p className="settings-note">
             {role === "advisor"
               ? t(
-                  "지도교수는 마진 계정만 열려요. 연구 기록은 보이지 않고, 검토를 요청한 항목과 연구 방향만 볼 수 있어요.",
+                  "지도교수에게는 이 연구 기록이 보이지 않아요. 검토를 요청한 항목과 연구 방향만 볼 수 있어요.",
                 )
               : t(
                   "공동연구자는 이 연구의 공동 기록을 함께 보고 편집해요. 아직 가입하지 않은 사람도 초대할 수 있어요.",
@@ -195,7 +195,7 @@ function ProjectInvitesForTarget({
             <p>
               {latest.renewed
                 ? t(
-                    "전에 만든 링크는 더 열리지 않아요. 새 링크를 복사해 직접 전달해 주세요.",
+                    "전에 만든 링크는 더 이상 열리지 않아요. 새 링크를 복사해 직접 전달해 주세요.",
                   )
                 : t(
                     "링크를 복사해 직접 전달해 주세요. 이 이메일로 로그인해야 수락할 수 있어요.",
@@ -298,7 +298,7 @@ function ProjectInvitesForTarget({
                         if (
                           !(await confirm({
                             title: t(
-                              "{email}님의 초대를 취소할까요? 전달한 링크는 더 열리지 않아요.",
+                              "{email}님의 초대를 취소할까요? 전달한 링크는 더 이상 열리지 않아요.",
                               { email: invite.email },
                             ),
                             confirmLabel: t("초대 취소"),

@@ -108,7 +108,7 @@ export function UncitedSection({
         run.signal,
       );
       if (run.signal.aborted) return;
-      if (!found) throw new Error(t("인용 점검 결과를 받지 못했어요."));
+      if (!found) throw new Error(t("인용 점검 결과를 받지 못했어요. 다시 시도해 주세요."));
       // 기존 비공개 인용 점검 레코드의 계약을 유지하며, 별도 결과라는 표식을 둡니다.
       const record: CitationCheck = {
         ...recordBase(document.researchId),
@@ -137,7 +137,7 @@ export function UncitedSection({
     } catch (caught) {
       if (!run.signal.aborted)
         setError(
-          (caught as Error).message || t("인용 점검 결과를 받지 못했어요."),
+          (caught as Error).message || t("인용 점검 결과를 받지 못했어요. 다시 시도해 주세요."),
         );
     } finally {
       controller.current = null;

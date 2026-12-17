@@ -29,7 +29,7 @@ test("예전 월별 보기 주소에서 날짜가 없는 단계를 편집하고 
   ).toBeVisible();
   await page.goto(base + "/meetings");
   // 시안 A: 연구 달력은 회차 목록 머리의 보기 메뉴(거르기 단추) 안에 있어요.
-  await page.getByRole("button", { name: "기록 보기 고르기" }).click();
+  await page.getByRole("button", { name: "기록 보기 방식" }).click();
   await page.getByRole("menuitem", { name: "연구 달력 보기" }).click();
   await expect(page).toHaveURL(/\/flow\?tab=calendar$/);
   await expect(page.locator(".rms-calendar")).toBeVisible();
@@ -204,7 +204,7 @@ test("회차 목록 보관함은 종류·취소 보기와 섞이지 않고, 다�
   await page.goto(base + "/meetings?archived=1&type=review&cancelled=1");
   await expect(page.locator(".record-list-archived-head")).toBeVisible();
   await expect(page.locator(".record-list-chip")).toHaveCount(0);
-  const view = page.getByRole("button", { name: "기록 보기 고르기" });
+  const view = page.getByRole("button", { name: "기록 보기 방식" });
   await expect(view).toHaveAttribute("data-active", "true");
   await view.click();
   await page.getByRole("menuitemradio", { name: /검토 요청/ }).click();

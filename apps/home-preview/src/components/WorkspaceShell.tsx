@@ -895,7 +895,7 @@ export function WorkspaceShell({
             <aside
               id="margin-panel"
               className="margin-panel"
-              aria-label={detailOpen ? t("항목 상세") : t("사이드 창")}
+              aria-label={detailOpen ? t("항목 상세") : t("옆 창")}
               tabIndex={-1}
             >
               {panelForm === "sheet" && <span className="vx-grabber" aria-hidden="true" />}

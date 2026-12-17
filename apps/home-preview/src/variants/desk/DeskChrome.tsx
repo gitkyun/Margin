@@ -409,15 +409,11 @@ export function DeskStatus({ data, researchId, userId, preview }: ChromeProps) {
         {t("남은 할 일 {count}", { count: myRemainingTasks(data, researchId, userId).length })}
       </Link>
       <span>{t("여쭤볼 질문 {count}", { count: questions })}</span>
-      <span className="desk-status-end">
-        {preview ? (
-          <>
-            {t("미리보기 · 이 브라우저에만 저장돼요.")} <Link to="/login">{t("로그인 화면으로")}</Link>
-          </>
-        ) : (
-          t("변경 내용은 바로 저장돼요.")
-        )}
-      </span>
+      {preview && (
+        <span className="desk-status-end">
+          {t("미리보기 · 이 브라우저에만 저장돼요.")} <Link to="/login">{t("로그인 화면으로")}</Link>
+        </span>
+      )}
     </footer>
   );
 }

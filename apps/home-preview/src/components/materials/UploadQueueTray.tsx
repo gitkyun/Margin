@@ -134,7 +134,7 @@ export function UploadQueueTray() {
                   size="sm"
                   onClick={retryAllFailed}
                 >
-                  {t("실패 재시도")}
+                  {t("실패한 파일 다시 올리기")}
                 </Button>
               )}
               <Button

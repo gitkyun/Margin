@@ -598,7 +598,7 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   const body = page.locator(".rms-document-editor");
   await body.fill("비교 기준과 출처를 표에 함께 적었습니다.");
   const saveStatus = page.locator(".editor-save");
-  await expect(saveStatus).toContainText("저장하지 않은 변경");
+  await expect(saveStatus).toContainText("저장하지 않은 내용");
   await page.keyboard.press("Control+s");
   await expect(saveStatus).toContainText("저장됨");
   await page.reload();

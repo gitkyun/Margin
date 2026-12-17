@@ -1848,7 +1848,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 <SelectionToolbar
                   anchor={memoSelection.anchor}
                   onDismiss={memoSelection.clear}
-                  label={t("고른 메모로 만들기")}
+                  label={t("고른 메모로 기록 만들기")}
                   actions={[
                     {
                       key: "mark",

@@ -160,7 +160,7 @@ function WithPageLinks({
         key={index}
         type="button"
         className="review-page-link"
-        aria-label={t("{text}, PDF {page}페이지로 이동", {
+        aria-label={t("{text}, PDF {page}쪽으로 이동", {
           text: segment.text,
           page: segment.page,
         })}
@@ -1816,7 +1816,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       <span className="meta">
                         {response.userId === user.id
                           ? t("내가 남긴 응답")
-                          : t("교수가 남긴 응답")}{" "}
+                          : t("교수님이 남긴 응답")}{" "}
                         · {timeText(response.updatedAt)}
                       </span>
                       {response.comment && <p>{response.comment}</p>}
@@ -1852,7 +1852,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                               to={`/r/${request.researchId}/results/${privateResult.id}`}
                               state={back(request.title)}
                             >
-                              {t("수정 결과에서 고치기")}
+                              {t("수정 결과 편집")}
                               <Icon name="arrow-right" size={14} />
                             </Link>
                           </Button>
@@ -2389,7 +2389,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     const confirmed = await askConfirm({
                       title: t("검토 공유를 중지할까요?"),
                       description: t(
-                        "{email} 계정은 검토를 열 수 없게 돼요. 보낸 내용과 응답은 남아요.",
+                        "{email} 계정에서는 더 이상 검토를 열 수 없어요. 보낸 내용과 응답은 남아요.",
                         { email: request.professorEmail },
                       ),
                       confirmLabel: t("공유 중지"),
@@ -2479,7 +2479,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           to={`/r/${request.researchId}/results/${privateResult.id}`}
                           state={back(request.title)}
                         >
-                          {t("수정 결과에서 고치기")}
+                          {t("수정 결과 편집")}
                           <Icon name="arrow-right" size={14} />
                         </Link>
                       </Button>
@@ -2522,7 +2522,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       to={`/r/${request.researchId}/results/${privateResult.id}`}
                       state={back(request.title)}
                     >
-                      {t("수정 결과에서 고치기")}
+                      {t("수정 결과 편집")}
                       <Icon name="arrow-right" size={14} />
                     </TextLink>
                   )}

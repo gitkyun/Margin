@@ -263,7 +263,7 @@ export function PlanningPage() {
                     }}
                   >
                     <Icon name="calendar" variant="fill" size={16} />
-                    {t("균등 배분 초안")}
+                    {t("기간 똑같이 나누기")}
                   </Button>
                 ) : (
                   <Button

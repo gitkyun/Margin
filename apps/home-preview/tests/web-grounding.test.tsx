@@ -67,7 +67,7 @@ it("does not invent a web citation when Google returned no sources", () => {
     />,
   );
   expect(screen.getByRole("status").textContent).toContain(
-    "웹 출처가 반환되지 않았어요",
+    "웹 출처를 찾지 못했어요",
   );
   expect(container.querySelector("[data-citation-chip]")).toBeNull();
 });

@@ -164,7 +164,7 @@ export function SortableList<T>({
     setOrder(next);
     void commit(
       next,
-      t("{name}을(를) {position}번째로 옮겼어요.", {
+      t("{name}, {position}번째로 옮겼어요.", {
         name: itemName(next[to]),
         position: to + 1,
       }),

@@ -141,7 +141,7 @@ export function RoadmapProposalDialog({
           : dateProblem
             ? t("투고일을 다시 확인해 주세요.")
             : even && !unfinished.length
-              ? t("끝나지 않은 단계가 없어 나눌 단계가 없어요.")
+              ? t("남은 단계가 없어 기간을 나눌 수 없어요.")
               : "";
   const requestHint = useDisabledReason(requestReason);
 
@@ -159,7 +159,7 @@ export function RoadmapProposalDialog({
     : !proposal.stages.length
       ? t("적용할 단계가 없어요.")
       : stageProblems.some(Boolean)
-        ? t("날짜나 이름에 고칠 곳이 있어요.")
+        ? t("날짜나 이름에 고칠 곳이 있어요. 표시된 칸을 확인해 주세요.")
         : "";
   const applyHint = useDisabledReason(applyReason);
 
@@ -315,7 +315,7 @@ export function RoadmapProposalDialog({
       <DialogContent className="rms-dialog wide-dialog roadmap-proposal">
         <DialogHeader>
           <DialogTitle>
-            {even ? t("균등 배분 초안 만들기") : t("투고일로 계획 제안받기")}
+            {even ? t("기간 똑같이 나누기") : t("투고일로 계획 제안받기")}
           </DialogTitle>
           <DialogDescription>
             {even

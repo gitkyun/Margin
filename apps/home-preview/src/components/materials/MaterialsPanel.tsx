@@ -154,7 +154,7 @@ export function MaterialsPanel({
     if (!canFetchPdf(existing)) return;
     return async (_, signal) => {
       if (fetchingPdf.current) {
-        toast.info(t("다른 열린 원문을 가져오는 중이에요."));
+        toast.info(t("다른 공개 원문을 가져오는 중이에요."));
         return;
       }
       fetchingPdf.current = true;

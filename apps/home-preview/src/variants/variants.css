@@ -136,11 +136,11 @@ html:root[data-design="desk"] {
     z-index: var(--z-sheet);
     height: auto;
     margin: 0;
-    transition: visibility 0s;
+    transition: none;
   }
   .ia-shell:is([data-panel-form="inspector"], [data-panel-form="sheet"]) .ia-panel-frame.is-closed {
     visibility: hidden;
-    transition: visibility 0s linear var(--motion-duration-page);
+    transition: visibility var(--motion-duration-page) step-end;
   }
   .ia-shell:is([data-panel-form="inspector"], [data-panel-form="sheet"]) .ia-panel-viewport {
     position: absolute;
@@ -172,7 +172,7 @@ html:root[data-design="desk"] {
     margin-inline: auto;
   }
   .ia-shell[data-panel-form="sheet"] .ia-panel-viewport {
-    border-radius: var(--vx-sheet-radius, var(--radius-16)) var(--vx-sheet-radius, var(--radius-16)) var(--radius-0) var(--radius-0);
+    border-radius: var(--radius-24) var(--radius-24) var(--radius-0) var(--radius-0);
     background: var(--surface);
     box-shadow: var(--shadow-s3);
   }

@@ -577,7 +577,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       }
       baseRef.current = value;
       setBase(value);
-      // 저장하는 동안 제목이나 본문을 더 고쳤으면 '저장하지 않은 변경'으로 남겨 다음 자동 저장이 맡아요.
+      // 저장하는 동안 제목이나 본문을 더 고쳤으면 '저장하지 않은 내용'으로 남겨 다음 자동 저장이 맡아요.
       const unchangedBody =
         titleRef.current.trim() === inputTitle &&
         JSON.stringify(editor.getJSON()) === JSON.stringify(inputContent);

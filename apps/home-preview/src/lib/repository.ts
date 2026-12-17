@@ -266,7 +266,7 @@ export async function getFile(
       const response = await fetch(version.storagePath);
       if (!response.ok)
         throw new Error(
-          t("가상 PDF를 불러오지 못했어요. 새로고침한 뒤 다시 열어 주세요."),
+          t("미리보기 PDF를 불러오지 못했어요. 새로고침한 뒤 다시 열어 주세요."),
         );
       return response.blob();
     }

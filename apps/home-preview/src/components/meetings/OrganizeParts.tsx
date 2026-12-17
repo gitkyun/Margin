@@ -211,7 +211,7 @@ export function SummaryBody({
       meeting.visibility === "shared" &&
       !(await confirm({
         title: t("공동연구자도 이 요약을 볼 수 있어요."),
-        description: t("전사문에만 있던 내용이 담길 수 있어요."),
+        description: t("받아쓴 글에만 있던 내용이 담길 수 있어요."),
         confirmLabel: t("저장"),
       }))
     )
@@ -262,8 +262,8 @@ export function SummaryBody({
     </Button>
   );
   const sendNote = organize.hasMyRecording
-    ? t("이 기록의 메모와 내 전사문으로 요약하고 할 일 후보를 찾아요.")
-    : t("이 기록의 메모로 요약하고 할 일 후보를 찾아요.");
+    ? t("이 기록의 메모와 내가 받아쓴 글로 요약하고 할 일 제안을 찾아요.")
+    : t("이 기록의 메모로 요약하고 할 일 제안을 찾아요.");
 
   return (
     <>
@@ -566,7 +566,7 @@ export function SuggestionRows({
       </div>
       {merged > 0 && (
         <p className="record-side-note">
-          {t("같은 원문에서 나온 같은 제안은 하나로 합쳤어요(겹친 {count}개)", {
+          {t("같은 원문에서 겹친 제안 {count}개는 하나로 합쳤어요.", {
             count: merged,
           })}
         </p>
@@ -595,7 +595,7 @@ export function SuggestionRows({
               {c.candidate.sourceQuote && (
                 <small className="organize-quote">
                   {c.candidate.sourceKind === "transcript"
-                    ? t("내 전사문")
+                    ? t("내가 받아쓴 글")
                     : t("메모")}
                   {": "}“{c.candidate.sourceQuote}”
                 </small>
@@ -632,7 +632,7 @@ export function SuggestionRows({
           >
             {expanded
               ? t("접기")
-              : t("더 보기 ({count}개 더)", { count: hiddenCount })}
+              : t("{count}개 더 보기", { count: hiddenCount })}
           </Button>
         )}
       </div>

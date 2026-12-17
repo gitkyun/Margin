@@ -287,8 +287,8 @@ export function RecordList({
                     variant="ghost"
                     size="icon-sm"
                     className="record-list-view"
-                    aria-label={t("기록 보기 고르기")}
-                    title={t("기록 보기 고르기")}
+                    aria-label={t("기록 보기 방식")}
+                    title={t("기록 보기 방식")}
                     data-active={filter !== "all" || showCancelled || showArchived || undefined}
                   >
                     <Icon name="filter" size={18} />

@@ -287,7 +287,7 @@ export function ResultEditorDialog({
                         value ? { ...value, location } : value,
                       )
                     }
-                    placeholder={t("예: 4페이지 표 2, 2장 마지막 문단")}
+                    placeholder={t("예: 4쪽 표 2, 2장 마지막 문단")}
                   />
                 </>
               )}

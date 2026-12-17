@@ -148,7 +148,7 @@ export function ReferenceLookup({
       )}
       <form className="reference-stack" onSubmit={lookup}>
         <FormField
-          label={method === "doi" ? t("DOI 또는 주소") : t("논문 제목")}
+          label={method === "doi" ? t("DOI 또는 링크") : t("논문 제목")}
         >
           <Input
             value={input}
@@ -175,7 +175,7 @@ export function ReferenceLookup({
         </div>
       )}
       {works?.length === 0 && (
-        <p role="status">{t("서지 정보를 찾지 못했어요.")}</p>
+        <p role="status">{t("서지 정보를 찾지 못했어요. 제목이나 DOI를 확인해 주세요.")}</p>
       )}
       {works && works.length > 0 && !selected && (
         <>

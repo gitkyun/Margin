@@ -163,7 +163,7 @@ export function PaperTranslateSidePanel({
       );
       const answer = result.answer?.trim();
       if (!answer) {
-        throw new Error(t("번역문과 요약을 만들지 못했어요."));
+        throw new Error(t("번역문과 요약을 만들지 못했어요. 다시 시도해 주세요."));
       }
       setResults((prev) => ({ ...prev, [key]: answer }));
       void refresh().catch(() => undefined);

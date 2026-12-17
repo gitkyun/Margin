@@ -289,7 +289,7 @@ describe("ComparisonView 자동 채우기 동시 편집 회귀", () => {
     fireEvent.click(screen.getByRole("button", { name: "칸 채우기 · 1편" }));
     await waitFor(() => expect(mocks.executeAI).toHaveBeenCalledTimes(1));
 
-    fireEvent.click(screen.getByRole("button", { name: "연구 목적 열 고치기" }));
+    fireEvent.click(screen.getByRole("button", { name: "연구 목적 열 편집" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("무엇을 적을지"), {
       target: { value: "핵심 가설만 한 줄로 요약" },
@@ -346,7 +346,7 @@ describe("ComparisonView 자동 채우기 동시 편집 회귀", () => {
     fireEvent.click(screen.getByRole("button", { name: "칸 채우기 · 1편" }));
     await waitFor(() => expect(mocks.executeAI).toHaveBeenCalledTimes(1));
 
-    fireEvent.click(screen.getByRole("button", { name: "연구 질문 열 고치기" }));
+    fireEvent.click(screen.getByRole("button", { name: "연구 질문 열 편집" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "열 삭제" }));
 
@@ -416,7 +416,7 @@ describe("ComparisonView 자동 채우기 동시 편집 회귀", () => {
     await waitFor(() => expect(mocks.executeAI).toHaveBeenCalledTimes(1));
 
     // k2 지시 변경
-    fireEvent.click(screen.getByRole("button", { name: "연구 질문 열 고치기" }));
+    fireEvent.click(screen.getByRole("button", { name: "연구 질문 열 편집" }));
     const editDialog = await screen.findByRole("dialog");
     fireEvent.change(within(editDialog).getByLabelText("무엇을 적을지"), {
       target: { value: "바뀐 질문 지시" },
@@ -429,7 +429,7 @@ describe("ComparisonView 자동 채우기 동시 편집 회귀", () => {
     );
 
     // k3 열 삭제
-    fireEvent.click(screen.getByRole("button", { name: "연구 방법 열 고치기" }));
+    fireEvent.click(screen.getByRole("button", { name: "연구 방법 열 편집" }));
     const deleteDialog = await screen.findByRole("dialog");
     fireEvent.click(within(deleteDialog).getByRole("button", { name: "열 삭제" }));
     await waitFor(() =>

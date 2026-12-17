@@ -313,7 +313,7 @@ function PdfPageCanvas({
     >
       <canvas
         ref={canvasRef}
-        aria-label={t("{fileName}, {page}페이지", {
+        aria-label={t("{fileName}, {page}쪽", {
           fileName,
           page: pageNumber,
         })}
@@ -738,7 +738,7 @@ export function PdfViewer({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={t("이전 페이지")}
+              aria-label={t("이전 쪽")}
               ref={prevButton}
               disabled={!doc || page <= 1}
               onClick={() => {
@@ -759,7 +759,7 @@ export function PdfViewer({
                 type="text"
                 inputMode="numeric"
                 className="pdf-page-input"
-                aria-label={t("이동할 페이지")}
+                aria-label={t("이동할 쪽")}
                 value={pageInput}
                 disabled={!doc}
                 onChange={(e) =>
@@ -778,7 +778,7 @@ export function PdfViewer({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={t("다음 페이지")}
+              aria-label={t("다음 쪽")}
               ref={nextButton}
               disabled={!doc || page >= doc.numPages}
               onClick={() => {
@@ -991,7 +991,7 @@ export function PdfViewer({
       </div>
 
       {doc && (
-        <Disclosure className="pdf-text" summary={t("이 페이지 텍스트 보기")}>
+        <Disclosure className="pdf-text" summary={t("지금 쪽의 글 보기")}>
           <div className="pdf-text-head">
             <small>
               {t(
@@ -1008,7 +1008,7 @@ export function PdfViewer({
             </Button>
           </div>
           {!pageTexts[page] ? (
-            <p>{t("텍스트를 읽고 있어요.")}</p>
+            <p>{t("글을 읽고 있어요.")}</p>
           ) : pageTexts[page].status === "failed" ? (
             <p role="alert">
               {t(

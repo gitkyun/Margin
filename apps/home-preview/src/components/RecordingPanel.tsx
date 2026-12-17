@@ -309,7 +309,7 @@ function RecordingPanelView({
       if (request.signal.aborted) return;
       const text = result.answer?.trim();
       if (!text) {
-        toast.error(t("AI가 다듬은 글을 받지 못했어요."));
+        toast.error(t("AI가 다듬은 글을 받지 못했어요. 다시 시도해 주세요."));
         return;
       }
       recorder.setTranscript(text);
@@ -453,7 +453,7 @@ function RecordingPanelView({
                 "공동연구자는 음성만 들을 수 있어요. 받아쓴 글은 나만 봐요.",
               )
             : t(
-                "공동연구자가 녹음을 들을 수 없게 돼요.",
+                "공동연구자가 더 이상 녹음을 들을 수 없어요.",
               ),
         confirmLabel:
           nextVisibility === "shared" ? t("음성 공유") : t("음성 공유 중지"),

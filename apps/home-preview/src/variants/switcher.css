@@ -56,7 +56,7 @@
     position: absolute;
     inset: 0;
     border-radius: var(--radius-8);
-    background: rgba(var(--semantic-foreground-neutral-inverse-rgb), 0.2);
+    background: color-mix(in srgb, var(--semantic-foreground-neutral-inverse) 20%, transparent);
   }
   .design-switcher button span {
     position: relative;

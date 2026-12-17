@@ -139,7 +139,7 @@ export function assistantStarters(
   if (records < 2)
     add({
       id: "upload",
-      label: t("파일을 올려 읽게 하기"),
+      label: t("파일 올려서 요약받기"),
       mode: "read_material",
       prompt: t("첨부한 파일을 읽고 요약해 줘"),
     });

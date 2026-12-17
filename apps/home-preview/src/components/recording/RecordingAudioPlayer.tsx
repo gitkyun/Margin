@@ -170,7 +170,7 @@ export function RecordingAudioPlayer({
         setErrorText(t("이 브라우저에서 재생할 수 없는 음성 형식이에요."));
       } else {
         setPlaying(false);
-        setErrorText(msg || t("음성을 재생하지 못했어요."));
+        setErrorText(msg || t("음성을 재생하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
       }
     } finally {
       setLoading(false);

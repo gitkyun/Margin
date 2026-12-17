@@ -69,7 +69,7 @@ export function OpenPdfAction({
         setError(
           error instanceof ScholarRequestError
             ? error.message
-            : t("열린 원문을 가져오지 못했어요. 다시 시도해 주세요."),
+            : t("공개 원문을 가져오지 못했어요. 다시 시도해 주세요."),
         );
     } finally {
       request.current = null;
@@ -85,7 +85,7 @@ export function OpenPdfAction({
         disabled={disabled || busy}
         onClick={() => void getPdf()}
       >
-        {busy ? t("열린 원문을 가져오는 중") : t("열린 원문 가져오기")}
+        {busy ? t("공개 원문을 가져오는 중") : t("공개 원문 가져오기")}
       </Button>
       {link && (
         <div className="reference-stack">

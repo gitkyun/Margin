@@ -218,7 +218,7 @@ export function FeedbackHandled({
         >
           <p className="editor-feedback-note">
             {t(
-              "학생이 표시한 처리 상태를 센 수예요. 교수 응답은 피드백 상세에서 따로 보여요.",
+              "학생이 표시한 진행 상태를 센 수예요. 교수 응답은 피드백 상세에서 따로 보여요.",
             )}
           </p>
           <ul>

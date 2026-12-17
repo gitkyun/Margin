@@ -113,14 +113,14 @@ export function SideRail({
       {onTogglePanel && (
         <div className="ia-rail-push">
           <Hint
-            label={panelOpen ? t("사이드 창 접기") : t("사이드 창 펼치기")}
+            label={panelOpen ? t("옆 창 접기") : t("옆 창 펼치기")}
             position={side === "left" ? "right-center" : "left-center"}
           >
             <button
               type="button"
               className="ia-rail-item ia-rail-push-button"
               aria-label={
-                panelOpen ? t("사이드 창 접기") : t("사이드 창 펼치기")
+                panelOpen ? t("옆 창 접기") : t("옆 창 펼치기")
               }
               aria-expanded={panelOpen}
               aria-controls="margin-panel"

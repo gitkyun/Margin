@@ -135,14 +135,14 @@ test("아이콘 줄 맨 위 밀기 버튼으로 사이드 창을 접고 다시 �
     panel.getByRole("button", { name: "할 일 창 닫기" }),
   ).toBeVisible();
 
-  await rail.getByRole("button", { name: "사이드 창 접기" }).click();
+  await rail.getByRole("button", { name: "옆 창 접기" }).click();
   await expect(panel).toBeHidden();
   const mainWidth = await page
     .locator(".main-shell")
     .evaluate((el) => el.getBoundingClientRect().width);
   expect(mainWidth).toBeGreaterThan(1300);
 
-  await rail.getByRole("button", { name: "사이드 창 펼치기" }).click();
+  await rail.getByRole("button", { name: "옆 창 펼치기" }).click();
   await expect(panel).toBeVisible();
   await expect(tasks).toHaveAttribute("aria-pressed", "true");
 });

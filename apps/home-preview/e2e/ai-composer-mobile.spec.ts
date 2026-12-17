@@ -119,7 +119,7 @@ for (const [w, h] of [[390, 844], [320, 700], [390, 500]]) {
       return { compBottom: Math.round(c.bottom), dockTop: Math.round(d.top) };
     });
     expect(g.compBottom, "컴포저 하단이 Dock 아래로 내려감").toBeLessThanOrEqual(g.dockTop);
-    const attach = "[data-kokonut-composer] button[aria-label='첨부 및 입력 도구 열기']";
+    const attach = "[data-kokonut-composer] button[aria-label='첨부와 입력 도구 열기']";
     const model = "[data-kokonut-composer] [role='combobox'][aria-label^='AI 모델']";
     const send = "[data-kokonut-composer] button[aria-label='질문 보내기']";
     expect(await reachable(page, attach)).toBe("ok");

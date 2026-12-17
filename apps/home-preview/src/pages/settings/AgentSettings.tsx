@@ -57,7 +57,7 @@ export function AgentSettings({
   async function save() {
     const patch = agentPreferencePatch(draft);
     if (!(await persist(patch))) {
-      toast.error(t("도우미 설정을 저장하지 못했어요. 다시 시도해 주세요."));
+      toast.error(t("연구 도우미 설정을 저장하지 못했어요. 다시 시도해 주세요."));
       return;
     }
     setPrefs({ ...prefs, ...patch });

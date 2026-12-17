@@ -26,7 +26,7 @@ export function CalmHome() {
   if (!research) return <EmptyState title={t("연구를 찾을 수 없어요")} />;
   const lead = leadAction(model);
   const title = !next
-    ? t("다음 미팅을 잡아 볼까요")
+    ? t("다음 미팅이 아직 없어요")
     : days === null
       ? next.title
       : days <= 0

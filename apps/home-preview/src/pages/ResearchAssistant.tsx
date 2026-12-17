@@ -1028,7 +1028,7 @@ export function ResearchAssistant({
       ? [
           {
             doing: t("웹 검색 응답을 기다리고 있어요"),
-            done: t("웹 검색 모드 답변 받음"),
+            done: t("웹 검색으로 답변 받음"),
           },
         ]
       : assistantSteps({
@@ -1225,7 +1225,7 @@ export function ResearchAssistant({
     if (missing.length) {
       setError(
         t(
-          "‘{title}’에서 보낸 부분을 찾지 못했어요. 칩을 빼거나 다시 놓은 뒤 보내 주세요.",
+          "‘{title}’에서 보낸 부분을 찾지 못했어요. 붙인 기록을 빼거나 다시 붙인 뒤 보내 주세요.",
           { title: missing[0].title },
         ),
       );
@@ -1444,7 +1444,7 @@ export function ResearchAssistant({
       );
     } else if (succeededIds.length > 0 && failed.length > 0) {
       toast.info(
-        t("{ok}개는 저장했고, {fail}개는 실패했어요.", {
+        t("{ok}개는 저장했고, {fail}개는 저장하지 못했어요.", {
           ok: succeededIds.length,
           fail: failed.length,
         }),
@@ -2606,7 +2606,7 @@ export function ResearchAssistant({
                 </h3>
                 <p>
                   {context.text?.trim() ||
-                    t("이 근거의 본문은 대화에 보존되지 않았어요.")}
+                    t("이 근거의 본문은 대화에 저장되지 않았어요.")}
                 </p>
               </section>
             ))}

@@ -107,7 +107,7 @@ export function PollCreate({
           <DialogTitle>{t("미팅 시간 조율")}</DialogTitle>
           <DialogDescription>
             {t(
-              "입력한 계정에 마진 알림을 보내요. 이메일은 보내지 않아요. 공동연구자가 아닌 사람에게는 연구 이름, 미팅 제목, 후보 시간, 참여자별 응답만 보여요.",
+              "입력한 계정에 마진 알림을 보내요. 이메일은 보내지 않아요. 공동연구자가 아닌 사람에게는 연구 이름, 미팅 제목, 후보 시간, 참석자별 응답만 보여요.",
             )}
           </DialogDescription>
         </DialogHeader>

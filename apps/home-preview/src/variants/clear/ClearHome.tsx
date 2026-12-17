@@ -35,7 +35,7 @@ export function ClearHome() {
       <section className="clear-block clear-hero">
         <h1>
           {!next ? (
-            t("다음 미팅을 잡아 볼까요")
+            t("다음 미팅이 아직 없어요")
           ) : days === null ? (
             t("미팅 날짜를 정해 주세요")
           ) : days <= 0 ? (

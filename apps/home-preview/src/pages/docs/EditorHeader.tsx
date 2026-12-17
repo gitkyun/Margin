@@ -143,7 +143,7 @@ export function EditorHeader({
                   {t("저장 실패")}
                 </>
               ) : save === "dirty" ? (
-                t("저장하지 않은 변경")
+                t("저장하지 않은 내용")
               ) : (
                 t("저장됨 · {time}", { time: savedAt })
               )}

@@ -97,7 +97,7 @@ describe("SuggestionRows 접기·펼치기 (U5-03)", () => {
     const { container } = renderRows(makeMeeting("m-1"), 8);
     expect(container.querySelectorAll(".organize-suggestion")).toHaveLength(5);
 
-    const moreBtn = screen.getByRole("button", { name: "더 보기 (3개 더)" });
+    const moreBtn = screen.getByRole("button", { name: "3개 더 보기" });
     expect(moreBtn.getAttribute("aria-expanded")).toBe("false");
 
     fireEvent.click(moreBtn);
@@ -109,14 +109,14 @@ describe("SuggestionRows 접기·펼치기 (U5-03)", () => {
     expect(container.querySelectorAll(".organize-suggestion")).toHaveLength(5);
     expect(
       screen
-        .getByRole("button", { name: "더 보기 (3개 더)" })
+        .getByRole("button", { name: "3개 더 보기" })
         .getAttribute("aria-expanded"),
     ).toBe("false");
   });
 
   it("다른 미팅으로 전환하면 펼침 상태가 기본(5개)으로 돌아간다", () => {
     const { container, rerender } = renderRows(makeMeeting("m-1"), 7);
-    fireEvent.click(screen.getByRole("button", { name: "더 보기 (2개 더)" }));
+    fireEvent.click(screen.getByRole("button", { name: "2개 더 보기" }));
     expect(container.querySelectorAll(".organize-suggestion")).toHaveLength(7);
 
     rerender(
@@ -130,7 +130,7 @@ describe("SuggestionRows 접기·펼치기 (U5-03)", () => {
     expect(container.querySelectorAll(".organize-suggestion")).toHaveLength(5);
     expect(
       screen
-        .getByRole("button", { name: "더 보기 (2개 더)" })
+        .getByRole("button", { name: "2개 더 보기" })
         .getAttribute("aria-expanded"),
     ).toBe("false");
   });

@@ -3,6 +3,8 @@ html:root[data-design="clear"] {
   --clear-column: calc(640px * var(--ui-scale));
   --clear-bar: calc(68px * var(--ui-scale));
   --clear-gutter: calc(24px * var(--ui-scale));
+  --radius-20: 20px;
+  --radius-24: 24px;
 }
 
 @layer variants {
@@ -12,7 +14,6 @@ html:root[data-design="clear"] {
   html[data-design="clear"] .app-shell.ia-shell {
     --ia-topbar-height: var(--clear-bar);
     --ia-gap: var(--spacing-20);
-    --vx-sheet-radius: 24px;
   }
   html[data-design="clear"] .ia-shell .ia-body {
     padding: 0 var(--ia-gap) var(--ia-gap);
@@ -146,10 +147,9 @@ html:root[data-design="clear"] {
   }
   .clear-block {
     padding: var(--clear-gutter) 0 var(--spacing-8);
-    border-radius: var(--clear-round);
+    border-radius: var(--radius-20);
     background: var(--surface);
     overflow: hidden;
-    --clear-round: 20px;
   }
   .clear-block > h2 {
     display: flex;
@@ -394,12 +394,11 @@ html:root[data-design="clear"] {
     width: calc(232px * var(--ui-scale));
     margin: 0;
     padding: var(--spacing-8);
-    border-radius: var(--clear-menu-round);
+    border-radius: var(--radius-20);
     background: var(--surface-raised);
     box-shadow: var(--shadow-s3);
     list-style: none;
     transform-origin: 100% 100%;
-    --clear-menu-round: 20px;
   }
   .clear-tools-menu button {
     display: flex;
@@ -563,9 +562,8 @@ html:root[data-design="clear"] {
   }
   .clear-feed > section {
     padding: var(--spacing-20) 0 var(--spacing-8);
-    border-radius: var(--clear-feed-round);
+    border-radius: var(--radius-20);
     background: var(--surface);
-    --clear-feed-round: 20px;
   }
   .clear-feed > section[data-past] {
     opacity: 0.62;
@@ -607,10 +605,9 @@ html:root[data-design="clear"] {
     width: min(100%, calc(480px * var(--ui-scale)));
     height: min(620px, 80dvh);
     margin-inline: auto;
-    border-radius: var(--clear-sheet-round) var(--clear-sheet-round) var(--radius-0) var(--radius-0);
+    border-radius: var(--radius-24) var(--radius-24) var(--radius-0) var(--radius-0);
     background: var(--surface);
     outline: none;
-    --clear-sheet-round: 24px;
   }
   .clear-months {
     flex: 1;

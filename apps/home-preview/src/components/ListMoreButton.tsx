@@ -14,7 +14,7 @@ export function ListMoreButton({
   return (
     <div>
       <Button variant="outline" size="sm" onClick={onMore}>
-        {t("더 보기 ({count}개 더)", { count: Math.min(LIST_PAGE, hidden) })}
+        {t("{count}개 더 보기", { count: Math.min(LIST_PAGE, hidden) })}
       </Button>
     </div>
   );

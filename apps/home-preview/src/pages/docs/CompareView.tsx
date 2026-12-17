@@ -91,7 +91,7 @@ export function CompareView({
       </div>
       <p className="compare-view-note">
         {t(
-          "지금 내용을 보존하고 {version}을 새 버전으로 복원해요. 공개 범위는 유지해요.",
+          "지금 내용을 버전으로 남기고 {version}을 새 버전으로 복원해요. 공개 범위는 유지해요.",
           { version: label },
         )}
       </p>
@@ -154,7 +154,7 @@ export function CompareView({
           </div>
           <p className="version-compare-hint">
             {t(
-              "가운데 손잡이를 끌거나, 손잡이에 포커스를 두고 좌우 방향키로 5%씩 옮겨요.",
+              "가운데 손잡이를 끌거나, 손잡이를 선택한 뒤 좌우 방향키로 5%씩 옮겨요.",
             )}
           </p>
         </div>

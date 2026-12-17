@@ -381,7 +381,7 @@ function TitleEditor({
       <h1 className="record-head-title">
         <button
           type="button"
-          aria-label={t("{title}, 이름 고치기", { title: value })}
+          aria-label={t("{title}, 이름 편집", { title: value })}
           onClick={() => setEditing(true)}
         >
           {value}

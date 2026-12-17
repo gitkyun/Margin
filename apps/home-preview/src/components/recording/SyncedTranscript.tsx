@@ -49,13 +49,13 @@ export function SyncedTranscript({
             </span>
             <span
               className={`synced-transcript-text${seg.unsure ? " speech-uncertain" : ""}`}
-              title={seg.unsure ? t("인식이 불확실해요") : undefined}
+              title={seg.unsure ? t("잘못 받아썼을 수 있어요") : undefined}
             >
               {seg.pending && `${t("미확정")} · `}
               {seg.text}
             </span>
             {seg.unsure && (
-              <span className="sr-only"> ({t("인식이 불확실해요")})</span>
+              <span className="sr-only"> ({t("잘못 받아썼을 수 있어요")})</span>
             )}
           </button>
         );

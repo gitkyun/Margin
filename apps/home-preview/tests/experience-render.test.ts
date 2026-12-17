@@ -96,7 +96,7 @@ describe("experience pages render with an empty research", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "다음 미팅을 잡아 볼까요",
+        name: "다음 미팅이 아직 없어요",
       }),
     ).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "테스트 연구" })).toBeNull();

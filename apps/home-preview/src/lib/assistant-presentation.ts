@@ -16,8 +16,8 @@ export const reviewDepthHints: Record<string, string> = {
   low: t("빠르게 답해요."),
   medium: t("조금 더 생각한 뒤 답해요."),
   high: t("더 오래 생각한 뒤 답해요. 시간이 더 걸릴 수 있어요."),
-  max: t("더 깊이 검토해요. 시간과 크레딧이 더 들 수 있어요."),
-  xhigh: t("더 깊이 검토해요. 시간과 크레딧이 더 들 수 있어요."),
+  max: t("더 깊이 살펴봐요. 시간과 크레딧이 더 들 수 있어요."),
+  xhigh: t("더 깊이 살펴봐요. 시간과 크레딧이 더 들 수 있어요."),
 };
 export function resolveReviewDepth(allowed: string[], preferred: string) {
   return allowed.includes(preferred) ? preferred : (allowed[0] ?? "");
@@ -75,8 +75,8 @@ export const workMessages: Record<AIInput["mode"], string> = {
   plan_research: t("남은 할 일과 다음 미팅 준비를 살펴보고 있어요."),
   read_material: t("선택한 자료 구간을 읽고 있어요."),
   ask_research: t("이 연구의 기록을 바탕으로 답변을 준비하고 있어요."),
-  check_feedback: t("미해결 피드백이 원고에 반영됐는지 대조하고 있어요."),
-  transcribe_recording: t("녹음 파일에서 화자와 시간표를 구분해 전사하고 있어요."),
+  check_feedback: t("남은 피드백이 원고에 반영됐는지 대조하고 있어요."),
+  transcribe_recording: t("녹음 파일에서 화자와 시각을 구분해 받아쓰고 있어요."),
   extract_document: t("문서와 그림의 내용을 읽고 있어요."),
   punctuate_transcript: t("녹음과 대조해 용어와 문장 부호, 화자 표시를 확인하고 있어요."),
   translate_paper: t("논문을 학술 한국어로 번역하고 핵심을 요약하고 있어요."),

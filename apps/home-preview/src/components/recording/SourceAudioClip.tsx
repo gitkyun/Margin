@@ -134,7 +134,7 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
       anchor.download = recording.fileName || `${recording.title || "recording"}.webm`;
       anchor.click();
     } catch (e) {
-      setError((e as Error).message || t("녹음 파일을 내려받지 못했어요."));
+      setError((e as Error).message || t("녹음 파일을 내려받지 못했어요. 잠시 뒤 다시 시도해 주세요."));
     } finally {
       setLoading(false);
     }
@@ -158,7 +158,7 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
         return;
       }
       setPlaying(false);
-      setError((e as Error).message || t("음성을 재생하지 못했어요."));
+      setError((e as Error).message || t("음성을 재생하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
     }
   }
 

@@ -1005,7 +1005,7 @@ export function ResearchSettingsPage({
                     </FormField>
                     <p className="settings-note">
                       {t(
-                        "발급받은 마진 계정이 있는 사람만 초대할 수 있어요. 편집자도 검토 요청을 만들어 수정 결과를 교수님께 공유할 수 있어요.",
+                        "마진 계정이 있는 사람만 초대할 수 있어요. 공동연구자도 검토 요청을 만들어 수정 결과를 교수님께 공유할 수 있어요.",
                       )}
                     </p>
                     <div className="bottom-actions">
@@ -1029,7 +1029,7 @@ export function ResearchSettingsPage({
               <h2>{t("연구 단계")}</h2>
               <p>
                 {t(
-                  "계획과 일정에서 단계 이름과 순서를 바꾸고 현재 단계를 선택할 수 있어요. 할 일 기한은 그대로 유지돼요.",
+                  "연구 흐름에서 단계 이름과 순서를 바꾸고 현재 단계를 선택할 수 있어요. 할 일 기한은 그대로 유지돼요.",
                 )}
               </p>
               <div className="settings-list">
@@ -1245,7 +1245,7 @@ function PasswordSettings() {
       <section className="password-settings">
         <h3>{t("비밀번호 변경")}</h3>
         <p className="settings-note">
-          {t("소셜 로그인 계정은 여기서 비밀번호를 바꾸지 않아요.")}
+          {t("소셜 로그인 계정은 여기서 비밀번호를 바꿀 수 없어요.")}
         </p>
       </section>
     );

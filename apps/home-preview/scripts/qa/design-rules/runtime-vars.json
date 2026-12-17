@@ -8,12 +8,19 @@
   "--anchor-width": "Base UI 위치 잡기(Popover·Menu·Select)",
   "--auto-ms": "components/onboarding/ServiceIntro.tsx (style)",
   "--available-height": "Base UI 위치 잡기(Popover·Menu·Select)",
+  "--calm-tab-w": "variants/calm/CalmHome.tsx (setProperty)",
+  "--calm-tab-x": "variants/calm/CalmHome.tsx (setProperty)",
   "--cloud-sky-bottom": "components/marketing/CloudShader.tsx (style)",
   "--cloud-sky-top": "components/marketing/CloudShader.tsx (style)",
   "--cmdk-list-height": "cmdk",
   "--collapsible-panel-height": "Base UI Collapsible",
   "--cx": "design-system/home.tsx (style)",
   "--cy": "design-system/home.tsx (style)",
+  "--desk-cols": "variants/desk/DeskCalendar.tsx (style)",
+  "--desk-hour": "variants/desk/DeskCalendar.tsx (style)",
+  "--desk-scrollbar": "variants/desk/DeskCalendar.tsx (style)",
+  "--desk-share": "variants/desk/DeskHome.tsx (style)",
+  "--desk-weeks": "variants/desk/DeskCalendar.tsx (style)",
   "--dock-height": "components/shell/BottomDock.tsx (setProperty)",
   "--dot-index": "components/common.tsx (style)",
   "--ds-radius": "components/ui/glass.tsx (style)",
@@ -60,5 +67,6 @@
   "--slide-progress": "components/SlideToConfirm.tsx (style)",
   "--start-glow-delay": "components/StartGlow.tsx (style)",
   "--transform-origin": "Base UI 위치 잡기(Popover·Menu·Select)",
-  "--user-unit": "components/PdfViewer.tsx (setProperty, pdf.js 글자 층)"
+  "--user-unit": "components/PdfViewer.tsx (setProperty, pdf.js 글자 층)",
+  "--vx-panel-offset": "variants/motion.ts (setProperty)"
 }

@@ -56,12 +56,12 @@ export function scholarErrorMessage(code: string) {
     case "unauthorized":
       return t("로그인이 만료됐어요. 다시 로그인해 주세요.");
     case "not_found":
-      return t("서지 정보를 찾지 못했어요.");
+      return t("서지 정보를 찾지 못했어요. 제목이나 DOI를 확인해 주세요.");
     case "limit_exceeded":
       return t("오늘의 논문 검색 30회를 모두 사용했어요.");
     case "rate_limited":
       return t(
-        "외부 서지 서비스의 요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요.",
+        "외부 서지 서비스에 요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요.",
       );
     case "timeout":
       return t("서지 서비스의 응답이 늦어지고 있어요. 다시 시도해 주세요.");

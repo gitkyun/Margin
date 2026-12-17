@@ -371,7 +371,7 @@ test("PDF 탭으로 돌아오면 고른 버전과 쪽을 다시 연다", async (
   const tabs = page.getByRole("navigation", { name: "열어 둔 글과 자료" });
   await expect(tabs.getByRole("link", { name: document.title })).toBeVisible();
   await page.goto(docs + "/m/" + material.id + "?ver=pdf-v1&page=2");
-  const pageInput = page.getByRole("textbox", { name: "이동할 페이지" });
+  const pageInput = page.getByRole("textbox", { name: "이동할 쪽" });
   await expect(pageInput).toHaveValue("2");
   await expect(page.getByText("표본-1.pdf", { exact: true })).toBeVisible();
   await tabs.getByRole("link", { name: document.title }).click();

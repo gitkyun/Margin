@@ -17,7 +17,7 @@ import "./shortcut-help.css";
 /** 단축키 목록은 GO_SHORTCUTS 한 곳에서 읽어, 실제 동작과 어긋나지 않게 합니다. */
 function shortcutRows(): [keys: string[], label: string][] {
   return [
-    [["⌘", "K"], t("찾기와 바로 하기")],
+    [["⌘", "K"], t("찾기와 빠른 실행")],
     ...GO_SHORTCUTS.map(
       ({ key, label }) =>
         [
@@ -30,10 +30,10 @@ function shortcutRows(): [keys: string[], label: string][] {
           }),
         ] as [string[], string],
     ),
-    [["]"], t("사이드 창 열고 닫기")],
+    [["]"], t("옆 창 열고 닫기")],
     [["J", "K"], t("이전 또는 다음 줄로 이동")],
     [["X"], t("목록에서 고른 할 일 체크")],
-    [["H"], t("전사문에서 고른 글에 형광펜")],
+    [["H"], t("받아쓴 글에서 고른 문장에 형광펜")],
     [["⌘", "⇧", "Enter"], t("녹음 중 지금 표시")],
     [["⌘", "Z"], t("방금 완료한 할 일 되돌리기")],
     [["?"], t("이 목록 보기")],
