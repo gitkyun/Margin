@@ -109,11 +109,6 @@
     line-height: 1.6;
     font-weight: 500;
   }
-  .mh-goal > svg {
-    flex: none;
-    margin-top: var(--spacing-4);
-    color: var(--text-secondary);
-  }
   .mh-goal > span {
     display: -webkit-box;
     -webkit-line-clamp: 3;

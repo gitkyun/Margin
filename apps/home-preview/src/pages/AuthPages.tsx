@@ -564,9 +564,6 @@ export function ResearchSelectPage() {
                     }}
                   >
                     <span className="research-card-top">
-                      <span className="research-card-icon">
-                        <Icon name="book" size={24} />
-                      </span>
                       <span className="research-card-badge" key={view}>
                         <StatusBadge tone={statusBadge.tone}>
                           {statusBadge.label}

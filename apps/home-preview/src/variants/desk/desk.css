@@ -1290,6 +1290,10 @@ html:root[data-design="desk"] {
       order: 9;
       margin-inline-end: 0;
     }
+    /* 올렸을 때만 보이는 [넓게]가 오른쪽 끝을 비워 두지 않게 앞으로 보냅니다. */
+    html[data-design="desk"] .desk-tabs ~ .ia-panel-tab .assistant-panel-actions > .panel-size-action {
+      order: -1;
+    }
     /* 닫기는 본문 막대의 옆 창 단추가 맡습니다. */
     html[data-design="desk"] .desk-tabs ~ .ia-panel-tab .ia-panel-close {
       display: none;

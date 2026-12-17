@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ResearchMenu } from "../ResearchMenu";
+import { docRows, type DocRow } from "@/lib/docs-list";
 import { SPRING_QUICK } from "../motion";
 import { useUiScale } from "../scale";
 import { activeMenu, variantMenus, variantTools, type ChromeProps } from "../nav";
@@ -262,6 +263,10 @@ function Drawer({ open, onClose, children }: { open: boolean; onClose(): void; c
   );
 }
 
+function docHref(base: string, row: DocRow): string {
+  return `${base}/docs/${row.kind === "writing" ? "w" : "m"}/${row.id}`;
+}
+
 function SidebarBody(props: ChromeProps) {
   const { data, researchId = "", researchName = "", userId, phone } = props;
   const location = useLocation();
@@ -271,9 +276,7 @@ function SidebarBody(props: ChromeProps) {
   const meetings = data.meetings
     .filter((item) => item.researchId === researchId && !item.archivedAt && item.status !== "cancelled")
     .sort((a, b) => `${b.date ?? "9999"}${b.time ?? ""}`.localeCompare(`${a.date ?? "9999"}${a.time ?? ""}`));
-  const docs = data.documents
-    .filter((item) => item.researchId === researchId && !item.archivedAt)
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const docs = docRows(data, researchId, { kind: "all", folder: "" });
   const waiting = sentReviews(data, researchId, userId, []).filter((item) => item.state === "waiting").length;
   const row = (key: keyof typeof menus, count?: number) => (
     <Link className="desk-row" to={menus[key].href} aria-current={active === key ? "page" : undefined}>
@@ -319,13 +322,13 @@ function SidebarBody(props: ChromeProps) {
             </Link>
           ))}
         </Group>
-        <Group id="docs" label={menus.docs.label} href={menus.docs.href} count={docs.length}>
+        <Group id="docs" label={menus.docs.label} href={`${base}/docs`} count={docs.length}>
           {docs.slice(0, 12).map((doc) => (
             <Link
               key={doc.id}
               className="desk-row desk-row-sub"
-              to={`${base}/docs/w/${doc.id}`}
-              aria-current={location.pathname === `${base}/docs/w/${doc.id}` ? "page" : undefined}
+              to={docHref(base, doc)}
+              aria-current={location.pathname === docHref(base, doc) ? "page" : undefined}
               title={doc.title}
             >
               <span>{doc.title || t("제목 없음")}</span>

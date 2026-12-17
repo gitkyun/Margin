@@ -385,7 +385,6 @@
   {"rule":"S-SHADOW-01","file":"src/design/glass.css","value":"box-shadow: inset 0 1px 2px rgba(var(--semantic-static-black-rgb), var(--opacity-12)),\n    inset 0 0 0 1px rgba(var(--semantic-line-neutral-primary-rgb), var(--opacity-12))","count":1},
   {"rule":"S-SHADOW-01","file":"src/design/glass.css","value":"box-shadow: inset 0 1px 3px rgba(var(--semantic-static-black-rgb), var(--opacity-16)),\n    inset 0 -1px 0 rgba(var(--semantic-static-white-rgb), var(--opacity-22))","count":1},
   {"rule":"S-SHADOW-01","file":"src/design/glass.css","value":"box-shadow: var(--glass-lens-rim),\n    0 4px 12px -2px rgba(var(--semantic-static-black-rgb), var(--opacity-22))","count":2},
-  {"rule":"S-SHADOW-01","file":"src/design/montage.css","value":"box-shadow: inset 0 0 0 1px var(--line)","count":1},
   {"rule":"S-SHADOW-01","file":"src/expansion.css","value":"box-shadow: 0 0 0 3px var(--brand-soft)","count":1},
   {"rule":"S-SHADOW-01","file":"src/pages/assistant.css","value":"box-shadow: 0 0 0 1px var(--line),\n      0 1px 2px color-mix(in srgb, var(--text) 4%, transparent),\n      0 6px 20px -10px color-mix(in srgb, var(--text) 12%, transparent)","count":1},
   {"rule":"S-SHADOW-01","file":"src/pages/assistant.css","value":"box-shadow: 0 0 0 1px var(--line-strong),\n      0 1px 2px color-mix(in srgb, var(--text) 4%, transparent),\n      0 6px 20px -10px color-mix(in srgb, var(--text) 12%, transparent)","count":1},

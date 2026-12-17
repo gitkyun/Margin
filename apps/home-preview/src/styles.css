@@ -1096,17 +1096,6 @@
   .research-card:hover {
     border-color: var(--hover-line);
   }
-  .research-card-icon {
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--line);
-    background: var(--brand-soft);
-    color: var(--brand);
-    width: calc(50px * var(--ui-scale));
-    height: calc(50px * var(--ui-scale));
-    border-radius: var(--radius-12);
-    margin-bottom: 24px;
-  }
   .research-card h2 {
     font-size: var(--typography-headline1-fontSize);
     font-weight: 600;
@@ -1150,13 +1139,6 @@
   .connection-error .error-notice {
     text-align: left;
     margin-bottom: 20px;
-  }
-  .not-found > span {
-    font-size: var(--typography-display1-fontSize);
-    font-weight: 700;
-    letter-spacing: var(--typography-display1-letterSpacing);
-    line-height: var(--typography-display1-lineHeight);
-    color: var(--text);
   }
   @media (min-width: 1600px) {
     .home-bento {

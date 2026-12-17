@@ -130,6 +130,11 @@ html:root[data-design="desk"] {
     z-index: var(--z-topbar);
   }
 
+  /* 날짜는 제목 아래 줄에 이미 있으므로 날짜 칸을 겹쳐 두지 않습니다. */
+  html:is([data-design="calm"], [data-design="clear"], [data-design="desk"]) .record-date-tile {
+    display: none;
+  }
+
   /* ── 떠 있는 옆 창(시안 A 창 · 시안 B 시트). 위치는 motion.ts가 --vx-panel-offset으로 줍니다. ── */
   .ia-shell:is([data-panel-form="inspector"], [data-panel-form="sheet"]) .ia-panel-frame {
     position: fixed;

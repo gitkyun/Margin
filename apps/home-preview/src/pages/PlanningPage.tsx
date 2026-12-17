@@ -5,7 +5,15 @@ import themePlugin from "@fullcalendar/react/themes/forma";
 import { Input } from "@/components/ui/input";
 import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/forma/theme.css";
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Link,
   useNavigate,
@@ -185,7 +193,9 @@ export function PlanningPage() {
           design === "base" ? (
             <BackLink to={`/r/${researchId}`}>{t("홈")}</BackLink>
           ) : (
-            <BackLink to={`/r/${researchId}/flow?tab=calendar`}>{t("달력")}</BackLink>
+            <BackLink to={`/r/${researchId}/flow?tab=calendar`}>
+              {t("달력")}
+            </BackLink>
           )
         }
         title={t("연구 흐름")}
@@ -229,26 +239,30 @@ export function PlanningPage() {
           />
         }
         toolbar={
-          tab === "roadmap" ? (
+          // 단계가 없으면 바꿔 볼 보기도 나눌 기간도 없으므로, 할 수 있는 것(AI 제안)만 남깁니다.
+          tab === "roadmap" &&
+          (phases.length > 0 || !proposalHint.describedBy) ? (
             // 왼쪽: 보기 전환, 오른쪽: 계획 초안 버튼과 꺼진 이유(버튼 아래 6).
             <>
-              <div className="planning-view-switch">
-                <Segments
-                  label={t("로드맵 보기")}
-                  value={view}
-                  onChange={(value) => {
-                    const next = new URLSearchParams(params);
-                    next.set("view", value);
-                    next.delete("phase");
-                    setParams(next);
-                  }}
-                  options={[
-                    { value: "cards", label: t("시간순") },
-                    { value: "months", label: t("월별") },
-                    { value: "diagram", label: t("관계도") },
-                  ]}
-                />
-              </div>
+              {phases.length > 0 && (
+                <div className="planning-view-switch">
+                  <Segments
+                    label={t("로드맵 보기")}
+                    value={view}
+                    onChange={(value) => {
+                      const next = new URLSearchParams(params);
+                      next.set("view", value);
+                      next.delete("phase");
+                      setParams(next);
+                    }}
+                    options={[
+                      { value: "cards", label: t("시간순") },
+                      { value: "months", label: t("월별") },
+                      { value: "diagram", label: t("관계도") },
+                    ]}
+                  />
+                </div>
+              )}
               <div className="planning-propose">
                 {proposalHint.describedBy ? (
                   // 연구 도우미를 쓸 수 없을 때는 꺼진 버튼 대신, 화면에서 계산하는 초안을 내요.
@@ -286,28 +300,25 @@ export function PlanningPage() {
       {error && <p className="rms-error">{error}</p>}
       {tab === "roadmap" ? (
         <>
-          <div className="planning-summary">
-            <StatusBadge
-              tone="active"
-              icon={<Icon name="flag" variant="fill" size={14} />}
-            >
-              {phases.find((p) => p.id === research.currentPhaseId)?.title ??
-                phases.find((p) => p.status === "active")?.title ??
-                t("현재 단계 미정")}
-            </StatusBadge>
-            <p>
-              {t("단계와 목표의 날짜를 바꿔도 할 일 기한은 바뀌지 않아요.")}
-            </p>
-          </div>
+          {phases.length > 0 && (
+            <div className="planning-summary">
+              <StatusBadge tone="active">
+                {phases.find((p) => p.id === research.currentPhaseId)?.title ??
+                  phases.find((p) => p.status === "active")?.title ??
+                  t("현재 단계 미정")}
+              </StatusBadge>
+              <p>
+                {t("단계와 목표의 날짜를 바꿔도 할 일 기한은 바뀌지 않아요.")}
+              </p>
+            </div>
+          )}
           {!phases.length ? (
             <EmptyState
               icon="flag"
               title={t("아직 연구 단계가 없어요")}
-              points={[
-                t("기본 단계 여섯 개로 시작해요"),
-                t("이름과 순서, 기간을 내 연구에 맞게 바꿔요"),
-                t("지금 단계가 연구 홈에 보여요"),
-              ]}
+              description={t(
+                "기본 단계 여섯 개로 시작한 뒤 이름과 순서, 기간을 바꿀 수 있어요.",
+              )}
               action={
                 <Button
                   disabled={busy}
@@ -344,16 +355,29 @@ export function PlanningPage() {
                 markers={milestones
                   .filter((m) => m.dueDate && m.status !== "done")
                   .map((m) => ({ id: m.id, label: m.title, date: m.dueDate! }))}
-                onOpenBar={(id) => setPhase(phases.find((p) => p.id === id) ?? null)}
-                onOpenMarker={(id) => setMilestone(milestones.find((m) => m.id === id) ?? null)}
+                onOpenBar={(id) =>
+                  setPhase(phases.find((p) => p.id === id) ?? null)
+                }
+                onOpenMarker={(id) =>
+                  setMilestone(milestones.find((m) => m.id === id) ?? null)
+                }
               />
               {undatedPhases.length > 0 && (
                 <section className="experience-panel">
                   <h2>{t("날짜를 확인할 단계")}</h2>
-                  <p>{t("시작일과 목표일을 순서에 맞게 정하면 월별 보기에 표시돼요.")}</p>
+                  <p>
+                    {t(
+                      "시작일과 목표일을 순서에 맞게 정하면 월별 보기에 표시돼요.",
+                    )}
+                  </p>
                   <div className="button-row">
                     {undatedPhases.map((p) => (
-                      <Button key={p.id} variant="outline" size="sm" onClick={() => setPhase(p)}>
+                      <Button
+                        key={p.id}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPhase(p)}
+                      >
                         {p.title}
                       </Button>
                     ))}
@@ -403,23 +427,43 @@ export function PlanningPage() {
                     <div className="phase-card-body">
                       <div className="phase-card-heading">
                         <h2>{p.title}</h2>
-                        <StatusBadge
-                          tone={
-                            research.currentPhaseId === p.id
-                              ? "active"
+                        {/* 아직 시작하지 않은 단계는 배지를 달지 않아, 지금 단계만 눈에 띄게 합니다. */}
+                        {(research.currentPhaseId === p.id ||
+                          p.status !== "planned") && (
+                          <StatusBadge
+                            tone={
+                              research.currentPhaseId === p.id
+                                ? "active"
+                                : p.status === "done"
+                                  ? "positive"
+                                  : "neutral"
+                            }
+                          >
+                            {research.currentPhaseId === p.id
+                              ? t("현재 단계")
                               : p.status === "done"
-                                ? "positive"
-                                : "neutral"
-                          }
-                        >
-                          {research.currentPhaseId === p.id
-                            ? t("현재 단계")
-                            : p.status === "done"
-                              ? t("완료")
-                              : p.status === "active"
-                                ? t("진행 중")
-                                : t("예정")}
-                        </StatusBadge>
+                                ? t("완료")
+                                : t("진행 중")}
+                          </StatusBadge>
+                        )}
+                        {p.id !== research.currentPhaseId && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={busy}
+                            onClick={() =>
+                              void run(async () => {
+                                await saveResearch({
+                                  ...research,
+                                  currentPhaseId: p.id,
+                                });
+                                toast.success(t("현재 단계를 바꿨어요"));
+                              })
+                            }
+                          >
+                            {t("현재 단계로 설정")}
+                          </Button>
+                        )}
                         <Button
                           size="icon-sm"
                           variant="ghost"
@@ -454,27 +498,6 @@ export function PlanningPage() {
                             </button>
                           ))}
                       </div>
-                      {p.id !== research.currentPhaseId && (
-                        <div className="phase-card-actions">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={busy}
-                            onClick={() =>
-                              void run(async () => {
-                                await saveResearch({
-                                  ...research,
-                                  currentPhaseId: p.id,
-                                });
-                                toast.success(t("현재 단계를 바꿨어요"));
-                              })
-                            }
-                          >
-                            <Icon name="flag" variant="fill" size={14} />
-                            {t("현재 단계로 설정")}
-                          </Button>
-                        </div>
-                      )}
                     </div>
                   </article>
                 )}
@@ -510,9 +533,7 @@ export function PlanningPage() {
                 onOpen={setMilestone}
               />
             )}
-            {!milestones.length && (
-              <p>{t("아직 주요 목표가 없어요.")}</p>
-            )}
+            {!milestones.length && <p>{t("아직 주요 목표가 없어요.")}</p>}
           </section>
         </>
       ) : tab === "calendar" ? (
@@ -574,14 +595,16 @@ export function PlanningPage() {
               datesSet={(info) => setCalendarView(info.view.type)}
               events={[
                 ...(research.submissionDate
-                  ? [{
-                      id: "submission-" + researchId,
-                      title: t("투고 또는 제출 목표일"),
-                      start: research.submissionDate,
-                      allDay: true,
-                      url: "?tab=calendar&settings=research",
-                      ...eventTone("violet"),
-                    }]
+                  ? [
+                      {
+                        id: "submission-" + researchId,
+                        title: t("투고 또는 제출 목표일"),
+                        start: research.submissionDate,
+                        allDay: true,
+                        url: "?tab=calendar&settings=research",
+                        ...eventTone("violet"),
+                      },
+                    ]
                   : []),
                 ...meetings
                   .filter((m) => m.date)
@@ -1018,18 +1041,30 @@ export function PollPage() {
         }`}
         actions={
           <>
-            <StatusBadge tone={p.status === "confirmed" ? "positive" : "active"}>
-              {p.status === "confirmed" ? t("확정") : p.status === "cancelled" ? t("취소") : t("조율 중")}
+            <StatusBadge
+              tone={p.status === "confirmed" ? "positive" : "active"}
+            >
+              {p.status === "confirmed"
+                ? t("확정")
+                : p.status === "cancelled"
+                  ? t("취소")
+                  : t("조율 중")}
             </StatusBadge>
             {canConfirm && p.status === "open" && (
-              <Button size="sm" variant="outline" onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(new URL(`/schedule/${p.id}`, window.location.origin).href);
-                  toast.success(t("링크를 복사했어요."));
-                } catch {
-                  toast.error(t("링크를 복사하지 못했어요."));
-                }
-              }}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(
+                      new URL(`/schedule/${p.id}`, window.location.origin).href,
+                    );
+                    toast.success(t("링크를 복사했어요."));
+                  } catch {
+                    toast.error(t("링크를 복사하지 못했어요."));
+                  }
+                }}
+              >
                 <Icon name="link" size={16} />
                 {t("링크 복사")}
               </Button>

@@ -375,7 +375,7 @@ function MeetingLead({
       <h2 id="mh-lead-title">{meeting.title}</h2>
       <p className="mh-meta">{meta}</p>
       {meeting.goal?.trim() && (
-        <p className="mh-goal"><Icon name="flag" size={16} />
+        <p className="mh-goal">
           <span>{meeting.goal}</span>
         </p>
       )}

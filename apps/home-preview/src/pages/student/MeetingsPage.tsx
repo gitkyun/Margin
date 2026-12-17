@@ -1436,7 +1436,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   {/* 목표 → 질문 → 자료 → 할 일(D-PRD-17). 홈의 다음 미팅 지정은 머리의 ⋯ 메뉴 한 곳에 둡니다. */}
                   <section className="surface preparation-goal">
                     <div className="section-heading">
-                      <h2><Icon name="flag" size={16} variant="fill" />{t("미팅 목표")}</h2>
+                      <h2>{t("미팅 목표")}</h2>
                       <Button variant="ghost" size="sm" onClick={beginPreparation}>
                         <Icon name="edit" size={16} />
                         {t("준비 편집")}

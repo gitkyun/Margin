@@ -290,7 +290,6 @@ function WorkspaceRoutes() {
           path="*"
           element={
             <div className="not-found">
-              <span>404</span>
               <h1>{t("페이지를 찾을 수 없어요")}</h1>
               <p>{t("주소가 맞는지 확인해 주세요.")}</p>
               <Button asChild>

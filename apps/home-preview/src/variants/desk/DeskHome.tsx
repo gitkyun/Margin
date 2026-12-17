@@ -86,6 +86,8 @@ export function DeskHome() {
   const events = reviewNotifications(data, model.user, researchId);
   return (
     <div className="desk-home">
+      {/* 눈에 보이는 화면 이름은 위 막대가 맡고, 제목 이동용 이름만 둡니다. */}
+      <h1 className="sr-only">{t("홈")}</h1>
       <Split
         left={
           <section className="desk-table-pane" aria-label={t("할 일")}>
