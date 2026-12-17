@@ -503,6 +503,7 @@ html:root[data-design="calm"] {
   .calm-stage {
     position: relative;
     overflow: hidden;
+    isolation: isolate;
     touch-action: none;
     user-select: none;
   }
@@ -550,10 +551,13 @@ html:root[data-design="calm"] {
   .calm-day-number b {
     position: relative;
     font-weight: 400;
+    transition: color var(--vx-ease);
   }
+  /* 옮겨 가는 동그라미가 지나는 날짜의 숫자를 덮지 않게 모든 숫자 아래에 둡니다. */
   .calm-day-number i {
     position: absolute;
     inset: 0;
+    z-index: var(--z-behind);
     border-radius: var(--radius-full);
     background: var(--text);
   }

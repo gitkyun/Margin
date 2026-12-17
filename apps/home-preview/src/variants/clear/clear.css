@@ -483,6 +483,7 @@ html:root[data-design="clear"] {
     color: var(--semantic-static-white);
   }
   .clear-strip {
+    isolation: isolate;
     display: flex;
     border-radius: var(--radius-16);
     background: var(--surface);
@@ -530,10 +531,13 @@ html:root[data-design="clear"] {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
+    transition: color var(--vx-ease);
   }
+  /* 옮겨 가는 동그라미가 지나는 날짜의 숫자를 덮지 않게 모든 숫자 아래에 둡니다. */
   .clear-strip b i {
     position: absolute;
     inset: 0;
+    z-index: var(--z-behind);
     border-radius: var(--radius-full);
     background: var(--primary);
   }
