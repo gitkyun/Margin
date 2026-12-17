@@ -162,7 +162,7 @@
     .upload-tray {
       right: var(--spacing-8);
       left: var(--spacing-8);
-      bottom: calc(var(--dock-height, 56px) + var(--spacing-8));
+      bottom: calc(var(--vx-foot, 0px) + var(--dock-height, 56px) + var(--spacing-8));
       width: auto;
       max-width: none;
     }

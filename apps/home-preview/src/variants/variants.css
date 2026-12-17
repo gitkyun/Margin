@@ -23,6 +23,19 @@ html:root[data-design="desk"] {
   }
 }
 
+/*
+ * 휴대폰 아래 탭이 차지하는 높이. 녹음 막대, 알림, 자료 올리기 안내가 이만큼 올라와 탭을 덮지 않습니다.
+ * 탭이 없는 화면(글·PDF 읽기)에서는 값이 없어 바닥에 붙습니다.
+ */
+@media (max-width: 767px) {
+  html[data-design="calm"]:has(.calm-tabs) {
+    --vx-foot: calc(76px + env(safe-area-inset-bottom));
+  }
+  html[data-design="clear"]:has(.clear-tabs) {
+    --vx-foot: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
 @layer variants {
   [data-kind] {
     --vx-kind: var(--text-tertiary);

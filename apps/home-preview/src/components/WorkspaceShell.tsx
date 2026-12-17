@@ -686,6 +686,8 @@ export function WorkspaceShell({
     // 처음 들어온 화면은 주소의 ?panel=이 연 창일 수 있어 그대로 둡니다.
     if (sheetPath.current === location.pathname) return;
     sheetPath.current = location.pathname;
+    // 예전 연구 도우미 주소나 명령으로 옮겨 온 화면은 도착한 주소의 ?panel=이 연 창이라 닫지 않습니다.
+    if (new URLSearchParams(location.search).has("panel")) return;
     if (panelForm === "sheet" && !phone) setRailTab(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);

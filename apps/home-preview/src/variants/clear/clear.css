@@ -736,7 +736,7 @@ html:root[data-design="clear"] {
       right: calc(50% - 18px);
     }
     html[data-design="clear"] .ia-shell .ia-dock {
-      bottom: calc(64px + env(safe-area-inset-bottom));
+      bottom: var(--vx-foot, 0px);
     }
     .clear-tools {
       right: var(--spacing-16);

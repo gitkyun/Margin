@@ -42,7 +42,7 @@ const router = createBrowserRouter([
         <App />
         <MarginToaster
           offset={{ bottom: "calc(24px + var(--dock-height, 0px))" }}
-          mobileOffset={{ bottom: "calc(16px + var(--dock-height, 0px))" }}
+          mobileOffset={{ bottom: "calc(16px + var(--vx-foot, 0px) + var(--dock-height, 0px))" }}
         />
       </NavigationGuardProvider>
     ),

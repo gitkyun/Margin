@@ -2,9 +2,9 @@
 @layer variants {
   .design-switcher {
     position: fixed;
-    bottom: calc(20px + env(safe-area-inset-bottom));
+    bottom: calc(16px + var(--vx-foot, env(safe-area-inset-bottom)));
     left: 20px;
-    z-index: var(--z-tour);
+    z-index: var(--z-toast);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -28,6 +28,12 @@
   .design-switcher[data-top] {
     top: 76px;
     bottom: auto;
+  }
+  /* 시안 C 왼쪽 아래의 계정 단추와 상태 줄을 가리지 않습니다. */
+  @media (min-width: 768px) {
+    html[data-design="desk"] .design-switcher:not([data-top]) {
+      bottom: calc(92px * var(--ui-scale));
+    }
   }
   .design-switcher-row {
     display: flex;

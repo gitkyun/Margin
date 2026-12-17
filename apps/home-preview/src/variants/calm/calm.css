@@ -679,7 +679,7 @@ html:root[data-design="calm"] {
       font-size: 1.0625rem;
     }
     html[data-design="calm"] .ia-shell .ia-dock {
-      bottom: calc(84px + env(safe-area-inset-bottom));
+      bottom: var(--vx-foot, 0px);
     }
     .calm-tabs {
       position: fixed;

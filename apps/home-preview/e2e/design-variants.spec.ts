@@ -126,3 +126,40 @@ for (const design of ["calm", "clear", "desk"]) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const design of ["calm", "clear", "desk"]) {
+  test(`시안 ${design}: 예전 연구 도우미 주소로 들어와도 창이 열린 채 남는다`, async ({ page }) => {
+    const errors = await open(page, design);
+    await page.goto(`${new URL(page.url()).pathname}/assistant`);
+    await expect(page.locator(".ia-panel-frame.is-open [data-kokonut-composer]")).toBeVisible();
+    await page.waitForTimeout(600);
+    await expect(page.locator(".ia-panel-frame.is-open")).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const design of ["calm", "clear"]) {
+  test(`시안 ${design}: 휴대폰 알림이 아래 탭을 덮지 않는다`, async ({ page }) => {
+    await open(page, design);
+    const home = new URL(page.url()).pathname;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${home}/tasks`);
+    await page.locator(".tasks-groups .task-line").first().getByRole("checkbox").click();
+    const toast = page.locator("[data-sonner-toast]").first();
+    await expect(toast).toBeVisible();
+    await page.waitForTimeout(500);
+    const [note, tabs] = await Promise.all([toast.boundingBox(), page.locator(".calm-tabs, .clear-tabs").boundingBox()]);
+    expect(note!.y + note!.height).toBeLessThanOrEqual(tabs!.y);
+  });
+}
+
+for (const design of ["calm", "clear", "desk"]) {
+  test(`시안 ${design}: 계정 메뉴의 모든 항목이 화면 안에 있다`, async ({ page }) => {
+    await open(page, design);
+    await page.setViewportSize({ width: 1440, height: 768 });
+    await page.getByRole("button", { name: "계정 메뉴" }).click();
+    const menu = page.getByRole("menu", { name: "계정 메뉴" });
+    await expect(menu.getByRole("menuitem", { name: /로그아웃/ })).toBeInViewport({ ratio: 1 });
+    await expect(menu.getByRole("menuitem").first()).toBeInViewport({ ratio: 1 });
+  });
+}

@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -54,7 +55,7 @@ export function AccountMenuPanel({
   onSignOut(): void;
 }) {
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
+  const [pos, setPos] = useState<CSSProperties | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -64,7 +65,15 @@ export function AccountMenuPanel({
     if (!open) return;
     const place = () => {
       const r = triggerRef.current?.getBoundingClientRect();
-      if (r) setPos({ top: r.bottom + 8, right: Math.max(8, window.innerWidth - r.right) });
+      if (!r) return;
+      // 단추에서 화면 가운데 쪽으로 엽니다(위 막대 오른쪽 → 아래로, 사이드바 왼쪽 아래 → 위로).
+      const below = r.top < window.innerHeight / 2;
+      const fromRight = r.left > window.innerWidth / 2;
+      setPos({
+        ...(below ? { top: r.bottom + 8 } : { bottom: window.innerHeight - r.top + 8 }),
+        ...(fromRight ? { right: Math.max(8, window.innerWidth - r.right) } : { left: Math.max(8, r.left) }),
+        transformOrigin: `${fromRight ? "right" : "left"} ${below ? "top" : "bottom"}`,
+      });
     };
     place();
     window.addEventListener("resize", place);
@@ -170,7 +179,7 @@ export function AccountMenuPanel({
               role="menu"
               aria-label={t("계정 메뉴")}
               className="kokonut-profile-panel account-menu-panel"
-              style={{ top: pos.top, right: pos.right }}
+              style={pos}
               onKeyDown={onKeyDown}
             >
               <div className="account-menu-head">

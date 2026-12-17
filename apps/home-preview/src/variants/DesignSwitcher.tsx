@@ -27,7 +27,8 @@ function designLabel(id: DesignId): { short: string; name: string } {
  */
 export function DesignSwitcher() {
   const design = useDesign();
-  const [open, setOpen] = useState(true);
+  // 좁은 화면에서는 아래 단추를 가리지 않게 접힌 채 시작합니다.
+  const [open, setOpen] = useState(() => window.innerWidth >= 768);
   const [saving, setSaving] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);

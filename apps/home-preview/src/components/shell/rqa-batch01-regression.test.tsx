@@ -49,7 +49,7 @@ describe("QA Fix Batch 01 regression (RQA-001 · RQA-002 · RQA-004 · RQA-005)"
       'offset={{ bottom: "calc(24px + var(--dock-height, 0px))" }}',
     );
     expect(mainTsx).toContain(
-      'mobileOffset={{ bottom: "calc(16px + var(--dock-height, 0px))" }}',
+      'mobileOffset={{ bottom: "calc(16px + var(--vx-foot, 0px) + var(--dock-height, 0px))" }}',
     );
   });
 
