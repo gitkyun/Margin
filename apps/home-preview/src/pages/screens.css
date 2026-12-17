@@ -257,27 +257,6 @@
     border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 10%, transparent);
   }
-  .phase-number {
-    position: absolute;
-    left: -44px;
-    top: 12px;
-    width: 34px;
-    height: 26px;
-    display: grid;
-    place-items: center;
-    border-radius: var(--radius-8);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-    color: var(--text-secondary);
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line-strong);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .phase-card.is-current .phase-number {
-    color: var(--semantic-static-white);
-    background: var(--semantic-surface-brand-primary);
-    box-shadow: none;
-  }
   .phase-card-body .section-heading {
     display: flex;
     align-items: center;
@@ -357,10 +336,6 @@
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-  .phase-card-heading .phase-number {
-    position: static;
-    flex: none;
   }
   .phase-card-actions {
     display: flex;
@@ -862,10 +837,6 @@
     }
     .roadmap-timeline::before {
       display: none;
-    }
-    .phase-number {
-      position: static;
-      margin-bottom: 8px;
     }
     .schedule-option-input {
       grid-template-columns: 1fr;

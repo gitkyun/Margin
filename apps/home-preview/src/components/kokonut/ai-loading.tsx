@@ -241,7 +241,7 @@ function StepLog({ lines }: { lines: string[] }) {
   return (
     <div
       aria-hidden="true"
-      className="relative overflow-hidden font-mono kn-caption1"
+      className="relative overflow-hidden kn-caption1"
       style={{
         height: LINE_HEIGHT * Math.min(lines.length, VISIBLE_LINES),
         maskImage:

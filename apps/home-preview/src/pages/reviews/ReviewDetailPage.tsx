@@ -1498,7 +1498,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             <h2>{t("검토 항목")}</h2>
             <span>{items.length}</span>
           </div>
-          {items.map((record, index) => {
+          {items.map((record) => {
             const latest = latestRound(data, record.id),
               result = latestResponse(data, latest?.id);
             return (
@@ -1509,9 +1509,6 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 aria-current={record.id === item?.id ? "true" : undefined}
                 onClick={() => selectItem(record)}
               >
-                <span className="review-item-number">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 <strong>{latest?.title ?? record.title}</strong>
                 <span className="review-badge-fit">
                   <ResponseStatus

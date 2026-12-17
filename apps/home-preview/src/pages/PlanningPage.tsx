@@ -116,7 +116,8 @@ export function PlanningPage() {
     [error, setError] = useState(""),
     [proposalOpen, setProposalOpen] = useState(false),
     // AI를 쓸 수 없으면 같은 창을 '균등 배분 초안'으로 열어요(AI 결과 아님).
-    [proposalKind, setProposalKind] = useState<"ai" | "even">("ai");
+    [proposalKind, setProposalKind] = useState<"ai" | "even">("ai"),
+    [calendarView, setCalendarView] = useState("");
   const aiNotConfigured = useAINotConfigured();
   // 연구 도우미를 쓸 수 없으면 제안을 꾸며 내지 않고 이유를 보여 줍니다.
   // 'AI 사용 불가' 공용 상태(QA-44): 다른 AI 자리와 같은 판단·문구를 씁니다.
@@ -140,6 +141,9 @@ export function PlanningPage() {
       (p) => p.startDate && p.dueDate && p.startDate <= p.dueDate,
     ),
     undatedPhases = phases.filter((p) => !datedPhases.includes(p));
+  const evenHint = useDisabledReason(
+    !phases.length && t("단계를 먼저 추가하면 기간을 고르게 나눠 드려요."),
+  );
   const linkedPhase = params.get("phase");
   useEffect(() => {
     if (!linkedPhase || tab !== "roadmap" || view !== "cards") return;
@@ -239,10 +243,11 @@ export function PlanningPage() {
               <div className="planning-propose">
                 {proposalHint.describedBy ? (
                   // 연구 도우미를 쓸 수 없을 때는 꺼진 버튼 대신, 화면에서 계산하는 초안을 내요.
+                  // 이 초안은 AI를 쓰지 않아요. 꺼진 이유는 도우미가 아니라 나눌 단계가 없는 것이라 그렇게 알려요.
                   <Button
                     variant="outline"
                     disabled={!phases.length}
-                    aria-describedby={proposalHint.describedBy}
+                    aria-describedby={evenHint.describedBy}
                     onClick={() => {
                       setProposalKind("even");
                       setProposalOpen(true);
@@ -263,7 +268,7 @@ export function PlanningPage() {
                     {t("투고일로 계획 제안받기")}
                   </Button>
                 )}
-                {proposalHint.node}
+                {proposalHint.describedBy ? evenHint.node : proposalHint.node}
               </div>
             </>
           ) : undefined
@@ -388,11 +393,6 @@ export function PlanningPage() {
                   >
                     <div className="phase-card-body">
                       <div className="phase-card-heading">
-                        <span className="phase-number" aria-hidden="true">
-                          {String(
-                            phases.findIndex((phase) => phase.id === p.id) + 1,
-                          ).padStart(2, "0")}
-                        </span>
                         <h2>{p.title}</h2>
                         <StatusBadge
                           tone={
@@ -558,7 +558,11 @@ export function PlanningPage() {
               )}
               listItemEventTimeClass="rms-list-time"
               listItemEventTitleClass="rms-list-title"
-              height="auto"
+              rowEventTitleClass="rms-bar-title"
+              // 주 보기는 하루를 한 화면에 담지 않고 오전 8시부터 보여요. 새벽 일정은 위로 올려 볼 수 있어요.
+              height={calendarView === "timeGridWeek" ? 640 : "auto"}
+              scrollTime="08:00:00"
+              datesSet={(info) => setCalendarView(info.view.type)}
               events={[
                 ...(research.submissionDate
                   ? [{

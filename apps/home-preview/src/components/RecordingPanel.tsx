@@ -680,6 +680,12 @@ function RecordingPanelView({
                     </span>
                   )}
                 </Button>
+                {state === "starting" && (
+                  // 브라우저의 마이크 허용 창에 답하지 않으면 여기서 기다리므로 나갈 길을 둬요.
+                  <Button variant="outline" onClick={recorder.discard}>
+                    {t("취소")}
+                  </Button>
+                )}
                 <Button disabled={busy} onClick={recorder.stop}>
                   {state === "starting"
                     ? t("마이크 연결 중")

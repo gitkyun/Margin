@@ -206,6 +206,13 @@
   overflow-wrap: anywhere;
   text-align: start;
 }
+/* 종일 막대의 긴 이름은 글자 중간에서 끊지 않고 말줄임표로 줄입니다. */
+.rms-calendar .rms-bar-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* 휴대폰 목록 보기: 시간 칸을 글자만큼만 쓰고, 긴 기간 제목도 화살표를 밀어내지 않게 합니다. */
 @media (max-width: 767px) {
   .rms-calendar .rms-list-time {

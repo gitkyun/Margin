@@ -368,7 +368,7 @@ function SendButton({
                   transition={{ duration: total, ease: "linear" }}
                 />
               </svg>
-              <span className="relative overflow-hidden font-mono kn-caption2 tabular-nums">
+              <span className="relative overflow-hidden kn-caption2 tabular-nums">
                 <AnimatePresence initial={false} mode="popLayout">
                   <motion.span
                     animate={{ y: 0, opacity: 1 }}
