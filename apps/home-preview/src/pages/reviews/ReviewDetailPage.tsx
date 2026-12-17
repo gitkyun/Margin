@@ -111,6 +111,7 @@ import {
   useResponseWidth,
   useStackedReading,
 } from "./column-width";
+import { currentUiScale } from "@/lib/ui-scale";
 import { firstLine, splitPageReferences } from "./review-text";
 import { reviewDecision } from "@/lib/home-inbox";
 import { reviewFeedbackIds } from "@/lib/review-task";
@@ -504,6 +505,11 @@ function ProfessorProgress({
  * `embedded`: 학생이 앱 셸 안에서 열 때. 셸이 로고·계정 메뉴·<main>을 이미 그리므로
  * 이 화면은 그것들을 다시 그리지 않습니다(2026-11-09 검수 E-7).
  */
+/** 오류 줄은 댓글 아래에 있어요. 응답을 저장하다 실패하면 화면 밖에 있을 수 있어 보이는 곳까지 옮깁니다. */
+function revealError(element: HTMLElement | null) {
+  element?.scrollIntoView?.({ block: "nearest" });
+}
+
 export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const { requestId = "" } = useParams();
   const [params, setParams] = useSearchParams();
@@ -619,14 +625,15 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const columnsResizable = resizable && !stackedReading;
   const responseMax =
     columnsResizable && readingGridWidth > 0
-      ? maxResponseWidth(readingGridWidth)
+      ? maxResponseWidth(readingGridWidth, currentUiScale())
       : undefined;
   const shownResponseWidth =
     responseMax === undefined
       ? responseWidth
       : fitResponseWidth(
-          responseWidth ?? defaultResponseWidth(window.innerWidth),
+          responseWidth ?? defaultResponseWidth(window.innerWidth / currentUiScale()),
           readingGridWidth,
+          currentUiScale(),
         );
   const reduceMotion = useReducedMotion();
   // 댓글·볼 위치의 ‘p.4’를 누르면 가운데 PDF를 그 페이지로 옮겨요. 좁은 화면은 문서 칸으로 바꿔요.
@@ -1621,7 +1628,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               style={
                 columnsResizable && shownResponseWidth
                   ? ({
-                      "--review-response-width": `${shownResponseWidth}px`,
+                      "--review-response-width": `calc(${shownResponseWidth}px * var(--ui-scale))`,
                     } as CSSProperties)
                   : undefined
               }
@@ -1785,7 +1792,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   max={responseMax}
                   onChange={setResponseWidth}
                   currentWidth={() =>
-                    responseColumn.current?.getBoundingClientRect().width ?? 340
+                    (responseColumn.current?.getBoundingClientRect().width ??
+                      340) / currentUiScale()
                   }
                 />
               )}
@@ -2277,7 +2285,12 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   </p>
                 </section>
                 {error && !sharingOpen && !recheckOpen && (
-                  <p className="review-form-error" role="alert">
+                  <p
+                    key={error}
+                    ref={revealError}
+                    className="review-form-error"
+                    role="alert"
+                  >
                     {error}
                   </p>
                 )}
@@ -2332,6 +2345,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 aria-label={t("교수 계정 이메일")}
                 type="email"
                 value={sharingEmail}
+                maxLength={254}
                 onChange={(
                   e: ChangeEvent<
                     HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement

@@ -24,12 +24,9 @@
     font-weight: 600;
     color: var(--text-secondary);
   }
+  /* 화면 읽기 프로그램을 위해 초점만 옮기는 제목이라 테두리를 그리지 않습니다. */
   .item-detail-head h2:focus {
     outline: none;
-  }
-  .item-detail-head h2:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
   }
   .item-detail-body {
     display: flex;
@@ -47,7 +44,11 @@
     font: inherit;
     font-size: var(--typography-headline2-fontSize);
     font-weight: 700;
+    line-height: var(--typography-headline2-lineHeight);
     word-break: keep-all;
+    overflow-wrap: anywhere;
+    overflow: hidden;
+    resize: none;
   }
   .item-detail-title:hover,
   .item-detail-title:focus {
@@ -56,8 +57,11 @@
   }
   .item-detail-headline {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--spacing-8);
+  }
+  .item-detail-headline > :first-child:not(.item-detail-title) {
+    margin-top: var(--spacing-6);
   }
   .item-detail-fields {
     display: flex;
@@ -401,7 +405,7 @@
   .item-detail-step small {
     color: var(--text-tertiary);
   }
-  @container (min-width: 400px) {
+  @container (min-width: 25rem) {
     .item-detail-step {
       display: flex;
     }

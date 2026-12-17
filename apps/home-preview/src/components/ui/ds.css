@@ -307,7 +307,7 @@
 
   /* ───────── 보기 전환(SegmentedControl): Montage 크기·모서리·글자 + SEED 여백(24)·최소 폭(86) + 유리 렌즈 ───────── */
   .ds-segmented {
-    --_h: 40px;
+    --_h: var(--dimension-40);
     --_pad: var(--spacing-4);
     --_radius: var(--radius-12);
     --_item-radius: var(--radius-8);
@@ -340,13 +340,13 @@
     width: 100%;
   }
   .ds-segmented[data-size="small"] {
-    --_h: 32px;
+    --_h: var(--dimension-32);
     --_radius: var(--radius-8);
     --_item-radius: var(--radius-8);
     grid-auto-columns: minmax(0, 1fr);
   }
   .ds-segmented[data-size="large"] {
-    --_h: 48px;
+    --_h: var(--dimension-48);
     --_radius: var(--radius-12);
     --_item-radius: var(--radius-8);
   }

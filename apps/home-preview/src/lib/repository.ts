@@ -1,6 +1,6 @@
 import { currentLang, t } from "@/lib/i18n";
 import { AIRequestError } from "@/lib/assistant-source";
-import { assertConnected, supabase } from "./supabase";
+import { assertConnected, friendlyError, supabase } from "./supabase";
 import {
   AI_NOT_CONFIGURED_CODE,
   AINotConfiguredError,
@@ -139,8 +139,9 @@ export async function rpc<T>(
   const { data, error } = await assertConnected()
     .rpc(name, args)
     .abortSignal(AbortSignal.timeout(25000));
+  // 화면 대부분이 이 메시지를 그대로 보여 주므로, 모르는 영어 원문은 여기서 걸러요.
   if (error)
-    throw Object.assign(new Error(localizeServerMessage(error.message)), {
+    throw Object.assign(new Error(friendlyError(error.message)), {
       code: error.code,
     });
   return data as T;

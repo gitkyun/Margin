@@ -466,22 +466,44 @@ function TitleField({
 }) {
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
+  // 긴 제목도 끝까지 읽을 수 있게 줄 수에 맞춰 높이를 늘립니다(글 제목 칸과 같은 방식).
+  const field = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const element = field.current;
+    if (!element) return;
+    const fit = () => {
+      element.style.height = "auto";
+      element.style.height = `${element.scrollHeight}px`;
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(element.parentElement ?? element);
+    return () => observer.disconnect();
+  }, [text]);
   const commit = () => {
     const next = text.trim();
     if (!next) setText(value);
     else if (next !== value) onSave(next);
   };
   return (
-    <input
+    <textarea
+      ref={field}
+      rows={1}
       className="item-detail-title"
       aria-label={label}
       value={text}
       maxLength={200}
-      onChange={(event) => setText(event.target.value)}
+      onChange={(event) =>
+        setText(event.target.value.replace(/\r\n|\r|\n/g, " "))
+      }
       onBlur={commit}
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing) return;
-        if (event.key === "Enter") event.currentTarget.blur();
+        if (event.key === "Enter") {
+          event.preventDefault();
+          event.currentTarget.blur();
+        }
         if (event.key === "Escape") {
           event.stopPropagation();
           setText(value);

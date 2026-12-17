@@ -276,12 +276,12 @@
   .rh-start-done .rh-start-copy strong {
     color: var(--text-secondary);
   }
-  @container start-checklist (min-width: 664px) {
+  @container start-checklist (min-width: 41.5rem) {
     .rh-start-list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @container start-checklist (min-width: 1024px) {
+  @container start-checklist (min-width: 64rem) {
     .rh-start-list {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }

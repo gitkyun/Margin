@@ -108,6 +108,8 @@ interface RecordingPanelProps {
   onMemoStart?: () => void;
   /** 즉석 녹음으로 들어왔을 때 한 번 녹음을 시작합니다(처음이면 동의 확인부터). */
   autoStart?: boolean;
+  /** 자동 시작을 한 번 썼을 때. 부모가 요청을 지워야 탭을 나갔다 와도 다시 시작하지 않아요. */
+  onAutoStarted?(): void;
 }
 
 const STEP_LABEL: Record<SaveStep, () => string> = {
@@ -163,6 +165,7 @@ function RecordingPanelView({
   onPick,
   onMemoStart,
   autoStart = false,
+  onAutoStarted,
 }: RecordingPanelProps) {
   const { data, user, mode, save } = useWorkspace();
   const recorder = useRecorder();
@@ -274,8 +277,9 @@ function RecordingPanelView({
   useEffect(() => {
     if (!autoStart || autoStarted.current) return;
     autoStarted.current = true;
-    // 처음 그린 때 한 번만 시작합니다.
-    requestStart();
+    // 처음 그린 때 한 번만 시작합니다. 이미 진행 중인 녹음이 있으면 건드리지 않아요.
+    if (recorder.state === "idle") requestStart();
+    onAutoStarted?.();
   }, [autoStart]);
   function changeLiveText(next: boolean) {
     setLiveText(next);

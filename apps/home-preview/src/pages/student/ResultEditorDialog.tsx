@@ -198,6 +198,7 @@ export function ResultEditorDialog({
                 }
                 required
                 value={draft.description}
+                maxLength={20000}
                 error={errors.description}
                 textareaRef={descriptionInput}
                 onChange={(description) => {
@@ -280,6 +281,7 @@ export function ResultEditorDialog({
                       "교수님이 먼저 볼 위치예요. 검토 요청에는 파일 전체가 공개돼요.",
                     )}
                     value={draft.location}
+                    maxLength={1000}
                     onChange={(location) =>
                       setDraft((value) =>
                         value ? { ...value, location } : value,

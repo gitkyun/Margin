@@ -4,10 +4,10 @@
   /* One wordmark size for the public header/footer and the workspace sidebar (AGENTS.md: keep them equal). */
   :root {
     /* 실제 서비스 헤더(Linear 22px·Wanted 32px 상자)에 맞춘 한 벌 크기 */
-    --margin-wordmark-width: 70px;
-    --margin-wordmark-height: 22px;
-    --margin-mark-width: 24px;
-    --margin-mark-height: 26px;
+    --margin-wordmark-width: calc(70px * var(--ui-scale));
+    --margin-wordmark-height: calc(22px * var(--ui-scale));
+    --margin-mark-width: calc(24px * var(--ui-scale));
+    --margin-mark-height: calc(26px * var(--ui-scale));
   }
   .margin-brand-mark {
     display: inline-grid;

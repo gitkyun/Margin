@@ -547,6 +547,7 @@ export function MaterialInfoDialog({
                 <span>{t("링크")}</span>
                 <Input
                   type="url"
+                  maxLength={3000}
                   value={draft.externalUrl ?? ""}
                   onChange={(e) =>
                     setDraft({ ...draft, externalUrl: e.target.value })

@@ -1,5 +1,5 @@
 import { FoldHorizontal, Minimize, UnfoldHorizontal } from "lucide-react";
-import type { ComponentType, SVGProps } from "react";
+import type { ComponentType, CSSProperties, SVGProps } from "react";
 import {
   IconApps,
   IconArrowLeft,
@@ -233,5 +233,15 @@ export function Icon({
   const variants = Object.hasOwn(icons, name) ? icons[name] : undefined;
   const Component =
     variants?.[active ? "fill" : variant] ?? variants?.line ?? IconCircle;
-  return <Component aria-hidden="true" width={size} height={size} {...props} />;
+  // 큰 화면에서는 --icon-size에 화면 배율을 곱해 글자와 함께 커집니다(design/tokens.css).
+  return (
+    <Component
+      aria-hidden="true"
+      data-ui-icon={name}
+      width={size}
+      height={size}
+      {...props}
+      style={{ "--icon-size": `${size}px`, ...props.style } as CSSProperties}
+    />
+  );
 }

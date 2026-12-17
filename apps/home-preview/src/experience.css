@@ -65,10 +65,10 @@
     background: var(--canvas);
   }
   .signup-layout {
-    max-width: 1020px;
+    max-width: calc(1020px * var(--ui-scale));
     margin: 80px auto 100px;
     display: grid;
-    grid-template-columns: 1fr 440px;
+    grid-template-columns: 1fr calc(440px * var(--ui-scale));
     gap: 70px;
     align-items: center;
   }
@@ -312,7 +312,7 @@
     letter-spacing: var(--typography-body2-letterSpacing);
   }
   .public-article {
-    max-width: 740px;
+    max-width: calc(740px * var(--ui-scale));
     margin: 80px auto 100px;
     padding: 0 24px;
   }
@@ -610,8 +610,8 @@
   }
   .profile-avatar {
     flex: none;
-    height: 58px;
-    width: 58px;
+    height: calc(58px * var(--ui-scale));
+    width: calc(58px * var(--ui-scale));
     font-size: var(--typography-heading1-fontSize);
     letter-spacing: var(--typography-heading1-letterSpacing);
   }
@@ -951,7 +951,7 @@
     }
   }
   .login-layout {
-    min-height: 540px;
+    min-height: calc(540px * var(--ui-scale));
     margin-top: 65px;
     margin-bottom: 80px;
   }

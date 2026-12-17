@@ -208,8 +208,11 @@
     line-height: var(--typography-body2-lineHeight);
     letter-spacing: var(--typography-body2-letterSpacing);
     font-weight: 600;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .tasks-home .tasks-group h2 span {
+    flex: none;
     color: var(--text);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -285,6 +288,15 @@
     font-variant-numeric: tabular-nums;
     word-break: var(--text-word-break, keep-all);
     overflow-wrap: anywhere;
+  }
+  /* 연결된 미팅·피드백 이름이 길어도 기한·우선순위가 밀려나지 않게 한 줄로 줄입니다. */
+  .task-line-source {
+    display: inline-block;
+    max-width: min(100%, 22em);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
   }
   .task-line.is-complete .task-line-text strong {
     color: var(--text-tertiary);
@@ -393,7 +405,7 @@
     gap: var(--spacing-20);
   }
   .tasks-panel-tabs .margin-tabs .margin-tabs-list .margin-tabs-tab {
-    height: 40px;
+    height: calc(40px * var(--ui-scale));
     padding-inline: var(--spacing-2);
     font-size: var(--typography-label1-fontSize);
     font-weight: 500;
@@ -466,7 +478,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-8);
-    min-height: 36px;
+    min-height: calc(36px * var(--ui-scale));
     margin-inline: calc(-1 * var(--spacing-8));
     padding: 0 var(--spacing-8);
     border-radius: var(--radius-8);
@@ -488,7 +500,7 @@
   .task-source-quote {
     display: none;
   }
-  @container task-panel (min-width: 380px) {
+  @container task-panel (min-width: 23.75rem) {
     .task-source-quote {
       display: -webkit-box;
       -webkit-box-orient: vertical;
@@ -521,7 +533,7 @@
     }
   }
   /* 화면이 넓어도 옆 창이 열리면 탭과 필터를 두 줄로 나눕니다. */
-  @container tasks (max-width: 680px) {
+  @container tasks (max-width: 42.5rem) {
     .tasks-tabs-bar {
       flex-direction: column;
       align-items: stretch;

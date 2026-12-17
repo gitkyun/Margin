@@ -11,7 +11,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    max-width: 520px;
+    max-width: calc(520px * var(--ui-scale));
     width: 100%;
     margin-left: auto;
     padding: var(--spacing-24) var(--spacing-40) var(--spacing-40);
@@ -20,7 +20,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 40px;
+    min-height: calc(40px * var(--ui-scale));
   }
   .ob-brand {
     display: inline-flex;
@@ -809,7 +809,7 @@
       var(--motion-ease-standard);
     position: relative;
     width: 100%;
-    max-width: 760px;
+    max-width: calc(760px * var(--ui-scale));
     aspect-ratio: 16 / 10;
     margin: 0 auto;
     padding: var(--spacing-8);

@@ -21,6 +21,8 @@ export function Textarea({
     <TextArea
       ref={ref}
       minRows={rows ?? 3}
+      // 긴 글을 붙여도 저장 단추가 화면 밖으로 밀리지 않게 칸 안에서 스크롤합니다.
+      maxRows={Math.max(16, rows ?? 0)}
       width="100%"
       value={value === undefined ? undefined : String(value)}
       status={invalid ? "negative" : "normal"}

@@ -57,6 +57,7 @@ import { BackLink } from "./student/shared";
 import { canEditResearch } from "@/lib/review-permissions";
 import { taskSource } from "@/lib/task-groups";
 import { manuscriptReviewParams } from "@/lib/manuscript-route";
+import { DOCUMENT_TEXT_MAX, RECORD_BYTES_MAX } from "@/lib/written-limits";
 import { EditorHeader, Outline, type SaveState } from "./docs/EditorHeader";
 import { DocInfoDialog } from "./docs/DocInfoDialog";
 import { FOCUS_BODY } from "./docs/NewDocDialog";
@@ -152,6 +153,25 @@ export function WritingPage() {
       />
     </div>
   );
+}
+/** 서버가 받지 않을 크기면 보내기 전에 이유를 알려요. 글은 자르지 않습니다. */
+function assertDocumentSize(input: DocumentRecord) {
+  if (input.text.length > DOCUMENT_TEXT_MAX)
+    throw new Error(
+      t(
+        "글 하나에는 {max}자까지 저장할 수 있어요. 지금 {count}자예요. 뒷부분을 새 글로 옮겨 주세요. 쓴 내용은 이 브라우저에 남아 있어요.",
+        {
+          max: DOCUMENT_TEXT_MAX.toLocaleString(),
+          count: input.text.length.toLocaleString(),
+        },
+      ),
+    );
+  if (new Blob([JSON.stringify(input)]).size > RECORD_BYTES_MAX)
+    throw new Error(
+      t(
+        "글과 서식이 많아 글 하나에 저장할 수 있는 크기를 넘었어요. 뒷부분을 새 글로 옮겨 주세요. 쓴 내용은 이 브라우저에 남아 있어요.",
+      ),
+    );
 }
 /** 입력을 멈추고 이만큼 지나면 자동 저장합니다. */
 const AUTOSAVE_DELAY_MS = 1500;
@@ -358,6 +378,9 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       root.removeEventListener("contextmenu", press);
     };
   }, [editor, phone]);
+  // 편집기는 처음 그려진 뒤 새로 만들어질 수 있어요. 늦게 도는 저장도 지금 편집기를 읽게 합니다.
+  const editorRef = useRef(editor);
+  editorRef.current = editor;
   const registerCitationEditor = useContext(CitationEditorContext);
   useLayoutEffect(() => {
     if (!editor) return;
@@ -483,6 +506,16 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
   // 자동 저장(결정 D3): 입력을 멈추고 잠시 뒤 저장합니다. 버전은 따로 남겨요.
   // 실패하거나 충돌이 나면 다음 입력까지 다시 시도하지 않습니다.
   const failedTick = useRef(-1);
+  // 연결이 끊겨 실패했다면, 다시 연결됐을 때 입력을 기다리지 않고 한 번 더 저장합니다.
+  const [onlineTick, setOnlineTick] = useState(0);
+  useEffect(() => {
+    const onOnline = () => {
+      failedTick.current = -1;
+      setOnlineTick((value) => value + 1);
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, []);
   useEffect(() => {
     if (!dirty || busy || conflict || !title.trim() || retryingComparison) return;
     if (failedTick.current === editTick) return;
@@ -498,8 +531,9 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       });
     }, AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [dirty, editTick, busy, conflict, title, retryingComparison]);
+  }, [dirty, editTick, busy, conflict, title, retryingComparison, onlineTick]);
   async function persist() {
+    const editor = editorRef.current;
     if (!editor || !titleRef.current.trim())
       throw new Error(t("문서 제목을 적어 주세요."));
     return enqueueDocSave(async () => {
@@ -518,6 +552,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
           ? { humanEditedAt: new Date().toISOString() }
           : {}),
       };
+      assertDocumentSize(input);
       let value: DocumentRecord;
       try {
         value = await save("documents", input);
@@ -1267,11 +1302,6 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         onArchive={archive}
         busy={!!busy}
       />
-      {error && !preview && (
-        <div className="rms-error" role="alert">
-          {error}
-        </div>
-      )}
       {phone && !compareVersion && (
         <div className="editor-phone-bar" role="note">
           <p>
@@ -1332,6 +1362,17 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
             </div>
           )}
         </>
+      )}
+      {/* 긴 글 아래쪽을 쓰는 동안에도 저장 실패가 보이도록 도구 줄 밑에 붙여 둡니다. */}
+      {error && !preview && (
+        <div className="rms-error editor-save-error" role="alert">
+          <span>{error}</span>
+          {saveState === "failed" && (
+            <Button size="sm" variant="ghost" onClick={saveNow}>
+              {t("다시 시도")}
+            </Button>
+          )}
+        </div>
       )}
       <div className="editor-body">
         <nav className="editor-outline" aria-label={t("목차")}>

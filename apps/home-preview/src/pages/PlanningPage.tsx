@@ -556,6 +556,7 @@ export function PlanningPage() {
               noEventsText={t(
                 "이 기간에는 일정이 없어요. ‹ 버튼으로 지난 일정을 볼 수 있어요.",
               )}
+              listItemEventTimeClass="rms-list-time"
               listItemEventTitleClass="rms-list-title"
               height="auto"
               events={[

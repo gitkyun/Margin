@@ -173,6 +173,7 @@ export function LoginPage({
                   type="email"
                   autoComplete="username"
                   value={email}
+                  maxLength={254}
                   aria-invalid={credentialsInvalid || undefined}
                   aria-describedby={credentialsInvalid ? errorId : undefined}
                   onChange={(e) => {

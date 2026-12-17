@@ -373,8 +373,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: calc(44px * var(--ui-scale));
+    height: calc(44px * var(--ui-scale));
     margin-bottom: var(--spacing-4);
     border-radius: var(--radius-12);
     background: var(--surface-muted);
@@ -769,7 +769,7 @@
     display: flex;
     align-items: center;
     gap: 7px;
-    max-width: 220px;
+    max-width: calc(220px * var(--ui-scale));
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -1102,8 +1102,8 @@
     border: 1px solid var(--line);
     background: var(--brand-soft);
     color: var(--brand);
-    width: 50px;
-    height: 50px;
+    width: calc(50px * var(--ui-scale));
+    height: calc(50px * var(--ui-scale));
     border-radius: var(--radius-12);
     margin-bottom: 24px;
   }
@@ -1117,7 +1117,7 @@
     color: var(--text-secondary);
     line-height: var(--typography-body2-lineHeight);
     margin: 10px 0 28px;
-    min-height: 46px;
+    min-height: calc(46px * var(--ui-scale));
     letter-spacing: var(--typography-body2-letterSpacing);
   }
   .research-card .meta {
@@ -1127,7 +1127,7 @@
   }
   .connection-error,
   .not-found {
-    max-width: 600px;
+    max-width: calc(600px * var(--ui-scale));
     margin: 110px auto;
     text-align: center;
     padding: 24px;
@@ -1470,7 +1470,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 30px;
+    min-height: calc(30px * var(--ui-scale));
     padding: 0 10px;
     gap: var(--spacing-4);
     border: 0;
@@ -1653,7 +1653,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-6);
-    min-height: 48px;
+    min-height: calc(48px * var(--ui-scale));
     padding: var(--spacing-6) var(--spacing-10);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-12);
@@ -1663,9 +1663,9 @@
     border-color: var(--brand);
   }
   .email-chips input {
-    flex: 1 1 160px;
+    flex: 1 1 calc(160px * var(--ui-scale));
     min-width: 0;
-    height: 32px;
+    height: calc(32px * var(--ui-scale));
     border: 0;
     background: transparent;
     color: var(--text);

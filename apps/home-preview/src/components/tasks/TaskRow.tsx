@@ -204,7 +204,12 @@ export function TaskRow({
       </span>,
     );
   }
-  if (source) metaItems.push(<span key="source">{source}</span>);
+  if (source)
+    metaItems.push(
+      <span key="source" className="task-line-source">
+        {source}
+      </span>,
+    );
   if (task.priority === "high") {
     metaItems.push(
       <span key="priority" className="task-line-priority">
@@ -322,7 +327,6 @@ export function FeedbackRow({
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
     : undefined;
   const metaParts: string[] = [];
-  if (meetingTitle) metaParts.push(meetingTitle);
   metaParts.push(feedbackLabels[feedback.status]);
   if (tasks.length > 0) {
     metaParts.push(t("할 일 {done}/{total}", { done, total: tasks.length }));
@@ -338,7 +342,15 @@ export function FeedbackRow({
       </span>
       <span className="task-line-text">
         <strong title={feedback.title}>{feedback.title}</strong>
-        <small className="task-line-meta">{metaParts.join(" · ")}</small>
+        <small className="task-line-meta">
+          {meetingTitle && (
+            <>
+              <span className="task-line-source">{meetingTitle}</span>
+              {" · "}
+            </>
+          )}
+          {metaParts.join(" · ")}
+        </small>
       </span>
       {response && (
         <span

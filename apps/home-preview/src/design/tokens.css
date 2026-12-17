@@ -98,6 +98,8 @@
   --workspace-max-width: 1120px;
   /* 큰 화면 배율 기본값. lib/ui-scale.ts가 html 인라인 스타일로 1~2.5를 덮어씁니다(D11). */
   --ui-scale: 1;
+  /* 아이콘 한 변. Icon 부품이 크기마다 덮어씁니다. */
+  --icon-size: 20px;
   --shell-gap: var(--spacing-14);
   /* 국소 겹침 → 고정 탐색 → 앱 알림 → 포털 → 테마 전환 */
   --z-behind: -1;
@@ -251,6 +253,14 @@
     --dimension-64: calc(64px * var(--ui-scale));
     --home-max-width: calc(896px * var(--ui-scale));
     --workspace-max-width: calc(1120px * var(--ui-scale));
+  }
+}
+
+/* 아이콘도 글자와 같은 배율로 키웁니다. 우선순위가 가장 낮아, 크기를 직접 정한 화면 CSS는 그대로 이깁니다. */
+@layer base {
+  :where(html[data-ui-wide] svg[data-ui-icon]) {
+    width: calc(var(--icon-size) * var(--ui-scale));
+    height: calc(var(--icon-size) * var(--ui-scale));
   }
 }
 

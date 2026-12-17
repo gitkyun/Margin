@@ -2646,6 +2646,7 @@ export function ResearchAssistant({
               <Textarea
                 rows={7}
                 value={candidateBody}
+                maxLength={10000}
                 onChange={(e) => setCandidateBody(e.target.value)}
               />
             </label>

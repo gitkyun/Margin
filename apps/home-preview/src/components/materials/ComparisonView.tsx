@@ -145,6 +145,7 @@ export function ComparisonCreate({
       <FormField label={t("비교표 이름")}>
         <Input
           value={title}
+          maxLength={200}
           onChange={(event) => setTitle(event.target.value)}
           placeholder={t("선행연구 비교 · {count}편", { count: picked.length || COMPARE_MIN_PAPERS })}
         />
@@ -526,6 +527,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
               <Textarea
                 aria-label={t("칸 내용")}
                 value={edit}
+                maxLength={5000}
                 onChange={(event) => setEdit(event.target.value)}
                 rows={4}
               />

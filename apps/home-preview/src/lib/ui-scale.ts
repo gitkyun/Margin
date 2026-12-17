@@ -71,6 +71,13 @@ export function nextScale(
   };
 }
 
+/** 지금 화면에 적용된 배율. 화면에서 잰 px를 배율 1 기준 값으로 되돌릴 때 씁니다. */
+export function currentUiScale(): number {
+  return (
+    Number(document.documentElement.style.getPropertyValue("--ui-scale")) || 1
+  );
+}
+
 function currentViewport(): ScaleViewport {
   return {
     width: window.innerWidth,

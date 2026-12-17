@@ -416,6 +416,7 @@ export function AIWorkbench({
                     number: index + 1,
                   })}
                   value={candidate.title}
+                  maxLength={200}
                   onChange={(e) => edit(index, { title: e.target.value })}
                   disabled={saving !== null || saved.includes(index)}
                 />
@@ -443,6 +444,7 @@ export function AIWorkbench({
                         })
                   }
                   value={candidate.method ?? candidate.body ?? ""}
+                  maxLength={10000}
                   onChange={(e) =>
                     edit(
                       index,
@@ -461,6 +463,7 @@ export function AIWorkbench({
                     <span className="field-name">{t("예상 결과")}</span>
                     <Textarea
                       value={candidate.expectedResult ?? ""}
+                      maxLength={10000}
                       onChange={(e) =>
                         edit(index, { expectedResult: e.target.value })
                       }
@@ -472,6 +475,7 @@ export function AIWorkbench({
                     <span className="field-name">{t("필요한 자료와 할 일")}</span>
                     <Textarea
                       value={candidate.requiredMaterials ?? ""}
+                      maxLength={10000}
                       onChange={(e) =>
                         edit(index, { requiredMaterials: e.target.value })
                       }

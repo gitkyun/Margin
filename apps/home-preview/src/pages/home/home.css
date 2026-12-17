@@ -54,7 +54,7 @@
     flex: none;
     align-items: center;
     gap: var(--spacing-4);
-    min-height: 34px;
+    min-height: calc(34px * var(--ui-scale));
     margin-inline-end: calc(-1 * var(--spacing-8));
     padding: 0 var(--spacing-8);
     border-radius: var(--radius-8);
@@ -119,6 +119,10 @@
     line-height: var(--typography-title3-lineHeight);
     overflow-wrap: anywhere;
     text-wrap: balance;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
   }
   .hm-meeting-title a:hover {
     text-decoration: underline;
@@ -202,7 +206,7 @@
     margin-top: var(--spacing-24);
     border-top: 1px solid var(--line);
   }
-  @container ia-pane (min-width: 720px) {
+  @container ia-pane (min-width: 45rem) {
     .hm-meeting-cols {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -214,7 +218,7 @@
       border-inline-start: 1px solid var(--line);
     }
   }
-  @container ia-pane (max-width: 719px) {
+  @container ia-pane (max-width: 44.9375rem) {
     .hm-col {
       padding: var(--spacing-20) 0 0;
     }
@@ -234,7 +238,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-12);
-    min-height: 34px;
+    min-height: calc(34px * var(--ui-scale));
   }
   .hm-col-head h3 {
     color: var(--text);
@@ -376,7 +380,7 @@
   }
 
   /* 좁은 본문 판: 버튼은 제목 아래 한 줄로 */
-  @container ia-pane (max-width: 559px) {
+  @container ia-pane (max-width: 34.9375rem) {
     .hm-head {
       flex-direction: column;
       align-items: flex-start;
@@ -412,7 +416,7 @@
     display: grid;
     gap: var(--spacing-16);
   }
-  @container ia-pane (min-width: 720px) {
+  @container ia-pane (min-width: 45rem) {
     .hm-below {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: stretch;
@@ -431,7 +435,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 34px;
+    min-height: calc(34px * var(--ui-scale));
   }
   .hm-mini-head h2 {
     margin: 0;
@@ -474,7 +478,7 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    min-height: 42px;
+    min-height: calc(42px * var(--ui-scale));
     padding: 0 var(--spacing-12) 0 var(--spacing-14);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-12);
@@ -562,7 +566,7 @@
   .hm-sent-state[data-tone="warning"] {
     color: var(--warning);
   }
-  @container ia-pane (max-width: 559px) {
+  @container ia-pane (max-width: 34.9375rem) {
     .hm-mini {
       padding: var(--spacing-20) var(--spacing-16);
     }

@@ -111,6 +111,10 @@ ol, ul { list-style: none; }
   .scene { height: calc(var(--phone-len) * 1vh); height: calc(var(--phone-len) * 1svh); }
 }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+/* 휴대폰·태블릿: 빠르게 넘겨도 움직이는 장면의 각 단계에서 한 번씩 멈춤(자리는 scenes.js의 HOLDS) */
+html.has-stops { scroll-snap-type: y proximity; }
+.scene-stop { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
+@media (max-width: 767px) { html.has-stops .flow .card { scroll-snap-align: center; } } /* 카드 가까이에서 멈추면 카드가 화면 가운데로 */
 
 /* ---------- 01 첫 화면 ---------- */
 .intro-frame { position: absolute; overflow: hidden; background: #eef1f4; will-change: left, top, width, height; }
@@ -525,7 +529,7 @@ body[data-tone="dark"] .progress a.on { color: #fff; }
 .trows { position: relative; display: grid; gap: 0; }
 .trow { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; overflow: hidden; opacity: 0; }
 .trow .who { flex: none; display: inline-block; max-width: 64px; overflow: hidden; height: 26px; line-height: 26px; padding: 0 10px; border-radius: 8px; background: #f2f4f6; color: #4e5968; font-size: 13px; font-weight: 600; white-space: nowrap; box-sizing: border-box; }
-.trow .who.me { background: #eef4ff; color: #3182f6; }
+.trow .who.me { min-width: 54px; text-align: center; background: #eef4ff; color: #3182f6; }
 .trow .box { flex: none; position: relative; width: 24px; height: 24px; margin: 1px 0 0 -12px; border-radius: 7px; border: 2px solid #d1d6db; opacity: 0; box-sizing: border-box;
   background: color-mix(in srgb, #3182f6 calc(var(--c, 0) * 100%), #fff); border-color: color-mix(in srgb, #3182f6 calc(var(--c, 0) * 100%), #d1d6db); }
 .trow .box::after { content: ""; position: absolute; left: 6px; top: 2px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); opacity: var(--c, 0); }
@@ -557,7 +561,7 @@ body[data-tone="dark"] .progress a.on { color: #fff; }
 
 /* ---------- 11 연구 일상 (토스식 계단 → 위젯 격자) ---------- */
 .life { background: #fff; }
-.life-head { position: absolute; left: max(24px, calc(50% - min(590px, 41vw))); top: 15vh; z-index: 2; }
+.life-head { position: absolute; left: max(24px, calc(50% - min(590px, 41vw))); right: 24px; top: 15vh; z-index: 2; }
 .life-head .body { margin-top: 20px; font-size: 16px; line-height: 1.7; color: var(--ink-2); }
 .life-grid { position: absolute; left: 50%; top: 0; width: min(1180px, 82vw); display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; transform: translateX(-50%); will-change: transform; }
 .lcol { display: grid; gap: 18px; align-content: start; will-change: transform; }

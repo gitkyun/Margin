@@ -194,6 +194,7 @@ export function WrittenFeedbackDialog({
               label={t("내용")}
               required
               rows={10}
+              maxLength={null}
               value={body}
               onChange={setBody}
               placeholder={t("받은 내용을 그대로 붙여 넣어 주세요.")}

@@ -51,7 +51,6 @@
   {"rule":"S-COMP-01","file":"src/components/home/HomeTour.tsx","value":"<button>","count":1},
   {"rule":"S-COMP-01","file":"src/components/home/WeekStrip.tsx","value":"<button>","count":1},
   {"rule":"S-COMP-01","file":"src/components/item-detail/ItemDetail.tsx","value":"<button>","count":1},
-  {"rule":"S-COMP-01","file":"src/components/item-detail/ItemDetail.tsx","value":"<input>","count":1},
   {"rule":"S-COMP-01","file":"src/components/kokonut/ai-autocomplete.tsx","value":"<button>","count":2},
   {"rule":"S-COMP-01","file":"src/components/kokonut/ai-citations.tsx","value":"<button>","count":2},
   {"rule":"S-COMP-01","file":"src/components/kokonut/ai-context-meter.tsx","value":"<button>","count":2},

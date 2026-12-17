@@ -103,8 +103,8 @@ describe("QA Fix Batch 01 regression (RQA-001 · RQA-002 · RQA-004 · RQA-005)"
     expect(shellCss).toMatch(
       /\.ia-shell\s+\.ia-topbar\s*\{[^}]*container-type:\s*inline-size;[^}]*container-name:\s*topbar;/s,
     );
-    expect(shellCss).toContain("@container topbar (max-width: 900px)");
-    expect(shellCss).toContain("@container topbar (max-width: 680px)");
+    expect(shellCss).toContain("@container topbar (max-width: 56.25rem)");
+    expect(shellCss).toContain("@container topbar (max-width: 42.5rem)");
     expect(shellCss).toMatch(
       /\.ia-topbar\s+\.ia-switch\s*\{[^}]*min-width:\s*72px;/s,
     );

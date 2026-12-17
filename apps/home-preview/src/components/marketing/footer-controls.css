@@ -16,7 +16,7 @@
     background: var(--surface-muted);
   }
   .lp-footer-theme button {
-    min-height: 40px;
+    min-height: calc(40px * var(--ui-scale));
     padding: 0 var(--spacing-10);
     border: 0;
     border-radius: var(--radius-8);
@@ -46,7 +46,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
+    min-height: calc(40px * var(--ui-scale));
     gap: var(--spacing-8);
     padding: 0 var(--spacing-6);
     border: 0;

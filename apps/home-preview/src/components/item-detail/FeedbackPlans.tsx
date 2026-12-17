@@ -324,6 +324,7 @@ export function FeedbackPlans({
                   label={t("어떻게 고칠지")}
                   required
                   value={draft.method}
+                  maxLength={20000}
                   onChange={(method) =>
                     setDraft((v) => (v ? { ...v, method } : v))
                   }

@@ -111,6 +111,7 @@ export function FeedbackCreateHost({ researchId }: { researchId: string }) {
             label={t("피드백 내용")}
             required
             value={body}
+            maxLength={20000}
             onChange={setBody}
           />
           {meetings.length > 0 && (

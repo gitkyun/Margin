@@ -30,7 +30,7 @@
     border-bottom: 1px solid var(--line);
   }
   .lp-nav-shell {
-    max-width: 1280px;
+    max-width: calc(1280px * var(--ui-scale));
     margin: auto;
     min-height: 64px;
     padding: 12px 32px;
@@ -192,7 +192,7 @@
   }
   .lp-hero {
     padding: 62px 28px 0;
-    max-width: 1336px;
+    max-width: calc(1336px * var(--ui-scale));
     margin: auto;
   }
   .lp-hero-copy {
@@ -583,7 +583,7 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .lp-section {
-    max-width: 1280px;
+    max-width: calc(1280px * var(--ui-scale));
     margin: auto;
     padding: 104px 32px;
   }
@@ -845,7 +845,7 @@
     display: grid;
     grid-template-columns: 0.8fr 1.2fr;
     margin: 0 auto;
-    max-width: 1336px;
+    max-width: calc(1336px * var(--ui-scale));
     border-radius: var(--radius-16);
     overflow: hidden;
   }
@@ -1177,7 +1177,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 20px;
-    min-height: 76px;
+    min-height: calc(76px * var(--ui-scale));
     list-style: none;
     font-size: var(--typography-body2-fontSize);
     font-weight: 500;
@@ -1216,7 +1216,7 @@
     align-items: end;
     position: relative;
     isolation: isolate;
-    max-width: 1216px;
+    max-width: calc(1216px * var(--ui-scale));
     min-height: 460px;
     margin: 0 auto var(--spacing-40);
     padding: clamp(var(--spacing-16), 3vw, var(--spacing-40));
@@ -1285,7 +1285,7 @@
   .lp-footer-inner {
     position: relative;
     width: 100%;
-    max-width: 1216px;
+    max-width: calc(1216px * var(--ui-scale));
     margin: 0 auto;
     border-radius: var(--radius-16);
     box-shadow: var(--semantic-elevation-shadow-normal-xlarge);
@@ -1917,8 +1917,8 @@
   }
   .lp-tour-layout {
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    gap: 40px;
+    grid-template-columns: calc(260px * var(--ui-scale)) minmax(0, 1fr);
+    gap: var(--spacing-40);
     align-items: start;
   }
   .lp-tour-index {
@@ -1966,9 +1966,10 @@
   }
   .lp-tour-guide {
     display: flex;
-    gap: 10px;
+    gap: var(--spacing-4);
     align-items: center;
-    padding: 22px 18px;
+    justify-content: space-between;
+    padding: var(--spacing-20) var(--spacing-8);
     margin-top: 12px;
     color: var(--text-secondary);
     font-size: var(--typography-body2-fontSize);
@@ -1990,11 +1991,11 @@
   }
   .lp-tour-details {
     padding: 16px 0 0;
-    margin: 40px 0 0 300px;
+    margin: 40px 0 0 calc(260px * var(--ui-scale) + var(--spacing-40));
   }
   .lp-tour-details > div {
     display: grid;
-    grid-template-columns: 125px minmax(0, 1fr);
+    grid-template-columns: calc(125px * var(--ui-scale)) minmax(0, 1fr);
     gap: 24px;
     padding: 24px 0;
     border-bottom: 1px solid var(--line);
@@ -2028,7 +2029,7 @@
   .lp-plan-help {
     display: flex;
     gap: 20px;
-    max-width: 740px;
+    max-width: calc(740px * var(--ui-scale));
     padding: 45px 0 0;
     margin: 40px auto 0;
     border-top: 1px solid var(--line);
@@ -2396,7 +2397,7 @@
       pointer-events: none;
     }
     .lp-header[data-floating] .lp-nav-shell {
-      max-width: 980px;
+      max-width: calc(980px * var(--ui-scale));
       min-height: 52px;
       margin: 0 auto;
       padding: var(--spacing-6);

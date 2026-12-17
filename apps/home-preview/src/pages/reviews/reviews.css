@@ -339,7 +339,7 @@
   }
   /* 작업 영역의 바깥 좌우 여백은 같게: 왼쪽 목록 안쪽 = 오른쪽 작업 칸 안쪽(1200 이상 24, 그 아래 16). */
   .review-item-sidebar {
-    width: 240px;
+    width: calc(240px * var(--ui-scale));
     flex-shrink: 0;
     padding: var(--spacing-24);
     border-right: 1px solid var(--line);
@@ -1063,7 +1063,7 @@
     place-items: center;
   }
   .review-access-page {
-    max-width: 650px;
+    max-width: calc(650px * var(--ui-scale));
     margin: 0 auto;
     padding: var(--spacing-40) var(--spacing-24);
     min-height: 100dvh;
@@ -1074,7 +1074,7 @@
     margin-bottom: 54px;
   }
   .review-access-page > .meta {
-    margin: var(--spacing-32) 0 var(--spacing-20);
+    margin: var(--spacing-32) auto var(--spacing-20);
   }
   .review-return {
     color: var(--brand);
@@ -1089,7 +1089,7 @@
   }
   @media (min-width: 1600px) {
     .review-reading-grid {
-      grid-template-columns: minmax(0, 1fr) 380px;
+      grid-template-columns: minmax(0, 1fr) calc(380px * var(--ui-scale));
       gap: var(--spacing-32);
     }
   }
@@ -1454,7 +1454,7 @@
     .review-reading-grid.is-resizable {
       grid-template-columns:
         minmax(0, 1fr) var(--spacing-12)
-        var(--review-response-width, 340px);
+        var(--review-response-width, calc(340px * var(--ui-scale)));
       column-gap: var(--spacing-6);
     }
   }
@@ -1462,7 +1462,7 @@
     .review-reading-grid.is-resizable {
       grid-template-columns:
         minmax(0, 1fr) var(--spacing-12)
-        var(--review-response-width, 380px);
+        var(--review-response-width, calc(380px * var(--ui-scale)));
       column-gap: var(--spacing-8);
     }
   }
@@ -1584,6 +1584,8 @@
     border: 0;
     border-block-start: 1px solid var(--line);
     border-radius: 0;
+    /* 교수 화면은 바탕이 회색이라 흰색을 깔면 여백 없는 흰 띠로 보입니다. */
+    background: transparent;
   }
   @media (max-width: 767px) {
     .review-response-column .review-response-card {

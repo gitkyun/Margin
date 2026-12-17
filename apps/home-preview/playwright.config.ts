@@ -43,7 +43,7 @@ export default defineConfig({
     {
       name: "connected",
       testMatch:
-        /(manuscript|project-invite|open-signup|ai-composer|ai-composer-mobile|account-menu|phase6-review|phase6-writing|citation-check|references|review-citation-share|comparison|assistant-shortcuts)\.spec\.ts/,
+        /(manuscript|project-invite|open-signup|ai-composer|ai-composer-mobile|account-menu|phase6-review|phase6-writing|citation-check|references|review-citation-share|comparison|assistant-shortcuts|launch-limits)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         baseURL: `http://127.0.0.1:${CONNECTED_PORT}`,

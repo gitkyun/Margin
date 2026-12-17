@@ -40,7 +40,8 @@ export function TasksPanel({
   const rowMotion = useTaskRowMotion();
   const [tab, setTab] = useState<PanelTab>("all");
   const [adding, setAdding] = useState(false);
-  const [showLater, setShowLater] = useState(false);
+  // 가까운 할 일이 없으면 '그 뒤' 묶음을 펼쳐 둡니다. 기한 없는 할 일만 있을 때 창이 비어 보이지 않게 해요.
+  const [laterToggled, setShowLater] = useState<boolean | null>(null);
   const today = seoulToday();
   const feedback = data.feedback.filter(
     (item) => item.researchId === researchId,
@@ -70,6 +71,7 @@ export function TasksPanel({
   const near = groups.filter((group) =>
     ["overdue", "today", "week"].includes(group.key),
   );
+  const showLater = laterToggled ?? near.length === 0;
   const later = groups
     .filter((group) => !["overdue", "today", "week"].includes(group.key))
     .flatMap((group) => group.tasks);

@@ -582,6 +582,26 @@
     flex-direction: column;
     gap: 14px;
   }
+  .memo-save-error {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    padding-block: var(--spacing-8);
+    background: var(--surface);
+  }
+  /* 스크롤 칸의 아래 여백으로 메모 글이 비치지 않게 가립니다. */
+  .memo-save-error::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--spacing-64);
+    background: var(--surface);
+    pointer-events: none;
+  }
+  .memo-save-error + .memo-actions {
+    position: relative;
+    z-index: var(--z-sticky);
+  }
   .memo-surface > .recording-panel {
     margin-bottom: var(--spacing-20);
     padding: 0 0 var(--spacing-16);
@@ -616,7 +636,7 @@
   .memo-surface .recording-start .student-choice-row {
     margin: 0;
   }
-  @container meeting (max-width: 539px) {
+  @container meeting (max-width: 33.6875rem) {
     .memo-surface .recording-start {
       flex-basis: 100%;
       justify-content: flex-start;

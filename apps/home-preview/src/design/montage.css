@@ -206,6 +206,31 @@
   overflow-wrap: anywhere;
   text-align: start;
 }
+/* 휴대폰 목록 보기: 시간 칸을 글자만큼만 쓰고, 긴 기간 제목도 화살표를 밀어내지 않게 합니다. */
+@media (max-width: 767px) {
+  .rms-calendar .rms-list-time {
+    flex: none;
+    width: auto;
+    min-width: 3.5em;
+    max-width: none;
+  }
+  .rms-calendar .rms-list-title {
+    flex: 1 1 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .rms-calendar [role="heading"][aria-level="2"] {
+    min-width: 0;
+    margin-inline: 0;
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
 /* 검토 화면의 문서·응답 전환 탭은 휴대폰에서만 보입니다. */
 .review-mobile-tabs[role="tablist"] {
   display: none;
@@ -257,6 +282,19 @@
 }
 
 /*
+ * 캘린더 테마는 글자가 px로 고정돼 있어 큰 화면에서 혼자 작게 남습니다. 글자만 달력 크기를 물려받게 합니다.
+ * zoom으로 통째로 키우면 캘린더가 누른 날짜를 잘못 계산해 오류가 나므로 쓰지 않습니다.
+ */
+html[data-ui-wide] .rms-calendar :not([role="heading"][aria-level="2"]) {
+  font-size: inherit;
+  line-height: 1.5;
+}
+html[data-ui-wide] .rms-calendar [role="heading"][aria-level="2"] {
+  font-size: var(--typography-headline1-fontSize);
+  line-height: var(--typography-headline1-lineHeight);
+}
+
+/*
  * 큰 캘린더의 머리 줄과 날짜 칸. v7은 클래스가 해시라 role·aria 속성으로 고릅니다.
  * - 달 이름: 굵게, 양옆 이전·다음 버튼 사이에서 너비가 흔들리지 않게 최소 너비를 둡니다.
  * - 날짜 숫자: 칸 위쪽에 여백 8px, 28px 원. 오늘은 테마가 원을 브랜드 색으로 채웁니다.
@@ -275,8 +313,8 @@
   > [aria-hidden="true"] {
   display: grid;
   place-items: center;
-  min-width: 28px;
-  height: 28px;
+  min-width: calc(28px * var(--ui-scale));
+  height: calc(28px * var(--ui-scale));
   margin: 0;
   padding: 0;
   border-radius: var(--radius-full);
@@ -306,7 +344,7 @@
 }
 @media (min-width: 768px) {
   .command-palette.command-palette {
-    width: 600px;
+    width: calc(600px * var(--ui-scale));
     margin-top: 14vh;
   }
 }
@@ -383,6 +421,11 @@
 }
 [data-placement] > [role="dialog"][data-status] > div {
   background: transparent;
+}
+
+/* 체크 칸도 글자와 같은 배율로 커집니다. 안쪽 칸만 키우면 24px 단추에 눌려 둥글어지므로 단추째 키웁니다. */
+html[data-ui-wide] [data-component="checkbox"] {
+  zoom: var(--ui-scale);
 }
 
 /* Montage Checkbox 내부 체크 표시는 부모의 자손 span·svg 색 규칙에 덮이지 않게 흰색을 유지합니다. */

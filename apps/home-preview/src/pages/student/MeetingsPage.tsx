@@ -89,6 +89,7 @@ import {
 } from "@/lib/domain";
 import { REASON_MAX, decisionLog, replaceableDecisions } from "@/lib/decisions";
 import { QuickPdfUpload } from "./QuickPdfUpload";
+import { MEMO_MAX } from "@/lib/written-limits";
 import { hasMemoConflict, restoreMemoDraft } from "./memo-draft";
 import {
   BackLink,
@@ -478,7 +479,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
   );
   const tab: MeetingTab = urlTab ?? autoTab;
   // 즉석 녹음(?start=1)으로 들어오면 기록 탭의 녹음 칸이 한 번 시작해요. 새로고침에 다시 시작하지 않게 지웁니다.
-  const [autoStart] = useState(() => params.get("start") === "1");
+  const [autoStart, setAutoStart] = useState(() => params.get("start") === "1");
   useEffect(() => {
     if (params.get("start") !== "1") return;
     const nextParams = new URLSearchParams(params);
@@ -691,6 +692,16 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       setMemoError(
         t(
           "다른 창이나 공동연구자가 메모를 먼저 저장했을 수 있어요. 작성한 내용은 그대로 있어요. 저장본과 비교한 뒤 저장 방법을 골라 주세요.",
+        ),
+      );
+      return null;
+    }
+    if (draftMemo.current.length > MEMO_MAX) {
+      setMemoState("error");
+      setMemoError(
+        t(
+          "메모는 50,000자까지 저장할 수 있어요. 지금 {count}자예요. 넘친 부분을 원고로 옮기거나 줄여 주세요. 입력한 메모는 그대로 있어요.",
+          { count: draftMemo.current.length.toLocaleString() },
         ),
       );
       return null;
@@ -1391,7 +1402,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           setEditingMeta(true);
         }}
         onStartRecording={() => {
-          void changeTab("record").then(() =>
+          // 이름 그대로 바로 시작해요(처음 한 번은 동의 창). 탭만 옮기면 같은 버튼을 두 번 누르게 됩니다.
+          void changeTab("record").then(() => {
+            setAutoStart(true);
             window.setTimeout(
               () =>
                 revealSection(
@@ -1399,8 +1412,8 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   "auto",
                 ),
               50,
-            ),
-          );
+            );
+          });
         }}
       />
       <Tabs
@@ -1640,6 +1653,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   meetingId={meeting.id}
                   openTranscript={wantsTranscript}
                   autoStart={autoStart}
+                  onAutoStarted={() => setAutoStart(false)}
                   onMemoStart={() => {
                     const field = memoField.current;
                     if (!field) return;
@@ -1873,56 +1887,59 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   ]}
                 />
               </div>
-              <ErrorNotice error={memoError} />
-              {memoConflict ? (
-                <div className="stack">
-                  <Disclosure
-                    className="student-details"
-                    summary={t("저장본과 비교하기 · 원문 v{revision}", {
-                      revision: meeting.memoRevision,
-                    })}
-                  >
-                    <p className="student-body-text">
-                      {meeting.memo || t("저장된 메모가 없어요.")}
-                    </p>
-                  </Disclosure>
-                  <div className="button-row">
-                    <Button variant="outline" onClick={loadSavedMemo}>
-                      {t("저장본으로 바꾸기")}
-                    </Button>
-                    <Button
-                      disabled={memoState === "saving"}
-                      onClick={() => void commitMemo(true)}
+              {/* 긴 메모를 쓰는 동안에도 저장 실패와 이유가 보이도록 화면 아래에 붙입니다. */}
+              <div className={memoState === "error" ? "memo-save-error" : undefined}>
+                <ErrorNotice error={memoError} />
+                {memoConflict ? (
+                  <div className="stack">
+                    <Disclosure
+                      className="student-details"
+                      summary={t("저장본과 비교하기 · 원문 v{revision}", {
+                        revision: meeting.memoRevision,
+                      })}
                     >
-                      {t("내 작성 내용으로 저장")}
-                    </Button>
+                      <p className="student-body-text">
+                        {meeting.memo || t("저장된 메모가 없어요.")}
+                      </p>
+                    </Disclosure>
+                    <div className="button-row">
+                      <Button variant="outline" onClick={loadSavedMemo}>
+                        {t("저장본으로 바꾸기")}
+                      </Button>
+                      <Button
+                        disabled={memoState === "saving"}
+                        onClick={() => void commitMemo(true)}
+                      >
+                        {t("내 작성 내용으로 저장")}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                memoState === "error" && (
-                  <div className="button-row">
-                    <Button variant="outline" onClick={() => void commitMemo()}>
-                      {t("다시 저장")}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() =>
-                        void refresh().catch((e) =>
-                          toast.error(
-                            e instanceof Error
-                              ? e.message
-                              : t(
-                                  "저장본을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.",
-                                ),
-                          ),
-                        )
-                      }
-                    >
-                      {t("최신 저장본 확인")}
-                    </Button>
-                  </div>
-                )
-              )}
+                ) : (
+                  memoState === "error" && (
+                    <div className="button-row">
+                      <Button variant="outline" onClick={() => void commitMemo()}>
+                        {t("다시 저장")}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          void refresh().catch((e) =>
+                            toast.error(
+                              e instanceof Error
+                                ? e.message
+                                : t(
+                                    "저장본을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+                                  ),
+                            ),
+                          )
+                        }
+                      >
+                        {t("최신 저장본 확인")}
+                      </Button>
+                    </div>
+                  )
+                )}
+              </div>
               <div className="memo-actions">
                 <span className="meta">
                   {t("원문 v{revision} · {count}자", {
@@ -2147,6 +2164,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               </span>
               <Textarea
                 value={goal}
+                maxLength={5000}
                 onChange={(e) => setGoal(e.target.value)}
                 placeholder={t("예: 비교 기준 3가지를 정리한 선행연구 표")}
                 required
@@ -2210,6 +2228,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               <div className="inline-form">
                 <Input
                   value={newTask}
+                  maxLength={300}
                   onChange={(e) => setNewTask(e.target.value)}
                   placeholder={t("예: 비교 기준 표에 근거 문헌 추가")}
                   aria-label={t("준비에 추가할 새 할 일")}
@@ -2302,6 +2321,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               <div className="inline-form">
                 <Input
                   value={newQuestion}
+                  maxLength={2000}
                   onChange={(e) => setNewQuestion(e.target.value)}
                   placeholder={t("예: 설문 문항 수를 줄여도 될까요?")}
                   aria-label={t("준비에 추가할 질문")}
@@ -2454,6 +2474,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               </span>
               <Textarea
                 value={entryBody}
+                maxLength={entry === "feedback" ? 20000 : 10000}
                 onChange={(e) => setEntryBody(e.target.value)}
                 required
                 rows={5}

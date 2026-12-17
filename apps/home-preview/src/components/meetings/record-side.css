@@ -534,7 +534,7 @@
     min-width: 0;
     border-top: 1px solid var(--line);
   }
-  @container meeting (max-width: 639px) {
+  @container meeting (max-width: 39.9375rem) {
     .record-with-side .meeting-preparation .surface {
       padding-block: var(--spacing-20);
     }

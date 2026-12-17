@@ -41,8 +41,8 @@
   .subscription-icon {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: calc(44px * var(--ui-scale));
+    height: calc(44px * var(--ui-scale));
     background: var(--surface-muted);
     border-radius: var(--radius-12);
   }
@@ -57,11 +57,11 @@
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2-lineHeight);
     color: var(--text-secondary);
-    min-height: 44px;
+    min-height: calc(44px * var(--ui-scale));
     letter-spacing: var(--typography-body2-letterSpacing);
   }
   .subscription-price {
-    min-height: 76px;
+    min-height: calc(76px * var(--ui-scale));
     display: flex;
     gap: var(--spacing-8);
     align-items: center;
