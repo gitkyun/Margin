@@ -212,7 +212,11 @@ export function TaskRow({
     );
   if (task.priority === "high") {
     metaItems.push(
-      <span key="priority" className="task-line-priority">
+      <span
+        key="priority"
+        className="task-line-priority"
+        data-quiet={(due?.overdue && !done) || undefined}
+      >
         {t("우선순위 높음")}
       </span>,
     );

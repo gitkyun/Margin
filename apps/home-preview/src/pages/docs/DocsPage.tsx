@@ -486,7 +486,8 @@ export function DocsPage() {
         </nav>
         <section className="docs-main" aria-label={heading}>
           {/* 메뉴 이름 '원고'가 화면 제목(h1)이고, 지금 고른 분류·폴더는 이 구역 제목이에요(DR-NAV-01). */}
-          <h2 className="docs-head">{heading}</h2>
+          {/* 모두 볼 때는 화면 제목과 같은 말이라 화면 낭독기에만 남깁니다. */}
+          <h2 className={heading === t("전체") ? "sr-only" : "docs-head"}>{heading}</h2>
           {drop.isDragActive && (
             <FileDropzone
               className="docs-drop-hint"

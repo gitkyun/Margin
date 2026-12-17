@@ -78,12 +78,12 @@ import { useDesign } from "@/variants/store";
 /**
  * 캘린더 일정 색. FullCalendar v7은 color 하나로 막대·옅은 바탕을 만들고,
  * contrastColor를 채운 막대 위 글자색으로 씁니다.
- * 미팅=브랜드, 할 일 마감=주의(주황), 단계 목표=보라, 주요 목표=완료(초록).
+ * 미팅=브랜드, 할 일 마감=회색(늦지 않은 할 일까지 경고색으로 보이지 않게), 단계 목표=보라, 주요 목표=완료(초록).
  */
-type EventTone = "brand" | "cautionary" | "violet" | "positive";
+type EventTone = "brand" | "neutral" | "violet" | "positive";
 const EVENT_TONE: Record<EventTone, string> = {
   brand: "--semantic-foreground-brand-primary",
-  cautionary: "--semantic-foreground-cautionary-primary",
+  neutral: "--semantic-foreground-neutral-tertiary",
   violet: "--semantic-foreground-accent-violet",
   positive: "--semantic-foreground-positive-primary",
 };
@@ -558,6 +558,7 @@ export function PlanningPage() {
               // 목록 보기는 달의 1일이 아니라 오늘부터 31일을 보여 줍니다.
               // 지난 일정부터 내려 보지 않아도 다음 일정이 맨 위에 와요.
               views={{
+                dayGridMonth: { dayHeaderFormat: { weekday: "short" } },
                 listUpcoming: {
                   type: "list",
                   duration: { days: 31 },
@@ -628,7 +629,7 @@ export function PlanningPage() {
                     title: t("할 일 · {title}", { title: task.title }),
                     start: task.dueDate!,
                     allDay: true,
-                    ...eventTone("cautionary"),
+                    ...eventTone("neutral"),
                     // 할 일은 이 화면 위에 항목 상세로 엽니다(07 §4).
                     url: `?tab=calendar&detail=${encodeURIComponent(`task:${task.id}`)}`,
                   })),
