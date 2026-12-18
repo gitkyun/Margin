@@ -2,7 +2,7 @@
  * 부분 시안 목록. 비교 화면(/lab)이 이 순서대로 보여 줍니다.
  * 각 시안의 모양은 src/parts/css/*.css의 `[data-p-부분="번호"]` 규칙에 있습니다.
  *
- * - path: 띄울 화면. {r}=연구 홈, {meeting}=다음 미팅, {past}=가장 최근에 기록을 마친 미팅, {doc}=첫 글, {material}=첫 자료
+ * - path: 띄울 화면. {r}=연구 홈, {meeting}=다음 미팅, {past}=가장 최근에 기록을 마친 미팅, {review}=첫 검토 요청, {doc}=첫 글, {material}=첫 자료
  * - focus: 잘라 보여 줄 자리(CSS 선택자)
  * - width: 990 이상이면 넓은 화면, 390이면 휴대폰으로 먼저 엽니다.
  * - setup: 화면을 연 뒤 차례로 누를 자리(창·메뉴를 열어 둘 때)
@@ -75,6 +75,8 @@ const READY = new Set([
   "meeting-row", "meeting-list-head", "meeting-group", "meeting-head", "meeting-tabs", "meeting-goal",
   "prep-section", "question-row", "attach-row", "record-tools", "record-memo", "summary-section",
   "meeting-start",
+  // 검토 요청
+  "review-list", "review-head", "review-item", "review-reply",
 ]);
 
 export const PARTS: PartSpec[] = [
@@ -250,17 +252,17 @@ export const PARTS: PartSpec[] = [
 
   // ── 검토 요청 ──────────────────────────────────────────
   p("검토 요청", "review-list", "검토 요청 목록", "‘요청 전·요청에 포함·보관함’과 ‘전체·공유 중·공유 중지’ 세그먼트 둘이 겹쳐 쌓여 있어요.",
-    ["{r}/meetings?type=review", ".ia-pane-list", 1440],
-    ["세그먼트 하나만 · 나머지는 거르기 메뉴로", "위 세그먼트는 탭, 아래는 회색 칩", "표: 제목·상태·보낸 날짜·응답"], { pad: 0 }),
+    ["{r}/meetings?type=review", ".record-list-groups", 1440],
+    ["세그먼트 대신 글자 고르기 · 고른 것만 진하게", "위는 밑줄 탭, 아래는 회색 칩", "두 세그먼트를 높이 28로 · 간격 좁게"], { pad: 0 }),
   p("검토 요청", "review-head", "검토 요청 머리", "제목 옆 ‘공유 중’ 표시, ‘공유 설정’·‘링크 복사’·… 단추가 한데 모여 있어 무엇이 주된 일인지 흐려요.",
-    ["{r}/meetings?type=review", ".review-head, .review-detail-head", 1440],
-    ["제목과 회색 한 줄(교수님 메일 · 보낸 날) · 단추는 … 하나", "‘링크 복사’ 파란 단추 하나와 상태 점", "한 줄 머리 · 단추는 작은 아이콘"], { wide: true, pad: 12, setup: [".ia-pane-list a"] }),
+    ["/reviews/{review}", ".review-embedded > .page-header", 1440],
+    ["상태는 제목 옆 회색 글자 · 공유 설정과 …은 글자 단추처럼", "큰 제목 · ‘링크 복사’ 큰 파란 단추와 회색 ‘공유 설정’", "한 줄 머리 · 단추 높이 32 · 공유 설정은 아이콘"], { wide: true, pad: 12 }),
   p("검토 요청", "review-item", "검토 항목", "항목 카드마다 ‘추가 수정 필요’ 칩과 파일 이름이 작은 글자로 섞여 결과가 한눈에 보이지 않아요.",
-    ["{r}/meetings?type=review", ".review-items, .review-rail", 1440],
-    ["결과 글자만 · 고른 항목은 진한 글자", "결과를 앞에 굵게 · 고른 항목은 회색 면", "줄 높이 36 · 결과·파일·차수 열"], { pad: 12, setup: [".ia-pane-list a"] }),
+    ["/reviews/{review}", ".review-item-sidebar > :not(.review-sidebar-note)", 1440],
+    ["결과 글자만 · 고른 항목은 진한 글자", "결과를 앞에 굵게 · 고른 항목은 회색 면", "줄 높이 36 · 결과는 아이콘 하나 · 파일 이름 숨김"], { pad: 12 }),
   p("검토 요청", "review-reply", "교수님 응답", "응답 본문이 회색 상자 안 작은 글자이고, ‘1차 검토 · 보낸 당시 내용’ 표시가 응답보다 먼저 보여요.",
-    ["{r}/meetings?type=review", ".review-response, .review-body", 1440],
-    ["응답을 본문 글자로 · 위에 교수님 이름과 날짜", "말풍선 면 · 결과 표시를 맨 위", "원문과 응답을 두 열로"], { wide: true, pad: 12, setup: [".ia-pane-list a"] }),
+    ["/reviews/{review}", ".review-response-card", 1440],
+    ["응답을 먼저 · 상자 없이 본문 글자로", "응답을 먼저 · 말풍선 면에 굵은 글자", "한 줄 머리 · 응답 글자 14 · 단추 28"], { wide: true, pad: 12 }),
 
   // ── 할 일 ───────────────────────────────────────────────
   p("할 일", "task-row", "할 일 줄", "기한·미팅·우선순위가 한 줄 회색 글자에 섞여 길어지고, 늦은 날짜만 빨강이라 나머지는 읽히지 않아요.",

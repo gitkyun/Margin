@@ -11,7 +11,7 @@ import { PART_GROUPS, PARTS, type PartSpec } from "./registry";
 import "./parts-lab.css";
 
 type Columns = 1 | 2 | 4;
-type Ids = Record<"r" | "meeting" | "past" | "doc" | "material", string>;
+type Ids = Record<"r" | "meeting" | "past" | "review" | "doc" | "material", string>;
 
 /** 부분 시안 비교 화면. 한 부분의 지금 모양과 시안 1·2·3을 실제 화면으로 나란히 띄웁니다. */
 export default function PartsLab() {
@@ -44,12 +44,16 @@ export default function PartsLab() {
     const past = meetings
       .filter((item) => item.status === "recorded" && item.recordType !== "written")
       .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))[0];
+    const review = data.reviews.find(
+      (item) => item.researchId === research.id && item.status !== "draft",
+    );
     const doc = data.documents.find((item) => item.researchId === research.id);
     const material = data.materials.find((item) => item.researchId === research.id);
     return {
       r: `/r/${research.id}`,
       meeting: next?.id ?? "",
       past: past?.id ?? next?.id ?? "",
+      review: review?.id ?? "",
       doc: doc?.id ?? "",
       material: material?.id ?? "",
     };
@@ -242,7 +246,7 @@ export default function PartsLab() {
 }
 
 function resolvePath(spec: PartSpec, ids: Ids, choice: number): string {
-  const path = spec.path.replace(/\{(r|meeting|past|doc|material)\}/g, (_, key: keyof Ids) => ids[key]);
+  const path = spec.path.replace(/\{(r|meeting|past|review|doc|material)\}/g, (_, key: keyof Ids) => ids[key]);
   const url = new URL(path, window.location.origin);
   url.searchParams.set("parts", `${spec.id}:${choice}`);
   return `${url.pathname}${url.search}${url.hash}`;
@@ -400,6 +404,14 @@ function PartFrame({
       observer = new ResizeObserver(() => measure(visible(spec.focus)));
       targets.forEach((node) => observer?.observe(node));
       if (outer.parentElement) observer.observe(outer.parentElement);
+      // 위쪽 내용(PDF 등)이 늦게 그려지면 부분은 크기 그대로 자리만 밀려요. 잠시 동안 자리를 다시 맞춥니다.
+      for (let i = 0; i < 10 && !stopped; i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        const [first] = visible(spec.focus);
+        if (!first) continue;
+        bringIntoView(first, height);
+        measure(visible(spec.focus));
+      }
     };
     const onLoad = () => void start();
     iframe.addEventListener("load", onLoad);
