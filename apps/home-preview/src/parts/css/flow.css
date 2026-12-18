@@ -1,0 +1,282 @@
+/*
+ * 달력과 연구 흐름 부분 시안 7개. 1 가볍게(애플 달력·미리 알림), 2 또렷하게(토스증권), 3 촘촘하게(Linear).
+ * 큰 달력(FullCalendar v7 forma 테마)은 클래스가 해시이고 레이어 밖 스타일이라, PlanningPage가 덧붙인
+ * rms-cal-* · rms-ev 이름으로 레이어 밖에서 덮습니다. 색은 회색 단계만 쓰고(파랑은 누르는 것·초점, 주황은
+ * ‘추가 수정 필요’), 반전 면은 다크에서도 뒤집히도록 --text 바탕 · --surface 글자로 씁니다.
+ */
+
+/* ── cal-head · 달력 머리(레이어 밖) ─────────────────────── */
+:root:is( [data-p-cal-head="2"]) .rms-calendar .rms-cal-head {
+  border-width: 0 0 1px;
+  border-radius: var(--radius-0);
+  background: transparent;
+  padding-inline: 0;
+}
+
+/* 2 또렷하게: 큰 달 이름, 둥근 회색 화살표·오늘, 보기는 회색 세그먼트 */
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-head {
+  padding-block: 0 var(--spacing-16);
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-title {
+  font-size: var(--typography-title3-fontSize);
+  line-height: var(--typography-title3-lineHeight);
+  letter-spacing: var(--typography-title3-letterSpacing);
+  font-weight: 700;
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-btn:is(.is-prev, .is-next) {
+  justify-content: center;
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  padding: 0;
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  background: var(--control-fill);
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-btn.is-today {
+  height: var(--control-height-small);
+  padding-inline: var(--spacing-12);
+  border-color: transparent;
+  border-radius: var(--radius-control-small);
+  background: var(--control-fill);
+  font-size: var(--typography-label2-fontSize);
+  font-weight: 600;
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) {
+  gap: 0;
+  padding: var(--spacing-2);
+  border-radius: var(--radius-control-small);
+  background: var(--control-fill);
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn {
+  height: calc(28px * var(--ui-scale, 1));
+  border-color: transparent;
+  border-radius: var(--radius-6);
+  font-size: var(--typography-label2-fontSize);
+  background: transparent;
+  color: var(--text-secondary);
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn.is-selected {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: var(--shadow-s1);
+}
+
+/* 휴대폰: 일정 보기의 기간 제목(예: 12월 18일~1월 17일)이 넘치지 않게 한 단계 줄입니다. */
+@media (max-width: 767px) {
+  :root:is( [data-p-cal-head="2"]) .rms-calendar .rms-cal-title {
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    overflow-wrap: anywhere;
+  }
+  /* 해를 넘기는 기간은 더 길어서, 제목 쪽 묶음이 줄어들게 하고 글자도 한 단계 더 줄입니다. */
+  :root:is([data-p-cal-head="2"]) .rms-calendar .rms-cal-head > :has(> .rms-cal-title) {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  :root:is([data-p-cal-head="2"]) .rms-calendar :has(> .rms-cal-title) > :not(.rms-cal-title) {
+    flex-shrink: 0;
+  }
+  :root[data-p-cal-head="2"] .rms-calendar .rms-cal-title {
+    min-width: 0;
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    word-break: keep-all;
+  }
+}
+
+/* ── cal-grid · 날짜 칸(레이어 밖) ───────────────────────── */
+
+/* ── cal-event · 달력 일정(달 보기의 날짜 칸 안만) ───────── */
+:root:is( [data-p-cal-event="2"]) .rms-calendar .rms-cal-day .rms-ev {
+  align-items: center;
+  gap: var(--spacing-6);
+  border-width: 0;
+  background: transparent;
+  color: var(--text);
+}
+/* 테마가 그리는 미팅 앞 파란 점은 시안마다 다른 표시로 바꿉니다 */
+:root:is( [data-p-cal-event="2"]) .rms-calendar .rms-cal-day .rms-ev.is-meeting > :first-child:empty {
+  display: none;
+}
+:root:is( [data-p-cal-event="2"]) .rms-calendar .rms-cal-day .rms-ev :is(.rms-list-title, .rms-bar-title) {
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:is( [data-p-cal-event="2"]) .rms-calendar .rms-cal-day .rms-ev .rms-list-time {
+  flex: none;
+  color: var(--text-secondary);
+}
+:root:is( [data-p-cal-event="2"]) .rms-calendar .rms-cal-day .rms-ev > div:not(:empty) {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+:root:is( [data-p-cal-event="2"]) .rms-calendar .rms-cal-day .rms-ev:hover {
+  background: var(--hover-fill);
+}
+
+/* 1 가볍게: 모두 글자만. 미팅은 시각 먼저, 할 일은 빈 원, 단계·목표는 작은 마름모 */
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev.is-task::before {
+  content: "";
+  flex: none;
+  width: calc(10px * var(--ui-scale, 1));
+  height: calc(10px * var(--ui-scale, 1));
+  border: 1.5px solid var(--text-tertiary);
+  border-radius: var(--radius-full);
+}
+/* 할 일 표시는 목록의 체크 칸과 같은 둥근 네모입니다. */
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev.is-task::before {
+  width: calc(12px * var(--ui-scale, 1));
+  height: calc(12px * var(--ui-scale, 1));
+  border-radius: var(--radius-4);
+}
+
+/* 오늘: 월·주·일정 보기와 날짜 고르기 창이 모두 파란 바탕에 흰 글자입니다(테마의 파란 막대는 지움). */
+.rms-calendar .rms-list-day[aria-current="date"] {
+  border-inline-start-width: 0;
+}
+.rms-calendar .rms-list-day[aria-current="date"] > :first-child {
+  width: fit-content;
+  margin-inline-start: calc(-1 * var(--spacing-8));
+  padding-inline: var(--spacing-8);
+  border-radius: var(--radius-full);
+  background: var(--today-fill);
+  color: var(--today-text);
+}
+.rms-calendar .rms-cal-dow[aria-current="date"] [aria-hidden="true"] > div > :first-child:empty {
+  display: none;
+}
+.rms-calendar .rms-cal-dow[aria-current="date"] [aria-hidden="true"] > div > :nth-last-child(2) {
+  display: grid;
+  place-items: center;
+  min-width: calc(28px * var(--ui-scale, 1));
+  height: calc(28px * var(--ui-scale, 1));
+  border-radius: var(--radius-full);
+  background: var(--today-fill);
+  color: var(--today-text);
+  font-weight: 700;
+}
+button[role="gridcell"][data-date][aria-current="date"] {
+  background: var(--today-fill);
+  color: var(--today-text);
+  font-weight: 700;
+}
+button[role="gridcell"][data-date][aria-selected="true"]:not([aria-current="date"]) {
+  background: var(--text);
+  color: var(--surface);
+}
+button[role="gridcell"][data-date][aria-current="date"][aria-selected="true"] {
+  outline: 2px solid var(--today-fill);
+  outline-offset: 2px;
+}
+
+/* 2 또렷하게 · 일정 보기와 주 보기: 월 보기와 같은 회색 면과 빈 체크 칸(색 막대 없음) */
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev:not(.rms-cal-day *) {
+  border-width: 0;
+  border-radius: var(--radius-control-small);
+  background: transparent;
+  color: var(--text);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission):not(.rms-cal-day *) {
+  background: var(--control-fill);
+}
+/* 주 보기의 시간 칸은 시간 선 위에 놓이므로 비치지 않는 면으로 */
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev:not(.rms-cal-day *, [role="listitem"] *) {
+  background: var(--canvas);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev:not(.rms-cal-day *):hover {
+  background: var(--hover-fill);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-meeting:not(.rms-cal-day *) .rms-list-time {
+  color: var(--text);
+  font-weight: 700;
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task:not(.rms-cal-day *) :is(.rms-list-time, .rms-list-title) {
+  color: var(--text-secondary);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task:not(.rms-cal-day *) .rms-list-title::before {
+  content: "";
+  display: inline-block;
+  width: calc(14px * var(--ui-scale, 1));
+  height: calc(14px * var(--ui-scale, 1));
+  margin-inline-end: var(--spacing-8);
+  border: 1.5px solid var(--text-tertiary);
+  border-radius: var(--radius-4);
+  vertical-align: -0.15em;
+}
+
+/* 2 또렷하게: 미팅은 회색 면 칩(시각 굵게), 할 일은 빈 체크 칸과 회색 글자 */
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev {
+  padding: var(--spacing-2) var(--spacing-6);
+  border-radius: var(--radius-6);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission) {
+  background: var(--semantic-surface-neutral-secondary);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev.is-meeting .rms-list-time {
+  color: var(--text);
+  font-weight: 700;
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev.is-task .rms-bar-title {
+  color: var(--text-secondary);
+}
+
+/* ── flow-head · 단추 높이(레이어 밖) ────────────────────── */
+
+/* ── phase-row · 단계 줄의 Montage 단추·배지(레이어 밖) ──── */
+/* 1·3: ‘현재 단계로 설정’과 연필은 줄에 올리거나 초점이 들어올 때만 */
+
+/* ── goal-box · 주요 목표의 추가 단추(레이어 밖) ─────────── */
+
+/* ── empty · 빈 상태(Montage FallbackView, 레이어 밖) ────── */
+
+/* 3 촘촘하게: 점선 상자 한 줄에 아이콘·제목·단추를 가로로 */
+
+@layer variants {
+  /* ── flow-head · 연구 흐름 머리와 탭 ─────────────────────── */
+
+  /* 3 촘촘하게: 뒤로·제목·탭·단추를 한 줄에 작게(휴대폰은 쌓음) */
+
+  /* ── phase-row · 단계 줄 ───────────────────────────────── */
+  :root:is( [data-p-phase-row="2"]) .planning-page .phase-card {
+    box-shadow: none;
+  }
+
+  /* 2 또렷하게: 지금 단계는 흰 면으로 크게, 나머지는 접힌 회색 줄 */
+  :root[data-p-phase-row="2"] .planning-page .phase-card {
+    padding: var(--spacing-12) var(--spacing-20);
+    border: 1px solid transparent;
+    border-radius: var(--radius-16);
+    background: var(--surface-muted);
+  }
+  :root[data-p-phase-row="2"] .planning-page .phase-card:not(.is-current) :is(.phase-card-body > p, .phase-milestones) {
+    display: none;
+  }
+  :root[data-p-phase-row="2"] .planning-page .phase-card:not(.is-current) .phase-card-heading h2 {
+    color: var(--text-secondary);
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    font-weight: 600;
+  }
+  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current {
+    padding: var(--spacing-20) var(--spacing-24);
+    border-color: var(--line-strong);
+    background: var(--surface);
+  }
+  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current .phase-card-heading h2 {
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    font-weight: 700;
+  }
+  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current .phase-card-body > p {
+    margin-top: var(--spacing-4);
+    color: var(--text-secondary);
+  }
+
+  /* ── goal-box · 주요 목표 ──────────────────────────────── */
+}

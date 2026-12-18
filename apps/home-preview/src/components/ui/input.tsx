@@ -20,7 +20,21 @@ import "./search-field.css";
 type FieldChildProps = Pick<
   ComponentProps<"input">,
   "id" | "aria-describedby" | "aria-invalid" | "onInvalid" | "onInput"
-> & { value?: unknown };
+> & { value?: unknown; maxLength?: number };
+
+/** 한도의 90%를 넘기면 남은 길이를 알려요. 붙여 넣은 글이 조용히 잘리지 않게 합니다. */
+function lengthNote({ value, maxLength }: FieldChildProps) {
+  if (!maxLength || typeof value !== "string") return undefined;
+  if (value.length < maxLength * 0.9) return undefined;
+  return value.length < maxLength
+    ? t("{count}자까지 쓸 수 있어요. 지금 {now}자예요.", {
+        count: maxLength.toLocaleString(),
+        now: value.length.toLocaleString(),
+      })
+    : t("{count}자까지만 쓸 수 있어요. 넘친 글은 들어가지 않아요.", {
+        count: maxLength.toLocaleString(),
+      });
+}
 
 export function FormField({
   label,
@@ -37,7 +51,8 @@ export function FormField({
 }) {
   const generated = useId();
   const id = children.props.id ?? generated;
-  const hintId = hint ? `${id}-hint` : undefined;
+  const limit = lengthNote(children.props);
+  const hintId = hint || limit ? `${id}-hint` : undefined;
   const errorId = `${id}-error`;
   // 화면이 준 오류가 먼저, 없으면 브라우저 검사(필수 칸 등) 오류를 칸 아래에 보여 줍니다(QA-43).
   const invalid = useInvalidMessage(children.props.value);
@@ -73,7 +88,9 @@ export function FormField({
       >
         <span>{shown}</span>
       </FormControlNegativeMessage>
-      {hint && <FormControlMessage id={hintId}>{hint}</FormControlMessage>}
+      {(hint || limit) && (
+        <FormControlMessage id={hintId}>{limit ?? hint}</FormControlMessage>
+      )}
     </FormControl>
   );
 }

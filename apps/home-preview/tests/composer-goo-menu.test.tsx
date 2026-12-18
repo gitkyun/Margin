@@ -14,7 +14,7 @@ it("onAttachPhoto가 없으면 사진 첨부 버블이 없다", () => {
       onPickSource={vi.fn()}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "첨부 및 입력 도구 열기" }));
+  fireEvent.click(screen.getByRole("button", { name: "첨부와 입력 도구 열기" }));
   expect(screen.queryByRole("button", { name: "사진 첨부" })).toBeNull();
   expect(screen.getByRole("button", { name: "파일 첨부" })).toBeTruthy();
   expect(

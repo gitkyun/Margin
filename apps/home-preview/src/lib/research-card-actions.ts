@@ -120,7 +120,7 @@ export function researchCardActions(
 
 /**
  * 카드 상태 배지. 투고 D-Day는 카드 아래 줄에 이미 있어 넣지 않아요.
- * 색 역할(docs/design/patterns.md §1): 완료=초록(positive), 진행 중=파랑(active).
+ * 진행 중·완료·보관됨은 어느 탭에 있는지로 이미 드러나므로 회색으로 두고, 삭제만 빨강입니다(D-DS-20).
  */
 export function researchStatusBadge(view: ResearchListView): {
   label: string;
@@ -128,6 +128,6 @@ export function researchStatusBadge(view: ResearchListView): {
 } {
   if (view === "trash") return { label: t("휴지통"), tone: "negative" };
   if (view === "archived") return { label: t("보관됨"), tone: "neutral" };
-  if (view === "completed") return { label: t("완료"), tone: "positive" };
-  return { label: t("진행 중"), tone: "active" };
+  if (view === "completed") return { label: t("완료"), tone: "neutral" };
+  return { label: t("진행 중"), tone: "neutral" };
 }

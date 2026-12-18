@@ -246,7 +246,7 @@ export function SavedTranscript({
       });
       const text = result.answer?.trim();
       if (!text) {
-        throw new Error(t("AI가 다듬은 글을 받지 못했어요."));
+        throw new Error(t("AI가 다듬은 글을 받지 못했어요. 다시 시도해 주세요."));
       }
       const saved = await saveLiveTranscript(
         {
@@ -613,7 +613,7 @@ export function SavedTranscript({
               anchor={selection.anchor}
               actions={pickActions}
               onDismiss={dismissToolbar}
-              label={t("고른 글로 만들기")}
+              label={t("고른 글로 기록 만들기")}
             />
           </div>
         ) : (

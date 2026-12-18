@@ -275,7 +275,7 @@ describe("AST-02: 제안 탭 일괄 정리 및 부분 실패 재시도", () => {
 
     // 실패 항목 안내와 실패 항목만 재시도 버튼이 나타난다
     expect(await screen.findByText(/두 번째 제안: 일시적 오류/)).toBeTruthy();
-    fireEvent.click(screen.getByText("실패 항목 재시도"));
+    fireEvent.click(screen.getByText("실패한 항목 다시 시도"));
 
     await waitFor(() => {
       expect(onBatchAdopt).toHaveBeenCalledTimes(2);

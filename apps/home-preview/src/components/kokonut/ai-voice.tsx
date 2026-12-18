@@ -601,7 +601,7 @@ export default function AI_Voice({
 
         <span
           className={cn(
-            "relative font-mono kn-label1 tabular-nums transition-colors duration-(--motion-duration-page)",
+            "relative kn-label1 tabular-nums transition-colors duration-(--motion-duration-page)",
             mode === "idle"
               ? "text-[var(--text-tertiary)] "
               : "text-[var(--text-secondary)] ",

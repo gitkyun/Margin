@@ -192,7 +192,7 @@ test("DOI 서지를 미리 보고 저장한 다음 APA7 목록과 BibTeX 파일�
     },
   }));
   await addMenu(page, panel, "DOI로 추가");
-  await panel.getByRole("textbox", { name: "DOI 또는 주소" }).fill(input);
+  await panel.getByRole("textbox", { name: "DOI 또는 링크" }).fill(input);
   await panel.getByRole("button", { name: "서지 조회" }).click();
   await expect(
     panel.getByRole("heading", { name: "서지 미리보기" }),
@@ -241,7 +241,7 @@ test("BibTeX 가져오기에서 이미 있는 문헌 한 건을 건너뛴다", a
     buffer: Buffer.from(`@article{existing, title={Duplicate}, doi={${doi}}}
       @article{new, title={A new paper}, author={Else, Emily}, year={2025}}`),
   });
-  await expect(panel.getByText("새 1개 · 이미 있음 1개")).toBeVisible();
+  await expect(panel.getByText("새 항목 1개 · 이미 있음 1개")).toBeVisible();
   await panel.getByRole("button", { name: "나만 보기로 가져오기" }).click();
   await expect(panel.getByText("참고문헌 1개를 가져왔어요.")).toBeVisible();
   expect(server.count("rms_save_record")).toBe(1);
@@ -579,7 +579,7 @@ for (const { width, height, theme } of [
       .fill("research supervision");
     await panel.getByRole("button", { name: "검색", exact: true }).click();
     const fetchButton = panel.getByRole("button", {
-      name: "열린 원문 가져오기",
+      name: "공개 원문 가져오기",
       exact: true,
     });
     await expect(fetchButton).toBeVisible();
@@ -625,7 +625,7 @@ for (const { width, height, theme } of [
     ).toHaveCount(0);
     await page.getByRole("option", { name: source.title }).click();
     await panel.getByRole("button", { name: "PDF에서 참고문헌 찾기" }).click();
-    await expect(panel.getByText("새 2개 · 이미 있음 0개")).toBeVisible();
+    await expect(panel.getByText("새 항목 2개 · 이미 있음 0개")).toBeVisible();
     await page.screenshot({
       path: `test-results/w-shots/w3-import-${width}-${theme}.png`,
       animations: "disabled",

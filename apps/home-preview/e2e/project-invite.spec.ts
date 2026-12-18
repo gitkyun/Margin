@@ -300,7 +300,7 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
     });
     await row.getByRole("button", { name: "새 링크 만들기" }).click();
     await expect(result).toContainText("초대 링크를 새로 만들었어요");
-    await expect(result).toContainText("전에 만든 링크는 더 열리지 않아요");
+    await expect(result).toContainText("전에 만든 링크는 더 이상 열리지 않아요");
     await expect(row).toContainText("수락 대기");
 
     // 3) 취소
@@ -357,7 +357,7 @@ test.describe("초대한 사람: 연구 설정의 초대 관리", () => {
     });
     await page.getByRole("radio", { name: "지도교수" }).click();
     await expect(page.locator(".project-invites")).toContainText(
-      "지도교수는 마진 계정만 열려요",
+      "지도교수에게는 이 연구 기록이 보이지 않아요",
     );
     await page.getByLabel("초대할 이메일").fill(GUEST.email);
     await page.getByRole("button", { name: "초대 링크 만들기" }).click();

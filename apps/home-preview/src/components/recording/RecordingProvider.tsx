@@ -772,7 +772,7 @@ export function RecordingProvider({
       setRecovery(null);
       setState("review");
     } catch (e) {
-      setError(friendlyErrorWith(e, t("남은 녹음을 불러오지 못했어요.")));
+      setError(friendlyErrorWith(e, t("남은 녹음을 불러오지 못했어요. 새로고침한 뒤 다시 확인해 주세요.")));
       return;
     }
     await store();

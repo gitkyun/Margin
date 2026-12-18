@@ -34,7 +34,7 @@ export default defineConfig({
     {
       name: "preview",
       testMatch:
-        /(preview|intro-p0|dialog-layout|home-layout|docs-layout|panel-modes|shell-quick-layout|shell-hardening|wave2-slice1-capture|row-actions|phase6-followup)\.spec\.ts/,
+        /(preview|intro-p0|dialog-layout|home-layout|docs-layout|panel-modes|shell-quick-layout|shell-hardening|wave2-slice1-capture|row-actions|phase6-followup|parts)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         baseURL: `http://127.0.0.1:${PREVIEW_PORT}`,
@@ -43,7 +43,7 @@ export default defineConfig({
     {
       name: "connected",
       testMatch:
-        /(manuscript|project-invite|open-signup|ai-composer|ai-composer-mobile|account-menu|phase6-review|phase6-writing|citation-check|references|review-citation-share|comparison|assistant-shortcuts)\.spec\.ts/,
+        /(manuscript|project-invite|open-signup|ai-composer|ai-composer-mobile|account-menu|phase6-review|phase6-writing|citation-check|references|review-citation-share|comparison|assistant-shortcuts|launch-limits)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         baseURL: `http://127.0.0.1:${CONNECTED_PORT}`,

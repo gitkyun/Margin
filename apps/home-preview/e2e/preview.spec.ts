@@ -45,7 +45,8 @@ test("할 일 목록에 가상 연구의 할 일이 보인다", async ({ page })
   // IA v2 할 일 화면(T1)의 공통 줄(TaskRow)
   const rows = page.locator(".tasks-groups .task-line");
   await expect(
-    rows.getByText("선행연구 비교 기준 정리", { exact: true }),
+    // 우선순위가 높은 줄은 제목 뒤에 화면 읽기용 글자가 붙어요.
+    rows.getByText("선행연구 비교 기준 정리"),
   ).toBeVisible();
   await expect(
     rows.getByText("인터뷰 질문지 보완", { exact: true }),
@@ -79,7 +80,7 @@ test("할 일 추가는 예전 화면 없이 할 일 목록의 빠른 추가로,
   await page.goto(`${base}/tasks`);
   await page
     .locator(".tasks-groups .task-line")
-    .getByText("선행연구 비교 기준 정리", { exact: true })
+    .getByText("선행연구 비교 기준 정리")
     .click();
   await expect(page).toHaveURL(/detail=task%3A/);
   const detailUrl = new URL(page.url());
@@ -598,7 +599,7 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   const body = page.locator(".rms-document-editor");
   await body.fill("비교 기준과 출처를 표에 함께 적었습니다.");
   const saveStatus = page.locator(".editor-save");
-  await expect(saveStatus).toContainText("저장하지 않은 변경");
+  await expect(saveStatus).toContainText("저장하지 않은 내용");
   await page.keyboard.press("Control+s");
   await expect(saveStatus).toContainText("저장됨");
   await page.reload();
@@ -654,4 +655,50 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await expect(
     page.getByText("비교표 출처 보완", { exact: true }).first(),
   ).toBeVisible();
+});
+
+test("미팅 머리의 녹음 시작은 바로 동의 창을 열고, 기록 탭으로 돌아와도 다시 시작하지 않는다", async ({
+  page,
+}) => {
+  await page.goto("/r");
+  await page
+    .getByRole("link", { name: new RegExp(RESEARCH) })
+    .first()
+    .click();
+  await page
+    .getByRole("navigation", { name: "주요 메뉴" })
+    .first()
+    .getByRole("link", { name: /^미팅/ })
+    .click();
+  await page.getByText("제6차 논문 지도").first().click();
+  await page.getByRole("button", { name: "녹음 시작" }).first().click();
+  const consent = page.getByRole("dialog", { name: "녹음을 시작할까요?" });
+  await expect(consent).toBeVisible();
+  await consent.getByRole("button", { name: "취소" }).click();
+  await expect(consent).toBeHidden();
+  await page.getByRole("tab", { name: "준비" }).click();
+  await expect(page.getByRole("tab", { name: "준비" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.getByRole("tab", { name: "기록" }).click();
+  await expect(page.locator(".recording-panel")).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(consent).toBeHidden();
+});
+
+test("큰 화면에서도 달력의 일정을 눌러 미팅으로 간다", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await page.goto("/r");
+  await page
+    .getByRole("link", { name: new RegExp(RESEARCH) })
+    .first()
+    .click();
+  await page.waitForURL(/\/r\/[0-9a-f-]{36}$/);
+  await page.goto(`${page.url()}/flow?tab=calendar`);
+  await page.locator(".rms-calendar").getByText("제6차 논문 지도").first().click();
+  await expect(page).toHaveURL(/\/meetings\/[0-9a-f-]{36}/);
+  expect(errors).toEqual([]);
 });

@@ -28,6 +28,8 @@ import { queryDown } from "@/design/responsive";
 import { manuscriptReviewParams } from "@/lib/manuscript-route";
 import { canEditResearch } from "@/lib/review-permissions";
 import { MemoDialog } from "@/pages/docs/MemoDialog";
+import { Hint } from "@/components/ui/hint";
+import { part } from "@/parts/store";
 
 const materialTypes = MATERIAL_TYPE_LABELS;
 const PHONE_QUERY = queryDown("sm");
@@ -251,15 +253,30 @@ export function MaterialsPage() {
                           className="pdf-toolbar-divider"
                           aria-hidden="true"
                         />
-                        <Button
-                          variant={isTranslateOpen ? "secondary" : "outline"}
-                          size="xs"
-                          aria-pressed={isTranslateOpen}
-                          onClick={toggleTranslate}
-                        >
-                          <Icon name="book" variant="fill" size={14} />
-                          {t("번역과 요약")}
-                        </Button>
+                        {part("pdf-toolbar") === 3 ? (
+                          <Hint label={t("번역과 요약")}>
+                            <Button
+                              variant={isTranslateOpen ? "secondary" : "ghost"}
+                              size="icon-sm"
+                              aria-label={t("번역과 요약")}
+                              aria-pressed={isTranslateOpen}
+                              onClick={toggleTranslate}
+                            >
+                              <Icon name="book" size={16} />
+                            </Button>
+                          </Hint>
+                        ) : (
+                          <Button
+                            variant={isTranslateOpen ? "secondary" : "outline"}
+                            size="xs"
+                            className="pdf-translate"
+                            aria-pressed={isTranslateOpen}
+                            onClick={toggleTranslate}
+                          >
+                            <Icon name="book" variant="fill" size={14} />
+                            {t("번역과 요약")}
+                          </Button>
+                        )}
                       </>
                     }
                   />

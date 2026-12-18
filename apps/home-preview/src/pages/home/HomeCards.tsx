@@ -17,6 +17,7 @@ import { reviewNotifications, notificationHref, type ReviewNotification } from "
 import { seoulToday } from "@/lib/home-meeting";
 import { Icon } from "@/components/icons";
 import { homeTasks, sentReviews, homeReply, type SentItem } from "@/lib/home-brief";
+import { part } from "@/parts/store";
 
 /** 홈 아래 카드에 보이는 줄 수(프레임: 할 일 3 · 보낸 것 4) */
 const TASK_MAX = 3;
@@ -81,7 +82,11 @@ export function HomeTasksCard({
     ),
   ];
   // 넓은 화면은 가져갈 일을 '가져갈 것' 칸에 따로 보여 줘 여기서는 뺍니다. 휴대폰 홈은 한 목록에 같이 둡니다.
-  const tasks = homeTasks(pool, mobile ? [] : carryIds);
+  // 부분 시안 home-tasks(넓은 화면): 가져갈 일도 함께 보여 카드가 비지 않게 합니다. 3은 다섯 줄까지.
+  const look = mobile ? 0 : part("home-tasks");
+  const tasks = homeTasks(pool, mobile || look ? [] : carryIds);
+  const shown = look === 3 ? 5 : TASK_MAX;
+  const late = remaining.filter((task) => !!task.dueDate && task.dueDate < today).length;
   const feedback = data.feedback.filter(
     (item) => item.researchId === researchId,
   );
@@ -119,6 +124,7 @@ export function HomeTasksCard({
     <section
       className="hm-card workspace-paper hm-mini"
       aria-labelledby="hm-tasks-heading"
+      data-look={look || undefined}
     >
       <div className="hm-mini-top">
         <div className="hm-mini-head">
@@ -141,7 +147,20 @@ export function HomeTasksCard({
             <Icon name="chevron-right" size={14} />
           </Link>
         </div>
-        {!mobile && (
+        {look === 2 ? (
+          <p className="hm-task-stats">
+            <span>
+              <strong>{remaining.length}</strong>
+              {t("남은 할 일")}
+            </span>
+            {late > 0 && (
+              <span data-tone="late">
+                <strong>{late}</strong>
+                {t("기한 지남")}
+              </span>
+            )}
+          </p>
+        ) : !mobile && look !== 1 && (
           <p className="hm-mini-sub">
             {carrying
               ? t("남은 할 일 {count}개 중 {carry}개는 미팅에 포함돼요.", {
@@ -154,7 +173,7 @@ export function HomeTasksCard({
       </div>
       {tasks.length ? (
         <div className="hm-mini-list">
-          {tasks.slice(0, TASK_MAX).map((task) => (
+          {tasks.slice(0, shown).map((task) => (
             <TaskRow
               key={task.id}
               task={task}
@@ -199,12 +218,16 @@ function HomeSentCard({ researchId }: { researchId: string }) {
   const base = `/r/${researchId}`;
   const events = reviewNotifications(data, user, researchId);
   const unread = events.filter((event) => !event.readAt);
-  const sent = sentReviews(data, researchId, user.id, unread);
+  const all = sentReviews(data, researchId, user.id, unread);
+  // 부분 시안 home-sent: 1 답이 온 것만 · 2 상태를 앞에 · 3 날짜·차수·상태 열
+  const look = part("home-sent");
+  const sent = look === 1 ? all.filter((item) => item.state !== "waiting") : all;
 
   return (
     <section
       className="hm-card workspace-paper hm-mini"
       aria-labelledby="hm-sent-heading"
+      data-look={look || undefined}
     >
       <div className="hm-mini-head">
         <h2 id="hm-sent-heading">{t("교수님께 보낸 것")}</h2>
@@ -216,19 +239,21 @@ function HomeSentCard({ researchId }: { researchId: string }) {
       {sent.length ? (
         <ul className="hm-sent">
           {sent.slice(0, SENT_MAX).map((item) => (
-            <SentRow key={item.request.id} item={item} reply={homeReply(item, events)} />
+            <SentRow key={item.request.id} item={item} reply={homeReply(item, events)} columns={look === 3} />
           ))}
         </ul>
       ) : (
         <p className="hm-empty">
-          {t("아직 교수님께 보낸 검토 요청이 없어요.")}
+          {look === 1 && all.length
+            ? t("보낸 것에 아직 답이 없어요.")
+            : t("아직 교수님께 보낸 검토 요청이 없어요.")}
         </p>
       )}
     </section>
   );
 }
 
-function SentRow({ item, reply }: { item: SentItem; reply?: ReviewNotification }) {
+function SentRow({ item, reply, columns = false }: { item: SentItem; reply?: ReviewNotification; columns?: boolean }) {
   const sentOn = formatDate(kstDateKey(item.sentAt), {
     month: "long",
     day: "numeric",
@@ -242,10 +267,20 @@ function SentRow({ item, reply }: { item: SentItem; reply?: ReviewNotification }
   return (
     <li data-state={item.state}>
       <Link className="hm-sent-row" to={reply ? notificationHref(reply) : `/reviews/${item.request.id}`}>
-        <span className="hm-sent-copy">
-          <strong title={item.request.title}>{item.request.title}</strong>
-          <small>{meta}</small>
-        </span>
+        {columns ? (
+          <>
+            <span className="hm-sent-copy">
+              <strong title={item.request.title}>{item.request.title}</strong>
+            </span>
+            <span className="hm-sent-col">{sentOn}</span>
+            <span className="hm-sent-col">{t("{number}차", { number: item.round })}</span>
+          </>
+        ) : (
+          <span className="hm-sent-copy">
+            <strong title={item.request.title}>{item.request.title}</strong>
+            <small>{meta}</small>
+          </span>
+        )}
         <SentBadge item={item} />
       </Link>
     </li>

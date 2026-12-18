@@ -36,7 +36,7 @@ export const COMPOSER_COMMANDS: ComposerCommand[] = [
   {
     id: "suggest_revisions",
     label: String(modeLabels.suggest_revisions),
-    description: t("처리 전인 최근 피드백을 고칠 방법을 제안해요"),
+    description: t("남은 최근 피드백의 수정 방법을 제안해요"),
     icon: "sparkles",
   },
   {
@@ -48,7 +48,7 @@ export const COMPOSER_COMMANDS: ComposerCommand[] = [
   {
     id: "check_feedback",
     label: String(modeLabels.check_feedback),
-    description: t("미해결 피드백이 최근 원고에 반영됐는지 확인해요"),
+    description: t("남은 피드백이 최근 원고에 반영됐는지 확인해요"),
     icon: "check",
   },
   {
@@ -231,7 +231,7 @@ export function ComposerQueue({
       progress={0}
       onMoved={(text, position) =>
         toast.info(
-          t("{name}을(를) {position}번째로 옮겼어요.", {
+          t("{name}, {position}번째로 옮겼어요.", {
             name: text,
             position,
           }),
@@ -299,7 +299,7 @@ export function ComposerContextMeter({
   );
   return (
     <AIContextMeter
-      model={t("보내는 내용 크기 · 문자 기준")}
+      model={t("보내는 내용 크기 · 글자 기준")}
       limit={MAX_CONTEXT_CHARS + MAX_HISTORY_CHARS + MAX_QUESTION_CHARS}
       compactAt={1}
       segments={[

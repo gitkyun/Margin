@@ -1,4 +1,5 @@
 import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { part } from "@/parts/store";
 import { PanelToolbar } from "@/components/margin-panel/PanelToolbar";
 import { t } from "@/lib/i18n";
 import { useState } from "react";
@@ -40,7 +41,8 @@ export function TasksPanel({
   const rowMotion = useTaskRowMotion();
   const [tab, setTab] = useState<PanelTab>("all");
   const [adding, setAdding] = useState(false);
-  const [showLater, setShowLater] = useState(false);
+  // 가까운 할 일이 없으면 '그 뒤' 묶음을 펼쳐 둡니다. 기한 없는 할 일만 있을 때 창이 비어 보이지 않게 해요.
+  const [laterToggled, setShowLater] = useState<boolean | null>(null);
   const today = seoulToday();
   const feedback = data.feedback.filter(
     (item) => item.researchId === researchId,
@@ -70,6 +72,7 @@ export function TasksPanel({
   const near = groups.filter((group) =>
     ["overdue", "today", "week"].includes(group.key),
   );
+  const showLater = laterToggled ?? near.length === 0;
   const later = groups
     .filter((group) => !["overdue", "today", "week"].includes(group.key))
     .flatMap((group) => group.tasks);
@@ -141,6 +144,11 @@ export function TasksPanel({
             >
               <Icon name="plus" size={18} />
             </Button>
+            {part("panel-foot") === 2 && (
+              <Link className="tasks-panel-head-all" to={`/r/${researchId}/tasks`}>
+                {t("전체")}
+              </Link>
+            )}
             <PanelModeActions />
             <Button
               variant="ghost"
@@ -258,8 +266,15 @@ export function TasksPanel({
       </div>
       <footer className="tasks-panel-foot">
         <Link className="tasks-panel-all" to={`/r/${researchId}/tasks`}>
-          <span>{t("할 일 전체 보기")}</span>
-          <Icon name="arrow-up-right" size={16} />
+          {part("panel-foot") === 3 ? (
+            <span>
+              {t("남은 할 일 {count}개", { count: open.filter((task) => task.status !== "done").length })}
+              {" · "}
+              <span className="tasks-panel-all-count">{t("전체 보기")}</span>
+            </span>
+          ) : (
+            <span>{t("할 일 전체 보기")}</span>
+          )}
         </Link>
       </footer>
     </section>

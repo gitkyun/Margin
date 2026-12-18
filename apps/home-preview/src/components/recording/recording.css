@@ -697,7 +697,7 @@
   .clip-ruler {
     container: clip-ruler / inline-size;
   }
-  @container clip-ruler (max-width: 250px) {
+  @container clip-ruler (max-width: 15.625rem) {
     .clip-ruler-label.is-dense {
       display: none;
     }

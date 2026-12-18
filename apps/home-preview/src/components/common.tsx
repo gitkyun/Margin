@@ -217,15 +217,17 @@ export function StatusBadge({
   tone = "neutral",
   variant = "solid",
   icon,
+  className,
 }: {
   children: ReactNode;
+  className?: string;
   tone?: BadgeTone;
   variant?: "solid" | "outlined";
   icon?: ReactNode;
 }) {
   return (
     <Badge
-      className={`status-badge tone-${tone}`}
+      className={`status-badge tone-${tone}${className ? ` ${className}` : ""}`}
       tone={tone}
       variant={variant === "outlined" ? "outline" : "soft"}
       icon={icon}

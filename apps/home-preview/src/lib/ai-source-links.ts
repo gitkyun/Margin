@@ -36,12 +36,13 @@ export function sourceIcon(kind: AIContext["kind"]): string {
     case "questions":
       return "help";
     case "decisions":
-      return "check-circle";
+      return "decision";
     case "documents":
       return "file";
     case "phases":
+      return "ordered-list";
     case "milestones":
-      return "flag";
+      return "goal";
     case "recordings":
       return "mic";
     case "attachments":

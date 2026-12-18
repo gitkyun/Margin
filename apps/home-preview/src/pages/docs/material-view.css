@@ -282,7 +282,7 @@
     }
   }
   /* 판이 864px보다 좁으면 정보 열을 접고 머리의 [정보] 팝오버로(05 §4). 같은 특이도 규칙보다 뒤에 둡니다. */
-  @container (max-width: 863px) {
+  @container (max-width: 53.9375rem) {
     .material-view-body {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -293,7 +293,7 @@
       display: inline-flex;
     }
   }
-  @container (max-width: 639px) {
+  @container (max-width: 39.9375rem) {
     .material-head {
       flex-wrap: wrap;
     }

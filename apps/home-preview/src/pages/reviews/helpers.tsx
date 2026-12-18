@@ -20,8 +20,8 @@ export const sharingLabels = {
 } as const;
 export const sharingTone = {
   draft: "neutral",
-  shared: "active",
-  stopped: "cautionary",
+  shared: "neutral",
+  stopped: "neutral",
 } as const;
 export function timeText(value?: string) {
   return formatInstant(value, {
@@ -140,6 +140,7 @@ export function ResponseStatus({
 }) {
   return (
     <StatusBadge
+      className="response-status"
       variant="outlined"
       icon={
         <Icon

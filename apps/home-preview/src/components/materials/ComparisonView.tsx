@@ -128,7 +128,7 @@ export function ComparisonCreate({
       const saved = await save("comparisons", value);
       onCreated(saved.id);
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : t("비교표를 만들지 못했어요."));
+      toast.error(failure instanceof Error ? failure.message : t("비교표를 만들지 못했어요. 다시 시도해 주세요."));
     } finally {
       setBusy(false);
     }
@@ -145,6 +145,7 @@ export function ComparisonCreate({
       <FormField label={t("비교표 이름")}>
         <Input
           value={title}
+          maxLength={200}
           onChange={(event) => setTitle(event.target.value)}
           placeholder={t("선행연구 비교 · {count}편", { count: picked.length || COMPARE_MIN_PAPERS })}
         />
@@ -250,7 +251,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
         latest.current = saved;
         return saved;
       } catch (failure) {
-        toast.error(failure instanceof Error ? failure.message : t("비교표를 저장하지 못했어요."));
+        toast.error(failure instanceof Error ? failure.message : t("비교표를 저장하지 못했어요. 다시 시도해 주세요."));
         return next;
       }
     });
@@ -388,7 +389,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
       });
       toast.success(t("비교표를 글로 저장했어요. 원고에서 열 수 있어요."));
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : t("글로 저장하지 못했어요."));
+      toast.error(failure instanceof Error ? failure.message : t("글로 저장하지 못했어요. 다시 시도해 주세요."));
     }
   };
 
@@ -472,7 +473,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
                     type="button"
                     className="compare-column"
                     onClick={() => setColumnEdit(column)}
-                    aria-label={t("{name} 열 고치기", { name: column.name })}
+                    aria-label={t("{name} 열 편집", { name: column.name })}
                   >
                     {column.name}
                     {column.research && <span className="compare-research">{t("연구 배경")}</span>}
@@ -526,6 +527,7 @@ export function ComparisonView({ comparisonId }: { comparisonId: ID }) {
               <Textarea
                 aria-label={t("칸 내용")}
                 value={edit}
+                maxLength={5000}
                 onChange={(event) => setEdit(event.target.value)}
                 rows={4}
               />
@@ -648,7 +650,7 @@ function ColumnDialog({
     <Dialog open={!!column} onOpenChange={(open: boolean) => !open && onClose()}>
       <DialogContent className="student-dialog">
         <DialogHeader>
-          <DialogTitle>{column?.name ? t("열 고치기") : t("열 추가")}</DialogTitle>
+          <DialogTitle>{column?.name ? t("열 편집") : t("열 추가")}</DialogTitle>
           <DialogDescription>
             {t("이름이나 지시를 바꾸면 이 열의 칸은 다시 채워야 해요. 직접 고친 칸은 그대로 둬요.")}
           </DialogDescription>

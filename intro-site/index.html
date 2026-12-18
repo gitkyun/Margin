@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="intro-assets/symbol-blue.svg" />
   <link rel="preload" href="intro-assets/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="style.css?v=20261215c" />
+  <link rel="stylesheet" href="style.css?v=20261218a" />
   <link rel="stylesheet" href="padding.css?v=20261211b" />
   <link rel="stylesheet" href="mock.css?v=20261211b" />
   <!-- 스크립트가 꺼져 있으면 스크롤 연출 없이 모든 글을 보여 줍니다 -->
@@ -27,10 +27,10 @@
   <script src="i18n-ja.js?v=20261214d" defer></script>
   <script src="i18n.js?v=20261212" defer></script>
   <script src="vendor/lenis.min.js" defer></script>
-  <script src="site.js?v=20261215a" defer></script>
+  <script src="site.js?v=20261218a" defer></script>
   <script src="media.js?v=20261212" defer></script>
   <script src="glyph-field.js?v=20261211b" defer></script>
-  <script src="scenes.js?v=20261215b" defer></script>
+  <script src="scenes.js?v=20261218a" defer></script>
   <script src="conf.js?v=20261211b" defer></script>
   <script src="vendor/motion.js?v=20261211b" defer></script>
   <script src="mock.js?v=20261211b" defer></script>
@@ -51,8 +51,8 @@
     <h1 class="intro-heading">마진 | 미팅부터 원고까지</h1>
 
     <!-- ============ 01 첫 화면 영상 → 모니터 화면이 켜지며 빠져나옴 → 연구 기록 한곳에 ============ -->
-    <section id="top" class="scene" data-scene="intro" style="--len: 820vh; --phone-len: 580" data-rail-label="첫 화면">
-      <span id="s-record" class="anchor-mark" style="top: calc((100% - 100svh) * .71)" aria-hidden="true"></span>
+    <section id="top" class="scene" data-scene="intro" style="--len: 820vh; --phone-len: 655" data-rail-label="첫 화면">
+      <span id="s-record" class="anchor-mark" data-at="0.71" style="top: calc((100% - 100svh) * .71)" aria-hidden="true"></span>
       <div class="stage">
         <div class="intro-frame" data-el="frame">
           <!-- 영상이 준비되기 전이나 iOS Safari 탐색 중 빈 바탕(#eef1f4)이 보이지 않도록 첫 프레임 사진을 바닥에 둡니다 -->
@@ -267,7 +267,7 @@
     </section>
 
     <!-- ============ 04 매일 하는 원고 수정도 → 이제는 마진으로 ============ -->
-    <section class="scene" data-scene="daily" style="--len: 700vh; --phone-len: 470" data-rail-label="원고 수정">
+    <section class="scene" data-scene="daily" style="--len: 725vh; --phone-len: 495" data-rail-label="원고 수정">
       <div class="stage daily">
         <div class="slot fill" data-media="dailyFilm" data-el="film"></div>
         <div class="daily-veil" data-el="veil" aria-hidden="true"></div>
@@ -313,7 +313,7 @@
     </section>
 
     <!-- ============ 06 지난 원고와 비교하고 (타이핑 + 카드 흐름) ============ -->
-    <section id="s-review" class="scene" data-scene="review" style="--len: 500vh; --phone-len: 440" data-rail-label="원고 버전">
+    <section id="s-review" class="scene" data-scene="review" style="--len: 570vh; --phone-len: 510" data-rail-label="원고 버전">
       <div class="stage review">
         <div class="type-block" data-el="type">
           <h2 class="h-lg center">
@@ -441,7 +441,7 @@
 
 
     <!-- ============ 08 마진 플로우: 흩어진 기록이 모여 다음 원고가 됨 (입자 변형) ============ -->
-    <section class="scene" data-scene="thread" style="--len: 360vh; --phone-len: 340" data-rail-label="연구 흐름">
+    <section class="scene" data-scene="thread" style="--len: 535vh; --phone-len: 515" data-rail-label="연구 흐름">
       <div class="stage thread">
         <div class="tcard-wrap" data-el="card" aria-hidden="true">
           <i class="tcard-glow"></i>
@@ -490,7 +490,7 @@
     </section>
 
     <!-- ============ 09 교수님께 (큰 화면 + 왼쪽 단계) ============ -->
-    <section id="s-advisor" class="scene" data-scene="advisor" style="--len: 400vh; --phone-len: 390" data-rail-label="교수 검토">
+    <section id="s-advisor" class="scene" data-scene="advisor" style="--len: 400vh; --phone-len: 435" data-rail-label="교수 검토">
       <div class="stage advisor">
         <!-- 첫 화면 아코디언과 같은 구성: 왼쪽 제목 + 항목 3개(스크롤로 하나씩 펼침), 오른쪽 검토 화면 -->
         <div class="advisor-copy" data-el="copy">
@@ -545,7 +545,7 @@
     </section>
 
     <!-- ============ 11 마진이 바꾼 연구 일상 → 위젯 격자 → 창 영상 확대 → 밤하늘 · 마스코트 ============ -->
-    <section id="s-life" class="scene" data-scene="life" style="--len: 720vh; --phone-len: 505" data-rail-label="이야기">
+    <section id="s-life" class="scene" data-scene="life" style="--len: 795vh; --phone-len: 580" data-rail-label="이야기">
       <div class="stage life" data-el="stage">
         <div class="life-head" data-el="head">
           <h2 class="h-xxl" data-words>마진과 함께한 <span class="grad">한 학기</span></h2>

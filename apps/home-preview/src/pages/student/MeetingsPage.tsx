@@ -51,6 +51,7 @@ import {
 } from "@/components/recording/SelectionPopover";
 import { orderedBy, reorderIds } from "@/lib/meeting-order";
 import { seoulNowTime, seoulToday } from "@/lib/home-meeting";
+import { taskDueView } from "@/lib/task-groups";
 import { togglePrepared } from "@/lib/home-brief";
 import { SelectField } from "@/components/experience";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -89,6 +90,7 @@ import {
 } from "@/lib/domain";
 import { REASON_MAX, decisionLog, replaceableDecisions } from "@/lib/decisions";
 import { QuickPdfUpload } from "./QuickPdfUpload";
+import { MEMO_MAX } from "@/lib/written-limits";
 import { hasMemoConflict, restoreMemoDraft } from "./memo-draft";
 import {
   BackLink,
@@ -104,6 +106,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { entryFromSelection, titleFromText } from "@/lib/memo-selection";
 import { revealSection } from "@/lib/section-scroll";
 import type { AudioSource } from "@/lib/domain";
+import { part } from "@/parts/store";
 
 /**
  * D9: 메모 공간이 부족할 때만 보조 칸을 접습니다. 펼쳐도 본문 폭을 줄이지 않습니다.
@@ -133,6 +136,18 @@ function FoldableSide({
 }
 
 /** 탭 본문(tabpanel)의 이름 */
+/** 준비 화면 할 일의 기한. 할 일 줄과 같은 ‘2일 남음’·‘5일 지남’ 글자를 씁니다. */
+function PreparedTaskDue({ dueDate }: { dueDate: string | null }) {
+  const due = taskDueView(dueDate, seoulToday(), part("due"));
+  if (!due) return t("기한 미정");
+  return (
+    <span className={due.overdue ? "task-line-overdue" : undefined}>
+      {due.hidden && <span className="sr-only">{due.hidden} </span>}
+      {due.text}
+    </span>
+  );
+}
+
 function tabName(tab: MeetingTab): string {
   return tab === "prepare" ? t("준비") : tab === "record" ? t("기록") : t("정리");
 }
@@ -215,7 +230,7 @@ export function MeetingsPage() {
       });
       return;
     }
-    openCreate(pageParams.get("date") ?? undefined);
+    openCreate(pageParams.get("date") ?? undefined, pageParams.get("time") ?? undefined);
   }, [meetingId, researchId, pageParams]);
   /**
    * 즉석 녹음(07 3단계): 오늘 잡힌 미팅이 있으면 그 미팅에서, 없으면 오늘 날짜로 미팅을 바로 만들어
@@ -265,7 +280,7 @@ export function MeetingsPage() {
         (item) => item.id === meetingId && item.researchId === researchId,
       )
     : undefined;
-  function openCreate(explicitDate?: string) {
+  function openCreate(explicitDate?: string, explicitTime?: string) {
     createBase.current = recordBase(researchId);
     setTitle("");
     // 미팅 주기가 있으면 다음 차례를 미리 채워 둡니다(07 §1.3). 만들기는 사용자가 합니다.
@@ -279,7 +294,7 @@ export function MeetingsPage() {
         )
       : "";
     setDate(explicitDate ?? suggestedDate);
-    setTime(!explicitDate && cadence?.time ? cadence.time : "");
+    setTime(/^\d{2}:\d{2}$/.test(explicitTime ?? "") ? explicitTime! : !explicitDate && cadence?.time ? cadence.time : "");
     setCadenceSuggested(!explicitDate && Boolean(suggestedDate));
     form.setError(null);
     setCreating(true);
@@ -442,6 +457,37 @@ export function MeetingsPage() {
 
 function MeetingDetail({ meeting }: { meeting: Meeting }) {
   const choiceId = useId();
+  // 부분 시안: 준비·기록·정리 탭(1 지금 단계 점 · 2 끝낸 단계 체크) · 준비 구역 머리(3 접기)
+  const tabsLook = part("meeting-tabs");
+  const sectionLook = part("prep-section");
+  const [foldedSections, setFoldedSections] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
+  function sectionFold(key: string, title: string) {
+    if (sectionLook !== 3) return null;
+    const open = !foldedSections.has(key);
+    return (
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        className="section-fold"
+        aria-expanded={open}
+        aria-label={title}
+        onClick={() =>
+          setFoldedSections((current) => {
+            const next = new Set(current);
+            if (next.has(key)) next.delete(key);
+            else next.add(key);
+            return next;
+          })
+        }
+      >
+        <Icon name="chevron-down" size={14} />
+      </Button>
+    );
+  }
+  const folded = (key: string) =>
+    sectionLook === 3 && foldedSections.has(key) ? "" : undefined;
   const back = useBackState();
   const navigate = useNavigate();
   const openDetail = useOpenDetail();
@@ -477,8 +523,38 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
     }),
   );
   const tab: MeetingTab = urlTab ?? autoTab;
+  // 지금 단계: 준비 중 → 준비, 기록 중 → 기록, 기록 완료 → 정리. 취소·서면 피드백에는 단계 표시가 없어요.
+  const stage: MeetingTab | null = written
+    ? null
+    : meeting.status === "preparing"
+      ? "prepare"
+      : meeting.status === "recording"
+        ? "record"
+        : meeting.status === "recorded"
+          ? "organize"
+          : null;
+  function stageLabel(value: MeetingTab, label: string): ReactNode {
+    if (!stage || (tabsLook !== 1 && tabsLook !== 2)) return label;
+    const steps: MeetingTab[] = ["prepare", "record", "organize"];
+    const done = steps.indexOf(value) < steps.indexOf(stage);
+    return (
+      <>
+        {tabsLook === 2 && done && (
+          <span className="meeting-stage-check" aria-hidden="true">
+            <Icon name="check" size={14} />
+          </span>
+        )}
+        {label}
+        {value === stage && (
+          <span className="meeting-stage-now">
+            <span className="sr-only">{t("지금 단계")}</span>
+          </span>
+        )}
+      </>
+    );
+  }
   // 즉석 녹음(?start=1)으로 들어오면 기록 탭의 녹음 칸이 한 번 시작해요. 새로고침에 다시 시작하지 않게 지웁니다.
-  const [autoStart] = useState(() => params.get("start") === "1");
+  const [autoStart, setAutoStart] = useState(() => params.get("start") === "1");
   useEffect(() => {
     if (params.get("start") !== "1") return;
     const nextParams = new URLSearchParams(params);
@@ -691,6 +767,16 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       setMemoError(
         t(
           "다른 창이나 공동연구자가 메모를 먼저 저장했을 수 있어요. 작성한 내용은 그대로 있어요. 저장본과 비교한 뒤 저장 방법을 골라 주세요.",
+        ),
+      );
+      return null;
+    }
+    if (draftMemo.current.length > MEMO_MAX) {
+      setMemoState("error");
+      setMemoError(
+        t(
+          "메모는 50,000자까지 저장할 수 있어요. 지금 {count}자예요. 넘친 부분을 원고로 옮기거나 줄여 주세요. 입력한 메모는 그대로 있어요.",
+          { count: draftMemo.current.length.toLocaleString() },
         ),
       );
       return null;
@@ -1391,7 +1477,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           setEditingMeta(true);
         }}
         onStartRecording={() => {
-          void changeTab("record").then(() =>
+          // 이름 그대로 바로 시작해요(처음 한 번은 동의 창). 탭만 옮기면 같은 버튼을 두 번 누르게 됩니다.
+          void changeTab("record").then(() => {
+            setAutoStart(true);
             window.setTimeout(
               () =>
                 revealSection(
@@ -1399,19 +1487,21 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   "auto",
                 ),
               50,
-            ),
-          );
+            );
+          });
         }}
       />
       <Tabs
-        className="tabs-line"
+        className="tabs-line meeting-stage-tabs"
         label={t("미팅 탭")}
         value={tab}
         onChange={(value) => void changeTab(value as MeetingTab)}
         options={[
-          ...(written ? [] : [{ value: "prepare", label: t("준비") }]),
-          { value: "record", label: t("기록") },
-          { value: "organize", label: t("정리") },
+          ...(written
+            ? []
+            : [{ value: "prepare", label: stageLabel("prepare", t("준비")) }]),
+          { value: "record", label: stageLabel("record", t("기록")) },
+          { value: "organize", label: stageLabel("organize", t("정리")) },
         ]}
       />
       {/* 탭과 본문은 하나의 상태예요. 고른 탭의 본문만 보여 줍니다(D26, MB-02). */}
@@ -1423,7 +1513,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   {/* 목표 → 질문 → 자료 → 할 일(D-PRD-17). 홈의 다음 미팅 지정은 머리의 ⋯ 메뉴 한 곳에 둡니다. */}
                   <section className="surface preparation-goal">
                     <div className="section-heading">
-                      <h2><Icon name="flag" size={16} variant="fill" />{t("미팅 목표")}</h2>
+                      <h2>{t("미팅 목표")}</h2>
                       <Button variant="ghost" size="sm" onClick={beginPreparation}>
                         <Icon name="edit" size={16} />
                         {t("준비 편집")}
@@ -1441,8 +1531,12 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   </section>
                   <PrepareSide meeting={meeting} />
                   <div className="preparation-columns">
-                    <section className="surface preparation-questions">
+                    <section
+                      className="surface preparation-questions"
+                      data-folded={folded("questions")}
+                    >
                       <div className="section-heading">
+                        {sectionFold("questions", t("물어볼 질문"))}
                         <h2>
                           {t("물어볼 질문")}
                           <SectionCount value={openPrepared.length} />
@@ -1503,8 +1597,12 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                         <InlineEmpty>{t("물어볼 질문이 없어요.")}</InlineEmpty>
                       )}
                     </section>
-                    <section className="surface">
+                    <section
+                      className="surface preparation-materials"
+                      data-folded={folded("materials")}
+                    >
                       <div className="section-heading">
+                        {sectionFold("materials", t("보여줄 자료"))}
                         <h2>
                           {t("보여줄 자료")}
                           <SectionCount value={linkedVersions.length} />
@@ -1548,8 +1646,12 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                         </InlineEmpty>
                       )}
                     </section>
-                    <section className="surface">
+                    <section
+                      className="surface preparation-tasks"
+                      data-folded={folded("tasks")}
+                    >
                       <div className="section-heading">
+                        {sectionFold("tasks", t("할 일"))}
                         <h2>
                           {t("할 일")}
                           <SectionCount value={linkedTasks.length} />
@@ -1589,11 +1691,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                               <span className="grow">
                                 <strong>{task.title}</strong>
                                 <small>
-                                  {task.dueDate
-                                    ? t("기한 {date}", {
-                                        date: formatDate(task.dueDate),
-                                      })
-                                    : t("기한 미정")}
+                                  <PreparedTaskDue dueDate={task.dueDate} />
                                 </small>
                               </span>
                               <span className="prepare-row-status">
@@ -1640,6 +1738,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   meetingId={meeting.id}
                   openTranscript={wantsTranscript}
                   autoStart={autoStart}
+                  onAutoStarted={() => setAutoStart(false)}
                   onMemoStart={() => {
                     const field = memoField.current;
                     if (!field) return;
@@ -1834,7 +1933,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 <SelectionToolbar
                   anchor={memoSelection.anchor}
                   onDismiss={memoSelection.clear}
-                  label={t("고른 메모로 만들기")}
+                  label={t("고른 메모로 기록 만들기")}
                   actions={[
                     {
                       key: "mark",
@@ -1873,56 +1972,59 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   ]}
                 />
               </div>
-              <ErrorNotice error={memoError} />
-              {memoConflict ? (
-                <div className="stack">
-                  <Disclosure
-                    className="student-details"
-                    summary={t("저장본과 비교하기 · 원문 v{revision}", {
-                      revision: meeting.memoRevision,
-                    })}
-                  >
-                    <p className="student-body-text">
-                      {meeting.memo || t("저장된 메모가 없어요.")}
-                    </p>
-                  </Disclosure>
-                  <div className="button-row">
-                    <Button variant="outline" onClick={loadSavedMemo}>
-                      {t("저장본으로 바꾸기")}
-                    </Button>
-                    <Button
-                      disabled={memoState === "saving"}
-                      onClick={() => void commitMemo(true)}
+              {/* 긴 메모를 쓰는 동안에도 저장 실패와 이유가 보이도록 화면 아래에 붙입니다. */}
+              <div className={memoState === "error" ? "memo-save-error" : undefined}>
+                <ErrorNotice error={memoError} />
+                {memoConflict ? (
+                  <div className="stack">
+                    <Disclosure
+                      className="student-details"
+                      summary={t("저장본과 비교하기 · 원문 v{revision}", {
+                        revision: meeting.memoRevision,
+                      })}
                     >
-                      {t("내 작성 내용으로 저장")}
-                    </Button>
+                      <p className="student-body-text">
+                        {meeting.memo || t("저장된 메모가 없어요.")}
+                      </p>
+                    </Disclosure>
+                    <div className="button-row">
+                      <Button variant="outline" onClick={loadSavedMemo}>
+                        {t("저장본으로 바꾸기")}
+                      </Button>
+                      <Button
+                        disabled={memoState === "saving"}
+                        onClick={() => void commitMemo(true)}
+                      >
+                        {t("내 작성 내용으로 저장")}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                memoState === "error" && (
-                  <div className="button-row">
-                    <Button variant="outline" onClick={() => void commitMemo()}>
-                      {t("다시 저장")}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() =>
-                        void refresh().catch((e) =>
-                          toast.error(
-                            e instanceof Error
-                              ? e.message
-                              : t(
-                                  "저장본을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.",
-                                ),
-                          ),
-                        )
-                      }
-                    >
-                      {t("최신 저장본 확인")}
-                    </Button>
-                  </div>
-                )
-              )}
+                ) : (
+                  memoState === "error" && (
+                    <div className="button-row">
+                      <Button variant="outline" onClick={() => void commitMemo()}>
+                        {t("다시 저장")}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          void refresh().catch((e) =>
+                            toast.error(
+                              e instanceof Error
+                                ? e.message
+                                : t(
+                                    "저장본을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+                                  ),
+                            ),
+                          )
+                        }
+                      >
+                        {t("최신 저장본 확인")}
+                      </Button>
+                    </div>
+                  )
+                )}
+              </div>
               <div className="memo-actions">
                 <span className="meta">
                   {t("원문 v{revision} · {count}자", {
@@ -1983,7 +2085,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
             canRun={!!memo.trim() || organize.hasMyRecording}
           />
           <div className="meeting-outcomes">
-          <section className="surface">
+          <section className="surface organize-questions">
             <div className="section-heading">
               {/* 개수는 아직 여쭤볼(미해결) 질문만 셉니다. 해결한 줄은 아래에 '해결됨'으로 남아요. */}
               <h2>
@@ -2055,7 +2157,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               <InlineEmpty>{t("아직 질문이 없어요")}</InlineEmpty>
             )}
           </section>
-          <section className="surface">
+          <section className="surface organize-decisions">
             <div className="section-heading">
               <h2>
                 {t("결정 사항")}
@@ -2147,6 +2249,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               </span>
               <Textarea
                 value={goal}
+                maxLength={5000}
                 onChange={(e) => setGoal(e.target.value)}
                 placeholder={t("예: 비교 기준 3가지를 정리한 선행연구 표")}
                 required
@@ -2210,6 +2313,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               <div className="inline-form">
                 <Input
                   value={newTask}
+                  maxLength={300}
                   onChange={(e) => setNewTask(e.target.value)}
                   placeholder={t("예: 비교 기준 표에 근거 문헌 추가")}
                   aria-label={t("준비에 추가할 새 할 일")}
@@ -2302,6 +2406,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               <div className="inline-form">
                 <Input
                   value={newQuestion}
+                  maxLength={2000}
                   onChange={(e) => setNewQuestion(e.target.value)}
                   placeholder={t("예: 설문 문항 수를 줄여도 될까요?")}
                   aria-label={t("준비에 추가할 질문")}
@@ -2454,6 +2559,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               </span>
               <Textarea
                 value={entryBody}
+                maxLength={entry === "feedback" ? 20000 : 10000}
                 onChange={(e) => setEntryBody(e.target.value)}
                 required
                 rows={5}

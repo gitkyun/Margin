@@ -5,10 +5,13 @@ import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { Popover } from "radix-ui";
 import { Button } from "@/components/ui/button";
+import { Press } from "@/components/ui/press";
 import { Chip } from "@/components/ui/chip";
 import { CompactSelect } from "@/components/ui/compact-select";
 import { Tabs } from "@/components/ui/tabs";
 import { Icon } from "@/components/icons";
+import { Hint } from "@/components/ui/hint";
+import { part } from "@/parts/store";
 import { EmptyState } from "@/components/common";
 import { WeekStrip } from "@/components/home/WeekStrip";
 import { type FilterGroup } from "@/components/FilterMenu";
@@ -149,6 +152,20 @@ export function TasksHome() {
 
   if (!research) return null;
 
+  // 부분 시안 task-tools 3: 탭에 남은 개수를 함께 둡니다.
+  const toolsLook = part("task-tools");
+  const tabCounts =
+    toolsLook === 3
+      ? {
+          tasks: data.tasks.filter(
+            (task) =>
+              task.researchId === researchId &&
+              !task.archivedAt &&
+              task.status !== "done",
+          ).length,
+          feedback: remainingFeedback(feedback, data).length,
+        }
+      : null;
   const tabs = (
     <Tabs
       label={t("할 일 보기")}
@@ -157,26 +174,25 @@ export function TasksHome() {
         setParam("view", value === "all" && !params.has("status") ? null : value)
       }
       options={[
-        { value: "all", label: t("모두") },
-        { value: "tasks", label: t("할 일") },
-        { value: "feedback", label: t("피드백") },
+        {
+          value: "all",
+          label: t("모두"),
+          count: tabCounts ? tabCounts.tasks + tabCounts.feedback : undefined,
+        },
+        { value: "tasks", label: t("할 일"), count: tabCounts?.tasks },
+        { value: "feedback", label: t("피드백"), count: tabCounts?.feedback },
       ]}
     />
   );
 
   return (
     <div className="tasks-home">
+      <Press className="student-back tasks-back" onClick={goBack}>
+        <Icon name="arrow-left" size={16} />
+        {t("이전 화면")}
+      </Press>
       <header className="tasks-head">
         <div className="tasks-head-title">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="tasks-back"
-            aria-label={t("이전 화면")}
-            onClick={goBack}
-          >
-            <Icon name="arrow-left" size={20} />
-          </Button>
           <h1 className="page-title">{t("할 일")}</h1>
         </div>
         <div className="tasks-head-actions">
@@ -288,7 +304,10 @@ function TaskList({
   }, [params.toString()]);
   const [day, setDay] = useState<string | null>(null);
   const [weekOpen, setWeekOpen] = useState(readWeekStripOpen);
-  const [showDone, setShowDone] = useState(false);
+  const finishedLook = part("finished");
+  const toolsLook = part("task-tools");
+  // 부분 시안 finished 1: 오늘 끝낸 할 일을 처음부터 펼쳐 둡니다.
+  const [showDone, setShowDone] = useState(finishedLook === 1);
   // 할 일이 아주 많으면 50줄씩 그려요(09-states C19, QA-63).
   const [limit, setLimit] = useState(LIST_PAGE);
   const members = data.members.filter(
@@ -475,6 +494,7 @@ function TaskList({
             ]}
           />
           <TasksFilterPopover
+            iconOnly={toolsLook === 1}
             groups={filterGroups}
             onClear={() => {
               setPriorities([]);
@@ -482,29 +502,37 @@ function TaskList({
               setScopes([]);
             }}
           />
-          <Button
-            variant="ghost"
-            size="sm"
-            className={weekOpen ? "tasks-tool-btn is-active" : "tasks-tool-btn"}
-            aria-expanded={weekOpen}
-            aria-controls="tasks-week-strip"
-            onClick={toggleWeek}
-          >
-            <Icon name="calendar" size={16} />
-            {t("주간 달력")}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className={
-              searchVisible ? "tasks-tool-btn is-active" : "tasks-tool-btn"
-            }
-            aria-label={t("할 일에서 찾기")}
-            aria-expanded={searchVisible}
-            onClick={toggleSearch}
-          >
-            <Icon name="search" size={16} />
-          </Button>
+          <ToolHint on={toolsLook === 1} label={t("주간 달력")}>
+            <Button
+              variant="ghost"
+              size={toolsLook === 1 ? "icon-sm" : "sm"}
+              className={weekOpen ? "tasks-tool-btn is-active" : "tasks-tool-btn"}
+              aria-expanded={weekOpen}
+              aria-controls="tasks-week-strip"
+              onClick={toggleWeek}
+            >
+              <Icon name="calendar" size={16} />
+              {toolsLook === 1 ? (
+                <span className="sr-only">{t("주간 달력")}</span>
+              ) : (
+                t("주간 달력")
+              )}
+            </Button>
+          </ToolHint>
+          <ToolHint on={toolsLook === 1} label={t("할 일에서 찾기")}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className={
+                searchVisible ? "tasks-tool-btn is-active" : "tasks-tool-btn"
+              }
+              aria-label={t("할 일에서 찾기")}
+              aria-expanded={searchVisible}
+              onClick={toggleSearch}
+            >
+              <Icon name="search" size={16} />
+            </Button>
+          </ToolHint>
         </div>
       </div>
       {activeFilterChips.length > 0 && (
@@ -584,6 +612,7 @@ function TaskList({
                     completion={completion}
                     rowMotion={rowMotion}
                     swipeable={swipeable}
+                    wide
                   />
                 ))}
               </AnimatePresence>
@@ -642,7 +671,14 @@ function TaskList({
               name={showDone ? "chevron-down" : "chevron-right"}
               size={16}
             />
-            {t("오늘 끝낸 할 일 {count}개", { count: finishedToday.length })}
+            {finishedLook === 2 || finishedLook === 3 ? (
+              <>
+                {t("오늘 끝냄")}
+                <span className="tasks-finished-count">{finishedToday.length}</span>
+              </>
+            ) : (
+              t("오늘 끝낸 할 일 {count}개", { count: finishedToday.length })
+            )}
           </Button>
           {showDone &&
             finishedToday.map((task) => (
@@ -653,6 +689,7 @@ function TaskList({
                 source={source(task)}
                 completion={completion}
                 rowMotion={rowMotion}
+                wide
               />
             ))}
         </section>
@@ -662,30 +699,47 @@ function TaskList({
 }
 
 /** 탭 줄 오른쪽의 32px 조용한 필터 팝오버(우선순위 · 기록 · 담당자). */
+/** 부분 시안 task-tools 1: 아이콘만 남긴 도구에 올리면 이름을 보여 줍니다. */
+function ToolHint({
+  on,
+  label,
+  children,
+}: {
+  on: boolean;
+  label: string;
+  children: ReactNode;
+}) {
+  return on ? <Hint label={label}>{children}</Hint> : <>{children}</>;
+}
+
 function TasksFilterPopover({
   groups,
   onClear,
+  iconOnly = false,
 }: {
   groups: readonly FilterGroup[];
   onClear(): void;
+  iconOnly?: boolean;
 }) {
   const total = groups.reduce((sum, group) => sum + group.selected.length, 0);
   return (
     <Popover.Root>
-      <Popover.Trigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className={total > 0 ? "tasks-tool-btn is-active" : "tasks-tool-btn"}
-          aria-label={
-            total ? t("필터, {count}개 선택함", { count: total }) : t("필터")
-          }
-        >
-          <Icon name="filter" variant={total > 0 ? "fill" : "line"} size={15} />
-          {t("필터")}
-          {total > 0 && <span className="tasks-filter-count">{total}</span>}
-        </Button>
-      </Popover.Trigger>
+      <ToolHint on={iconOnly} label={t("필터")}>
+        <Popover.Trigger asChild>
+          <Button
+            variant="ghost"
+            size={iconOnly ? "icon-sm" : "sm"}
+            className={total > 0 ? "tasks-tool-btn is-active" : "tasks-tool-btn"}
+            aria-label={
+              total ? t("필터, {count}개 선택함", { count: total }) : t("필터")
+            }
+          >
+            <Icon name="filter" variant={total > 0 ? "fill" : "line"} size={15} />
+            {!iconOnly && t("필터")}
+            {total > 0 && <span className="tasks-filter-count">{total}</span>}
+          </Button>
+        </Popover.Trigger>
+      </ToolHint>
       <Popover.Portal>
         <Popover.Content
           className="tasks-filter-popover"

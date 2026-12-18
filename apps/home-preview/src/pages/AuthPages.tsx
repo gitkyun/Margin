@@ -51,6 +51,13 @@ import { unreadReviewNotifications } from "@/lib/notifications";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 import { useManuscriptHint } from "@/lib/manuscript-hint";
 import { myRemainingTasks } from "@/lib/task-groups";
+import { selectNextMeeting } from "@/lib/home-meeting";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 export function LoginPage({
   authenticated = false,
 }: {
@@ -173,6 +180,7 @@ export function LoginPage({
                   type="email"
                   autoComplete="username"
                   value={email}
+                  maxLength={254}
                   aria-invalid={credentialsInvalid || undefined}
                   aria-describedby={credentialsInvalid ? errorId : undefined}
                   onChange={(e) => {
@@ -291,7 +299,8 @@ export function ResearchSelectPage() {
       p.status === "open" &&
       p.participants.some((m) => m.userId === user.id),
   );
-  const visibleResearches = data.researches.filter((r) =>
+  const researches = data.researches;
+  const visibleResearches = researches.filter((r) =>
     trashView
       ? !!r.deletedAt
       : !r.deletedAt &&
@@ -373,6 +382,52 @@ export function ResearchSelectPage() {
         t("연구를 복원했어요. 검토 요청 공유는 직접 다시 시작해 주세요."),
       );
   }
+
+  /** 카드·줄에 쓰는 다음 미팅과 남은 할 일 */
+  function cardFacts(research: Research) {
+    const next = selectNextMeeting(
+      data.meetings.filter((m) => m.researchId === research.id),
+      research.nextMeetingId,
+    );
+    return {
+      next: next?.date ?? null,
+      meetings: data.meetings.filter(
+        (m) => m.researchId === research.id && !m.archivedAt,
+      ).length,
+      tasks: myRemainingTasks(data, research.id, user.id).length,
+    };
+  }
+
+  const views = [
+  {
+    value: "active",
+    label: t("진행 중인 연구"),
+    count: researches.filter(
+      (r) => !r.completedAt && !r.archivedAt && !r.deletedAt,
+    ).length,
+  },
+  {
+    value: "completed",
+    label: t("완료된 연구"),
+    count: researches.filter(
+      (r) => !!r.completedAt && !r.archivedAt && !r.deletedAt,
+    ).length,
+  },
+  {
+    value: "archived",
+    label: t("보관함"),
+    count: researches.filter(
+      (r) => r.archivedAt && !r.deletedAt,
+    ).length,
+  },
+  {
+    value: "trash",
+    label: t("휴지통"),
+    count: researches.filter((r) => r.deletedAt).length,
+  },
+];
+  const chooseView = (value: string) =>
+    setCreationParams(value === "active" ? {} : { view: value });
 
   if (wantsNew || noResearchYet) return <Navigate to="/r/new" replace />;
   return (
@@ -502,38 +557,9 @@ export function ResearchSelectPage() {
         <div className="page-toolbar">
           <Segments
             value={view}
-            onChange={(v) =>
-              setCreationParams(v === "active" ? {} : { view: v })
-            }
+            onChange={chooseView}
             label={t("연구 목록")}
-            options={[
-              {
-                value: "active",
-                label: t("진행 중인 연구"),
-                count: data.researches.filter(
-                  (r) => !r.completedAt && !r.archivedAt && !r.deletedAt,
-                ).length,
-              },
-              {
-                value: "completed",
-                label: t("완료된 연구"),
-                count: data.researches.filter(
-                  (r) => !!r.completedAt && !r.archivedAt && !r.deletedAt,
-                ).length,
-              },
-              {
-                value: "archived",
-                label: t("보관함"),
-                count: data.researches.filter(
-                  (r) => r.archivedAt && !r.deletedAt,
-                ).length,
-              },
-              {
-                value: "trash",
-                label: t("휴지통"),
-                count: data.researches.filter((r) => r.deletedAt).length,
-              },
-            ]}
+            options={views}
           />
         </div>
       )}
@@ -563,9 +589,6 @@ export function ResearchSelectPage() {
                     }}
                   >
                     <span className="research-card-top">
-                      <span className="research-card-icon">
-                        <Icon name="book" size={24} />
-                      </span>
                       <span className="research-card-badge" key={view}>
                         <StatusBadge tone={statusBadge.tone}>
                           {statusBadge.label}
@@ -584,14 +607,10 @@ export function ResearchSelectPage() {
                       ) : (
                         <>
                           <span className="research-card-meta-text">
-                            {t("미팅 {meetings}회 · 남은 할 일 {tasks}개", {
-                              meetings: data.meetings.filter(
-                                (m) =>
-                                  m.researchId === research.id && !m.archivedAt,
-                              ).length,
-                              tasks: myRemainingTasks(data, research.id, user.id)
-                                .length,
-                            })}
+                            {t(
+                              "미팅 {meetings}회 · 남은 할 일 {tasks}개",
+                              cardFacts(research),
+                            )}
                             {research.submissionDate &&
                               daysUntil(todayKey(), research.submissionDate) !==
                                 null &&
@@ -604,7 +623,6 @@ export function ResearchSelectPage() {
                                 ),
                               })}`}
                           </span>
-                          <Icon name="arrow-up-right" size={16} />
                         </>
                       )}
                     </span>

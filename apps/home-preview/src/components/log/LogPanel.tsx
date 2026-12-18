@@ -27,6 +27,7 @@ import {
 } from "@/lib/domain";
 import type { DetailHistoryState } from "@/lib/item-detail";
 import "@/components/tasks/tasks.css";
+import { part } from "@/parts/store";
 import "./log.css";
 
 const DETAIL_STATE: DetailHistoryState = { layer: "detail", depth: 1 };
@@ -198,6 +199,13 @@ function AddForm({
   );
 }
 
+/** 촘촘한 열에 쓰는 짧은 날짜(12.14). 해가 다르면 두 자리 해를 앞에 붙입니다. */
+function shortDate(date: string): string {
+  const [year, month, day] = date.split("-");
+  const now = kstDateKey(new Date().toISOString()).slice(0, 4);
+  return `${year === now ? "" : `${year.slice(2)}.`}${Number(month)}.${day}`;
+}
+
 function Decisions({
   researchId,
   adding,
@@ -208,7 +216,21 @@ function Decisions({
   setAdding(value: boolean): void;
 }) {
   const { data, save } = useWorkspace();
-  const entries = decisionLog(data.decisions, data.meetings, researchId);
+  const entries = decisionLog(
+    data.decisions,
+    data.meetings,
+    researchId,
+  );
+  // 부분 시안 decision-row 2: 같은 미팅에서 나온 결정을 미팅 이름 아래로 묶습니다(최근 미팅부터, 순서는 그대로).
+  const look = part("decision-row");
+  const groups: { key: string; title: string; date: string; entries: typeof entries }[] = [];
+  for (const entry of entries) {
+    const date = entry.meeting?.date ?? kstDateKey(entry.decision.createdAt);
+    const key = entry.meeting?.id ?? date;
+    const last = groups.at(-1);
+    if (last?.key === key) last.entries.push(entry);
+    else groups.push({ key, title: entry.meeting?.title ?? "", date, entries: [entry] });
+  }
   const archived = data.decisions.filter(
     (item) => item.researchId === researchId && !!item.archivedAt,
   );
@@ -245,6 +267,54 @@ function Decisions({
       setBusy(false);
     }
   }
+
+  const list = (items: typeof entries, label: string) => (
+    <ol className="log-list" aria-label={label}>
+      {items.map(({ decision, meeting, replaces, replacedBy }) => (
+        <li key={decision.id} className={replacedBy ? "is-replaced" : ""}>
+          <Link
+            className="log-row"
+            to={{ search: detailSearch(`decision:${decision.id}`) }}
+            state={DETAIL_STATE}
+          >
+            {look === 3 && (
+              <time dateTime={meeting?.date ?? kstDateKey(decision.createdAt)}>
+                {shortDate(meeting?.date ?? kstDateKey(decision.createdAt))}
+              </time>
+            )}
+            <strong title={look === 3 ? decision.text : undefined}>
+              {decision.text}
+              {replacedBy && (
+                <span className="sr-only"> ({t("이후 바뀐 결정")})</span>
+              )}
+            </strong>
+            {decision.reason && (
+              <small>
+                {t("이유: {reason}", { reason: decision.reason })}
+              </small>
+            )}
+            {replaces && (
+              <small>
+                {t("이전 결정: {text}", { text: replaces.text })}
+              </small>
+            )}
+            {replacedBy && (
+              <small>
+                {t("이후 바뀜: {text}", { text: replacedBy.text })}
+              </small>
+            )}
+            {look !== 2 && look !== 3 && (
+              <small>
+                {meeting
+                  ? `${meeting.title} · ${formatDate(meeting.date)}`
+                  : formatDate(kstDateKey(decision.createdAt))}
+              </small>
+            )}
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
 
   return (
     <>
@@ -303,47 +373,24 @@ function Decisions({
         </AddForm>
       ) : null}
       {entries.length ? (
-        <ol className="log-list" aria-label={t("결정 기록")}>
-          {entries.map(({ decision, meeting, replaces, replacedBy }) => (
-            <li key={decision.id} className={replacedBy ? "is-replaced" : ""}>
-              <Link
-                className="log-row"
-                to={{ search: detailSearch(`decision:${decision.id}`) }}
-                state={DETAIL_STATE}
-              >
-                <strong>
-                  {decision.text}
-                  {replacedBy && (
-                    <span className="sr-only"> ({t("이후 바뀐 결정")})</span>
-                  )}
-                </strong>
-                {decision.reason && (
-                  <small>
-                    {t("이유: {reason}", { reason: decision.reason })}
-                  </small>
-                )}
-                {replaces && (
-                  <small>
-                    {t("이전 결정: {text}", { text: replaces.text })}
-                  </small>
-                )}
-                {replacedBy && (
-                  <small>
-                    {t("이후 바뀜: {text}", { text: replacedBy.text })}
-                  </small>
-                )}
-                <small>
-                  {meeting
-                    ? `${meeting.title} · ${formatDate(meeting.date)}`
-                    : formatDate(kstDateKey(decision.createdAt))}
-                </small>
-              </Link>
-            </li>
-          ))}
-        </ol>
+        look === 2 ? (
+          <div className="log-groups">
+            {groups.map((group) => (
+              <section key={group.key} className="log-group">
+                <h3 className="log-group-head">
+                  {group.title || formatDate(group.date)}
+                  {group.title && <span>{formatDate(group.date)}</span>}
+                </h3>
+                {list(group.entries, group.title || formatDate(group.date))}
+              </section>
+            ))}
+          </div>
+        ) : (
+          list(entries, t("결정 기록"))
+        )
       ) : (
         <div className="panel-empty">
-          <Icon name="flag" size={20} variant="fill" />
+          <Icon name="decision" size={20} variant="fill" />
           <p>{t("아직 기록한 결정이 없어요.")}</p>
         </div>
       )}

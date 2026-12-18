@@ -1,0 +1,223 @@
+/*
+ * 부분 시안 · 공통 골격. 번호 방향: 1 가볍게(애플) · 2 또렷하게(토스증권) · 3 촘촘하게(작업 공간).
+ * 기준: Guides/부분시안-2026-12-18/기준.md
+ */
+@layer variants {
+  /* ── 상단 막대(topbar) ─────────────────────────────── */
+  /* 1 가볍게(애플 툴바): 흰 막대에 선 없음, 메뉴는 가운데, 찾기는 돋보기 하나, 연구 이름은 회색 */
+  /* 막대가 좁으면(900px 이하) 찾기는 원래대로 돋보기 하나로 접힙니다(shell.css의 topbar 컨테이너). */
+
+  /* 3 촘촘하게(Linear·네이버 웍스): 높이 48, 찾기 칸이 가운데를 넓게 차지하고 단축키를 함께 */
+  [data-p-topbar="3"] .app-shell.floating-workspace.ia-shell {
+    --ia-topbar-height: calc(48px * var(--ui-scale));
+  }
+  [data-p-topbar="3"] .ia-shell .ia-topbar {
+    background: var(--surface);
+    box-shadow: var(--ia-topbar-edge);
+  }
+  [data-p-topbar="3"] .ia-shell .ia-topbar-left {
+    flex: 0 1 auto;
+  }
+  [data-p-topbar="3"] .ia-shell .ia-topbar-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    gap: var(--spacing-4);
+  }
+  @container topbar (width > 56.25rem) {
+    /* 찾기 단추는 말풍선 자리(.margin-hint-anchor)에 싸여 있어 그 자리를 늘립니다. */
+    [data-p-topbar="3"] .ia-shell .ia-topbar-actions > .margin-hint-anchor:has(> .ia-search) {
+      display: flex;
+      flex: 0 1 calc(420px * var(--ui-scale));
+      margin-inline-end: auto;
+      margin-inline-start: var(--spacing-24);
+    }
+    [data-p-topbar="3"] .ia-shell .ia-topbar .ia-search {
+      flex: 1 1 auto;
+      width: 100%;
+      height: calc(32px * var(--ui-scale));
+      border-radius: var(--radius-6);
+      background: var(--semantic-surface-neutral-secondary);
+    }
+  }
+  [data-p-topbar="3"] .ia-shell :is(.ia-topbar-icon, .ia-topbar .kokonut-profile-trigger) {
+    width: calc(32px * var(--ui-scale));
+    height: calc(32px * var(--ui-scale));
+  }
+
+  /* ── 홈·미팅·원고 메뉴(nav) ─────────────────────────── */
+  /* 1 가볍게: 지금 메뉴 아래 2px 막대가 막대 바닥에 붙음 */
+  [data-p-nav="1"] .ia-shell .ia-nav {
+    gap: var(--spacing-20);
+  }
+  [data-p-nav="1"] .ia-shell .ia-nav-item.active {
+    font-weight: 600;
+  }
+  [data-p-nav="1"] .ia-shell .ia-nav-item.active::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--text);
+  }
+
+  /* ── 오른쪽 아이콘 줄(rail) ─────────────────────────── */
+
+  /* ── 옆 창 면(panel-surface) ────────────────────────── */
+  /* 1 가볍게: 본문 옆에 붙은 면. 위아래 끝까지 닿고 가는 선 하나로 나눔(Finder 정보 창) */
+
+  /* ── 옆 창 머리와 탭(panel-head) ────────────────────── */
+
+  /* ── 옆 창 할 일·피드백 줄(panel-rows) ──────────────── */
+  /* 공통: 옆 창 안에서는 피드백 앞 따옴표를 빼고, 우선순위는 회색으로(주황은 ‘추가 수정 필요’에만) */
+  :is( [data-p-panel-rows="2"]) .margin-panel .task-feedback-lead {
+    display: none;
+  }
+  :is( [data-p-panel-rows="2"]) .margin-panel .task-line-priority {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* 2 또렷하게: 제목은 두 줄까지, 아래 회색 한 줄(날짜 · 미팅), 상태 글자는 오른쪽 */
+  [data-p-panel-rows="2"] .margin-panel .task-line {
+    padding-block: var(--spacing-12);
+  }
+  [data-p-panel-rows="2"] .margin-panel .task-line-text strong {
+    font-weight: 600;
+  }
+  [data-p-panel-rows="2"] .margin-panel .task-line-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-p-panel-rows="2"] .margin-panel .task-line {
+    position: relative;
+  }
+  [data-p-panel-rows="2"] .margin-panel :is(.task-line + .task-line, .task-row-ctx + .task-row-ctx > .task-line)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: var(--spacing-10);
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── 옆 창 ‘전체 보기’(panel-foot) ──────────────────── */
+  /* 2 또렷하게: 머리 오른쪽 ‘전체’ 글자 단추(TasksPanel), 아래 줄은 없앰 */
+  .tasks-panel-head-all {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--dimension-32);
+    padding: 0 var(--spacing-8);
+    border-radius: var(--radius-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tasks-panel-head-all:hover {
+    background: var(--hover-fill);
+    color: var(--text);
+  }
+  .tasks-panel-head-all:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+  /* 3 촘촘하게: 아래 막대에 남은 개수와 함께 */
+  .tasks-panel-all-count {
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ── 휴대폰 위 막대(phone-top) ─────────────────────────────── */
+@layer variants {
+  .p-tabbar {
+    display: none;
+  }
+}
+
+/* ── 휴대폰 옆 창(phone-sheet) ─────────────────────────────── */
+@layer variants {
+  .vx-grabber {
+    display: block;
+    flex: none;
+    width: 100%;
+    padding: var(--spacing-8) 0 var(--spacing-4);
+    cursor: grab;
+    touch-action: none;
+  }
+  .vx-grabber::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 5px;
+    margin-inline: auto;
+    border-radius: var(--radius-full);
+    background: var(--line-strong);
+  }
+  .vx-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sidebar);
+    background: var(--semantic-effect-dimmer-primary);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-duration-enter) var(--motion-ease-standard);
+  }
+  .vx-scrim[data-shown] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* 시트 자리. 위치는 panel-motion.ts가 --vx-panel-offset으로 줍니다. */
+  .ia-shell[data-panel-form="sheet"] .ia-panel-frame {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-sheet);
+    width: 100%;
+    margin: 0;
+    transition: none;
+  }
+  .ia-shell[data-panel-form="sheet"] .ia-panel-frame.is-closed {
+    visibility: hidden;
+    transition: visibility var(--motion-duration-page) step-end;
+  }
+  .ia-shell[data-panel-form="sheet"] .ia-panel-viewport {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--surface);
+    opacity: 1;
+    transform: translate3d(0, var(--vx-panel-offset, 0), 0);
+    transition: none;
+    will-change: transform;
+  }
+  .ia-shell[data-panel-form="sheet"] .margin-panel {
+    width: 100%;
+  }
+  .ia-shell[data-panel-form="sheet"]
+    :is(.panel-head, .ia-layer-head, .assistant-panel-head, .citation-panel-head) {
+    cursor: grab;
+    touch-action: none;
+  }
+  .ia-shell[data-panel-form="sheet"] .margin-panel .panel-head .ia-panel-close {
+    opacity: 1;
+  }
+  @media (max-width: 767px) {
+    /* 1·3 시트: 아래에서 올라오고 손잡이·머리를 잡아 내립니다(움직임은 panel-motion.ts). */
+    :root[data-p-phone-sheet] .ia-shell[data-panel-form="sheet"] .ia-panel-frame {
+      height: calc(100dvh - var(--spacing-48));
+    }
+    :root[data-p-phone-sheet] .ia-shell[data-panel-form="sheet"] .ia-panel-viewport {
+      border-radius: var(--radius-16) var(--radius-16) var(--radius-0) var(--radius-0);
+      box-shadow: var(--shadow-pop);
+    }
+    :root[data-p-phone-sheet] .ia-shell[data-panel-form="sheet"] .margin-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      border-radius: var(--radius-16) var(--radius-16) var(--radius-0) var(--radius-0);
+      overflow: hidden;
+    }
+  }
+}

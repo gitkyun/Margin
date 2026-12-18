@@ -70,7 +70,7 @@ export function RevisionSuggestions({
   const sourceReason = useDisabledReason(
     !aiBlocked &&
       !input.sourceText.trim() &&
-      t("원문이 비어 있어 제안받을 수 없어요."),
+      t("원문을 먼저 적으면 제안받을 수 있어요."),
   );
   const [selectedModelId, setSelectedModelId] = useState(
     String(input.model ?? user.preferences?.model ?? ""),
@@ -277,7 +277,7 @@ export function RevisionSuggestions({
       {stale && (
         <p id={staleNoteId} className="student-inline-note" role="status">
           {t(
-            "AI를 실행한 뒤 원문이 바뀌었어요. 아래 AI 제안은 바뀌기 전 원문을 기준으로 해서 선택할 수 없어요.",
+            "AI를 실행한 뒤 원문이 바뀌었어요. 아래 AI 제안은 바뀌기 전 원문 기준이라 선택할 수 없어요.",
           )}
         </p>
       )}

@@ -27,6 +27,7 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { Hint } from "@/components/ui/hint";
 import { Icon } from "./icons";
 import { ErrorNotice } from "./common";
+import { part } from "@/parts/store";
 
 /** 바깥에서 페이지를 옮기거나 텍스트를 꺼낼 때 쓰는 손잡이. */
 export interface PdfViewerHandle {
@@ -313,7 +314,7 @@ function PdfPageCanvas({
     >
       <canvas
         ref={canvasRef}
-        aria-label={t("{fileName}, {page}페이지", {
+        aria-label={t("{fileName}, {page}쪽", {
           fileName,
           page: pageNumber,
         })}
@@ -726,6 +727,71 @@ export function PdfViewer({
       : [page]
     : [];
 
+  // 부분 시안 pdf-toolbar: 2는 쪽 이동을 막대 가운데로 빼고, 3은 글자 단추를 아이콘으로 바꿉니다.
+  const toolbarLook = part("pdf-toolbar");
+  const modeLabel = viewMode === "scroll" ? t("연속 보기") : t("한 쪽씩");
+  function toggleViewMode() {
+    if (embedded) pendingPage.current = page;
+    setViewMode((m) => (m === "scroll" ? "single" : "scroll"));
+  }
+  const pageGroup = (
+    <span className="pdf-control-group">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={t("이전 쪽")}
+        ref={prevButton}
+        disabled={!doc || page <= 1}
+        onClick={() => {
+          if (page - 1 <= 1) refocus.current = "next";
+          jumpToPage(page - 1);
+        }}
+      >
+        <Icon name="chevron-left" size={16} />
+      </Button>
+      <form
+        className="pdf-page-jump"
+        onSubmit={(e) => {
+          e.preventDefault();
+          commitPageInput();
+        }}
+      >
+        <input
+          type="text"
+          inputMode="numeric"
+          className="pdf-page-input"
+          aria-label={t("이동할 쪽")}
+          value={pageInput}
+          disabled={!doc}
+          onChange={(e) =>
+            setPageInput(e.target.value.replace(/[^0-9]/g, ""))
+          }
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && isImeComposing(e))
+              e.preventDefault();
+          }}
+          onBlur={commitPageInput}
+        />
+        <span className="pdf-page-number" role="status" aria-atomic="true">
+          / {doc?.numPages ?? "—"}
+        </span>
+      </form>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={t("다음 쪽")}
+        ref={nextButton}
+        disabled={!doc || page >= doc.numPages}
+        onClick={() => {
+          if (doc && page + 1 >= doc.numPages) refocus.current = "prev";
+          jumpToPage(page + 1);
+        }}
+      >
+        <Icon name="chevron-right" size={16} />
+      </Button>
+    </span>
+  );
+
   return (
     <div className="pdf-viewer">
       <div className="pdf-toolbar">
@@ -733,76 +799,37 @@ export function PdfViewer({
           <Icon name="file" size={16} />
           {version.fileName}
         </span>
+        {toolbarLook === 2 && pageGroup}
         <div className="pdf-controls">
-          <span className="pdf-control-group">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t("이전 페이지")}
-              ref={prevButton}
-              disabled={!doc || page <= 1}
-              onClick={() => {
-                if (page - 1 <= 1) refocus.current = "next";
-                jumpToPage(page - 1);
-              }}
-            >
-              <Icon name="chevron-left" size={16} />
-            </Button>
-            <form
-              className="pdf-page-jump"
-              onSubmit={(e) => {
-                e.preventDefault();
-                commitPageInput();
-              }}
-            >
-              <input
-                type="text"
-                inputMode="numeric"
-                className="pdf-page-input"
-                aria-label={t("이동할 페이지")}
-                value={pageInput}
+          {toolbarLook !== 2 && (
+            <>
+              {pageGroup}
+              <span className="pdf-toolbar-divider" aria-hidden="true" />
+            </>
+          )}
+
+          {toolbarLook === 3 ? (
+            <Hint label={modeLabel}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={modeLabel}
                 disabled={!doc}
-                onChange={(e) =>
-                  setPageInput(e.target.value.replace(/[^0-9]/g, ""))
-                }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && isImeComposing(e))
-                    e.preventDefault();
-                }}
-                onBlur={commitPageInput}
-              />
-              <span className="pdf-page-number" role="status" aria-atomic="true">
-                / {doc?.numPages ?? "—"}
-              </span>
-            </form>
+                onClick={toggleViewMode}
+              >
+                <Icon name={viewMode === "scroll" ? "layers" : "file"} size={16} />
+              </Button>
+            </Hint>
+          ) : (
             <Button
               variant="ghost"
-              size="icon-sm"
-              aria-label={t("다음 페이지")}
-              ref={nextButton}
-              disabled={!doc || page >= doc.numPages}
-              onClick={() => {
-                if (doc && page + 1 >= doc.numPages) refocus.current = "prev";
-                jumpToPage(page + 1);
-              }}
+              size="xs"
+              disabled={!doc}
+              onClick={toggleViewMode}
             >
-              <Icon name="chevron-right" size={16} />
+              {modeLabel}
             </Button>
-          </span>
-
-          <span className="pdf-toolbar-divider" aria-hidden="true" />
-
-          <Button
-            variant="ghost"
-            size="xs"
-            disabled={!doc}
-            onClick={() => {
-              if (embedded) pendingPage.current = page;
-              setViewMode((m) => m === "scroll" ? "single" : "scroll");
-            }}
-          >
-            {viewMode === "scroll" ? t("연속 보기") : t("한 쪽씩")}
-          </Button>
+          )}
 
           <span className="pdf-toolbar-divider" aria-hidden="true" />
 
@@ -991,7 +1018,7 @@ export function PdfViewer({
       </div>
 
       {doc && (
-        <Disclosure className="pdf-text" summary={t("이 페이지 텍스트 보기")}>
+        <Disclosure className="pdf-text" summary={t("지금 쪽의 글 보기")}>
           <div className="pdf-text-head">
             <small>
               {t(
@@ -1008,7 +1035,7 @@ export function PdfViewer({
             </Button>
           </div>
           {!pageTexts[page] ? (
-            <p>{t("텍스트를 읽고 있어요.")}</p>
+            <p>{t("글을 읽고 있어요.")}</p>
           ) : pageTexts[page].status === "failed" ? (
             <p role="alert">
               {t(

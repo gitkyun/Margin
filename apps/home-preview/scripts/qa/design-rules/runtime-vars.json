@@ -60,5 +60,6 @@
   "--slide-progress": "components/SlideToConfirm.tsx (style)",
   "--start-glow-delay": "components/StartGlow.tsx (style)",
   "--transform-origin": "Base UI 위치 잡기(Popover·Menu·Select)",
-  "--user-unit": "components/PdfViewer.tsx (setProperty, pdf.js 글자 층)"
+  "--user-unit": "components/PdfViewer.tsx (setProperty, pdf.js 글자 층)",
+  "--vx-panel-offset": "parts/panel-motion.ts (setProperty)"
 }

@@ -392,7 +392,7 @@ export function ComposerGooMenu({
         type="button"
         className="composer-goo-trigger"
         disabled={disabled}
-        aria-label={open ? t("첨부 메뉴 닫기") : t("첨부 및 입력 도구 열기")}
+        aria-label={open ? t("첨부 메뉴 닫기") : t("첨부와 입력 도구 열기")}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >

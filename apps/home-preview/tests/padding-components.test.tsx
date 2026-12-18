@@ -190,11 +190,12 @@ describe("Padding component accessibility", () => {
     ).toHaveLength(2);
   });
 
-  it("names badge tones by role so '완료' is green, not blue (QA-23)", () => {
+  it("keeps research status badges neutral so blue stays for actions (QA-23, D-DS-20)", () => {
     const done = researchStatusBadge("completed");
     render(<Badge tone={done.tone}>{done.label}</Badge>);
     const badge = screen.getByText("완료").closest(".ds-badge");
-    expect(badge?.getAttribute("data-tone")).toBe("positive");
-    expect(researchStatusBadge("active").tone).toBe("active");
+    expect(badge?.getAttribute("data-tone")).toBe("neutral");
+    expect(researchStatusBadge("active").tone).toBe("neutral");
+    expect(researchStatusBadge("trash").tone).toBe("negative");
   });
 });

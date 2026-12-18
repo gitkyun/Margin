@@ -52,7 +52,7 @@ test("1440px에서 기본 → 넓게 → 집중 → Esc 두 번 뒤 원고의 �
   const editor = page.locator(".rms-document-editor");
   await expect(editor).toBeVisible();
   if (!(await panel(page).isVisible())) {
-    await rail(page).getByRole("button", { name: "사이드 창 펼치기" }).click();
+    await rail(page).getByRole("button", { name: "옆 창 펼치기" }).click();
   }
   await expectPanelWidth(page, 440);
   const paragraphs = Array.from(

@@ -106,7 +106,7 @@ export function ResponseTasks({
         const saved = await save("tasks", { ...task, reviewRef: reference });
         setPicking(false);
         toast.success(
-          keepParticle(t("‘{title}’에 이었어요.", { title: task.title })),
+          keepParticle(t("‘{title}’에 연결했어요.", { title: task.title })),
           {
             duration: 6000,
             action: {
@@ -159,7 +159,7 @@ export function ResponseTasks({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("이을 할 일을 골라 주세요")}</DialogTitle>
+            <DialogTitle>{t("연결할 할 일을 골라 주세요")}</DialogTitle>
             <DialogDescription>
               {t(
                 "할 일에서 이 의견과 교수님이 본 쪽으로 바로 돌아올 수 있어요.",
@@ -169,7 +169,7 @@ export function ResponseTasks({
           <DialogBody>
             <ChoiceList
               name="response-task"
-              label={t("이을 할 일")}
+              label={t("연결할 할 일")}
               value={chosen}
               onChange={setChosen}
               disabled={!!busy}

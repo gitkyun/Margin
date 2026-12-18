@@ -49,7 +49,7 @@
     display: none;
   }
 
-  @container (max-width: 560px) {
+  @container (max-width: 35rem) {
     .dsx-table-wrap[data-reflow] .dsx-table {
       display: block;
     }

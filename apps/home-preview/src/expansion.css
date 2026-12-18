@@ -171,8 +171,13 @@
     border-radius: var(--radius-16);
     background: var(--surface);
   }
+  .rms-calendar + .experience-panel {
+    margin-top: var(--spacing-24);
+  }
   .experience-panel h2 {
     font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    line-height: var(--typography-headline1-lineHeight);
     letter-spacing: var(--typography-headline1-letterSpacing);
     margin-bottom: 14px;
   }
@@ -325,16 +330,6 @@
   .roadmap-timeline > article[data-current="true"] {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px var(--brand-soft);
-  }
-  .phase-number {
-    width: 36px;
-    height: 36px;
-    border-radius: var(--radius-12);
-    background: var(--surface-muted);
-    display: grid;
-    place-items: center;
-    color: var(--text-secondary);
-    flex: none;
   }
   .phase-card-body {
     flex: 1;
@@ -1045,7 +1040,7 @@
     flex: 1;
     flex-direction: column;
     min-width: 0;
-    min-height: 228px;
+    min-height: calc(172px * var(--ui-scale));
     padding: 24px;
     color: var(--text);
     text-decoration: none;
@@ -1054,10 +1049,6 @@
     outline: 2px solid var(--brand);
     outline-offset: -4px;
     border-radius: inherit;
-  }
-  .research-card-wrap .research-card-icon {
-    margin-bottom: 20px;
-    flex: none;
   }
   .research-card-wrap h2 {
     margin: 0;
@@ -1091,8 +1082,6 @@
     flex-wrap: wrap;
     gap: 8px;
     padding: 12px 18px;
-    border-top: 1px solid var(--line);
-    background: var(--surface-muted);
   }
   @media (max-width: 767px) {
     .phase-card-body .button-row {

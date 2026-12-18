@@ -92,6 +92,21 @@
   .editor-outline-trigger {
     display: none;
   }
+  .rms-error.editor-save-error {
+    position: sticky;
+    top: 64px;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    word-break: keep-all;
+    /* 본문 위에 겹쳐 붙으므로 옅은 빨강 밑에 종이색을 깔아 글이 비치지 않게 합니다. */
+    background: linear-gradient(var(--danger-soft), var(--danger-soft)) var(--surface);
+  }
+  .editor-save-error > button {
+    flex: none;
+  }
   /* 목차 + 본문·여백(05 §3.1) */
   .editor-body {
     display: grid;

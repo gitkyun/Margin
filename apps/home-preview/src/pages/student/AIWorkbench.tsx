@@ -74,7 +74,7 @@ export function AIWorkbench({
   const sourceReason = useDisabledReason(
     !aiBlocked &&
       !input.sourceText.trim() &&
-      t("원문이 비어 있어 제안받을 수 없어요."),
+      t("원문을 먼저 적으면 제안받을 수 있어요."),
   );
   const [selectedModelId, setSelectedModelId] = useState(
     String(input.model ?? user.preferences?.model ?? ""),
@@ -307,10 +307,10 @@ export function AIWorkbench({
         <p id={staleNoteId} className="student-inline-note" role="status">
           {input.mode === "organize_meeting"
             ? t(
-                "AI를 실행한 뒤 원문이 바뀌었어요. 아래 AI 제안은 바뀌기 전 원문을 기준으로 해서 저장할 수 없어요.",
+                "AI를 실행한 뒤 원문이 바뀌었어요. 아래 AI 제안은 바뀌기 전 원문 기준이라 저장할 수 없어요.",
               )
             : t(
-                "AI를 실행한 뒤 원문이 바뀌었어요. 아래 AI 제안은 바뀌기 전 원문을 기준으로 해서 선택할 수 없어요.",
+                "AI를 실행한 뒤 원문이 바뀌었어요. 아래 AI 제안은 바뀌기 전 원문 기준이라 선택할 수 없어요.",
               )}
         </p>
       )}
@@ -416,6 +416,7 @@ export function AIWorkbench({
                     number: index + 1,
                   })}
                   value={candidate.title}
+                  maxLength={200}
                   onChange={(e) => edit(index, { title: e.target.value })}
                   disabled={saving !== null || saved.includes(index)}
                 />
@@ -443,6 +444,7 @@ export function AIWorkbench({
                         })
                   }
                   value={candidate.method ?? candidate.body ?? ""}
+                  maxLength={10000}
                   onChange={(e) =>
                     edit(
                       index,
@@ -461,6 +463,7 @@ export function AIWorkbench({
                     <span className="field-name">{t("예상 결과")}</span>
                     <Textarea
                       value={candidate.expectedResult ?? ""}
+                      maxLength={10000}
                       onChange={(e) =>
                         edit(index, { expectedResult: e.target.value })
                       }
@@ -472,6 +475,7 @@ export function AIWorkbench({
                     <span className="field-name">{t("필요한 자료와 할 일")}</span>
                     <Textarea
                       value={candidate.requiredMaterials ?? ""}
+                      maxLength={10000}
                       onChange={(e) =>
                         edit(index, { requiredMaterials: e.target.value })
                       }

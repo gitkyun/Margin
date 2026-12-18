@@ -313,10 +313,9 @@
     max-height: none;
     padding: var(--spacing-8) var(--spacing-6) var(--spacing-16);
   }
-  /* 바탕 위에서 지금 연 회차는 종이와 같은 흰 카드로 떠 보여요(시안 A). */
+  /* 회색 바탕 위에서 지금 연 회차는 오른쪽 레일의 켜진 도구와 같은 흰 면이에요(그림자는 떠 있는 층에만). */
   .meetings-frame[data-canvas-flush] .meetings-layout > .record-list .record-line[aria-current="page"] {
     background: var(--surface);
-    box-shadow: var(--ia-paper-shadow);
   }
   .meetings-frame[data-canvas-flush] .meetings-layout > .record-list .record-line:not([aria-current="page"]):is(:hover, :focus-visible) {
     background: var(--navigation-selected-fill);
@@ -416,7 +415,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-6);
-    max-width: 560px;
+    max-width: calc(560px * var(--ui-scale));
     margin: 0;
   }
   .meetings-next h2 {
@@ -431,6 +430,10 @@
     font-size: var(--typography-caption1-fontSize);
     letter-spacing: var(--typography-caption1-letterSpacing);
     line-height: var(--typography-caption1-lineHeight);
+  }
+  .meetings-next-left {
+    color: var(--brand);
+    font-weight: 600;
   }
   .meetings-next-summary {
     margin: 0;

@@ -223,7 +223,7 @@
   }
 
   /* 좁은 패널(< 360px, 기본 312px): 배너 설명 숨김 · 답변 깊이 아이콘화 · 모델 칩 말줄임 */
-  @container composer (max-width: 359px) {
+  @container composer (max-width: 22.4375rem) {
     .assistant-composer-wrap .composer-banner-note {
       display: none;
     }
@@ -245,7 +245,7 @@
   }
 
   /* 중간 패널(360~459px): 배너 한 줄 말줄임 유지, 도구 줄 간격만 살짝 정돈 */
-  @container composer (min-width: 360px) and (max-width: 459px) {
+  @container composer (min-width: 22.5rem) and (max-width: 28.6875rem) {
     .assistant-composer-wrap .ai-model-trigger {
       padding-inline: var(--spacing-8);
     }

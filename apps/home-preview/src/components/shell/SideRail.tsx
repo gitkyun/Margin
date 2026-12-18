@@ -20,6 +20,7 @@ import {
 import { Icon } from "../icons";
 import { useOpenSettings } from "../settings/SettingsDialog";
 import { Hint } from "../ui/hint";
+import { part } from "@/parts/store";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -113,14 +114,14 @@ export function SideRail({
       {onTogglePanel && (
         <div className="ia-rail-push">
           <Hint
-            label={panelOpen ? t("사이드 창 접기") : t("사이드 창 펼치기")}
+            label={panelOpen ? t("옆 창 접기") : t("옆 창 펼치기")}
             position={side === "left" ? "right-center" : "left-center"}
           >
             <button
               type="button"
               className="ia-rail-item ia-rail-push-button"
               aria-label={
-                panelOpen ? t("사이드 창 접기") : t("사이드 창 펼치기")
+                panelOpen ? t("옆 창 접기") : t("옆 창 펼치기")
               }
               aria-expanded={panelOpen}
               aria-controls="margin-panel"
@@ -155,7 +156,7 @@ export function SideRail({
             onClick={() => onTab("tasks")}
           />
           <RailButton
-            icon="flag"
+            icon="decision"
             label={t("결정")}
             pressed={openTab === "log"}
             onClick={() => onTab("log")}
@@ -271,7 +272,7 @@ function RailButton({
   /** 누르면 여는 영역 id. 창(대화상자)을 여는 버튼이면 null */
   controls?: string | null;
 }) {
-  return (
+  const button = (
     <button
       type="button"
       className={`ia-rail-item ${pressed ? "on" : ""}`}
@@ -282,6 +283,15 @@ function RailButton({
     >
       <RailFace icon={icon} label={label} active={pressed} />
     </button>
+  );
+  // 이름을 숨기는 부분 시안(rail 1·3)은 올리면 이름을 보여 줍니다.
+  const choice = part("rail");
+  return choice === 1 || choice === 3 ? (
+    <Hint label={name ?? label} position="left-center" display="block">
+      {button}
+    </Hint>
+  ) : (
+    button
   );
 }
 

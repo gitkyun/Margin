@@ -40,7 +40,7 @@ export const DEMO_TRANSCRIPT: readonly DemoLine[] = [
 
 export const DEMO_ITEMS = [
   { kind: "feedback", icon: "feedback", label: t("피드백"), text: DEMO_FEEDBACK, time: "02:14" },
-  { kind: "decision", icon: "flag", label: t("결정 사항"), text: t("다음 미팅 전에 비교표 초안 공유"), time: "02:41" },
+  { kind: "decision", icon: "decision", label: t("결정 사항"), text: t("다음 미팅 전에 비교표 초안 공유"), time: "02:41" },
   { kind: "question", icon: "help", label: t("질문"), text: t("선행연구는 몇 편이 적당할까요?"), time: "01:52" },
 ] as const;
 

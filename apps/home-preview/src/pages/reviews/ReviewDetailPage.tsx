@@ -111,6 +111,7 @@ import {
   useResponseWidth,
   useStackedReading,
 } from "./column-width";
+import { currentUiScale } from "@/lib/ui-scale";
 import { firstLine, splitPageReferences } from "./review-text";
 import { reviewDecision } from "@/lib/home-inbox";
 import { reviewFeedbackIds } from "@/lib/review-task";
@@ -159,7 +160,7 @@ function WithPageLinks({
         key={index}
         type="button"
         className="review-page-link"
-        aria-label={t("{text}, PDF {page}페이지로 이동", {
+        aria-label={t("{text}, PDF {page}쪽으로 이동", {
           text: segment.text,
           page: segment.page,
         })}
@@ -504,6 +505,11 @@ function ProfessorProgress({
  * `embedded`: 학생이 앱 셸 안에서 열 때. 셸이 로고·계정 메뉴·<main>을 이미 그리므로
  * 이 화면은 그것들을 다시 그리지 않습니다(2026-11-09 검수 E-7).
  */
+/** 오류 줄은 댓글 아래에 있어요. 응답을 저장하다 실패하면 화면 밖에 있을 수 있어 보이는 곳까지 옮깁니다. */
+function revealError(element: HTMLElement | null) {
+  element?.scrollIntoView?.({ block: "nearest" });
+}
+
 export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const { requestId = "" } = useParams();
   const [params, setParams] = useSearchParams();
@@ -619,14 +625,15 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const columnsResizable = resizable && !stackedReading;
   const responseMax =
     columnsResizable && readingGridWidth > 0
-      ? maxResponseWidth(readingGridWidth)
+      ? maxResponseWidth(readingGridWidth, currentUiScale())
       : undefined;
   const shownResponseWidth =
     responseMax === undefined
       ? responseWidth
       : fitResponseWidth(
-          responseWidth ?? defaultResponseWidth(window.innerWidth),
+          responseWidth ?? defaultResponseWidth(window.innerWidth / currentUiScale()),
           readingGridWidth,
+          currentUiScale(),
         );
   const reduceMotion = useReducedMotion();
   // 댓글·볼 위치의 ‘p.4’를 누르면 가운데 PDF를 그 페이지로 옮겨요. 좁은 화면은 문서 칸으로 바꿔요.
@@ -1491,7 +1498,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             <h2>{t("검토 항목")}</h2>
             <span>{items.length}</span>
           </div>
-          {items.map((record, index) => {
+          {items.map((record) => {
             const latest = latestRound(data, record.id),
               result = latestResponse(data, latest?.id);
             return (
@@ -1502,9 +1509,6 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 aria-current={record.id === item?.id ? "true" : undefined}
                 onClick={() => selectItem(record)}
               >
-                <span className="review-item-number">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 <strong>{latest?.title ?? record.title}</strong>
                 <span className="review-badge-fit">
                   <ResponseStatus
@@ -1621,7 +1625,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               style={
                 columnsResizable && shownResponseWidth
                   ? ({
-                      "--review-response-width": `${shownResponseWidth}px`,
+                      "--review-response-width": `calc(${shownResponseWidth}px * var(--ui-scale))`,
                     } as CSSProperties)
                   : undefined
               }
@@ -1785,7 +1789,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   max={responseMax}
                   onChange={setResponseWidth}
                   currentWidth={() =>
-                    responseColumn.current?.getBoundingClientRect().width ?? 340
+                    (responseColumn.current?.getBoundingClientRect().width ??
+                      340) / currentUiScale()
                   }
                 />
               )}
@@ -1811,7 +1816,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       <span className="meta">
                         {response.userId === user.id
                           ? t("내가 남긴 응답")
-                          : t("교수가 남긴 응답")}{" "}
+                          : t("교수님이 남긴 응답")}{" "}
                         · {timeText(response.updatedAt)}
                       </span>
                       {response.comment && <p>{response.comment}</p>}
@@ -1847,8 +1852,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                               to={`/r/${request.researchId}/results/${privateResult.id}`}
                               state={back(request.title)}
                             >
-                              {t("수정 결과에서 고치기")}
-                              <Icon name="arrow-right" size={14} />
+                              {t("수정 결과 편집")}
                             </Link>
                           </Button>
                         )}
@@ -2199,7 +2203,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                               if (!pinMode) setMobilePanel("document");
                             }}
                           >
-                            <Icon name="flag" variant="fill" size={14} />
+                            <Icon name="pin" variant="fill" size={14} />
                             {pinMode
                               ? t("PDF에서 위치를 누르세요")
                               : t("PDF 위치 핀 찍기")}
@@ -2277,7 +2281,12 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   </p>
                 </section>
                 {error && !sharingOpen && !recheckOpen && (
-                  <p className="review-form-error" role="alert">
+                  <p
+                    key={error}
+                    ref={revealError}
+                    className="review-form-error"
+                    role="alert"
+                  >
                     {error}
                   </p>
                 )}
@@ -2332,6 +2341,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 aria-label={t("교수 계정 이메일")}
                 type="email"
                 value={sharingEmail}
+                maxLength={254}
                 onChange={(
                   e: ChangeEvent<
                     HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -2378,7 +2388,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     const confirmed = await askConfirm({
                       title: t("검토 공유를 중지할까요?"),
                       description: t(
-                        "{email} 계정은 검토를 열 수 없게 돼요. 보낸 내용과 응답은 남아요.",
+                        "{email} 계정에서는 더 이상 검토를 열 수 없어요. 보낸 내용과 응답은 남아요.",
                         { email: request.professorEmail },
                       ),
                       confirmLabel: t("공유 중지"),
@@ -2468,8 +2478,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           to={`/r/${request.researchId}/results/${privateResult.id}`}
                           state={back(request.title)}
                         >
-                          {t("수정 결과에서 고치기")}
-                          <Icon name="arrow-right" size={14} />
+                          {t("수정 결과 편집")}
                         </Link>
                       </Button>
                     </span>
@@ -2511,8 +2520,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       to={`/r/${request.researchId}/results/${privateResult.id}`}
                       state={back(request.title)}
                     >
-                      {t("수정 결과에서 고치기")}
-                      <Icon name="arrow-right" size={14} />
+                      {t("수정 결과 편집")}
                     </TextLink>
                   )}
                 </div>
@@ -2598,8 +2606,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   <DropdownMenu>
                     <DropdownMenuTrigger>
                       <Button
-                        variant="outline"
-                        size="icon"
+                        variant="ghost"
+                        size="icon-sm"
                         aria-label={t("더보기")}
                       >
                         <Icon name="more" size={16} />

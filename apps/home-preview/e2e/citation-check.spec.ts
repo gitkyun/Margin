@@ -133,7 +133,7 @@ test("원고에서만 인용 탭을 열고 서지를 대조한 뒤 원문 선택
   await expect(summary(page)).toContainText("참고문헌 정보 불일치 1개");
   await expect(summary(page)).toContainText("찾지 못함 1개");
   await expect(summary(page)).toContainText("짝 없는 본문 인용 1개");
-  await expect(summary(page)).toContainText("인용되지 않은 목록 항목 1개");
+  await expect(summary(page)).toContainText("인용되지 않은 참고문헌 1개");
   await expect(panel(page).getByText("2020 → 2021")).toBeVisible();
   await expect(page.locator(".ia-shell")).toHaveAttribute(
     "data-panel-mode",
@@ -296,7 +296,7 @@ test("실패한 참고문헌만 다시 점검하고 기존 판정을 유지한�
   if ((await citations.getAttribute("aria-pressed")) === "false")
     await citations.click();
   await panel(page).getByRole("button", { name: "서지 점검 시작" }).click();
-  const retry = panel(page).getByRole("button", { name: "실패한 항목만 다시" });
+  const retry = panel(page).getByRole("button", { name: "실패한 항목만 다시 점검" });
   await expect(retry).toBeEnabled();
   await expect(summary(page)).toContainText("검증하지 못함 1개");
   await retry.click();
@@ -560,7 +560,7 @@ for (const phone of [false, true]) {
       }
       await openEvidence(evidence).click();
       const pdf = page.getByRole("dialog", { name: "원문 PDF" });
-      const pageInput = pdf.getByRole("textbox", { name: "이동할 페이지" });
+      const pageInput = pdf.getByRole("textbox", { name: "이동할 쪽" });
       await expect(page).toHaveURL(`${base}/docs/w/${doc.id}`);
       await expect(pdf).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute(
@@ -614,7 +614,7 @@ for (const phone of [false, true]) {
         ).toBeVisible();
         await pdf.getByRole("button", { name: "확대", exact: true }).click();
         await pdf
-          .getByRole("button", { name: "다음 페이지", exact: true })
+          .getByRole("button", { name: "다음 쪽", exact: true })
           .click();
         await expect(pageInput).toHaveValue("2");
         await pdf.getByRole("button", { name: "닫기", exact: true }).click();

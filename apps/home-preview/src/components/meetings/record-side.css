@@ -329,17 +329,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .meeting-preparation .preparation-goal .section-heading h2 {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-6);
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
     font-weight: 600;
-  }
-  .preparation-goal .section-heading h2 svg {
-    flex: none;
-    color: var(--brand);
   }
   .meeting-preparation .preparation-goal-text:not(.is-empty) {
     margin-top: var(--spacing-4);
@@ -358,13 +351,14 @@
   }
   .meeting-tab-panel .section-heading h2 {
     gap: var(--spacing-6);
-    font-size: var(--typography-headline2-fontSize);
-    line-height: var(--typography-headline2-lineHeight);
-    letter-spacing: var(--typography-headline2-letterSpacing);
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+    letter-spacing: var(--typography-headline1-letterSpacing);
     font-weight: 700;
   }
   .meeting-tab-panel .section-count {
-    color: var(--brand);
+    color: var(--count-text);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
   /* 보여줄 자료(시안 A): 회색 면 카드에 파일 종류 표, 이름, 'PDF · 버전 2', 오른쪽 위 화살표. */
@@ -534,7 +528,7 @@
     min-width: 0;
     border-top: 1px solid var(--line);
   }
-  @container meeting (max-width: 639px) {
+  @container meeting (max-width: 39.9375rem) {
     .record-with-side .meeting-preparation .surface {
       padding-block: var(--spacing-20);
     }

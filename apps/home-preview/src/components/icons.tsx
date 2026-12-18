@@ -1,5 +1,5 @@
 import { FoldHorizontal, Minimize, UnfoldHorizontal } from "lucide-react";
-import type { ComponentType, SVGProps } from "react";
+import type { ComponentType, CSSProperties, SVGProps } from "react";
 import {
   IconApps,
   IconArrowLeft,
@@ -59,8 +59,16 @@ import {
   IconEyeFill,
   IconFilter,
   IconFilterFill,
+  IconBookmark,
+  IconBookmarkFill,
+  IconCircleDot,
   IconFlag,
+  IconInbox,
   IconFlagFill,
+  IconLocation,
+  IconLocationFill,
+  IconVerifiedCheck,
+  IconVerifiedCheckFill,
   IconFlipBackward,
   IconFolder,
   IconFolderFill,
@@ -197,7 +205,13 @@ const icons: Record<string, IconVariants> = {
   "arrow-up": { line: IconArrowUp, thick: IconArrowUpThick },
   chat: { line: IconChat },
   clip: { line: IconAttachment },
+  // 깃발은 할 일의 '높은 우선순위' 하나에만 씁니다(D-DS-20). 아래 넷은 예전에 깃발을 함께 쓰던 뜻입니다.
   flag: { line: IconFlag, fill: IconFlagFill },
+  decision: { line: IconVerifiedCheck, fill: IconVerifiedCheckFill },
+  mark: { line: IconBookmark, fill: IconBookmarkFill },
+  pin: { line: IconLocation, fill: IconLocationFill },
+  goal: { line: IconCircleDot },
+  archive: { line: IconInbox },
   history: { line: IconHistory },
   mic: { line: IconMicrophone, fill: IconMicrophoneFill },
   stop: { line: IconSquare, fill: IconSquareFill },
@@ -233,5 +247,15 @@ export function Icon({
   const variants = Object.hasOwn(icons, name) ? icons[name] : undefined;
   const Component =
     variants?.[active ? "fill" : variant] ?? variants?.line ?? IconCircle;
-  return <Component aria-hidden="true" width={size} height={size} {...props} />;
+  // 큰 화면에서는 --icon-size에 화면 배율을 곱해 글자와 함께 커집니다(design/tokens.css).
+  return (
+    <Component
+      aria-hidden="true"
+      data-ui-icon={name}
+      width={size}
+      height={size}
+      {...props}
+      style={{ "--icon-size": `${size}px`, ...props.style } as CSSProperties}
+    />
+  );
 }

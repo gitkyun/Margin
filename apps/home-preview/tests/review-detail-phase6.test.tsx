@@ -185,7 +185,7 @@ describe("REV Phase 6: 공유 설정·중지·재확인·이력·핀·댓글", (
 
     fireEvent.click(screen.getByRole("button", { name: "공유 중지" }));
     expect(
-      screen.getByText("prof@example.com 계정은 검토를 열 수 없게 돼요. 보낸 내용과 응답은 남아요."),
+      screen.getByText("prof@example.com 계정에서는 더 이상 검토를 열 수 없어요. 보낸 내용과 응답은 남아요."),
     ).toBeTruthy();
 
     const confirmButtons = screen.getAllByRole("button", { name: "공유 중지" });

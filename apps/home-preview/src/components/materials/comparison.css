@@ -309,7 +309,7 @@
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
   }
-  @container comparison (min-width: 600px) {
+  @container comparison (min-width: 37.5rem) {
     .compare-table,
     .compare-evidence > li {
       font-size: var(--typography-label1-fontSize);

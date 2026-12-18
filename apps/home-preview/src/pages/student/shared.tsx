@@ -263,6 +263,7 @@ export function LabeledInput({
   disabled = false,
   error,
   inputRef,
+  maxLength = type === "url" ? 3000 : 200,
 }: {
   label: string;
   required?: boolean;
@@ -276,6 +277,8 @@ export function LabeledInput({
   error?: string;
   /** 저장을 막았을 때 화면이 포커스를 옮길 입력 */
   inputRef?: Ref<HTMLInputElement>;
+  /** 서버가 받는 글자 수. 제목 칸은 200자가 기본이에요. */
+  maxLength?: number;
 }) {
   const fieldProps = { value, required, disabled };
   return (
@@ -289,6 +292,7 @@ export function LabeledInput({
           {...fieldProps}
           ref={inputRef}
           type={type}
+          maxLength={maxLength}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
         />
@@ -306,6 +310,7 @@ export function LabeledText({
   rows = 4,
   error,
   textareaRef,
+  maxLength = 10000,
 }: {
   label: string;
   required?: boolean;
@@ -318,6 +323,8 @@ export function LabeledText({
   error?: string;
   /** 저장을 막았을 때 화면이 포커스를 옮길 입력 */
   textareaRef?: Ref<HTMLTextAreaElement>;
+  /** 서버가 받는 글자 수. 긴 글 칸은 10,000자가 기본이에요. 화면이 직접 알려 주면 null. */
+  maxLength?: number | null;
 }) {
   return (
     <FormField label={label} required={required} error={error} hint={hint}>
@@ -328,6 +335,7 @@ export function LabeledText({
         placeholder={placeholder}
         required={required}
         rows={rows}
+        maxLength={maxLength ?? undefined}
       />
     </FormField>
   );

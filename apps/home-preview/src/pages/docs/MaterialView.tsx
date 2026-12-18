@@ -35,6 +35,8 @@ import {
 } from "@/lib/domain";
 import { useWorkspace } from "@/lib/workspace";
 import { folderPath } from "@/lib/docs-list";
+import { SegmentedControl } from "@/components/ui/segmented";
+import { part } from "@/parts/store";
 import "./material-view.css";
 
 function byteSize(bytes: number) {
@@ -85,6 +87,7 @@ export function MaterialHeader({
   const [infoInMenu, setInfoInMenu] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const popoverFocus = useMenuPopoverFocus(infoOpen);
+  const titleLook = part("doc-title");
   return (
     <header className="material-head">
       <div className="material-head-main">
@@ -93,7 +96,19 @@ export function MaterialHeader({
         {material.externalUrl && (
           <span className="material-badge">{t("링크")}</span>
         )}
-        {selected && versions.length > 1 && (
+        {/* 부분 시안 doc-title 2: 버전이 네 개까지면 한 번에 바꾸는 칸으로, 더 많으면 지금처럼 고르기 칸으로 둡니다. */}
+        {selected && titleLook === 2 && versions.length > 1 && versions.length <= 4 ? (
+          <SegmentedControl
+            size="small"
+            label={t("파일 버전")}
+            value={selected.id}
+            onValueChange={onVersion}
+            options={[...versions].reverse().map((v) => ({
+              value: v.id,
+              label: `v${v.number}`,
+            }))}
+          />
+        ) : selected && versions.length > 1 && (
           <Choice
             compact
             label={t("파일 버전")}
@@ -112,7 +127,12 @@ export function MaterialHeader({
         {versions[0] && <PdfBibliography material={material} version={versions[0]} />}
       </div>
       <div className="material-head-actions">
-        <Button variant="outline" onClick={onUpload}>
+        <Button
+          variant={titleLook === 2 ? "default" : titleLook === 1 ? "ghost" : "outline"}
+          size={titleLook === 3 ? "sm" : "default"}
+          className="material-head-upload"
+          onClick={onUpload}
+        >
           <Icon name="upload" size={16} />
           {t("새 버전 올리기")}
         </Button>
@@ -547,6 +567,7 @@ export function MaterialInfoDialog({
                 <span>{t("링크")}</span>
                 <Input
                   type="url"
+                  maxLength={3000}
                   value={draft.externalUrl ?? ""}
                   onChange={(e) =>
                     setDraft({ ...draft, externalUrl: e.target.value })

@@ -1,0 +1,42 @@
+/*
+ * 도우미·결정 부분 시안 3개. 1 가볍게(애플), 2 또렷하게(토스증권), 3 촘촘하게(작업 앱).
+ * 입력창 상자·도구 줄·보내기는 ai-prompt.tsx의 data-slot(ai-prompt-box·tools·space·send)으로 잡습니다.
+ */
+
+/* 최근 대화 줄: Montage 글자 단추가 자식을 span 하나로 감싸므로 그 상자를 한 줄로 폅니다(레이어 밖). */
+
+@layer variants {
+  /* ── assistant-start · 도우미 첫 화면 ──────────────────── */
+
+  /* ── composer · 도우미 입력창 ──────────────────────────── */
+
+  /* ── decision-row · 결정 창 줄 ─────────────────────────── */
+
+  /* 2 또렷하게: 미팅 이름 아래로 묶기 */
+  :root[data-p-decision-row="2"] .log-groups {
+    padding-top: var(--spacing-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+  }
+  :root[data-p-decision-row="2"] .log-group-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-6);
+    margin: 0 0 var(--spacing-4);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: 700;
+  }
+  :root[data-p-decision-row="2"] .log-group-head > span {
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-p-decision-row="2"] .margin-panel .log-groups .log-row strong {
+    font-weight: 500;
+  }
+}

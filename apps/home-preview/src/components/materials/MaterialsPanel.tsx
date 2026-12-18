@@ -43,6 +43,7 @@ import { fetchOpenPdf, openPdfInput, OpenPdfAction, type FetchOpenPdf } from "./
 import { MaterialBibliography } from "./WorkCard";
 import { findReference, newReference } from "./reference-data";
 import { DocReadOnly } from "./DocReadOnly";
+import { part } from "@/parts/store";
 import { ComparisonCreate, ComparisonList, ComparisonView } from "./ComparisonView";
 import { HiddenFileInput } from "@/components/ui/file-upload";
 import "./materials-panel.css";
@@ -154,7 +155,7 @@ export function MaterialsPanel({
     if (!canFetchPdf(existing)) return;
     return async (_, signal) => {
       if (fetchingPdf.current) {
-        toast.info(t("다른 열린 원문을 가져오는 중이에요."));
+        toast.info(t("다른 공개 원문을 가져오는 중이에요."));
         return;
       }
       fetchingPdf.current = true;
@@ -420,7 +421,14 @@ export function MaterialsPanel({
                     setOpenKey(`${row.kind}:${row.id}`);
                   }}
                 >
-                  <Icon name={rowIcon(row)} size={16} />
+                  {/* 부분 시안 panel-materials 2: 아이콘 대신 종류 글자 칸(낭독은 줄 끝 숨은 글자가 맡음) */}
+                  {part("panel-materials") === 2 ? (
+                    <span className="materials-panel-kind" aria-hidden="true">
+                      {rowKind(row)}
+                    </span>
+                  ) : (
+                    <Icon name={rowIcon(row)} size={16} />
+                  )}
                   {row.kind === "material" && row.material.type === "reference" && row.material.work ? (
                     <span className="reference-panel-row-copy">
                       <span className="materials-panel-row-title">{row.title}</span>
@@ -477,6 +485,12 @@ export function MaterialsPanel({
 function rowIcon(row: DocRow): string {
   if (row.kind === "writing") return "edit";
   return row.material.externalUrl ? "link" : "file";
+}
+
+function rowKind(row: DocRow): string {
+  if (row.kind === "writing") return t("글");
+  if (row.material.externalUrl) return t("링크");
+  return row.latest?.mimeType === "application/pdf" ? "PDF" : t("자료");
 }
 
 /** 훑어보기(06 §5): 글은 읽기 전용 본문, PDF는 작은 보기(쪽 넘기기), 링크는 주소. */

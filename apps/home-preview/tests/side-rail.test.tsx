@@ -102,7 +102,7 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
         />
       </MemoryRouter>,
     );
-    const collapse = screen.getByRole("button", { name: "사이드 창 접기" });
+    const collapse = screen.getByRole("button", { name: "옆 창 접기" });
     expect(collapse.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(collapse);
     expect(toggled).toBe(1);
@@ -118,7 +118,7 @@ describe("아이콘 줄 키보드(02 §4.1)", () => {
     );
     expect(
       screen
-        .getByRole("button", { name: "사이드 창 펼치기" })
+        .getByRole("button", { name: "옆 창 펼치기" })
         .getAttribute("aria-expanded"),
     ).toBe("false");
   });

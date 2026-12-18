@@ -65,10 +65,10 @@
     background: var(--canvas);
   }
   .signup-layout {
-    max-width: 1020px;
+    max-width: calc(1020px * var(--ui-scale));
     margin: 80px auto 100px;
     display: grid;
-    grid-template-columns: 1fr 440px;
+    grid-template-columns: 1fr calc(440px * var(--ui-scale));
     gap: 70px;
     align-items: center;
   }
@@ -312,7 +312,7 @@
     letter-spacing: var(--typography-body2-letterSpacing);
   }
   .public-article {
-    max-width: 740px;
+    max-width: calc(740px * var(--ui-scale));
     margin: 80px auto 100px;
     padding: 0 24px;
   }
@@ -610,8 +610,8 @@
   }
   .profile-avatar {
     flex: none;
-    height: 58px;
-    width: 58px;
+    height: calc(58px * var(--ui-scale));
+    width: calc(58px * var(--ui-scale));
     font-size: var(--typography-heading1-fontSize);
     letter-spacing: var(--typography-heading1-letterSpacing);
   }
@@ -951,7 +951,7 @@
     }
   }
   .login-layout {
-    min-height: 540px;
+    min-height: calc(540px * var(--ui-scale));
     margin-top: 65px;
     margin-bottom: 80px;
   }
@@ -1011,7 +1011,7 @@
     min-width: 100%;
     width: max-content;
     justify-content: flex-start;
-    gap: 0;
+    gap: var(--spacing-24);
     padding-block: 0;
     border-bottom: 1px solid var(--line);
   }
@@ -1019,34 +1019,28 @@
      클래스가 있어 Tailwind의 grow와 겹칩니다. 탭이 줄 전체로 늘어나지 않게 여기서 이깁니다. */
   .margin-tabs .margin-tabs-list .margin-tabs-tab {
     flex: 0 0 auto;
-    height: 48px;
-    padding-inline: var(--spacing-16);
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
+    height: var(--control-height);
+    padding-inline: var(--spacing-2);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .margin-tabs .margin-tabs-list .margin-tabs-tab[data-active] {
+    color: var(--text);
+    font-weight: 700;
   }
   .margin-tabs-list [data-slot="tab-indicator"] {
     background: var(--text);
-  }
-  .margin-tabs .margin-tabs-list .margin-tabs-tab[data-size="lg"] {
-    height: 48px;
-    padding-inline: var(--spacing-16);
-    font-size: var(--typography-headline2-fontSize);
   }
   .margin-tab-count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    margin-left: var(--spacing-6);
-    padding-inline: var(--spacing-6);
-    border-radius: var(--radius-full);
-    background: var(--surface-muted);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-    line-height: var(--typography-caption1-lineHeight);
-    font-weight: 600;
+    margin-left: var(--spacing-4);
+    color: var(--count-text);
+    font: inherit;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 }
 

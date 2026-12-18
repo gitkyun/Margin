@@ -106,7 +106,7 @@
   .record-head-when:hover {
     background: var(--hover-fill);
   }
-  /* D-n: 날짜 뒤 얇은 세로선 + 파란 글자(시안 A). 날짜가 행동을 부르는 표시라 파랑을 써요. */
+  /* ‘3일 뒤’: 날짜 뒤 얇은 세로선 + 파란 글자. 다음 미팅까지 남은 날은 홈 머리·미팅 첫 화면과 같은 파랑이에요. */
   .record-head-dday {
     display: inline-flex;
     align-items: center;
@@ -184,9 +184,9 @@
   @media (min-width: 768px) {
     .record-head .record-head-title,
     .record-head .record-head-title-input {
-      font-size: var(--typography-title3-fontSize);
-      line-height: var(--typography-title3-lineHeight);
-      letter-spacing: var(--typography-title3-letterSpacing);
+      font-size: var(--typography-heading1-fontSize);
+      line-height: var(--typography-heading1-lineHeight);
+      letter-spacing: var(--typography-heading1-letterSpacing);
     }
   }
   @media (max-width: 767px) {

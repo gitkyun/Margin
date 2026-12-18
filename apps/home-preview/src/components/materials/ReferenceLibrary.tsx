@@ -191,7 +191,7 @@ export function ReferenceList({ researchId }: { researchId: string }) {
                   );
                   toast.success(t("참고문헌 목록을 복사했어요."));
                 } catch {
-                  toast.error(t("목록을 복사하지 못했어요."));
+                  toast.error(t("목록을 복사하지 못했어요. 다시 시도해 주세요."));
                 }
               }}
             >
@@ -491,7 +491,7 @@ export function ReferenceImport({
       {preview && (
         <>
           <p role="status">
-            {t("새 {fresh}개 · 이미 있음 {duplicates}개", {
+            {t("새 항목 {fresh}개 · 이미 있음 {duplicates}개", {
               fresh: preview.fresh.length,
               duplicates: preview.duplicates,
             })}

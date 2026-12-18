@@ -35,6 +35,9 @@ import {
 import type { PanelLayerState } from "@/lib/use-panel-nav";
 import { TopBar } from "./shell/TopBar";
 import { SideRail } from "./shell/SideRail";
+import { usePanelMotion } from "@/parts/panel-motion";
+import { part } from "@/parts/store";
+import { PanelLayerContext } from "./margin-panel/PanelToolbar";
 import { shellSurfaceForPath } from "./shell/shell-menus";
 import { ProductFeedbackDialog } from "./shell/ProductFeedbackDialog";
 import { ItemDetail } from "./item-detail/ItemDetail";
@@ -245,6 +248,7 @@ export function WorkspaceShell({
   const phone = useMediaQuery(PHONE_QUERY);
   const width = useSyncExternalStore(subscribeViewportWidth, viewportWidth);
   const mainShell = useRef<HTMLDivElement>(null);
+  const panelViewport = useRef<HTMLDivElement>(null);
   const focusMainWidth = useRef(0);
   const focusReturnMode = useRef<Exclude<PanelMode, "focus">>("default");
   const panelSide = usePanelSide();
@@ -315,7 +319,12 @@ export function WorkspaceShell({
     closing: SidePanelTab | null;
     mode: PanelMode;
     beforeCitations: SidePanelTab | null;
-  }>(() => ({ active: initialPanelTab(window.innerWidth), closing: null, mode: "default", beforeCitations: null }));
+  }>(() => ({
+    active: initialPanelTab(window.innerWidth),
+    closing: null,
+    mode: "default",
+    beforeCitations: null,
+  }));
   const railTab = railSelection.active;
   // 열어 본 탭은 같은 연구 안에서 보존해 작성 내용·필터·스크롤을 이어 씁니다.
   const [visitedPanels, setVisitedPanels] = useState<{
@@ -614,6 +623,42 @@ export function WorkspaceShell({
       name: `${current}${research ? ` · ${research.name}` : ""}`,
     });
   }, [current, research?.name]);
+  // 부분 시안 phone-sheet 1·3: 휴대폰 옆 창을 아래 시트로 띄웁니다(3은 반만 올라옴).
+  const phoneSheet = part("phone-sheet");
+  const sheet = phone && (phoneSheet === 1 || phoneSheet === 3);
+  const panelVisible =
+    inResearch && (!!detail || (!!railTab && (railTab !== "citations" || !!writingDocument)));
+  const dismissPanel = () => {
+    if (detail) closeDetail();
+    else if (phone && isLayerSegment(railTab)) closeLayer();
+    else setRailTab(null, true);
+  };
+  usePanelMotion({
+    ref: panelViewport,
+    open: panelVisible,
+    enabled: sheet && !focusPanel,
+    rest: phoneSheet === 3 ? 0.45 : 0,
+    onClose: dismissPanel,
+  });
+  const dismissRef = useRef(dismissPanel);
+  dismissRef.current = dismissPanel;
+  useEffect(() => {
+    if (!sheet || !panelVisible) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.repeat || event.isComposing) return;
+      // 입력칸의 Esc(적던 줄 닫기)는 그 칸이 먼저 씁니다.
+      if (event.target instanceof HTMLElement && event.target.matches("input, textarea, [contenteditable='true']")) return;
+      const popup = Array.from(document.querySelectorAll(
+        '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [aria-haspopup][aria-expanded="true"]',
+      )).some((element) => element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
+      if (popup) return;
+      event.preventDefault();
+      dismissRef.current();
+    };
+    // 아이콘의 툴팁이 Esc를 먼저 가져가지 않게 앞 단계에서 받습니다.
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [sheet, panelVisible]);
   if (researchId && (!research || research.deletedAt))
     return (
       <div className="not-found">
@@ -645,6 +690,30 @@ export function WorkspaceShell({
       : railSelection.closing
     : null;
   const mainSurface = shellSurfaceForPath(location.pathname);
+  const pressTab = (tab: SidePanelTab) => {
+    const press = railTabPress(railTab, tab, detailOpen);
+    if (press.closeDetail) {
+      pendingRail.current = { tab: press.next, at: Date.now(), from: document.activeElement };
+      closeDetail();
+      return;
+    }
+    setRailTab(press.next, true);
+  };
+  const togglePanel = () => {
+    // 상세가 덮고 있으면 상세만 닫고 창은 그대로 보여 줍니다(QA-61).
+    if (detailOpen) {
+      closeDetail();
+      if (!railOpen) setRailTab(lastPanelTab(), true);
+      return;
+    }
+    setRailTab(railOpen ? null : lastPanelTab(), true);
+  };
+  const toggleLayer = () => {
+    if (detailOpen) closeDetail();
+    else if (layerSegment) closeLayer();
+    else openLayer();
+  };
+  const account = <AccountMenu incomingOnly={incomingOnly} researchId={inResearch ? researchId : undefined} phone={phone} onFeedback={() => setFeedbackOpen(true)} />;
   return (
     <ActivePdfProvider value={pdfContext}>
     <div
@@ -657,6 +726,7 @@ export function WorkspaceShell({
       data-panel-base={baseMode}
       data-panel-overlay={wideMode && overlapsMain ? "" : undefined}
       data-panel-side={panelSide}
+      data-panel-form={sheet ? "sheet" : undefined}
       className={`app-shell floating-workspace ia-shell ${inResearch ? "" : "ia-shell-outside"} ${widePanel ? "ia-panel-wide" : ""} ${panelShown ? "margin-panel-open" : ""}`}
     >
       <a className="skip-link" href="#main-content">
@@ -673,18 +743,14 @@ export function WorkspaceShell({
         totalUnread={totalUnread}
         onSearch={() => setSearch(true)}
         onNotifications={() => setNotifications(true)}
-        account={<AccountMenu incomingOnly={incomingOnly} researchId={inResearch ? researchId : undefined} phone={phone} onFeedback={() => setFeedbackOpen(true)} />}
+        account={account}
         assistantOpen={!!layerSegment || detailOpen}
         // 시안 휴대폰 머리: 홈을 포함한 연구 안 모든 화면에서 상단 옆 창 단추로 옆 창 층을 여닫습니다.
         // 항목 상세가 옆 창 자리를 덮고 있으면 단추는 '닫기'이고, 누르면 상세만 닫아요(데스크톱 옆 창 단추와 같은 규칙).
         // 층에서 연 상세였으면 닫힌 뒤 층으로 돌아갑니다(위 층 자리 효과).
         onAssistant={
           inResearch && !incomingOnly && phone
-            ? () => {
-                if (detailOpen) closeDetail();
-                else if (layerSegment) closeLayer();
-                else openLayer();
-              }
+            ? toggleLayer
             : undefined
         }
       />
@@ -693,7 +759,8 @@ export function WorkspaceShell({
           className="main-shell"
           data-surface={mainSurface}
           ref={mainShell}
-          inert={focusPanel}
+          // 휴대폰 시트가 올라와 있으면 어두운 면 뒤의 본문에는 키보드 초점도 가지 않게 합니다.
+          inert={focusPanel || (sheet && panelShown)}
           style={focusPanel ? { width: focusMainWidth.current } : undefined}
         >
           <ShellBanners
@@ -709,13 +776,16 @@ export function WorkspaceShell({
             </Suspense>
           </main>
         </div>
+        {sheet && (
+          <div className="vx-scrim" data-shown={panelShown || undefined} aria-hidden="true" onClick={dismissPanel} />
+        )}
         <div
           className={`ia-panel-frame ${panelShown ? "is-open" : "is-closed"} ${panelResizing ? "is-resizing" : ""}`}
           data-layer={layerSegment ? "" : undefined}
           aria-hidden={!panelShown}
           inert={!panelShown ? true : undefined}
         >
-          {panelShown && !focusPanel && (
+          {panelShown && !focusPanel && !sheet && (
             <PanelResizer
               panelId="margin-panel"
               side={panelSide}
@@ -732,13 +802,15 @@ export function WorkspaceShell({
               }
             />
           )}
-          <div className="ia-panel-viewport">
+          <div className="ia-panel-viewport" ref={panelViewport}>
             <aside
               id="margin-panel"
               className="margin-panel"
-              aria-label={detailOpen ? t("항목 상세") : t("사이드 창")}
+              aria-label={detailOpen ? t("항목 상세") : t("옆 창")}
               tabIndex={-1}
             >
+              {sheet && <span className="vx-grabber" aria-hidden="true" />}
+              <PanelLayerContext.Provider value={!!layerSegment}>
               <PanelModeContext.Provider value={phone || detailOpen ? null : {
                 mode: panelMode,
                 toggleFocus,
@@ -862,6 +934,7 @@ export function WorkspaceShell({
                   </div>
                 )}
               </PanelModeContext.Provider>
+              </PanelLayerContext.Provider>
               {detailOpen && detail && researchId && (
                 <ItemDetail researchId={researchId} detail={detail} />
               )}
@@ -877,28 +950,8 @@ export function WorkspaceShell({
             panelWidth={wideMode ? storedWideWidth : panelWidth}
             onResetPanelWidth={() => wideMode ? setWideWidth(null) : setPanelWidth(null)}
             panelOpen={railOpen}
-            onTogglePanel={() => {
-              // 상세가 덮고 있으면 상세만 닫고 창은 그대로 보여 줍니다(QA-61).
-              if (detailOpen) {
-                closeDetail();
-                if (!railOpen) setRailTab(lastPanelTab(), true);
-                return;
-              }
-              if (railOpen) {
-                setRailTab(null, true);
-                return;
-              }
-              setRailTab(lastPanelTab(), true);
-            }}
-            onTab={(tab) => {
-              const press = railTabPress(railTab, tab, detailOpen);
-              if (press.closeDetail) {
-                pendingRail.current = { tab: press.next, at: Date.now(), from: document.activeElement };
-                closeDetail();
-                return;
-              }
-              setRailTab(press.next, true);
-            }}
+            onTogglePanel={togglePanel}
+            onTab={pressTab}
           />
         )}
       </div>

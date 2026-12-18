@@ -108,6 +108,8 @@ interface RecordingPanelProps {
   onMemoStart?: () => void;
   /** 즉석 녹음으로 들어왔을 때 한 번 녹음을 시작합니다(처음이면 동의 확인부터). */
   autoStart?: boolean;
+  /** 자동 시작을 한 번 썼을 때. 부모가 요청을 지워야 탭을 나갔다 와도 다시 시작하지 않아요. */
+  onAutoStarted?(): void;
 }
 
 const STEP_LABEL: Record<SaveStep, () => string> = {
@@ -163,6 +165,7 @@ function RecordingPanelView({
   onPick,
   onMemoStart,
   autoStart = false,
+  onAutoStarted,
 }: RecordingPanelProps) {
   const { data, user, mode, save } = useWorkspace();
   const recorder = useRecorder();
@@ -274,8 +277,9 @@ function RecordingPanelView({
   useEffect(() => {
     if (!autoStart || autoStarted.current) return;
     autoStarted.current = true;
-    // 처음 그린 때 한 번만 시작합니다.
-    requestStart();
+    // 처음 그린 때 한 번만 시작합니다. 이미 진행 중인 녹음이 있으면 건드리지 않아요.
+    if (recorder.state === "idle") requestStart();
+    onAutoStarted?.();
   }, [autoStart]);
   function changeLiveText(next: boolean) {
     setLiveText(next);
@@ -305,7 +309,7 @@ function RecordingPanelView({
       if (request.signal.aborted) return;
       const text = result.answer?.trim();
       if (!text) {
-        toast.error(t("AI가 다듬은 글을 받지 못했어요."));
+        toast.error(t("AI가 다듬은 글을 받지 못했어요. 다시 시도해 주세요."));
         return;
       }
       recorder.setTranscript(text);
@@ -449,7 +453,7 @@ function RecordingPanelView({
                 "공동연구자는 음성만 들을 수 있어요. 받아쓴 글은 나만 봐요.",
               )
             : t(
-                "공동연구자가 녹음을 들을 수 없게 돼요.",
+                "공동연구자가 더 이상 녹음을 들을 수 없어요.",
               ),
         confirmLabel:
           nextVisibility === "shared" ? t("음성 공유") : t("음성 공유 중지"),
@@ -668,7 +672,7 @@ function RecordingPanelView({
                   onClick={recorder.markNow}
                   title="⌘/Ctrl+Shift+Enter"
                 >
-                  <Icon name="flag" variant="fill" size={16} />
+                  <Icon name="mark" variant="fill" size={16} />
                   {t("지금 표시")}
                   {recorder.moments > 0 && (
                     <span className="record-moments" aria-live="polite">
@@ -676,6 +680,12 @@ function RecordingPanelView({
                     </span>
                   )}
                 </Button>
+                {state === "starting" && (
+                  // 브라우저의 마이크 허용 창에 답하지 않으면 여기서 기다리므로 나갈 길을 둬요.
+                  <Button variant="outline" onClick={recorder.discard}>
+                    {t("취소")}
+                  </Button>
+                )}
                 <Button disabled={busy} onClick={recorder.stop}>
                   {state === "starting"
                     ? t("마이크 연결 중")

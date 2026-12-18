@@ -189,7 +189,7 @@ export function useWritingReview({
       return Promise.reject(
         new Error(
           t(
-            "이 제안에는 고칠 문장 발췌가 없어 바로 반영할 수 없어요. 제안을 보고 직접 고쳐 주세요.",
+            "이 제안에는 바꿀 원문이 없어 바로 반영할 수 없어요. 제안을 보고 직접 고쳐 주세요.",
           ),
         ),
       );
@@ -335,7 +335,7 @@ export function useWritingReview({
       if (controller.signal.aborted) return;
       const rewritten = res.answer?.trim() ?? "";
       if (!rewritten) {
-        toast.info(t("고쳐 쓴 문장을 찾지 못했어요."));
+        toast.info(t("고쳐 쓴 문장을 찾지 못했어요. 다시 시도해 주세요."));
         setInlineEdit(null);
         return;
       }
@@ -403,7 +403,7 @@ export function useWritingReview({
             <Icon name="sparkles" size={15} />
             <span>
               {scope?.selection
-                ? t("에디터에 표시한 선택 문단 {count}자를 점검해요.", {
+                ? t("글에서 고른 문단 {count}자를 점검해요.", {
                     count: sourceText.length.toLocaleString(),
                   })
                 : t("저장한 문서 전체 {count}자를 점검해요.", {
@@ -503,7 +503,7 @@ export function useWritingReview({
               {pending.method && (
                 <Disclosure
                   className="writing-apply-method"
-                  summary={t("AI가 적은 고칠 방법")}
+                  summary={t("AI가 제안한 수정 방법")}
                 >
                   <p>{pending.method}</p>
                 </Disclosure>

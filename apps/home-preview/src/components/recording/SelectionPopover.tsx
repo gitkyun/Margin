@@ -164,7 +164,7 @@ export function SelectionToolbar({
         className="selection-toolbar"
         role="toolbar"
         aria-label={
-          (open && open.optionsLabel) ?? label ?? t("고른 글로 만들기")
+          (open && open.optionsLabel) ?? label ?? t("고른 글로 기록 만들기")
         }
         onMouseDown={(e) => e.preventDefault()}
         onKeyDown={(e) => {

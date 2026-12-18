@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { t } from "@/lib/i18n";
+import { currentUiScale } from "@/lib/ui-scale";
 import {
   RESPONSE_MAX_WIDTH,
   RESPONSE_MIN_WIDTH,
@@ -7,7 +8,7 @@ import {
 } from "./column-width";
 
 interface ColumnResizerProps {
-  /** 지금 응답 열의 실제 너비(px). 끌기 시작점으로 써요. */
+  /** 지금 응답 열의 너비(배율 1 기준 px). 끌기 시작점으로 써요. */
   currentWidth(): number;
   width: number | null;
   /** 지금 칸에서 읽기 열 560을 지키는 응답 열 최대 폭. 끌기·키보드가 이 폭을 넘지 않아요. */
@@ -41,7 +42,10 @@ export function ColumnResizer({
   function move(event: PointerEvent<HTMLDivElement>) {
     if (!drag.current) return;
     // 경계를 왼쪽으로 끌면 오른쪽 열이 넓어져요.
-    onChange(drag.current.width + (drag.current.x - event.clientX));
+    onChange(
+      drag.current.width +
+        (drag.current.x - event.clientX) / currentUiScale(),
+    );
   }
   function up() {
     drag.current = null;

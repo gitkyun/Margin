@@ -162,7 +162,7 @@ export async function checkSupport({
     signal,
   );
   const support = result.support;
-  if (!support) throw new Error(t("근거 대조 결과를 받지 못했어요."));
+  if (!support) throw new Error(t("근거 대조 결과를 받지 못했어요. 다시 시도해 주세요."));
   return {
     materialId: material.id,
     versionId: version.id,

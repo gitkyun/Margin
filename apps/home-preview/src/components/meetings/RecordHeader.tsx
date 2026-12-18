@@ -18,11 +18,13 @@ import { friendlyError } from "@/lib/supabase";
 import { formatDate, meetingLabels, type Meeting } from "@/lib/domain";
 import { formatClock } from "@/lib/time-format";
 import { canBeNextMeeting, seoulToday } from "@/lib/home-meeting";
-import { dDayLabel, daysUntil } from "@/lib/submission-countdown";
+import { daysUntil } from "@/lib/submission-countdown";
+import { relativeDay } from "@/lib/domain";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { queryDown } from "@/design/responsive";
 import type { MeetingTab, RecordMode } from "@/lib/record-view";
 import "./record-header.css";
+import { part } from "@/parts/store";
 
 const SOURCE_LABELS: Record<string, string> = {
   kakao: t("카톡"),
@@ -122,12 +124,14 @@ export function RecordHeader({
         source: SOURCE_LABELS[meeting.sourceLabel ?? "other"] ?? "",
       })
     : meetingLabels[meeting.status];
-  // 시안 A: 준비 중인 다가오는 미팅에만 D-n을 붙여요(지난 날짜·서면·취소에는 없음).
+  // 준비 중인 다가오는 미팅에만 남은 날(‘3일 뒤’)을 붙여요(지난 날짜·서면·취소에는 없음). D-숫자는 투고일에만 써요.
   const days =
     !written && meeting.status === "preparing" && meeting.date
       ? daysUntil(seoulToday(), meeting.date)
       : null;
   const phone = useMediaQuery(queryDown("sm"));
+  // 부분 시안 1: 날짜 칸·상태 표 없이 회색 한 줄(날짜 · n일 뒤 · 상태)
+  const look = part("meeting-head");
   // PC는 주 행동 하나(녹음 시작)만 밖에 두고 '기록 남기기'는 ⋯ 메뉴로 옮겨요. 휴대폰 B안은 보조 단추로 보여요.
   const offerMemo = mode === "prepare" && view === "prepare";
 
@@ -136,6 +140,7 @@ export function RecordHeader({
       {confirmDialog}
       <header
         className="record-head"
+        data-look={look || undefined}
         data-menu-only={!offerMemo && mode !== "drafting" ? "" : undefined}
       >
         <Link
@@ -169,8 +174,20 @@ export function RecordHeader({
             >
               {when}
             </button>
-            {days !== null && days >= 0 && (
-              <span className="record-head-dday">{dDayLabel(days)}</span>
+            {look === 1 ? (
+              <>
+                {days !== null && days >= 0 && (
+                  <span className="record-head-rel">
+                    {relativeDay(meeting.date)}
+                  </span>
+                )}
+                <span className="record-head-state">{badge}</span>
+              </>
+            ) : (
+              days !== null &&
+              days >= 0 && (
+                <span className="record-head-dday">{relativeDay(meeting.date)}</span>
+              )
             )}
             {collaborative && (
               <VisibilityField
@@ -252,7 +269,7 @@ export function RecordHeader({
                         .catch((error) => toast.error(friendlyError(error)))
                     }
                   >
-                    <Icon name="flag" size={16} />
+                    <Icon name="home" size={16} />
                     {t("홈의 다음 미팅으로 지정")}
                   </DropdownMenuItem>
                 )}
@@ -381,7 +398,7 @@ function TitleEditor({
       <h1 className="record-head-title">
         <button
           type="button"
-          aria-label={t("{title}, 이름 고치기", { title: value })}
+          aria-label={t("{title}, 이름 편집", { title: value })}
           onClick={() => setEditing(true)}
         >
           {value}

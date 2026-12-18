@@ -31,7 +31,7 @@ export function signupProblem(message: string): string {
     return t("가입 요청이 많아요. 조금 뒤에 다시 시도해 주세요.");
   if (/not authorized|invalid.*email|email.*invalid/i.test(message))
     return t("이메일 주소를 확인해 주세요.");
-  if (/password/i.test(message)) return t("비밀번호가 조건에 맞지 않아요.");
+  if (/password/i.test(message)) return t("비밀번호가 조건에 맞지 않아요. 조건을 다시 확인해 주세요.");
   if (/fetch|network|Failed to|Load failed/i.test(message))
     return t(
       "서버에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.",

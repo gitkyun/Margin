@@ -45,10 +45,22 @@ import {
   type MeetingAnswer,
 } from "@/lib/onboarding";
 import { ZOOM_OUT_MS } from "@/lib/use-zoom-into";
+import { part as lookOf } from "@/parts/store";
 import { LabeledInput } from "./student/shared";
 import "./onboarding.css";
 
-const STEP_COUNT = 2;
+type Question = "name" | "phase" | "intro" | "meeting" | "advisor";
+/** 단계마다 묻는 것. 부분 시안(onboarding) 1은 한 번에 하나씩, 3은 한 화면에 모두 묻습니다. */
+const TWO_STEPS: Question[][] = [
+  ["name", "phase", "intro"],
+  ["meeting", "advisor"],
+];
+const STEPS: Question[][] = {
+  0: TWO_STEPS,
+  1: [["name", "intro"], ["phase"], ["meeting"], ["advisor"]] as Question[][],
+  2: TWO_STEPS,
+  3: [["name", "intro", "phase", "meeting", "advisor"]] as Question[][],
+}[lookOf("onboarding")];
 const MEETING_CHOICES: { kind: MeetingAnswer["kind"]; label: string }[] = [
   { kind: "dated", label: t("날짜를 정했어요") },
   { kind: "undated", label: t("아직 안 잡혔어요") },
@@ -111,6 +123,11 @@ interface SaveProgress {
  */
 export function OnboardingPage() {
   const formId = useId();
+  const look = lookOf("onboarding");
+  // 1·3은 미리보기 없이 한 열로 묻습니다.
+  const solo = look === 1 || look === 3;
+  // 2는 미리보기를 확대하지 않고 전체를 또렷하게 보여 줍니다.
+  const zooms = look === 0;
   const { data, user, save, saveResearch } = useWorkspace();
   const navigate = useNavigate();
   const today = seoulToday();
@@ -174,6 +191,9 @@ export function OnboardingPage() {
   });
   // 마지막 장은 곧 채울 연구 홈 미리보기를 보여 줍니다.
   const staged = intro && scene.slide < 2;
+  const questions = STEPS[step];
+  const asks = (question: Question) => questions.includes(question);
+  const lastStep = step === STEPS.length - 1;
 
   function endIntro() {
     markIntroSeen();
@@ -212,7 +232,7 @@ export function OnboardingPage() {
     moved.current = true;
     setDirection(target > step ? "forward" : "back");
     setStep(target);
-    setPart(target === 0 ? "name" : "meeting");
+    setPart(STEPS[target].includes("meeting") ? "meeting" : "name");
   }
 
   /** 초점이 들어온 칸의 `data-preview`로 미리보기가 확대할 자리를 정합니다. */
@@ -235,8 +255,8 @@ export function OnboardingPage() {
 
   function next(event: FormEvent) {
     event.preventDefault();
-    if (step === 0) {
-      if (requireName()) moveTo(1);
+    if (!lastStep) {
+      if (requireName()) moveTo(step + 1);
       return;
     }
     void finish(meetingAnswer);
@@ -302,7 +322,7 @@ export function OnboardingPage() {
       }
       if (saved.meeting) await save("meetings", saved.meeting);
       if (abandoned.current) return;
-      await untilZoomedOut(zoomOut);
+      if (zooms) await untilZoomedOut(zoomOut);
       if (abandoned.current) return;
       openHome(id);
     } catch (error) {
@@ -323,6 +343,34 @@ export function OnboardingPage() {
     <small className="ob-optional">{tc("optional", "선택")}</small>
   );
   const phaseLabelId = `${formId}-phase`;
+  // 한 단계가 묻는 첫 질문이 제목이 됩니다.
+  const [title, help] =
+    look === 3
+      ? [
+          t("연구 만들기"),
+          t("이름만 적어도 만들 수 있어요. 나머지는 나중에 정해도 돼요."),
+        ]
+      : asks("name")
+        ? [
+            t("어떤 연구를 하고 있나요?"),
+            t("연구 이름만 입력해도 다음으로 넘어갈 수 있어요."),
+          ]
+        : asks("phase")
+          ? [
+              t("지금 어느 단계인가요?"),
+              t("고르지 않고 넘어가도 돼요. 연구 흐름에서 바꿀 수 있어요."),
+            ]
+          : asks("meeting")
+            ? [
+                t("다음 지도 미팅은 언제인가요?"),
+                t("미팅 날짜를 정하면 그날까지 할 일을 모아 볼 수 있어요."),
+              ]
+            : [
+                t("지도교수님은 누구인가요?"),
+                t(
+                  "검토를 요청할 때 이 주소에서 골라요. 지금은 메일이 가지 않아요.",
+                ),
+              ];
   const summary = [
     name.trim(),
     phaseIndex === null ? "" : phaseTitles[phaseIndex],
@@ -331,7 +379,7 @@ export function OnboardingPage() {
     .join(", ");
 
   return (
-    <div className="ob-page">
+    <div className="ob-page" data-solo={(solo && !intro) || undefined}>
       <div className="ob-form-side">
         <header className="ob-top">
           <span className="ob-brand">
@@ -353,59 +401,70 @@ export function OnboardingPage() {
             onSubmit={next}
             onFocusCapture={trackPart}
           >
-            <div className="ob-progress-row">
-              <p className="ob-progress">
-                {step + 1} / {STEP_COUNT}
-              </p>
-              <span className="ob-progress-bars" aria-hidden="true">
-                {Array.from({ length: STEP_COUNT }, (_, index) => (
-                  <i key={index} data-on={index <= step || undefined} />
-                ))}
-              </span>
-            </div>
+            {STEPS.length > 1 && (
+              <div className="ob-progress-row">
+                <p className="ob-progress">
+                  {step + 1} / {STEPS.length}
+                </p>
+                <span className="ob-progress-bars" aria-hidden="true">
+                  {Array.from({ length: STEPS.length }, (_, index) => (
+                    <i key={index} data-on={index <= step || undefined} />
+                  ))}
+                </span>
+              </div>
+            )}
             <AutoHeight>
               <div className="ob-step" data-dir={direction} key={step}>
-                {step === 0 ? (
-                  <>
-                    <h1 ref={heading} tabIndex={-1}>
-                      {t("어떤 연구를 하고 있나요?")}
-                    </h1>
-                    <p className="ob-help">
-                      {t("연구 이름만 입력해도 다음으로 넘어갈 수 있어요.")}
-                    </p>
-                    <div className="ob-fields">
-                      <FormField
-                        label={t("연구 이름")}
-                        required
-                        error={
-                          nameError
-                            ? t("연구 이름을 입력해 주세요.")
-                            : undefined
-                        }
-                      >
-                        <Input
-                          ref={nameInput}
-                          value={name}
-                          onChange={(event) => {
-                            setName(event.target.value);
-                            setNameError(false);
-                          }}
-                          maxLength={120}
-                          autoFocus
-                          aria-required="true"
-                          data-preview="name"
-                          placeholder={t("예: 대학원생의 연구 도구 사용 경험")}
+                <h1 ref={heading} tabIndex={-1}>
+                  {title}
+                </h1>
+                <p className="ob-help">{help}</p>
+                <div className="ob-fields">
+                  {asks("name") && (
+                    <FormField
+                      label={t("연구 이름")}
+                      required
+                      error={
+                        nameError ? t("연구 이름을 입력해 주세요.") : undefined
+                      }
+                    >
+                      <Input
+                        ref={nameInput}
+                        value={name}
+                        onChange={(event) => {
+                          setName(event.target.value);
+                          setNameError(false);
+                        }}
+                        maxLength={120}
+                        autoFocus
+                        aria-required="true"
+                        data-preview="name"
+                        placeholder={t("예: 대학원생의 연구 도구 사용 경험")}
+                      />
+                    </FormField>
+                  )}
+                  {asks("phase") && (
+                    <div
+                      className="ob-field"
+                      role="group"
+                      aria-labelledby={phaseLabelId}
+                      data-preview="phase"
+                    >
+                      <span id={phaseLabelId} className="ob-label">
+                        {tc("research-phase", "지금 단계")} {optional}
+                      </span>
+                      {look === 1 ? (
+                        <ChoiceList
+                          name={`${formId}-phase-choice`}
+                          label={tc("research-phase", "지금 단계")}
+                          value={phaseIndex === null ? "" : String(phaseIndex)}
+                          onChange={(value) => setPhaseIndex(Number(value))}
+                          options={phaseTitles.map((title, index) => ({
+                            value: String(index),
+                            title,
+                          }))}
                         />
-                      </FormField>
-                      <div
-                        className="ob-field"
-                        role="group"
-                        aria-labelledby={phaseLabelId}
-                        data-preview="phase"
-                      >
-                        <span id={phaseLabelId} className="ob-label">
-                          {tc("research-phase", "지금 단계")} {optional}
-                        </span>
+                      ) : (
                         <div className="ob-phase-chips">
                           {phaseTitles.map((title, index) => (
                             <Chip
@@ -421,42 +480,38 @@ export function OnboardingPage() {
                             </Chip>
                           ))}
                         </div>
-                      </div>
-                      <FormField
-                        label={
-                          <>
-                            {t("한 줄 소개")} {optional}
-                          </>
-                        }
-                      >
-                        <Input
-                          value={description}
-                          onChange={(event) =>
-                            setDescription(event.target.value)
-                          }
-                          maxLength={3000}
-                          placeholder={t("이 연구를 간단히 소개해 주세요.")}
-                          data-preview="name"
-                        />
-                      </FormField>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <h1 ref={heading} tabIndex={-1}>
-                      {t("다음 지도 미팅은 언제인가요?")}
-                    </h1>
-                    <p className="ob-help">
-                      {t(
-                        "미팅 날짜를 정하면 그날까지 할 일을 모아 볼 수 있어요.",
                       )}
-                    </p>
-                    <div className="ob-fields">
+                    </div>
+                  )}
+                  {asks("intro") && (
+                    <FormField
+                      label={
+                        <>
+                          {t("한 줄 소개")} {optional}
+                        </>
+                      }
+                    >
+                      <Input
+                        value={description}
+                        onChange={(event) => setDescription(event.target.value)}
+                        maxLength={3000}
+                        placeholder={t("이 연구를 간단히 소개해 주세요.")}
+                        data-preview="name"
+                      />
+                    </FormField>
+                  )}
+                  {asks("meeting") && (
+                    <>
                       <div
                         className="ob-meeting-choices"
                         onKeyDownCapture={selectAdjacentChoice}
                         data-preview="meeting"
                       >
+                        {look === 3 && (
+                          <span className="ob-row-label" aria-hidden="true">
+                            {t("다음 미팅")}
+                          </span>
+                        )}
                         <ChoiceList
                           name={`${formId}-meeting`}
                           label={t("다음 지도 미팅은 언제인가요?")}
@@ -491,97 +546,106 @@ export function OnboardingPage() {
                           />
                         </div>
                       )}
-                      {/* 지도교수 수는 미리보기 머리(연구 이름 옆)에 칩으로 보여요. */}
-                      <div data-preview="name">
-                        <FormField
-                          label={
-                            <>
-                              {t("지도교수 이메일")} {optional}
-                            </>
-                          }
-                          hint={t(
-                            "Enter나 쉼표로 한 명씩 넣어요. 나중에 연구 설정에서 바꿀 수 있어요.",
-                          )}
-                        >
-                          <EmailChips
-                            emails={advisors}
-                            onChange={setAdvisors}
-                            draft={advisorDraft}
-                            onDraftChange={setAdvisorDraft}
-                            placeholder="professor@example.com"
-                          />
-                        </FormField>
-                      </div>
+                    </>
+                  )}
+                  {/* 지도교수 수는 미리보기 머리(연구 이름 옆)에 칩으로 보여요. */}
+                  {asks("advisor") && (
+                    <div data-preview="name">
+                      <FormField
+                        label={
+                          <>
+                            {t("지도교수 이메일")} {optional}
+                          </>
+                        }
+                        hint={t(
+                          "Enter나 쉼표로 한 명씩 넣어요. 나중에 연구 설정에서 바꿀 수 있어요.",
+                        )}
+                      >
+                        <EmailChips
+                          emails={advisors}
+                          onChange={setAdvisors}
+                          draft={advisorDraft}
+                          onDraftChange={setAdvisorDraft}
+                          placeholder="professor@example.com"
+                        />
+                      </FormField>
                     </div>
-                  </>
-                )}
+                  )}
+                </div>
               </div>
             </AutoHeight>
             <div className="ob-actions">
-              {step === 0 ? (
-                <Button type="submit" size="lg" disabled={pending}>
-                  {t("다음")}
-                  <Icon name="arrow-right" variant="thick" size={18} />
-                </Button>
-              ) : (
+              {step > 0 && (
                 <>
                   <Button
                     type="button"
                     variant="ghost"
                     size="lg"
                     disabled={pending}
-                    onClick={() => moveTo(0)}
+                    onClick={() => moveTo(step - 1)}
                   >
                     <Icon name="chevron-left" size={18} />
                     {t("이전")}
                   </Button>
                   <span className="ob-actions-gap" />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="lg"
-                    disabled={pending}
-                    onClick={() => void finish(null)}
-                  >
-                    {t("나중에 정할게요")}
-                  </Button>
-                  <Button type="submit" size="lg" disabled={pending}>
-                    {pending ? t("만드는 중") : t("연구 시작하기")}
-                  </Button>
                 </>
+              )}
+              {step > 0 && lastStep && asks("meeting") && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="lg"
+                  disabled={pending}
+                  onClick={() => void finish(null)}
+                >
+                  {t("나중에 정할게요")}
+                </Button>
+              )}
+              {lastStep ? (
+                <Button type="submit" size="lg" disabled={pending}>
+                  {pending ? t("만드는 중") : t("연구 시작하기")}
+                </Button>
+              ) : (
+                <Button type="submit" size="lg" disabled={pending}>
+                  {t("다음")}
+                  <Icon name="arrow-right" variant="thick" size={18} />
+                </Button>
               )}
             </div>
             <p className="ob-sr-only" aria-live="polite">
               {step > 0 &&
+                !solo &&
                 summary &&
                 t("미리보기에 반영했어요. {summary}", { summary })}
             </p>
           </form>
         )}
       </div>
-      <div className="ob-preview-side">
-        {staged ? (
-          <IntroStage
-            key={scene.run}
-            slide={scene.slide}
-            flowIndex={scene.flowIndex}
-          />
-        ) : (
-          <HomePreview
-            name={name}
-            description={description}
-            phaseTitle={phaseTitle}
-            meeting={previewMeeting}
-            leadLabel={
-              previewMeeting !== undefined
-                ? onboardingLeadLabel(previewAnswer, today)
-                : undefined
-            }
-            focus={final ? undefined : part}
-            advisorCount={advisorEmails.length}
-          />
-        )}
-      </div>
+      {(!solo || intro) && (
+        <div className="ob-preview-side">
+          {staged ? (
+            <IntroStage
+              key={scene.run}
+              slide={scene.slide}
+              flowIndex={scene.flowIndex}
+            />
+          ) : (
+            <HomePreview
+              name={name}
+              description={description}
+              phaseTitle={phaseTitle}
+              meeting={previewMeeting}
+              leadLabel={
+                previewMeeting !== undefined
+                  ? onboardingLeadLabel(previewAnswer, today)
+                  : undefined
+              }
+              focus={final || !zooms ? undefined : part}
+              advisorCount={advisorEmails.length}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

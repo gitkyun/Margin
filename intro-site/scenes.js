@@ -582,7 +582,7 @@
         const t = reduce ? 0 : now / 1000;
         blurIn(h2, seg(p, 0.01, 0.1));
         const f = clamp((p - 0.12) / 0.74) * 4;
-        caps.forEach((li, i) => { const k = clamp(1 - Math.abs(f - i) * 2.4); li.style.opacity = eo(k) * seg(p, 0.06, 0.12); li.style.transform = `translateY(${(f - i) * -14}px)`; });
+        caps.forEach((li, i) => { const k = clamp(1.2 - Math.abs(f - i) * 2.4); li.style.opacity = eo(k) * seg(p, 0.06, 0.12); li.style.transform = `translateY(${(f - i) * -14}px)`; });
         labels.forEach((l, i) => { l.classList.toggle('on', Math.round(f) === i); l.classList.toggle('done', i < f); });
 
         // 카드 등장과 단계별 바탕 빛
@@ -595,7 +595,7 @@
         if (glow && glow.dataset.step !== String(step)) { glow.dataset.step = step; glow.style.background = `radial-gradient(closest-side, ${HUES[step]}, transparent)`; }
 
         // 머리 이름표: 지금 단계만
-        tags.forEach((tg, i) => { const k = eo(clamp(1 - Math.abs(f - i) * 2.2)); tg.style.opacity = k; tg.style.translate = `0 ${(f - i) * -10}px`; });
+        tags.forEach((tg, i) => { const k = eo(clamp(1.15 - Math.abs(f - i) * 2.3)); tg.style.opacity = k; tg.style.translate = `0 ${(f - i) * -10}px`; });
         if (time) { const s = 12 * 60 + 4 + Math.floor(t); time.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; time.style.opacity = eo(clamp(1 - f * 1.6)); }
 
         // 0 음성: 파형이 움직이다 줄 높이로 눌리며 사라짐
@@ -611,11 +611,12 @@
         // 3 할 일: 내 말 줄은 접히고, 말씀 두 줄이 체크박스 할 일로 바뀌어 차례로 체크
         // 4 원고: 할 일이 위로 빠지고 원고 문단이 들어오며 고친 곳에 밑줄
         const hl = eo(seg(f, 1.35, 1.85));
-          const k4 = eo(seg(f, 3.3, 3.8));
+        // 할 일이 먼저 빠지고(앞) 원고가 들어옴(뒤): 두 글이 겹쳐 보이지 않게
+        const out4 = eo(seg(f, 3.3, 3.5)), k4 = eo(seg(f, 3.5, 3.8));
         rows.forEach((r, i) => {
           const a = eo(seg(f, 0.45 + i * 0.12, 0.95 + i * 0.12));
           const P = R[i];
-          let op = a * (1 - k4);
+          let op = a * (1 - out4);
           if (i === 1) {
             op *= 1 - 0.62 * hl;
             const c = eo(seg(f, 2.25, 2.7));
@@ -623,13 +624,13 @@
             op *= 1 - c;
           }
           r.style.opacity = op;
-          r.style.translate = `0 ${(1 - a) * 18 - k4 * 14}px`;
+          r.style.translate = `0 ${(1 - a) * 18 - out4 * 14}px`;
           if (P.mark) P.mark.style.backgroundSize = `${hl * 100}% 100%`;
           if (P.box) {
             // 원래 문장이 먼저 빠지고(앞 절반) 할 일이 들어옴(뒤 절반): 두 문장이 겹쳐 보이지 않게
             const out = eo(seg(f, 2.3, 2.55)), inn = eo(seg(f, 2.55, 2.85));
             P.who.style.opacity = 1 - out; P.who.style.maxWidth = `${(1 - out) * 64}px`; P.who.style.paddingInline = `${(1 - out) * 10}px`;
-            P.box.style.opacity = inn; P.box.style.scale = String(0.6 + 0.4 * inn); P.box.style.marginLeft = `${(inn - 1) * 12}px`;
+            P.box.style.opacity = inn; P.box.style.scale = String(0.6 + 0.4 * inn); P.box.style.marginLeft = `${(inn - 1) * 36}px`; // 안 보일 때는 체크 칸과 간격(24+12)까지 접어 글 시작선을 맞춤
             P.say.style.opacity = 1 - out; P.say.style.filter = out > 0 && out < 1 ? `blur(${out * 4}px)` : 'none';
             P.todo.style.opacity = inn; P.todo.style.translate = `${(1 - inn) * 12}px 0`;
             const chk = eo(seg(f, 2.85 + (i ? 0.18 : 0), 3.05 + (i ? 0.18 : 0)));
@@ -924,6 +925,22 @@
   const LAND = { daily: 0.14, todo: 0.28, review: 0.24, thread: 0.12, advisor: 0.2, bound: 0.04, life: 0.06 };
   // 장면 밝기와 상관없이 상단 바는 밝게 둘 장면(첫 화면 영상은 밝은 방이라 어두운 상단 바가 오히려 안 보임)
   const HEAD_LIGHT = { intro: true };
+  // 머무는 자리: [내용이 자리 잡은 진행도 p, 그대로 멈춰 있을 길이(화면 수), 휴대폰에서 다를 때의 길이]. 2026-12-18
+  // 빠르게 넘겨도 움직이는 장면을 놓치지 않게 합니다(토스 홈도 글을 읽는 장면에서만 스크롤을 늦춤).
+  //  · 길이만큼 장면이 멈춘 채 스크롤됩니다. 그만큼 index.html의 --len·--phone-len도 늘려야 원래 움직임의 빠르기가 유지됩니다.
+  //  · 컴퓨터: 이 자리 둘레에서 휠·트랙패드 속도를 줄입니다(site.js의 MARGIN_PACE).
+  //  · 휴대폰·태블릿: 손가락 스크롤은 속도를 바꿀 수 없어, 빠르게 넘기면 이 자리마다 한 번씩 멈춥니다(style.css의 .scene-stop).
+  //    손가락으로 한 번 미는 거리(약 450px)보다 자리 사이가 넓어야 건너뛰지 않습니다. 이미 본 자리는 다시 멈추지 않습니다.
+  const HOLDS = {
+    intro: [[0.72, 0, 0.25], [0.83, 0, 0.25], [0.94, 0, 0.25]],                // 아코디언 세 단계
+    daily: [[0.16, 0.25], [0.42, 0]],                                          // 제목 · 이제는 마진으로
+    todo: [[0.3, 0], [0.75, 0]],
+    review: [[0.43, 0.25], [0.66, 0.2], [0.91, 0.25]],                         // 원고 카드 · 교수님 답 · 다음 미팅
+    thread: [[0.12, 0.35], [0.3235, 0.35], [0.5, 0.35], [0.712, 0.35], [0.9, 0.35]], // 음성 · 기록 · 피드백 · 할 일 · 원고
+    advisor: [[0.32, 0, 0.15], [0.57, 0, 0.15], [0.88, 0, 0.15]],
+    bound: [[0.171, 0], [0.364, 0], [0.478, 0], [0.592, 0], [0.706, 0], [0.82, 0]], // 검은 판 문구 · 방 다섯(FILM에서 머무는 구간의 가운데)
+    life: [[0.12, 0.25], [0.35, 0.25], [0.93, 0.25]],                          // 카드 네 장 · 채워진 격자 · 밤 문구
+  };
   let metaGen = 0;
   function init() {
     loadMedia();
@@ -942,9 +959,44 @@
       $$('[data-el]', el).forEach(n => { els[n.dataset.el] = n; });
       const fn = SCENES[el.dataset.scene];
       const overlap = parseFloat(getComputedStyle(el).marginTop) < 0;
-      return { el, update: fn ? fn(el, els) : () => {}, top: 0, len: 1, tone: 'light', overlap, stage: $('.stage', el), prevStage: null, edge: null, animated: !reduce && el.dataset.scene === 'thread', land: LAND[el.dataset.scene] || 0, headLight: !!HEAD_LIGHT[el.dataset.scene] };
+      return { el, update: fn ? fn(el, els) : () => {}, top: 0, len: 1, tone: 'light', overlap, stage: $('.stage', el), prevStage: null, edge: null, animated: !reduce && el.dataset.scene === 'thread', land: LAND[el.dataset.scene] || 0, holds: HOLDS[el.dataset.scene] || [], stops: [], headLight: !!HEAD_LIGHT[el.dataset.scene] };
     });
     scenes.forEach((s, i) => { if (s.overlap && i > 0) s.prevStage = scenes[i - 1].stage; });
+    // 스크롤 진행도(q) ↔ 장면 진행도(p). 머무는 길이만큼 p가 멈춥니다. 길이 단위는 화면 수.
+    const extra = h => (mobile && h[2] != null ? h[2] : h[1]);
+    const held = s => s.holds.reduce((n, h) => n + extra(h), 0);
+    const toP = (s, q) => {
+      const base = s.len / H - held(s);
+      if (!s.holds.length || base <= 0) return q;
+      let x = q * s.len / H;
+      for (const h of s.holds) { const at = h[0] * base; if (x <= at) break; x -= Math.min(extra(h), x - at); }
+      return clamp(x / base);
+    };
+    const toY = (s, p) => { // 장면 진행도 p가 되는 스크롤 위치(머무는 자리는 그 가운데)
+      const base = s.len / H - held(s);
+      if (base <= 0) return s.top + s.len * p;
+      let x = p * base;
+      for (const h of s.holds) { if (h[0] < p) x += extra(h); else if (h[0] === p) x += extra(h) / 2; }
+      return s.top + x * H;
+    };
+    // 휴대폰·태블릿: 머무는 자리마다 멈춤 표식을 둡니다(동작 줄이기에서는 두지 않음)
+    let touching = false, stillAt = 0;
+    if (coarseTouch && !reduce) {
+      document.documentElement.classList.add('has-stops');
+      scenes.forEach(s => { s.stops = s.holds.map(h => { const i = document.createElement('i'); i._p = h[0]; i.className = 'scene-stop'; i.setAttribute('aria-hidden', 'true'); s.el.appendChild(i); return i; }); });
+      ['touchstart', 'touchend', 'touchcancel'].forEach(t => addEventListener(t, ev => { touching = ev.touches.length > 0; }, { passive: true }));
+    }
+    // 이미 지나온 표식은 지워, 위로 돌아가거나 다시 볼 때는 멈추지 않게 합니다. 미끄러지는 중에는 건드리지 않고 화면이 멈춘 뒤에만 지웁니다.
+    const pruneStops = y => scenes.forEach(s => { s.stops = s.stops.filter(i => { if (s.top + i.offsetTop > y - H * 0.4) return true; i.remove(); return false; }); });
+    // 컴퓨터: 머무는 자리 둘레(앞뒤 0.2화면)에서 휠 이동량을 줄입니다. site.js의 Lenis가 휠마다 물어봅니다.
+    window.MARGIN_PACE = () => {
+      const y = scrollY;
+      for (const s of scenes) {
+        if (y < s.top - H || y > s.top + s.len + H) continue;
+        for (const h of s.holds) if (Math.abs(y - toY(s, h[0])) < (0.2 + extra(h) / 2) * H) return 0.6;
+      }
+      return 1;
+    };
 
     // 왼쪽 진행 막대: 페이지 전체 진행이 선으로 차고, 장면마다 점, 장면이 바뀌면 이름이 잠깐 뜸
     const rail = $('[data-rail]'), railFill = $('[data-fill]', rail), railLabel = $('[data-label]', rail);
@@ -960,7 +1012,7 @@
     // 링크 대상 요소 → 내려앉을 스크롤 위치(장면이면 첫 내용이 보이는 자리). site.js의 같은 페이지 링크 처리에서 씁니다.
     const landY = el => {
       const s = el && scenes.find(x => x.el === el);
-      return s ? Math.round(s.top + s.len * s.land) : null; // 장면 안의 표식(#s-record 등)은 표식 자리 그대로
+      return s ? Math.round(toY(s, s.land)) : null; // 장면 안의 표식(#s-record 등)은 표식 자리 그대로
     };
     window.MARGIN_LAND = landY;
 
@@ -978,6 +1030,9 @@
       scenes.forEach(s => {
         s.top = s.el.getBoundingClientRect().top + scrollY;
         s.len = Math.max(1, s.el.offsetHeight - H);
+        s.stops.forEach(i => { i.style.top = Math.round(toY(s, i._p) - s.top) + 'px'; });
+        // 장면 안의 링크 자리(#s-record 등)도 장면 진행도에 맞춤
+        $$('.anchor-mark[data-at]', s.el).forEach(m => { m.style.top = Math.round(toY(s, +m.dataset.at) - s.top) + 'px'; });
       });
       footerTop = footer ? footer.getBoundingClientRect().top + scrollY : Infinity; // 매 프레임 읽지 않도록 여기서만 잼
       const maxY = Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -1019,7 +1074,7 @@
         b.type = 'button'; b.className = 'acc-btn'; b.setAttribute('aria-expanded', String(li.classList.contains('on')));
         while (h3.firstChild) b.appendChild(h3.firstChild);
         h3.appendChild(b);
-        b.addEventListener('click', () => go(s.top + s.len * ps[i]));
+        b.addEventListener('click', () => go(toY(s, ps[i])));
       });
     });
     // 03 카드: 카드 아무 곳이나 눌러도 아래 링크로 이동(카드 안 목업 단추는 그대로 동작)
@@ -1060,6 +1115,7 @@
       if (metaGen !== lastMeta) { lastMeta = metaGen; scenes.forEach(s => { s.edge = null; }); }
       // 스크롤도, 영상 프레임도, 크기도 그대로면 장면 계산을 건너뜁니다(시간으로 움직이는 장면만 계속 그림).
       const moved = y !== lastTickY || frameDirty || layoutDirty;
+      if (y !== lastTickY || touching) stillAt = time; else if (stillAt && time - stillAt > 400) { stillAt = 0; pruneStops(y); }
       frameDirty = false; layoutDirty = false; lastTickY = y;
       let tone = 'light', night = false, headTone = 'light';
       const mid = y + H / 2, head = y + GNB / 2;
@@ -1076,7 +1132,7 @@
         }
         if (y > s.top - H && y < s.top + s.len + H) {
           s.edge = 0;
-          if (moved || s.animated) s.tone = s.update(clamp((y - s.top) / s.len), time, clamp((y - s.top - s.len) / H), clamp((y - s.top + H) / H)) || 'light';
+          if (moved || s.animated) s.tone = s.update(toP(s, clamp((y - s.top) / s.len)), time, clamp((y - s.top - s.len) / H), clamp((y - s.top + H) / H)) || 'light';
           const t = s.tone === 'night' ? 'dark' : s.tone;
           if (mid >= s.top && mid < s.top + s.len + H) tone = t;
           // 상단 바는 화면 가운데가 아니라 상단 바 바로 아래에 있는 무대의 밝기를 따름(장면이 바뀌는 반 화면 동안 어긋나지 않게)

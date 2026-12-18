@@ -243,7 +243,7 @@ export function AssistantSuggestions({
                 )
               }
             >
-              {t("실패 항목 재시도")}
+              {t("실패한 항목 다시 시도")}
             </Button>
           )}
         </div>

@@ -254,7 +254,7 @@ export function useEvidencePdf(
       />
     ) : (
       <p role="status" className="pdf-passage-notice">
-        {t("원문 PDF를 열 수 없어요.")}
+        {t("원문 PDF를 열 수 없어요. 잠시 뒤 다시 열어 주세요.")}
       </p>
     );
 

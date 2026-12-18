@@ -1,0 +1,12 @@
+/* 고른 부분 모양(D-DS-20). 각 규칙은 <html data-p-부분="번호"> 아래에서 켜집니다(src/parts/store.ts). */
+@import "./css/shell.css";
+@import "./css/shell-overlays.css";
+@import "./css/components.css";
+@import "./css/home.css";
+@import "./css/meeting.css";
+@import "./css/review.css";
+@import "./css/task.css";
+@import "./css/flow.css";
+@import "./css/docs.css";
+@import "./css/assistant.css";
+@import "./css/research.css";

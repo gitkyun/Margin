@@ -72,7 +72,7 @@ export function friendlyErrorWith(error: unknown, note: string): string {
 
 /** Verify the current password without replacing the app's active session. */
 export function createPasswordVerificationClient() {
-  if (!configured) throw new Error(t("서버에 연결하지 못했어요."));
+  if (!configured) throw new Error(t("서버에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요."));
   return createClient(url, key, {
     auth: {
       persistSession: false,

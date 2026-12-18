@@ -56,7 +56,7 @@ export function AvailabilityGrid({
         duration={t("시간 조율")}
         timezone={t("한국 시간")}
         with={{
-          name: t("참여자 {count}명", { count: total }),
+          name: t("참석자 {count}명", { count: total }),
           initials: String(total),
         }}
         me={{ name: t("내 선택"), initials: t("나") }}

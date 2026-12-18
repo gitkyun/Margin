@@ -1,0 +1,365 @@
+/*
+ * 원고와 자료 부분 시안 7개. 1 가볍게(파인더·미리보기), 2 또렷하게(토스증권), 3 촘촘하게(표·작업 앱).
+ * 고른 것은 회색 면이나 진한 글자·밑줄로만 표시하고, 파랑은 ‘새 버전 올리기’ 같은 주요 행동에만 씁니다.
+ */
+
+/* ── 레이어 밖: Montage 찾기 칸·고르기 칸·단추는 레이어 밖 스타일이라 같은 자리에서 덮습니다 ── */
+
+/* pdf-toolbar 2·3: 단추 크기 */
+
+@layer variants {
+  /* ── docs-nav · 원고 왼쪽 목록 ─────────────────────────── */
+
+  /* 1 가볍게: 아이콘 없이 글자와 회색 개수. 폴더 만들기는 폴더 구역에 올렸을 때 */
+
+  /* 2 또렷하게: 줄 44, 글자 15. 폴더는 선 아래 묶음(보관함은 자료 바로 아래). 좁은 판의 칩 줄은 그대로 둡니다. */
+  @container (min-width: 664px) {
+    :root[data-p-docs-nav="2"] .docs-side-item {
+      gap: var(--spacing-10);
+      min-height: calc(44px * var(--ui-scale, 1));
+      padding-inline: var(--spacing-12);
+      border-radius: var(--radius-12);
+      font-size: var(--typography-body2-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+      letter-spacing: var(--typography-body2-letterSpacing);
+      font-weight: 500;
+    }
+    :root[data-p-docs-nav="2"] .docs-side-item > svg {
+      color: var(--text-tertiary);
+    }
+    :root[data-p-docs-nav="2"] .docs-side-item small {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    :root[data-p-docs-nav="2"] .docs-side-item[aria-pressed="true"] {
+      font-weight: 700;
+    }
+    :root[data-p-docs-nav="2"] .docs-side-item[aria-pressed="true"] > :is(svg, small) {
+      color: var(--text);
+    }
+    :root[data-p-docs-nav="2"] .docs-side .folder-tree {
+      margin-block: var(--spacing-12) 0;
+      padding-top: var(--spacing-12);
+      border-top: 1px solid var(--line);
+    }
+    :root[data-p-docs-nav="2"] .docs-side .folder-tree .section-heading {
+      padding-inline-start: var(--spacing-12);
+    }
+    :root[data-p-docs-nav="2"] .docs-side .folder-tree h2 {
+      color: var(--text);
+      font-size: var(--typography-label1-fontSize);
+      font-weight: 700;
+    }
+  }
+
+  /* 3 촘촘하게: 왼쪽 열을 없애고 목록 위 탭 한 줄로. 폴더도 같은 줄에 이어집니다. */
+
+  /* ── doc-row · 원고 줄 ─────────────────────────────────── */
+  /* 넓은 판에서도 열 대신 한 줄 요약을 유지합니다. */
+  :root:is( [data-p-doc-row="2"]) .docs-layout :is(.docs-cols-head, .docs-row-cols) {
+    display: none;
+  }
+  :root:is( [data-p-doc-row="2"]) .docs-layout .docs-row-copy small {
+    display: block;
+  }
+
+  /* 2 또렷하게: 첫 쪽이 보이는 격자. 회색 판 위에 종이를 올리고, 더보기는 올렸을 때 */
+  :root[data-p-doc-row="2"] .docs-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(168px * var(--ui-scale, 1)), 1fr));
+    gap: var(--spacing-20) var(--spacing-16);
+  }
+  @container (max-width: 663px) {
+    :root[data-p-doc-row="2"] .docs-rows {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-20) var(--spacing-12);
+    }
+  }
+  :root[data-p-doc-row="2"] .docs-row {
+    min-width: 0;
+  }
+  :root[data-p-doc-row="2"] .docs-row-inner {
+    position: relative;
+    display: block;
+    min-height: 0;
+    border-radius: var(--radius-16);
+  }
+  :root[data-p-doc-row="2"] .docs-row:is(:hover, :focus-within, [data-selected]) .docs-row-inner {
+    background: transparent;
+  }
+  :root[data-p-doc-row="2"] .docs-row-link {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-10);
+    padding: 0;
+    border-radius: var(--radius-16);
+  }
+  :root[data-p-doc-row="2"] .docs-row-icon {
+    flex: none;
+    align-items: stretch;
+    height: calc(168px * var(--ui-scale, 1));
+    padding: var(--spacing-16) var(--spacing-20) 0;
+    overflow: hidden;
+    border-radius: var(--radius-16);
+    background: var(--semantic-surface-neutral-secondary);
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  :root[data-p-doc-row="2"] .docs-row-icon:has(> svg) {
+    align-items: center;
+    padding: 0;
+  }
+  :root[data-p-doc-row="2"] .docs-row-icon > svg {
+    width: calc(28px * var(--ui-scale, 1));
+    height: calc(28px * var(--ui-scale, 1));
+  }
+  :root[data-p-doc-row="2"] .docs-row:is(:hover, [data-selected]) .docs-row-icon {
+    background: var(--navigation-selected-fill);
+  }
+  :root[data-p-doc-row="2"] .docs-row .material-preview-badge.is-large {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: var(--radius-6) var(--radius-6) var(--radius-0) var(--radius-0);
+    background: var(--semantic-static-white);
+  }
+  :root[data-p-doc-row="2"] .docs-row .material-preview-badge.is-large :is(.material-preview-canvas, .preview-fallback, .preview-shimmer) {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: var(--radius-0);
+    object-fit: cover;
+    object-position: top center;
+  }
+  :root[data-p-doc-row="2"] .docs-row-copy {
+    flex: none;
+    gap: var(--spacing-2);
+    padding: 0 var(--spacing-4);
+  }
+  :root[data-p-doc-row="2"] .docs-row-copy strong {
+    align-items: flex-start;
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    font-weight: 700;
+  }
+  :root[data-p-doc-row="2"] .docs-row-title {
+    display: -webkit-box;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  :root[data-p-doc-row="2"] .docs-row-tools {
+    position: absolute;
+    top: var(--spacing-8);
+    right: var(--spacing-8);
+    padding: var(--spacing-2);
+    border-radius: var(--radius-8);
+    background: var(--surface);
+  }
+  :root[data-p-doc-row="2"] .docs-row-inner > [data-slot="button"] {
+    margin: var(--spacing-8) var(--spacing-4) 0;
+  }
+  @media (hover: hover) {
+    :root[data-p-doc-row="2"] .docs-row:not(:hover, :focus-within, [data-selected]) .docs-row-tools:not(:has([aria-expanded="true"])) {
+      opacity: 0;
+    }
+  }
+
+  /* 3 촘촘하게: 줄 40의 표. 이미 있는 넓은 판용 열을 좁은 판에서도 켭니다(폴더 열은 뺌). */
+  /* 미리보기 열이 열려 목록이 좁아지면 이름·버전·고친 날만 남깁니다. */
+
+  /* ── docs-search · 원고 찾기·정렬 줄 ───────────────────── */
+
+  /* 1 가볍게: 돋보기와 정렬 글자만 오른쪽에. 누르면 찾기 칸이 그 자리에서 펼쳐집니다. */
+  @keyframes docs-search-open {
+    from {
+      opacity: 0;
+      scale: 0.9 1;
+    }
+  }
+
+  /* ── doc-tabs · 열린 문서 탭 ───────────────────────────── */
+
+  /* 붙는 도구 줄이 탭 높이를 따라오도록 같은 값을 넘깁니다(글 편집기). */
+  @media (min-width: 768px) {
+    :root[data-p-doc-tabs="2"] .workspace-content:has(> .doc-tabs + .editor-page) {
+      --editor-tab-bar-height: calc(44px * var(--ui-scale, 1));
+    }
+  }
+
+  /* 2 또렷하게: 브라우저 탭. 회색 줄 위에서 고른 탭만 본문과 같은 면 */
+  :root[data-p-doc-tabs="2"] .doc-tabs {
+    gap: var(--spacing-4);
+    min-height: calc(44px * var(--ui-scale, 1));
+    padding: var(--spacing-6) var(--spacing-6) 0;
+    border-bottom: 0;
+    border-radius: var(--radius-12) var(--radius-12) var(--radius-0) var(--radius-0);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  :root[data-p-doc-tabs="2"] .doc-tabs-row {
+    gap: var(--spacing-4);
+    padding: 0;
+    mask-image: none;
+  }
+  :root[data-p-doc-tabs="2"] .doc-tab {
+    min-width: calc(140px * var(--ui-scale, 1));
+    padding-inline-end: var(--spacing-6);
+    border-radius: var(--radius-10) var(--radius-10) var(--radius-0) var(--radius-0);
+  }
+  :root[data-p-doc-tabs="2"] .doc-tab[data-active] {
+    background: var(--surface);
+  }
+  :root[data-p-doc-tabs="2"] .doc-tab-link {
+    padding-inline-start: var(--spacing-12);
+  }
+  :root[data-p-doc-tabs="2"] :is(.doc-tabs-list, .doc-tabs-new) {
+    margin-bottom: var(--spacing-6);
+    border-radius: var(--radius-8);
+  }
+  /* 메뉴와 닫기는 자리는 그대로 두고, 올리거나 초점이 왔을 때만 보입니다. */
+  @media (hover: hover) {
+    :root:is([data-p-doc-tabs="2"]) .doc-tab:not(:hover, :focus-within, [data-active]) .doc-tab-button:not([aria-expanded="true"]) {
+      opacity: 0;
+    }
+  }
+
+  /* ── doc-title · 자료 제목 줄 ──────────────────────────── */
+
+  /* 2 또렷하게: 제목 22, 버전은 한 번에 바꾸는 칸, 새 버전은 파란 단추 */
+  :root[data-p-doc-title="2"] .material-head {
+    align-items: center;
+    padding-block: var(--spacing-12);
+    border-bottom: 0;
+  }
+  :root[data-p-doc-title="2"] .material-head-main {
+    gap: var(--spacing-10);
+  }
+  :root[data-p-doc-title="2"] .material-head-title {
+    font-size: var(--typography-heading1-fontSize);
+    line-height: var(--typography-heading1-lineHeight);
+    letter-spacing: var(--typography-heading1-letterSpacing);
+  }
+  :root[data-p-doc-title="2"] :is(.material-badge, .material-head-version) {
+    padding: var(--spacing-2) var(--spacing-8);
+    border: 0;
+    border-radius: var(--radius-6);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+
+  /* ── pdf-toolbar · PDF 도구 줄(쓰는 모든 화면) ─────────── */
+
+  /* 1 가볍게: 쪽 아래 가운데 떠 있는 유리 막대. 파일 이름은 위 제목과 겹쳐 뺍니다.
+     휴대폰은 아래에 메모·검토 요청 줄이 붙어 있어 위 막대를 그대로 둡니다. */
+  :root[data-p-pdf-toolbar="1"] .pdf-file-name {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    :root[data-p-pdf-toolbar="1"] .pdf-toolbar {
+      justify-content: center;
+    }
+  }
+  @media (min-width: 768px) {
+    :root[data-p-pdf-toolbar="1"] .pdf-viewer {
+      --pdf-bar: calc(44px * var(--ui-scale, 1));
+      display: flex;
+      flex-direction: column;
+      /* hidden은 스크롤 상자가 돼 막대가 화면 아래에 붙지 못합니다. */
+      overflow: clip;
+    }
+    :root[data-p-pdf-toolbar="1"] .pdf-viewer > .pdf-toolbar {
+      top: auto;
+      bottom: var(--spacing-16);
+      order: 1;
+      align-self: center;
+      flex-wrap: nowrap;
+      min-height: var(--pdf-bar);
+      margin-top: calc((var(--pdf-bar) + var(--spacing-16)) * -1);
+      margin-bottom: var(--spacing-16);
+      padding: var(--spacing-4) var(--spacing-8);
+      border: 0;
+      border-radius: var(--radius-16);
+      background: var(--glass-sheen), var(--glass-overlay-fill);
+      box-shadow: var(--glass-overlay-rim), var(--shadow-pop);
+      -webkit-backdrop-filter: var(--glass-overlay-filter);
+      backdrop-filter: var(--glass-overlay-filter);
+    }
+    :root[data-p-pdf-toolbar="1"] .pdf-viewer > .pdf-canvas-host ~ * {
+      order: 2;
+    }
+    :root[data-p-pdf-toolbar="1"] .pdf-viewer > .pdf-canvas-host {
+      padding-bottom: calc(var(--pdf-bar) + var(--spacing-32));
+    }
+    :root[data-p-pdf-toolbar="1"] .pdf-controls {
+      flex-wrap: nowrap;
+    }
+    :root[data-p-pdf-toolbar="1"] .pdf-page-input {
+      border-color: transparent;
+      background: var(--hover-fill);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :root[data-p-pdf-toolbar="1"] .pdf-viewer > .pdf-toolbar {
+      background: var(--surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  /* 좁으면 파일 이름 한 줄, 쪽 이동과 도구는 가운데로 모읍니다. */
+
+  /* ── panel-materials · 자료 창 줄 ──────────────────────── */
+
+  /* 2 또렷하게: 종류 글자 칸과 굵은 이름, 버전은 오른쪽 */
+  :root[data-p-panel-materials="2"] .materials-panel-row {
+    display: grid;
+    grid-template-columns: calc(40px * var(--ui-scale, 1)) minmax(0, 1fr) auto;
+    gap: 0 var(--spacing-12);
+    min-height: calc(56px * var(--ui-scale, 1));
+    border-radius: var(--radius-12);
+  }
+  :root[data-p-panel-materials="2"] .materials-panel-kind {
+    display: grid;
+    grid-row: 1 / span 2;
+    place-items: center;
+    height: calc(40px * var(--ui-scale, 1));
+    border-radius: var(--radius-10);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 700;
+  }
+  :root[data-p-panel-materials="2"] .materials-panel-row > :is(.materials-panel-row-title, .reference-panel-row-copy) {
+    grid-area: 1 / 2;
+    align-self: end;
+  }
+  :root[data-p-panel-materials="2"] .materials-panel-row-title {
+    font-weight: 600;
+  }
+  :root[data-p-panel-materials="2"] .material-row-meta {
+    display: contents;
+  }
+  :root[data-p-panel-materials="2"] .material-row-meta span {
+    grid-area: 2 / 2;
+    align-self: start;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  :root[data-p-panel-materials="2"] .material-row-meta span:first-child:not(:only-child) {
+    grid-area: 1 / 3 / span 2;
+    align-self: center;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 700;
+  }
+}

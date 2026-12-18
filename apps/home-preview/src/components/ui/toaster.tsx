@@ -13,7 +13,7 @@ export function MarginToaster(
   const { resolvedTheme } = useTheme();
   return (
     <Toaster
-      position="bottom-right"
+      position="bottom-center"
       closeButton
       theme={resolvedTheme}
       containerAriaLabel={t("알림")}

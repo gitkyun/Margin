@@ -227,11 +227,13 @@
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (window.Lenis && fine && !still) {
     // 홈은 scenes.js가 매 프레임 맨 앞에서 lenis.raf를 불러 장면과 같은 프레임에 맞춤. 나머지 페이지는 Lenis가 스스로 돌림
-    // 영상이 있는 홈에서만 휠 이동량과 감속을 조정합니다. 터치는 브라우저 기본 동작을 유지합니다.
+    // 영상이 있는 홈에서만 감속을 조정합니다. 터치는 브라우저 기본 동작을 유지합니다.
+    // 휠 이동량은 모든 쪽이 같고(0.8배), 홈은 글을 읽는 자리 둘레에서 더 늦춥니다(scenes.js의 MARGIN_PACE, 2026-12-18).
     window.lenis = new window.Lenis({
       autoRaf: !hasScenes,
       anchors: false,
-      ...(hasScenes ? { lerp: 0.105, wheelMultiplier: 0.8 } : {}),
+      wheelMultiplier: 0.8,
+      ...(hasScenes ? { lerp: 0.105, virtualScroll: e => { if (e.event.type === 'wheel' && window.MARGIN_PACE) e.deltaY *= window.MARGIN_PACE(); return true; } } : {}),
     });
     // 키보드(Space·Page·Home/End·화살표)나 스크롤 막대로 움직이면 진행 중인 부드러운 스크롤을 멈춰 서로 끌어당기지 않게
     const keys = new Set([' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']);

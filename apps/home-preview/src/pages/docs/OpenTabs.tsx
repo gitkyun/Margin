@@ -6,6 +6,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useWorkspace } from "@/lib/workspace";
@@ -21,6 +22,8 @@ import {
   type OpenTab,
 } from "@/lib/open-tabs";
 import { flushEditor } from "@/lib/editor-flush";
+import { Button } from "@/components/ui/button";
+import { part } from "@/parts/store";
 import "./docs.css";
 
 const DRAG_TYPE = "application/x-margin-doc-tab";
@@ -164,6 +167,66 @@ export function DocTabsFrame({
       b = visible[to];
     if (!a || !b) return;
     update(moveTab(tabs, tabs.indexOf(a), tabs.indexOf(b)));
+  }
+
+  // 부분 시안 doc-tabs 1: 탭 대신 위 경로. 열어 둔 다른 글·자료는 지금 이름을 누르면 나오는 메뉴로 옮겨 다닙니다.
+  if (part("doc-tabs") === 1) {
+    const current = visible.find((tab) => tab.kind === kind && tab.id === id);
+    const others = visible.filter((tab) => tab !== current);
+    const title = titleOf({ kind, id }) ?? "";
+    return (
+      <>
+        <nav ref={tabBar} className="doc-tabs doc-crumbs" aria-label={t("현재 위치")}>
+          <Link
+            className="doc-crumb-root"
+            to={listHref}
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey) return;
+              event.preventDefault();
+              void leave(listHref);
+            }}
+          >
+            {t("원고")}
+          </Link>
+          <Icon name="chevron-right" size={14} />
+          {current && others.length ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger>
+                <Button
+                  className="doc-crumb-current"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={t("{title}, 열어 둔 글과 자료", { title })}
+                >
+                  {title}
+                  <Icon name="chevron-down" size={14} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {others.map((tab) => (
+                  <DropdownMenuItem
+                    key={`${tab.kind}:${tab.id}`}
+                    onSelect={() => void leave(hrefOf(tab))}
+                  >
+                    <Icon name={tab.kind === "w" ? "edit" : "file"} size={16} />
+                    {titleOf(tab)}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void close(current)}>
+                  {t("이 문서 닫기")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <span className="doc-crumb-current" aria-current="page">
+              {title}
+            </span>
+          )}
+        </nav>
+        {children}
+      </>
+    );
   }
 
   return (

@@ -215,7 +215,7 @@ export function ManuscriptDialog({
       !(await ask({
         title: t("검토 공유를 중지할까요?"),
         description: t(
-          "{email} 계정은 검토를 열 수 없게 돼요. 보낸 내용과 응답은 남아요.",
+          "{email} 계정에서는 더 이상 검토를 열 수 없어요. 보낸 내용과 응답은 남아요.",
           { email: request.professorEmail },
         ),
         confirmLabel: t("공유 중지"),

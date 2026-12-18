@@ -1,0 +1,364 @@
+/*
+ * 부분 시안 · 미팅(13칸).
+ * 글자·짜임은 RecordList·RecordHeader·MeetingsPage·NextMeetingPreview가 part()로 바꾸고, 여기서는 모양만 정합니다.
+ * 번호 방향: 1 가볍게(애플) · 2 또렷하게(토스증권) · 3 촘촘하게(작업 공간).
+ * Montage 부품(단추·찾기 칸·체크)은 레이어 밖에서 덮고, 앱이 그린 것은 @layer variants에 둡니다.
+ */
+
+/* ── Montage 부품 덮기(레이어 밖) ─────────────────────────────── */
+
+/* 회차 목록 머리 2: 찾기 칸 회색 채움 · 3: 높이 32 */
+:root[data-p-meeting-list-head="2"] .record-list-search[data-component="search-field"] {
+  border: 1px solid transparent;
+  border-radius: var(--radius-12);
+  background: var(--semantic-surface-neutral-secondary);
+  box-shadow: none;
+}
+:root[data-p-meeting-list-head="2"] .record-list-search[data-component="search-field"]:focus-within {
+  border-color: var(--focus-ring);
+  background: var(--surface);
+}
+
+/* 미팅 머리 1: 상태는 회색 한 줄에 글자로 넣었으므로 제목 옆 표(Montage 배지)는 숨김 */
+.record-head[data-look="1"] .record-head-titleline .status-badge {
+  display: none;
+}
+/* 기록 도구 2: 회색 칸 안 흰 단추 */
+:root[data-p-record-tools="2"] .recording-start-actions [data-slot="button"][data-variant="outline"] {
+  background: var(--surface);
+  box-shadow: none;
+  font-weight: 700;
+}
+
+/* 미팅 첫 화면 2: 꽉 찬 단추 · 3: 단추 높이 32 */
+
+@layer variants {
+  /* ── 회차 목록 줄(meeting-row) ───────────────────────────── */
+  .record-line-date {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    width: calc(28px * var(--ui-scale, 1));
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .record-line-date strong {
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+    font-weight: 600;
+  }
+  .record-line-date small,
+  .record-line-date[data-empty] {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+  }
+  .record-line-date[data-empty] {
+    padding-top: var(--spacing-4);
+  }
+
+  /* ── 회차 목록 머리(meeting-list-head) ─────────────────────── */
+  :root[data-p-meeting-list-head="2"] .record-index-tools {
+    gap: var(--spacing-6);
+  }
+
+  /* ── 목록 묶음 머리(meeting-group) ─────────────────────────── */
+  .record-list-groups ul[hidden] {
+    display: none;
+  }
+  .record-group-count {
+    margin-inline-start: var(--spacing-4);
+    color: var(--text-tertiary);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-p-meeting-group="2"] .record-list-groups {
+    gap: var(--spacing-16);
+  }
+  :root[data-p-meeting-group="2"] .record-list-groups h3 {
+    padding: var(--spacing-8) var(--spacing-10) var(--spacing-6);
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 700;
+  }
+
+  /* ── 미팅 머리(meeting-head) ───────────────────────────────── */
+  .record-head[data-look] .record-date-tile {
+    display: none;
+  }
+  .record-head[data-look="1"] .record-head-meta {
+    gap: var(--spacing-6);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .record-head[data-look="1"] :is(.record-head-rel, .record-head-state)::before {
+    content: "·";
+    margin-inline-end: var(--spacing-6);
+    color: var(--text-tertiary);
+  }
+  .record-head[data-look="1"] .record-head-rel {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 준비·기록·정리 전환(meeting-tabs) ──────────────────────── */
+  .meeting-stage-now {
+    display: inline-block;
+    flex: none;
+    width: calc(6px * var(--ui-scale, 1));
+    height: calc(6px * var(--ui-scale, 1));
+    margin-inline-start: var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--text-secondary);
+    vertical-align: middle;
+  }
+  .meeting-stage-check {
+    display: inline-flex;
+    margin-inline-end: var(--spacing-4);
+    color: var(--text-tertiary);
+    vertical-align: -0.125em;
+  }
+  /* 탭 3: 머리의 녹음 단추와 ⋯을 탭 줄 오른쪽 끝으로(머리와 탭 사이에 안내 띠가 없을 때만). */
+
+  /* ── 미팅 목표(meeting-goal) ──────────────────────────────── */
+
+  /* ── 준비 구역 머리(prep-section) ─────────────────────────── */
+
+  /* ── 질문 줄(question-row) ────────────────────────────────── */
+  :root[data-p-question-row="2"] .preparation-questions .sortable-row + .sortable-row .sortable-content {
+    border-top: 1px solid var(--line);
+  }
+  :root[data-p-question-row="2"] .preparation-questions .student-question-row {
+    padding-block: var(--spacing-12);
+  }
+  :root[data-p-question-row="2"] .preparation-questions .student-question-row p {
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    font-weight: 500;
+  }
+
+  /* ── 보여줄 자료 줄(attach-row) ───────────────────────────── */
+  :root[data-p-attach-row="2"] .meeting-preparation section > .student-simple-row.prepare-material {
+    min-height: calc(72px * var(--ui-scale, 1));
+    gap: var(--spacing-16);
+    padding: var(--spacing-12) var(--spacing-12) var(--spacing-12) var(--spacing-4);
+    background: transparent;
+  }
+  :root[data-p-attach-row="2"] .meeting-preparation section > .student-simple-row.prepare-material:is(:hover, :focus-visible) {
+    background: var(--hover-fill);
+  }
+  :root[data-p-attach-row="2"] .prepare-material .file-glyph {
+    width: calc(44px * var(--ui-scale, 1));
+    height: calc(52px * var(--ui-scale, 1));
+  }
+  :root[data-p-attach-row="2"] .prepare-material .grow strong {
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    font-weight: 600;
+  }
+  :root[data-p-attach-row="2"] .prepare-material > svg:last-child {
+    box-sizing: content-box;
+    padding: var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+  }
+
+  /* ── 기록 도구 줄(record-tools) ───────────────────────────── */
+  :root[data-p-record-tools="2"] .memo-surface > .recording-panel {
+    padding: var(--spacing-12) var(--spacing-12) var(--spacing-12) var(--spacing-20);
+    border-bottom: 0;
+    border-radius: var(--radius-16);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  :root[data-p-record-tools="2"] .recording-panel > .section-heading h3 {
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 700;
+  }
+  :root[data-p-record-tools="2"] .record-side-fold {
+    min-height: var(--dimension-40);
+    padding-inline: var(--spacing-16);
+    border: 0;
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+    font-weight: 700;
+  }
+  :root[data-p-record-tools="2"] .record-side-fold:hover {
+    background: var(--navigation-selected-fill);
+  }
+
+  /* ── 기록 메모(record-memo) ───────────────────────────────── */
+  :root[data-p-record-memo="2"] .memo-surface > .student-footnote {
+    margin-bottom: var(--spacing-8);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+  }
+  :root[data-p-record-memo="2"] .memo-surface > .memo-marked {
+    margin-bottom: var(--spacing-16);
+    border-radius: var(--radius-16);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  :root[data-p-record-memo="2"] .memo-marked .meeting-memo {
+    margin-top: 0;
+    padding-inline: var(--spacing-24);
+  }
+  :root[data-p-record-memo="2"] .memo-marked .memo-backdrop {
+    inset-block-start: 0;
+    padding-inline: var(--spacing-24);
+  }
+  :root[data-p-record-memo="2"] .memo-surface > .memo-actions {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  /* ── 정리 구역(summary-section) ───────────────────────────── */
+  /* 정리 탭은 미팅 칸 컨테이너(.record-columns) 밖에 있어 탭 본문을 컨테이너로 삼습니다. */
+
+  /* ── 미팅 첫 화면(meeting-start) ──────────────────────────── */
+  :root[data-p-meeting-start="1"] .meetings-record:has(> .meetings-next[data-look="1"]) {
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-p-meeting-start="1"] .meetings-record:has(> .meetings-next) > .meetings-record-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* 제목 위 작은 ‘다음 미팅’ 이름은 화면 읽기용으로만 두고 제목을 맨 위에(1·3). 2는 카드 제목으로 키웁니다. */
+  .meetings-next:is([data-look="1"], [data-look="3"]) > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .meetings-next[data-look="1"] > .meetings-next-title {
+    order: -1;
+  }
+  .meetings-next[data-look="2"] > h2 {
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    line-height: var(--typography-headline2-lineHeight);
+    font-weight: 700;
+  }
+  .meetings-next[data-look="2"] > .meetings-next-when {
+    margin-top: var(--spacing-8);
+  }
+  .meetings-next[data-look="1"] {
+    align-items: center;
+    align-self: center;
+    max-width: calc(520px * var(--ui-scale, 1));
+    margin: auto;
+    padding-block: var(--spacing-48);
+    text-align: center;
+  }
+  .meetings-next[data-look="1"] .meetings-next-title {
+    font-size: var(--typography-title2-fontSize);
+    line-height: var(--typography-title2-lineHeight);
+    letter-spacing: var(--typography-title2-letterSpacing);
+  }
+  .meetings-next[data-look="1"] .meetings-next-when {
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .meetings-next[data-look="1"] .meetings-next-goal {
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+  }
+  .meetings-next[data-look="1"] .meetings-next-goal strong {
+    display: none;
+  }
+  .meetings-next[data-look="1"] .meetings-next-actions {
+    justify-content: center;
+    margin-top: var(--spacing-20);
+  }
+  .meetings-next[data-look="2"] {
+    max-width: calc(560px * var(--ui-scale, 1));
+    padding: var(--spacing-24);
+    border-radius: var(--radius-20);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  .meetings-next[data-look="2"] .meetings-next-title {
+    font-size: var(--typography-title3-fontSize);
+    line-height: var(--typography-title3-lineHeight);
+    letter-spacing: var(--typography-title3-letterSpacing);
+  }
+  .meetings-next[data-look="2"] .meetings-next-goal strong {
+    display: none;
+  }
+  .meetings-next-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-8);
+    margin: var(--spacing-12) 0 0;
+  }
+  .meetings-next-stats > div {
+    display: grid;
+    gap: var(--spacing-2);
+    padding: var(--spacing-12) var(--spacing-16);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+  }
+  .meetings-next-stats dt {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .meetings-next-stats dd {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-heading1-fontSize);
+    line-height: var(--typography-heading1-lineHeight);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .meetings-next-stats dd small {
+    color: var(--text-tertiary);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+  }
+  .meetings-next[data-look="3"] {
+    max-width: calc(640px * var(--ui-scale, 1));
+    gap: var(--spacing-8);
+  }
+  .meetings-next[data-look="3"] .meetings-next-title {
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+  }
+  .meetings-next-facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .meetings-next-facts > div {
+    display: contents;
+  }
+  .meetings-next-facts :is(dt, dd) {
+    margin: 0;
+    padding: var(--spacing-8) 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .meetings-next-facts dt {
+    padding-inline-end: var(--spacing-24);
+    color: var(--text-tertiary);
+    font-weight: 600;
+  }
+  .meetings-next-facts dd {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .meetings-next[data-look="3"] .meetings-next-actions {
+    margin-top: var(--spacing-8);
+  }
+}

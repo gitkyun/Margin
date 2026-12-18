@@ -39,6 +39,6 @@ it("invokes the authenticated function and localizes known errors", async () => 
   });
   await expect(requestScholar("connected", request)).rejects.toMatchObject({
     code: "not_found",
-    message: "서지 정보를 찾지 못했어요.",
+    message: "서지 정보를 찾지 못했어요. 제목이나 DOI를 확인해 주세요.",
   });
 });

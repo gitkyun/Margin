@@ -352,7 +352,7 @@ export default function AIToolCalls({
               </motion.span>
             </AnimatePresence>
             {total === undefined ? null : (
-              <span className="font-mono kn-caption1 text-[var(--text-tertiary)] tabular-nums ">
+              <span className="kn-caption1 text-[var(--text-tertiary)] tabular-nums ">
                 {seconds(total)}
               </span>
             )}
@@ -477,7 +477,7 @@ function CallRow({ call, elapsed }: { call: ToolCallItem; elapsed?: number }) {
           {running ? runningLabel(call) : (call.done ?? runningLabel(call))}
         </span>
         {call.detail ? (
-          <span className="min-w-0 truncate font-mono kn-caption1 text-[var(--text-tertiary)] ">
+          <span className="min-w-0 truncate kn-caption1 text-[var(--text-tertiary)] ">
             {call.detail}
           </span>
         ) : null}
@@ -488,7 +488,7 @@ function CallRow({ call, elapsed }: { call: ToolCallItem; elapsed?: number }) {
               className={cn(
                 "block",
                 running &&
-                  "font-mono kn-caption1 text-[var(--text-tertiary)] ",
+                  "kn-caption1 text-[var(--text-tertiary)] ",
                 !running && error && "text-[var(--danger)] ",
                 !(running || error) && "text-[var(--text-secondary)] ",
               )}

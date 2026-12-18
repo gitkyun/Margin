@@ -257,27 +257,6 @@
     border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 10%, transparent);
   }
-  .phase-number {
-    position: absolute;
-    left: -44px;
-    top: 12px;
-    width: 34px;
-    height: 26px;
-    display: grid;
-    place-items: center;
-    border-radius: var(--radius-8);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-    color: var(--text-secondary);
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line-strong);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .phase-card.is-current .phase-number {
-    color: var(--semantic-static-white);
-    background: var(--semantic-surface-brand-primary);
-    box-shadow: none;
-  }
   .phase-card-body .section-heading {
     display: flex;
     align-items: center;
@@ -358,19 +337,6 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  .phase-card-heading .phase-number {
-    position: static;
-    flex: none;
-  }
-  .phase-card-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--spacing-12);
-    margin-top: var(--spacing-20);
-    padding-top: var(--spacing-16);
-    border-top: 1px solid var(--line);
-  }
   .roadmap-goals {
     margin-top: 22px;
     padding: 16px;
@@ -383,9 +349,10 @@
   }
   .roadmap-goals .section-heading h2 {
     margin: 0;
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-body2-letterSpacing);
+    font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    line-height: var(--typography-headline1-lineHeight);
+    letter-spacing: var(--typography-headline1-letterSpacing);
   }
   .roadmap-goals > p {
     margin: 0;
@@ -582,6 +549,26 @@
     flex-direction: column;
     gap: 14px;
   }
+  .memo-save-error {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    padding-block: var(--spacing-8);
+    background: var(--surface);
+  }
+  /* 스크롤 칸의 아래 여백으로 메모 글이 비치지 않게 가립니다. */
+  .memo-save-error::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--spacing-64);
+    background: var(--surface);
+    pointer-events: none;
+  }
+  .memo-save-error + .memo-actions {
+    position: relative;
+    z-index: var(--z-sticky);
+  }
   .memo-surface > .recording-panel {
     margin-bottom: var(--spacing-20);
     padding: 0 0 var(--spacing-16);
@@ -616,7 +603,7 @@
   .memo-surface .recording-start .student-choice-row {
     margin: 0;
   }
-  @container meeting (max-width: 539px) {
+  @container meeting (max-width: 33.6875rem) {
     .memo-surface .recording-start {
       flex-basis: 100%;
       justify-content: flex-start;
@@ -842,10 +829,6 @@
     }
     .roadmap-timeline::before {
       display: none;
-    }
-    .phase-number {
-      position: static;
-      margin-bottom: 8px;
     }
     .schedule-option-input {
       grid-template-columns: 1fr;

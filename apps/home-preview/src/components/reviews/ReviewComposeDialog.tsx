@@ -393,6 +393,7 @@ function RevisionDialog({
                       type="email"
                       autoComplete="email"
                       value={email}
+                      maxLength={254}
                       onChange={(
                         e: ChangeEvent<
                           | HTMLInputElement

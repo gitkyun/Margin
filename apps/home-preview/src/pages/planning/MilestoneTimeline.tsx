@@ -48,7 +48,7 @@ export function MilestoneTimeline({
               className={`milestone-card is-${when}${done ? " is-done" : ""}${overdue ? " is-overdue" : ""}`}
             >
               <span className="milestone-dot" aria-hidden="true">
-                <Icon name={done ? "check" : "flag"} size={12} />
+                <Icon name={done ? "check" : "goal"} size={12} />
               </span>
               <button
                 type="button"

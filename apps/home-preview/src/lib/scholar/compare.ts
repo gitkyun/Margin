@@ -249,7 +249,7 @@ export async function extractRow({
     signal,
   );
   const compare = result.compare;
-  if (!compare) throw new Error(t("비교표 결과를 받지 못했어요."));
+  if (!compare) throw new Error(t("비교표 결과를 받지 못했어요. 다시 시도해 주세요."));
   return {
     scope:
       unreadablePages.length > 0 || body.length > SOURCE_LIMIT ? "partial" : compare.scope,

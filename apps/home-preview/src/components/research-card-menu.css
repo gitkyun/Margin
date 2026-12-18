@@ -53,7 +53,7 @@
 
   /* 내 연구 목록: 카드 격자와 카드 안 긴 글 (배치 규칙 2-4·2-6) */
   .research-list-page .research-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(calc(280px * var(--ui-scale)), 1fr));
     gap: var(--spacing-24);
   }
   .research-list-page .research-card-wrap h2,
@@ -74,7 +74,7 @@
   }
   /* 아래 버튼 줄의 왼쪽 가장자리를 카드 안 글자와 맞추고 ⋯ 버튼은 오른쪽 끝에 둡니다. */
   .research-list-page .research-card-actions {
-    padding: var(--spacing-12) var(--spacing-24);
+    padding: 0 var(--spacing-24) var(--spacing-20);
   }
   .research-list-page .research-card-more {
     margin-inline-start: auto;
@@ -84,16 +84,14 @@
       padding: var(--spacing-16);
     }
     .research-list-page .research-card-actions {
-      padding: var(--spacing-12) var(--spacing-16);
+      padding: 0 var(--spacing-16) var(--spacing-16);
     }
   }
 
   /* 카드 상태 배지: 목록을 바꿀 때 살짝 떠오르며 나타나요. */
   .research-card-top {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--spacing-8);
+    margin-bottom: var(--spacing-12);
   }
   .research-card-badge {
     display: inline-flex;
@@ -107,19 +105,6 @@
     }
   }
 
-  /* 카드 호버: 테두리에 더해 아이콘이 브랜드 색으로 살짝 차오릅니다. */
-  .research-card-wrap .research-card-icon {
-    transition:
-      background-color var(--motion-duration-micro) ease-out,
-      color var(--motion-duration-micro) ease-out,
-      transform var(--motion-duration-micro) ease-out;
-  }
-  .research-card-wrap:hover .research-card-icon,
-  .research-card-wrap:focus-within .research-card-icon {
-    background: var(--brand);
-    color: var(--surface);
-    transform: translateY(-2px);
-  }
   .research-card-wrap:hover {
     box-shadow: var(--raise-shadow);
   }
@@ -128,13 +113,6 @@
     .research-context-menu,
     .research-card-badge {
       animation: none;
-    }
-    .research-card-wrap .research-card-icon {
-      transition: none;
-    }
-    .research-card-wrap:hover .research-card-icon,
-    .research-card-wrap:focus-within .research-card-icon {
-      transform: none;
     }
   }
 }

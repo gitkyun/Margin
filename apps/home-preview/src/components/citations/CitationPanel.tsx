@@ -56,7 +56,7 @@ function sourceLabel(source: NonNullable<BibCheck["source"]>) {
 function reasonLabel(reason: string) {
   switch (reason) {
     case "title":
-      return t("목록 항목에서 조회할 제목을 찾지 못했어요.");
+      return t("참고문헌에서 조회할 제목을 찾지 못했어요.");
     case "ambiguous":
       return t(
         "제목이 같은 서지가 여러 건이라 어느 자료인지 확인하지 못했어요.",
@@ -425,7 +425,7 @@ export function CitationPanel({
               disabled={!editor || !!progress}
               onClick={() => void start(retryIndices)}
             >
-              {t("실패한 항목만 다시")}
+              {t("실패한 항목만 다시 점검")}
             </Button>
           )}
           {progress && (
@@ -510,7 +510,7 @@ export function CitationPanel({
                   <Disclosure
                     summary={
                       <>
-                        {t("인용되지 않은 목록 항목 {count}개", {
+                        {t("인용되지 않은 참고문헌 {count}개", {
                           count: manuscript.uncitedReferences.length,
                         })}
                         <Icon name="chevron-down" size={16} />

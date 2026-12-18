@@ -17,6 +17,8 @@ import { MarginToaster } from "./components/ui/toaster";
 import { NavigationGuardProvider } from "./lib/navigation-guard";
 import { installFormValidation } from "./lib/form-validation";
 import { installUiScale } from "./lib/ui-scale";
+import { installParts } from "./parts/store";
+import "./parts/parts.css";
 import "@montage-ui/core/theme.css";
 import "./styles.css";
 import "./design/tokens.css";
@@ -28,6 +30,8 @@ document.documentElement.lang = currentLang();
 const client = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
 });
+// 부분 시안 선택을 화면을 그리기 전에 적용합니다.
+installParts();
 const router = createBrowserRouter([
   {
     path: "*",

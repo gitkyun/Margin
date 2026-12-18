@@ -47,7 +47,7 @@ function PhaseCard({ data }: NodeProps<PhaseNode>) {
     >
       <Handle type="target" position={Position.Top} />
       <span className="roadmap-node-number">
-        {t("단계 {number}", { number: String(data.number).padStart(2, "0") })}
+        {t("{number}단계", { number: data.number })}
       </span>
       <strong className="roadmap-node-title">{data.title}</strong>
       <span className="roadmap-node-period">{data.period}</span>

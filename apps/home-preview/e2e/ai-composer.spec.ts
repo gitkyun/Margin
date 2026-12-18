@@ -820,7 +820,8 @@ test("휴대폰 위 막대의 옆 창 단추는 화면을 옮기지 않고 창�
     segments.getByRole("tab", { name: "결정" }),
   ).toHaveAttribute("aria-selected", "true");
 
-  await closeButton.click();
+  // 창은 아래에서 올라온 시트라 위 막대까지 어두운 면이 덮어요. 시트 바깥을 누르면 닫힙니다(D-DS-20).
+  await page.mouse.click(195, 20);
   await expect(openButton).toBeVisible();
   await expect(layer).toBeHidden();
   expect(errors).toEqual([]);

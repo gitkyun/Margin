@@ -73,7 +73,9 @@ import { canReadWithAI, readPDFText } from "@/lib/pdf-text";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import { useFileDrop, ASSISTANT_ACCEPT } from "@/lib/use-file-drop";
 import {
+  formatDate,
   formatDateTime,
+  kstDateKey,
   recordBase,
   now,
   uid,
@@ -148,6 +150,7 @@ import AIPrompt, { type PromptCommand } from "@/components/kokonut/ai-prompt";
 import AIInputSearch from "@/components/kokonut/ai-input-search";
 import AIVoice from "@/components/kokonut/ai-voice";
 import { COMPOSER_COMMANDS } from "@/components/ai/ComposerCommands";
+import { part } from "@/parts/store";
 
 const clockLabel = (sec: number) =>
   `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
@@ -1028,7 +1031,7 @@ export function ResearchAssistant({
       ? [
           {
             doing: t("웹 검색 응답을 기다리고 있어요"),
-            done: t("웹 검색 모드 답변 받음"),
+            done: t("웹 검색으로 답변 받음"),
           },
         ]
       : assistantSteps({
@@ -1225,7 +1228,7 @@ export function ResearchAssistant({
     if (missing.length) {
       setError(
         t(
-          "‘{title}’에서 보낸 부분을 찾지 못했어요. 칩을 빼거나 다시 놓은 뒤 보내 주세요.",
+          "‘{title}’에서 보낸 부분을 찾지 못했어요. 붙인 기록을 빼거나 다시 붙인 뒤 보내 주세요.",
           { title: missing[0].title },
         ),
       );
@@ -1444,7 +1447,7 @@ export function ResearchAssistant({
       );
     } else if (succeededIds.length > 0 && failed.length > 0) {
       toast.info(
-        t("{ok}개는 저장했고, {fail}개는 실패했어요.", {
+        t("{ok}개는 저장했고, {fail}개는 저장하지 못했어요.", {
           ok: succeededIds.length,
           fail: failed.length,
         }),
@@ -1550,6 +1553,12 @@ export function ResearchAssistant({
   }, [viewingKeyNow]);
   // 빈 대화의 첫 화면에서 권할 것(06 §2.6). 사이드 창이면 그 아래 화면 기준입니다.
   const starters = assistantStarters(location.pathname, data, researchId);
+  const shownStarters: Starter[] = starters.length
+    ? starters
+    : GENERIC_STARTERS.map((prompt) => ({ id: prompt, label: prompt, prompt }));
+  const startLook = part("assistant-start");
+  const composerLook = part("composer");
+  const recentConversations = conversations.slice(0, 3);
   // 답 아래 [글로 저장]·[이 글에 넣기](06 §2.4)
   const [draftSource, setDraftSource] = useState<DraftSource | null>(null);
   // 답 아래 [할 일 추가](06 §2.4): 펼친 답(createdAt)과 지금 추가하는 줄
@@ -1808,12 +1817,14 @@ export function ResearchAssistant({
             <div className="assistant-welcome">
               {/* 12-14 시안 A(D-DS-17): 물음표 마스코트 · 인사 · 한 줄 안내, 그 아래 예시 질문 행.
                   안내 문장은 도우미가 볼 수 있는 기록을 전부 읽는다는 약속(D-PRD-02)을 그대로 말합니다. */}
-              <AssistantMascot
-                state="question"
-                size={72}
-                eager
-                className="assistant-welcome-mascot"
-              />
+              {!startLook && (
+                <AssistantMascot
+                  state="question"
+                  size={72}
+                  eager
+                  className="assistant-welcome-mascot"
+                />
+              )}
               <h2 className="assistant-welcome-title">
                 {agent.name
                   ? t("{name}에게 물어보세요", { name: agent.name })
@@ -1822,6 +1833,29 @@ export function ResearchAssistant({
               <p className="assistant-welcome-note">
                 {t("연구 기록과 자료를 참고해 답해요.")}
               </p>
+              {/* 부분 시안 assistant-start 2: 하던 대화를 먼저 잇고, 예시 질문은 그 아래에 둡니다. */}
+              {startLook === 2 && recentConversations.length > 0 && (
+                <section className="assistant-recent" aria-label={t("최근 대화")}>
+                  <h3>{t("최근 대화")}</h3>
+                  <ul>
+                    {recentConversations.map((c) => (
+                      <li key={c.id}>
+                        <Button
+                          variant="ghost"
+                          disabled={running}
+                          onClick={() => setHistoryChoice(c)}
+                        >
+                          <span className="assistant-recent-title">{c.title}</span>
+                          <small>{formatDate(kstDateKey(c.updatedAt))}</small>
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {!!startLook && startLook !== 1 && !unavailable && (
+                <h3 className="assistant-prompts-title">{t("이렇게 물어볼 수 있어요")}</h3>
+              )}
               {!unavailable && (
                 <div
                   className="assistant-prompts"
@@ -1829,14 +1863,7 @@ export function ResearchAssistant({
                   aria-label={t("이렇게 물어볼 수 있어요")}
                 >
                   {/* 지금 화면과 기록에 맞춰 해 볼 만한 것(06 §2.6). 없으면 늘 쓰는 예시 질문. */}
-                  {(starters.length
-                    ? starters
-                    : GENERIC_STARTERS.map((prompt) => ({
-                        id: prompt,
-                        label: prompt,
-                        prompt,
-                      }))
-                  ).map((starter: Starter) => (
+                  {shownStarters.map((starter) => (
                     <div key={starter.id} role="listitem" className="contents">
                       <button
                         type="button"
@@ -2133,6 +2160,7 @@ export function ResearchAssistant({
           >
             <AIPrompt
               className="max-w-none py-0"
+              minHeight={composerLook === 1 || composerLook === 3 ? 40 : 56}
               modelControls={
                 <ComposerModelSettings
                   models={models}
@@ -2606,7 +2634,7 @@ export function ResearchAssistant({
                 </h3>
                 <p>
                   {context.text?.trim() ||
-                    t("이 근거의 본문은 대화에 보존되지 않았어요.")}
+                    t("이 근거의 본문은 대화에 저장되지 않았어요.")}
                 </p>
               </section>
             ))}
@@ -2646,6 +2674,7 @@ export function ResearchAssistant({
               <Textarea
                 rows={7}
                 value={candidateBody}
+                maxLength={10000}
                 onChange={(e) => setCandidateBody(e.target.value)}
               />
             </label>

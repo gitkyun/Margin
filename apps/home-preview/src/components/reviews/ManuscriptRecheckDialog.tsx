@@ -172,7 +172,7 @@ export function ManuscriptRecheckDialog({
             </DialogTitle>
             <DialogDescription>
               {t(
-                "고친 PDF와 바뀐 곳을 적어 주세요. {previous}차 파일과 의견은 그대로 남고, 교수님은 같은 링크에서 {number}차 검토를 봐요.",
+                "고친 PDF를 올리고 바뀐 곳을 적어 주세요. {previous}차 파일과 의견은 그대로 남고, 교수님은 같은 링크에서 {number}차 검토를 봐요.",
                 { previous: base.number, number: next },
               )}
             </DialogDescription>
