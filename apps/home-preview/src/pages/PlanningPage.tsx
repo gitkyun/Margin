@@ -1,3 +1,5 @@
+import { part } from "@/parts/store";
+import { labAsks, labPhases } from "@/parts/lab-samples";
 import { currentLang, t } from "@/lib/i18n";
 import { AvailabilityGrid } from "@/components/meeting/AvailabilityGrid";
 import { formatTime } from "@/lib/datetime";
@@ -95,6 +97,46 @@ function eventTone(tone: EventTone) {
   };
 }
 
+/**
+ * 부분 시안 cal-head: 1 달 이름 왼쪽·보기와 ‹ 오늘 ›은 오른쪽(애플 달력),
+ * 3 달 이름 옆에 ‹ › 오늘을 붙인 한 줄. 0·2는 지금 배치(‹ 달 이름 ›, 오른쪽에 오늘·보기).
+ */
+function calendarToolbar(look: number) {
+  if (look === 1)
+    return {
+      left: "title",
+      center: "",
+      right: "dayGridMonth,timeGridWeek,listUpcoming prev,today,next",
+    };
+  if (look === 3)
+    return {
+      left: "title prev,next today",
+      center: "",
+      right: "dayGridMonth,timeGridWeek,listUpcoming",
+    };
+  return {
+    left: "prev title next",
+    center: "",
+    right: "today dayGridMonth,timeGridWeek,listUpcoming",
+  };
+}
+
+/** 달력 일정 종류의 읽는 이름(부분 시안 cal-event에서 이름 앞 말을 뺄 때 씁니다) */
+function eventKindLabel(kind: unknown): string {
+  switch (kind) {
+    case "meeting":
+      return t("미팅");
+    case "task":
+      return t("할 일");
+    case "phase":
+      return t("단계 목표");
+    case "milestone":
+      return t("주요 목표");
+    default:
+      return "";
+  }
+}
+
 const Diagram = lazy(() => import("./RoadmapDiagram"));
 export function PlanningPage() {
   const { researchId = "" } = useParams(),
@@ -103,6 +145,9 @@ export function PlanningPage() {
     navigate = useNavigate(),
     [params, setParams] = useSearchParams();
   const design = useDesign();
+  const calHeadLook = part("cal-head");
+  const calEventLook = part("cal-event");
+  const calGridLook = part("cal-grid");
   // 시간 조율 탭은 미팅 목록의 '시간 조율' 보기로 옮겼습니다(07 §4).
   const tab = params.get("tab") === "calendar" ? "calendar" : "roadmap";
   const countdownDays = useMemo(() => {
@@ -134,13 +179,29 @@ export function PlanningPage() {
   const proposalHint = useDisabledReason(
     aiUnavailableReason(w.mode, aiNotConfigured) ?? "",
   );
-  const research = data.researches.find((r) => r.id === researchId)!,
-    phases = data.phases
+  const storedPhases = data.phases
       .filter((p) => p.researchId === researchId && !p.archivedAt)
       .sort((a, b) => a.order - b.order),
-    milestones = data.milestones
+    storedMilestones = data.milestones
       .filter((m) => m.researchId === researchId && !m.archivedAt)
-      .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")),
+      .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
+  // 부분 비교 화면(/lab)의 단계·목표 칸: 체험 자료가 비어 있으면 저장하지 않는 견본을 그립니다.
+  const labSample =
+    w.mode === "preview" &&
+    !storedPhases.length &&
+    labAsks("phase-row", "goal-box")
+      ? labPhases(researchId, todayKey())
+      : null;
+  const storedResearch = data.researches.find((r) => r.id === researchId)!;
+  const research =
+    labSample && storedResearch
+      ? { ...storedResearch, currentPhaseId: labSample.currentId }
+      : storedResearch,
+    phases = labSample ? labSample.phases : storedPhases,
+    milestones =
+      labSample && !storedMilestones.length
+        ? labSample.milestones
+        : storedMilestones,
     meetings = data.meetings.filter(
       (m) =>
         m.researchId === researchId &&
@@ -185,8 +246,9 @@ export function PlanningPage() {
       visibility: "shared",
     });
   }
+  const flowHeadLook = part("flow-head");
   return (
-    <div className="experience-page">
+    <div className="experience-page planning-page">
       <PageHeader
         back={
           // 시안은 달력이 첫 줄 메뉴라, 단계 화면에서 한 단계 위는 달력입니다.
@@ -200,11 +262,16 @@ export function PlanningPage() {
         }
         title={t("연구 흐름")}
         description={
-          countdown
-            ? t("투고 {label} · 연구 단계와 주요 목표를 확인하세요.", {
-                label: countdown,
-              })
-            : t("연구 단계와 주요 목표를 확인하세요.")
+          // 부분 시안 flow-head 1·3: 늘 같은 안내 문장은 빼고 투고까지 남은 날만 남깁니다.
+          flowHeadLook === 1 || flowHeadLook === 3
+            ? countdown
+              ? t("투고 {label}", { label: countdown })
+              : undefined
+            : countdown
+              ? t("투고 {label} · 연구 단계와 주요 목표를 확인하세요.", {
+                  label: countdown,
+                })
+              : t("연구 단계와 주요 목표를 확인하세요.")
         }
         actions={
           // 탭마다 그 탭에서 만드는 것 하나만 주 행동으로 둡니다.
@@ -568,11 +635,7 @@ export function PlanningPage() {
                 },
               }}
               // 달 이름 양옆에 이전·다음 버튼을 두어 한 곳에서 달을 넘깁니다.
-              headerToolbar={{
-                left: "prev title next",
-                center: "",
-                right: "today dayGridMonth,timeGridWeek,listUpcoming",
-              }}
+              headerToolbar={calendarToolbar(calHeadLook)}
               // 날짜 칸은 숫자만 보여 줍니다("10일" → "10").
               dayCellFormat={{ day: "numeric" }}
               dayCellTopContent={(info) =>
@@ -590,8 +653,42 @@ export function PlanningPage() {
               listItemEventTimeClass="rms-list-time"
               listItemEventTitleClass="rms-list-title"
               rowEventTitleClass="rms-bar-title"
+              // 부분 시안(cal-head·cal-grid·cal-event)이 고를 수 있게 해시가 아닌 이름을 덧붙입니다.
+              headerToolbarClass="rms-cal-head"
+              toolbarTitleClass="rms-cal-title"
+              buttonGroupClass="rms-cal-group"
+              buttonClass={(info) =>
+                `rms-cal-btn is-${info.name}${info.isSelected ? " is-selected" : ""}`
+              }
+              dayHeaderClass="rms-cal-dow"
+              dayRowClass="rms-cal-week"
+              dayCellClass={(info) =>
+                [
+                  "rms-cal-day",
+                  info.isOther && "is-other",
+                  info.isPast && "is-past",
+                  info.isToday && "is-today",
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+              }
+              dayCellTopInnerClass="rms-cal-num"
+              eventClass={(info) =>
+                `rms-ev is-${info.event.extendedProps.kind ?? "other"}`
+              }
+              // 시안에서는 일정 이름 앞의 ‘할 일 ·’ 같은 말을 모양으로 바꾸므로, 화면 읽기 프로그램에는 종류를 이름에 붙여 읽힙니다.
+              eventDidMount={(info) => {
+                if (!calEventLook) return;
+                const kind = eventKindLabel(info.event.extendedProps.kind);
+                info.el.setAttribute(
+                  "aria-label",
+                  [kind, info.timeText, info.event.title].filter(Boolean).join(" · "),
+                );
+              }}
               // 주 보기는 하루를 한 화면에 담지 않고 오전 8시부터 보여요. 새벽 일정은 위로 올려 볼 수 있어요.
               height={calendarView === "timeGridWeek" ? 640 : "auto"}
+              // 부분 시안 cal-grid 3: 날짜 칸 높이를 낮춰(가로세로 비 1.35 → 1.9) 한 화면에 다섯 주가 들어오게 합니다.
+              {...(calGridLook === 3 ? { aspectRatio: 1.9 } : {})}
               scrollTime="08:00:00"
               datesSet={(info) => setCalendarView(info.view.type)}
               events={[
@@ -604,6 +701,7 @@ export function PlanningPage() {
                         allDay: true,
                         url: "?tab=calendar&settings=research",
                         ...eventTone("violet"),
+                        extendedProps: { kind: "submission" },
                       },
                     ]
                   : []),
@@ -616,6 +714,7 @@ export function PlanningPage() {
                     url: `/r/${researchId}/meetings/${m.id}`,
                     allDay: !m.time,
                     ...eventTone("brand"),
+                    extendedProps: { kind: "meeting" },
                   })),
                 ...data.tasks
                   .filter(
@@ -626,10 +725,13 @@ export function PlanningPage() {
                   )
                   .map((task) => ({
                     id: `task-${task.id}`,
-                    title: t("할 일 · {title}", { title: task.title }),
+                    title: calEventLook
+                      ? task.title
+                      : t("할 일 · {title}", { title: task.title }),
                     start: task.dueDate!,
                     allDay: true,
                     ...eventTone("neutral"),
+                    extendedProps: { kind: "task" },
                     // 할 일은 이 화면 위에 항목 상세로 엽니다(07 §4).
                     url: `?tab=calendar&detail=${encodeURIComponent(`task:${task.id}`)}`,
                   })),
@@ -637,11 +739,13 @@ export function PlanningPage() {
                   .filter((p) => !p.archivedAt && p.dueDate)
                   .map((p) => ({
                     id: `phase-${p.id}`,
-                    title: t("단계 목표 · {title}", { title: p.title }),
+                    title: calEventLook
+                      ? p.title
+                      : t("단계 목표 · {title}", { title: p.title }),
                     start: p.dueDate!,
                     allDay: true,
                     ...eventTone("violet"),
-                    extendedProps: { phaseId: p.id },
+                    extendedProps: { phaseId: p.id, kind: "phase" },
                   })),
                 ...milestones
                   .filter((m) => m.dueDate)
@@ -651,7 +755,7 @@ export function PlanningPage() {
                     start: m.dueDate!,
                     allDay: true,
                     ...eventTone("positive"),
-                    extendedProps: { milestone: true },
+                    extendedProps: { milestone: true, kind: "milestone" },
                   })),
               ]}
               eventClick={(e) => {

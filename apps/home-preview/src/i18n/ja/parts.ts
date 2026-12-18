@@ -42,6 +42,10 @@ const dictionary: Record<string, string> = {
   "마감 {count}": "締切 {count}",
   "오늘 끝냄": "今日完了",
   "외 {count}개": "ほか{count}件",
+  "단계 목표": "フェーズ目標",
+  "연구 주제 확정": "研究テーマの確定",
+  "선행연구 정리 마치기": "先行研究の整理を終える",
+  "연구계획서 심사": "研究計画書の審査",
 };
 
 export default dictionary;

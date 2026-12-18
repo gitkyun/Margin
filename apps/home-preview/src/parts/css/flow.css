@@ -1,0 +1,813 @@
+/*
+ * 달력과 연구 흐름 부분 시안 7개. 1 가볍게(애플 달력·미리 알림), 2 또렷하게(토스증권), 3 촘촘하게(Linear).
+ * 큰 달력(FullCalendar v7 forma 테마)은 클래스가 해시이고 레이어 밖 스타일이라, PlanningPage가 덧붙인
+ * rms-cal-* · rms-ev 이름으로 레이어 밖에서 덮습니다. 색은 회색 단계만 쓰고(파랑은 누르는 것·초점, 주황은
+ * ‘추가 수정 필요’), 반전 면은 다크에서도 뒤집히도록 --text 바탕 · --surface 글자로 씁니다.
+ */
+
+/* ── cal-head · 달력 머리(레이어 밖) ─────────────────────── */
+:root:is([data-p-cal-head="1"], [data-p-cal-head="2"], [data-p-cal-head="3"]) .rms-calendar .rms-cal-head {
+  border-width: 0 0 1px;
+  border-radius: var(--radius-0);
+  background: transparent;
+  padding-inline: 0;
+}
+
+/* 1 가볍게: 달 이름 왼쪽, 보기는 글자, ‹ 오늘 ›은 한 묶음 테두리 */
+:root[data-p-cal-head="1"] .rms-calendar .rms-cal-head {
+  padding-block: 0 var(--spacing-12);
+}
+:root[data-p-cal-head="1"] .rms-calendar .rms-cal-title {
+  min-width: 0;
+  text-align: start;
+  font-size: var(--typography-title3-fontSize);
+  line-height: var(--typography-title3-lineHeight);
+  letter-spacing: var(--typography-title3-letterSpacing);
+  font-weight: 700;
+}
+:root[data-p-cal-head="1"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  padding-inline: var(--spacing-8);
+}
+:root[data-p-cal-head="1"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn.is-selected {
+  color: var(--text);
+  font-weight: 700;
+}
+:root[data-p-cal-head="1"] .rms-calendar .rms-cal-group:has(.is-today) {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-8);
+}
+:root[data-p-cal-head="1"] .rms-calendar .rms-cal-group:has(.is-today) .rms-cal-btn {
+  border-color: transparent;
+  border-radius: var(--radius-0);
+  background: transparent;
+}
+:root[data-p-cal-head="1"] .rms-calendar .rms-cal-group:has(.is-today) .rms-cal-btn:hover {
+  background: var(--hover-fill);
+}
+
+/* 2 또렷하게: 큰 달 이름, 둥근 회색 화살표·오늘, 보기는 회색 세그먼트 */
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-head {
+  padding-block: 0 var(--spacing-16);
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-title {
+  font-size: var(--typography-title3-fontSize);
+  line-height: var(--typography-title3-lineHeight);
+  letter-spacing: var(--typography-title3-letterSpacing);
+  font-weight: 700;
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-btn:is(.is-prev, .is-next) {
+  justify-content: center;
+  width: calc(36px * var(--ui-scale, 1));
+  height: calc(36px * var(--ui-scale, 1));
+  padding: 0;
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  background: var(--semantic-surface-neutral-secondary);
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-btn.is-today {
+  height: calc(36px * var(--ui-scale, 1));
+  padding-inline: var(--spacing-14);
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  background: var(--semantic-surface-neutral-secondary);
+  font-weight: 600;
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) {
+  gap: 0;
+  padding: var(--spacing-2);
+  border-radius: var(--radius-10);
+  background: var(--semantic-surface-neutral-secondary);
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn {
+  height: calc(32px * var(--ui-scale, 1));
+  border-color: transparent;
+  border-radius: var(--radius-8);
+  background: transparent;
+  color: var(--text-secondary);
+}
+:root[data-p-cal-head="2"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn.is-selected {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: var(--shadow-s1);
+}
+
+/* 3 촘촘하게: 달 이름 옆에 ‹ › 오늘, 단추 높이 28 */
+:root[data-p-cal-head="3"] .rms-calendar .rms-cal-head {
+  padding-block: 0 var(--spacing-8);
+}
+:root[data-p-cal-head="3"] .rms-calendar .rms-cal-title {
+  min-width: 0;
+  margin-inline-end: var(--spacing-4);
+  text-align: start;
+  font-size: var(--typography-body1-fontSize);
+  line-height: var(--typography-body1-lineHeight);
+  font-weight: 600;
+}
+:root[data-p-cal-head="3"] .rms-calendar .rms-cal-btn {
+  height: calc(28px * var(--ui-scale, 1));
+  padding: 0 var(--spacing-8);
+  font-size: var(--typography-label2-fontSize);
+}
+:root[data-p-cal-head="3"] .rms-calendar .rms-cal-btn:is(.is-prev, .is-next) {
+  justify-content: center;
+  width: calc(28px * var(--ui-scale, 1));
+  padding: 0;
+}
+:root[data-p-cal-head="3"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+:root[data-p-cal-head="3"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn.is-selected {
+  background: var(--navigation-selected-fill);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* 휴대폰: 일정 보기의 기간 제목(예: 12월 18일~1월 17일)이 넘치지 않게 한 단계 줄입니다. */
+@media (max-width: 767px) {
+  :root:is([data-p-cal-head="1"], [data-p-cal-head="2"]) .rms-calendar .rms-cal-title {
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    overflow-wrap: anywhere;
+  }
+  /* 줄이 바뀌어 보기 글자가 왼쪽 끝에 오면 글자 여백만큼 당겨 제목과 맞춥니다. */
+  :root[data-p-cal-head="1"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) {
+    margin-inline-start: calc(var(--spacing-8) * -1);
+  }
+}
+
+/* ── cal-grid · 날짜 칸(레이어 밖) ───────────────────────── */
+:root:is([data-p-cal-grid="1"], [data-p-cal-grid="2"], [data-p-cal-grid="3"]) .rms-calendar [role="table"] {
+  border-color: transparent;
+}
+:root:is([data-p-cal-grid="1"], [data-p-cal-grid="2"], [data-p-cal-grid="3"]) .rms-calendar .rms-cal-day.is-other {
+  background: transparent;
+}
+:root:is([data-p-cal-grid="1"], [data-p-cal-grid="2"], [data-p-cal-grid="3"]) .rms-calendar .rms-cal-day.is-other .rms-cal-num {
+  color: var(--text-tertiary);
+}
+:root:is([data-p-cal-grid="1"], [data-p-cal-grid="2"], [data-p-cal-grid="3"]) .rms-calendar .rms-cal-day.is-today .rms-cal-num {
+  background: var(--text);
+  color: var(--surface);
+}
+
+/* 1 가볍게: 세로선 없이 주 사이 가는 선만, 숫자 오른쪽 위, 지난 날은 흐리게 */
+:root[data-p-cal-grid="1"] .rms-calendar .rms-cal-day {
+  border-left-color: transparent;
+}
+:root[data-p-cal-grid="1"] .rms-calendar .rms-cal-day > [role="presentation"]:first-child {
+  justify-content: flex-end;
+}
+:root[data-p-cal-grid="1"] .rms-calendar .rms-cal-day.is-past:not(.is-today) .rms-cal-num {
+  color: var(--text-tertiary);
+}
+:root[data-p-cal-grid="1"] .rms-calendar .rms-cal-week {
+  border-bottom-color: var(--line);
+}
+:root[data-p-cal-grid="1"] .rms-calendar .rms-cal-dow,
+:root[data-p-cal-grid="1"] .rms-calendar .rms-cal-dow * {
+  align-items: flex-end;
+  justify-content: flex-end;
+  text-align: end;
+}
+/* 달력 머리 칸은 align-items를 !important로 고정하므로 자식 쪽에서 붙입니다. */
+:root[data-p-cal-grid="1"] .rms-calendar .rms-cal-dow > * {
+  align-self: flex-end;
+}
+:root[data-p-cal-grid="1"] .rms-calendar .rms-cal-dow {
+  border-left-color: transparent;
+  padding-inline-end: var(--spacing-8);
+  color: var(--text-secondary);
+}
+
+/* 2 또렷하게: 둥근 회색 칸 사이를 띄움(칸 테두리를 바탕색으로 그려 틈을 만듭니다) */
+:root[data-p-cal-grid="2"] .rms-calendar .rms-cal-week {
+  border-bottom-color: transparent;
+}
+:root[data-p-cal-grid="2"] .rms-calendar .rms-cal-day {
+  border: 3px solid var(--surface);
+  border-radius: var(--radius-16);
+  background: var(--surface-muted);
+}
+:root[data-p-cal-grid="2"] .rms-calendar .rms-cal-day.is-other {
+  background: transparent;
+}
+:root[data-p-cal-grid="2"] .rms-calendar .rms-cal-num {
+  font-weight: 700;
+}
+:root[data-p-cal-grid="2"] .rms-calendar .rms-cal-dow {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* 3 촘촘하게: 칸 높이를 낮춰(가로세로 비는 PlanningPage의 aspectRatio) 한 화면에 다섯 주, 숫자는 작게 왼쪽 */
+:root[data-p-cal-grid="3"] .rms-calendar .rms-cal-day > [role="presentation"]:first-child {
+  padding: var(--spacing-4) var(--spacing-6) var(--spacing-2);
+}
+:root[data-p-cal-grid="3"] .rms-calendar .rms-cal-num {
+  min-width: calc(22px * var(--ui-scale, 1));
+  height: calc(20px * var(--ui-scale, 1));
+  padding-inline: var(--spacing-4);
+  border-radius: var(--radius-4);
+  font-size: var(--typography-label2-fontSize);
+}
+:root[data-p-cal-grid="3"] .rms-calendar .rms-cal-dow,
+:root[data-p-cal-grid="3"] .rms-calendar .rms-cal-dow * {
+  justify-content: flex-start;
+  text-align: start;
+}
+:root[data-p-cal-grid="3"] .rms-calendar .rms-cal-dow {
+  padding-inline-start: var(--spacing-8);
+  color: var(--text-tertiary);
+  font-size: var(--typography-caption1-fontSize);
+}
+
+/* ── cal-event · 달력 일정(달 보기의 날짜 칸 안만) ───────── */
+:root:is([data-p-cal-event="1"], [data-p-cal-event="2"], [data-p-cal-event="3"]) .rms-calendar .rms-cal-day .rms-ev {
+  align-items: center;
+  gap: var(--spacing-6);
+  border-width: 0;
+  background: transparent;
+  color: var(--text);
+}
+/* 테마가 그리는 미팅 앞 파란 점은 시안마다 다른 표시로 바꿉니다 */
+:root:is([data-p-cal-event="1"], [data-p-cal-event="2"], [data-p-cal-event="3"]) .rms-calendar .rms-cal-day .rms-ev.is-meeting > :first-child:empty {
+  display: none;
+}
+:root:is([data-p-cal-event="1"], [data-p-cal-event="2"], [data-p-cal-event="3"]) .rms-calendar .rms-cal-day .rms-ev :is(.rms-list-title, .rms-bar-title) {
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:is([data-p-cal-event="1"], [data-p-cal-event="2"], [data-p-cal-event="3"]) .rms-calendar .rms-cal-day .rms-ev .rms-list-time {
+  flex: none;
+  color: var(--text-secondary);
+}
+:root:is([data-p-cal-event="1"], [data-p-cal-event="2"], [data-p-cal-event="3"]) .rms-calendar .rms-cal-day .rms-ev > div:not(:empty) {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+:root:is([data-p-cal-event="1"], [data-p-cal-event="2"], [data-p-cal-event="3"]) .rms-calendar .rms-cal-day .rms-ev:hover {
+  background: var(--hover-fill);
+}
+
+/* 1 가볍게: 모두 글자만. 미팅은 시각 먼저, 할 일은 빈 원, 단계·목표는 작은 마름모 */
+:root[data-p-cal-event="1"] .rms-calendar .rms-cal-day .rms-ev {
+  padding: 1px var(--spacing-4);
+  border-radius: var(--radius-4);
+}
+:root[data-p-cal-event="1"] .rms-calendar .rms-cal-day .rms-ev.is-task::before,
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev.is-task::before {
+  content: "";
+  flex: none;
+  width: calc(10px * var(--ui-scale, 1));
+  height: calc(10px * var(--ui-scale, 1));
+  border: 1.5px solid var(--text-tertiary);
+  border-radius: var(--radius-full);
+}
+:root[data-p-cal-event="1"] .rms-calendar .rms-cal-day .rms-ev:is(.is-phase, .is-milestone, .is-submission)::before {
+  content: "";
+  flex: none;
+  width: calc(7px * var(--ui-scale, 1));
+  height: calc(7px * var(--ui-scale, 1));
+  margin-inline: 1.5px;
+  border-radius: var(--radius-0);
+  background: var(--text-secondary);
+  transform: rotate(45deg);
+}
+
+/* 2 또렷하게: 미팅은 회색 면 칩(시각 굵게), 할 일은 빈 원과 회색 글자 */
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev {
+  padding: var(--spacing-2) var(--spacing-6);
+  border-radius: var(--radius-6);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission) {
+  background: var(--semantic-surface-neutral-secondary);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev.is-meeting .rms-list-time {
+  color: var(--text);
+  font-weight: 700;
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev.is-task .rms-bar-title {
+  color: var(--text-secondary);
+}
+
+/* 3 촘촘하게: 한 줄 막대, 종류는 왼쪽 점(미팅 ●, 할 일 ○, 단계·목표 ■) */
+:root[data-p-cal-event="3"] .rms-calendar .rms-cal-day .rms-ev {
+  min-height: calc(20px * var(--ui-scale, 1));
+  padding: 0 var(--spacing-4);
+  border-radius: var(--radius-4);
+  font-size: var(--typography-caption1-fontSize);
+}
+:root[data-p-cal-event="3"] .rms-calendar .rms-cal-day .rms-ev::before {
+  content: "";
+  flex: none;
+  width: calc(6px * var(--ui-scale, 1));
+  height: calc(6px * var(--ui-scale, 1));
+  border-radius: var(--radius-full);
+  background: var(--text-secondary);
+}
+:root[data-p-cal-event="3"] .rms-calendar .rms-cal-day .rms-ev.is-meeting::before {
+  background: var(--text);
+}
+:root[data-p-cal-event="3"] .rms-calendar .rms-cal-day .rms-ev.is-task::before {
+  border: 1.5px solid var(--text-tertiary);
+  background: transparent;
+}
+:root[data-p-cal-event="3"] .rms-calendar .rms-cal-day .rms-ev:is(.is-phase, .is-milestone, .is-submission)::before {
+  border-radius: var(--radius-0);
+}
+
+/* ── flow-head · 단추 높이(레이어 밖) ────────────────────── */
+:root[data-p-flow-head="3"] .planning-page > .page-header .page-actions [data-slot="button"] {
+  height: calc(32px * var(--ui-scale, 1));
+  min-height: calc(32px * var(--ui-scale, 1));
+  padding-inline: var(--spacing-12);
+  font-size: var(--typography-label1-fontSize);
+}
+
+/* ── phase-row · 단계 줄의 Montage 단추·배지(레이어 밖) ──── */
+/* 1·3: ‘현재 단계로 설정’과 연필은 줄에 올리거나 초점이 들어올 때만 */
+@media (hover: hover) {
+  :root:is([data-p-phase-row="1"], [data-p-phase-row="3"]) .planning-page .phase-card:not(:hover, :focus-within) .phase-card-heading [data-slot="button"] {
+    opacity: 0;
+  }
+}
+:root:is([data-p-phase-row="1"], [data-p-phase-row="3"]) .planning-page .phase-card .status-badge {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+:root[data-p-phase-row="3"] .planning-page .phase-card-heading [data-slot="button"] {
+  height: calc(24px * var(--ui-scale, 1));
+  min-height: calc(24px * var(--ui-scale, 1));
+  font-size: var(--typography-label2-fontSize);
+}
+:root[data-p-phase-row="3"] .planning-page .phase-card-heading [data-size="icon-sm"] {
+  width: calc(24px * var(--ui-scale, 1));
+}
+
+/* ── goal-box · 주요 목표의 추가 단추(레이어 밖) ─────────── */
+:root:is([data-p-goal-box="1"], [data-p-goal-box="3"]) .planning-page .roadmap-goals .section-heading [data-slot="button"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+:root[data-p-goal-box="3"] .planning-page .roadmap-goals .section-heading [data-slot="button"] {
+  height: calc(28px * var(--ui-scale, 1));
+  min-height: calc(28px * var(--ui-scale, 1));
+  font-size: var(--typography-label2-fontSize);
+}
+:root[data-p-goal-box="2"] .planning-page .roadmap-goals .section-heading [data-slot="button"] {
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+/* ── empty · 빈 상태(Montage FallbackView, 레이어 밖) ────── */
+
+/* 1 가볍게: 아이콘 없이 한 문장, 왼쪽 정렬 */
+:root[data-p-empty="1"] .empty-state.empty-state {
+  align-items: flex-start;
+  margin-inline: 0;
+  text-align: start;
+}
+:root[data-p-empty="1"] .empty-state .empty-state-icon {
+  display: none;
+}
+:root[data-p-empty="1"] .empty-state [data-component="fallback-view-content"],
+:root[data-p-empty="1"] .empty-state [data-component="fallback-view-content"] > div {
+  align-items: flex-start;
+  text-align: start;
+}
+:root[data-p-empty="1"] .empty-state [data-role="fallback-view-text-title"] {
+  color: var(--text-secondary);
+  font-size: var(--typography-body1-fontSize);
+  line-height: var(--typography-body1-lineHeight);
+  font-weight: 500;
+}
+:root[data-p-empty="1"] .empty-state [data-component="fallback-view-action-area"] {
+  justify-content: flex-start;
+}
+
+/* 2 또렷하게: 큰 제목, 회색 둥근 아이콘, 넓은 단추 48 */
+:root[data-p-empty="2"] .empty-state .empty-state-icon {
+  width: calc(56px * var(--ui-scale, 1));
+  height: calc(56px * var(--ui-scale, 1));
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--semantic-surface-neutral-secondary);
+  color: var(--text-secondary);
+}
+:root[data-p-empty="2"] .empty-state [data-role="fallback-view-text-title"] {
+  color: var(--text);
+  font-size: var(--typography-heading2-fontSize);
+  line-height: var(--typography-heading2-lineHeight);
+  letter-spacing: var(--typography-heading2-letterSpacing);
+  font-weight: 700;
+}
+:root[data-p-empty="2"] .empty-state [data-component="fallback-view-action-area"] [data-slot="button"] {
+  height: calc(48px * var(--ui-scale, 1));
+  min-height: calc(48px * var(--ui-scale, 1));
+  min-width: calc(200px * var(--ui-scale, 1));
+  border-radius: var(--radius-12);
+  font-size: var(--typography-body1-fontSize);
+  font-weight: 600;
+}
+
+/* 3 촘촘하게: 점선 상자 한 줄에 아이콘·제목·단추를 가로로 */
+:root[data-p-empty="3"] .empty-state.empty-state {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8) var(--spacing-16);
+  margin-inline: 0;
+  padding: var(--spacing-12) var(--spacing-16);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-8);
+  text-align: start;
+}
+:root[data-p-empty="3"] .empty-state [data-component="fallback-view-content"] {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-10);
+  text-align: start;
+}
+:root[data-p-empty="3"] .empty-state [data-component="fallback-view-content"] > div {
+  align-items: flex-start;
+  gap: 0;
+  text-align: start;
+}
+:root[data-p-empty="3"] .empty-state .empty-state-icon {
+  width: calc(28px * var(--ui-scale, 1));
+  height: calc(28px * var(--ui-scale, 1));
+  border-radius: var(--radius-6);
+}
+:root[data-p-empty="3"] .empty-state .empty-state-icon svg {
+  width: calc(16px * var(--ui-scale, 1));
+  height: calc(16px * var(--ui-scale, 1));
+}
+:root[data-p-empty="3"] .empty-state [data-role="fallback-view-text-title"] {
+  font-size: var(--typography-label1-fontSize);
+  line-height: var(--typography-label1-lineHeight);
+  font-weight: 600;
+}
+:root[data-p-empty="3"] .empty-state [data-role="fallback-view-text-description"] {
+  font-size: var(--typography-label2-fontSize);
+  line-height: var(--typography-label2-lineHeight);
+}
+:root[data-p-empty="3"] .empty-state [data-component="fallback-view-action-area"] {
+  margin: 0;
+}
+:root[data-p-empty="3"] .empty-state [data-component="fallback-view-action-area"] [data-slot="button"] {
+  height: calc(32px * var(--ui-scale, 1));
+  min-height: calc(32px * var(--ui-scale, 1));
+  font-size: var(--typography-label1-fontSize);
+}
+
+@layer variants {
+  /* ── flow-head · 연구 흐름 머리와 탭 ─────────────────────── */
+
+  /* 1 가볍게: 설명 대신 투고까지 남은 날만, 탭 아래 긴 선 없이 */
+  :root[data-p-flow-head="1"] .planning-page > [data-slot="tabs"] .margin-tabs-list {
+    border-bottom-color: transparent;
+  }
+  :root[data-p-flow-head="1"] .planning-page > .page-header {
+    margin-bottom: var(--spacing-4);
+  }
+
+  /* 2 또렷하게: 제목 아래 회색 세그먼트(단계·달력) */
+  :root[data-p-flow-head="2"] .planning-page > [data-slot="tabs"] .margin-tabs-list {
+    width: fit-content;
+    min-width: 0;
+    gap: 0;
+    padding: var(--spacing-2);
+    border: 0;
+    border-radius: var(--radius-10);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  :root[data-p-flow-head="2"] .planning-page > [data-slot="tabs"] .margin-tabs-list .margin-tabs-tab {
+    height: calc(36px * var(--ui-scale, 1));
+    padding-inline: var(--spacing-16);
+    border-radius: var(--radius-8);
+    color: var(--text-secondary);
+  }
+  :root[data-p-flow-head="2"] .planning-page > [data-slot="tabs"] .margin-tabs-list .margin-tabs-tab[data-active] {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 700;
+    box-shadow: var(--shadow-s1);
+  }
+  :root[data-p-flow-head="2"] .planning-page > [data-slot="tabs"] [data-slot="tab-indicator"] {
+    display: none;
+  }
+
+  /* 3 촘촘하게: 뒤로·제목·탭·단추를 한 줄에 작게(휴대폰은 쌓음) */
+  @media (min-width: 768px) {
+    :root[data-p-flow-head="3"] .planning-page {
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: var(--spacing-16);
+    }
+    :root[data-p-flow-head="3"] .planning-page > * {
+      grid-column: 1 / -1;
+    }
+    :root[data-p-flow-head="3"] .planning-page > .student-back {
+      grid-row: 1;
+      grid-column: 1;
+      margin: 0;
+    }
+    :root[data-p-flow-head="3"] .planning-page > .page-header {
+      display: contents;
+    }
+    :root[data-p-flow-head="3"] .planning-page > .page-header > .page-heading {
+      display: flex;
+      grid-row: 1;
+      grid-column: 2;
+      align-items: baseline;
+      gap: var(--spacing-8);
+      margin: 0;
+    }
+    :root[data-p-flow-head="3"] .planning-page > .page-header .page-title {
+      font-size: var(--typography-heading2-fontSize);
+      line-height: var(--typography-heading2-lineHeight);
+      letter-spacing: var(--typography-heading2-letterSpacing);
+      white-space: nowrap;
+    }
+    :root[data-p-flow-head="3"] .planning-page > .page-header .page-description {
+      margin: 0;
+      color: var(--text-tertiary);
+      font-size: var(--typography-label2-fontSize);
+      white-space: nowrap;
+    }
+    :root[data-p-flow-head="3"] .planning-page > [data-slot="tabs"] {
+      grid-row: 1;
+      grid-column: 3;
+      margin: 0;
+    }
+    :root[data-p-flow-head="3"] .planning-page > [data-slot="tabs"] .margin-tabs-list {
+      min-width: 0;
+      border-bottom: 0;
+    }
+    :root[data-p-flow-head="3"] .planning-page > [data-slot="tabs"] .margin-tabs-list .margin-tabs-tab {
+      height: calc(36px * var(--ui-scale, 1));
+      font-size: var(--typography-label1-fontSize);
+    }
+    :root[data-p-flow-head="3"] .planning-page > .page-header > .page-actions {
+      grid-row: 1;
+      grid-column: 4;
+      margin: 0;
+    }
+    :root[data-p-flow-head="3"] .planning-page > :is(.page-toolbar, .rms-calendar, .roadmap-sortable, .planning-summary, .experience-panel, .empty-state) {
+      margin-top: var(--spacing-16);
+    }
+  }
+
+  /* ── phase-row · 단계 줄 ───────────────────────────────── */
+  :root:is([data-p-phase-row="1"], [data-p-phase-row="2"], [data-p-phase-row="3"]) .planning-page .phase-card {
+    box-shadow: none;
+  }
+
+  /* 1 가볍게: 카드 없이 줄, 지금 단계만 진하게 */
+  :root[data-p-phase-row="1"] .planning-page .phase-card {
+    padding: var(--spacing-12) 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-0);
+    background: transparent;
+  }
+  /* 1·3: 상태 글자는 제목 바로 옆, 단추는 오른쪽 끝 */
+  :root:is([data-p-phase-row="1"], [data-p-phase-row="3"]) .planning-page .phase-card-heading {
+    gap: var(--spacing-8);
+    margin-bottom: 0;
+  }
+  :root:is([data-p-phase-row="1"], [data-p-phase-row="3"]) .planning-page .phase-card-heading h2 {
+    flex: 0 1 auto;
+  }
+  :root:is([data-p-phase-row="1"], [data-p-phase-row="3"]) .planning-page .phase-card-heading > button:first-of-type {
+    margin-inline-start: auto;
+  }
+  :root[data-p-phase-row="1"] .planning-page .phase-card-heading h2 {
+    color: var(--text-secondary);
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    font-weight: 500;
+  }
+  :root[data-p-phase-row="1"] .planning-page .phase-card.is-current .phase-card-heading h2 {
+    color: var(--text);
+    font-weight: 700;
+  }
+  :root[data-p-phase-row="1"] .planning-page .phase-card-body > p {
+    margin-top: var(--spacing-2);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+
+  /* 2 또렷하게: 지금 단계는 흰 면으로 크게, 나머지는 접힌 회색 줄 */
+  :root[data-p-phase-row="2"] .planning-page .phase-card {
+    padding: var(--spacing-12) var(--spacing-20);
+    border: 1px solid transparent;
+    border-radius: var(--radius-16);
+    background: var(--surface-muted);
+  }
+  :root[data-p-phase-row="2"] .planning-page .phase-card:not(.is-current) :is(.phase-card-body > p, .phase-milestones) {
+    display: none;
+  }
+  :root[data-p-phase-row="2"] .planning-page .phase-card:not(.is-current) .phase-card-heading h2 {
+    color: var(--text-secondary);
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    font-weight: 600;
+  }
+  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current {
+    padding: var(--spacing-20) var(--spacing-24);
+    border-color: var(--line-strong);
+    background: var(--surface);
+  }
+  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current .phase-card-heading h2 {
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    font-weight: 700;
+  }
+  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current .phase-card-body > p {
+    margin-top: var(--spacing-4);
+    color: var(--text-secondary);
+  }
+
+  /* 3 촘촘하게: 번호 붙인 줄 높이 40, 날짜·할 일 수는 오른쪽 */
+  :root[data-p-phase-row="3"] .planning-page .roadmap-sortable .sortable-list {
+    counter-reset: phase;
+    gap: 0;
+  }
+  :root[data-p-phase-row="3"] .planning-page .roadmap-sortable .sortable-row {
+    counter-increment: phase;
+  }
+  :root[data-p-phase-row="3"] .planning-page .phase-card {
+    padding: 0 var(--spacing-8);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-0);
+    background: transparent;
+  }
+  :root[data-p-phase-row="3"] .planning-page .phase-card:hover {
+    background: var(--hover-fill);
+  }
+  :root[data-p-phase-row="3"] .planning-page .phase-card-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--spacing-16);
+    min-height: calc(40px * var(--ui-scale, 1));
+  }
+  :root[data-p-phase-row="3"] .planning-page .phase-card-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  :root[data-p-phase-row="3"] .planning-page .phase-card-heading h2 {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 500;
+  }
+  :root[data-p-phase-row="3"] .planning-page .phase-card-heading h2::before {
+    content: counter(phase, decimal-leading-zero);
+    margin-inline-end: var(--spacing-10);
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  :root[data-p-phase-row="3"] .planning-page .phase-card.is-current .phase-card-heading h2 {
+    font-weight: 700;
+  }
+  :root[data-p-phase-row="3"] .planning-page .phase-card-body > p {
+    flex: none;
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-p-phase-row="3"] .planning-page .phase-milestones {
+    flex-basis: 100%;
+    margin: 0 0 var(--spacing-8);
+  }
+  :root[data-p-phase-row="3"] .planning-page .phase-milestones:empty {
+    display: none;
+  }
+
+  /* ── goal-box · 주요 목표 ──────────────────────────────── */
+  /* 바깥 상자는 셋 다 없애고(상자 안 상자가 되지 않게) 목표 하나하나의 모양을 바꿉니다. */
+  :root:is([data-p-goal-box="1"], [data-p-goal-box="2"], [data-p-goal-box="3"]) .planning-page .roadmap-goals {
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-0);
+    background: transparent;
+  }
+
+  /* 1 가볍게: 구역 제목과 카드 없는 줄(선으로 나눔) */
+  :root[data-p-goal-box="1"] .planning-page .roadmap-goals h2 {
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+    font-weight: 700;
+  }
+  :root[data-p-goal-box="1"] .planning-page .roadmap-goals > p {
+    color: var(--text-tertiary);
+  }
+  :root[data-p-goal-box="1"] .planning-page .milestone-card-body,
+  :root[data-p-goal-box="1"] .planning-page .milestone-card.is-past .milestone-card-body {
+    padding-inline: 0;
+    border-width: 0 0 1px;
+    border-radius: var(--radius-0);
+    background: transparent;
+  }
+
+  /* 2 또렷하게: 굵은 제목 20, 목표는 테두리 없는 회색 면 */
+  :root[data-p-goal-box="2"] .planning-page .roadmap-goals h2 {
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    font-weight: 700;
+  }
+  :root[data-p-goal-box="2"] .planning-page .roadmap-goals > p {
+    padding: var(--spacing-16) var(--spacing-20);
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+  :root[data-p-goal-box="2"] .planning-page .milestone-card-body {
+    border-color: transparent;
+    border-radius: var(--radius-16);
+    background: var(--surface-muted);
+  }
+  :root[data-p-goal-box="2"] .planning-page .milestone-card-body:hover {
+    border-color: transparent;
+    background: var(--hover-fill);
+  }
+  :root[data-p-goal-box="2"] .planning-page .milestone-card-text strong {
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    font-weight: 700;
+  }
+
+  /* 3 촘촘하게: 얇은 머리 줄 아래 목표 한 줄(남은 날 · 이름 · 날짜) */
+  :root[data-p-goal-box="3"] .planning-page .roadmap-goals .section-heading {
+    min-height: calc(36px * var(--ui-scale, 1));
+    margin-bottom: var(--spacing-6);
+    border-bottom: 1px solid var(--line);
+  }
+  :root[data-p-goal-box="3"] .planning-page .roadmap-goals h2 {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 600;
+  }
+  :root[data-p-goal-box="3"] .planning-page .roadmap-goals > p {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label1-fontSize);
+  }
+  :root[data-p-goal-box="3"] .planning-page .milestone-card-body,
+  :root[data-p-goal-box="3"] .planning-page .milestone-card.is-past .milestone-card-body {
+    min-height: calc(36px * var(--ui-scale, 1));
+    padding: var(--spacing-4) var(--spacing-8);
+    border-color: transparent;
+    border-radius: var(--radius-6);
+    background: transparent;
+  }
+  :root[data-p-goal-box="3"] .planning-page .milestone-card-body:hover {
+    background: var(--hover-fill);
+  }
+  :root[data-p-goal-box="3"] .planning-page .milestone-card-text {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-10);
+  }
+  :root[data-p-goal-box="3"] .planning-page .milestone-card-text strong {
+    order: 1;
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 500;
+  }
+  :root[data-p-goal-box="3"] .planning-page .milestone-card-text .milestone-when {
+    order: 0;
+    min-width: 4.5em;
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-p-goal-box="3"] .planning-page .milestone-card-text small:not(.milestone-when) {
+    order: 2;
+  }
+}
