@@ -128,9 +128,6 @@ const TasksHome = lazy(() =>
 const MaterialsPage = lazy(() =>
   import("@/pages/student").then((m) => ({ default: m.MaterialsPage })),
 );
-// 부분 시안 비교 화면. 미리보기·개발 서버에서만 엽니다(src/parts).
-const PartsLab = lazy(() => import("@/parts/PartsLab"));
-const LAB_ENABLED = !configured || import.meta.env.DEV;
 const ReviewDetailPage = lazy(() =>
   import("@/pages/reviews").then((m) => ({ default: m.ReviewDetailPage })),
 );
@@ -193,16 +190,6 @@ function WorkspaceRoutes() {
           element={<LoginPage authenticated={configured} />}
         />
         <Route path="/" element={<RootPage signedIn />} />
-        {LAB_ENABLED && (
-          <Route
-            path="/lab"
-            element={
-              <Suspense fallback={<LoadingState />}>
-                <PartsLab />
-              </Suspense>
-            }
-          />
-        )}
         <Route
           path="/r/new"
           element={
@@ -451,7 +438,6 @@ export function App() {
       />
     );
   if (
-    !(LAB_ENABLED && location.pathname === "/lab") &&
     !/^\/(login|account|r(?:\/[^/]+(?:\/(?:settings|assistant|writing|docs|flow|planning|meetings|feedback|tasks|materials|results|reviews|folders|questions|decisions)(?:\/[^/]+){0,2})?)?|reviews\/[^/]+|schedule\/[^/]+)\/?$/.test(
       location.pathname,
     )

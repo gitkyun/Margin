@@ -29,7 +29,6 @@ import { manuscriptReviewParams } from "@/lib/manuscript-route";
 import { canEditResearch } from "@/lib/review-permissions";
 import { MemoDialog } from "@/pages/docs/MemoDialog";
 import { Hint } from "@/components/ui/hint";
-import { labVersions } from "@/parts/lab-samples";
 import { part } from "@/parts/store";
 
 const materialTypes = MATERIAL_TYPE_LABELS;
@@ -58,11 +57,9 @@ export function MaterialsPage() {
   const current = data.materials.find(
     (item) => item.id === materialId && item.researchId === researchId,
   );
-  const versions = labVersions(
-    data.versions
-      .filter((item) => item.materialId === materialId)
-      .sort((a, b) => b.number - a.number),
-  );
+  const versions = data.versions
+    .filter((item) => item.materialId === materialId)
+    .sort((a, b) => b.number - a.number);
   const selected =
     versions.find(
       (item) => item.id === (params.get("ver") ?? params.get("version")),

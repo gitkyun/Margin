@@ -4,42 +4,10 @@
  * 번호 방향: 1 가볍게(애플) · 2 또렷하게(토스증권) · 3 촘촘하게(작업 공간).
  */
 
-/* 주 단추는 Montage라 레이어 밖에서 덮습니다(meeting-card-head 1 글자 링크 · 3 작은 단추). */
-:root[data-p-meeting-card-head="1"] .hm-meeting-top > .rh-lead-action[data-slot="button"] {
-  height: auto;
-  min-height: 0;
-  padding: var(--spacing-4) 0;
-  background: transparent;
-  color: var(--semantic-foreground-brand-primary);
-}
-:root[data-p-meeting-card-head="1"] .hm-meeting-top > .rh-lead-action[data-slot="button"] > span {
-  font-weight: 600;
-}
-:root[data-p-meeting-card-head="1"] .hm-meeting-top > .rh-lead-action[data-slot="button"] [data-component="with-interaction"] {
-  display: none;
-}
-:root[data-p-meeting-card-head="3"] .hm-meeting-top > .rh-lead-action[data-slot="button"] {
-  height: var(--dimension-32);
-  min-height: var(--dimension-32);
-  padding-inline: var(--spacing-12);
-  border-radius: var(--radius-8);
-}
-:root[data-p-meeting-card-head="3"] .hm-meeting-top > .rh-lead-action[data-slot="button"] > span {
-  font-size: var(--typography-label1-fontSize);
-}
-
 /* prep-list 1: 원형 체크(Montage Checkbox) */
-:root[data-p-prep-list="1"] .hm-carry [data-component="checkbox"] [data-role="checkbox-icon-wrapper"] {
-  border-radius: var(--radius-full);
-}
 
 @layer variants {
   /* ── 홈 머리(home-hero) ─────────────────────────────── */
-  :root[data-p-home-hero="1"] .hm-head h1 {
-    font-size: var(--typography-title2-fontSize);
-    letter-spacing: var(--typography-title2-letterSpacing);
-    line-height: var(--typography-title2-lineHeight);
-  }
   :root[data-p-home-hero="2"] .hm-today {
     color: var(--text);
     font-weight: 600;
@@ -117,13 +85,6 @@
   .hm-progress[data-look="2"] .hm-progress-bar {
     width: calc(40px * var(--ui-scale, 1));
     height: 6px;
-  }
-  :root[data-p-prep-list="3"] .hm-carry li {
-    min-height: calc(34px * var(--ui-scale));
-    padding-block: var(--spacing-4);
-  }
-  :root[data-p-prep-list="3"] .hm-carry-title {
-    font-size: var(--typography-label1-fontSize);
   }
   .hm-carry-kind {
     flex: none;
@@ -259,62 +220,9 @@
   }
 
   /* ── 홈 카드 배치(home-layout) ──────────────────────── */
-  /* 1: 카드 없이 한 열 문서 */
-  :root[data-p-home-layout="1"] .hm-home {
-    max-width: calc(760px * var(--ui-scale));
-    gap: var(--spacing-32);
-  }
-  :root[data-p-home-layout="1"] .hm-home .hm-card {
-    padding-inline: 0;
-    border-radius: var(--radius-0);
-    background: transparent;
-    box-shadow: none;
-  }
-  :root[data-p-home-layout="1"] .hm-home .hm-below {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-32);
-  }
-  :root[data-p-home-layout="1"] .hm-home .hm-below > .hm-card {
-    padding-top: var(--spacing-24);
-    border-top: 1px solid var(--line);
-  }
-  /* 2: 지금 배치 · 그림자 대신 흰 면과 넓은 간격 */
-  :root[data-p-home-layout="2"] .hm-home {
-    gap: var(--spacing-24);
-  }
-  :root[data-p-home-layout="2"] .hm-home .hm-card {
-    box-shadow: none;
-  }
-  :root[data-p-home-layout="2"] .hm-home .hm-below {
-    gap: var(--spacing-24);
-  }
 }
 
 /* 3: 두 열(왼쪽 미팅 카드, 오른쪽 좁은 열에 할 일·보낸 것) · 본문 판이 넓을 때만 */
-@layer variants {
-  @container ia-pane (min-width: 60rem) {
-    :root[data-p-home-layout="3"] .hm-home {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) calc(320px * var(--ui-scale));
-      align-items: start;
-      max-width: calc(1180px * var(--ui-scale));
-    }
-    :root[data-p-home-layout="3"] .hm-home > .hm-head {
-      grid-column: 1 / -1;
-    }
-    :root[data-p-home-layout="3"] .hm-home > .hm-meeting {
-      grid-column: 1;
-    }
-    :root[data-p-home-layout="3"] .hm-home > .hm-below {
-      grid-column: 2;
-      grid-row: 2;
-      grid-template-columns: minmax(0, 1fr);
-    }
-    :root[data-p-home-layout="3"] .hm-home > .hm-below > .hm-card {
-      padding: var(--spacing-20);
-    }
-  }
-}
 
 /* ── 휴대폰 홈 ─────────────────────────────────────────── */
 @layer variants {

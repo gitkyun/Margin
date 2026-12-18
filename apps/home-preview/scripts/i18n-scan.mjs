@@ -21,8 +21,6 @@ const SKIP = [
   /\.test\.tsx?$/,
   /^src\/i18n\//,
   /^src\/lib\/demo\.ts$/,
-  // 부분 시안 비교 화면(/lab)의 검토용 설명. 미리보기·개발 서버에서만 보입니다.
-  /^src\/parts\/registry\.ts$/,
   /^src\/lib\/hangul-search\.ts$/,
   /^src\/lib\/i18n\.ts$/,
 ];

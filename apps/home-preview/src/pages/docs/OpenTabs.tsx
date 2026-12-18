@@ -23,7 +23,6 @@ import {
 } from "@/lib/open-tabs";
 import { flushEditor } from "@/lib/editor-flush";
 import { Button } from "@/components/ui/button";
-import { labTabs } from "@/parts/lab-samples";
 import { part } from "@/parts/store";
 import "./docs.css";
 
@@ -116,7 +115,7 @@ export function DocTabsFrame({
     return () => cancelAnimationFrame(frame);
   }, [researchId, kind, id, headingAnchor]);
 
-  const visible = labTabs(tabs, researchId, data.materials).filter(exists);
+  const visible = tabs.filter(exists);
   const listHref = docsListHref(researchId, user.id);
   function hrefOf(tab: Pick<OpenTab, "kind" | "id" | "page" | "versionId">) {
     const href = `/r/${researchId}/docs/${tab.kind}/${tab.id}`;

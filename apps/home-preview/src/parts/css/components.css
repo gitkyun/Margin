@@ -6,22 +6,6 @@
  */
 
 /* ── 주 단추(btn-primary) · Montage Button solid primary ───────────── */
-:root[data-p-btn-primary="1"] [data-slot="button"][data-variant="default"]:not([data-size^="icon"]) {
-  border-radius: var(--radius-full);
-  font-weight: 500;
-  transition:
-    transform var(--motion-duration-micro) var(--motion-ease-standard),
-    background-color var(--motion-duration-micro) var(--motion-ease-standard);
-}
-:root[data-p-btn-primary="1"] [data-slot="button"][data-variant="default"]:not([data-size^="icon"]) > span {
-  font-weight: 500;
-}
-:root[data-p-btn-primary="1"] [data-slot="button"][data-variant="default"]:not([data-size^="icon"]) > svg {
-  display: none;
-}
-:root[data-p-btn-primary="1"] [data-slot="button"][data-variant="default"]:not([data-size^="icon"]):not(:disabled):active {
-  transform: scale(0.97);
-}
 /* 나란히 놓이는 단추(주·보조·지우기)는 높이와 모서리가 같습니다. 크기마다 값은 --control-* 하나입니다. */
 :root[data-p-btn-primary="2"] [data-slot="button"]:is([data-variant="default"], [data-variant="soft"], [data-variant="destructive"], [data-variant="outline"], [data-variant="secondary"])[data-size="default"] {
   height: var(--control-height);
@@ -44,37 +28,8 @@
 :root[data-p-btn-primary="2"] [data-slot="button"][data-variant="default"]:not([data-size^="icon"]) > span {
   font-weight: 600;
 }
-:root[data-p-btn-primary="3"] [data-slot="button"][data-variant="default"][data-size="default"] {
-  height: var(--dimension-32);
-  min-height: var(--dimension-32);
-  padding-inline: var(--spacing-12);
-  font-size: var(--typography-label1-fontSize);
-}
-:root[data-p-btn-primary="3"] [data-slot="button"][data-variant="default"]:not([data-size^="icon"]) {
-  border-radius: var(--radius-8);
-}
-:root[data-p-btn-primary="3"] [data-slot="button"][data-variant="default"]:not([data-size^="icon"]) > span {
-  font-size: var(--typography-label1-fontSize);
-  font-weight: 600;
-}
 
 /* ── 보조 단추(btn-secondary) · Montage Button outlined·assistive ─────── */
-:root[data-p-btn-secondary="1"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not([data-size^="icon"]) {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text);
-}
-:root[data-p-btn-secondary="1"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not([data-size^="icon"])::before,
-:root[data-p-btn-secondary="1"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not([data-size^="icon"])::after {
-  border-color: transparent;
-  box-shadow: none;
-}
-@media (hover: hover) {
-  :root[data-p-btn-secondary="1"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not([data-size^="icon"]):not(:disabled):hover {
-    background: var(--hover-fill);
-  }
-}
 /* 옅은 파란 단추(soft)도 보조 단추이므로 같은 회색 채움입니다. 파란 단추는 화면의 주요 행동 하나뿐입니다. */
 :root[data-p-btn-secondary="2"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"], [data-variant="soft"]) {
   border-color: transparent;
@@ -93,71 +48,15 @@
 :root[data-p-btn-secondary="2"] [data-slot="button"][data-variant="soft"]:not(:disabled):is(:hover, :active) {
   background: var(--semantic-surface-neutral-strong);
 }
-:root[data-p-btn-secondary="3"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"])[data-size="default"] {
-  height: var(--dimension-32);
-  min-height: var(--dimension-32);
-  padding-inline: var(--spacing-10);
-}
-:root[data-p-btn-secondary="3"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not([data-size^="icon"]) {
-  border-radius: var(--radius-8);
-}
-:root[data-p-btn-secondary="3"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not([data-size^="icon"]) > span {
-  font-size: var(--typography-label1-fontSize);
-}
 
 /* ── 글자 단추(btn-text) · Montage TextButton primary ────────────── */
 :root[data-p-btn-text="1"] [data-slot="button"][data-variant="link"] {
   color: var(--text-secondary);
 }
-:root[data-p-btn-text="3"] [data-slot="button"][data-variant="link"] {
-  color: var(--text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
 /* ── 상태 표시(badge) · Montage ContentBadge ─────────────────────── */
-:root[data-p-badge="1"] .ds-badge {
-  padding-inline: 0;
-  background: transparent;
-  color: var(--text-secondary);
-}
-:root[data-p-badge="2"] .ds-badge:not([data-tone="neutral"]) {
-  gap: var(--spacing-6);
-  padding-inline: 0;
-  background: transparent;
-}
-:root[data-p-badge="2"] .ds-badge:not([data-tone="neutral"])::before {
-  content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: currentColor;
-}
-:root[data-p-badge="2"] .ds-badge[data-tone="neutral"] {
-  background: var(--semantic-surface-neutral-secondary);
-  color: var(--text-secondary);
-}
-:root[data-p-badge="3"] .ds-badge {
-  height: calc(20px * var(--ui-scale));
-  padding-inline: var(--spacing-6);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-6);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: var(--typography-caption1-fontSize);
-}
 
 /* ── 찾기·입력 칸(input) · Montage SearchField(테두리는 바깥 상자의 안쪽 그림자) ── */
-:root[data-p-input="1"] [data-component="search-field"] {
-  border-bottom: 1px solid var(--line);
-  border-radius: var(--radius-0);
-  background: transparent;
-  box-shadow: none;
-}
-:root[data-p-input="1"] [data-component="search-field"]:focus-within {
-  border-bottom-color: var(--text);
-}
 /* 찾기·한 줄·여러 줄·고르기 칸이 모두 같은 회색 채움이고, 초점이 오면 흰 바탕과 파란 테두리로 바뀝니다. 오류 칸은 Montage의 빨간 선을 남깁니다. */
 :root[data-p-input="2"] :is([data-component="search-field"], [data-component="text-field"], [data-component="text-area"], .rms-choice) {
   border-radius: var(--radius-control);
@@ -175,46 +74,10 @@
   outline-offset: -2px;
   background: var(--surface);
 }
-:root[data-p-input="3"] [data-component="search-field"] {
-  height: var(--dimension-32);
-  min-height: var(--dimension-32);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-8);
-  background: var(--surface);
-  box-shadow: none;
-}
-:root[data-p-input="3"] [data-component="search-field"] input {
-  font-size: var(--typography-label1-fontSize);
-}
 
 /* ── 체크 칸(checkbox) · Montage Checkbox ───────────────────────── */
-:root[data-p-checkbox="1"] [data-component="checkbox"] [data-role="checkbox-icon-wrapper"] {
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-full);
-}
-:root[data-p-checkbox="2"] [data-component="checkbox"] [data-role="checkbox-icon-wrapper"] {
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-6);
-}
-:root[data-p-checkbox="2"] [data-component="checkbox"][aria-checked="false"] [data-role="checkbox-icon-wrapper"] {
-  border-color: var(--line-strong);
-}
-:root[data-p-checkbox="3"] [data-component="checkbox"] [data-role="checkbox-icon-wrapper"] {
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-4);
-}
 
 /* ── 더보기 메뉴(menu) · Montage Menu 목록 ──────────────────────── */
-:root[data-p-menu="1"] [role="menu"] [data-role="list-cell-leading-content"] {
-  display: none;
-}
-:root[data-p-menu="1"] [role="menu"] > [role="menuitem"] {
-  min-height: calc(36px * var(--ui-scale));
-  padding-block: var(--spacing-6);
-}
 :root[data-p-menu="2"] [role="menu"] > [role="menuitem"] {
   min-height: calc(44px * var(--ui-scale));
 }
@@ -222,38 +85,13 @@
   font-size: var(--typography-body2-fontSize);
   font-weight: 500;
 }
-:root[data-p-menu="3"] [role="menu"] > [role="menuitem"] {
-  min-height: calc(30px * var(--ui-scale));
-  padding-block: var(--spacing-4);
-}
-:root[data-p-menu="3"] [role="menu"] [data-role="list-text-content"] {
-  font-size: var(--typography-label2-fontSize);
-}
 
 /* ── 만들기 창(dialog) · Montage ModalContainer(넓은 화면의 가운데 창) ── */
 @media (min-width: 768px) {
-  :root[data-p-dialog="1"] [data-slot="dialog-content"]:has(.margin-dialog) {
-    --margin-dialog-max-width: calc(400px * var(--ui-scale));
-    align-self: flex-start;
-    margin-top: 14vh;
-  }
   :root[data-p-dialog="2"] [data-slot="dialog-content"]:has(.margin-dialog) .margin-dialog-header h2 {
     font-size: var(--typography-title3-fontSize);
     line-height: var(--typography-title3-lineHeight);
     letter-spacing: var(--typography-title3-letterSpacing);
-  }
-  :root[data-p-dialog="3"] [data-slot="dialog-content"]:has(.margin-dialog) {
-    --margin-dialog-max-width: calc(440px * var(--ui-scale));
-    position: fixed;
-    inset: 0 0 0 auto;
-    width: calc(440px * var(--ui-scale));
-    height: 100dvh;
-    max-height: none;
-    margin: 0;
-    border-radius: var(--radius-0);
-  }
-  :root[data-p-dialog="3"] body:has([data-slot="dialog-content"] .margin-dialog) .glass-overlay-dimmer {
-    background: transparent;
   }
 }
 
@@ -266,32 +104,6 @@
   margin-inline: auto;
   padding: var(--spacing-10) var(--spacing-20);
   border-radius: var(--radius-full);
-}
-:root[data-p-toast="2"] [data-sonner-toast][data-styled="true"].margin-toast {
-  padding: var(--spacing-14) var(--spacing-16);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-16);
-  background: var(--surface);
-  box-shadow: var(--shadow-pop);
-  color: var(--text);
-}
-:root[data-p-toast="2"] .margin-toast[data-sonner-toast][data-styled="true"] [data-description] {
-  color: var(--text-secondary);
-}
-:root[data-p-toast="2"] .margin-toast[data-sonner-toast][data-styled="true"] [data-button] {
-  color: var(--semantic-foreground-brand-primary);
-  font-weight: 600;
-}
-:root[data-p-toast="2"] .margin-toast[data-sonner-toast][data-type="info"] [data-icon] {
-  color: var(--semantic-foreground-brand-primary);
-}
-:root[data-p-toast="3"] [data-sonner-toast][data-styled="true"].margin-toast {
-  padding: var(--spacing-8) var(--spacing-12);
-  border-radius: var(--radius-8);
-  font-size: var(--typography-label1-fontSize);
-}
-:root[data-p-toast="3"] .margin-toast[data-sonner-toast][data-styled="true"] [data-description] {
-  display: none;
 }
 
 /* ── 스위치(switch) · Montage Switch(손잡이 자리를 크기에 맞춰 다시 셈) ── */
@@ -313,10 +125,6 @@
 :root[data-p-switch] [role="switch"][aria-checked="false"] [data-role="switch-knob"] {
   margin-left: 0;
 }
-:root[data-p-switch="1"] [role="switch"] {
-  --_sw-w: 51px;
-  --_sw-h: 31px;
-}
 :root[data-p-switch="2"] [role="switch"] {
   --_sw-w: 44px;
   --_sw-h: 26px;
@@ -324,49 +132,8 @@
 :root[data-p-switch="2"] [role="switch"][aria-checked="false"] {
   background: var(--line-strong);
 }
-:root[data-p-switch="3"] [role="switch"] {
-  --_sw-w: 36px;
-  --_sw-h: 20px;
-}
 
 /* ── 도움말 말풍선(tooltip) · Montage Tooltip(.margin-hint) ───────── */
-:root[data-p-tooltip] .margin-hint [data-component="popper-arrow"] {
-  display: none;
-}
-:root[data-p-tooltip="1"] .margin-hint [data-role="tooltip-content"] {
-  padding: var(--spacing-4) var(--spacing-8);
-  border-radius: var(--radius-6);
-  background: var(--semantic-surface-neutral-inverse);
-  color: var(--semantic-foreground-neutral-inverse);
-}
-:root[data-p-tooltip="1"] .margin-hint [data-role="tooltip-content-text"] {
-  font-size: var(--typography-caption1-fontSize);
-  font-weight: 500;
-}
-:root[data-p-tooltip="2"] .margin-hint [data-role="tooltip-content"] {
-  padding: var(--spacing-8) var(--spacing-12);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-10);
-  background: var(--surface);
-  box-shadow: var(--shadow-pop);
-  color: var(--text);
-}
-:root[data-p-tooltip="2"] .margin-hint [data-role="tooltip-content-text"] {
-  color: var(--text);
-  font-weight: 600;
-}
-:root[data-p-tooltip="3"] .margin-hint [data-role="tooltip-content"] {
-  padding: var(--spacing-2) var(--spacing-6);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-4);
-  background: var(--surface);
-  box-shadow: none;
-  color: var(--text);
-}
-:root[data-p-tooltip="3"] .margin-hint [data-role="tooltip-content-text"] {
-  color: var(--text);
-  font-size: var(--typography-caption1-fontSize);
-}
 
 /* 높이가 44로 커진 고르기 칸의 글자를 가운데에 둡니다. */
 :root[data-p-input="2"] .rms-choice [data-role="select-values"] {
@@ -404,59 +171,8 @@
   :root[data-p-btn-text="1"] :is(.hm-more, .hm-stage-link, .rh-text-link, .folder-all, .text-link):hover {
     color: var(--text);
   }
-  :root[data-p-btn-text="2"] :is(.hm-more, .hm-stage-link, .rh-text-link, .folder-all, .text-link) {
-    color: var(--semantic-foreground-brand-primary);
-    font-weight: 600;
-  }
-  :root[data-p-btn-text="3"] :is(.hm-more, .hm-stage-link, .rh-text-link, .folder-all, .text-link) {
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 3px;
-  }
-  :root[data-p-btn-text="3"] :is(.hm-more, .hm-stage-link, .rh-text-link, .folder-all, .text-link) > svg {
-    display: none;
-  }
 
   /* ── 밑줄 탭(tabs) · .margin-tabs ───────────────────────────── */
-  :root[data-p-tabs="1"] .margin-tabs-list [data-slot="tab-indicator"] {
-    display: none;
-  }
-  :root[data-p-tabs="1"] .margin-tabs-list {
-    border-bottom: 0;
-  }
-  :root[data-p-tabs="1"] .margin-tabs-list [data-slot="tabs-tab"] {
-    color: var(--text-tertiary);
-    font-weight: 600;
-  }
-  :root[data-p-tabs="1"] .margin-tabs-list [data-slot="tabs-tab"][data-active] {
-    color: var(--text);
-    font-weight: 700;
-  }
-  :root[data-p-tabs="2"] .margin-tabs-list {
-    border-bottom: 0;
-  }
-  :root[data-p-tabs="2"] .margin-tabs-list [data-slot="tab-indicator"] {
-    height: 2px;
-    background: var(--text);
-  }
-  :root[data-p-tabs="2"] .margin-tabs-list [data-slot="tabs-tab"][data-active] {
-    color: var(--text);
-    font-weight: 700;
-  }
-  :root[data-p-tabs="3"] .margin-tabs-list {
-    gap: var(--spacing-12);
-    border-bottom: 1px solid var(--line);
-  }
-  :root[data-p-tabs="3"] .margin-tabs-list [data-slot="tabs-tab"] {
-    height: calc(34px * var(--ui-scale));
-    font-size: var(--typography-label2-fontSize);
-  }
-  :root[data-p-tabs="3"] .margin-tabs-list [data-slot="tab-indicator"] {
-    height: 2px;
-    background: var(--text);
-  }
 
   /* ── 세그먼트(segment) · .ds-segmented(유리 렌즈 대신 단색) ──────── */
   :root[data-p-segment] .ds-segmented-lens,
@@ -468,18 +184,6 @@
   }
   :root[data-p-segment] .ds-segmented-item[aria-checked="true"] {
     color: var(--text);
-  }
-  :root[data-p-segment="1"] .ds-segmented {
-    background: transparent;
-    box-shadow: none;
-  }
-  :root[data-p-segment="1"] .ds-segmented-lens,
-  :root[data-p-segment="1"] .ds-segmented[data-traveling] .ds-segmented-lens {
-    background-color: var(--navigation-selected-fill);
-    box-shadow: none;
-  }
-  :root[data-p-segment="1"] .ds-segmented-item[aria-checked="true"] {
-    font-weight: 600;
   }
   :root[data-p-segment="2"] .ds-segmented {
     background: var(--control-fill);
@@ -496,68 +200,8 @@
   :root[data-p-segment="2"] .ds-segmented-item[aria-checked="true"] {
     font-weight: 700;
   }
-  :root[data-p-segment="3"] .ds-segmented {
-    --_h: var(--dimension-32);
-    --_pad: var(--spacing-2);
-    --_radius: var(--radius-8);
-    --_item-radius: var(--radius-6);
-    background: transparent;
-    box-shadow: none;
-    outline: 1px solid var(--line);
-    outline-offset: -1px;
-  }
-  :root[data-p-segment="3"] .ds-segmented-lens,
-  :root[data-p-segment="3"] .ds-segmented[data-traveling] .ds-segmented-lens {
-    background-color: var(--navigation-selected-fill);
-    box-shadow: none;
-  }
-  :root[data-p-segment="3"] .ds-segmented-item {
-    min-width: 0;
-    padding-inline: var(--spacing-12);
-    font-size: var(--typography-label2-fontSize);
-  }
-  :root[data-p-segment="3"] .ds-segmented-item[aria-checked="true"] {
-    font-weight: 600;
-  }
 
   /* ── 카드 면(card) · 본문 안의 흰 카드 ─────────────────────────── */
-  :root[data-p-card] .workspace-content .workspace-paper {
-    box-shadow: none;
-  }
-  :root[data-p-card="1"] .workspace-content .workspace-paper {
-    border-top: 1px solid var(--line);
-    border-radius: var(--radius-0);
-    background: transparent;
-  }
-  :root[data-p-card="3"] .workspace-content .workspace-paper {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-10);
-  }
 
   /* ── 구역 제목(section-title) · 홈 카드와 칸의 제목 ─────────────── */
-  :root[data-p-section-title="1"] :is(.hm-mini-head h2, .hm-col-head h3) {
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    font-weight: 600;
-  }
-  :root[data-p-section-title="2"] :is(.hm-mini-head h2, .hm-col-head h3) {
-    font-size: var(--typography-heading2-fontSize);
-    line-height: var(--typography-heading2-lineHeight);
-    letter-spacing: var(--typography-heading2-letterSpacing);
-    font-weight: 700;
-  }
-  :root[data-p-section-title="2"] .hm-mini-count {
-    color: var(--text);
-  }
-  :root[data-p-section-title="3"] :is(.hm-mini-head h2, .hm-col-head h3) {
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    font-weight: 700;
-  }
-  :root[data-p-section-title="3"] :is(.hm-mini-head, .hm-col-head) {
-    min-height: calc(28px * var(--ui-scale));
-  }
 }

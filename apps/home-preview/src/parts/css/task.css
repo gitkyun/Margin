@@ -27,15 +27,6 @@
   background: var(--text);
   color: var(--surface);
 }
-/* task-tools 3: 도구 단추 높이 28, 글자 13 */
-:root[data-p-task-tools="3"] .tasks-tools .tasks-tool-btn[data-slot="button"] {
-  height: calc(28px * var(--ui-scale, 1));
-  min-height: calc(28px * var(--ui-scale, 1));
-  font-size: var(--typography-label2-fontSize);
-}
-:root[data-p-task-tools="3"] .tasks-tools .tasks-tool-btn[data-size="icon-sm"] {
-  width: calc(28px * var(--ui-scale, 1));
-}
 
 /* quick-add 2: ‘추가’ 단추를 칸 높이에 맞춤 */
 :root[data-p-quick-add="2"] .task-quick-add-field [data-slot="button"] {
@@ -62,68 +53,7 @@
   font-weight: 600;
   text-align: end;
 }
-
-/* task-detail 3: 날짜 칸도 칩 높이로 */
-:root[data-p-task-detail="3"] .item-detail[data-look="3"] .item-detail-date > div {
-  min-height: calc(28px * var(--ui-scale, 1));
-  height: calc(28px * var(--ui-scale, 1));
-  padding-block: 0;
-}
-
-/* task-detail 1: 날짜도 테두리 없는 글자처럼(올리면 회색 면) */
-:root[data-p-task-detail="1"] .item-detail[data-look="1"] .item-detail-date > div {
-  height: calc(32px * var(--ui-scale, 1));
-  min-height: calc(32px * var(--ui-scale, 1));
-  box-shadow: none;
-  background: transparent;
-}
-:root[data-p-task-detail="1"] .item-detail[data-look="1"] .item-detail-date > div:hover {
-  background: var(--hover-fill);
-}
-:root[data-p-task-detail="1"] .item-detail[data-look="1"] .item-detail-date input {
-  font-weight: 600;
-}
-
-/* finished 2: 펼치기 화살표를 오른쪽 끝으로 */
-:root[data-p-finished="2"] .tasks-finished-toggle[data-slot="button"] {
-  width: 100%;
-  height: calc(44px * var(--ui-scale, 1));
-  min-height: calc(44px * var(--ui-scale, 1));
-  margin-inline: 0;
-  padding-inline: 0;
-  justify-content: flex-start;
-  color: var(--text);
-  font-size: var(--typography-headline2-fontSize);
-  font-weight: 700;
-}
 /* 화살표·글자·개수가 Montage 이름 상자(span) 하나에 들어가므로 그 상자를 한 줄로 */
-:root:is([data-p-finished="2"], [data-p-finished="3"]) .tasks-finished-toggle[data-slot="button"] > span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-4);
-}
-:root[data-p-finished="2"] .tasks-finished-toggle[data-slot="button"] > span {
-  flex: 1 1 auto;
-  gap: 0;
-  color: var(--text);
-  font-size: var(--typography-headline1-fontSize);
-  line-height: var(--typography-headline1-lineHeight);
-  letter-spacing: var(--typography-headline1-letterSpacing);
-  font-weight: 700;
-}
-:root[data-p-finished="3"] .tasks-finished-toggle[data-slot="button"] > span {
-  font-size: var(--typography-label2-fontSize);
-}
-:root[data-p-finished="2"] .tasks-finished-toggle[data-slot="button"] > span > svg {
-  order: 2;
-  margin-inline-start: auto;
-  color: var(--text-tertiary);
-}
-:root[data-p-finished="3"] .tasks-finished-toggle[data-slot="button"] {
-  height: calc(28px * var(--ui-scale, 1));
-  min-height: calc(28px * var(--ui-scale, 1));
-  font-size: var(--typography-label2-fontSize);
-}
 
 @layer variants {
   /* ── task-row · 할 일 줄(전체 할 일 화면) ─────────────────── */
@@ -190,131 +120,17 @@
     margin-inline-end: calc(24px * var(--ui-scale) + var(--spacing-10));
   }
 
-  /* 2 또렷하게: 제목 16 굵게, 아래 회색 한 줄, 줄 높이 넉넉히 */
-  :root[data-p-task-row="2"] .tasks-home .task-line {
-    gap: var(--spacing-12);
-    padding-block: var(--spacing-14);
-    border-radius: var(--radius-12);
-  }
-  :root[data-p-task-row="2"] .tasks-home .task-line-check,
-  :root[data-p-task-row="2"] .tasks-home .task-feedback-lead {
-    margin-top: var(--spacing-2);
-  }
-  :root[data-p-task-row="2"] .tasks-home .task-line-text {
-    gap: var(--spacing-4);
-  }
-  :root[data-p-task-row="2"] .tasks-home .task-line-text strong {
-    font-size: var(--typography-body1-fontSize);
-    line-height: var(--typography-body1-lineHeight);
-    letter-spacing: var(--typography-body1-letterSpacing);
-    font-weight: 600;
-  }
-  :root[data-p-task-row="2"] .tasks-home .task-line-meta {
-    overflow: hidden;
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  :root[data-p-task-row="2"] .tasks-home .task-line-badge {
-    font-size: var(--typography-label1-fontSize);
-  }
-
   /* 3 촘촘하게: 표. 제목 · 미팅 · 기한 열을 맞추고 줄 높이 36 */
-  :root[data-p-task-row="3"] .tasks-home .task-line {
-    align-items: center;
-    gap: var(--spacing-8);
-    min-height: calc(36px * var(--ui-scale, 1));
-    padding-block: var(--spacing-6);
-    border-radius: var(--radius-6);
-  }
-  :root[data-p-task-row="3"] .tasks-home .task-line-check,
-  :root[data-p-task-row="3"] .tasks-home .task-feedback-lead {
-    margin-top: 0;
-  }
-  :root[data-p-task-row="3"] .tasks-home .task-line-text {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--spacing-12);
-    min-height: 0;
-  }
-  :root[data-p-task-row="3"] .tasks-home .task-line-text > strong {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  :root[data-p-task-row="3"] .tasks-home .task-line-title,
-  :root[data-p-task-row="3"] .tasks-home .task-line-feedback .task-line-text strong {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  :root[data-p-task-row="3"] .tasks-home .task-line-text > .task-line-meta {
-    flex: 0 1 auto;
-    max-width: 16rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  :root[data-p-task-row="3"] .tasks-home .task-line-cols {
-    display: grid;
-    flex: none;
-    grid-template-columns: 9rem 8rem;
-    column-gap: var(--spacing-16);
-    align-items: center;
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  :root[data-p-task-row="3"] .tasks-home .task-line-col-source {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  :root[data-p-task-row="3"] .tasks-home .task-line-col-due {
-    text-align: end;
-  }
-  :root[data-p-task-row="3"] .tasks-home .task-line-badge {
-    font-size: var(--typography-label2-fontSize);
-  }
-  @container tasks (width < 36rem) {
-    :root[data-p-task-row="3"] .tasks-home .task-line-cols {
-      grid-template-columns: 8rem;
-    }
-    :root[data-p-task-row="3"] .tasks-home .task-line-col-source {
-      display: none;
-    }
-    :root[data-p-task-row="3"] .tasks-home .task-line-text > .task-line-meta {
-      display: none;
-    }
-  }
 
   /* ── due · 기한 표시(할 일 줄 어디서나) ───────────────────── */
-  :root[data-p-due="2"] .task-line-due[data-soon] {
-    color: var(--text);
-    font-weight: 600;
-  }
   :root[data-p-due="1"] .task-line-due[data-soon] {
     color: var(--text);
   }
-  :root:is([data-p-due="1"], [data-p-due="2"], [data-p-due="3"]) .task-line-overdue {
+  :root:is([data-p-due="1"]) .task-line-overdue {
     font-weight: 600;
-  }
-  :root[data-p-due="3"] :is(.task-line-due, .task-line-overdue) {
-    font-variant-numeric: tabular-nums;
   }
 
   /* ── priority · 우선순위(할 일 줄 어디서나) ───────────────── */
-  :root[data-p-priority="1"] .task-line-text strong[data-priority="high"] {
-    font-weight: 700;
-  }
   .task-line-bang {
     margin-inline-end: var(--spacing-4);
     color: var(--text);
@@ -328,93 +144,10 @@
   }
 
   /* ── task-group · 묶음 머리 ─────────────────────────────── */
-
-  /* 1 가볍게: 작은 회색 머리, 구분선 없이 여백으로 */
-  :root[data-p-task-group="1"] .tasks-home .tasks-group + .tasks-group {
-    margin-top: var(--spacing-24);
-    padding-top: 0;
-    border-top: 0;
-  }
-  :root[data-p-task-group="1"] .tasks-home .tasks-group h2 {
-    margin-bottom: var(--spacing-4);
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    font-weight: 600;
-  }
-  :root[data-p-task-group="1"] .tasks-home .tasks-group h2 span {
-    color: var(--text-tertiary);
-    font-weight: 500;
-  }
-
-  /* 2 또렷하게: 굵은 머리와 개수, 묶음 사이 넓게 */
-  :root[data-p-task-group="2"] .tasks-home .tasks-group + .tasks-group {
-    margin-top: var(--spacing-32);
-    padding-top: 0;
-    border-top: 0;
-  }
-  :root[data-p-task-group="2"] .tasks-home .tasks-group h2 {
-    gap: var(--spacing-8);
-    margin-bottom: var(--spacing-8);
-    color: var(--text);
-    font-size: var(--typography-headline1-fontSize);
-    line-height: var(--typography-headline1-lineHeight);
-    letter-spacing: var(--typography-headline1-letterSpacing);
-    font-weight: 700;
-  }
-  :root[data-p-task-group="2"] .tasks-home .tasks-group h2 span {
-    color: var(--text-tertiary);
-    font-weight: 600;
-  }
-
-  /* 3 촘촘하게: 얇은 머리 줄이 스크롤해도 위에 붙음 */
-  :root[data-p-task-group="3"] .tasks-home .tasks-groups {
-    padding-top: var(--spacing-8);
-  }
-  :root[data-p-task-group="3"] .tasks-home .tasks-group + .tasks-group {
-    margin-top: var(--spacing-8);
-    padding-top: 0;
-    border-top: 0;
-  }
   /* 붙는 자리: 본문(main)이 스크롤되는 넓은 화면에서는 main의 위 여백만큼 올리고,
      문서가 스크롤되는 휴대폰에서는 상단 막대 아래에 붙입니다(reference.css 2-1 본문 여백과 같은 값). */
-  :root[data-p-task-group="3"] .tasks-home .tasks-group h2 {
-    position: sticky;
-    top: calc(-1 * (var(--spacing-24) + var(--spacing-4)));
-    z-index: var(--z-raised);
-    align-items: center;
-    min-height: calc(32px * var(--ui-scale, 1));
-    margin: 0 0 var(--spacing-2);
-    border-bottom: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
-    font-weight: 600;
-  }
-  @media (max-width: 991px) {
-    :root[data-p-task-group="3"] .tasks-home .tasks-group h2 {
-      top: calc(-1 * var(--spacing-20));
-    }
-  }
-  @media (max-width: 767px) {
-    :root[data-p-task-group="3"] .tasks-home .tasks-group h2 {
-      top: var(--ia-topbar-height);
-    }
-  }
-  :root[data-p-task-group="3"] .tasks-home .tasks-group h2 span {
-    color: var(--text-tertiary);
-    font-weight: 500;
-  }
 
   /* ── task-tools · 탭 옆 도구 줄 ─────────────────────────── */
-
-  /* 1 가볍게: 도구는 아이콘만(이름은 올리면 보임) */
-  :root[data-p-task-tools="1"] .tasks-tools {
-    gap: var(--spacing-2);
-  }
 
   /* 2 또렷하게: 보기·필터를 탭 아래 회색 칩 줄로 */
   :root[data-p-task-tools="2"] .tasks-tabs-bar {
@@ -446,34 +179,6 @@
   }
 
   /* 3 촘촘하게: 탭에 남은 개수, 탭·도구 높이를 낮게 */
-  @container tasks (width > 42.5rem) {
-    :root[data-p-task-tools="3"] .tasks-tabs-bar {
-      align-items: center;
-    }
-  }
-  :root[data-p-task-tools="3"] .tasks-tabs-bar .margin-tabs .margin-tabs-list .margin-tabs-tab {
-    height: calc(36px * var(--ui-scale, 1));
-    font-size: var(--typography-label1-fontSize);
-  }
-  :root[data-p-task-tools="3"] .tasks-tabs-bar .margin-tabs-list {
-    gap: var(--spacing-16);
-  }
-  :root[data-p-task-tools="3"] .tasks-tabs-bar .margin-tab-count {
-    margin-inline-start: var(--spacing-4);
-    color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-  :root[data-p-task-tools="3"] .tasks-tools {
-    gap: var(--spacing-4);
-    padding-bottom: 0;
-  }
-  :root[data-p-task-tools="3"] .tasks-tools .tasks-quiet-select {
-    min-height: calc(28px * var(--ui-scale, 1));
-    padding-block: 0;
-    font-size: var(--typography-label2-fontSize);
-  }
 
   /* ── quick-add · 할 일 추가 줄 ──────────────────────────── */
   .task-quick-add-field {
@@ -901,37 +606,5 @@
     margin-inline-start: var(--spacing-8);
     color: var(--text-tertiary);
     font-variant-numeric: tabular-nums;
-  }
-
-  /* 1 가볍게: 펼쳐 둔 회색 줄(줄 긋기), 위 선 없이 */
-  :root[data-p-finished="1"] .tasks-home .tasks-finished {
-    margin-top: var(--spacing-24);
-    padding-top: 0;
-    border-top: 0;
-  }
-  :root[data-p-finished="1"] .tasks-home .tasks-finished-toggle {
-    color: var(--text-tertiary);
-  }
-  :root[data-p-finished="1"] .tasks-home .tasks-finished .task-line-meta {
-    color: var(--text-tertiary);
-  }
-
-  /* 2 또렷하게: 다른 묶음과 같은 굵은 머리, 펼치기는 오른쪽 */
-  :root[data-p-finished="2"] .tasks-home .tasks-finished {
-    margin-top: var(--spacing-24);
-    padding-top: var(--spacing-8);
-    border-top: 1px solid var(--line);
-  }
-
-  /* 3 촘촘하게: 접힌 한 줄 ‘오늘 끝냄 1’, 높이 28 */
-  :root[data-p-finished="3"] .tasks-home .tasks-finished {
-    margin-top: var(--spacing-8);
-    padding-top: var(--spacing-4);
-  }
-  :root[data-p-finished="3"] .tasks-finished-count {
-    padding: 0 var(--spacing-6);
-    border-radius: var(--radius-full);
-    background: var(--semantic-surface-neutral-secondary);
-    color: var(--text-secondary);
   }
 }

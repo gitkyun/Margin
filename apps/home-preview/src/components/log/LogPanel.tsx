@@ -27,7 +27,6 @@ import {
 } from "@/lib/domain";
 import type { DetailHistoryState } from "@/lib/item-detail";
 import "@/components/tasks/tasks.css";
-import { labDecisions } from "@/parts/lab-samples";
 import { part } from "@/parts/store";
 import "./log.css";
 
@@ -218,7 +217,7 @@ function Decisions({
 }) {
   const { data, save } = useWorkspace();
   const entries = decisionLog(
-    labDecisions(data.decisions, data.meetings, researchId),
+    data.decisions,
     data.meetings,
     researchId,
   );

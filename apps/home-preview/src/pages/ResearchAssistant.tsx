@@ -150,7 +150,6 @@ import AIPrompt, { type PromptCommand } from "@/components/kokonut/ai-prompt";
 import AIInputSearch from "@/components/kokonut/ai-input-search";
 import AIVoice from "@/components/kokonut/ai-voice";
 import { COMPOSER_COMMANDS } from "@/components/ai/ComposerCommands";
-import { LAB_MODELS, labAsks, labConversations } from "@/parts/lab-samples";
 import { part } from "@/parts/store";
 
 const clockLabel = (sec: number) =>
@@ -1528,9 +1527,6 @@ export function ResearchAssistant({
   // 'AI 사용 불가' 공용 상태(QA-44): 다른 AI 자리와 같은 판단·문구를 씁니다.
   const unavailableReason = aiUnavailableReason(mode, aiNotConfigured);
   const unavailable = !!unavailableReason;
-  // 비교 화면(/lab)은 체험 모드라 도우미가 꺼져 있습니다. 시안을 볼 수 있게 켜진 모습만 그리고, 보내기는 아래 send가 그대로 막습니다.
-  const labLook = unavailable && labAsks("assistant-start", "composer");
-  const shownUnavailable = unavailable && !labLook;
   // 사이드 창: '지금 보는 기록'을 근거 칩으로 저절로 놓습니다(IA v2 06 §2.2).
   // 화면을 옮기면 앞 화면의 칩을 새 대상으로 바꾸고, ×로 뺀 대상은 이 창을 연 동안 다시 놓지 않습니다.
   const viewing = viewingContext(
@@ -1562,9 +1558,7 @@ export function ResearchAssistant({
     : GENERIC_STARTERS.map((prompt) => ({ id: prompt, label: prompt, prompt }));
   const startLook = part("assistant-start");
   const composerLook = part("composer");
-  const recentConversations = (
-    labLook && !conversations.length ? labConversations(researchId) : conversations
-  ).slice(0, 3);
+  const recentConversations = conversations.slice(0, 3);
   // 답 아래 [글로 저장]·[이 글에 넣기](06 §2.4)
   const [draftSource, setDraftSource] = useState<DraftSource | null>(null);
   // 답 아래 [할 일 추가](06 §2.4): 펼친 답(createdAt)과 지금 추가하는 줄
@@ -1713,7 +1707,7 @@ export function ResearchAssistant({
     setDrafting(false);
   }, [researchId]);
 
-  const models = labLook ? LAB_MODELS : (caps.data?.models ?? []);
+  const models = caps.data?.models ?? [];
   const selectedModelInfo = models.find((item) => item.id === selection.model);
   const retiredModelFallback =
     !!model &&
@@ -1859,10 +1853,10 @@ export function ResearchAssistant({
                   </ul>
                 </section>
               )}
-              {!!startLook && startLook !== 1 && !shownUnavailable && (
+              {!!startLook && startLook !== 1 && !unavailable && (
                 <h3 className="assistant-prompts-title">{t("이렇게 물어볼 수 있어요")}</h3>
               )}
-              {!shownUnavailable && (
+              {!unavailable && (
                 <div
                   className="assistant-prompts"
                   role="list"
@@ -2116,7 +2110,7 @@ export function ResearchAssistant({
         <AIUnavailableNote
           id={unavailableId}
           className="assistant-unavailable"
-          reason={labLook ? null : unavailableReason}
+          reason={unavailableReason}
         />
         {/* 12-03: 입력창 위 첨부 상자·제안 줄은 뺐어요. 파일은 + 메뉴와 끌어 놓기로 붙여요. */}
         <div
@@ -2161,7 +2155,7 @@ export function ResearchAssistant({
             onClear={() => setQueue([])}
           />
           <fieldset
-            disabled={shownUnavailable || uploading}
+            disabled={unavailable || uploading}
             className="m-0 min-w-0 border-0 p-0"
           >
             <AIPrompt
@@ -2173,8 +2167,8 @@ export function ResearchAssistant({
                   model={selection.model}
                   thinking={selection.thinking}
                   loading={!unavailable && caps.isPending}
-                  failed={!labLook && caps.isError}
-                  disabled={shownUnavailable || uploading || working}
+                  failed={caps.isError}
+                  disabled={unavailable || uploading || working}
                   onChange={(next) => {
                     setModel(next.model);
                     setThinking(next.thinking);
@@ -2183,7 +2177,7 @@ export function ResearchAssistant({
               }
               attachControl={
                 <ComposerGooMenu
-                  disabled={shownUnavailable || uploading || working}
+                  disabled={unavailable || uploading || working}
                   voiceActive={voiceOpen}
                   onAttachFile={() => openComposerFileDialog()}
                   onToggleVoice={() => {
@@ -2217,7 +2211,7 @@ export function ResearchAssistant({
                 ...command,
                 icon: <Icon name={command.icon} size={16} />,
               }))}
-              disabled={shownUnavailable || uploading}
+              disabled={unavailable || uploading}
               busy={working}
               placeholder={
                 webSearch

@@ -1,7 +1,4 @@
-/*
- * 부분 시안. 각 규칙은 <html data-p-부분="번호"> 아래에서만 켜집니다(src/parts/store.ts).
- * 고른 번호는 src/parts/config.ts에 있고, 비교 화면은 /lab 입니다.
- */
+/* 고른 부분 모양(D-DS-20). 각 규칙은 <html data-p-부분="번호"> 아래에서 켜집니다(src/parts/store.ts). */
 @import "./css/shell.css";
 @import "./css/shell-overlays.css";
 @import "./css/components.css";

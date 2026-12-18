@@ -1,5 +1,4 @@
 import { part } from "@/parts/store";
-import { labAsks, labPhases } from "@/parts/lab-samples";
 import { currentLang, t } from "@/lib/i18n";
 import { AvailabilityGrid } from "@/components/meeting/AvailabilityGrid";
 import { formatTime } from "@/lib/datetime";
@@ -177,29 +176,13 @@ export function PlanningPage() {
   const proposalHint = useDisabledReason(
     aiUnavailableReason(w.mode, aiNotConfigured) ?? "",
   );
-  const storedPhases = data.phases
+  const research = data.researches.find((r) => r.id === researchId)!;
+  const phases = data.phases
       .filter((p) => p.researchId === researchId && !p.archivedAt)
       .sort((a, b) => a.order - b.order),
-    storedMilestones = data.milestones
+    milestones = data.milestones
       .filter((m) => m.researchId === researchId && !m.archivedAt)
-      .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
-  // 부분 비교 화면(/lab)의 단계·목표 칸: 체험 자료가 비어 있으면 저장하지 않는 견본을 그립니다.
-  const labSample =
-    w.mode === "preview" &&
-    !storedPhases.length &&
-    labAsks("phase-row", "goal-box")
-      ? labPhases(researchId, todayKey())
-      : null;
-  const storedResearch = data.researches.find((r) => r.id === researchId)!;
-  const research =
-    labSample && storedResearch
-      ? { ...storedResearch, currentPhaseId: labSample.currentId }
-      : storedResearch,
-    phases = labSample ? labSample.phases : storedPhases,
-    milestones =
-      labSample && !storedMilestones.length
-        ? labSample.milestones
-        : storedMilestones,
+      .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")),
     meetings = data.meetings.filter(
       (m) =>
         m.researchId === researchId &&
