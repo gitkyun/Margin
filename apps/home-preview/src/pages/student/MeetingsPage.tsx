@@ -136,13 +136,14 @@ function FoldableSide({
 }
 
 /** 탭 본문(tabpanel)의 이름 */
-/** 준비 화면 할 일의 기한. 할 일 줄과 같은 ‘2일 남음’·‘5일 지남’ 글자를 씁니다. */
-function PreparedTaskDue({ dueDate }: { dueDate: string | null }) {
-  const due = taskDueView(dueDate, seoulToday(), part("due"));
+/** 준비 화면 할 일의 기한. 할 일 줄과 같은 ‘2일 남음’·‘5일 지남’ 글자를 쓰고, 끝낸 할 일은 늦었다고 알리지 않습니다. */
+function PreparedTaskDue({ task }: { task: Pick<Task, "dueDate" | "status"> }) {
+  const due = taskDueView(task.dueDate, seoulToday(), part("due"));
   if (!due) return t("기한 미정");
+  const late = due.overdue && task.status !== "done";
   return (
-    <span className={due.overdue ? "task-line-overdue" : undefined}>
-      {due.hidden && <span className="sr-only">{due.hidden} </span>}
+    <span className={late ? "task-line-overdue" : undefined}>
+      {late && due.hidden && <span className="sr-only">{due.hidden} </span>}
       {due.text}
     </span>
   );
@@ -1691,7 +1692,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                               <span className="grow">
                                 <strong>{task.title}</strong>
                                 <small>
-                                  <PreparedTaskDue dueDate={task.dueDate} />
+                                  <PreparedTaskDue task={task} />
                                 </small>
                               </span>
                               <span className="prepare-row-status">
@@ -2184,7 +2185,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                       {decision.origin && (
                         <span className="meta">
                           {" "}
-                          · {originLabels[decision.origin]}
+                          {originLabels[decision.origin]}
                         </span>
                       )}
                     </p>

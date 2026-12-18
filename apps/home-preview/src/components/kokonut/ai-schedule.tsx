@@ -405,7 +405,7 @@ function SlotRow({
           value={slot.id}
         />
         <span className="flex w-10 shrink-0 flex-col overflow-hidden rounded-(--radius-8) bg-[var(--surface-raised)] text-center ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ">
-          <span className="bg-[var(--danger)] py-px font-semibold kn-caption2 text-[var(--surface-raised)] uppercase tracking-wider">
+          <span className="bg-[var(--brand-soft)] py-px font-semibold kn-caption2 text-[var(--brand)] uppercase tracking-wider">
             {slot.month}
           </span>
           <span className="py-0.5 font-semibold kn-fs-body2 text-[var(--text)] leading-5 ">

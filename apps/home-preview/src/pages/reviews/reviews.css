@@ -323,6 +323,7 @@
     gap: var(--spacing-2);
     margin: var(--spacing-6) 0 0;
     padding-left: 1.4em;
+    list-style: decimal outside;
     color: var(--text-secondary);
     font-size: var(--typography-body2-fontSize);
     letter-spacing: var(--typography-body2-letterSpacing);
