@@ -256,6 +256,21 @@ function press(target: HTMLElement) {
   target.dispatchEvent(new view.MouseEvent("click", at));
 }
 
+/** 마우스를 올린 것처럼 알립니다(도움말 말풍선처럼 올려야 뜨는 부분). */
+function hover(target: HTMLElement) {
+  const view = target.ownerDocument.defaultView;
+  if (!view) return;
+  const rect = target.getBoundingClientRect();
+  const at = { cancelable: true, composed: true, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
+  const pointer = { ...at, pointerId: 1, pointerType: "mouse", isPrimary: true };
+  target.dispatchEvent(new view.PointerEvent("pointerover", { ...pointer, bubbles: true }));
+  target.dispatchEvent(new view.PointerEvent("pointerenter", pointer));
+  target.dispatchEvent(new view.MouseEvent("mouseover", { ...at, bubbles: true }));
+  target.dispatchEvent(new view.MouseEvent("mouseenter", at));
+  target.dispatchEvent(new view.PointerEvent("pointermove", { ...pointer, bubbles: true }));
+  target.dispatchEvent(new view.MouseEvent("mousemove", { ...at, bubbles: true }));
+}
+
 /** 부분이 화면 아래에 있으면 그 부분을 담은 스크롤 칸만 내립니다(바깥 비교 화면은 움직이지 않게). */
 function bringIntoView(target: Element, height: number) {
   const rect = target.getBoundingClientRect();
@@ -341,7 +356,10 @@ function PartFrame({
       };
       // 처음 보이는 단추는 불러오는 동안의 뼈대일 수 있어, 잠시 기다렸다가 누르고 안 열리면 한 번 더 누릅니다.
       const runSetup = async () => {
-        for (const step of spec.setup ?? []) {
+        for (const entry of spec.setup ?? []) {
+          // "hover:선택자"는 누르지 않고 마우스만 올립니다.
+          const hovering = entry.startsWith("hover:");
+          const step = hovering ? entry.slice("hover:".length) : entry;
           // 화면이 다 불러와져 같은 단추가 1초 동안 그대로 있을 때 누릅니다(다시 그려지면 연 창이 닫혀요).
           let [target] = await find(step);
           for (let i = 0; i < 10 && !stopped; i += 1) {
@@ -351,13 +369,14 @@ function PartFrame({
             target = now;
           }
           // 칸 안 화면은 다른 창이라 instanceof HTMLElement로는 가려낼 수 없어요.
-          if (target && target.nodeType === 1) press(target as HTMLElement);
+          if (target && target.nodeType === 1) (hovering ? hover : press)(target as HTMLElement);
           await new Promise((resolve) => setTimeout(resolve, 400));
         }
       };
       if (spec.setup?.length) {
         // 창이 늦게 불러와질 수 있어, 한 번 누른 뒤 3초까지 기다리고 그래도 없을 때만 다시 누릅니다.
-        for (let attempt = 0; attempt < 2 && !stopped && !visible(spec.focus).length; attempt += 1) {
+        // 첫 번은 늘 합니다(말풍선처럼 둘레가 이미 보이는 부분). 다시 하는 것은 부분이 아직 없을 때만입니다.
+        for (let attempt = 0; attempt < 2 && !stopped && (attempt === 0 || !visible(spec.focus).length); attempt += 1) {
           await runSetup();
           for (let i = 0; i < 30 && !stopped && !visible(spec.focus).length; i += 1) {
             await new Promise((resolve) => setTimeout(resolve, 100));

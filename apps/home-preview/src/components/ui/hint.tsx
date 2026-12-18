@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@montage-ui/core";
+import { part } from "@/parts/store";
 
 type HintPosition =
   | "top-center"
@@ -34,7 +35,7 @@ export function Hint({
   children,
 }: HintProps) {
   return (
-    <Tooltip enterDelay={350} leaveDelay={80}>
+    <Tooltip enterDelay={part("tooltip") === 1 ? 150 : 350} leaveDelay={80}>
       {/* 트리거는 span으로 감쌉니다. Slot이 NavLink 같은 함수형 className을
           문자열로 합쳐 버리지 않게 하기 위해서입니다. */}
       <TooltipTrigger>
