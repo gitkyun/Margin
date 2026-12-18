@@ -36,21 +36,9 @@ function apply(): void {
 
 /** 화면을 그리기 전에 한 번 부릅니다(main.tsx). */
 export function installDesign(): void {
-  const url = new URL(window.location.href);
-  const asked = url.searchParams.get("design");
-  const stored = read(KEY);
-  if (isDesignId(asked)) {
-    current = asked;
-    write(KEY, asked);
-    write(COMPARE_KEY, "1");
-  } else if (isDesignId(stored)) {
-    current = stored;
-  }
-  if (asked !== null) {
-    url.searchParams.delete("design");
-    window.history.replaceState(window.history.state, "", url);
-  }
-  comparing = import.meta.env.DEV || read(COMPARE_KEY) === "1";
+  // 골격 전체를 바꾸는 시안은 접었습니다(2026-12-18). 부분 시안(src/parts)으로 고르는 동안 지금 모양으로 고정합니다.
+  current = DEFAULT_DESIGN;
+  comparing = false;
   apply();
 }
 
