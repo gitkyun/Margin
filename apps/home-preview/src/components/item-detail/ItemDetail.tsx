@@ -1,3 +1,4 @@
+import { part } from "@/parts/store";
 import { t } from "@/lib/i18n";
 import {
   useEffect,
@@ -195,7 +196,13 @@ export function ItemDetail({
   }
 
   return (
-    <section className="item-detail" aria-labelledby="item-detail-heading">
+    <section
+      className="item-detail"
+      data-kind={detail.kind}
+      // 부분 시안 task-detail: 할 일 상세에만 적용합니다.
+      data-look={detail.kind === "task" ? part("task-detail") || undefined : undefined}
+      aria-labelledby="item-detail-heading"
+    >
       <header className="item-detail-head">
         <Button
           variant="ghost"
@@ -369,7 +376,9 @@ function LongTextSection({
   note,
   onSave,
   maxLength = 20000,
+  className,
 }: {
+  className?: string;
   title: string;
   value: string;
   /** 비어 있을 때 보일 말 */
@@ -390,7 +399,7 @@ function LongTextSection({
     exportDraft: () => ({ title, text }),
   });
   return (
-    <section className="item-detail-section">
+    <section className={className ? `item-detail-section ${className}` : "item-detail-section"}>
       <div className="item-detail-section-head">
         <h3>{title}</h3>
         {!editing && (
@@ -888,6 +897,7 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
       <SourceReview task={task} />
       <SourcePdf researchId={researchId} task={task} />
       <LongTextSection
+        className="item-detail-description"
         title={t("설명")}
         value={task.description}
         empty={t("아직 설명이 없어요.")}

@@ -211,7 +211,8 @@
   .parts-lab-frame {
     position: relative;
     max-width: 100%;
-    overflow: hidden;
+    /* clip: 칸 안 입력칸이 자동 초점을 받아도 자른 상자가 따라 스크롤되지 않게 합니다. */
+    overflow: clip;
     border-radius: var(--radius-12);
     background: var(--surface);
     outline: 1px solid var(--line);

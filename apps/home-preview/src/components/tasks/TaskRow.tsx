@@ -18,7 +18,8 @@ import type { useTaskRowMotion } from "@/components/task-row-motion";
 import type { useTaskCompletion } from "@/lib/use-task-completion";
 import type { DetailHistoryState } from "@/lib/item-detail";
 import { taskDueLabel } from "@/lib/task-groups";
-import { addDays } from "@/lib/datetime";
+import { addDays, daysBetween } from "@/lib/datetime";
+import { part } from "@/parts/store";
 import {
   feedbackLabels,
   now,
@@ -41,6 +42,38 @@ import "./tasks.css";
 
 type Completion = ReturnType<typeof useTaskCompletion>;
 
+type DueView = { text: string; overdue: boolean; soon: boolean; hidden?: string };
+
+/**
+ * 기한 글자(부분 시안 `due`). 0은 지금 모양, 1은 남은 날(‘3일 남음’·‘5일 지남’),
+ * 2는 날짜 그대로에 늦으면 빨강·사흘 안이면 진하게, 3은 짧은 날짜(12.13)입니다.
+ * 늦었다는 뜻은 색만으로 전하지 않도록 화면 읽기 프로그램에 ‘기한 지남’을 함께 읽힙니다.
+ */
+function dueView(dueDate: string | null, today: string, look: number): DueView | null {
+  if (!look) {
+    const base = taskDueLabel(dueDate, today);
+    return base && { ...base, soon: false };
+  }
+  if (!dueDate) return null;
+  const diff = daysBetween(today, dueDate) ?? 0;
+  const [, month, day] = dueDate.split("-").map(Number);
+  const overdue = diff < 0;
+  const soon = diff >= 0 && diff <= 3;
+  const hidden = overdue ? t("기한 지남") : undefined;
+  if (diff === 0) return { text: t("오늘"), overdue, soon };
+  if (diff === 1) return { text: t("내일"), overdue, soon };
+  if (look === 1) {
+    if (overdue) return { text: t("{count}일 지남", { count: -diff }), overdue, soon };
+    if (diff <= 7) return { text: t("{count}일 남음", { count: diff }), overdue, soon };
+    return { text: t("{month}월 {day}일", { month, day }), overdue, soon };
+  }
+  if (look === 3) {
+    const short = `${month}.${String(day).padStart(2, "0")}`;
+    return { text: short, overdue, soon, hidden };
+  }
+  return { text: t("{month}월 {day}일", { month, day }), overdue, soon, hidden };
+}
+
 /**
  * 공통 할 일 줄(IA v2 06 §3: `TaskRow`). 체크 · 제목 · 기한 · 출처.
  * 체크·되돌리기·효과음·휴대폰 밀어서 끝내기는 `useTaskCompletion`으로 모든 화면이 같습니다.
@@ -54,6 +87,7 @@ export function TaskRow({
   completion,
   rowMotion,
   swipeable = false,
+  wide = false,
 }: {
   task: Task;
   today: string;
@@ -62,9 +96,16 @@ export function TaskRow({
   completion: Completion;
   rowMotion: ReturnType<typeof useTaskRowMotion>;
   swipeable?: boolean;
+  /** 전체 할 일 화면의 넓은 목록. 부분 시안 `task-row`가 기한·미팅을 오른쪽 열로 옮길 수 있어요. */
+  wide?: boolean;
 }) {
   const done = task.status === "done";
-  const due = taskDueLabel(task.dueDate, today);
+  const due = dueView(task.dueDate, today, part("due"));
+  const priorityLook = part("priority");
+  const rowLook = wide ? part("task-row") : 0;
+  const dueAside = rowLook === 1 || rowLook === 3;
+  const sourceAside = rowLook === 3;
+  const high = task.priority === "high";
   const [changing, setChanging] = useState(false);
   const changingRef = useRef(false);
   const openerId = useId();
@@ -194,23 +235,24 @@ export function TaskRow({
       ];
   const postponeAction = actions.find((a) => a.swipe === "end");
   const metaItems: ReactNode[] = [];
-  if (due) {
-    metaItems.push(
-      <span
-        key="due"
-        className={due.overdue && !done ? "task-line-overdue" : undefined}
-      >
-        {due.text}
-      </span>,
-    );
-  }
-  if (source)
+  const dueNode = due && (
+    <span
+      key="due"
+      className={due.overdue && !done ? "task-line-overdue" : "task-line-due"}
+      data-soon={(due.soon && !done) || undefined}
+    >
+      {due.hidden && !done && <span className="sr-only">{due.hidden} </span>}
+      {due.text}
+    </span>
+  );
+  if (dueNode && !dueAside) metaItems.push(dueNode);
+  if (source && !sourceAside)
     metaItems.push(
       <span key="source" className="task-line-source">
         {source}
       </span>,
     );
-  if (task.priority === "high") {
+  if (high && !priorityLook) {
     metaItems.push(
       <span
         key="priority"
@@ -254,8 +296,19 @@ export function TaskRow({
             to={{ search: detailSearch(task.id) }}
             state={detailState}
           >
-            <strong>
-              <span className="task-line-title">{task.title}</span>
+            <strong data-priority={high ? "high" : undefined}>
+              <span className="task-line-title">
+                {high && priorityLook === 2 && (
+                  <span className="task-line-bang" aria-hidden="true">!</span>
+                )}
+                {high && priorityLook === 3 && (
+                  <Icon name="flag" variant="fill" size={14} className="task-line-flag" />
+                )}
+                {task.title}
+                {high && priorityLook > 0 && (
+                  <span className="sr-only">, {t("우선순위 높음")}</span>
+                )}
+              </span>
             </strong>
             {metaItems.length > 0 && (
               <small className="task-line-meta">
@@ -268,6 +321,14 @@ export function TaskRow({
               </small>
             )}
             {excerpt && <span className="task-source-quote">“{excerpt}”</span>}
+            {(dueAside || sourceAside) && (
+              <span className="task-line-cols">
+                {sourceAside && (
+                  <span className="task-line-col-source">{source}</span>
+                )}
+                {dueAside && <span className="task-line-col-due">{dueNode}</span>}
+              </span>
+            )}
           </Link>
           {recent !== undefined && (
             <RowUndoButton
@@ -388,6 +449,8 @@ export function QuickTaskInput({
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  // 부분 시안 quick-add: 1 빈 원과 밑줄 한 줄, 2 회색 면 칸과 ‘추가’ 단추, 3 얇은 칸과 키 안내
+  const look = part("quick-add");
   async function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
@@ -398,6 +461,9 @@ export function QuickTaskInput({
     }
     if (event.key !== "Enter") return;
     event.preventDefault();
+    await submit();
+  }
+  async function submit() {
     const title = text.trim();
     if (!title || busy) return;
     setBusy(true);
@@ -411,18 +477,43 @@ export function QuickTaskInput({
       setBusy(false);
     }
   }
+  const input = (
+    <input
+      autoFocus
+      value={text}
+      maxLength={200}
+      disabled={busy}
+      aria-label={t("새 할 일 제목")}
+      placeholder={look === 2 ? t("할 일 제목") : t("할 일을 적고 Enter")}
+      onChange={(event) => setText(event.target.value)}
+      onKeyDown={(event) => void onKeyDown(event)}
+    />
+  );
   return (
-    <div className="task-quick-add">
-      <input
-        autoFocus
-        value={text}
-        maxLength={200}
-        disabled={busy}
-        aria-label={t("새 할 일 제목")}
-        placeholder={t("할 일을 적고 Enter")}
-        onChange={(event) => setText(event.target.value)}
-        onKeyDown={(event) => void onKeyDown(event)}
-      />
+    <div className="task-quick-add" data-look={look || undefined}>
+      {look ? (
+        <div className="task-quick-add-field">
+          {look === 1 && <span className="task-quick-add-circle" aria-hidden="true" />}
+          {input}
+          {look === 2 && (
+            <Button
+              type="button"
+              size="sm"
+              disabled={busy || !text.trim()}
+              onClick={() => void submit()}
+            >
+              {t("추가")}
+            </Button>
+          )}
+          {look === 3 && (
+            <span className="task-quick-add-keys" aria-hidden="true">
+              <kbd>Enter</kbd> {t("추가")} <kbd>Esc</kbd> {t("닫기")}
+            </span>
+          )}
+        </div>
+      ) : (
+        input
+      )}
       {note && <small className="task-quick-add-note">{note}</small>}
       {details && (
         <Button variant="ghost" size="sm" type="button" disabled={busy} onClick={() => setShowDetails(true)}>

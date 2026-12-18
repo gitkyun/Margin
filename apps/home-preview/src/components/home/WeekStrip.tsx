@@ -19,6 +19,7 @@ import {
   type WeekDay,
   type WeekItem,
 } from "@/lib/week-strip";
+import { part } from "@/parts/store";
 import "./week-strip.css";
 
 const MAX_DOTS = 3;
@@ -68,6 +69,16 @@ function countLabel(items: WeekItem[]): string {
     tasks ? t("마감 {count}개", { count: tasks }) : "",
   ].filter(Boolean);
   return parts.length ? parts.join(", ") : t("일정 없음");
+}
+
+/** 부분 시안 week-strip 2: 칸에 적는 짧은 개수(‘미팅 1’, ‘마감 2’) */
+function weekCounts(items: WeekItem[]): string[] {
+  const meetings = items.filter((i) => i.kind === "meeting").length;
+  const tasks = items.length - meetings;
+  return [
+    meetings ? t("미팅 {count}", { count: meetings }) : "",
+    tasks ? t("마감 {count}", { count: tasks }) : "",
+  ].filter(Boolean);
 }
 
 /** 키보드로 날짜를 옮길 때 몇 칸 갈지. 해당 키가 아니면 null */
@@ -121,6 +132,8 @@ export function WeekStrip({
     [data, researchId, selected, today],
   );
   const day = days.find((d) => d.key === selected) ?? days[0];
+  // 부분 시안 week-strip: 1 회색 점 하나·고른 날 검은 원, 2 칸마다 미팅·마감 개수, 3 칸 안에 제목 두 줄
+  const look = part("week-strip");
   const showsToday = weekKeys(selected).includes(today);
 
   useEffect(() => {
@@ -138,7 +151,11 @@ export function WeekStrip({
   }
 
   return (
-    <section className="rh-week" aria-labelledby="rh-week-heading">
+    <section
+      className="rh-week"
+      data-look={look || undefined}
+      aria-labelledby="rh-week-heading"
+    >
       <div className="rh-week-head">
         <h2 id="rh-week-heading">{rangeLabel(days)}</h2>
         {!showsToday && (
@@ -183,13 +200,34 @@ export function WeekStrip({
             }}
             onKeyDown={(event) => onKeyDown(event, index)}
           >
-            <span className="rh-week-weekday">{WEEKDAY_SHORT[d.weekday]}</span>
-            <span className="rh-week-number">{d.day}</span>
-            <span className="rh-week-dots" aria-hidden="true">
-              {d.items.slice(0, MAX_DOTS).map((item) => (
-                <i key={item.kind + item.id} className={`is-${item.kind}`} />
-              ))}
+            <span className="rh-week-weekday">
+              {look === 2 && d.isToday ? t("오늘") : WEEKDAY_SHORT[d.weekday]}
             </span>
+            <span className="rh-week-number">{d.day}</span>
+            {look === 2 ? (
+              <span className="rh-week-count" aria-hidden="true">
+                {weekCounts(d.items).map((text) => (
+                  <span key={text}>{text}</span>
+                ))}
+              </span>
+            ) : look === 3 ? (
+              <span className="rh-week-titles" aria-hidden="true">
+                {d.items.slice(0, 2).map((item) => (
+                  <span key={item.kind + item.id} data-kind={item.kind}>
+                    {item.title}
+                  </span>
+                ))}
+                {d.items.length > 2 && (
+                  <small>{t("외 {count}개", { count: d.items.length - 2 })}</small>
+                )}
+              </span>
+            ) : (
+              <span className="rh-week-dots" aria-hidden="true">
+                {d.items.slice(0, look === 1 ? 1 : MAX_DOTS).map((item) => (
+                  <i key={item.kind + item.id} className={`is-${item.kind}`} />
+                ))}
+              </span>
+            )}
           </button>
         ))}
       </div>

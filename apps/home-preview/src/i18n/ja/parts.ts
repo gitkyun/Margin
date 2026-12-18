@@ -38,6 +38,10 @@ const dictionary: Record<string, string> = {
   "찾기 닫기": "検索を閉じる",
   "기록 없음": "記録なし",
   "일시": "日時",
+  "미팅 {count}": "ミーティング {count}",
+  "마감 {count}": "締切 {count}",
+  "오늘 끝냄": "今日完了",
+  "외 {count}개": "ほか{count}件",
 };
 
 export default dictionary;
