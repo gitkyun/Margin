@@ -205,7 +205,7 @@
       padding-inline: var(--spacing-4) var(--spacing-12);
     }
     /* 탭은 PanelToolbar가 휴대폰에서 먼저 그려 왼쪽에 와요(초점 순서와 보이는 순서가 같게). */
-    .panel-toolbar .tasks-panel-tabs {
+    .ia-panel-frame[data-layer] .panel-toolbar .tasks-panel-tabs {
       flex: 1;
       min-width: 0;
       margin: 0;

@@ -3,3 +3,4 @@
  * 고른 번호는 src/parts/config.ts에 있고, 비교 화면은 /lab 입니다.
  */
 @import "./css/shell.css";
+@import "./css/shell-overlays.css";

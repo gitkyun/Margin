@@ -43,23 +43,13 @@ describe("시안 고르기", () => {
     expect(isDesignId(null)).toBe(false);
   });
 
-  it("주소로 고르면 주소는 지우고 선택은 남긴다", async () => {
+  it("골격 시안은 접어서 주소나 저장값과 상관없이 지금 모양을 보여 준다", async () => {
     window.history.replaceState(null, "", "/r?design=clear&panel=tasks");
-    const store = await import("../src/variants/store");
-    store.installDesign();
-    expect(document.documentElement.dataset.design).toBe("clear");
-    expect(window.location.search).toBe("?panel=tasks");
-    expect(localStorage.getItem("margin-design")).toBe("clear");
-    expect(store.isComparing()).toBe(true);
-  });
-
-  it("없는 시안 이름은 무시하고 기본값을 보여 준다", async () => {
-    window.history.replaceState(null, "", "/r?design=nope");
-    localStorage.setItem("margin-design", "지워진 시안");
+    localStorage.setItem("margin-design", "desk");
     const store = await import("../src/variants/store");
     store.installDesign();
     expect(document.documentElement.dataset.design).toBe(DEFAULT_DESIGN);
-    expect(window.location.search).toBe("");
+    expect(store.isComparing()).toBe(false);
   });
 
   it("저장소를 막은 브라우저에서도 바뀐다", async () => {

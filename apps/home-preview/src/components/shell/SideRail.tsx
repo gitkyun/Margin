@@ -20,6 +20,7 @@ import {
 import { Icon } from "../icons";
 import { useOpenSettings } from "../settings/SettingsDialog";
 import { Hint } from "../ui/hint";
+import { part } from "@/parts/store";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -271,7 +272,7 @@ function RailButton({
   /** 누르면 여는 영역 id. 창(대화상자)을 여는 버튼이면 null */
   controls?: string | null;
 }) {
-  return (
+  const button = (
     <button
       type="button"
       className={`ia-rail-item ${pressed ? "on" : ""}`}
@@ -282,6 +283,15 @@ function RailButton({
     >
       <RailFace icon={icon} label={label} active={pressed} />
     </button>
+  );
+  // 이름을 숨기는 부분 시안(rail 1·3)은 올리면 이름을 보여 줍니다.
+  const choice = part("rail");
+  return choice === 1 || choice === 3 ? (
+    <Hint label={name ?? label} position="left-center" display="block">
+      {button}
+    </Hint>
+  ) : (
+    button
   );
 }
 

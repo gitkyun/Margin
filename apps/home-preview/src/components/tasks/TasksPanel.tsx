@@ -1,4 +1,5 @@
 import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { part } from "@/parts/store";
 import { PanelToolbar } from "@/components/margin-panel/PanelToolbar";
 import { t } from "@/lib/i18n";
 import { useState } from "react";
@@ -143,6 +144,11 @@ export function TasksPanel({
             >
               <Icon name="plus" size={18} />
             </Button>
+            {part("panel-foot") === 2 && (
+              <Link className="tasks-panel-head-all" to={`/r/${researchId}/tasks`}>
+                {t("전체")}
+              </Link>
+            )}
             <PanelModeActions />
             <Button
               variant="ghost"
@@ -260,7 +266,15 @@ export function TasksPanel({
       </div>
       <footer className="tasks-panel-foot">
         <Link className="tasks-panel-all" to={`/r/${researchId}/tasks`}>
-          <span>{t("할 일 전체 보기")}</span>
+          {part("panel-foot") === 3 ? (
+            <span>
+              {t("남은 할 일 {count}개", { count: open.filter((task) => task.status !== "done").length })}
+              {" · "}
+              <span className="tasks-panel-all-count">{t("전체 보기")}</span>
+            </span>
+          ) : (
+            <span>{t("할 일 전체 보기")}</span>
+          )}
           <Icon name="arrow-up-right" size={16} />
         </Link>
       </footer>

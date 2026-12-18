@@ -210,13 +210,14 @@
   }
   .parts-lab-frame {
     position: relative;
+    max-width: 100%;
     overflow: hidden;
     border-radius: var(--radius-12);
     background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line);
+    outline: 1px solid var(--line);
   }
   .parts-lab-col[data-chosen] .parts-lab-frame {
-    box-shadow: 0 0 0 2px var(--semantic-line-brand-primary);
+    outline: 2px solid var(--semantic-line-brand-primary);
   }
   .parts-lab-frame.is-empty,
   .parts-lab-missing {

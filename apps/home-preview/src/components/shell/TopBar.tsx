@@ -6,6 +6,8 @@ import { goShortcutLabel } from "@/lib/go-shortcuts";
 import type { useExperience } from "@/lib/experience";
 import { BrandMark, BrandWordmark } from "../brand/Brand";
 import { Icon } from "../icons";
+import { part } from "@/parts/store";
+import { formatDate, todayKey } from "@/lib/datetime";
 import { Hint } from "../ui/hint";
 import { Button } from "../ui/button";
 import {
@@ -17,6 +19,14 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { SHELL_MENUS, isMenuActive } from "./shell-menus";
+
+/** 메뉴 아이콘(부분 시안 nav 3 촘촘하게) */
+const NAV_ICONS: Record<(typeof SHELL_MENUS)[number]["key"], string> = {
+  home: "home",
+  meetings: "calendar",
+  tasks: "tasks",
+  docs: "file",
+};
 import { MiniRecorder } from "../recording/MiniRecorder";
 
 type WorkspaceData = ReturnType<typeof useExperience>["data"];
@@ -66,7 +76,9 @@ export function TopBar({
     : incomingOnly
       ? t("검토 요청 찾기")
       : t("연구 찾기");
+  const tabBar = part("phone-top") === 1 && inResearch && !incomingOnly;
   return (
+    <>
     <header className="ia-topbar">
       <div className="ia-topbar-left">
         <Link
@@ -108,6 +120,9 @@ export function TopBar({
                     className={`ia-nav-item ${active ? "active" : ""}`}
                     aria-current={active ? "page" : undefined}
                   >
+                    {part("nav") === 3 && (
+                      <Icon name={NAV_ICONS[menu.key]} size={16} />
+                    )}
                     <span>{menu.label}</span>
                     {menu.key === "meetings" && hasReviewUpdates && (
                       <span className="nav-dot">
@@ -180,6 +195,34 @@ export function TopBar({
         {account}
       </div>
     </header>
+    {/* 부분 시안 phone-top 1: 휴대폰에서는 메뉴를 화면 아래 탭 막대로 옮깁니다(넓은 화면에서는 숨김). */}
+    {tabBar && (
+      <nav className="p-tabbar" aria-label={t("주요 메뉴")}>
+        {SHELL_MENUS.filter((menu) => menu.key !== "tasks").map((menu) => {
+          const active = isMenuActive(menu, researchId, location.pathname);
+          return (
+            <NavLink
+              key={menu.key}
+              end={!menu.path}
+              to={`/r/${researchId}${menu.path ? "/" + menu.path : ""}${menu.search ?? ""}`}
+              className={`p-tabbar-item ${active ? "active" : ""}`}
+              aria-current={active ? "page" : undefined}
+            >
+              <span className="p-tabbar-glyph">
+                <Icon name={NAV_ICONS[menu.key]} size={24} active={active} />
+                {menu.key === "meetings" && hasReviewUpdates && (
+                  <span className="nav-dot">
+                    <span className="sr-only">{t("새 응답 있음")}</span>
+                  </span>
+                )}
+              </span>
+              <span>{menu.label}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+    )}
+    </>
   );
 }
 
@@ -193,6 +236,15 @@ function ResearchSwitcher({
   researchName: string;
 }) {
   const navigate = useNavigate();
+  // 부분 시안 research-switch: 1 이름만 · 2 다음 미팅 한 줄 · 3 남은 할 일 개수
+  const look = part("research-switch");
+  const today = todayKey();
+  const nextMeeting = (id: string) =>
+    data.meetings
+      .filter((m) => m.researchId === id && m.date && m.date >= today && m.status !== "cancelled" && !m.archivedAt)
+      .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""))[0];
+  const openTasks = (id: string) =>
+    data.tasks.filter((task) => task.researchId === id && !task.archivedAt && task.status !== "done").length;
   return (
     <DropdownMenu value={researchId}>
       <DropdownMenuTrigger>
@@ -202,7 +254,7 @@ function ResearchSwitcher({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="workspace-menu" align="start">
-        <DropdownMenuLabel>{t("연구 전환")}</DropdownMenuLabel>
+        {look !== 1 && look !== 2 && <DropdownMenuLabel>{t("연구 전환")}</DropdownMenuLabel>}
         <div className="research-switch-list" role="presentation">
           {data.researches
             .filter(
@@ -214,14 +266,26 @@ function ResearchSwitcher({
                 value={r.id}
                 onSelect={() => navigate(`/r/${r.id}`)}
               >
-                <Icon name="book" size={17} />
-                <span className="research-switch-name" title={r.name}>
+                {look === 0 && <Icon name="book" size={17} />}
+                <span className="research-switch-name" title={r.name} data-count={look === 3 ? "" : undefined}>
                   {r.name}
+                  {look === 2 && (
+                    <small className="research-switch-sub">
+                      {nextMeeting(r.id)
+                        ? t("다음 미팅 {date}", { date: formatDate(nextMeeting(r.id)?.date) })
+                        : t("다음 미팅이 아직 없어요")}
+                    </small>
+                  )}
+                  {look === 3 && (
+                    <small className="research-switch-count">
+                      {t("할 일 {count}", { count: openTasks(r.id) })}
+                    </small>
+                  )}
                 </span>
               </DropdownMenuItem>
             ))}
           <DropdownMenuItem onSelect={() => navigate("/r/new")}>
-            <Icon name="plus" size={17} />
+            {look !== 1 && <Icon name="plus" size={17} />}
             <span className="research-switch-action">
               {t("새 연구 만들기")}
             </span>
@@ -230,7 +294,7 @@ function ResearchSwitcher({
         <div className="research-switch-footer" role="presentation">
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => navigate("/r")}>
-            <Icon name="grid" size={17} />
+            {look !== 1 && <Icon name="grid" size={17} />}
             <span className="research-switch-footer-label">
               {t("모든 연구 보기")}
             </span>

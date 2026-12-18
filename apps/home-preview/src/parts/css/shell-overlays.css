@@ -1,0 +1,315 @@
+/*
+ * 부분 시안 · 공통 골격의 떠 있는 층(연구 전환 메뉴, 찾기 창, 알림 창, 계정 메뉴).
+ * 겉 상자는 Montage 부품(emotion, 레이어 밖)이라 그 자리만 레이어 밖에서 덮고,
+ * 안쪽 목록은 @layer variants에서 바꿉니다.
+ * 번호 방향: 1 가볍게(애플) · 2 또렷하게(토스증권) · 3 촘촘하게(작업 공간).
+ */
+
+/* ── 연구 전환 메뉴(research-switch) · 레이어 밖: Montage 메뉴 줄 ── */
+[data-p-research-switch="1"] .workspace-menu [role="menuitem"],
+[data-p-research-switch="1"] .workspace-menu [role="menuitemradio"] {
+  min-height: calc(34px * var(--ui-scale));
+  padding: var(--spacing-6) var(--spacing-14);
+}
+[data-p-research-switch="2"] .workspace-menu [role="menuitem"],
+[data-p-research-switch="2"] .workspace-menu [role="menuitemradio"] {
+  min-height: calc(48px * var(--ui-scale));
+  padding: var(--spacing-8) var(--spacing-16);
+}
+[data-p-research-switch="3"] .workspace-menu [role="menuitem"],
+[data-p-research-switch="3"] .workspace-menu [role="menuitemradio"] {
+  min-height: calc(30px * var(--ui-scale));
+  padding: var(--spacing-4) var(--spacing-12);
+}
+
+/* 지금 연구는 파랑 대신 검은 글자와 체크로 표시합니다(파랑은 주 동작·링크·초점에만). */
+[data-p-research-switch] .workspace-menu [role="menuitemradio"][aria-checked="true"],
+[data-p-research-switch] .workspace-menu [role="menuitemradio"][aria-checked="true"] :not(.research-switch-sub, .research-switch-count) {
+  color: var(--text);
+}
+[data-p-research-switch] .workspace-menu [role="menuitemradio"][aria-checked="true"] .research-switch-name {
+  font-weight: 600;
+}
+
+/* ── 찾기 창(palette) · 레이어 밖: Montage 창 자리와 폭 ── */
+/* 1 가볍게(Spotlight): 화면 위쪽 3분의 1, 넓은 창 */
+[data-p-palette="1"] .command-palette {
+  align-self: flex-start;
+  width: min(680px, calc(100vw - var(--spacing-32)));
+  margin-top: 18vh;
+  border-radius: var(--radius-20);
+}
+/* 2 또렷하게(토스증권 찾기): 상단 막대 바로 아래에 붙어 열림 */
+[data-p-palette="2"] .command-palette {
+  align-self: flex-start;
+  width: min(640px, calc(100vw - var(--spacing-32)));
+  margin-top: var(--spacing-8);
+  border-radius: var(--radius-16);
+}
+/* 3 촘촘하게: 가운데, 폭은 좁게 */
+[data-p-palette="3"] .command-palette {
+  width: min(560px, calc(100vw - var(--spacing-32)));
+  border-radius: var(--radius-12);
+}
+
+/* ── 알림 창(notifications) · 레이어 밖: Montage 창 자리 ── */
+/* 1 가볍게: 종 아래로 떨어지는 작은 창. 바탕은 가리지 않고, 바깥을 누르면 닫힘 */
+@media (min-width: 768px) {
+  :root[data-p-notifications="1"] body:has(.notifications-sheet) .glass-overlay-dimmer,
+  :root[data-p-notifications="2"] body:has(.notifications-sheet) .glass-overlay-dimmer {
+    background: transparent;
+    backdrop-filter: none;
+  }
+  [data-p-notifications="1"] .notifications-sheet {
+    position: fixed;
+    top: calc(var(--ia-topbar-height, 60px) + var(--spacing-4));
+    right: var(--spacing-48);
+    width: calc(380px * var(--ui-scale));
+    max-height: min(70vh, calc(640px * var(--ui-scale)));
+    border-radius: var(--radius-16);
+    box-shadow: var(--shadow-pop);
+    transform-origin: top right;
+  }
+  /* 2 또렷하게: 오른쪽 끝에서 나오는 시트. 위아래 끝까지, 왼쪽 가는 선 */
+  [data-p-notifications="2"] .notifications-sheet {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: calc(400px * var(--ui-scale));
+    max-height: none;
+    border-radius: 0;
+    box-shadow: var(--shadow-pop);
+  }
+}
+/* 3 촘촘하게: 가운데 창, 폭만 좁게 */
+[data-p-notifications="3"] .notifications-sheet {
+  width: min(460px, calc(100vw - var(--spacing-32)));
+}
+
+@layer variants {
+  /* ── 연구 전환 메뉴 안쪽 ── */
+  .workspace-menu .research-switch-name:has(> .research-switch-sub) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    white-space: normal;
+  }
+  .research-switch-sub {
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .workspace-menu .research-switch-name[data-count] {
+    display: flex;
+    align-items: baseline;
+    width: 100%;
+  }
+  .research-switch-count {
+    margin-inline-start: auto;
+    padding-inline-start: var(--spacing-12);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  [data-p-research-switch="2"] .workspace-menu .research-switch-name {
+    font-weight: 600;
+  }
+  [data-p-research-switch="3"] .workspace-menu {
+    font-size: var(--typography-label1-fontSize);
+  }
+
+  /* ── 찾기 창 안쪽 ── */
+  /* 1 가볍게(Spotlight): 큰 입력 글자, 결과는 글자만, 아래 안내 줄 없음 */
+  [data-p-palette="1"] .command-palette-field {
+    gap: var(--spacing-12);
+    padding: var(--spacing-20) var(--spacing-24);
+  }
+  [data-p-palette="1"] .command-palette-field input {
+    font-size: var(--typography-title3-fontSize);
+    line-height: var(--typography-title3-lineHeight);
+    letter-spacing: var(--typography-title3-letterSpacing);
+  }
+  [data-p-palette="1"] .command-palette-field > svg {
+    width: var(--dimension-24);
+    height: var(--dimension-24);
+  }
+  [data-p-palette="1"] .command-palette [cmdk-item] > svg:first-child {
+    display: none;
+  }
+  [data-p-palette="1"] .command-palette [cmdk-item] {
+    min-height: calc(40px * var(--ui-scale));
+    color: var(--text);
+  }
+  [data-p-palette="1"] .command-palette [cmdk-item][data-selected="true"] {
+    background: var(--navigation-selected-fill);
+  }
+  [data-p-palette="1"] .command-palette-help {
+    display: none;
+  }
+
+  /* 2 또렷하게(토스증권 찾기): 창 안 회색 입력칸, 고른 줄은 회색 면, 아래 안내는 글쇠 상자 */
+  [data-p-palette="2"] .command-palette-field {
+    margin: var(--spacing-12) var(--spacing-12) var(--spacing-4);
+    padding: 0 var(--spacing-14);
+    min-height: calc(46px * var(--ui-scale));
+    border-bottom: 0;
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  [data-p-palette="2"] .command-palette [cmdk-group-heading] {
+    padding: var(--spacing-14) var(--spacing-12) var(--spacing-6);
+    color: var(--text-tertiary);
+    font-weight: 500;
+  }
+  [data-p-palette="2"] .command-palette [cmdk-item] {
+    min-height: calc(48px * var(--ui-scale));
+    border-radius: var(--radius-10);
+    color: var(--text);
+  }
+  [data-p-palette="2"] .command-palette [cmdk-item][data-selected="true"] {
+    background: var(--navigation-selected-fill);
+  }
+  [data-p-palette="2"] .command-palette [cmdk-item][data-selected="true"] > svg {
+    color: var(--text);
+  }
+  [data-p-palette="2"] .command-palette [cmdk-item] small {
+    color: var(--text-tertiary);
+  }
+  [data-p-palette="2"] .command-palette-help {
+    gap: var(--spacing-16);
+    padding: var(--spacing-12) var(--spacing-16);
+    color: var(--text-secondary);
+  }
+  [data-p-palette="2"] .command-palette-help kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: calc(22px * var(--ui-scale));
+    height: calc(22px * var(--ui-scale));
+    margin-inline-end: var(--spacing-2);
+    padding: 0 var(--spacing-4);
+    border-radius: var(--radius-6);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  /* 3 촘촘하게: 줄 높이 32, 글자 14, 종류는 오른쪽 작은 회색 */
+  [data-p-palette="3"] .command-palette-field {
+    padding: var(--spacing-12) var(--spacing-14);
+  }
+  [data-p-palette="3"] .command-palette-field input {
+    font-size: var(--typography-body2-fontSize);
+  }
+  [data-p-palette="3"] .command-palette-list {
+    max-height: min(480px, 62vh);
+    padding: var(--spacing-4);
+  }
+  [data-p-palette="3"] .command-palette [cmdk-group-heading] {
+    padding: var(--spacing-8) var(--spacing-10) var(--spacing-2);
+  }
+  [data-p-palette="3"] .command-palette [cmdk-item] {
+    gap: var(--spacing-8);
+    min-height: calc(32px * var(--ui-scale));
+    padding: 0 var(--spacing-10);
+    border-radius: var(--radius-6);
+    font-size: var(--typography-label1-fontSize);
+  }
+  [data-p-palette="3"] .command-palette [cmdk-item] > svg:first-child {
+    width: var(--dimension-16);
+    height: var(--dimension-16);
+  }
+  [data-p-palette="3"] .command-palette [cmdk-item][data-selected="true"] {
+    background: var(--navigation-selected-fill);
+    color: var(--text);
+  }
+  [data-p-palette="3"] .command-palette-help {
+    padding: var(--spacing-8) var(--spacing-14);
+  }
+
+  /* ── 알림 창 안쪽 ── */
+  /* 1·2: 안내 문장은 줄이고 목록을 먼저 */
+  :is([data-p-notifications="1"], [data-p-notifications="2"]) .notifications-sheet .notification-item {
+    padding-block: var(--spacing-12);
+    border-radius: var(--radius-10);
+  }
+  /* 3 촘촘하게: 알림 줄을 낮게, 날짜는 오른쪽 */
+  [data-p-notifications="3"] .notifications-sheet .notification-item {
+    padding-block: var(--spacing-8);
+    gap: var(--spacing-4);
+  }
+  [data-p-notifications="3"] .notifications-sheet .notification-item p,
+  [data-p-notifications="3"] .notifications-sheet .notification-item blockquote {
+    font-size: var(--typography-label2-fontSize);
+  }
+
+  /* ── 계정 메뉴(account-menu) ── */
+  /* 1 가볍게(macOS 메뉴): 아이콘 없이 글자만, 테마는 글자 세그먼트 */
+  [data-p-account-menu="1"] .account-menu-item > svg {
+    display: none;
+  }
+  [data-p-account-menu="1"] .account-menu-item {
+    min-height: calc(34px * var(--ui-scale));
+  }
+  /* 1·2: 테마 고르기를 ‘밝게·어둡게·기기 설정’ 글자로 */
+  :is([data-p-account-menu="1"], [data-p-account-menu="2"]) .account-menu-theme {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-8);
+  }
+  :is([data-p-account-menu="1"], [data-p-account-menu="2"]) .account-menu-theme-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  :is([data-p-account-menu="1"], [data-p-account-menu="2"]) .account-menu-theme-option {
+    width: auto;
+    gap: var(--spacing-4);
+  }
+  :is([data-p-account-menu="1"], [data-p-account-menu="2"]) .account-menu-theme-option::after {
+    content: attr(aria-label);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  [data-p-account-menu="1"] .account-menu-theme-option > svg {
+    display: none;
+  }
+  /* 2 또렷하게(토스): 회색 바탕 위 흰 칸 세그먼트, 이름은 굵게 */
+  [data-p-account-menu="2"] .account-menu-theme-group {
+    padding: var(--spacing-2);
+    border-radius: var(--radius-10);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  [data-p-account-menu="2"] .account-menu-theme-option {
+    min-height: calc(32px * var(--ui-scale));
+    border-radius: var(--radius-8);
+  }
+  [data-p-account-menu="2"] .account-menu-theme-option[aria-checked="true"] {
+    background: var(--surface);
+    box-shadow: var(--shadow-s1);
+    color: var(--text);
+  }
+  [data-p-account-menu="2"] .account-menu-name {
+    font-size: var(--typography-body1-fontSize);
+    font-weight: 700;
+  }
+  [data-p-account-menu="2"] .account-menu-item {
+    min-height: calc(44px * var(--ui-scale));
+  }
+  /* 3 촘촘하게: 줄 높이 30, 아이콘 16 */
+  [data-p-account-menu="3"] .account-menu-item {
+    min-height: calc(30px * var(--ui-scale));
+    gap: var(--spacing-8);
+    font-size: var(--typography-label1-fontSize);
+  }
+  [data-p-account-menu="3"] .account-menu-item > svg {
+    width: var(--dimension-16);
+    height: var(--dimension-16);
+  }
+  [data-p-account-menu="3"] .account-menu-head {
+    padding-block: var(--spacing-8);
+  }
+}

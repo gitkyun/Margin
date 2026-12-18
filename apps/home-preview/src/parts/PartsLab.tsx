@@ -19,7 +19,10 @@ export default function PartsLab() {
   const { resolvedTheme, setTheme } = useTheme();
   const [params, setParams] = useSearchParams();
   const [picks, setPicks] = useState<Record<string, number>>(PART_PICKS);
-  const [columns, setColumns] = useState<Columns | null>(null);
+  const [columns, setColumns] = useState<Columns | null>(() => {
+    const asked = Number(params.get("cols"));
+    return asked === 1 || asked === 2 || asked === 4 ? asked : null;
+  });
   const [phone, setPhone] = useState<boolean | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [partWidth, setPartWidth] = useState(0);
@@ -202,7 +205,7 @@ export default function PartsLab() {
             <figure key={choice} className="parts-lab-col" data-chosen={chosen === choice ? "" : undefined}>
               <figcaption>
                 <b>{choice === 0 ? t("지금") : choice}</b>
-                <span>{choice === 0 ? t("지금 모양") : spec.options[choice - 1]}</span>
+                {choice > 0 && <span>{spec.options[choice - 1]}</span>}
               </figcaption>
               {ids ? (
                 <PartFrame
@@ -240,6 +243,19 @@ function resolvePath(spec: PartSpec, ids: Ids, choice: number): string {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
+/** 메뉴는 누르는 순간(pointerdown)에 열리기도 해서, 실제 누름과 같은 순서로 신호를 보냅니다. */
+function press(target: HTMLElement) {
+  const view = target.ownerDocument.defaultView;
+  if (!view) return;
+  const rect = target.getBoundingClientRect();
+  const at = { bubbles: true, cancelable: true, composed: true, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2, button: 0 };
+  target.dispatchEvent(new view.PointerEvent("pointerdown", { ...at, pointerId: 1, pointerType: "mouse", isPrimary: true }));
+  target.dispatchEvent(new view.MouseEvent("mousedown", at));
+  target.dispatchEvent(new view.PointerEvent("pointerup", { ...at, pointerId: 1, pointerType: "mouse", isPrimary: true }));
+  target.dispatchEvent(new view.MouseEvent("mouseup", at));
+  target.dispatchEvent(new view.MouseEvent("click", at));
+}
+
 /** 부분이 화면 아래에 있으면 그 부분을 담은 스크롤 칸만 내립니다(바깥 비교 화면은 움직이지 않게). */
 function bringIntoView(target: Element, height: number) {
   const rect = target.getBoundingClientRect();
@@ -274,7 +290,7 @@ function PartFrame({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const [view, setView] = useState<{ scale: number; x: number; y: number; h: number } | null>(null);
+  const [view, setView] = useState<{ scale: number; x: number; y: number; w: number; h: number } | null>(null);
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
@@ -285,45 +301,81 @@ function PartFrame({
     let observer: ResizeObserver | null = null;
     const pad = spec.pad ?? 16;
 
-    const measure = (target: Element) => {
-      const rect = target.getBoundingClientRect();
+    // 선택자에 맞는 보이는 자리를 모두 감싸는 칸을 잽니다(쉼표로 여러 자리를 묶을 수 있어요).
+    const measure = (targets: Element[]) => {
+      const rects = targets.map((node) => node.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+      if (!rects.length) return;
+      const rect = {
+        left: Math.min(...rects.map((r) => r.left)),
+        top: Math.min(...rects.map((r) => r.top)),
+        right: Math.max(...rects.map((r) => r.right)),
+        bottom: Math.max(...rects.map((r) => r.bottom)),
+      };
       const left = Math.max(0, rect.left - pad);
       const top = Math.max(0, rect.top - pad);
       const w = Math.min(width, rect.right + pad) - left;
       const h = Math.min(height, rect.bottom + pad) - top;
-      const scale = Math.min(1, outer.clientWidth / Math.max(1, w));
-      setView({ scale, x: left, y: top, h: h * scale });
+      // 칸 폭은 자기 자신이 아니라 칸 전체(figure)에서 잽니다. 자기 폭으로 재면 잴 때마다 줄어들어요.
+      const room = outer.parentElement?.clientWidth ?? outer.clientWidth;
+      const scale = Math.min(1, room / Math.max(1, w));
+      setView({ scale, x: left, y: top, w: w * scale, h: h * scale });
       onMeasure?.(w);
     };
 
     const start = async () => {
       const doc = iframe.contentDocument;
       if (!doc) return;
+      const visible = (selector: string) =>
+        [...doc.querySelectorAll(selector)].filter((node) => {
+          const rect = node.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
       const find = async (selector: string) => {
         for (let i = 0; i < 60 && !stopped; i += 1) {
-          const found = doc.querySelector(selector);
-          if (found) return found;
+          // 같은 이름이 여럿이면(숨은 탭 등) 화면에 보이는 자리만 씁니다.
+          const found = visible(selector);
+          if (found.length) return found;
           await new Promise((resolve) => setTimeout(resolve, 100));
         }
-        return null;
+        return [];
       };
-      for (const step of spec.setup ?? []) {
-        const target = await find(step);
-        if (target instanceof HTMLElement) target.click();
-        await new Promise((resolve) => setTimeout(resolve, 350));
+      // 처음 보이는 단추는 불러오는 동안의 뼈대일 수 있어, 잠시 기다렸다가 누르고 안 열리면 한 번 더 누릅니다.
+      const runSetup = async () => {
+        for (const step of spec.setup ?? []) {
+          // 화면이 다 불러와져 같은 단추가 1초 동안 그대로 있을 때 누릅니다(다시 그려지면 연 창이 닫혀요).
+          let [target] = await find(step);
+          for (let i = 0; i < 10 && !stopped; i += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            const [now] = visible(step);
+            if (now === target && target?.isConnected) break;
+            target = now;
+          }
+          // 칸 안 화면은 다른 창이라 instanceof HTMLElement로는 가려낼 수 없어요.
+          if (target && target.nodeType === 1) press(target as HTMLElement);
+          await new Promise((resolve) => setTimeout(resolve, 400));
+        }
+      };
+      if (spec.setup?.length) {
+        // 창이 늦게 불러와질 수 있어, 한 번 누른 뒤 3초까지 기다리고 그래도 없을 때만 다시 누릅니다.
+        for (let attempt = 0; attempt < 2 && !stopped && !visible(spec.focus).length; attempt += 1) {
+          await runSetup();
+          for (let i = 0; i < 30 && !stopped && !visible(spec.focus).length; i += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          }
+        }
       }
-      const target = await find(spec.focus);
+      const targets = await find(spec.focus);
       if (stopped) return;
-      if (!target) {
+      if (!targets.length) {
         setMissing(true);
         return;
       }
-      bringIntoView(target, height);
+      bringIntoView(targets[0], height);
       await new Promise((resolve) => setTimeout(resolve, 250));
-      measure(target);
-      observer = new ResizeObserver(() => measure(target));
-      observer.observe(target);
-      observer.observe(outer);
+      measure(visible(spec.focus));
+      observer = new ResizeObserver(() => measure(visible(spec.focus)));
+      targets.forEach((node) => observer?.observe(node));
+      if (outer.parentElement) observer.observe(outer.parentElement);
     };
     const onLoad = () => void start();
     iframe.addEventListener("load", onLoad);
@@ -341,7 +393,7 @@ function PartFrame({
       ref={box}
       className="parts-lab-frame"
       data-ready={view ? "" : undefined}
-      style={{ height: view ? view.h : Math.min(height, 320) }}
+      style={{ height: view ? view.h : Math.min(height, 320), width: view ? view.w : undefined }}
     >
       {missing && <p className="parts-lab-missing">{t("이 화면에서 부분을 찾지 못했어요.")}</p>}
       <div

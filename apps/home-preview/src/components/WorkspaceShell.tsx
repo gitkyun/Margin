@@ -37,6 +37,8 @@ import { TopBar } from "./shell/TopBar";
 import { SideRail } from "./shell/SideRail";
 import { useDesign } from "@/variants/store";
 import { usePanelMotion } from "@/variants/motion";
+import { part } from "@/parts/store";
+import { PanelLayerContext } from "./margin-panel/PanelToolbar";
 import { VariantBar, VariantFoot } from "@/variants/VariantChrome";
 import { DeskBar, DeskInspectorTabs, DeskSidebar, useDeskSidebar } from "@/variants/desk/DeskChrome";
 import type { ChromeProps } from "@/variants/nav";
@@ -633,12 +635,14 @@ export function WorkspaceShell({
   }, [current, research?.name]);
   // 시안의 옆 창 모양. 시안 A는 떠 있는 창(inspector), 시안 B는 아래 시트(sheet)입니다.
   // 글을 쓰며 함께 봐야 하는 원고·자료 화면은 시안 B도 본문 옆에 붙입니다(dock).
+  // 부분 시안 phone-sheet 1·3: 휴대폰 옆 창을 아래 시트로 띄웁니다(3은 반만 올라옴).
+  const phoneSheet = part("phone-sheet");
   const panelForm =
     design === "calm"
       ? phone ? "sheet" : "inspector"
       : design === "clear"
         ? !phone && !overlayPanel && widePanel ? "dock" : "sheet"
-        : "dock";
+        : phone && (phoneSheet === 1 || phoneSheet === 3) ? "sheet" : "dock";
   const floatingPanel = panelForm !== "dock";
   const panelVisible =
     inResearch && (!!detail || (!!railTab && (railTab !== "citations" || !!writingDocument)));
@@ -652,6 +656,7 @@ export function WorkspaceShell({
     axis: panelForm === "inspector" ? "x" : "y",
     open: panelVisible,
     enabled: floatingPanel && !focusPanel,
+    rest: panelForm === "sheet" && phone && phoneSheet === 3 ? 0.45 : 0,
     onClose: dismissPanel,
   });
   const dismissRef = useRef(dismissPanel);
@@ -796,7 +801,7 @@ export function WorkspaceShell({
       data-panel-base={baseMode}
       data-panel-overlay={wideMode && overlapsMain ? "" : undefined}
       data-panel-side={design === "base" ? panelSide : "right"}
-      data-panel-form={design === "base" ? undefined : panelForm}
+      data-panel-form={design === "base" && panelForm === "dock" ? undefined : panelForm}
       className={`app-shell floating-workspace ia-shell ${inResearch ? "" : "ia-shell-outside"} ${widePanel ? "ia-panel-wide" : ""} ${panelShown ? "margin-panel-open" : ""}`}
     >
       <a className="skip-link" href="#main-content">
@@ -904,6 +909,7 @@ export function WorkspaceShell({
               {design === "desk" && !phone && !detailOpen && (
                 <DeskInspectorTabs openTab={railTab} contextualItems={railContext} onTab={(tab) => setRailTab(tab, true)} />
               )}
+              <PanelLayerContext.Provider value={!!layerSegment}>
               <PanelModeContext.Provider value={phone || detailOpen || floatingPanel ? null : {
                 mode: panelMode,
                 toggleFocus,
@@ -1027,6 +1033,7 @@ export function WorkspaceShell({
                   </div>
                 )}
               </PanelModeContext.Provider>
+              </PanelLayerContext.Provider>
               {detailOpen && detail && researchId && (
                 <ItemDetail researchId={researchId} detail={detail} />
               )}

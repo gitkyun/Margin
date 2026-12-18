@@ -51,11 +51,14 @@ export function usePanelMotion({
   axis,
   open,
   enabled,
+  rest = 0,
   onClose,
 }: {
   ref: RefObject<HTMLElement | null>;
   axis: "x" | "y";
   open: boolean;
+  /** 열린 채 쉬는 자리(창 크기의 비율). 0.45면 반쯤 올라와 있고, 끌어 올리면 끝까지 엽니다. */
+  rest?: number;
   enabled: boolean;
   onClose(): void;
 }): MotionValue<number> {
@@ -69,6 +72,11 @@ export function usePanelMotion({
     const rect = ref.current?.getBoundingClientRect();
     // 그림자까지 화면 밖으로 나가게 조금 더 밉니다.
     return (axis === "x" ? (rect?.width ?? 400) : (rect?.height ?? 600)) + 32;
+  };
+  const restAt = () => {
+    if (!rest) return 0;
+    const rect = ref.current?.getBoundingClientRect();
+    return Math.round((axis === "x" ? (rect?.width ?? 400) : (rect?.height ?? 600)) * rest);
   };
 
   useEffect(() => {
@@ -85,7 +93,7 @@ export function usePanelMotion({
 
   useEffect(() => {
     if (!enabled) return;
-    const target = open ? 0 : size();
+    const target = open ? restAt() : size();
     if (reduced) {
       offset.jump(target);
       return;
@@ -95,7 +103,7 @@ export function usePanelMotion({
     const controls = animate(offset, target, SPRING);
     return () => controls.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, enabled, axis, reduced]);
+  }, [open, enabled, axis, reduced, rest]);
 
   useEffect(() => {
     const element = ref.current;
@@ -141,33 +149,50 @@ export function usePanelMotion({
     const up = (event: PointerEvent) => {
       if (event.pointerId !== pointer) return;
       pointer = null;
-      if (!dragging) return;
+      if (!dragging) {
+        // 반만 올라온 시트는 손잡이를 누르면 끝까지 열고, 다시 누르면 반으로 내립니다.
+        const resting = restAt();
+        if (resting && event.type === "pointerup" && event.target instanceof Element && event.target.closest(".vx-grabber")) {
+          animate(offset, offset.get() > resting / 2 ? 0 : resting, SPRING);
+        }
+        return;
+      }
       dragging = false;
       const velocity = event.type === "pointercancel" ? 0 : tracker.get();
       const landing = offset.get() + project(velocity);
-      if (landing > size() / 2) {
+      const resting = restAt();
+      if (landing > (resting + size()) / 2) {
         // 닫기는 밖의 상태가 맡고, 위 효과가 지금 속도에서 이어 움직입니다.
         close.current();
         // 고치던 내용을 확인하느라 닫히지 않았으면 제자리로 돌려놓습니다.
         window.setTimeout(() => {
-          if (opened.current) animate(offset, 0, SPRING);
+          if (opened.current) animate(offset, resting, SPRING);
         }, 160);
         return;
       }
-      animate(offset, 0, { ...SPRING_FLICK, velocity });
+      // 쉬는 자리가 있으면 던진 끝에서 가까운 쪽(끝까지 · 반)으로 갑니다.
+      const snap = resting && Math.abs(landing - resting) < Math.abs(landing) ? resting : 0;
+      animate(offset, snap, { ...SPRING_FLICK, velocity });
     };
+    // 키보드로 시트 아래쪽 칸에 들어가면 가려지지 않게 끝까지 엽니다.
+    const focus = (event: FocusEvent) => {
+      if (!restAt() || offset.get() <= 0) return;
+      if (event.target instanceof Element && event.target.matches(":focus-visible")) animate(offset, 0, SPRING);
+    };
+    element.addEventListener("focusin", focus);
     element.addEventListener("pointerdown", down);
     element.addEventListener("pointermove", move);
     element.addEventListener("pointerup", up);
     element.addEventListener("pointercancel", up);
     return () => {
+      element.removeEventListener("focusin", focus);
       element.removeEventListener("pointerdown", down);
       element.removeEventListener("pointermove", move);
       element.removeEventListener("pointerup", up);
       element.removeEventListener("pointercancel", up);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [axis, enabled, offset, ref]);
+  }, [axis, enabled, offset, ref, rest]);
 
   return offset;
 }
