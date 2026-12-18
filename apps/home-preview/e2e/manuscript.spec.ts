@@ -207,12 +207,12 @@ test("교수님은 지정 이메일로 가입하면 연구 만들기를 거치�
   await capture(page, "professor");
   await form.getByText("수정 의견 있음", { exact: true }).click();
   // 의견에는 이유가 꼭 있어야 해요(07 3-1의 9).
-  await form.getByRole("button", { name: "응답 저장" }).click();
+  await form.getByRole("button", { name: "검토 의견 저장" }).click();
   expect(server.count("rms_respond")).toBe(0);
   await form
     .getByRole("textbox", { name: "수정 의견" })
     .fill("4쪽 표의 출처를 적어 주세요.");
-  await form.getByRole("button", { name: "응답 저장" }).click();
+  await form.getByRole("button", { name: "검토 의견 저장" }).click();
   await expect.poll(() => server.count("rms_respond")).toBe(1);
 });
 
@@ -403,12 +403,12 @@ test("교수님은 같은 링크에서 2차를 보고 ‘수정 내용 확인 / 
   await expect(form.getByText("수정 내용 확인", { exact: true })).toBeVisible();
   await capture(page, "recheck-professor");
   await form.getByText("추가 수정 필요", { exact: true }).click();
-  await form.getByRole("button", { name: "응답 저장" }).click();
+  await form.getByRole("button", { name: "검토 의견 저장" }).click();
   expect(server.count("rms_respond")).toBe(0);
   await form
     .getByRole("textbox", { name: "추가로 수정할 내용" })
     .fill("표 2의 출처도 적어 주세요.");
-  await form.getByRole("button", { name: "응답 저장" }).click();
+  await form.getByRole("button", { name: "검토 의견 저장" }).click();
   await expect(page.getByText("2차 검토에 의견을 남겼어요.")).toBeVisible();
   expect(
     server.calls.find((call) => call.name === "rms_respond")?.body,

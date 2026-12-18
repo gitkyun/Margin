@@ -426,12 +426,12 @@ function ReplyLead({ reply, look = 0 }: { reply: ReviewNotification; look?: numb
       <div className="mh-actions">
         {look === 2 ? (
           <TextAction as={Link} to={notificationHref(reply)}>
-            {reply.tone === "amber" ? t("의견 보기") : t("응답 보기")}
+            {t("의견 보기")}
           </TextAction>
         ) : (
           <Button asChild size="lg">
             <Link to={notificationHref(reply)}>
-              {reply.tone === "amber" ? t("의견 보기") : t("응답 보기")}
+              {t("의견 보기")}
             </Link>
           </Button>
         )}

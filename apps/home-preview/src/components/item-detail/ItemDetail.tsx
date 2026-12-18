@@ -1211,13 +1211,13 @@ function ReviewSection({
   const { data } = useWorkspace();
   const review = latestReview(data, resultIds);
   return (
-    <Section title={t("교수 응답")}>
+    <Section title={t("교수님 검토 의견")}>
       {review ? (
         <>
           <p className="item-detail-badge">
             {review.response
               ? responseLabels[review.response.result]
-              : t("응답 전")}
+              : t("검토 전")}
           </p>
           {review.response?.comment && (
             <p className="item-detail-text">
@@ -1656,7 +1656,7 @@ function ResultBody({
         )}
       </Section>
       {items.length ? (
-        <Section title={t("교수 응답")}>
+        <Section title={t("교수님 검토 의견")}>
           {items.map((item) => {
             const request = data.reviews.find(
               (review) => review.id === item.requestId,

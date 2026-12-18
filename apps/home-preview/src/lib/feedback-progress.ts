@@ -63,7 +63,7 @@ function reviewStep(input: FeedbackProgressInput): ProgressStep {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
   });
   if (latestResponses.some((response) => !response))
-    return step(t("응답 기다리는 중"), false);
+    return step(t("검토 기다리는 중"), false);
   if (
     latestResponses.some((response) => response?.result === "changes_requested")
   )

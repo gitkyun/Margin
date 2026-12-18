@@ -78,7 +78,7 @@ describe("feedbackProgress", () => {
       rounds: [round("r1", 1)],
     });
     expect(steps[3]).toEqual(["results", "1건", true]);
-    expect(steps[4]).toEqual(["review", "응답 기다리는 중", false]);
+    expect(steps[4]).toEqual(["review", "검토 기다리는 중", false]);
   });
 
   it("uses the response on the latest round", () => {
@@ -101,7 +101,7 @@ describe("feedbackProgress", () => {
       rounds: [round("r1", 1), round("r2", 2)],
       responses: [response("r1", "changes_requested")],
     });
-    expect(steps[4]).toEqual(["review", "응답 기다리는 중", false]);
+    expect(steps[4]).toEqual(["review", "검토 기다리는 중", false]);
   });
 
   it("shows that more revision is needed", () => {

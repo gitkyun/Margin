@@ -164,7 +164,7 @@ describe("교수 검토 행동별 권한 판정 (U10-01)", () => {
     expect(
       screen.getByRole("radio", { name: "추가 수정 필요" }),
     ).toBeTruthy();
-    expect(screen.getByRole("button", { name: "응답 저장" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "검토 의견 저장" })).toBeTruthy();
   });
 
   it("멤버가 아닌 지정 교수도 기존처럼 응답 폼이 보인다", () => {
@@ -191,7 +191,7 @@ describe("교수 검토 행동별 권한 판정 (U10-01)", () => {
     expect(
       screen.getByRole("radio", { name: "추가 수정 필요" }),
     ).toBeTruthy();
-    expect(screen.getByRole("button", { name: "응답 저장" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "검토 의견 저장" })).toBeTruthy();
   });
 
   it("학생 소유자는 응답 폼 없이 기존 안내 문구만 보인다", () => {
@@ -213,7 +213,7 @@ describe("교수 검토 행동별 권한 판정 (U10-01)", () => {
     });
 
     expect(screen.queryByRole("radio", { name: "수정 내용 확인" })).toBeNull();
-    expect(screen.getByText("교수님 응답은 여기에 보여요.")).toBeTruthy();
+    expect(screen.getByText("교수님 의견은 여기에 보여요.")).toBeTruthy();
   });
 });
 

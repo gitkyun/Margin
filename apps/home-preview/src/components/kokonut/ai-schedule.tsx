@@ -240,7 +240,7 @@ export default function AISchedule({
           </div>
 
           <fieldset
-            className="min-w-0 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] ring-1 ring-[color-mix(in_srgb,var(--text)_6%,transparent)]  "
+            className="min-w-0 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 ring-1 ring-[color-mix(in_srgb,var(--text)_6%,transparent)] "
             disabled={status !== "pick" || availability?.disabled}
           >
             <legend className="sr-only">{t("가능한 시간 선택")}</legend>

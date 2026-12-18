@@ -2541,7 +2541,7 @@ export function AccordionPage() {
                   defaultValue={["s1"]}
                   items={[
                     { value: "s1", title: "검토 링크는 얼마나 유지되나요?", content: "학생이 공유를 중지하기 전까지 같은 주소로 확인할 수 있어요." },
-                    { value: "s2", title: "교수님 응답은 어디에 쌓이나요?", content: "항목별 ‘수정 내용 확인’·‘추가 수정 필요’ 기록으로 검토 상세에 남아요." },
+                    { value: "s2", title: "교수님 검토 의견은 어디에 쌓이나요?", content: "항목별 ‘수정 내용 확인’·‘추가 수정 필요’ 기록으로 검토 상세에 남아요." },
                   ]}
                 />
               ),

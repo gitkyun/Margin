@@ -50,11 +50,11 @@ describe("칸 오류 안내(D-016)", () => {
 
   it("오류가 없으면 칸을 오류로 표시하지 않는다", () => {
     render(
-      <Field label="응답 댓글">
-        <Input aria-label="응답 댓글" />
+      <Field label="남길 말">
+        <Input aria-label="남길 말" />
       </Field>,
     );
-    const input = screen.getByRole("textbox", { name: "응답 댓글" });
+    const input = screen.getByRole("textbox", { name: "남길 말" });
     expect(input.getAttribute("aria-invalid")).not.toBe("true");
     expect(screen.queryByRole("alert")).toBeNull();
   });

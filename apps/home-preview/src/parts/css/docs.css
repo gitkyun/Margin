@@ -202,7 +202,12 @@
     padding: var(--spacing-6) var(--spacing-6) 0;
     border-bottom: 0;
     border-radius: var(--radius-12) var(--radius-12) var(--radius-0) var(--radius-0);
-    background: var(--semantic-surface-neutral-secondary);
+    /* 회색 면은 반투명이라, 스크롤한 본문이 비치지 않게 본문 면 위에 겹칩니다. */
+    background: linear-gradient(var(--semantic-surface-neutral-secondary), var(--semantic-surface-neutral-secondary)) var(--surface);
+  }
+  /* 이 모양은 아래 선이 없어서, 도구 줄 사이를 가리는 면을 탭 줄에 바로 붙입니다(1px 틈으로 글자가 샜음). */
+  :root[data-p-doc-tabs="2"] .doc-tabs:has(+ .editor-page)::after {
+    inset-block-start: 100%;
   }
   :root[data-p-doc-tabs="2"] .doc-tabs-row {
     gap: var(--spacing-4);

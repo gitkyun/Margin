@@ -185,7 +185,7 @@ describe("REV Phase 6: 공유 설정·중지·재확인·이력·핀·댓글", (
 
     fireEvent.click(screen.getByRole("button", { name: "공유 중지" }));
     expect(
-      screen.getByText("prof@example.com 계정에서는 더 이상 검토를 열 수 없어요. 보낸 내용과 응답은 남아요."),
+      screen.getByText("prof@example.com 계정에서는 더 이상 검토를 열 수 없어요. 보낸 내용과 검토 의견은 남아요."),
     ).toBeTruthy();
 
     const confirmButtons = screen.getAllByRole("button", { name: "공유 중지" });
@@ -252,20 +252,20 @@ describe("REV Phase 6: 공유 설정·중지·재확인·이력·핀·댓글", (
       .mockResolvedValueOnce([]);
     renderDetail({ data, userId: "student-1", responseHistory });
 
-    fireEvent.click(screen.getByRole("button", { name: "응답 변경 이력 보기" }));
+    fireEvent.click(screen.getByRole("button", { name: "의견 변경 이력 보기" }));
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain(
         "이력 불러오기 실패",
       ),
     );
     expect(
-      screen.queryByText("이 검토에서 응답을 바꾼 기록이 없어요."),
+      screen.queryByText("이 검토에서 의견을 바꾼 기록이 없어요."),
     ).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "이력 다시 불러오기" }));
     await waitFor(() =>
       expect(
-        screen.getByText("이 검토에서 응답을 바꾼 기록이 없어요."),
+        screen.getByText("이 검토에서 의견을 바꾼 기록이 없어요."),
       ).toBeTruthy(),
     );
   });
@@ -288,8 +288,8 @@ describe("REV Phase 6: 공유 설정·중지·재확인·이력·핀·댓글", (
     const responseHistory = vi.fn().mockResolvedValue([middle, older]);
     renderDetail({ data, userId: "student-1", responseHistory });
 
-    fireEvent.click(screen.getByRole("button", { name: "응답 변경 이력 보기" }));
-    const list = await screen.findByRole("list", { name: "응답 변경 이력" });
+    fireEvent.click(screen.getByRole("button", { name: "의견 변경 이력 보기" }));
+    const list = await screen.findByRole("list", { name: "의견 변경 이력" });
     const rows = within(list).getAllByRole("listitem");
     expect(rows.map((row) => row.querySelector("p")?.textContent)).toEqual([
       "처음 남긴 의견",

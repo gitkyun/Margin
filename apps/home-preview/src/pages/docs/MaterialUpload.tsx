@@ -313,7 +313,7 @@ export function useMaterialUpload(researchId: string) {
         title={target ? t("새 버전 추가") : t("자료 등록")}
         description={
           target
-            ? t("새 버전을 올려도 이전 파일과 교수 응답은 그대로 남아요.")
+            ? t("새 버전을 올려도 이전 파일과 교수님 검토 의견은 그대로 남아요.")
             : t(
                 "PDF는 올린 내용이 그대로 남고, 링크한 문서는 내용이 바뀔 수 있어요.",
               )

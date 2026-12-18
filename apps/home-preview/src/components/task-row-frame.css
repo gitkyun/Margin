@@ -7,6 +7,8 @@
   /* 완료 직후 몇 초 동안 행 안의 ‘되돌리기’. 아래 막대가 남은 시간만큼 줄어요. */
   .task-row-undo {
     position: relative;
+    /* 좁은 옆 창에서 눌려 글자가 잘리지 않게 제 폭을 지켜요. 줄어드는 쪽은 제목이에요. */
+    flex: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;

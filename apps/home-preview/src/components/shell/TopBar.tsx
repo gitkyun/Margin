@@ -126,7 +126,7 @@ export function TopBar({
                     <span>{menu.label}</span>
                     {menu.key === "meetings" && hasReviewUpdates && (
                       <span className="nav-dot">
-                        <span className="sr-only">{t("새 응답 있음")}</span>
+                        <span className="sr-only">{t("새 의견 있음")}</span>
                       </span>
                     )}
                   </NavLink>
@@ -212,7 +212,7 @@ export function TopBar({
                 <Icon name={NAV_ICONS[menu.key]} size={24} active={active} />
                 {menu.key === "meetings" && hasReviewUpdates && (
                   <span className="nav-dot">
-                    <span className="sr-only">{t("새 응답 있음")}</span>
+                    <span className="sr-only">{t("새 의견 있음")}</span>
                   </span>
                 )}
               </span>

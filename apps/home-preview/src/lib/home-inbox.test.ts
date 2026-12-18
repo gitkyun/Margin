@@ -8,7 +8,7 @@ describe("reviewDecision", () => {
       tone: "amber",
       title: "2장 수정",
     });
-    expect(decision.openLabel).toBe("응답 보기");
+    expect(decision.openLabel).toBe("의견 보기");
     expect(decision.canMakeTask).toBe(true);
     expect(decision.taskTitle).toBe("‘2장 수정’ 추가 수정");
   });

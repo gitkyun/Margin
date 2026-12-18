@@ -635,7 +635,7 @@ export function ReviewRequestPatternPage() {
                       추가 수정 필요
                     </Badge>
                   ) : (
-                    <Badge tone="neutral">응답 전</Badge>
+                    <Badge tone="neutral">검토 전</Badge>
                   )}
                 </div>
                 <p className="wp-sheet-meta">
@@ -729,7 +729,7 @@ export function ReviewRequestPatternPage() {
                 "링크 생성만으로 자동 발송되지 않아요. 복사한 링크를 메일이나 메신저로 교수님께 전달해요.",
             },
             {
-              title: "항목별 교수 응답과 재확인 차수",
+              title: "항목별 검토 의견과 재확인 차수",
               detail:
                 "교수님은 ‘수정 내용 확인’ 또는 ‘추가 수정 필요’(이유 필수)를 남기고, 수정 후 다시 확인하면 새 차수가 열려요.",
             },
@@ -741,7 +741,7 @@ export function ReviewRequestPatternPage() {
         <UsageSplit
           whenToUse={[
             "수정한 원고와 반영 설명을 묶어 교수님께 공식 검토를 요청할 때",
-            "보낸 설명·파일·교수 응답을 차수별로 지우지 않고 보존해야 할 때",
+            "보낸 설명·파일·검토 의견을 차수별로 지우지 않고 보존해야 할 때",
             "‘추가 수정 필요’에 이유 댓글을 필수로 남겨 다음 수정 근거를 확보할 때",
           ]}
           whenNotToUse={[

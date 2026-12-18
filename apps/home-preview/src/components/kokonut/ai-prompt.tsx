@@ -388,7 +388,7 @@ function CommandMenu({
   return (
     <motion.div
       animate={{ opacity: 1 }}
-      className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  "
+      className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[var(--shadow-pop)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)] "
       exit={{ opacity: 0, transition: { duration: MOTION_DURATION.micro } }}
       initial={{ opacity: 0 }}
       transition={{ duration: MOTION_DURATION.micro, ease: EASE_STANDARD }}
@@ -631,7 +631,7 @@ const ghostButton = cn(
 );
 
 const menuPanel =
-  "origin-(--radix-dropdown-menu-content-transform-origin) rounded-(--radius-16) border-[color-mix(in_srgb,var(--text)_10%,transparent)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)]  ";
+  "origin-(--radix-dropdown-menu-content-transform-origin) rounded-(--radius-16) border-[color-mix(in_srgb,var(--text)_10%,transparent)] p-1 shadow-[var(--shadow-pop)]";
 
 function ModelMenu({
   models,
@@ -1107,11 +1107,10 @@ export default function AI_Prompt({
         <div
           data-slot="ai-prompt-box"
           className={cn(
-            "relative flex flex-col rounded-(--radius-16) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
-            "shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04),0_6px_20px_-10px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.12)]",
-            "transition-shadow duration-(--motion-duration-micro) has-[textarea:focus-visible]:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
+            // 테두리는 화면 쪽 규칙(.assistant-composer-wrap)이 그려요. 여기서 또 그리면 두 겹이 돼요.
+            "relative flex flex-col rounded-(--radius-16) bg-[var(--surface-raised)] transition-shadow duration-(--motion-duration-micro)",
             isDragging &&
-              "ring-[color-mix(in_srgb,var(--brand)_60%,transparent)] ",
+              "ring-1 ring-[color-mix(in_srgb,var(--brand)_60%,transparent)]",
           )}
           onDragLeave={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {

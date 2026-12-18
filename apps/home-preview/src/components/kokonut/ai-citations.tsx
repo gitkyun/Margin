@@ -431,7 +431,7 @@ export default function AICitations({
             >
               <div
                 className={cn(
-                  "rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.2)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  ",
+                  "rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[var(--shadow-pop)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)] ",
                   !preview.below && "-translate-y-full",
                 )}
                 ref={cardRef}

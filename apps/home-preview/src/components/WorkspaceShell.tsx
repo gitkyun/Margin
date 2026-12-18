@@ -983,7 +983,7 @@ export function WorkspaceShell({
               {data.researches.length === 0
                 ? t("검토 요청과 댓글, 미팅 시간 조율 알림을 확인하세요.")
                 : t(
-                    "교수 응답과 댓글, 담당 할 일, 미팅 일정, 공동연구 알림을 확인하세요.",
+                    "검토 의견과 댓글, 담당 할 일, 미팅 일정, 공동연구 알림을 확인하세요.",
                   )}
             </SheetDescription>
           </SheetHeader>

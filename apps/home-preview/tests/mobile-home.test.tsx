@@ -310,7 +310,7 @@ it("보낸 검토 상태 문구는 답장 0·1·여러 건과 첫 원고 여부�
     round: 1,
   };
   expect(sentStatusLabel({ ...base, state: "waiting", replies: 0 })).toBe(
-    "응답 전",
+    "검토 전",
   );
   expect(sentStatusLabel({ ...base, state: "reply", replies: 1 })).toBe(
     "답장 1",
