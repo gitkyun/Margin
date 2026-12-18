@@ -111,7 +111,7 @@ function MontageExamples() {
         name={id}
         defaultValue="first"
         orientation="vertical"
-        aria-label={t("검토 결과")}
+        aria-label={t("검토 의견")}
       >
         <label className="dsx-catalog-choice">
           <RadioGroupItem value="first" size="small" /> {t("수정 내용 확인")}

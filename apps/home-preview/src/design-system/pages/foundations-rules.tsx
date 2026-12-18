@@ -540,7 +540,7 @@ export function WritingPage({ go }: { go?: (route: string) => void }) {
               ["AI 제안을 고름", <strong key="w11">선택</strong>, "채택, 채택함"],
               ["비교용으로 남긴 문서 상태", <strong key="w12">버전</strong>, "스냅샷, 보존본"],
               ["학생이 교수에게 확인 부탁", <strong key="w13">검토 요청</strong>, "검토 의뢰, 공유 요청"],
-              ["교수 검토 결과", <strong key="w14">수정 내용 확인 · 추가 수정 필요</strong>, "승인, 통과, 반려"],
+              ["교수님 검토 의견", <strong key="w14">수정 내용 확인 · 추가 수정 필요</strong>, "승인, 통과, 반려"],
             ]}
           />
         </div>
@@ -2246,7 +2246,7 @@ export function I18nPage({ go }: { go?: (route: string) => void }) {
               </p>
             </div>
           }
-          doText="시각은 lib/time-format.ts의 24시간제를 기본으로 쓰고, 교수 응답은 두 언어 모두 ‘승인’과 섞지 않아요."
+          doText="시각은 lib/time-format.ts의 24시간제를 기본으로 쓰고, 검토 의견은 두 언어 모두 ‘승인’과 섞지 않아요."
           dontContent={
             <div className="dsf-b-writing-card">
               <strong>12/5 오후 2시 · 3~5개</strong>

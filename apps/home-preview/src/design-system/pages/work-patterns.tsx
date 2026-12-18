@@ -497,7 +497,7 @@ export function ReviewRequestPatternPage() {
     setSavedDecision(decision);
     toast.success(
       decision === "confirmed"
-        ? "‘수정 내용 확인’으로 결과를 남겼어요."
+        ? "‘수정 내용 확인’으로 의견을 남겼어요."
         : "‘추가 수정 필요’와 이유를 남겼어요.",
     );
   }
@@ -507,7 +507,7 @@ export function ReviewRequestPatternPage() {
       eyebrow={t("마진 업무 패턴")}
       title={t("검토 요청")}
       description={t(
-        "교수님께 보여 줄 설명과 파일을 확인한 뒤 검토 링크를 만들어요. 교수님은 항목별로 결과를 남겨요.",
+        "교수님께 보여 줄 설명과 파일을 확인한 뒤 검토 링크를 만들어요. 교수님은 항목별로 의견을 남겨요.",
       )}
     >
       <PatternStage
@@ -646,8 +646,8 @@ export function ReviewRequestPatternPage() {
             </div>
 
             <div className="wp-field-stack">
-              <span className="wp-field-label">검토 결과 선택</span>
-              <TagGroup label="교수 검토 결과 선택">
+              <span className="wp-field-label">검토 의견 선택</span>
+              <TagGroup label="교수님 검토 의견 선택">
                 <Chip
                   selected={decision === "confirmed"}
                   onSelectedChange={() => {
@@ -699,7 +699,7 @@ export function ReviewRequestPatternPage() {
 
             <div className="wp-sheet-foot">
               <p className="wp-sheet-foot-note">
-                결과를 남기면 학생에게 알림으로 보이고, 수정 후 다시 확인하면
+                의견을 남기면 학생에게 알림으로 보이고, 수정 후 다시 확인하면
                 2차 검토로 이어져요.
               </p>
               <Button size="sm" onClick={submitDecision}>
@@ -745,7 +745,7 @@ export function ReviewRequestPatternPage() {
             "‘추가 수정 필요’에 이유 댓글을 필수로 남겨 다음 수정 근거를 확보할 때",
           ]}
           whenNotToUse={[
-            "학생의 할 일 완료와 교수 검토 결과를 같은 상태 값으로 합칠 때",
+            "학생의 할 일 완료와 교수님 검토 의견을 같은 상태 값으로 합칠 때",
             "‘수정 내용 확인’을 ‘승인’·‘통과’처럼 최종 결정으로 표기할 때",
             "링크를 만들기만 했는데 ‘교수님께 전송 완료’로 안내할 때",
           ]}
@@ -1688,7 +1688,7 @@ export function ReviewCommentsPage() {
             {
               title: "해결 표시와 교수 결과 분리",
               detail:
-                "댓글의 ‘해결됨’은 논의를 정리했다는 표시일 뿐, 교수님의 항목별 검토 결과(‘수정 내용 확인’)와는 별개예요.",
+                "댓글의 ‘해결됨’은 논의를 정리했다는 표시일 뿐, 교수님의 항목별 검토 의견(‘수정 내용 확인’)와는 별개예요.",
             },
           ]}
         />
@@ -1702,7 +1702,7 @@ export function ReviewCommentsPage() {
             "논의가 끝난 댓글만 해결됨으로 접어 남은 의견에 집중할 때",
           ]}
           whenNotToUse={[
-            "댓글을 해결됨으로 바꿨다고 교수 검토 결과가 자동으로 완료되게 할 때",
+            "댓글을 해결됨으로 바꿨다고 교수님 검토 의견이 자동으로 완료되게 할 때",
             "특정 문장의 표현을 직접 고쳐 제안해야 할 때(교수 수정 제안 카드 사용)",
             "삭제한 댓글의 스레드 자리까지 통째로 지워 답글 맥락이 끊기게 둘 때",
           ]}

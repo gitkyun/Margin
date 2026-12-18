@@ -469,7 +469,7 @@ function CommentThread({
 }
 
 /**
- * 교수가 이 항목에 결과를 남긴 뒤 다음에 할 일을 알려 줍니다(검수 H-3).
+ * 교수가 이 항목에 의견을 남긴 뒤 다음에 할 일을 알려 줍니다(검수 H-3).
  * 이 검토 요청 안의 항목만 셉니다. 여러 학생을 모아 보는 화면이 아닙니다.
  * ‘승인’·‘완료’라는 말은 쓰지 않습니다(docs/design/ux-writing.md).
  */
@@ -486,14 +486,14 @@ function ProfessorProgress({
         <Icon name="check-circle" variant="fill" size={16} />
         <p>
           {t(
-            "이 요청의 모든 항목에 결과를 남겼어요. 학생에게 알림으로 보여요.",
+            "이 요청의 모든 항목에 의견을 남겼어요. 학생에게 알림으로 보여요.",
           )}
         </p>
       </div>
     );
   return (
     <div className="review-progress" role="status">
-      <p>{t("결과를 남기지 않은 항목 {count}개", { count: pending.length })}</p>
+      <p>{t("의견을 남기지 않은 항목 {count}개", { count: pending.length })}</p>
       <Button size="sm" onClick={() => onNext(pending[0])}>
         {t("다음 항목")}
         <Icon name="arrow-right" size={14} />
