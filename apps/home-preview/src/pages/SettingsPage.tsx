@@ -24,6 +24,7 @@ import { changeAccountPassword } from "@/lib/password-change";
 import { useAIUsage, formatCredits, remainingCreditLabel } from "@/lib/ai-usage";
 import { AIModelSelector } from "@/components/ai/AIModelSelector";
 import { useExperience } from "@/lib/experience";
+import { part } from "@/parts/store";
 import { useAICapabilities, resolveAISelection } from "@/lib/ai-capabilities";
 import { ThemeSwitch } from "./AuthPages";
 import { HourStyleSwitch } from "@/components/HourStyleSwitch";
@@ -561,6 +562,7 @@ export function ResearchSettingsPage({
       "archive" | "trash" | "restore" | null
     >(null);
   const base = useRef(research);
+  const dense = part("settings") === 3;
   const [confirmDialog, confirm] = useConfirm();
   // 이름을 비우면 저장 버튼만 꺼지지 않고 이유를 칸 아래에 알려 줍니다(QA F-005).
   const nameBlank = !name.trim();
@@ -743,7 +745,7 @@ export function ResearchSettingsPage({
                     }
                   >
                     <Textarea
-                      rows={5}
+                      rows={dense ? 2 : 5}
                       value={description}
                       maxLength={3000}
                       onChange={(e) => setDescription(e.target.value)}
@@ -759,7 +761,7 @@ export function ResearchSettingsPage({
                     }
                   >
                     <Textarea
-                      rows={3}
+                      rows={dense ? 1 : 3}
                       value={purpose}
                       maxLength={PURPOSE_MAX}
                       onChange={(e) => setPurpose(e.target.value)}
@@ -798,7 +800,7 @@ export function ResearchSettingsPage({
                     }
                   >
                     <Textarea
-                      rows={4}
+                      rows={dense ? 2 : 4}
                       value={questions}
                       onChange={(e) => setQuestions(e.target.value)}
                     />

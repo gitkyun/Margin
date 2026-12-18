@@ -51,6 +51,21 @@ import { unreadReviewNotifications } from "@/lib/notifications";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 import { useManuscriptHint } from "@/lib/manuscript-hint";
 import { myRemainingTasks } from "@/lib/task-groups";
+import { formatDate, relativeDay } from "@/lib/datetime";
+import { selectNextMeeting } from "@/lib/home-meeting";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  isLabResearch,
+  labAsks,
+  labResearchFacts,
+  labResearches,
+} from "@/parts/lab-samples";
+import { part } from "@/parts/store";
 export function LoginPage({
   authenticated = false,
 }: {
@@ -112,6 +127,8 @@ export function LoginPage({
     if (wrongCredentials)
       requestAnimationFrame(() => emailInput.current?.focus());
   }
+  // 비교 화면에서는 로그인할 수 있는 배포본의 모습을 보여 줍니다(보내기는 위에서 막혀 있음).
+  const live = configured || labAsks("login");
   return (
     <PublicFrame compact signedIn={authenticated}>
       <section className="signup-layout login-layout">
@@ -157,7 +174,7 @@ export function LoginPage({
             </>
           ) : (
             <form noValidate onSubmit={submit}>
-              {!configured && (
+              {!live && (
                 <div className="signed-in-notice" role="note">
                   <Icon name="info" size={23} />
                   <p>
@@ -182,7 +199,7 @@ export function LoginPage({
                   }}
                   placeholder="name@university.ac.kr"
                   required
-                  disabled={!configured || pending}
+                  disabled={!live || pending}
                 />
               </label>
               <label className="field">
@@ -198,7 +215,7 @@ export function LoginPage({
                     setCredentialsInvalid(false);
                   }}
                   required
-                  disabled={!configured || pending}
+                  disabled={!live || pending}
                 />
               </label>
               {error && (
@@ -210,14 +227,14 @@ export function LoginPage({
                 fullWidth
                 size="lg"
                 type="submit"
-                disabled={pending || !configured}
+                disabled={pending || !live}
               >
                 {pending ? t("로그인 중") : t("로그인")}
                 <Icon name="arrow-right" variant="thick" size={18} />
               </Button>
             </form>
           )}
-          {reviewing && configured && !authenticated && (
+          {reviewing && live && !authenticated && (
             <Button
               fullWidth
               size="lg"
@@ -228,7 +245,7 @@ export function LoginPage({
               <Link to={signupPath}>{t("가입하기")}</Link>
             </Button>
           )}
-          {configured && !authenticated && (
+          {live && !authenticated && (
             <>
               <KakaoLoginButton
                 next={target}
@@ -244,15 +261,15 @@ export function LoginPage({
               )}
             </>
           )}
-          {!(reviewing && configured) && (
+          {!(reviewing && live) && (
             <p className="auth-switch">
               {t("계정이 없나요?")}{" "}
               <Link to={signupPath}>
-                {configured ? t("가입하기") : t("가입 과정 미리보기")}
+                {live ? t("가입하기") : t("가입 과정 미리보기")}
               </Link>
             </p>
           )}
-          {configured && (
+          {live && (
             <p className="auth-switch">
               {t("비밀번호를 잊었나요?")}{" "}
               <a href={CONTACT_MAILTO}>
@@ -292,7 +309,10 @@ export function ResearchSelectPage() {
       p.status === "open" &&
       p.participants.some((m) => m.userId === user.id),
   );
-  const visibleResearches = data.researches.filter((r) =>
+  const cardLook = part("research-card");
+  const tabsLook = part("research-tabs");
+  const researches = labResearches(data.researches, user.id);
+  const visibleResearches = researches.filter((r) =>
     trashView
       ? !!r.deletedAt
       : !r.deletedAt &&
@@ -338,7 +358,7 @@ export function ResearchSelectPage() {
 
   /** 우클릭 메뉴와 ⋯ 메뉴가 함께 쓰는 카드 동작 */
   function runCardAction(research: Research, id: ResearchCardActionId) {
-    if (pending || pendingRef.current) return;
+    if (pending || pendingRef.current || isLabResearch(research)) return;
     if (id === "open") navigate(`/r/${research.id}`);
     else if (id === "open-tab")
       window.open(`/r/${research.id}`, "_blank", "noopener");
@@ -374,6 +394,138 @@ export function ResearchSelectPage() {
         t("연구를 복원했어요. 검토 요청 공유는 직접 다시 시작해 주세요."),
       );
   }
+
+  /** 카드·줄에 쓰는 다음 미팅과 남은 할 일 */
+  function cardFacts(research: Research) {
+    const lab = labResearchFacts(research);
+    if (lab) return lab;
+    const next = selectNextMeeting(
+      data.meetings.filter((m) => m.researchId === research.id),
+      research.nextMeetingId,
+    );
+    return {
+      next: next?.date ?? null,
+      meetings: data.meetings.filter(
+        (m) => m.researchId === research.id && !m.archivedAt,
+      ).length,
+      tasks: myRemainingTasks(data, research.id, user.id).length,
+    };
+  }
+
+  const shortDate = (value: string) =>
+    formatDate(value, { month: "long", day: "numeric" });
+
+  function cardBody(research: Research) {
+    const title = <h2 title={research.name}>{research.name}</h2>;
+    if (trashView)
+      return (
+        <>
+          {title}
+          <p className="research-card-line">
+            {t("복원하면 기록을 다시 볼 수 있어요.")}
+          </p>
+        </>
+      );
+    const { next, tasks } = cardFacts(research);
+    const left = research.submissionDate
+      ? daysUntil(todayKey(), research.submissionDate)
+      : null;
+    const submission =
+      left === null ? null : t("투고 {label}", { label: dDayLabel(left) });
+    if (cardLook === 1)
+      return (
+        <>
+          {title}
+          <p className="research-card-line">
+            {[
+              next
+                ? t("다음 미팅 {date}", { date: shortDate(next) })
+                : t("다음 미팅 미정"),
+              t("할 일 {count}개", { count: tasks }),
+              submission,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </>
+      );
+    if (cardLook === 2)
+      return (
+        <>
+          {title}
+          <p title={research.description || undefined}>
+            {research.description || t("설명이 없어요.")}
+          </p>
+          <span className="research-card-facts">
+            <span>
+              <small>{t("다음 미팅")}</small>
+              <strong>{next ? shortDate(next) : t("미정")}</strong>
+              {next && <small>{relativeDay(next)}</small>}
+            </span>
+            <span>
+              <small>{t("남은 할 일")}</small>
+              <strong>{t("{count}개", { count: tasks })}</strong>
+            </span>
+            {left !== null && (
+              <span>
+                <small>{t("투고")}</small>
+                <strong>{dDayLabel(left)}</strong>
+              </span>
+            )}
+          </span>
+        </>
+      );
+    return (
+      <>
+        <span className="research-row-title">
+          {title}
+          {submission && <small>{submission}</small>}
+        </span>
+        <span className="research-row-cell" data-empty={!next || undefined}>
+          {next ? shortDate(next) : t("미정")}
+          {next && <small>{relativeDay(next)}</small>}
+        </span>
+        <span className="research-row-cell" data-empty={!tasks || undefined}>
+          <span className="research-row-name">{t("할 일")}</span> {tasks}
+        </span>
+        <span className="research-row-cell research-row-date">
+          {shortDate(research.updatedAt)}
+        </span>
+      </>
+    );
+  }
+
+  const views = [
+  {
+    value: "active",
+    label: t("진행 중인 연구"),
+    count: researches.filter(
+      (r) => !r.completedAt && !r.archivedAt && !r.deletedAt,
+    ).length,
+  },
+  {
+    value: "completed",
+    label: t("완료된 연구"),
+    count: researches.filter(
+      (r) => !!r.completedAt && !r.archivedAt && !r.deletedAt,
+    ).length,
+  },
+  {
+    value: "archived",
+    label: t("보관함"),
+    count: researches.filter(
+      (r) => r.archivedAt && !r.deletedAt,
+    ).length,
+  },
+  {
+    value: "trash",
+    label: t("휴지통"),
+    count: researches.filter((r) => r.deletedAt).length,
+  },
+];
+  const tucked = (value: string) => value === "archived" || value === "trash";
+  const chooseView = (value: string) =>
+    setCreationParams(value === "active" ? {} : { view: value });
 
   if (wantsNew || noResearchYet) return <Navigate to="/r/new" replace />;
   return (
@@ -503,43 +655,49 @@ export function ResearchSelectPage() {
         <div className="page-toolbar">
           <Segments
             value={view}
-            onChange={(v) =>
-              setCreationParams(v === "active" ? {} : { view: v })
-            }
+            onChange={chooseView}
             label={t("연구 목록")}
-            options={[
-              {
-                value: "active",
-                label: t("진행 중인 연구"),
-                count: data.researches.filter(
-                  (r) => !r.completedAt && !r.archivedAt && !r.deletedAt,
-                ).length,
-              },
-              {
-                value: "completed",
-                label: t("완료된 연구"),
-                count: data.researches.filter(
-                  (r) => !!r.completedAt && !r.archivedAt && !r.deletedAt,
-                ).length,
-              },
-              {
-                value: "archived",
-                label: t("보관함"),
-                count: data.researches.filter(
-                  (r) => r.archivedAt && !r.deletedAt,
-                ).length,
-              },
-              {
-                value: "trash",
-                label: t("휴지통"),
-                count: data.researches.filter((r) => r.deletedAt).length,
-              },
-            ]}
+            options={
+              tabsLook === 3
+                ? views.filter((v) => v.value === view || !tucked(v.value))
+                : views
+            }
           />
+          {tabsLook === 3 && (
+            <DropdownMenu value={view}>
+              <DropdownMenuTrigger>
+                <Button variant="ghost" size="sm" className="research-view-more">
+                  {t("보관함·휴지통")}
+                  <Icon name="chevron-down" size={14} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {views
+                  .filter((v) => tucked(v.value))
+                  .map((v) => (
+                    <DropdownMenuItem
+                      key={v.value}
+                      value={v.value}
+                      onSelect={() => chooseView(v.value)}
+                    >
+                      {v.label} {v.count}
+                    </DropdownMenuItem>
+                  ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       )}
       {visibleResearches.length ? (
         <div className="research-grid">
+          {cardLook === 3 && !trashView && (
+            <div className="research-rows-head" aria-hidden="true">
+              <span>{t("연구")}</span>
+              <span>{t("다음 미팅")}</span>
+              <span>{t("할 일")}</span>
+              <span>{t("수정일")}</span>
+            </div>
+          )}
           {visibleResearches.map((research) => {
             const actions = researchCardActions(
               view,
@@ -563,49 +721,51 @@ export function ResearchSelectPage() {
                       if (trashView) e.preventDefault();
                     }}
                   >
-                    <span className="research-card-top">
-                      <span className="research-card-badge" key={view}>
-                        <StatusBadge tone={statusBadge.tone}>
-                          {statusBadge.label}
-                        </StatusBadge>
-                      </span>
-                    </span>
-                    <h2 title={research.name}>{research.name}</h2>
-                    <p title={research.description || undefined}>
-                      {research.description || t("설명이 없어요.")}
-                    </p>
-                    <span className="meta">
-                      {trashView ? (
-                        <span className="research-card-meta-text">
-                          {t("복원하면 기록을 다시 볼 수 있어요.")}
-                        </span>
-                      ) : (
-                        <>
-                          <span className="research-card-meta-text">
-                            {t("미팅 {meetings}회 · 남은 할 일 {tasks}개", {
-                              meetings: data.meetings.filter(
-                                (m) =>
-                                  m.researchId === research.id && !m.archivedAt,
-                              ).length,
-                              tasks: myRemainingTasks(data, research.id, user.id)
-                                .length,
-                            })}
-                            {research.submissionDate &&
-                              daysUntil(todayKey(), research.submissionDate) !==
-                                null &&
-                              ` · ${t("투고 {label}", {
-                                label: dDayLabel(
-                                  daysUntil(
-                                    todayKey(),
-                                    research.submissionDate,
-                                  )!,
-                                ),
-                              })}`}
+                    {cardLook ? (
+                      cardBody(research)
+                    ) : (
+                      <>
+                        <span className="research-card-top">
+                          <span className="research-card-badge" key={view}>
+                            <StatusBadge tone={statusBadge.tone}>
+                              {statusBadge.label}
+                            </StatusBadge>
                           </span>
-                          <Icon name="arrow-up-right" size={16} />
-                        </>
-                      )}
-                    </span>
+                        </span>
+                        <h2 title={research.name}>{research.name}</h2>
+                        <p title={research.description || undefined}>
+                          {research.description || t("설명이 없어요.")}
+                        </p>
+                        <span className="meta">
+                          {trashView ? (
+                            <span className="research-card-meta-text">
+                              {t("복원하면 기록을 다시 볼 수 있어요.")}
+                            </span>
+                          ) : (
+                            <>
+                              <span className="research-card-meta-text">
+                                {t(
+                                  "미팅 {meetings}회 · 남은 할 일 {tasks}개",
+                                  cardFacts(research),
+                                )}
+                                {research.submissionDate &&
+                                  daysUntil(todayKey(), research.submissionDate) !==
+                                    null &&
+                                  ` · ${t("투고 {label}", {
+                                    label: dDayLabel(
+                                      daysUntil(
+                                        todayKey(),
+                                        research.submissionDate,
+                                      )!,
+                                    ),
+                                  })}`}
+                              </span>
+                              <Icon name="arrow-up-right" size={16} />
+                            </>
+                          )}
+                        </span>
+                      </>
+                    )}
                   </Link>
                   <div className="research-card-actions">
                     {trashView ? (
@@ -618,7 +778,7 @@ export function ResearchSelectPage() {
                           {t("복원")}
                         </Button>
                       )
-                    ) : (
+                    ) : cardLook ? null : (
                       <Button asChild variant="outline">
                         <Link to={`/r/${research.id}?settings=research`}>
                           {t("연구 설정")}

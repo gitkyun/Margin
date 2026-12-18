@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { addDays } from "@/lib/datetime";
+import { addDays, todayKey } from "@/lib/datetime";
 import type { AIModelCapability } from "@/lib/ai-capabilities";
 import {
   phaseTitles,
@@ -8,6 +8,7 @@ import {
   type Material,
   type MaterialVersion,
   type Milestone,
+  type Research,
   type ResearchPhase,
 } from "@/lib/domain";
 import type { OpenTab } from "@/lib/open-tabs";
@@ -16,9 +17,11 @@ import type { OpenTab } from "@/lib/open-tabs";
  * 부분 비교 화면(/lab)에서만 쓰는 견본. 체험 자료에 단계·목표가 없어도 칸마다 같은 모습을 보이도록
  * 화면에만 그리고 저장하지 않습니다. 칸들이 같은 체험 저장소를 나눠 쓰므로, 누르기로 만들면 칸마다 겹쳐 쌓입니다.
  */
+// 칸 안에서 다른 화면으로 옮기면 주소의 parts가 사라지므로 처음 연 주소를 기억합니다(store.ts의 picks와 같은 때).
+const ASKED = new URL(window.location.href).searchParams.get("parts") ?? "";
+
 export function labAsks(...ids: string[]): boolean {
-  const asked = new URL(window.location.href).searchParams.get("parts") ?? "";
-  return ids.some((id) => new RegExp(`(^|,)${id}:\\d`).test(asked));
+  return ids.some((id) => new RegExp(`(^|,)${id}:\\d`).test(ASKED));
 }
 
 const STAMP = "2026-01-01T00:00:00.000Z";
@@ -156,4 +159,39 @@ export function labDecisions(
     add("lab-decision-2", first.id, t("선행연구는 최근 5년으로 한정한다.")),
     add("lab-decision-3", first.id, t("자료 수집은 반구조화 인터뷰로 한다.")),
   ];
+}
+
+const LAB_RESEARCH = "lab-research-";
+
+export const isLabResearch = (research: Research) => research.id.startsWith(LAB_RESEARCH);
+
+/** 연구가 하나뿐이면 카드·줄·개수를 비교할 수 없어, 진행 중 둘과 완료 하나를 더합니다(저장하지 않음). */
+export function labResearches(researches: Research[], ownerId: string): Research[] {
+  if (!labAsks("research-card", "research-tabs")) return researches;
+  const add = (n: number, name: string, description: string, done = false): Research => {
+    const updatedAt = new Date(Date.now() - n * 3 * 86_400_000).toISOString();
+    return {
+      id: `${LAB_RESEARCH}${n}`,
+      ownerId,
+      name,
+      description,
+      createdAt: STAMP,
+      updatedAt,
+      completedAt: done ? updatedAt : undefined,
+    };
+  };
+  return [
+    ...researches,
+    add(1, t("지도 미팅 기록을 다시 쓰는 방법"), t("미팅 뒤 기록이 원고 수정으로 이어지는 과정을 살펴봐요.")),
+    add(2, t("연구 초기의 선행연구 정리 방법 비교"), t("석사과정생 열두 명의 정리 방법을 비교해요.")),
+    add(3, t("질적 연구 수업의 피드백 사례"), "", true),
+  ];
+}
+
+export function labResearchFacts(
+  research: Research,
+): { next: string | null; meetings: number; tasks: number } | null {
+  if (!isLabResearch(research)) return null;
+  const first = research.id === `${LAB_RESEARCH}1`;
+  return { next: first ? addDays(todayKey(), 12) : null, meetings: first ? 7 : 1, tasks: first ? 5 : 0 };
 }

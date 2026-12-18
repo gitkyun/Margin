@@ -186,6 +186,7 @@ export function SegmentedControl({
             disabled={option.disabled}
             className="ds-segmented-item"
             data-value={option.value}
+            data-empty={option.count === 0 || undefined}
             onClick={() => !checked && onValueChange(option.value)}
           >
             <span className="ds-segmented-item-content">
