@@ -11,13 +11,17 @@
   height: calc(32px * var(--ui-scale, 1));
   min-height: calc(32px * var(--ui-scale, 1));
   padding-inline: var(--spacing-12);
-  border-radius: var(--radius-full);
-  background: var(--semantic-surface-neutral-secondary);
+  border-radius: var(--radius-control-small);
+  background: var(--control-fill);
   color: var(--text);
 }
+:root[data-p-task-tools="2"] .tasks-tools .tasks-tool-btn[data-slot="button"] > span {
+  font-size: var(--typography-label2-fontSize);
+}
 :root[data-p-task-tools="2"] .tasks-tools .tasks-tool-btn[data-size="icon-sm"] {
-  width: calc(32px * var(--ui-scale, 1));
+  width: var(--control-height-small);
   padding-inline: 0;
+  border-radius: var(--radius-full);
 }
 :root[data-p-task-tools="2"] .tasks-tools .tasks-tool-btn.is-active[data-slot="button"] {
   background: var(--text);
@@ -33,12 +37,30 @@
   width: calc(28px * var(--ui-scale, 1));
 }
 
-/* quick-add 2: ‘추가’ 단추를 칸 높이(48)에 맞춤 */
+/* quick-add 2: ‘추가’ 단추를 칸 높이에 맞춤 */
 :root[data-p-quick-add="2"] .task-quick-add-field [data-slot="button"] {
-  height: calc(48px * var(--ui-scale, 1));
-  min-height: calc(48px * var(--ui-scale, 1));
+  height: var(--control-height);
+  min-height: var(--control-height);
   padding-inline: var(--spacing-20);
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-control);
+}
+
+/* task-detail 2: 기한도 옆 값들과 같은 글자로(칸은 올리거나 고칠 때만) */
+:root[data-p-task-detail="2"] .item-detail[data-look="2"] .item-detail-date > div {
+  height: var(--control-height-small);
+  min-height: var(--control-height-small);
+  padding-inline: var(--spacing-8);
+}
+:root[data-p-task-detail="2"] .item-detail[data-look="2"] .item-detail-date > div:not(:focus-within) {
+  background: transparent;
+}
+:root[data-p-task-detail="2"] .item-detail[data-look="2"] .item-detail-date > div:not(:focus-within):hover {
+  background: var(--hover-fill);
+}
+:root[data-p-task-detail="2"] .item-detail[data-look="2"] .item-detail-date input {
+  font-size: var(--typography-label1-fontSize);
+  font-weight: 600;
+  text-align: end;
 }
 
 /* task-detail 3: 날짜 칸도 칩 높이로 */
@@ -159,6 +181,13 @@
     letter-spacing: var(--typography-label1-letterSpacing);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  :root[data-p-task-row="1"] .tasks-home .task-feedback-lead {
+    display: none;
+  }
+  :root[data-p-task-row="1"] .tasks-home .task-line-badge {
+    margin-inline-end: calc(24px * var(--ui-scale) + var(--spacing-10));
   }
 
   /* 2 또렷하게: 제목 16 굵게, 아래 회색 한 줄, 줄 높이 넉넉히 */
@@ -404,11 +433,13 @@
     padding: var(--spacing-12) 0 0;
   }
   :root[data-p-task-tools="2"] .tasks-tools .tasks-quiet-select {
-    min-height: calc(32px * var(--ui-scale, 1));
+    min-height: var(--control-height-small);
     padding-inline: var(--spacing-12) var(--spacing-10);
-    border-radius: var(--radius-full);
-    background: var(--semantic-surface-neutral-secondary);
+    border-radius: var(--radius-control-small);
+    background: var(--control-fill);
     color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 600;
   }
   :root[data-p-task-tools="2"] .tasks-tools .tasks-quiet-select:hover:not(:disabled) {
     background: var(--hover-fill);
@@ -483,23 +514,24 @@
     background: linear-gradient(var(--focus-ring), var(--focus-ring)) bottom / 100% 2px no-repeat;
   }
 
-  /* 2 또렷하게: 회색 면 칸 48과 ‘추가’ 단추 */
+  /* 2 또렷하게: 회색 면 칸과 ‘추가’ 단추 */
   .task-quick-add[data-look="2"] .task-quick-add-field {
     gap: var(--spacing-8);
   }
   .task-quick-add[data-look="2"] .task-quick-add-field input {
-    min-height: calc(48px * var(--ui-scale, 1));
+    min-height: var(--control-height);
     padding: 0 var(--spacing-16);
     border: 0;
-    border-radius: var(--radius-12);
-    background: var(--semantic-surface-neutral-secondary);
-    font-size: var(--typography-body1-fontSize);
-    line-height: var(--typography-body1-lineHeight);
-    letter-spacing: var(--typography-body1-letterSpacing);
+    border-radius: var(--radius-control);
+    background: var(--control-fill);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
   .task-quick-add[data-look="2"] .task-quick-add-field input:focus-visible {
     outline: 2px solid var(--focus-ring);
-    outline-offset: 0;
+    outline-offset: -2px;
+    background: var(--surface);
   }
 
   /* 3 촘촘하게: 얇은 칸 36, 오른쪽에 Enter·Esc 안내 */
@@ -717,17 +749,24 @@
     background: var(--text-tertiary);
   }
 
-  /* 1 가볍게: 일정 있는 날은 회색 점 하나, 고른 날은 검은 원, 오늘은 회색 원 */
-  .rh-week[data-look="1"] .rh-week-day[aria-current="date"] .rh-week-weekday,
-  .rh-week[data-look="1"] .rh-week-day[aria-current="date"] .rh-week-number {
-    color: var(--text);
-  }
-  .rh-week[data-look="1"] .rh-week-day[aria-current="date"] .rh-week-number {
-    background: var(--semantic-surface-neutral-secondary);
-  }
+  /* 1 가볍게: 일정 있는 날은 회색 점 하나, 고른 날은 검은 원, 오늘은 파란 원(고른 뒤에도 파랑) */
   .rh-week[data-look="1"] .rh-week-day[aria-pressed="true"] .rh-week-number {
     background: var(--text);
     color: var(--surface);
+  }
+  .rh-week[data-look="1"] .rh-week-day[aria-current="date"] .rh-week-weekday {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .rh-week[data-look="1"] .rh-week-day[aria-current="date"] .rh-week-number {
+    background: var(--today-fill);
+    color: var(--today-text);
+    font-weight: 700;
+  }
+  /* 오늘을 골랐을 때는 같은 파란 원에 테를 둘러 ‘오늘만 보기’가 켜졌음을 알립니다. */
+  .rh-week[data-look="1"] .rh-week-day[aria-current="date"][aria-pressed="true"] .rh-week-number {
+    outline: 2px solid var(--today-fill);
+    outline-offset: 2px;
   }
 
   /* 2 또렷하게: 칸마다 ‘미팅 1’·‘마감 1’, 고른 날은 회색 면 */
@@ -757,7 +796,7 @@
     font-weight: 700;
   }
   .rh-week[data-look="2"] .rh-week-day[aria-current="date"] .rh-week-weekday {
-    color: var(--text);
+    color: var(--semantic-foreground-brand-primary);
     font-weight: 700;
   }
   .rh-week-count {

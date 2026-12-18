@@ -562,10 +562,13 @@
     .docs-side .folder-all {
       flex: none;
       gap: var(--spacing-6);
-      min-height: 36px;
-      padding: 0 var(--spacing-14);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-full);
+      min-height: var(--control-height-small);
+      padding: 0 var(--spacing-12);
+      border: 0;
+      border-radius: var(--radius-control-small);
+      background: var(--control-fill);
+      font-size: var(--typography-label2-fontSize);
+      font-weight: 600;
       white-space: nowrap;
     }
     .docs-side-item span {
@@ -574,7 +577,6 @@
     /* 고른 칩은 본문 글자색으로 채우고 글자는 바탕색으로 뒤집어요(계정 메뉴·녹음 버튼과 같은 짝).
        반전 글자 토큰(foreground-neutral-inverse)은 토스트 전용이라 다크에서도 밝아, 다크에서 글자가 안 보였어요. */
     .docs-side-item[aria-pressed="true"] {
-      border-color: var(--text);
       background: var(--text);
       color: var(--surface);
     }

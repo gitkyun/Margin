@@ -447,7 +447,8 @@
   }
   .hm-mini-count {
     margin-left: var(--spacing-4);
-    color: var(--text-tertiary);
+    color: var(--count-text);
+    font-weight: 500;
   }
   .hm-mini-sub {
     margin: 0;
@@ -478,11 +479,11 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    min-height: calc(42px * var(--ui-scale));
-    padding: 0 var(--spacing-12) 0 var(--spacing-14);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-12);
-    background: var(--surface);
+    min-height: var(--control-height);
+    padding: 0 var(--spacing-12) 0 var(--spacing-16);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--control-fill);
     color: var(--text-tertiary);
     cursor: text;
     font: inherit;

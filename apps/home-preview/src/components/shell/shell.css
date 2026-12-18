@@ -203,14 +203,14 @@
   }
   .ia-shell .ia-nav-item .nav-dot {
     position: absolute;
-    top: calc(50% - 10px);
-    right: -8px;
+    top: calc(50% - 10px * var(--ui-scale, 1));
+    right: calc(-8px * var(--ui-scale, 1));
     left: auto;
-    width: 6px;
-    height: 6px;
+    width: calc(6px * var(--ui-scale, 1));
+    height: calc(6px * var(--ui-scale, 1));
     border: 0;
     border-radius: var(--radius-full);
-    background: var(--danger);
+    background: var(--unread-dot);
   }
   /* 오른쪽 행동 묶음: 검색·알림·아바타를 36px 높이와 같은 간격으로 통일 */
   .ia-shell .ia-topbar-recorder {
@@ -301,11 +301,11 @@
     font-weight: 500;
   }
   .ia-shell .ia-topbar-actions .notification-trigger > i {
-    width: 6px;
-    height: 6px;
-    right: 7px;
-    top: 7px;
-    background: var(--primary);
+    width: calc(6px * var(--ui-scale, 1));
+    height: calc(6px * var(--ui-scale, 1));
+    right: calc(7px * var(--ui-scale, 1));
+    top: calc(7px * var(--ui-scale, 1));
+    background: var(--unread-dot);
     outline: 2px solid var(--surface);
   }
   /* 연구 전환 메뉴: 목록만 스크롤되고 '모든 연구 보기'는 하단 구분선 아래 한 줄 고정 */
@@ -972,7 +972,9 @@
       right: 6px;
       top: 6px;
     }
-    .ia-shell .ia-body {
+    /* 레일이 없는 화면(내 연구)도 오른쪽에 빈 띠 없이 폭을 모두 씁니다. */
+    .ia-shell .ia-body,
+    .ia-shell.ia-shell-outside .ia-body {
       padding: 0 0 calc(var(--dock-height, 0px) + var(--spacing-16));
       background: var(--surface);
     }
@@ -1072,6 +1074,7 @@
     color: var(--text);
   }
   .ia-shell .ia-layer-head .margin-tabs-list {
+    gap: 0;
     border-bottom: 0;
   }
   .ia-shell .ia-layer-head .margin-tabs .margin-tabs-list .margin-tabs-tab {

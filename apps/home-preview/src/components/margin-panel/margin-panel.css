@@ -239,12 +239,12 @@
     align-items: center;
     min-height: 28px;
     color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    font-weight: 600;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 700;
   }
   .margin-panel .tasks-panel-group span {
-    color: var(--text-tertiary);
+    color: var(--count-text);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }

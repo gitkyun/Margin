@@ -51,6 +51,7 @@ import {
 } from "@/components/recording/SelectionPopover";
 import { orderedBy, reorderIds } from "@/lib/meeting-order";
 import { seoulNowTime, seoulToday } from "@/lib/home-meeting";
+import { taskDueView } from "@/lib/task-groups";
 import { togglePrepared } from "@/lib/home-brief";
 import { SelectField } from "@/components/experience";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -135,6 +136,18 @@ function FoldableSide({
 }
 
 /** 탭 본문(tabpanel)의 이름 */
+/** 준비 화면 할 일의 기한. 할 일 줄과 같은 ‘2일 남음’·‘5일 지남’ 글자를 씁니다. */
+function PreparedTaskDue({ dueDate }: { dueDate: string | null }) {
+  const due = taskDueView(dueDate, seoulToday(), part("due"));
+  if (!due) return t("기한 미정");
+  return (
+    <span className={due.overdue ? "task-line-overdue" : undefined}>
+      {due.hidden && <span className="sr-only">{due.hidden} </span>}
+      {due.text}
+    </span>
+  );
+}
+
 function tabName(tab: MeetingTab): string {
   return tab === "prepare" ? t("준비") : tab === "record" ? t("기록") : t("정리");
 }
@@ -1678,11 +1691,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                               <span className="grow">
                                 <strong>{task.title}</strong>
                                 <small>
-                                  {task.dueDate
-                                    ? t("기한 {date}", {
-                                        date: formatDate(task.dueDate),
-                                      })
-                                    : t("기한 미정")}
+                                  <PreparedTaskDue dueDate={task.dueDate} />
                                 </small>
                               </span>
                               <span className="prepare-row-status">

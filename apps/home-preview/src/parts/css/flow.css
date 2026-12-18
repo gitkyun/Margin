@@ -61,31 +61,33 @@
 }
 :root[data-p-cal-head="2"] .rms-calendar .rms-cal-btn:is(.is-prev, .is-next) {
   justify-content: center;
-  width: calc(36px * var(--ui-scale, 1));
-  height: calc(36px * var(--ui-scale, 1));
+  width: var(--control-height-small);
+  height: var(--control-height-small);
   padding: 0;
   border-color: transparent;
   border-radius: var(--radius-full);
-  background: var(--semantic-surface-neutral-secondary);
+  background: var(--control-fill);
 }
 :root[data-p-cal-head="2"] .rms-calendar .rms-cal-btn.is-today {
-  height: calc(36px * var(--ui-scale, 1));
-  padding-inline: var(--spacing-14);
+  height: var(--control-height-small);
+  padding-inline: var(--spacing-12);
   border-color: transparent;
-  border-radius: var(--radius-full);
-  background: var(--semantic-surface-neutral-secondary);
+  border-radius: var(--radius-control-small);
+  background: var(--control-fill);
+  font-size: var(--typography-label2-fontSize);
   font-weight: 600;
 }
 :root[data-p-cal-head="2"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) {
   gap: 0;
   padding: var(--spacing-2);
-  border-radius: var(--radius-10);
-  background: var(--semantic-surface-neutral-secondary);
+  border-radius: var(--radius-control-small);
+  background: var(--control-fill);
 }
 :root[data-p-cal-head="2"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn {
-  height: calc(32px * var(--ui-scale, 1));
+  height: calc(28px * var(--ui-scale, 1));
   border-color: transparent;
-  border-radius: var(--radius-8);
+  border-radius: var(--radius-6);
+  font-size: var(--typography-label2-fontSize);
   background: transparent;
   color: var(--text-secondary);
 }
@@ -174,8 +176,8 @@
   color: var(--text-tertiary);
 }
 :root:is([data-p-cal-grid="1"], [data-p-cal-grid="2"], [data-p-cal-grid="3"]) .rms-calendar .rms-cal-day.is-today .rms-cal-num {
-  background: var(--text);
-  color: var(--surface);
+  background: var(--today-fill);
+  color: var(--today-text);
 }
 
 /* 1 가볍게: 세로선 없이 주 사이 가는 선만, 숫자 오른쪽 위, 지난 날은 흐리게 */
@@ -293,6 +295,12 @@
   border: 1.5px solid var(--text-tertiary);
   border-radius: var(--radius-full);
 }
+/* 할 일 표시는 목록의 체크 칸과 같은 둥근 네모입니다. */
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev.is-task::before {
+  width: calc(12px * var(--ui-scale, 1));
+  height: calc(12px * var(--ui-scale, 1));
+  border-radius: var(--radius-4);
+}
 :root[data-p-cal-event="1"] .rms-calendar .rms-cal-day .rms-ev:is(.is-phase, .is-milestone, .is-submission)::before {
   content: "";
   flex: none;
@@ -304,7 +312,81 @@
   transform: rotate(45deg);
 }
 
-/* 2 또렷하게: 미팅은 회색 면 칩(시각 굵게), 할 일은 빈 원과 회색 글자 */
+/* 오늘: 월·주·일정 보기와 날짜 고르기 창이 모두 파란 바탕에 흰 글자입니다(테마의 파란 막대는 지움). */
+.rms-calendar .rms-list-day[aria-current="date"] {
+  border-inline-start-width: 0;
+}
+.rms-calendar .rms-list-day[aria-current="date"] > :first-child {
+  width: fit-content;
+  margin-inline-start: calc(-1 * var(--spacing-8));
+  padding-inline: var(--spacing-8);
+  border-radius: var(--radius-full);
+  background: var(--today-fill);
+  color: var(--today-text);
+}
+.rms-calendar .rms-cal-dow[aria-current="date"] [aria-hidden="true"] > div > :first-child:empty {
+  display: none;
+}
+.rms-calendar .rms-cal-dow[aria-current="date"] [aria-hidden="true"] > div > :nth-last-child(2) {
+  display: grid;
+  place-items: center;
+  min-width: calc(28px * var(--ui-scale, 1));
+  height: calc(28px * var(--ui-scale, 1));
+  border-radius: var(--radius-full);
+  background: var(--today-fill);
+  color: var(--today-text);
+  font-weight: 700;
+}
+button[role="gridcell"][data-date][aria-current="date"] {
+  background: var(--today-fill);
+  color: var(--today-text);
+  font-weight: 700;
+}
+button[role="gridcell"][data-date][aria-selected="true"]:not([aria-current="date"]) {
+  background: var(--text);
+  color: var(--surface);
+}
+button[role="gridcell"][data-date][aria-current="date"][aria-selected="true"] {
+  outline: 2px solid var(--today-fill);
+  outline-offset: 2px;
+}
+
+/* 2 또렷하게 · 일정 보기와 주 보기: 월 보기와 같은 회색 면과 빈 체크 칸(색 막대 없음) */
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev:not(.rms-cal-day *) {
+  border-width: 0;
+  border-radius: var(--radius-control-small);
+  background: transparent;
+  color: var(--text);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission):not(.rms-cal-day *) {
+  background: var(--control-fill);
+}
+/* 주 보기의 시간 칸은 시간 선 위에 놓이므로 비치지 않는 면으로 */
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev:not(.rms-cal-day *, [role="listitem"] *) {
+  background: var(--canvas);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev:not(.rms-cal-day *):hover {
+  background: var(--hover-fill);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-meeting:not(.rms-cal-day *) .rms-list-time {
+  color: var(--text);
+  font-weight: 700;
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task:not(.rms-cal-day *) :is(.rms-list-time, .rms-list-title) {
+  color: var(--text-secondary);
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task:not(.rms-cal-day *) .rms-list-title::before {
+  content: "";
+  display: inline-block;
+  width: calc(14px * var(--ui-scale, 1));
+  height: calc(14px * var(--ui-scale, 1));
+  margin-inline-end: var(--spacing-8);
+  border: 1.5px solid var(--text-tertiary);
+  border-radius: var(--radius-4);
+  vertical-align: -0.15em;
+}
+
+/* 2 또렷하게: 미팅은 회색 면 칩(시각 굵게), 할 일은 빈 체크 칸과 회색 글자 */
 :root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev {
   padding: var(--spacing-2) var(--spacing-6);
   border-radius: var(--radius-6);

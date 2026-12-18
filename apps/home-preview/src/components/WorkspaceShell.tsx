@@ -759,7 +759,8 @@ export function WorkspaceShell({
           className="main-shell"
           data-surface={mainSurface}
           ref={mainShell}
-          inert={focusPanel}
+          // 휴대폰 시트가 올라와 있으면 어두운 면 뒤의 본문에는 키보드 초점도 가지 않게 합니다.
+          inert={focusPanel || (sheet && panelShown)}
           style={focusPanel ? { width: focusMainWidth.current } : undefined}
         >
           <ShellBanners

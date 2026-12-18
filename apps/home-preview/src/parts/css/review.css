@@ -61,23 +61,29 @@
 }
 
 /* ── 검토 항목(review-item) · 결과 표(Montage 배지) ─────────────── */
-/* 1·2: 테두리·아이콘 없이 결과 글자만(색은 결과의 뜻 그대로) */
-:root:is([data-p-review-item="1"], [data-p-review-item="2"]) .review-item-nav .ds-badge {
+/* 1·2: 테두리·아이콘 없이 결과 글자만. 항목 목록, 응답 카드, 피드백 상세가 같은 모양입니다.
+   주황은 ‘추가 수정 필요’ 하나이고, 확인한 결과는 진한 글자, 응답 전은 회색 글자입니다. */
+:root:is([data-p-review-item="1"], [data-p-review-item="2"]) .ds-badge.response-status {
   height: auto;
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
+  font-size: var(--typography-label1-fontSize);
 }
-:root:is([data-p-review-item="1"], [data-p-review-item="2"]) .review-item-nav .ds-badge svg {
+:root:is([data-p-review-item="1"], [data-p-review-item="2"]) .ds-badge.response-status svg {
   display: none;
 }
-:root[data-p-review-item="1"] .review-item-nav .ds-badge {
-  font-size: var(--typography-label2-fontSize);
+:root:is([data-p-review-item="1"], [data-p-review-item="2"]) .ds-badge.response-status.tone-positive {
+  color: var(--text);
+}
+:root:is([data-p-review-item="1"], [data-p-review-item="2"]) .ds-badge.response-status.tone-cautionary {
+  color: var(--warning);
+}
+:root[data-p-review-item="1"] .ds-badge.response-status {
   font-weight: 500;
 }
-:root[data-p-review-item="2"] .review-item-nav .ds-badge {
-  font-size: var(--typography-label1-fontSize);
+:root[data-p-review-item="2"] .ds-badge.response-status {
   font-weight: 700;
 }
 /* 3: 결과는 아이콘 하나로(이름은 화면 읽기용으로 남김) */

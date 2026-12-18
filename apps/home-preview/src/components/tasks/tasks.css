@@ -23,9 +23,11 @@
     gap: var(--spacing-8);
     min-width: 0;
   }
+  /* 모양은 공통 .student-back(제목 위 ‘← 이름’). 여기서는 단추의 기본 면만 지웁니다. */
   .tasks-back {
-    margin-inline-start: calc(-1 * var(--spacing-6));
-    color: var(--text-secondary);
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
   .tasks-head-actions {
     display: flex;
@@ -49,22 +51,7 @@
   }
   .tasks-tabs-bar .margin-tabs-list {
     min-width: 0;
-    gap: var(--spacing-24);
     border-bottom: 0;
-  }
-  .tasks-tabs-bar .margin-tabs .margin-tabs-list .margin-tabs-tab {
-    height: 44px;
-    padding-inline: var(--spacing-2);
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 500;
-    color: var(--text-secondary);
-  }
-  .tasks-tabs-bar
-    .margin-tabs
-    .margin-tabs-list
-    .margin-tabs-tab[data-active] {
-    color: var(--text);
-    font-weight: 700;
   }
 
   .tasks-tools {
@@ -203,18 +190,18 @@
     align-items: baseline;
     gap: var(--spacing-6);
     margin: 0 0 var(--spacing-8);
-    color: var(--text-secondary);
+    color: var(--text);
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2-lineHeight);
     letter-spacing: var(--typography-body2-letterSpacing);
-    font-weight: 600;
+    font-weight: 700;
     min-width: 0;
     overflow-wrap: anywhere;
   }
   .tasks-home .tasks-group h2 span {
     flex: none;
-    color: var(--text);
-    font-weight: 700;
+    color: var(--count-text);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
 
@@ -330,7 +317,7 @@
     font-weight: 600;
   }
   .task-line-badge[data-result="confirmed"] {
-    color: var(--success-text);
+    color: var(--text);
     font-weight: 600;
   }
   .task-line-more {
@@ -409,18 +396,7 @@
     gap: var(--spacing-20);
   }
   .tasks-panel-tabs .margin-tabs .margin-tabs-list .margin-tabs-tab {
-    height: calc(40px * var(--ui-scale));
-    padding-inline: var(--spacing-2);
     font-size: var(--typography-label1-fontSize);
-    font-weight: 500;
-    color: var(--text-secondary);
-  }
-  .tasks-panel-tabs
-    .margin-tabs
-    .margin-tabs-list
-    .margin-tabs-tab[data-active] {
-    color: var(--text);
-    font-weight: 700;
   }
   .tasks-panel-body {
     flex: 1 1 auto;
@@ -449,8 +425,8 @@
     overflow-wrap: anywhere;
   }
   .tasks-panel-group span {
-    color: var(--text);
-    font-weight: 700;
+    color: var(--count-text);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
   .tasks-panel .task-line {

@@ -1853,7 +1853,6 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                               state={back(request.title)}
                             >
                               {t("수정 결과 편집")}
-                              <Icon name="arrow-right" size={14} />
                             </Link>
                           </Button>
                         )}
@@ -2204,7 +2203,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                               if (!pinMode) setMobilePanel("document");
                             }}
                           >
-                            <Icon name="flag" variant="fill" size={14} />
+                            <Icon name="pin" variant="fill" size={14} />
                             {pinMode
                               ? t("PDF에서 위치를 누르세요")
                               : t("PDF 위치 핀 찍기")}
@@ -2480,7 +2479,6 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           state={back(request.title)}
                         >
                           {t("수정 결과 편집")}
-                          <Icon name="arrow-right" size={14} />
                         </Link>
                       </Button>
                     </span>
@@ -2523,7 +2521,6 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       state={back(request.title)}
                     >
                       {t("수정 결과 편집")}
-                      <Icon name="arrow-right" size={14} />
                     </TextLink>
                   )}
                 </div>
@@ -2609,8 +2606,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   <DropdownMenu>
                     <DropdownMenuTrigger>
                       <Button
-                        variant="outline"
-                        size="icon"
+                        variant="ghost"
+                        size="icon-sm"
                         aria-label={t("더보기")}
                       >
                         <Icon name="more" size={16} />

@@ -254,7 +254,7 @@ function LeadButton({
 }: {
   label: string;
   href: string;
-  icon: string;
+  icon?: string;
   kind?: string;
   disabled: boolean;
 }) {
@@ -272,7 +272,7 @@ function LeadButton({
     <Button className="rh-lead-action" fullWidth="mobile" asChild>
       <Link to={href} data-action={kind}>
         {label}
-        <Icon name={icon} size={18} />
+        {icon && <Icon name={icon} size={18} />}
       </Link>
     </Button>
   );
@@ -358,7 +358,6 @@ export function NextMeetingCard({
         kind: "prepare_meeting" as const,
         label: t("미팅 준비하기"),
         href: `${base}/meetings/${next.id}?tab=prepare`,
-        icon: "arrow-right",
       };
   const carry = carryItems(
     next,
@@ -414,7 +413,7 @@ export function NextMeetingCard({
         <LeadButton
           label={lead.label}
           href={lead.href}
-          icon={lead.kind === "prepare_meeting" ? "arrow-right" : lead.icon}
+          icon={"icon" in lead ? lead.icon : undefined}
           kind={lead.kind}
           disabled={disabled}
         />

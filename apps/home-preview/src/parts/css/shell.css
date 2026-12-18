@@ -468,10 +468,15 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  [data-p-panel-rows="2"] .margin-panel .task-line + .task-line,
-  [data-p-panel-rows="2"] .margin-panel .task-row-ctx + .task-row-ctx > .task-line {
+  [data-p-panel-rows="2"] .margin-panel .task-line {
+    position: relative;
+  }
+  [data-p-panel-rows="2"] .margin-panel :is(.task-line + .task-line, .task-row-ctx + .task-row-ctx > .task-line)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: var(--spacing-10);
     border-top: 1px solid var(--line);
-    border-radius: 0;
   }
 
   /* 3 촘촘하게: 두 줄을 작게(제목 14 · 정보 12 한 줄), 줄 사이 간격 좁게 */

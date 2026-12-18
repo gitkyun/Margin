@@ -85,6 +85,11 @@
   width: min(460px, calc(100vw - var(--spacing-32)));
 }
 
+/* 찾기 창 입력 칸의 회색 채움: glass-overlays.css가 레이어 밖에서 흰 바탕을 주므로 여기서 덮습니다. */
+:root[data-p-palette="2"] .command-palette .command-palette-field {
+  background: var(--control-fill);
+}
+
 @layer variants {
   /* ── 연구 전환 메뉴 안쪽 ── */
   .workspace-menu .research-switch-name:has(> .research-switch-sub) {
@@ -155,8 +160,7 @@
     padding: 0 var(--spacing-14);
     min-height: calc(46px * var(--ui-scale));
     border-bottom: 0;
-    border-radius: var(--radius-12);
-    background: var(--semantic-surface-neutral-secondary);
+    border-radius: var(--radius-control);
   }
   [data-p-palette="2"] .command-palette [cmdk-group-heading] {
     padding: var(--spacing-14) var(--spacing-12) var(--spacing-6);

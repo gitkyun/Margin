@@ -760,7 +760,6 @@ export function ResearchSelectPage() {
                                     ),
                                   })}`}
                               </span>
-                              <Icon name="arrow-up-right" size={16} />
                             </>
                           )}
                         </span>

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { t } from "@/lib/i18n";
 import { formatDate, relativeDay, type Meeting } from "@/lib/domain";
@@ -8,15 +9,25 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
 import { part } from "@/parts/store";
 
-function when(meeting: Meeting): string {
+function when(meeting: Meeting): ReactNode {
   if (!meeting.date) return t("날짜 미정");
   const time = meeting.time ? formatClock(meeting.time) : "";
   if (meeting.date === seoulToday())
     return time ? t("오늘 {time}", { time }) : t("오늘");
   const day = formatDate(meeting.date);
-  return [time ? `${day} ${time}` : day, relativeDay(meeting.date)]
-    .filter(Boolean)
-    .join(" · ");
+  const left = relativeDay(meeting.date);
+  // 다음 미팅까지 남은 날은 홈 머리·미팅 머리와 같은 파란 글자예요.
+  return (
+    <>
+      {time ? `${day} ${time}` : day}
+      {left && (
+        <>
+          {" · "}
+          <span className="meetings-next-left">{left}</span>
+        </>
+      )}
+    </>
+  );
 }
 
 function goalFirstLine(goal: string | undefined): string {

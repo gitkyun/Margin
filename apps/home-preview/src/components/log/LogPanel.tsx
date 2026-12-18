@@ -391,7 +391,7 @@ function Decisions({
         )
       ) : (
         <div className="panel-empty">
-          <Icon name="flag" size={20} variant="fill" />
+          <Icon name="decision" size={20} variant="fill" />
           <p>{t("아직 기록한 결정이 없어요.")}</p>
         </div>
       )}

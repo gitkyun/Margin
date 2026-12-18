@@ -373,12 +373,13 @@ test("PDF 탭으로 돌아오면 고른 버전과 쪽을 다시 연다", async (
   await page.goto(docs + "/m/" + material.id + "?ver=pdf-v1&page=2");
   const pageInput = page.getByRole("textbox", { name: "이동할 쪽" });
   await expect(pageInput).toHaveValue("2");
-  await expect(page.getByText("표본-1.pdf", { exact: true })).toBeVisible();
+  // PDF 도구 줄에는 파일 이름이 없고, 제목 줄의 버전 칸에서 지금 버전을 보여요(D-DS-20).
+  await expect(page.getByRole("radio", { name: "v1" })).toBeChecked();
   await tabs.getByRole("link", { name: document.title }).click();
   await expect(
     tabs.getByRole("link", { name: material.title }),
   ).toHaveAttribute("href", /ver=pdf-v1&page=2$/);
   await tabs.getByRole("link", { name: material.title }).click();
   await expect(pageInput).toHaveValue("2");
-  await expect(page.getByText("표본-1.pdf", { exact: true })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "v1" })).toBeChecked();
 });

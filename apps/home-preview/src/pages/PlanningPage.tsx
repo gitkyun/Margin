@@ -358,7 +358,7 @@ export function PlanningPage() {
         <>
           {phases.length > 0 && (
             <div className="planning-summary">
-              <StatusBadge tone="active">
+              <StatusBadge>
                 {phases.find((p) => p.id === research.currentPhaseId)?.title ??
                   phases.find((p) => p.status === "active")?.title ??
                   t("현재 단계 미정")}
@@ -370,7 +370,7 @@ export function PlanningPage() {
           )}
           {!phases.length ? (
             <EmptyState
-              icon="flag"
+              icon="ordered-list"
               title={t("아직 연구 단계가 없어요")}
               description={t(
                 "기본 단계 여섯 개로 시작한 뒤 이름과 순서, 기간을 바꿀 수 있어요.",
@@ -488,11 +488,9 @@ export function PlanningPage() {
                           p.status !== "planned") && (
                           <StatusBadge
                             tone={
-                              research.currentPhaseId === p.id
-                                ? "active"
-                                : p.status === "done"
-                                  ? "positive"
-                                  : "neutral"
+                              research.currentPhaseId !== p.id && p.status === "done"
+                                ? "positive"
+                                : "neutral"
                             }
                           >
                             {research.currentPhaseId === p.id
@@ -546,7 +544,7 @@ export function PlanningPage() {
                           .map((m) => (
                             <button key={m.id} onClick={() => setMilestone(m)}>
                               <Icon
-                                name={m.status === "done" ? "check" : "flag"}
+                                name={m.status === "done" ? "check" : "goal"}
                                 size={15}
                               />
                               {m.title}
@@ -773,7 +771,6 @@ export function PlanningPage() {
                   to={`/r/${researchId}/meetings/${m.id}`}
                 >
                   {m.title}
-                  <Icon name="arrow-right" size={16} />
                 </Link>
               ))}
             {!meetings.some((m) => !m.date) && (

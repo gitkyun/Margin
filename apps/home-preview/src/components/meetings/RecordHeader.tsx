@@ -18,7 +18,8 @@ import { friendlyError } from "@/lib/supabase";
 import { formatDate, meetingLabels, type Meeting } from "@/lib/domain";
 import { formatClock } from "@/lib/time-format";
 import { canBeNextMeeting, seoulToday } from "@/lib/home-meeting";
-import { dDayLabel, daysUntil } from "@/lib/submission-countdown";
+import { daysUntil } from "@/lib/submission-countdown";
+import { relativeDay } from "@/lib/domain";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { queryDown } from "@/design/responsive";
 import type { MeetingTab, RecordMode } from "@/lib/record-view";
@@ -123,7 +124,7 @@ export function RecordHeader({
         source: SOURCE_LABELS[meeting.sourceLabel ?? "other"] ?? "",
       })
     : meetingLabels[meeting.status];
-  // 시안 A: 준비 중인 다가오는 미팅에만 D-n을 붙여요(지난 날짜·서면·취소에는 없음).
+  // 준비 중인 다가오는 미팅에만 남은 날(‘3일 뒤’)을 붙여요(지난 날짜·서면·취소에는 없음). D-숫자는 투고일에만 써요.
   const days =
     !written && meeting.status === "preparing" && meeting.date
       ? daysUntil(seoulToday(), meeting.date)
@@ -177,7 +178,7 @@ export function RecordHeader({
               <>
                 {days !== null && days >= 0 && (
                   <span className="record-head-rel">
-                    {days === 0 ? t("오늘") : t("{days}일 뒤", { days })}
+                    {relativeDay(meeting.date)}
                   </span>
                 )}
                 <span className="record-head-state">{badge}</span>
@@ -185,7 +186,7 @@ export function RecordHeader({
             ) : (
               days !== null &&
               days >= 0 && (
-                <span className="record-head-dday">{dDayLabel(days)}</span>
+                <span className="record-head-dday">{relativeDay(meeting.date)}</span>
               )
             )}
             {collaborative && (
@@ -268,7 +269,7 @@ export function RecordHeader({
                         .catch((error) => toast.error(friendlyError(error)))
                     }
                   >
-                    <Icon name="flag" size={16} />
+                    <Icon name="home" size={16} />
                     {t("홈의 다음 미팅으로 지정")}
                   </DropdownMenuItem>
                 )}

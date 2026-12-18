@@ -909,13 +909,6 @@ export function ResearchSettingsPage({
                       <small>{m.email}</small>
                     </div>
                     <StatusBadge
-                      tone={
-                        m.role === "owner"
-                          ? "active"
-                          : m.status === "pending"
-                            ? "cautionary"
-                            : "neutral"
-                      }
                     >
                       {m.role === "owner"
                         ? t("소유자")

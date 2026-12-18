@@ -411,9 +411,9 @@
   /* 상세 화면 제목(결정 C5): 미팅 기록·자료·글·검토 한 건. 모든 폭에서 heading2 20/700(IA v2 02 §2).
      PageHeader(variant="detail")와 화면 고유 머리(.record-head-title·.material-head-title·글 제목 칸)가 이 값 하나를 씁니다. */
   .page-title.page-title-detail {
-    font-size: var(--typography-heading2-fontSize);
-    line-height: var(--typography-heading2-lineHeight);
-    letter-spacing: var(--typography-heading2-letterSpacing);
+    font-size: var(--typography-heading1-fontSize);
+    line-height: var(--typography-heading1-lineHeight);
+    letter-spacing: var(--typography-heading1-letterSpacing);
     font-weight: 700;
   }
   .page-eyebrow {

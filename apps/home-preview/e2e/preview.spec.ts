@@ -45,7 +45,8 @@ test("할 일 목록에 가상 연구의 할 일이 보인다", async ({ page })
   // IA v2 할 일 화면(T1)의 공통 줄(TaskRow)
   const rows = page.locator(".tasks-groups .task-line");
   await expect(
-    rows.getByText("선행연구 비교 기준 정리", { exact: true }),
+    // 우선순위가 높은 줄은 제목 뒤에 화면 읽기용 글자가 붙어요.
+    rows.getByText("선행연구 비교 기준 정리"),
   ).toBeVisible();
   await expect(
     rows.getByText("인터뷰 질문지 보완", { exact: true }),
@@ -79,7 +80,7 @@ test("할 일 추가는 예전 화면 없이 할 일 목록의 빠른 추가로,
   await page.goto(`${base}/tasks`);
   await page
     .locator(".tasks-groups .task-line")
-    .getByText("선행연구 비교 기준 정리", { exact: true })
+    .getByText("선행연구 비교 기준 정리")
     .click();
   await expect(page).toHaveURL(/detail=task%3A/);
   const detailUrl = new URL(page.url());

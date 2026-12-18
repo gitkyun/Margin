@@ -348,19 +348,29 @@
   .review-sidebar-title {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: var(--spacing-6);
     padding: 0 var(--spacing-8) var(--spacing-20);
   }
   .review-sidebar-title h2 {
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 700;
     margin: 0;
-    letter-spacing: var(--typography-label1-letterSpacing);
+    letter-spacing: var(--typography-body2-letterSpacing);
   }
+  /* 개수는 제목 바로 옆 회색 숫자(목록 묶음 머리와 같음) */
   .review-sidebar-title > span {
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-body2-fontSize);
+    color: var(--count-text);
+    font-weight: 500;
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .review-comments-card > .section-heading {
+    justify-content: flex-start;
+  }
+  .review-comments-card > .section-heading > .meta {
+    color: var(--count-text);
+    font-size: var(--typography-headline1-fontSize);
+    font-weight: 500;
   }
   .review-item-nav {
     width: 100%;
@@ -647,10 +657,11 @@
   }
   .review-response-card h3,
   .review-comments-card h3 {
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 600;
+    font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    line-height: var(--typography-headline1-lineHeight);
     margin: 0;
-    letter-spacing: var(--typography-body2-letterSpacing);
+    letter-spacing: var(--typography-headline1-letterSpacing);
   }
   .review-saved-response {
     padding: var(--spacing-16);

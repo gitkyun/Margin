@@ -275,7 +275,6 @@ export function TasksPanel({
           ) : (
             <span>{t("할 일 전체 보기")}</span>
           )}
-          <Icon name="arrow-up-right" size={16} />
         </Link>
       </footer>
     </section>

@@ -238,11 +238,14 @@ test("휴대폰 옆 창 층: 항목 상세·위 막대·뒤로 가기가 쌓은 
   const layerHead = page.locator(".ia-layer-head");
   const detail = page.locator(".item-detail");
 
-  // 1) 상세가 옆 창 자리를 덮으면 위 막대 단추는 '닫기'이고, 누르면 상세만 닫혀요(층을 몰래 쌓지 않음).
+  // 시트가 올라오면 위 막대까지 어두운 면이 덮어요. 바깥을 누르면 시트만 닫힙니다(D-DS-20).
+  const tapOutside = () => page.mouse.click(195, 20);
+
+  // 1) 상세가 옆 창 자리를 덮으면 위 막대 단추는 '닫기'이고, 바깥을 누르면 상세만 닫혀요(층을 몰래 쌓지 않음).
   await page.locator('main a[href*="detail=task"]').first().click();
   await expect(detail).toBeVisible();
   await expect(trigger).toHaveAttribute("aria-label", "옆 창 닫기");
-  await trigger.click();
+  await tapOutside();
   await expect(detail).toHaveCount(0);
   await expect(page).not.toHaveURL(/detail=/);
   await expect(trigger).toHaveAttribute("aria-label", "옆 창 열기");
@@ -257,8 +260,8 @@ test("휴대폰 옆 창 층: 항목 상세·위 막대·뒤로 가기가 쌓은 
   await expect(detail).toHaveCount(0);
   await expect(layerHead).toBeVisible();
 
-  // 3) 층이 열린 채 위 막대(찾기)를 눌러도 층은 남고, 뒤로 가기 한 번에 닫혀요.
-  await page.locator(".ia-topbar-actions").getByRole("button", { name: "이 연구에서 찾기" }).click();
+  // 3) 층이 열린 채 찾기 창을 여닫아도 층은 남고, 뒤로 가기 한 번에 닫혀요.
+  await page.keyboard.press("ControlOrMeta+k");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -270,7 +273,8 @@ test("휴대폰 옆 창 층: 항목 상세·위 막대·뒤로 가기가 쌓은 
   // 4) 층에서 다른 화면으로 갔다가 뒤로 오면 층이 다시 열리고, 한 번 더 뒤로 가면 닫혀요(빈 단계 없음).
   await trigger.click();
   await expect(layerHead).toBeVisible();
-  await page.locator(".ia-topbar").getByRole("link", { name: "마진 홈" }).click();
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("dialog").getByRole("option", { name: /^홈/ }).click();
   await expect(page).toHaveURL(new RegExp(`${base}/?$`));
   await expect(layerHead).toHaveCount(0);
   await page.goBack();

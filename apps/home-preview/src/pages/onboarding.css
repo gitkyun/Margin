@@ -860,9 +860,8 @@
     border-radius: var(--radius-8);
   }
   .ob-topbar-current {
-    background: var(--selected-fill);
-    color: var(--brand);
-    font-weight: 600;
+    color: var(--text);
+    font-weight: 700;
   }
   .ob-topbar-search {
     width: 72px;

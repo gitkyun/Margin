@@ -415,7 +415,7 @@
   }
   .section-heading h2 {
     font-size: var(--typography-headline1-fontSize);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: var(--typography-headline1-letterSpacing);
     display: flex;
     align-items: center;

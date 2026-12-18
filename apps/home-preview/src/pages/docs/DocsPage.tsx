@@ -215,6 +215,23 @@ export function DocsPage() {
         ".docs-search input",
       )
     )?.focus({ preventScroll: true });
+    const list = rowList.current;
+    if (!area || !list || typeof ResizeObserver === "undefined") return;
+    // 자료 화면의 넓은 옆 창이 줄어드는 동안 목록 폭과 카드 열 수가 바뀌어 위치가 밀립니다.
+    // 폭이 멎을 때까지 같은 위치를 지키고, 사용자가 먼저 움직이면 바로 놓습니다.
+    const keep = new ResizeObserver(() => {
+      area.scrollTop = position.scrollY;
+    });
+    const inputs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    const stop = () => {
+      keep.disconnect();
+      window.clearTimeout(timer);
+      for (const name of inputs) window.removeEventListener(name, stop, true);
+    };
+    const timer = window.setTimeout(stop, 600);
+    for (const name of inputs) window.addEventListener(name, stop, true);
+    keep.observe(list);
+    return stop;
   }, [researchId, user.id]);
 
   const hrefOf = (row: DocRow) =>

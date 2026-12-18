@@ -50,6 +50,9 @@
     width: 100%;
     min-width: 0;
   }
+  .assistant-panel-head .margin-tabs-list {
+    gap: 0;
+  }
   .assistant-panel-head .margin-tabs .margin-tabs-list .margin-tabs-tab {
     padding-inline: var(--spacing-8);
     white-space: nowrap;

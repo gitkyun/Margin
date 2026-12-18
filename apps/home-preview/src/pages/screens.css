@@ -349,9 +349,10 @@
   }
   .roadmap-goals .section-heading h2 {
     margin: 0;
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-body2-letterSpacing);
+    font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    line-height: var(--typography-headline1-lineHeight);
+    letter-spacing: var(--typography-headline1-letterSpacing);
   }
   .roadmap-goals > p {
     margin: 0;

@@ -71,7 +71,7 @@ test("사이드 창 머리 제목은 탭이 바뀌어도 같은 높이에 있다
   expect(new Set(tops).size).toBe(1);
 });
 
-test("목록 위 찾기·고르기 칸은 화면마다 높이 40이다", async ({ page }) => {
+test("목록 위 찾기·고르기 칸은 화면마다 높이 44다(D-DS-20)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openResearch(page);
   for (const path of ["/meetings", "/docs", "/tasks"]) {
@@ -87,7 +87,7 @@ test("목록 위 찾기·고르기 칸은 화면마다 높이 40이다", async (
     const heights = await fields.evaluateAll((els) =>
       els.map((el) => Math.round(el.getBoundingClientRect().height)),
     );
-    for (const height of heights) expect(height, path).toBe(40);
+    for (const height of heights) expect(height, path).toBe(44);
   }
 });
 
@@ -100,8 +100,9 @@ test("우선순위가 있는 할 일도 제목 시작선이 같다", async ({ pa
     els.map((el) => Math.round(el.getBoundingClientRect().left)),
   );
   expect(new Set(starts).size).toBe(1);
-  // 우선순위는 제목 앞 점 대신 메타 줄 끝 '우선순위 높음' 글자로 보여요(홈 작업자, 시안 A).
-  await expect(page.locator("main .task-line-priority").first()).toBeVisible();
+  // 우선순위는 제목 앞 작은 깃발로 보이고, 화면 읽기 프로그램에는 '우선순위 높음'으로 읽혀요(D-DS-20).
+  await expect(page.locator("main .task-line-flag").first()).toBeVisible();
+  await expect(page.locator("main .task-line", { hasText: "우선순위 높음" }).first()).toBeVisible();
 });
 
 test("휴대폰 할 일 목록은 묶음 제목 바로 아래에 첫 줄이 온다", async ({

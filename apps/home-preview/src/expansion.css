@@ -171,8 +171,13 @@
     border-radius: var(--radius-16);
     background: var(--surface);
   }
+  .rms-calendar + .experience-panel {
+    margin-top: var(--spacing-24);
+  }
   .experience-panel h2 {
     font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    line-height: var(--typography-headline1-lineHeight);
     letter-spacing: var(--typography-headline1-letterSpacing);
     margin-bottom: 14px;
   }

@@ -156,7 +156,7 @@ export function SideRail({
             onClick={() => onTab("tasks")}
           />
           <RailButton
-            icon="flag"
+            icon="decision"
             label={t("결정")}
             pressed={openTab === "log"}
             onClick={() => onTab("log")}

@@ -1,7 +1,7 @@
 @layer margin {
   /*
    * 파일 종류 표(시안 A). 36×42 종이에 위쪽 두 줄, 아래쪽 확장자 띠를 그립니다.
-   * PDF는 빨간 띠, 글 문서(DOC·DOCX·HWP·HWPX)는 브랜드 띠, 나머지는 회색 띠입니다.
+   * 종류는 띠의 글자로만 구분합니다. 빨강은 늦은 일·녹음·지우기, 파랑은 주요 행동에만 쓰기 때문입니다(D-DS-20).
    * 띠 글자는 장식용 그림이라 9px을 씁니다(TYPE-03 장식 예외, 읽기 도구에는 숨김).
    */
   .file-glyph {
@@ -42,19 +42,5 @@
     letter-spacing: 0.01em;
     text-align: center;
     translate: -50% 0;
-  }
-  .file-glyph[data-type="pdf"] b {
-    background: var(--danger);
-    color: var(--semantic-static-white);
-  }
-  .file-glyph:is(
-      [data-type="doc"],
-      [data-type="docx"],
-      [data-type="hwp"],
-      [data-type="hwpx"]
-    )
-    b {
-    background: var(--brand);
-    color: var(--semantic-static-white);
   }
 }

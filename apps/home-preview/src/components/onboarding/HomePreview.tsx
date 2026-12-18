@@ -101,7 +101,7 @@ export function HomePreview({
             <div className="ob-chips">
               {phaseTitle ? (
                 <span className="ob-chip ob-filled" data-part="phase">
-                  <Icon name="flag" variant="fill" size={12} />
+                  <Icon name="ordered-list" size={12} />
                   {t("현재 단계 {title}", { title: phaseTitle })}
                 </span>
               ) : (

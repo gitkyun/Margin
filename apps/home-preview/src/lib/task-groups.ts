@@ -140,6 +140,38 @@ export function taskDueLabel(
   return { text: t("{month}월 {day}일", { month, day }), overdue: false };
 }
 
+export type DueView = { text: string; overdue: boolean; soon: boolean; hidden?: string };
+
+/**
+ * 기한 글자(부분 시안 `due`). 0은 지금 모양, 1은 남은 날(‘3일 남음’·‘5일 지남’),
+ * 2는 날짜 그대로에 늦으면 빨강·사흘 안이면 진하게, 3은 짧은 날짜(12.13)입니다.
+ * 늦었다는 뜻은 색만으로 전하지 않도록 화면 읽기 프로그램에 ‘기한 지남’을 함께 읽힙니다.
+ */
+export function taskDueView(dueDate: string | null, today: string, look: number): DueView | null {
+  if (!look) {
+    const base = taskDueLabel(dueDate, today);
+    return base && { ...base, soon: false };
+  }
+  if (!dueDate) return null;
+  const diff = daysBetween(today, dueDate) ?? 0;
+  const [, month, day] = dueDate.split("-").map(Number);
+  const overdue = diff < 0;
+  const soon = diff >= 0 && diff <= 3;
+  const hidden = overdue ? t("기한 지남") : undefined;
+  if (diff === 0) return { text: t("오늘"), overdue, soon };
+  if (diff === 1) return { text: t("내일"), overdue, soon };
+  if (look === 1) {
+    if (overdue) return { text: t("{count}일 지남", { count: -diff }), overdue, soon };
+    if (diff <= 7) return { text: t("{count}일 남음", { count: diff }), overdue, soon };
+    return { text: t("{month}월 {day}일", { month, day }), overdue, soon };
+  }
+  if (look === 3) {
+    const short = `${month}.${String(day).padStart(2, "0")}`;
+    return { text: short, overdue, soon, hidden };
+  }
+  return { text: t("{month}월 {day}일", { month, day }), overdue, soon, hidden };
+}
+
 /** 기록에서 만든 항목의 출처를 우선하고, 예전 항목의 연결도 읽습니다. */
 export function taskRecordId(
   task: Pick<Task, "id" | "feedbackIds" | "sourceRecordId">,

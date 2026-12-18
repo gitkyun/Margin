@@ -133,7 +133,7 @@ export function MiniRecorder({
               }
               onClick={recorder.markNow}
             >
-              <Icon name="flag" variant="fill" size={16} />
+              <Icon name="mark" variant="fill" size={16} />
               {recorder.moments > 0 && (
                 <span className="mini-recorder-count" aria-hidden>
                   {recorder.moments}

@@ -5,6 +5,7 @@ import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { Popover } from "radix-ui";
 import { Button } from "@/components/ui/button";
+import { Press } from "@/components/ui/press";
 import { Chip } from "@/components/ui/chip";
 import { CompactSelect } from "@/components/ui/compact-select";
 import { Tabs } from "@/components/ui/tabs";
@@ -186,17 +187,12 @@ export function TasksHome() {
 
   return (
     <div className="tasks-home">
+      <Press className="student-back tasks-back" onClick={goBack}>
+        <Icon name="arrow-left" size={16} />
+        {t("이전 화면")}
+      </Press>
       <header className="tasks-head">
         <div className="tasks-head-title">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="tasks-back"
-            aria-label={t("이전 화면")}
-            onClick={goBack}
-          >
-            <Icon name="arrow-left" size={20} />
-          </Button>
           <h1 className="page-title">{t("할 일")}</h1>
         </div>
         <div className="tasks-head-actions">

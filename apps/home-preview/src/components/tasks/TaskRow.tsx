@@ -17,8 +17,8 @@ import { RowUndoButton, TaskRowFrame } from "@/components/TaskRowFrame";
 import type { useTaskRowMotion } from "@/components/task-row-motion";
 import type { useTaskCompletion } from "@/lib/use-task-completion";
 import type { DetailHistoryState } from "@/lib/item-detail";
-import { taskDueLabel } from "@/lib/task-groups";
-import { addDays, daysBetween } from "@/lib/datetime";
+import { taskDueView } from "@/lib/task-groups";
+import { addDays } from "@/lib/datetime";
 import { part } from "@/parts/store";
 import {
   feedbackLabels,
@@ -41,38 +41,6 @@ import { TaskCreateDialog, type TaskCreateContext } from "./TaskCreateDialog";
 import "./tasks.css";
 
 type Completion = ReturnType<typeof useTaskCompletion>;
-
-type DueView = { text: string; overdue: boolean; soon: boolean; hidden?: string };
-
-/**
- * 기한 글자(부분 시안 `due`). 0은 지금 모양, 1은 남은 날(‘3일 남음’·‘5일 지남’),
- * 2는 날짜 그대로에 늦으면 빨강·사흘 안이면 진하게, 3은 짧은 날짜(12.13)입니다.
- * 늦었다는 뜻은 색만으로 전하지 않도록 화면 읽기 프로그램에 ‘기한 지남’을 함께 읽힙니다.
- */
-function dueView(dueDate: string | null, today: string, look: number): DueView | null {
-  if (!look) {
-    const base = taskDueLabel(dueDate, today);
-    return base && { ...base, soon: false };
-  }
-  if (!dueDate) return null;
-  const diff = daysBetween(today, dueDate) ?? 0;
-  const [, month, day] = dueDate.split("-").map(Number);
-  const overdue = diff < 0;
-  const soon = diff >= 0 && diff <= 3;
-  const hidden = overdue ? t("기한 지남") : undefined;
-  if (diff === 0) return { text: t("오늘"), overdue, soon };
-  if (diff === 1) return { text: t("내일"), overdue, soon };
-  if (look === 1) {
-    if (overdue) return { text: t("{count}일 지남", { count: -diff }), overdue, soon };
-    if (diff <= 7) return { text: t("{count}일 남음", { count: diff }), overdue, soon };
-    return { text: t("{month}월 {day}일", { month, day }), overdue, soon };
-  }
-  if (look === 3) {
-    const short = `${month}.${String(day).padStart(2, "0")}`;
-    return { text: short, overdue, soon, hidden };
-  }
-  return { text: t("{month}월 {day}일", { month, day }), overdue, soon, hidden };
-}
 
 /**
  * 공통 할 일 줄(IA v2 06 §3: `TaskRow`). 체크 · 제목 · 기한 · 출처.
@@ -100,7 +68,7 @@ export function TaskRow({
   wide?: boolean;
 }) {
   const done = task.status === "done";
-  const due = dueView(task.dueDate, today, part("due"));
+  const due = taskDueView(task.dueDate, today, part("due"));
   const priorityLook = part("priority");
   const rowLook = wide ? part("task-row") : 0;
   const dueAside = rowLook === 1 || rowLook === 3;

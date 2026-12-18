@@ -22,12 +22,24 @@
 :root[data-p-btn-primary="1"] [data-slot="button"][data-variant="default"]:not([data-size^="icon"]):not(:disabled):active {
   transform: scale(0.97);
 }
-:root[data-p-btn-primary="2"] [data-slot="button"][data-variant="default"][data-size="default"] {
-  height: calc(44px * var(--ui-scale));
+/* 나란히 놓이는 단추(주·보조·지우기)는 높이와 모서리가 같습니다. 크기마다 값은 --control-* 하나입니다. */
+:root[data-p-btn-primary="2"] [data-slot="button"]:is([data-variant="default"], [data-variant="soft"], [data-variant="destructive"], [data-variant="outline"], [data-variant="secondary"])[data-size="default"] {
+  height: var(--control-height);
+  min-height: var(--control-height);
   padding-inline: var(--spacing-20);
+  border-radius: var(--radius-control);
 }
-:root[data-p-btn-primary="2"] [data-slot="button"][data-variant="default"]:not([data-size^="icon"]) {
-  border-radius: var(--radius-12);
+:root[data-p-btn-primary="2"] [data-slot="button"]:is([data-variant="default"], [data-variant="soft"], [data-variant="destructive"], [data-variant="outline"], [data-variant="secondary"])[data-size="sm"] {
+  height: var(--control-height-small);
+  min-height: var(--control-height-small);
+  border-radius: var(--radius-control-small);
+}
+:root[data-p-btn-primary="2"] [data-slot="button"]:is([data-variant="default"], [data-variant="soft"], [data-variant="destructive"], [data-variant="outline"], [data-variant="secondary"])[data-size="sm"] > span {
+  font-size: var(--typography-label2-fontSize);
+}
+:root[data-p-btn-primary="2"] [data-slot="button"][data-variant="outline"][data-size="icon"] {
+  width: var(--control-height);
+  height: var(--control-height);
 }
 :root[data-p-btn-primary="2"] [data-slot="button"][data-variant="default"]:not([data-size^="icon"]) > span {
   font-weight: 600;
@@ -63,19 +75,23 @@
     background: var(--hover-fill);
   }
 }
-:root[data-p-btn-secondary="2"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not([data-size^="icon"]) {
+/* 옅은 파란 단추(soft)도 보조 단추이므로 같은 회색 채움입니다. 파란 단추는 화면의 주요 행동 하나뿐입니다. */
+:root[data-p-btn-secondary="2"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"], [data-variant="soft"]) {
   border-color: transparent;
-  background: var(--semantic-surface-neutral-secondary);
+  background: var(--control-fill);
   box-shadow: none;
   color: var(--text);
 }
-:root[data-p-btn-secondary="2"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not([data-size^="icon"])::before,
-:root[data-p-btn-secondary="2"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not([data-size^="icon"])::after {
+:root[data-p-btn-secondary="2"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"], [data-variant="soft"])::before,
+:root[data-p-btn-secondary="2"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"], [data-variant="soft"])::after {
   border-color: transparent;
   box-shadow: none;
 }
-:root[data-p-btn-secondary="2"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not([data-size^="icon"]) > span {
+:root[data-p-btn-secondary="2"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"], [data-variant="soft"]):not([data-size^="icon"]) > span {
   font-weight: 600;
+}
+:root[data-p-btn-secondary="2"] [data-slot="button"][data-variant="soft"]:not(:disabled):is(:hover, :active) {
+  background: var(--semantic-surface-neutral-strong);
 }
 :root[data-p-btn-secondary="3"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"])[data-size="default"] {
   height: var(--dimension-32);
@@ -142,14 +158,21 @@
 :root[data-p-input="1"] [data-component="search-field"]:focus-within {
   border-bottom-color: var(--text);
 }
-:root[data-p-input="2"] [data-component="search-field"] {
-  border: 1px solid transparent;
-  border-radius: var(--radius-12);
-  background: var(--semantic-surface-neutral-secondary);
+/* 찾기·한 줄·여러 줄·고르기 칸이 모두 같은 회색 채움이고, 초점이 오면 흰 바탕과 파란 테두리로 바뀝니다. 오류 칸은 Montage의 빨간 선을 남깁니다. */
+:root[data-p-input="2"] :is([data-component="search-field"], [data-component="text-field"], [data-component="text-area"], .rms-choice) {
+  border-radius: var(--radius-control);
+  background: var(--control-fill);
+}
+:root[data-p-input="2"] :is([data-component="search-field"], [data-component="text-field"], [data-component="text-area"], .rms-choice):not(:has([aria-invalid="true"])) {
   box-shadow: none;
 }
-:root[data-p-input="2"] [data-component="search-field"]:focus-within {
-  border-color: var(--focus-ring);
+:root[data-p-input="2"] :is([data-component="search-field"], .rms-choice:not(.field *)) {
+  height: var(--control-height);
+  min-height: var(--control-height);
+}
+:root[data-p-input="2"] :is([data-component="search-field"], [data-component="text-field"], [data-component="text-area"], .rms-choice):is(:focus-within, :focus-visible, [aria-expanded="true"]) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
   background: var(--surface);
 }
 :root[data-p-input="3"] [data-component="search-field"] {
@@ -345,7 +368,28 @@
   font-size: var(--typography-caption1-fontSize);
 }
 
+/* 높이가 44로 커진 고르기 칸의 글자를 가운데에 둡니다. */
+:root[data-p-input="2"] .rms-choice [data-role="select-values"] {
+  display: grid;
+  align-items: center;
+}
+
 @layer variants {
+  /* 앱이 그리는 고르기 칸·이메일 칸도 Montage 칸과 같은 회색 채움(input 2). 속성 표·할 일 도구처럼 자리가 정한 모양이 이깁니다. */
+  :where(:root[data-p-input="2"]) .compact-select-trigger {
+    border-color: transparent;
+    background: var(--control-fill);
+  }
+  :where(:root[data-p-input="2"]) .email-chips {
+    border-color: transparent;
+    background: var(--control-fill);
+  }
+  :where(:root[data-p-input="2"]) .email-chips:focus-within {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+    background: var(--surface);
+  }
+
   /* ── 글자 단추·링크(btn-text) · 화면마다 따로 그린 ‘모두 보기 ›’ 류 ── */
   :root[data-p-btn-text] :is(.hm-more, .hm-stage-link, .rh-text-link, .folder-all, .text-link) {
     transition: color var(--motion-duration-micro) var(--motion-ease-standard);
@@ -354,7 +398,7 @@
     color: var(--text-secondary);
     font-weight: 500;
   }
-  :root[data-p-btn-text="1"] :is(.hm-more, .hm-stage-link, .rh-text-link, .folder-all, .text-link) > svg {
+  :root[data-p-btn-text="1"] :is(.hm-more, .hm-stage-link, .rh-text-link, .folder-all, .text-link, .ds-text-action) > svg {
     display: none;
   }
   :root[data-p-btn-text="1"] :is(.hm-more, .hm-stage-link, .rh-text-link, .folder-all, .text-link):hover {
@@ -438,8 +482,11 @@
     font-weight: 600;
   }
   :root[data-p-segment="2"] .ds-segmented {
-    background: var(--semantic-surface-neutral-secondary);
+    background: var(--control-fill);
     box-shadow: none;
+  }
+  :root[data-p-segment="2"] .ds-segmented:not([data-size="small"], [data-size="large"]) {
+    --_h: var(--control-height);
   }
   :root[data-p-segment="2"] .ds-segmented-lens,
   :root[data-p-segment="2"] .ds-segmented[data-traveling] .ds-segmented-lens {

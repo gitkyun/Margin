@@ -672,7 +672,7 @@ function RecordingPanelView({
                   onClick={recorder.markNow}
                   title="⌘/Ctrl+Shift+Enter"
                 >
-                  <Icon name="flag" variant="fill" size={16} />
+                  <Icon name="mark" variant="fill" size={16} />
                   {t("지금 표시")}
                   {recorder.moments > 0 && (
                     <span className="record-moments" aria-live="polite">
