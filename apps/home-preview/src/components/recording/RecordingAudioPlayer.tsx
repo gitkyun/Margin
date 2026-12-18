@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Slider, ToggleIcon } from "@montage-ui/core";
 import { t } from "@/lib/i18n";
 import { Icon } from "../icons";
@@ -147,10 +148,9 @@ export function RecordingAudioPlayer({
       if (!nextSrc && onLoadSrc) {
         setLoading(true);
         nextSrc = await onLoadSrc();
-        setResolvedSrc(nextSrc);
-        if (audio.getAttribute("src") !== nextSrc) {
-          audio.src = nextSrc;
-        }
+        // 주소를 먼저 화면에 확정합니다. 재생을 시작한 뒤 React가 src를 다시 쓰면 브라우저가
+        // 새로 불러오느라 방금 시작한 재생을 취소해, 처음 누른 재생이 먹지 않습니다.
+        flushSync(() => setResolvedSrc(nextSrc));
       }
       if (!nextSrc) return;
       if (pendingSeekRef.current !== null && audio.readyState >= 1) {

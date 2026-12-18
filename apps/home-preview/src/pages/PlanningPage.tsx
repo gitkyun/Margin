@@ -644,15 +644,16 @@ export function PlanningPage() {
               }
               dayCellTopInnerClass="rms-cal-num"
               eventClass={(info) =>
-                `rms-ev is-${info.event.extendedProps.kind ?? "other"}`
+                `rms-ev is-${info.event.extendedProps.kind ?? "other"}${info.event.extendedProps.done ? " is-done" : ""}`
               }
               // 시안에서는 일정 이름 앞의 ‘할 일 ·’ 같은 말을 모양으로 바꾸므로, 화면 읽기 프로그램에는 종류를 이름에 붙여 읽힙니다.
               eventDidMount={(info) => {
                 if (!calEventLook) return;
                 const kind = eventKindLabel(info.event.extendedProps.kind);
+                const done = info.event.extendedProps.done && t("완료");
                 info.el.setAttribute(
                   "aria-label",
-                  [kind, info.timeText, info.event.title].filter(Boolean).join(" · "),
+                  [kind, info.timeText, info.event.title, done].filter(Boolean).join(" · "),
                 );
               }}
               // 주 보기는 하루를 한 화면에 담지 않고 오전 8시부터 보여요. 새벽 일정은 위로 올려 볼 수 있어요.
@@ -701,7 +702,7 @@ export function PlanningPage() {
                     start: task.dueDate!,
                     allDay: true,
                     ...eventTone("neutral"),
-                    extendedProps: { kind: "task" },
+                    extendedProps: { kind: "task", done: task.status === "done" },
                     // 할 일은 이 화면 위에 항목 상세로 엽니다(07 §4).
                     url: `?tab=calendar&detail=${encodeURIComponent(`task:${task.id}`)}`,
                   })),

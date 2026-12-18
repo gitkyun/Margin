@@ -256,9 +256,18 @@
   .rms-document-editor > :first-child {
     margin-top: 0;
   }
+  /* 전역 리셋이 list-style을 없애므로 본문 목록의 점·번호를 되살립니다. */
   .rms-document-editor ul,
   .rms-document-editor ol {
-    padding-left: 1.4em;
+    padding-left: 1.6em;
+    list-style: disc outside;
+  }
+  .rms-document-editor ol {
+    list-style-type: decimal;
+  }
+  .rms-document-editor li::marker {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
   }
   .rms-document-editor li + li {
     margin-top: 0.3em;

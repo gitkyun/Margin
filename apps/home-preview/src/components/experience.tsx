@@ -56,7 +56,8 @@ export function Choice({
       value={value}
       onChange={onChange}
       disabled={disabled}
-      placeholder={t("선택")}
+      // 값이 빈 선택지(‘모든 폴더’·‘고르지 않음’)도 고른 이름을 보여 줍니다.
+      placeholder={currentText || t("선택")}
       aria-label={currentText ? `${label}, ${currentText}` : label}
       // 목록 팝업 이름: Montage 원본의 영어 "Select menu" 대신 칸 이름(QA-46)
       contentProps={{ "aria-label": label }}

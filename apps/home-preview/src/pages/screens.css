@@ -479,6 +479,14 @@
     font-size: var(--typography-label1-fontSize);
     letter-spacing: var(--typography-label1-letterSpacing);
   }
+  /* 연구에 속하지 않은 사람(교수님)이 여는 일정 조율: 앱 틀이 없어 여백과 폭을 여기서 정합니다. */
+  .standalone-page {
+    /* 후보 시간 카드(28rem)에 칸 안쪽 여백을 더한 폭 */
+    max-width: calc(28rem + 54px);
+    min-height: 100dvh;
+    margin-inline: auto;
+    padding: var(--spacing-32) var(--spacing-20) var(--spacing-48);
+  }
   .poll-page .experience-panel {
     padding: 6px;
   }

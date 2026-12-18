@@ -135,6 +135,23 @@
   border-radius: var(--radius-4);
 }
 
+/* 끝낸 할 일: 목록처럼 칸을 채우고 이름에 줄을 긋습니다. */
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task.is-done::before,
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task.is-done:not(.rms-cal-day *) .rms-list-title::before {
+  content: "✓";
+  border-color: var(--text-tertiary);
+  background: var(--text-tertiary);
+  color: var(--surface);
+  font-size: calc(9px * var(--ui-scale, 1));
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task.is-done :is(.rms-bar-title, .rms-list-title) {
+  color: var(--text-tertiary);
+  text-decoration: line-through;
+}
+
 /* 오늘: 월·주·일정 보기와 날짜 고르기 창이 모두 파란 바탕에 흰 글자입니다(테마의 파란 막대는 지움). */
 .rms-calendar .rms-list-day[aria-current="date"] {
   border-inline-start-width: 0;
