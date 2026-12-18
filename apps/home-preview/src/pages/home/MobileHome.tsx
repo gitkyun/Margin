@@ -11,6 +11,7 @@ import { ListRow, Meter, Section, TextAction } from "@/components/ui/patterns";
 import { sinceLabel } from "@/lib/docs-labels";
 import {
   formatDate,
+  kstDateKey,
   meetingLabels,
   relativeDay,
   type Meeting,
@@ -31,6 +32,7 @@ import { canEditResearch } from "@/lib/review-permissions";
 import { useWorkspace } from "@/lib/workspace";
 import { HomeTasksCard, sentStatusLabel } from "./HomeCards";
 import "./mobile-home.css";
+import { part } from "@/parts/store";
 
 /** 맨 위 카드에 보이는 가져갈 것 줄 수, 원고 줄 수(08 시연 ① M1) */
 const CARRY_MAX = 3;
@@ -76,6 +78,9 @@ export function MobileHome({
   // 미팅도 보낸 검토도 없으면 맨 위 카드가 ‘검토 요청’을 주 버튼으로 보여 줘요(07 3-1의 2).
   const firstRun = !recent && !sent && canEdit;
   const docs = recentManuscripts(data, id);
+  // 부분 시안 phone-news(맨 위 소식) · phone-list(미팅과 검토 요청)
+  const newsLook = part("phone-news");
+  const listLook = part("phone-list");
 
   let lead;
   if (live) {
@@ -87,8 +92,10 @@ export function MobileHome({
         )}
       />
     );
+  } else if (reply && newsLook === 3) {
+    lead = <NewsList updates={updates.slice(0, 3)} />;
   } else if (reply) {
-    lead = <ReplyLead reply={reply} />;
+    lead = <ReplyLead reply={reply} look={newsLook} />;
   } else if (next) {
     lead = (
       <MeetingLead
@@ -141,23 +148,39 @@ export function MobileHome({
         title={t("미팅과 검토 요청")}
         action={
           canEdit &&
-          !firstRun && (
+          !firstRun &&
+          (listLook === 2 ? (
+            <TextAction as={Link} to={compose}>
+              {t("검토 요청")}
+            </TextAction>
+          ) : (
             <Button asChild size="sm" variant="soft">
               <Link to={compose}>{t("검토 요청")}</Link>
             </Button>
-          )
+          ))
         }
       >
         {recent || sent ? (
-          <ul className="ds-list">
+          <ul className="ds-list" data-look={listLook || undefined}>
             {recent && (
               <li>
                 <ListRow
                   as={Link}
                   to={`${base}/meetings/${recent.id}`}
-                  lead={<Tile icon="calendar" />}
+                  lead={
+                    listLook === 2 ? undefined : listLook === 1 && recent.date ? (
+                      <DayColumn date={recent.date} />
+                    ) : (
+                      <Tile icon="calendar" />
+                    )
+                  }
                   title={recent.title}
-                  meta={`${when(recent)} · ${meetingLabels[recent.status]}`}
+                  meta={
+                    listLook === 2
+                      ? when(recent)
+                      : `${when(recent)} · ${meetingLabels[recent.status]}`
+                  }
+                  trail={listLook === 2 ? <span className="mh-row-state">{meetingLabels[recent.status]}</span> : undefined}
                 />
               </li>
             )}
@@ -166,12 +189,27 @@ export function MobileHome({
                 <ListRow
                   as={Link}
                   to={`/reviews/${sent.request.id}`}
-                  lead={<Tile icon="file" />}
+                  lead={
+                    listLook === 2 ? undefined : listLook === 1 ? (
+                      <DayColumn date={kstDateKey(sent.sentAt)} />
+                    ) : (
+                      <Tile icon="file" />
+                    )
+                  }
                   title={sent.request.title}
                   meta={
-                    sent.request.status === "stopped"
-                      ? t("공유 중지")
-                      : sentStatusLabel(sent)
+                    listLook === 2
+                      ? t("{number}차 검토", { number: sent.round })
+                      : sent.request.status === "stopped"
+                        ? t("공유 중지")
+                        : sentStatusLabel(sent)
+                  }
+                  trail={
+                    listLook === 2 ? (
+                      <span className="mh-row-state">
+                        {sent.request.status === "stopped" ? t("공유 중지") : sentStatusLabel(sent)}
+                      </span>
+                    ) : undefined
                   }
                 />
               </li>
@@ -235,6 +273,37 @@ export function MobileHome({
         </TextAction>
       </nav>
     </div>
+  );
+}
+
+/** 부분 시안 phone-list 1: 아이콘 타일 대신 날짜 열(21 · 월) */
+function DayColumn({ date }: { date: string }) {
+  return (
+    <span className="mh-day" aria-hidden="true">
+      <strong>{date.slice(8, 10).replace(/^0/, "")}</strong>
+      <small>{formatDate(date, { weekday: "short" })}</small>
+    </span>
+  );
+}
+
+/** 부분 시안 phone-news 3: 맨 위 카드 대신 최근 소식 세 줄 */
+function NewsList({ updates }: { updates: ReviewNotification[] }) {
+  return (
+    <section className="mh-board mh-lead mh-news" aria-labelledby="mh-lead-title">
+      <h2 id="mh-lead-title">{t("최근 소식")}</h2>
+      <ul className="ds-list">
+        {updates.map((event) => (
+          <li key={event.id}>
+            <ListRow
+              as={Link}
+              to={notificationHref(event)}
+              title={event.message}
+              meta={[event.title, sinceLabel(event.createdAt)].join(" · ")}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -328,12 +397,25 @@ function RecordingLead({
  * 맨 위 카드: 아직 안 본 교수님 응답(가장 최근 것 하나).
  * 응답 결과(‘수정 의견 있음’ 등)는 제목 문장이 이미 말하므로 배지를 따로 달지 않아요.
  */
-function ReplyLead({ reply }: { reply: ReviewNotification }) {
+function ReplyLead({ reply, look = 0 }: { reply: ReviewNotification; look?: number }) {
   const meta = [
     reply.title,
     t("{number}차 검토", { number: reply.roundNumber }),
     sinceLabel(reply.createdAt),
   ].join(" · ");
+  // 부분 시안 phone-news 1: 한 줄 알림과 화살표
+  if (look === 1)
+    return (
+      <section className="mh-board mh-lead mh-news-line" aria-labelledby="mh-lead-title">
+        <Link to={notificationHref(reply)}>
+          <span className="mh-news-copy">
+            <h2 id="mh-lead-title">{reply.message}</h2>
+            <small>{meta}</small>
+          </span>
+          <Icon name="chevron-right" size={18} />
+        </Link>
+      </section>
+    );
   return (
     <section className="mh-board mh-lead" aria-labelledby="mh-lead-title">
       <h2 id="mh-lead-title">{reply.message}</h2>
@@ -342,11 +424,17 @@ function ReplyLead({ reply }: { reply: ReviewNotification }) {
         <blockquote className="mh-quote">{reply.excerpt}</blockquote>
       )}
       <div className="mh-actions">
-        <Button asChild size="lg">
-          <Link to={notificationHref(reply)}>
+        {look === 2 ? (
+          <TextAction as={Link} to={notificationHref(reply)}>
             {reply.tone === "amber" ? t("의견 보기") : t("응답 보기")}
-          </Link>
-        </Button>
+          </TextAction>
+        ) : (
+          <Button asChild size="lg">
+            <Link to={notificationHref(reply)}>
+              {reply.tone === "amber" ? t("의견 보기") : t("응답 보기")}
+            </Link>
+          </Button>
+        )}
       </div>
     </section>
   );

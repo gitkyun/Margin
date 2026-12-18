@@ -2,7 +2,9 @@ import { t } from "@/lib/i18n";
 import { EXPANDING_CLASS } from "@/lib/expand-home";
 import { formatInstant } from "@/lib/datetime";
 import { formatDate, type Meeting } from "@/lib/domain";
-import { hourStyle } from "@/lib/time-format";
+import { formatClock, hourStyle } from "@/lib/time-format";
+import { part } from "@/parts/store";
+import { myRemainingTasks } from "@/lib/task-groups";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Checkbox } from "@montage-ui/core";
@@ -128,6 +130,34 @@ export function HomePage() {
     );
   }
   const days = next ? daysUntil(next.date, today) : null;
+  // 부분 시안 home-hero: 1 미팅 날짜·시각을 제목으로 · 2 아래 줄을 미팅 시각으로 · 3 한 줄 요약
+  const heroLook = part("home-hero");
+  const meetingWhen = next?.date ? meetingWhenLabel(next) : null;
+  const summary = heroLook === 3 ? homeSummary() : null;
+  function homeSummary(): string {
+    const pieces: string[] = [];
+    if (next && days !== null)
+      pieces.push(days <= 0 ? t("오늘 미팅") : t("미팅 {days}일 뒤", { days }));
+    if (next) {
+      const carry = carryItems(
+        next,
+        data.tasks.filter((task) => task.researchId === researchId),
+        data.questions,
+      );
+      if (carry.length)
+        pieces.push(
+          t("준비 {done}/{total}", {
+            done: carry.filter((item) => item.ready).length,
+            total: carry.length,
+          }),
+        );
+    }
+    const late = myRemainingTasks(data, researchId, user.id).filter(
+      (task) => !!task.dueDate && task.dueDate < today,
+    ).length;
+    if (late) pieces.push(t("늦은 할 일 {count}", { count: late }));
+    return pieces.join(" · ");
+  }
   const stageHref = current ? `${base}/flow?phase=${current.id}` : `${base}/flow`;
   const stageLabel = current
     ? current.title
@@ -142,8 +172,12 @@ export function HomePage() {
       )}
       <header className="hm-head">
         <div className="hm-head-copy">
-          <h1>
-            {!next ? (
+          <h1 className={summary ? "hm-summary" : undefined}>
+            {summary ? (
+              summary
+            ) : heroLook === 1 && meetingWhen ? (
+              meetingWhen
+            ) : !next ? (
               t("다음 미팅이 아직 없어요")
             ) : days === null ? (
               t("다음 미팅 날짜를 정해 주세요")
@@ -158,7 +192,15 @@ export function HomePage() {
               </>
             )}
           </h1>
-          <p className="hm-today">{todayLine()}</p>
+          {heroLook === 1 && meetingWhen && days !== null ? (
+            <p className="hm-today">
+              {days <= 0 ? t("오늘") : t("미팅 {days}일 뒤", { days })}
+            </p>
+          ) : heroLook === 2 && meetingWhen ? (
+            <p className="hm-today">{meetingWhen}</p>
+          ) : heroLook === 3 ? null : (
+            <p className="hm-today">{todayLine()}</p>
+          )}
         </div>
         <Link className="hm-stage-link" title={stageLabel} to={stageHref} data-tour="flow">
           <span>{stageLabel}</span>
@@ -194,6 +236,12 @@ function todayLine(): string {
     hourCycle: hourStyle() === "12h" ? "h12" : "h23",
   });
   return `${date} ${hour}`;
+}
+
+/** 미팅 날짜와 시각: ‘12월 21일 월요일 14:00’(시각 표기 설정을 따름) */
+function meetingWhenLabel(meeting: Meeting): string {
+  const date = formatDate(meeting.date, { month: "long", day: "numeric", weekday: "long" });
+  return meeting.time ? `${date} ${formatClock(meeting.time)}` : date;
 }
 
 /** 주 행동 버튼. 화면의 유일한 파란 채움 버튼입니다(03 §3). */
@@ -327,15 +375,25 @@ export function NextMeetingCard({
     data.feedback.filter((item) => item.researchId === researchId),
     meetings,
   );
+  // 부분 시안: 카드 머리(meeting-card-head) · 가져갈 것(prep-list) · 지난 피드백(feedback-list)
+  const headLook = part("meeting-card-head");
+  const prepLook = part("prep-list");
+  const saidLook = part("feedback-list");
+  const when = next.date ? meetingWhenLabel(next) : null;
+  const saidRows = saidLook === 1 ? said.filter((item) => item.state === "left") : said;
+  const saidFolded = saidLook === 1 ? said.length - saidRows.length : 0;
 
   return (
     <section
       className="hm-card workspace-paper hm-meeting"
       aria-labelledby="hm-next-heading"
     >
-      <div className="hm-meeting-top">
-        {next.date && <DateTile date={next.date} />}
+      <div className="hm-meeting-top" data-look={headLook || undefined}>
+        {next.date && (headLook === 0 || headLook === 2) && (
+          <DateTile date={next.date} time={headLook === 2 ? next.time : undefined} />
+        )}
         <div className="hm-meeting-copy">
+          {headLook === 3 && when && <span className="hm-meeting-when">{when}</span>}
           <h2 id="hm-next-heading" className="hm-meeting-title">
             <Link
               to={`${base}/meetings/${next.id}?tab=prepare`}
@@ -344,6 +402,7 @@ export function NextMeetingCard({
               {next.title}
             </Link>
           </h2>
+          {headLook === 1 && when && <p className="hm-meeting-when">{when}</p>}
           {next.goal?.trim() ? (
             <p className="hm-meeting-goal">{next.goal}</p>
           ) : (
@@ -364,7 +423,20 @@ export function NextMeetingCard({
         <section className="hm-col" aria-labelledby="hm-carry-heading">
           <div className="hm-col-head">
             <h3 id="hm-carry-heading">{t("가져갈 것")}</h3>
-            {carry.length > 0 && (
+            {carry.length > 0 && prepLook === 1 ? (
+              <span className="hm-progress-text">
+                {t("{total}개 중 {done}개", { total: carry.length, done: ready })}
+              </span>
+            ) : carry.length > 0 && prepLook === 2 ? (
+              <span className="hm-progress" data-look="2">
+                <strong className="hm-progress-count" aria-label={t("{done} / {total} 준비함", { done: ready, total: carry.length })}>
+                  {ready}/{carry.length}
+                </strong>
+                <span className="hm-progress-bar" aria-hidden="true">
+                  <span style={{ width: `${(ready / carry.length) * 100}%` }} />
+                </span>
+              </span>
+            ) : carry.length > 0 && (
               <span className="hm-progress">
                 <span
                   className="hm-progress-bar"
@@ -399,6 +471,11 @@ export function NextMeetingCard({
                   <span className="hm-carry-title" title={item.title}>
                     {item.title}
                   </span>
+                  {prepLook === 3 && (
+                    <small className="hm-carry-kind">
+                      {item.kind === "question" ? t("질문") : t("할 일")}
+                    </small>
+                  )}
                   {item.ready && <small aria-hidden="true">{t("준비함")}</small>}
                 </li>
               ))}
@@ -421,9 +498,9 @@ export function NextMeetingCard({
               </Link>
             )}
           </div>
-          {said.length ? (
-            <ol className="hm-said">
-              {topRows(said, BRIEF_MAX, (item) => item.state === "left").map(
+          {saidRows.length ? (
+            <ol className="hm-said" data-look={saidLook || undefined}>
+              {topRows(saidRows, BRIEF_MAX, (item) => item.state === "left").map(
                 (item) => (
                   <li key={item.feedback.id} data-state={item.state}>
                     <Link
@@ -442,6 +519,8 @@ export function NextMeetingCard({
                 ),
               )}
             </ol>
+          ) : saidLook === 1 && said.length ? (
+            <p className="hm-col-empty">{t("남은 피드백이 없어요.")}</p>
           ) : (
             <p className="hm-col-empty">
               {previous
@@ -449,18 +528,29 @@ export function NextMeetingCard({
                 : t("지난 미팅 기록이 아직 없어요.")}
             </p>
           )}
+          {saidFolded > 0 && previous && (
+            <Link className="hm-said-folded" to={`${base}/meetings/${previous.id}`}>
+              {t("반영 {count}개", { count: saidFolded })}
+              <Icon name="chevron-right" size={14} />
+            </Link>
+          )}
         </section>
       </div>
     </section>
   );
 }
 
-/** 날짜 칸: 월 띠 · 날짜(시안 A) */
-function DateTile({ date }: { date: string }) {
+/** 날짜 칸: 월 띠 · 날짜(시안 A). 부분 시안 meeting-card-head 2는 요일·시각까지 */
+function DateTile({ date, time }: { date: string; time?: string | null }) {
   return (
-    <div className="hm-date-tile" aria-hidden="true">
+    <div className="hm-date-tile" aria-hidden="true" data-wide={time !== undefined || undefined}>
       <span className="hm-date-month">{formatDate(date, { month: "short" })}</span>
       <strong>{date.slice(8, 10).replace(/^0/, "")}</strong>
+      {time !== undefined && (
+        <small className="hm-date-sub">
+          {[formatDate(date, { weekday: "short" }), time ? formatClock(time) : null].filter(Boolean).join(" ")}
+        </small>
+      )}
     </div>
   );
 }

@@ -1,0 +1,415 @@
+/*
+ * 부분 시안 · 홈(넓은 화면 9칸 중 7칸 + 휴대폰 2칸).
+ * 글자·짜임은 HomePage·HomeCards·MobileHome이 part()로 바꾸고, 여기서는 모양만 정합니다.
+ * 번호 방향: 1 가볍게(애플) · 2 또렷하게(토스증권) · 3 촘촘하게(작업 공간).
+ */
+
+/* 주 단추는 Montage라 레이어 밖에서 덮습니다(meeting-card-head 1 글자 링크 · 3 작은 단추). */
+:root[data-p-meeting-card-head="1"] .hm-meeting-top > .rh-lead-action[data-slot="button"] {
+  height: auto;
+  min-height: 0;
+  padding: var(--spacing-4) 0;
+  background: transparent;
+  color: var(--semantic-foreground-brand-primary);
+}
+:root[data-p-meeting-card-head="1"] .hm-meeting-top > .rh-lead-action[data-slot="button"] > span {
+  font-weight: 600;
+}
+:root[data-p-meeting-card-head="1"] .hm-meeting-top > .rh-lead-action[data-slot="button"] [data-component="with-interaction"] {
+  display: none;
+}
+:root[data-p-meeting-card-head="3"] .hm-meeting-top > .rh-lead-action[data-slot="button"] {
+  height: var(--dimension-32);
+  min-height: var(--dimension-32);
+  padding-inline: var(--spacing-12);
+  border-radius: var(--radius-8);
+}
+:root[data-p-meeting-card-head="3"] .hm-meeting-top > .rh-lead-action[data-slot="button"] > span {
+  font-size: var(--typography-label1-fontSize);
+}
+
+/* prep-list 1: 원형 체크(Montage Checkbox) */
+:root[data-p-prep-list="1"] .hm-carry [data-component="checkbox"] [data-role="checkbox-icon-wrapper"] {
+  border-radius: var(--radius-full);
+}
+
+@layer variants {
+  /* ── 홈 머리(home-hero) ─────────────────────────────── */
+  :root[data-p-home-hero="1"] .hm-head h1 {
+    font-size: var(--typography-title2-fontSize);
+    letter-spacing: var(--typography-title2-letterSpacing);
+    line-height: var(--typography-title2-lineHeight);
+  }
+  :root[data-p-home-hero="2"] .hm-today {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .hm-head h1.hm-summary {
+    font-size: var(--typography-heading1-fontSize);
+    letter-spacing: var(--typography-heading1-letterSpacing);
+    line-height: var(--typography-heading1-lineHeight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 다음 미팅 카드 머리(meeting-card-head) ─────────────── */
+  .hm-meeting-when {
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    font-variant-numeric: tabular-nums;
+  }
+  .hm-date-tile[data-wide] {
+    width: calc(76px * var(--ui-scale, 1));
+    height: calc(80px * var(--ui-scale, 1));
+  }
+  .hm-date-sub {
+    padding-bottom: var(--spacing-6);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* 3: 한 줄(날짜 · 제목 · 목표) */
+  .hm-meeting-top[data-look="3"] .hm-meeting-copy {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--spacing-10);
+    min-width: 0;
+  }
+  .hm-meeting-top[data-look="3"] .hm-meeting-title {
+    flex: none;
+    max-width: 50%;
+    font-size: var(--typography-heading2-fontSize);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    line-height: var(--typography-heading2-lineHeight);
+    -webkit-line-clamp: 1;
+  }
+  .hm-meeting-top[data-look="3"] .hm-meeting-when {
+    flex: none;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .hm-meeting-top[data-look="3"] .hm-meeting-goal {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── 가져갈 것(prep-list) ───────────────────────────── */
+  .hm-progress-text {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .hm-progress[data-look="2"] {
+    gap: var(--spacing-10);
+  }
+  .hm-progress-count {
+    color: var(--text);
+    font-size: var(--typography-heading2-fontSize);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .hm-progress[data-look="2"] .hm-progress-bar {
+    width: calc(40px * var(--ui-scale, 1));
+    height: 6px;
+  }
+  :root[data-p-prep-list="3"] .hm-carry li {
+    min-height: calc(34px * var(--ui-scale));
+    padding-block: var(--spacing-4);
+  }
+  :root[data-p-prep-list="3"] .hm-carry-title {
+    font-size: var(--typography-label1-fontSize);
+  }
+  .hm-carry-kind {
+    flex: none;
+    margin-inline-start: auto;
+    padding: 0 var(--spacing-6);
+    border-radius: var(--radius-6);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  /* ── 지난 미팅 피드백(feedback-list) ───────────────────── */
+  .hm-said[data-look="1"] .hm-said-no {
+    display: none;
+  }
+  .hm-said-folded {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    align-self: flex-start;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .hm-said-folded:hover {
+    color: var(--text);
+  }
+  .hm-said[data-look="2"] .hm-said-no {
+    display: none;
+  }
+  .hm-said[data-look="2"] .hm-said-state {
+    order: -1;
+    min-width: calc(32px * var(--ui-scale));
+    font-weight: 700;
+  }
+  .hm-said[data-look="2"] [data-state="left"] .hm-said-state {
+    color: var(--text);
+  }
+  .hm-said[data-look="2"] li:not([data-state="left"]) .hm-said-state {
+    color: var(--text-tertiary);
+    font-weight: 500;
+  }
+  .hm-said[data-look="3"] .hm-said-row {
+    min-height: calc(32px * var(--ui-scale));
+    padding-block: var(--spacing-4);
+  }
+  .hm-said[data-look="3"] .hm-said-no {
+    min-width: calc(28px * var(--ui-scale));
+    height: auto;
+    padding: 0;
+    background: transparent;
+    color: var(--text-tertiary);
+  }
+  .hm-said[data-look="3"] .hm-said-text {
+    font-size: var(--typography-label1-fontSize);
+  }
+  .hm-said[data-look="3"] .hm-said-state {
+    min-width: calc(40px * var(--ui-scale));
+    text-align: end;
+  }
+
+  /* ── 할 일 카드(home-tasks) ─────────────────────────── */
+  .hm-mini[data-look="1"] .hm-add-field {
+    justify-content: flex-start;
+    gap: var(--spacing-6);
+    min-height: 0;
+    padding: var(--spacing-4) 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  .hm-mini[data-look="1"] .hm-add-field > svg {
+    order: -1;
+  }
+  .hm-mini[data-look="1"] .hm-add-field:hover:not(:disabled) {
+    background: transparent;
+    color: var(--text);
+  }
+  .hm-task-stats {
+    display: flex;
+    gap: var(--spacing-20);
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+  }
+  .hm-task-stats > span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--spacing-6);
+  }
+  .hm-task-stats strong {
+    color: var(--text);
+    font-size: var(--typography-title3-fontSize);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hm-task-stats [data-tone="late"] strong {
+    color: var(--danger);
+  }
+  .hm-mini[data-look="3"] .hm-mini-list .task-line {
+    min-height: 0;
+  }
+
+  /* ── 교수님께 보낸 것(home-sent) ─────────────────────── */
+  .hm-mini[data-look="2"] .hm-sent-state {
+    order: -1;
+    min-width: calc(56px * var(--ui-scale));
+    font-weight: 700;
+  }
+  .hm-mini[data-look="2"] .hm-sent-state:not([data-tone]) {
+    color: var(--text-tertiary);
+    font-weight: 500;
+  }
+  .hm-mini[data-look="3"] .hm-sent-row {
+    min-height: calc(40px * var(--ui-scale));
+  }
+  .hm-sent-col {
+    flex: none;
+    min-width: calc(52px * var(--ui-scale));
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .hm-mini[data-look="3"] .hm-sent-state {
+    min-width: calc(64px * var(--ui-scale));
+    font-size: var(--typography-label2-fontSize);
+    text-align: end;
+  }
+
+  /* ── 홈 카드 배치(home-layout) ──────────────────────── */
+  /* 1: 카드 없이 한 열 문서 */
+  :root[data-p-home-layout="1"] .hm-home {
+    max-width: calc(760px * var(--ui-scale));
+    gap: var(--spacing-32);
+  }
+  :root[data-p-home-layout="1"] .hm-home .hm-card {
+    padding-inline: 0;
+    border-radius: var(--radius-0);
+    background: transparent;
+    box-shadow: none;
+  }
+  :root[data-p-home-layout="1"] .hm-home .hm-below {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-32);
+  }
+  :root[data-p-home-layout="1"] .hm-home .hm-below > .hm-card {
+    padding-top: var(--spacing-24);
+    border-top: 1px solid var(--line);
+  }
+  /* 2: 지금 배치 · 그림자 대신 흰 면과 넓은 간격 */
+  :root[data-p-home-layout="2"] .hm-home {
+    gap: var(--spacing-24);
+  }
+  :root[data-p-home-layout="2"] .hm-home .hm-card {
+    box-shadow: none;
+  }
+  :root[data-p-home-layout="2"] .hm-home .hm-below {
+    gap: var(--spacing-24);
+  }
+}
+
+/* 3: 두 열(왼쪽 미팅 카드, 오른쪽 좁은 열에 할 일·보낸 것) · 본문 판이 넓을 때만 */
+@layer variants {
+  @container ia-pane (min-width: 60rem) {
+    :root[data-p-home-layout="3"] .hm-home {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) calc(320px * var(--ui-scale));
+      align-items: start;
+      max-width: calc(1180px * var(--ui-scale));
+    }
+    :root[data-p-home-layout="3"] .hm-home > .hm-head {
+      grid-column: 1 / -1;
+    }
+    :root[data-p-home-layout="3"] .hm-home > .hm-meeting {
+      grid-column: 1;
+    }
+    :root[data-p-home-layout="3"] .hm-home > .hm-below {
+      grid-column: 2;
+      grid-row: 2;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :root[data-p-home-layout="3"] .hm-home > .hm-below > .hm-card {
+      padding: var(--spacing-20);
+    }
+  }
+}
+
+/* ── 휴대폰 홈 ─────────────────────────────────────────── */
+@layer variants {
+  /* phone-news 1: 한 줄 알림 */
+  .mh-news-line {
+    padding: 0;
+  }
+  .mh-news-line > a {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-14) var(--spacing-16);
+    color: inherit;
+    text-decoration: none;
+  }
+  .mh-news-line > a > svg {
+    flex: none;
+    color: var(--text-tertiary);
+  }
+  .mh-news-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+  .mh-news-line h2 {
+    margin: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-body2-lineHeight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mh-news-copy small {
+    overflow: hidden;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* phone-news 3: 최근 소식 목록 */
+  .mh-news h2 {
+    font-size: var(--typography-heading2-fontSize);
+  }
+
+  /* phone-list 1: 날짜 열 */
+  .mh-day {
+    display: inline-flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: calc(40px * var(--ui-scale));
+    font-variant-numeric: tabular-nums;
+  }
+  .mh-day strong {
+    color: var(--text);
+    font-size: var(--typography-heading2-fontSize);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .mh-day small {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+  }
+  /* phone-list 2: 제목 굵게 · 상태 오른쪽 */
+  .ds-list[data-look="2"] .mh-row-state {
+    flex: none;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ds-list[data-look="2"] .ds-row-title {
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 700;
+  }
+  /* phone-list 3: 촘촘히 · 아이콘 작게 */
+  .ds-list[data-look="3"] .ds-row {
+    min-height: calc(44px * var(--ui-scale));
+    padding-block: var(--spacing-6);
+  }
+  .ds-list[data-look="3"] .ds-row-title {
+    font-size: var(--typography-label1-fontSize);
+  }
+  .ds-list[data-look="3"] .mh-tile {
+    width: calc(28px * var(--ui-scale));
+    height: calc(28px * var(--ui-scale));
+  }
+  .ds-list[data-look="3"] .mh-tile svg {
+    width: 16px;
+    height: 16px;
+  }
+}

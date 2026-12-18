@@ -27,6 +27,14 @@ const dictionary: Record<string, string> = {
   "휴대폰": "スマートフォン",
   // 부분 시안에서 화면에 새로 나오는 문구
   "다음 미팅 {date}": "次のミーティング {date}",
+  "오늘 미팅": "今日ミーティング",
+  "미팅 {days}일 뒤": "ミーティングまで{days}日",
+  "준비 {done}/{total}": "準備 {done}/{total}",
+  "늦은 할 일 {count}": "期限切れのタスク {count}",
+  "{total}개 중 {done}개": "{total}件中{done}件",
+  "반영 {count}개": "反映済み {count}件",
+  "보낸 것에 아직 답이 없어요.": "送ったものにまだ返信がありません。",
+  "최근 소식": "最近のお知らせ",
 };
 
 export default dictionary;
