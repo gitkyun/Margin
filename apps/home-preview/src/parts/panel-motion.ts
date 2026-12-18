@@ -2,13 +2,12 @@ import { useEffect, useRef, type RefObject } from "react";
 import { animate, useMotionValue, useReducedMotion, type MotionValue } from "motion/react";
 
 /**
- * 시안 공용 움직임(apple-design 기준).
+ * 휴대폰 옆 창 시트의 움직임(부분 시안 phone-sheet 1·3, apple-design 기준).
  * - 기본 스프링은 튀지 않게(bounce 0), 손가락으로 던진 것만 살짝 튀게 합니다.
  * - 모든 전환은 같은 MotionValue를 이어 움직여, 도중에 잡거나 되돌려도 지금 위치와 속도에서 이어집니다.
  */
-export const SPRING = { type: "spring", bounce: 0, visualDuration: 0.34 } as const;
-export const SPRING_QUICK = { type: "spring", bounce: 0, visualDuration: 0.22 } as const;
-export const SPRING_FLICK = { type: "spring", bounce: 0.2, visualDuration: 0.36 } as const;
+const SPRING = { type: "spring", bounce: 0, visualDuration: 0.34 } as const;
+const SPRING_FLICK = { type: "spring", bounce: 0.2, visualDuration: 0.36 } as const;
 
 /** 놓은 속도(px/s)로 더 나아갈 거리. 스크롤 감속과 같은 식입니다. */
 export function project(velocity: number, deceleration = 0.998): number {
@@ -43,19 +42,17 @@ const NO_GRAB = "button, a, input, textarea, select, [role='tab'], [role='radio'
 const START_DISTANCE = 6;
 
 /**
- * 옆 창·시트를 스프링으로 여닫고, 머리를 잡아 끌면 그대로 따라오게 합니다.
+ * 시트를 스프링으로 여닫고, 머리를 잡아 끌면 그대로 따라오게 합니다.
  * 놓을 때는 놓은 위치가 아니라 속도로 갈 자리를 보고 닫을지 정합니다.
  */
 export function usePanelMotion({
   ref,
-  axis,
   open,
   enabled,
   rest = 0,
   onClose,
 }: {
   ref: RefObject<HTMLElement | null>;
-  axis: "x" | "y";
   open: boolean;
   /** 열린 채 쉬는 자리(창 크기의 비율). 0.45면 반쯤 올라와 있고, 끌어 올리면 끝까지 엽니다. */
   rest?: number;
@@ -69,14 +66,12 @@ export function usePanelMotion({
   const opened = useRef(open);
   opened.current = open;
   const size = () => {
-    const rect = ref.current?.getBoundingClientRect();
     // 그림자까지 화면 밖으로 나가게 조금 더 밉니다.
-    return (axis === "x" ? (rect?.width ?? 400) : (rect?.height ?? 600)) + 32;
+    return (ref.current?.getBoundingClientRect().height ?? 600) + 32;
   };
   const restAt = () => {
     if (!rest) return 0;
-    const rect = ref.current?.getBoundingClientRect();
-    return Math.round((axis === "x" ? (rect?.width ?? 400) : (rect?.height ?? 600)) * rest);
+    return Math.round((ref.current?.getBoundingClientRect().height ?? 600) * rest);
   };
 
   useEffect(() => {
@@ -103,7 +98,7 @@ export function usePanelMotion({
     const controls = animate(offset, target, SPRING);
     return () => controls.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, enabled, axis, reduced, rest]);
+  }, [open, enabled, reduced, rest]);
 
   useEffect(() => {
     const element = ref.current;
@@ -114,8 +109,8 @@ export function usePanelMotion({
     let base = 0;
     let dragging = false;
     let tracker = new VelocityTracker();
-    const along = (event: PointerEvent) => (axis === "x" ? event.clientX - startX : event.clientY - startY);
-    const across = (event: PointerEvent) => (axis === "x" ? event.clientY - startY : event.clientX - startX);
+    const along = (event: PointerEvent) => event.clientY - startY;
+    const across = (event: PointerEvent) => event.clientX - startX;
     const down = (event: PointerEvent) => {
       const target = event.target;
       if (!opened.current || event.button !== 0 || !(target instanceof Element)) return;
@@ -192,7 +187,7 @@ export function usePanelMotion({
       element.removeEventListener("pointercancel", up);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [axis, enabled, offset, ref, rest]);
+  }, [enabled, offset, ref, rest]);
 
   return offset;
 }

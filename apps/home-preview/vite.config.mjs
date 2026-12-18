@@ -2,7 +2,6 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
-import { designDefaultPlugin } from "./scripts/set-design.mjs";
 import { partPickPlugin } from "./scripts/set-part.mjs";
 
 export default defineConfig({
@@ -30,5 +29,5 @@ export default defineConfig({
       clientFiles: ["./src/main.tsx"],
     },
   },
-  plugins: [react(), tailwindcss(), designDefaultPlugin(), partPickPlugin()],
+  plugins: [react(), tailwindcss(), partPickPlugin()],
 });

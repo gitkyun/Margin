@@ -17,7 +17,6 @@ import { MarginToaster } from "./components/ui/toaster";
 import { NavigationGuardProvider } from "./lib/navigation-guard";
 import { installFormValidation } from "./lib/form-validation";
 import { installUiScale } from "./lib/ui-scale";
-import { installDesign } from "./variants/store";
 import { installParts } from "./parts/store";
 import "./parts/parts.css";
 import "@montage-ui/core/theme.css";
@@ -31,8 +30,7 @@ document.documentElement.lang = currentLang();
 const client = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
 });
-// 화면 골격은 지금 모양(base)으로 고정하고, 부분 시안 선택을 화면을 그리기 전에 적용합니다.
-installDesign();
+// 부분 시안 선택을 화면을 그리기 전에 적용합니다.
 installParts();
 const router = createBrowserRouter([
   {

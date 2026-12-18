@@ -75,7 +75,6 @@ import { todayKey } from "@/lib/roadmap-plan";
 import { dDayLabel, daysUntil } from "@/lib/submission-countdown";
 import { BackLink } from "@/pages/student/shared";
 import { queryDown } from "@/design/responsive";
-import { useDesign } from "@/variants/store";
 
 /**
  * 캘린더 일정 색. FullCalendar v7은 color 하나로 막대·옅은 바탕을 만들고,
@@ -144,7 +143,6 @@ export function PlanningPage() {
     { data, save, saveResearch } = w,
     navigate = useNavigate(),
     [params, setParams] = useSearchParams();
-  const design = useDesign();
   const calHeadLook = part("cal-head");
   const calEventLook = part("cal-event");
   const calGridLook = part("cal-grid");
@@ -250,16 +248,7 @@ export function PlanningPage() {
   return (
     <div className="experience-page planning-page">
       <PageHeader
-        back={
-          // 시안은 달력이 첫 줄 메뉴라, 단계 화면에서 한 단계 위는 달력입니다.
-          design === "base" ? (
-            <BackLink to={`/r/${researchId}`}>{t("홈")}</BackLink>
-          ) : (
-            <BackLink to={`/r/${researchId}/flow?tab=calendar`}>
-              {t("달력")}
-            </BackLink>
-          )
-        }
+        back={<BackLink to={`/r/${researchId}`}>{t("홈")}</BackLink>}
         title={t("연구 흐름")}
         description={
           // 부분 시안 flow-head 1·3: 늘 같은 안내 문장은 빼고 투고까지 남은 날만 남깁니다.

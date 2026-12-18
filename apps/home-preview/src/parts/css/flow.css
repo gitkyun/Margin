@@ -137,6 +137,26 @@
     letter-spacing: var(--typography-heading2-letterSpacing);
     overflow-wrap: anywhere;
   }
+  /* 해를 넘기는 기간은 더 길어서, 제목 쪽 묶음이 줄어들게 하고 글자도 한 단계 더 줄입니다. */
+  :root:is([data-p-cal-head="2"], [data-p-cal-head="3"]) .rms-calendar .rms-cal-head > :has(> .rms-cal-title) {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  :root:is([data-p-cal-head="2"], [data-p-cal-head="3"]) .rms-calendar :has(> .rms-cal-title) > :not(.rms-cal-title) {
+    flex-shrink: 0;
+  }
+  :root[data-p-cal-head="2"] .rms-calendar .rms-cal-title {
+    min-width: 0;
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    word-break: keep-all;
+  }
+  :root[data-p-cal-head="3"] .rms-calendar .rms-cal-title {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    word-break: keep-all;
+  }
   /* 줄이 바뀌어 보기 글자가 왼쪽 끝에 오면 글자 여백만큼 당겨 제목과 맞춥니다. */
   :root[data-p-cal-head="1"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) {
     margin-inline-start: calc(var(--spacing-8) * -1);

@@ -42,29 +42,32 @@
     background: var(--canvas);
     box-shadow: none;
   }
-  [data-p-topbar="2"] .ia-shell .ia-topbar .ia-search {
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    width: calc(240px * var(--ui-scale));
-    height: calc(38px * var(--ui-scale));
-    padding: 0 var(--spacing-12);
-    border-radius: var(--radius-10);
-    background: var(--semantic-surface-neutral-tertiary);
-  }
-  [data-p-topbar="2"] .ia-shell .ia-topbar .ia-search > svg {
-    order: 1;
-    margin-inline-start: var(--spacing-2);
-  }
-  [data-p-topbar="2"] .ia-shell .ia-topbar .ia-search-text {
-    flex: 1 1 auto;
-  }
-  [data-p-topbar="2"] .ia-shell .ia-topbar .ia-search-kbd {
-    order: 0;
-    background: var(--surface);
-    box-shadow: none;
-  }
-  [data-p-topbar="2"] .ia-shell .ia-topbar .ia-search:hover {
-    background: var(--semantic-surface-neutral-strong);
+  /* 막대가 좁으면(900px 이하) 찾기는 원래대로 돋보기 하나로 접힙니다(shell.css의 topbar 컨테이너). */
+  @container topbar (width > 56.25rem) {
+    [data-p-topbar="2"] .ia-shell .ia-topbar .ia-search {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      width: calc(240px * var(--ui-scale));
+      height: calc(38px * var(--ui-scale));
+      padding: 0 var(--spacing-12);
+      border-radius: var(--radius-10);
+      background: var(--semantic-surface-neutral-tertiary);
+    }
+    [data-p-topbar="2"] .ia-shell .ia-topbar .ia-search > svg {
+      order: 1;
+      margin-inline-start: var(--spacing-2);
+    }
+    [data-p-topbar="2"] .ia-shell .ia-topbar .ia-search-text {
+      flex: 1 1 auto;
+    }
+    [data-p-topbar="2"] .ia-shell .ia-topbar .ia-search-kbd {
+      order: 0;
+      background: var(--surface);
+      box-shadow: none;
+    }
+    [data-p-topbar="2"] .ia-shell .ia-topbar .ia-search:hover {
+      background: var(--semantic-surface-neutral-strong);
+    }
   }
   [data-p-topbar="2"] .ia-shell .ia-topbar-actions {
     gap: var(--spacing-12);
@@ -86,19 +89,21 @@
     justify-content: flex-end;
     gap: var(--spacing-4);
   }
-  /* 찾기 단추는 말풍선 자리(.margin-hint-anchor)에 싸여 있어 그 자리를 늘립니다. */
-  [data-p-topbar="3"] .ia-shell .ia-topbar-actions > .margin-hint-anchor:has(> .ia-search) {
-    display: flex;
-    flex: 0 1 calc(420px * var(--ui-scale));
-    margin-inline-end: auto;
-    margin-inline-start: var(--spacing-24);
-  }
-  [data-p-topbar="3"] .ia-shell .ia-topbar .ia-search {
-    flex: 1 1 auto;
-    width: 100%;
-    height: calc(32px * var(--ui-scale));
-    border-radius: var(--radius-6);
-    background: var(--semantic-surface-neutral-secondary);
+  @container topbar (width > 56.25rem) {
+    /* 찾기 단추는 말풍선 자리(.margin-hint-anchor)에 싸여 있어 그 자리를 늘립니다. */
+    [data-p-topbar="3"] .ia-shell .ia-topbar-actions > .margin-hint-anchor:has(> .ia-search) {
+      display: flex;
+      flex: 0 1 calc(420px * var(--ui-scale));
+      margin-inline-end: auto;
+      margin-inline-start: var(--spacing-24);
+    }
+    [data-p-topbar="3"] .ia-shell .ia-topbar .ia-search {
+      flex: 1 1 auto;
+      width: 100%;
+      height: calc(32px * var(--ui-scale));
+      border-radius: var(--radius-6);
+      background: var(--semantic-surface-neutral-secondary);
+    }
   }
   [data-p-topbar="3"] .ia-shell :is(.ia-topbar-icon, .ia-topbar .kokonut-profile-trigger) {
     width: calc(32px * var(--ui-scale));
@@ -731,8 +736,73 @@
 
 /* ── 휴대폰 옆 창(phone-sheet) ─────────────────────────────── */
 @layer variants {
+  .vx-grabber {
+    display: block;
+    flex: none;
+    width: 100%;
+    padding: var(--spacing-8) 0 var(--spacing-4);
+    cursor: grab;
+    touch-action: none;
+  }
+  .vx-grabber::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 5px;
+    margin-inline: auto;
+    border-radius: var(--radius-full);
+    background: var(--line-strong);
+  }
+  .vx-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sidebar);
+    background: var(--semantic-effect-dimmer-primary);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-duration-enter) var(--motion-ease-standard);
+  }
+  .vx-scrim[data-shown] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* 시트 자리. 위치는 panel-motion.ts가 --vx-panel-offset으로 줍니다. */
+  .ia-shell[data-panel-form="sheet"] .ia-panel-frame {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-sheet);
+    width: 100%;
+    margin: 0;
+    transition: none;
+  }
+  .ia-shell[data-panel-form="sheet"] .ia-panel-frame.is-closed {
+    visibility: hidden;
+    transition: visibility var(--motion-duration-page) step-end;
+  }
+  .ia-shell[data-panel-form="sheet"] .ia-panel-viewport {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--surface);
+    opacity: 1;
+    transform: translate3d(0, var(--vx-panel-offset, 0), 0);
+    transition: none;
+    will-change: transform;
+  }
+  .ia-shell[data-panel-form="sheet"] .margin-panel {
+    width: 100%;
+  }
+  .ia-shell[data-panel-form="sheet"]
+    :is(.panel-head, .ia-layer-head, .assistant-panel-head, .citation-panel-head) {
+    cursor: grab;
+    touch-action: none;
+  }
+  .ia-shell[data-panel-form="sheet"] .margin-panel .panel-head .ia-panel-close {
+    opacity: 1;
+  }
   @media (max-width: 767px) {
-    /* 1·3 시트: 아래에서 올라오고 손잡이·머리를 잡아 내립니다(움직임은 motion.ts). */
+    /* 1·3 시트: 아래에서 올라오고 손잡이·머리를 잡아 내립니다(움직임은 panel-motion.ts). */
     :root[data-p-phone-sheet] .ia-shell[data-panel-form="sheet"] .ia-panel-frame {
       height: calc(100dvh - var(--spacing-48));
     }
@@ -746,9 +816,6 @@
       height: 100%;
       border-radius: var(--radius-16) var(--radius-16) var(--radius-0) var(--radius-0);
       overflow: hidden;
-    }
-    :root[data-p-phone-sheet] .ia-shell[data-panel-form="sheet"] .vx-grabber {
-      padding: var(--spacing-8) 0 var(--spacing-4);
     }
     /* 3: 반만 올라온 채 쉬므로 머리 줄을 손잡이에 붙여 한눈에 보이게 */
     :root[data-p-phone-sheet="3"] .ia-shell[data-panel-form="sheet"] .ia-panel-viewport {

@@ -35,13 +35,9 @@ import {
 import type { PanelLayerState } from "@/lib/use-panel-nav";
 import { TopBar } from "./shell/TopBar";
 import { SideRail } from "./shell/SideRail";
-import { useDesign } from "@/variants/store";
-import { usePanelMotion } from "@/variants/motion";
+import { usePanelMotion } from "@/parts/panel-motion";
 import { part } from "@/parts/store";
 import { PanelLayerContext } from "./margin-panel/PanelToolbar";
-import { VariantBar, VariantFoot } from "@/variants/VariantChrome";
-import { DeskBar, DeskInspectorTabs, DeskSidebar, useDeskSidebar } from "@/variants/desk/DeskChrome";
-import type { ChromeProps } from "@/variants/nav";
 import { shellSurfaceForPath } from "./shell/shell-menus";
 import { ProductFeedbackDialog } from "./shell/ProductFeedbackDialog";
 import { ItemDetail } from "./item-detail/ItemDetail";
@@ -253,9 +249,6 @@ export function WorkspaceShell({
   const width = useSyncExternalStore(subscribeViewportWidth, viewportWidth);
   const mainShell = useRef<HTMLDivElement>(null);
   const panelViewport = useRef<HTMLDivElement>(null);
-  const design = useDesign();
-  const deskSidebar = useDeskSidebar();
-  const [deskDrawer, setDeskDrawer] = useState(false);
   const focusMainWidth = useRef(0);
   const focusReturnMode = useRef<Exclude<PanelMode, "focus">>("default");
   const panelSide = usePanelSide();
@@ -327,8 +320,7 @@ export function WorkspaceShell({
     mode: PanelMode;
     beforeCitations: SidePanelTab | null;
   }>(() => ({
-    // 시안 A·B의 옆 창은 본문 위에 뜨므로 처음에는 닫아 둡니다.
-    active: design === "calm" || design === "clear" ? null : initialPanelTab(window.innerWidth),
+    active: initialPanelTab(window.innerWidth),
     closing: null,
     mode: "default",
     beforeCitations: null,
@@ -454,12 +446,10 @@ export function WorkspaceShell({
   // 할 일 화면에서 사이드 창도 '할 일'이면 같은 목록이 두 번 보여요. 할 일 화면에 들어올 때 결정·질문으로 바꿔 보여 줍니다
   // (들어온 뒤 사람이 다시 '할 일'을 고르면 그대로 둬요. 고른 탭 기억은 바꾸지 않아요).
   const onTasksPage = /^\/r\/[^/]+\/tasks\/?$/.test(location.pathname);
-  // 시안 C는 홈이 할 일 표라 홈에서도 같은 규칙을 씁니다.
-  const showsTaskList = onTasksPage || (design === "desk" && /^\/r\/[^/]+\/?$/.test(location.pathname));
   useEffect(() => {
-    if (showsTaskList && railTab === "tasks") setRailTab("log");
+    if (onTasksPage && railTab === "tasks") setRailTab("log");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showsTaskList]);
+  }, [onTasksPage]);
   // 주소의 ?panel=(예전 /assistant 주소, 홈·명령·단축키)로 사이드 창 탭을 엽니다(01 §3.3).
   // 겹쳐 뜬 창이 화면 이동으로 닫힌 뒤에 열도록 위 효과 다음에 둡니다. 연 뒤 주소에서 값을 지웁니다.
   const [assistantRequest, setAssistantRequest] =
@@ -633,17 +623,9 @@ export function WorkspaceShell({
       name: `${current}${research ? ` · ${research.name}` : ""}`,
     });
   }, [current, research?.name]);
-  // 시안의 옆 창 모양. 시안 A는 떠 있는 창(inspector), 시안 B는 아래 시트(sheet)입니다.
-  // 글을 쓰며 함께 봐야 하는 원고·자료 화면은 시안 B도 본문 옆에 붙입니다(dock).
   // 부분 시안 phone-sheet 1·3: 휴대폰 옆 창을 아래 시트로 띄웁니다(3은 반만 올라옴).
   const phoneSheet = part("phone-sheet");
-  const panelForm =
-    design === "calm"
-      ? phone ? "sheet" : "inspector"
-      : design === "clear"
-        ? !phone && !overlayPanel && widePanel ? "dock" : "sheet"
-        : phone && (phoneSheet === 1 || phoneSheet === 3) ? "sheet" : "dock";
-  const floatingPanel = panelForm !== "dock";
+  const sheet = phone && (phoneSheet === 1 || phoneSheet === 3);
   const panelVisible =
     inResearch && (!!detail || (!!railTab && (railTab !== "citations" || !!writingDocument)));
   const dismissPanel = () => {
@@ -653,16 +635,15 @@ export function WorkspaceShell({
   };
   usePanelMotion({
     ref: panelViewport,
-    axis: panelForm === "inspector" ? "x" : "y",
     open: panelVisible,
-    enabled: floatingPanel && !focusPanel,
-    rest: panelForm === "sheet" && phone && phoneSheet === 3 ? 0.45 : 0,
+    enabled: sheet && !focusPanel,
+    rest: phoneSheet === 3 ? 0.45 : 0,
     onClose: dismissPanel,
   });
   const dismissRef = useRef(dismissPanel);
   dismissRef.current = dismissPanel;
   useEffect(() => {
-    if (!floatingPanel || !panelVisible) return;
+    if (!sheet || !panelVisible) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || event.repeat || event.isComposing) return;
       // 입력칸의 Esc(적던 줄 닫기)는 그 칸이 먼저 씁니다.
@@ -677,35 +658,7 @@ export function WorkspaceShell({
     // 아이콘의 툴팁이 Esc를 먼저 가져가지 않게 앞 단계에서 받습니다.
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [floatingPanel, panelVisible]);
-  // 시안을 바꾸면 앞 시안에서 열어 둔 창이 본문을 덮지 않게 닫습니다. 시트는 다른 화면으로 가도 닫습니다.
-  const shownDesign = useRef(design);
-  useEffect(() => {
-    if (shownDesign.current === design) return;
-    shownDesign.current = design;
-    setDeskDrawer(false);
-    if (floatingPanel) setRailTab(null);
-  }, [design, floatingPanel]);
-  const sheetPath = useRef(location.pathname);
-  useEffect(() => {
-    // 처음 들어온 화면은 주소의 ?panel=이 연 창일 수 있어 그대로 둡니다.
-    if (sheetPath.current === location.pathname) return;
-    sheetPath.current = location.pathname;
-    // 예전 연구 도우미 주소나 명령으로 옮겨 온 화면은 도착한 주소의 ?panel=이 연 창이라 닫지 않습니다.
-    if (new URLSearchParams(location.search).has("panel")) return;
-    if (panelForm === "sheet" && !phone) setRailTab(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname]);
-  useEffect(() => {
-    if (design !== "desk") return;
-    const onKey = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.key !== "\\") return;
-      event.preventDefault();
-      deskSidebar.toggle();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [design]);
+  }, [sheet, panelVisible]);
   if (researchId && (!research || research.deletedAt))
     return (
       <div className="not-found">
@@ -761,34 +714,6 @@ export function WorkspaceShell({
     else openLayer();
   };
   const account = <AccountMenu incomingOnly={incomingOnly} researchId={inResearch ? researchId : undefined} phone={phone} onFeedback={() => setFeedbackOpen(true)} />;
-  const chrome: ChromeProps = {
-    design,
-    data,
-    userId: user.id,
-    userName: user.name,
-    researchId: inResearch ? researchId : undefined,
-    researchName: research?.name,
-    incomingOnly,
-    hasReviewUpdates: updates.length > 0,
-    totalUnread,
-    phone,
-    preview: mode === "preview",
-    // 시안은 달력을 첫 줄 메뉴로 꺼내므로 화면 이름도 '달력'으로 부릅니다.
-    current: /\/flow\/?$/.test(location.pathname) && location.search.includes("tab=calendar") ? t("달력") : current,
-    account,
-    openTab: panelShown && !detailOpen ? railTab : null,
-    contextualItems: railContext,
-    onTab: (tab) => {
-      if (phone && isLayerSegment(tab)) {
-        rememberLayerSegment(tab);
-        openLayer();
-        setRailTab(tab);
-      } else pressTab(tab);
-    },
-    onSearch: () => setSearch(true),
-    onNotifications: () => setNotifications(true),
-  };
-  const sheetOpen = panelForm === "sheet" && panelShown;
   return (
     <ActivePdfProvider value={pdfContext}>
     <div
@@ -800,14 +725,13 @@ export function WorkspaceShell({
       data-panel-mode={panelMode}
       data-panel-base={baseMode}
       data-panel-overlay={wideMode && overlapsMain ? "" : undefined}
-      data-panel-side={design === "base" ? panelSide : "right"}
-      data-panel-form={design === "base" && panelForm === "dock" ? undefined : panelForm}
+      data-panel-side={panelSide}
+      data-panel-form={sheet ? "sheet" : undefined}
       className={`app-shell floating-workspace ia-shell ${inResearch ? "" : "ia-shell-outside"} ${widePanel ? "ia-panel-wide" : ""} ${panelShown ? "margin-panel-open" : ""}`}
     >
       <a className="skip-link" href="#main-content">
         {t("본문으로 이동")}
       </a>
-      {design === "base" ? (
       <TopBar
         data={data}
         userId={user.id}
@@ -830,35 +754,14 @@ export function WorkspaceShell({
             : undefined
         }
       />
-      ) : (
-        <VariantBar {...chrome} inert={sheetOpen} toolsOpen={!!layerSegment || detailOpen} onTools={toggleLayer} />
-      )}
       <div className="ia-body workspace-body">
-        {design === "desk" && (
-          <DeskSidebar
-            {...chrome}
-            width={deskSidebar.width}
-            hidden={phone ? !deskDrawer : deskSidebar.hidden}
-            onWidth={deskSidebar.setWidth}
-            onClose={() => setDeskDrawer(false)}
-          />
-        )}
         <div
           className="main-shell"
           data-surface={mainSurface}
           ref={mainShell}
-          inert={focusPanel || (sheetOpen && !phone)}
+          inert={focusPanel}
           style={focusPanel ? { width: focusMainWidth.current } : undefined}
         >
-          {design === "desk" && (
-            <DeskBar
-              {...chrome}
-              sidebarHidden={phone ? !deskDrawer : deskSidebar.hidden}
-              onSidebar={() => (phone ? setDeskDrawer((open) => !open) : deskSidebar.toggle())}
-              panelOpen={panelShown}
-              onTogglePanel={phone ? toggleLayer : togglePanel}
-            />
-          )}
           <ShellBanners
             preview={mode === "preview"}
             archived={!!research?.archivedAt}
@@ -872,7 +775,7 @@ export function WorkspaceShell({
             </Suspense>
           </main>
         </div>
-        {panelForm === "sheet" && (
+        {sheet && (
           <div className="vx-scrim" data-shown={panelShown || undefined} aria-hidden="true" onClick={dismissPanel} />
         )}
         <div
@@ -881,7 +784,7 @@ export function WorkspaceShell({
           aria-hidden={!panelShown}
           inert={!panelShown ? true : undefined}
         >
-          {panelShown && !focusPanel && !floatingPanel && (
+          {panelShown && !focusPanel && !sheet && (
             <PanelResizer
               panelId="margin-panel"
               side={panelSide}
@@ -905,12 +808,9 @@ export function WorkspaceShell({
               aria-label={detailOpen ? t("항목 상세") : t("옆 창")}
               tabIndex={-1}
             >
-              {panelForm === "sheet" && <span className="vx-grabber" aria-hidden="true" />}
-              {design === "desk" && !phone && !detailOpen && (
-                <DeskInspectorTabs openTab={railTab} contextualItems={railContext} onTab={(tab) => setRailTab(tab, true)} />
-              )}
+              {sheet && <span className="vx-grabber" aria-hidden="true" />}
               <PanelLayerContext.Provider value={!!layerSegment}>
-              <PanelModeContext.Provider value={phone || detailOpen || floatingPanel ? null : {
+              <PanelModeContext.Provider value={phone || detailOpen ? null : {
                 mode: panelMode,
                 toggleFocus,
                 toggleWide: () => setPanelMode(wideMode ? "default" : "wide"),
@@ -1040,7 +940,7 @@ export function WorkspaceShell({
             </aside>
           </div>
         </div>
-        {inResearch && design === "base" && (
+        {inResearch && (
           <SideRail
             researchId={researchId}
             openTab={railTab}
@@ -1054,7 +954,6 @@ export function WorkspaceShell({
           />
         )}
       </div>
-      {design !== "base" && inResearch && <VariantFoot {...chrome} />}
       {feedbackOpen && <ProductFeedbackDialog onClose={() => setFeedbackOpen(false)} />}
       {/* 휴대폰은 아래 탭 없이(M1, D21) 녹음 막대만 아래에 둡니다. */}
       <BottomDock>

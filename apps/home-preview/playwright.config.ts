@@ -34,7 +34,7 @@ export default defineConfig({
     {
       name: "preview",
       testMatch:
-        /(preview|intro-p0|dialog-layout|home-layout|docs-layout|panel-modes|shell-quick-layout|shell-hardening|wave2-slice1-capture|row-actions|phase6-followup|design-variants)\.spec\.ts/,
+        /(preview|intro-p0|dialog-layout|home-layout|docs-layout|panel-modes|shell-quick-layout|shell-hardening|wave2-slice1-capture|row-actions|phase6-followup|parts)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         baseURL: `http://127.0.0.1:${PREVIEW_PORT}`,
