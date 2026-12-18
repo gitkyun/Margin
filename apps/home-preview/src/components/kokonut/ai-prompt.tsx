@@ -123,6 +123,8 @@ interface AIPromptProps {
   onStop?: () => void;
   /** Called with the files picked, dropped or pasted into the prompt. */
   onAttach?: (files: FileList | File[]) => void;
+  /** 입력칸의 가장 낮은 높이(px). 한 줄 입력창은 낮춰 씁니다. */
+  minHeight?: number;
   className?: string;
 }
 
@@ -509,6 +511,7 @@ function SendButton({
     "absolute inset-0 flex items-center justify-center transition-[opacity,filter] duration-(--motion-duration-enter) ease-(--motion-ease-standard)";
   return (
     <button
+      data-slot="ai-prompt-send"
       aria-label={responding ? t("답변 중단") : t("질문 보내기")}
       className={cn(
         "relative size-8 shrink-0 rounded-(--radius-full)",
@@ -812,6 +815,7 @@ export default function AI_Prompt({
   onStop,
   onAttach,
   commands = DEFAULT_COMMANDS,
+  minHeight = 56,
   className,
 }: AIPromptProps) {
   const [localValue, setLocalValue] = useState("");
@@ -839,7 +843,7 @@ export default function AI_Prompt({
   // The last message sent, for ↑ in an empty prompt (as in a terminal).
   const lastSentRef = useRef("");
   const { textareaRef, adjustHeight } = useAutoResizeTextarea({
-    minHeight: 56,
+    minHeight,
     maxHeight: 280,
   });
   // A default that is not in `models` would show a model the menu can't pick.
@@ -1101,6 +1105,7 @@ export default function AI_Prompt({
           ))}
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: drop target for files; keyboard users have the attach button */}
         <div
+          data-slot="ai-prompt-box"
           className={cn(
             "relative flex flex-col rounded-(--radius-16) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
             "shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04),0_6px_20px_-10px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.12)]",
@@ -1223,7 +1228,10 @@ export default function AI_Prompt({
             value={value}
           />
 
-          <div className="flex flex-nowrap items-center gap-1 px-2.5 pt-1 pb-2.5">
+          <div
+            data-slot="ai-prompt-tools"
+            className="flex flex-nowrap items-center gap-1 px-2.5 pt-1 pb-2.5"
+          >
             {leadingControl}
             {attachControl ?? (
               <label
@@ -1269,7 +1277,7 @@ export default function AI_Prompt({
                 )}
               </>
             )}
-            <div className="min-w-0 flex-1" />
+            <div data-slot="ai-prompt-space" className="min-w-0 flex-1" />
             <SendButton
               canSend={canSend}
               onSend={submit}

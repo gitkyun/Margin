@@ -1,0 +1,411 @@
+/*
+ * 도우미·결정 부분 시안 3개. 1 가볍게(애플), 2 또렷하게(토스증권), 3 촘촘하게(작업 앱).
+ * 입력창 상자·도구 줄·보내기는 ai-prompt.tsx의 data-slot(ai-prompt-box·tools·space·send)으로 잡습니다.
+ */
+
+/* 최근 대화 줄: Montage 글자 단추가 자식을 span 하나로 감싸므로 그 상자를 한 줄로 폅니다(레이어 밖). */
+:root[data-p-assistant-start="2"] .assistant-recent [data-slot="button"] {
+  width: 100%;
+  height: auto;
+  min-height: calc(44px * var(--ui-scale, 1));
+  padding-inline: var(--spacing-8);
+  border-radius: var(--radius-10);
+  justify-content: flex-start;
+}
+:root[data-p-assistant-start="2"] .assistant-recent [data-slot="button"] > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--spacing-12);
+  min-width: 0;
+  color: var(--text);
+  font-size: var(--typography-label1-fontSize);
+  font-weight: 500;
+  text-align: start;
+}
+
+@layer variants {
+  /* ── assistant-start · 도우미 첫 화면 ──────────────────── */
+
+  :root:is([data-p-assistant-start="1"], [data-p-assistant-start="2"], [data-p-assistant-start="3"]) .assistant-welcome {
+    align-items: stretch;
+    padding: 0;
+    text-align: start;
+  }
+  :root:is([data-p-assistant-start="1"], [data-p-assistant-start="2"], [data-p-assistant-start="3"]) .assistant-welcome h2 {
+    margin: 0;
+    text-align: start;
+  }
+  :root:is([data-p-assistant-start="1"], [data-p-assistant-start="2"], [data-p-assistant-start="3"]) .assistant-welcome .assistant-welcome-note {
+    text-align: start;
+  }
+  :root:is([data-p-assistant-start="1"], [data-p-assistant-start="2"], [data-p-assistant-start="3"]) .assistant-prompts {
+    margin-top: 0;
+    border-top: 0;
+  }
+  :root:is([data-p-assistant-start="1"], [data-p-assistant-start="2"], [data-p-assistant-start="3"]) .assistant-prompts button {
+    border-bottom: 0;
+    border-radius: var(--radius-10);
+  }
+  :root:is([data-p-assistant-start="1"], [data-p-assistant-start="2"], [data-p-assistant-start="3"]) .assistant-prompts button > span {
+    white-space: normal;
+    word-break: keep-all;
+  }
+
+  /* 1 가볍게: 그림 없이 큰 인사, 예시 세 줄은 입력창 바로 위에 글자로만 */
+  :root[data-p-assistant-start="1"] .chat-scroll:has(> .assistant-welcome) {
+    justify-content: safe flex-end;
+    padding-bottom: var(--spacing-12);
+  }
+  :root[data-p-assistant-start="1"] .assistant-welcome h2 {
+    font-size: var(--typography-title3-fontSize);
+    line-height: var(--typography-title3-lineHeight);
+    letter-spacing: var(--typography-title3-letterSpacing);
+  }
+  :root[data-p-assistant-start="1"] .assistant-welcome-note {
+    margin: var(--spacing-4) 0 var(--spacing-20);
+  }
+  :root[data-p-assistant-start="1"] .assistant-prompts button {
+    min-height: calc(40px * var(--ui-scale, 1));
+    margin-inline: calc(var(--spacing-8) * -1);
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  :root[data-p-assistant-start="1"] .assistant-prompts button:is(:hover, :focus-visible) {
+    color: var(--text);
+  }
+
+  /* 2 또렷하게: 하던 대화가 먼저, 예시는 회색 면으로 */
+  :root[data-p-assistant-start="2"] .chat-scroll:has(> .assistant-welcome) {
+    justify-content: flex-start;
+    padding-top: var(--spacing-12);
+  }
+  :root[data-p-assistant-start="2"] .assistant-welcome h2 {
+    font-size: var(--typography-heading1-fontSize);
+    line-height: var(--typography-heading1-lineHeight);
+    letter-spacing: var(--typography-heading1-letterSpacing);
+  }
+  :root[data-p-assistant-start="2"] .assistant-welcome-note {
+    margin: var(--spacing-4) 0 0;
+  }
+  :root[data-p-assistant-start="2"] :is(.assistant-recent h3, .assistant-prompts-title) {
+    margin: var(--spacing-24) 0 var(--spacing-8);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: 700;
+  }
+  :root[data-p-assistant-start="2"] .assistant-recent ul {
+    margin: 0 calc(var(--spacing-8) * -1);
+    padding: 0;
+    list-style: none;
+  }
+  :root[data-p-assistant-start="2"] .assistant-recent-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :root[data-p-assistant-start="2"] .assistant-recent small {
+    flex: none;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-p-assistant-start="2"] .assistant-prompts {
+    gap: var(--spacing-6);
+  }
+  :root[data-p-assistant-start="2"] .assistant-prompts button {
+    min-height: calc(48px * var(--ui-scale, 1));
+    padding: var(--spacing-10) var(--spacing-14);
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+    font-weight: 500;
+  }
+  :root[data-p-assistant-start="2"] .assistant-prompts button:is(:hover, :focus-visible) {
+    background: var(--navigation-selected-fill);
+  }
+
+  /* 3 촘촘하게: 입력창을 맨 위로, 예시는 아래 낮은 줄. 탭 순서도 보이는 순서를 따르게 합니다. */
+  :root[data-p-assistant-start="3"] .ai-chat-main:has(.assistant-welcome) {
+    reading-flow: flex-visual;
+  }
+  :root[data-p-assistant-start="3"] .ai-chat-main:has(.assistant-welcome) > .chat-scroll {
+    order: 1;
+    justify-content: flex-start;
+    padding-block: var(--spacing-12);
+  }
+  :root[data-p-assistant-start="3"] .ai-chat-main:has(.assistant-welcome) > .assistant-composer-wrap {
+    margin-top: var(--spacing-8);
+  }
+  :root[data-p-assistant-start="3"] :is(.assistant-welcome-title, .assistant-welcome-note) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :root[data-p-assistant-start="3"] .assistant-prompts-title {
+    margin: var(--spacing-4) 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 500;
+  }
+  :root[data-p-assistant-start="3"] .assistant-prompts button {
+    min-height: calc(32px * var(--ui-scale, 1));
+    margin-inline: calc(var(--spacing-8) * -1);
+    border-radius: var(--radius-6);
+    font-size: var(--typography-label1-fontSize);
+  }
+  /* 입력창이 위에 있을 때 ‘/’ 요청 목록은 아래로 폅니다. */
+  :root[data-p-assistant-start="3"] .ai-chat-main:has(.assistant-welcome) [data-slot="ai-prompt-box"] > div:has(> [role="listbox"]) {
+    top: 100%;
+    bottom: auto;
+    margin-block: var(--spacing-8) 0;
+  }
+
+  /* ── composer · 도우미 입력창 ──────────────────────────── */
+
+  /* 1·3 한 줄: 도구 줄을 풀어 + · 입력칸 · 보내기를 한 줄에 놓습니다(첨부 줄은 위). */
+  :root:is([data-p-composer="1"], [data-p-composer="3"]) .assistant-composer-wrap [data-slot="ai-prompt-box"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  :root:is([data-p-composer="1"], [data-p-composer="3"]) .assistant-composer-wrap [data-slot="ai-prompt-box"] > div:has(> ul) {
+    grid-column: 1 / -1;
+  }
+  :root:is([data-p-composer="1"], [data-p-composer="3"]) .assistant-composer-wrap [data-slot="ai-prompt-tools"] {
+    display: contents;
+  }
+  :root:is([data-p-composer="1"], [data-p-composer="3"]) .assistant-composer-wrap [data-slot="ai-prompt-space"] {
+    display: none;
+  }
+  :root:is([data-p-composer="1"], [data-p-composer="3"]) .assistant-composer-wrap textarea {
+    grid-area: 2 / 2;
+    min-height: 40px;
+    padding: 9px var(--spacing-8);
+  }
+  :root:is([data-p-composer="1"], [data-p-composer="3"]) .assistant-composer-wrap .composer-goo-root {
+    grid-area: 2 / 1;
+  }
+  :root:is([data-p-composer="1"], [data-p-composer="3"]) .assistant-composer-wrap .composer-goo-trigger {
+    border-color: transparent;
+    background: transparent;
+  }
+  :root:is([data-p-composer="1"], [data-p-composer="3"]) .assistant-composer-wrap .composer-goo-trigger:hover:not(:disabled) {
+    background: var(--hover-fill);
+  }
+
+  /* 1 가볍게: 모델 고르기는 쓰기 시작할 때만 아래에 나타납니다(목록을 연 동안에도 남음). */
+  :root[data-p-composer="1"] .assistant-composer-wrap [data-slot="ai-prompt-box"] {
+    padding: var(--spacing-4);
+    border-radius: var(--radius-20);
+  }
+  :root[data-p-composer="1"] .assistant-composer-wrap :is(.composer-goo-root, [data-slot="ai-prompt-send"]) {
+    margin: var(--spacing-4);
+  }
+  :root[data-p-composer="1"] .assistant-composer-wrap [data-slot="ai-prompt-send"] {
+    grid-area: 2 / 3;
+  }
+  :root[data-p-composer="1"] .assistant-composer-wrap .ai-model-controls {
+    grid-area: 3 / 1 / auto / -1;
+    padding: 0 var(--spacing-4) var(--spacing-4);
+  }
+  :root[data-p-composer="1"] .assistant-composer-wrap [data-slot="ai-prompt-box"]:not(:focus-within, :has([data-popup-open]), :has(textarea:not(:placeholder-shown))) .ai-model-controls {
+    display: none;
+  }
+
+  /* 2 또렷하게: 테두리 없는 회색 칸, 글자 16, 보내기는 파란 칸 */
+  :root[data-p-composer="2"] .assistant-composer-wrap [data-slot="ai-prompt-box"] {
+    border-color: transparent;
+    background: var(--semantic-surface-neutral-secondary);
+    box-shadow: none;
+  }
+  :root[data-p-composer="2"] .assistant-composer-wrap [data-slot="ai-prompt-box"]:has(> textarea:focus-visible) {
+    background: var(--surface);
+  }
+  :root[data-p-composer="2"] .assistant-composer-wrap textarea {
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+  }
+  :root[data-p-composer="2"] .assistant-composer-wrap .composer-goo-trigger {
+    border-color: transparent;
+    border-radius: var(--radius-10);
+    background: var(--surface);
+    color: var(--text);
+  }
+  :root[data-p-composer="2"] .assistant-composer-wrap .composer-chip {
+    border-color: transparent;
+    background: transparent;
+    font-weight: 500;
+  }
+  :root[data-p-composer="2"] .assistant-composer-wrap .composer-chip:hover:not(:disabled) {
+    background: var(--hover-fill);
+  }
+  :root[data-p-composer="2"] .assistant-composer-wrap [data-slot="ai-prompt-send"] {
+    width: calc(36px * var(--ui-scale, 1));
+    height: calc(36px * var(--ui-scale, 1));
+    border-radius: var(--radius-10);
+  }
+  :root[data-p-composer="2"] .assistant-composer-wrap [data-slot="ai-prompt-send"]:not(:disabled) {
+    background: var(--brand);
+    color: var(--semantic-static-white);
+  }
+
+  /* 3 촘촘하게: 창 바닥에 붙은 얇은 막대. 모델은 로고와 깊이 막대만 */
+  :root[data-p-composer="3"] .assistant-composer-wrap [data-slot="ai-prompt-box"] {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: var(--spacing-2);
+    border-width: 1px 0 0;
+    border-radius: var(--radius-0);
+    background: transparent;
+    box-shadow: none;
+  }
+  :root[data-p-composer="3"] .assistant-composer-wrap [data-slot="ai-prompt-box"]:has(> textarea:focus-visible) {
+    border-color: var(--selected-line);
+    outline: 0;
+  }
+  /* 첫 화면 3번과 함께 쓰면 막대가 위에 있으므로 아래 선으로 목록과 나눕니다. */
+  :root[data-p-assistant-start="3"][data-p-composer="3"] .ai-chat-main:has(.assistant-welcome) [data-slot="ai-prompt-box"] {
+    border-width: 1px 0;
+  }
+  :root[data-p-composer="3"] .assistant-side-panel .assistant-composer-wrap {
+    width: auto;
+    max-width: none;
+    margin-inline: calc(var(--spacing-16) * -1);
+    margin-bottom: calc(var(--spacing-8) * -1);
+  }
+  :root[data-p-composer="3"] .assistant-composer-wrap [data-slot="ai-prompt-box"] {
+    padding: var(--spacing-4) var(--spacing-12);
+  }
+  :root[data-p-composer="3"] .assistant-composer-wrap :is(.composer-goo-root, .ai-model-controls, [data-slot="ai-prompt-send"]) {
+    margin-block: var(--spacing-4);
+  }
+  :root[data-p-composer="3"] .assistant-composer-wrap .ai-model-controls {
+    grid-area: 2 / 3;
+    gap: 0;
+  }
+  :root[data-p-composer="3"] .assistant-composer-wrap [data-slot="ai-prompt-send"] {
+    grid-area: 2 / 4;
+    border-radius: var(--radius-8);
+  }
+  :root[data-p-composer="3"] .assistant-composer-wrap .composer-chip {
+    height: calc(32px * var(--ui-scale, 1));
+    padding-inline: var(--spacing-6);
+    border-color: transparent;
+    background: transparent;
+  }
+  :root[data-p-composer="3"] .assistant-composer-wrap .composer-chip:hover:not(:disabled) {
+    background: var(--hover-fill);
+  }
+  :root[data-p-composer="3"] .assistant-composer-wrap .composer-chip-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ── decision-row · 결정 창 줄 ─────────────────────────── */
+
+  /* 1 가볍게: 결정을 큰 글자로, 출처는 아래 작은 회색 */
+  :root[data-p-decision-row="1"] .margin-panel .log-list {
+    gap: var(--spacing-4);
+  }
+  :root[data-p-decision-row="1"] .margin-panel .log-row {
+    gap: var(--spacing-4);
+    padding-block: var(--spacing-10);
+  }
+  :root[data-p-decision-row="1"] .margin-panel .log-row strong {
+    font-size: var(--typography-headline2-fontSize);
+    line-height: var(--typography-headline2-lineHeight);
+    letter-spacing: var(--typography-headline2-letterSpacing);
+    font-weight: 600;
+  }
+  :root[data-p-decision-row="1"] .margin-panel .log-row small {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+  }
+  :root[data-p-decision-row="1"] .margin-panel .log-question > :is(.log-circle, :last-child) {
+    margin-top: var(--spacing-10);
+  }
+
+  /* 2 또렷하게: 미팅 이름 아래로 묶기 */
+  :root[data-p-decision-row="2"] .log-groups {
+    padding-top: var(--spacing-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+  }
+  :root[data-p-decision-row="2"] .log-group-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-6);
+    margin: 0 0 var(--spacing-4);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: 700;
+  }
+  :root[data-p-decision-row="2"] .log-group-head > span {
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-p-decision-row="2"] .margin-panel .log-groups .log-row strong {
+    font-weight: 500;
+  }
+
+  /* 3 촘촘하게: 줄 32, 왼쪽 날짜 열. 이유와 바뀐 내용은 눌러서 봅니다. */
+  :root[data-p-decision-row="3"] .margin-panel .log-row {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: calc(32px * var(--ui-scale, 1));
+    padding-block: var(--spacing-4);
+  }
+  :root[data-p-decision-row="3"] .margin-panel .log-row time {
+    flex: 0 0 calc(36px * var(--ui-scale, 1));
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-p-decision-row="3"] .margin-panel .log-row strong {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :root[data-p-decision-row="3"] .margin-panel .log-list > li:not(.log-question) .log-row small {
+    display: none;
+  }
+  :root[data-p-decision-row="3"] .margin-panel .log-question {
+    align-items: center;
+  }
+  :root[data-p-decision-row="3"] .margin-panel .log-question > :is(.log-circle, :last-child) {
+    margin-top: 0;
+  }
+  :root[data-p-decision-row="3"] .margin-panel .log-question .log-row small {
+    flex: 0 1 auto;
+    max-width: 40%;
+    overflow: hidden;
+    color: var(--text-tertiary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

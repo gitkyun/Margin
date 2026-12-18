@@ -73,7 +73,9 @@ import { canReadWithAI, readPDFText } from "@/lib/pdf-text";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import { useFileDrop, ASSISTANT_ACCEPT } from "@/lib/use-file-drop";
 import {
+  formatDate,
   formatDateTime,
+  kstDateKey,
   recordBase,
   now,
   uid,
@@ -148,6 +150,8 @@ import AIPrompt, { type PromptCommand } from "@/components/kokonut/ai-prompt";
 import AIInputSearch from "@/components/kokonut/ai-input-search";
 import AIVoice from "@/components/kokonut/ai-voice";
 import { COMPOSER_COMMANDS } from "@/components/ai/ComposerCommands";
+import { LAB_MODELS, labAsks, labConversations } from "@/parts/lab-samples";
+import { part } from "@/parts/store";
 
 const clockLabel = (sec: number) =>
   `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
@@ -1524,6 +1528,9 @@ export function ResearchAssistant({
   // 'AI 사용 불가' 공용 상태(QA-44): 다른 AI 자리와 같은 판단·문구를 씁니다.
   const unavailableReason = aiUnavailableReason(mode, aiNotConfigured);
   const unavailable = !!unavailableReason;
+  // 비교 화면(/lab)은 체험 모드라 도우미가 꺼져 있습니다. 시안을 볼 수 있게 켜진 모습만 그리고, 보내기는 아래 send가 그대로 막습니다.
+  const labLook = unavailable && labAsks("assistant-start", "composer");
+  const shownUnavailable = unavailable && !labLook;
   // 사이드 창: '지금 보는 기록'을 근거 칩으로 저절로 놓습니다(IA v2 06 §2.2).
   // 화면을 옮기면 앞 화면의 칩을 새 대상으로 바꾸고, ×로 뺀 대상은 이 창을 연 동안 다시 놓지 않습니다.
   const viewing = viewingContext(
@@ -1550,6 +1557,14 @@ export function ResearchAssistant({
   }, [viewingKeyNow]);
   // 빈 대화의 첫 화면에서 권할 것(06 §2.6). 사이드 창이면 그 아래 화면 기준입니다.
   const starters = assistantStarters(location.pathname, data, researchId);
+  const shownStarters: Starter[] = starters.length
+    ? starters
+    : GENERIC_STARTERS.map((prompt) => ({ id: prompt, label: prompt, prompt }));
+  const startLook = part("assistant-start");
+  const composerLook = part("composer");
+  const recentConversations = (
+    labLook && !conversations.length ? labConversations(researchId) : conversations
+  ).slice(0, 3);
   // 답 아래 [글로 저장]·[이 글에 넣기](06 §2.4)
   const [draftSource, setDraftSource] = useState<DraftSource | null>(null);
   // 답 아래 [할 일 추가](06 §2.4): 펼친 답(createdAt)과 지금 추가하는 줄
@@ -1698,7 +1713,7 @@ export function ResearchAssistant({
     setDrafting(false);
   }, [researchId]);
 
-  const models = caps.data?.models ?? [];
+  const models = labLook ? LAB_MODELS : (caps.data?.models ?? []);
   const selectedModelInfo = models.find((item) => item.id === selection.model);
   const retiredModelFallback =
     !!model &&
@@ -1808,12 +1823,14 @@ export function ResearchAssistant({
             <div className="assistant-welcome">
               {/* 12-14 시안 A(D-DS-17): 물음표 마스코트 · 인사 · 한 줄 안내, 그 아래 예시 질문 행.
                   안내 문장은 도우미가 볼 수 있는 기록을 전부 읽는다는 약속(D-PRD-02)을 그대로 말합니다. */}
-              <AssistantMascot
-                state="question"
-                size={72}
-                eager
-                className="assistant-welcome-mascot"
-              />
+              {!startLook && (
+                <AssistantMascot
+                  state="question"
+                  size={72}
+                  eager
+                  className="assistant-welcome-mascot"
+                />
+              )}
               <h2 className="assistant-welcome-title">
                 {agent.name
                   ? t("{name}에게 물어보세요", { name: agent.name })
@@ -1822,21 +1839,37 @@ export function ResearchAssistant({
               <p className="assistant-welcome-note">
                 {t("연구 기록과 자료를 참고해 답해요.")}
               </p>
-              {!unavailable && (
+              {/* 부분 시안 assistant-start 2: 하던 대화를 먼저 잇고, 예시 질문은 그 아래에 둡니다. */}
+              {startLook === 2 && recentConversations.length > 0 && (
+                <section className="assistant-recent" aria-label={t("최근 대화")}>
+                  <h3>{t("최근 대화")}</h3>
+                  <ul>
+                    {recentConversations.map((c) => (
+                      <li key={c.id}>
+                        <Button
+                          variant="ghost"
+                          disabled={running}
+                          onClick={() => setHistoryChoice(c)}
+                        >
+                          <span className="assistant-recent-title">{c.title}</span>
+                          <small>{formatDate(kstDateKey(c.updatedAt))}</small>
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {!!startLook && startLook !== 1 && !shownUnavailable && (
+                <h3 className="assistant-prompts-title">{t("이렇게 물어볼 수 있어요")}</h3>
+              )}
+              {!shownUnavailable && (
                 <div
                   className="assistant-prompts"
                   role="list"
                   aria-label={t("이렇게 물어볼 수 있어요")}
                 >
                   {/* 지금 화면과 기록에 맞춰 해 볼 만한 것(06 §2.6). 없으면 늘 쓰는 예시 질문. */}
-                  {(starters.length
-                    ? starters
-                    : GENERIC_STARTERS.map((prompt) => ({
-                        id: prompt,
-                        label: prompt,
-                        prompt,
-                      }))
-                  ).map((starter: Starter) => (
+                  {shownStarters.map((starter) => (
                     <div key={starter.id} role="listitem" className="contents">
                       <button
                         type="button"
@@ -2083,7 +2116,7 @@ export function ResearchAssistant({
         <AIUnavailableNote
           id={unavailableId}
           className="assistant-unavailable"
-          reason={unavailableReason}
+          reason={labLook ? null : unavailableReason}
         />
         {/* 12-03: 입력창 위 첨부 상자·제안 줄은 뺐어요. 파일은 + 메뉴와 끌어 놓기로 붙여요. */}
         <div
@@ -2128,19 +2161,20 @@ export function ResearchAssistant({
             onClear={() => setQueue([])}
           />
           <fieldset
-            disabled={unavailable || uploading}
+            disabled={shownUnavailable || uploading}
             className="m-0 min-w-0 border-0 p-0"
           >
             <AIPrompt
               className="max-w-none py-0"
+              minHeight={composerLook === 1 || composerLook === 3 ? 40 : 56}
               modelControls={
                 <ComposerModelSettings
                   models={models}
                   model={selection.model}
                   thinking={selection.thinking}
                   loading={!unavailable && caps.isPending}
-                  failed={caps.isError}
-                  disabled={unavailable || uploading || working}
+                  failed={!labLook && caps.isError}
+                  disabled={shownUnavailable || uploading || working}
                   onChange={(next) => {
                     setModel(next.model);
                     setThinking(next.thinking);
@@ -2149,7 +2183,7 @@ export function ResearchAssistant({
               }
               attachControl={
                 <ComposerGooMenu
-                  disabled={unavailable || uploading || working}
+                  disabled={shownUnavailable || uploading || working}
                   voiceActive={voiceOpen}
                   onAttachFile={() => openComposerFileDialog()}
                   onToggleVoice={() => {
@@ -2183,7 +2217,7 @@ export function ResearchAssistant({
                 ...command,
                 icon: <Icon name={command.icon} size={16} />,
               }))}
-              disabled={unavailable || uploading}
+              disabled={shownUnavailable || uploading}
               busy={working}
               placeholder={
                 webSearch

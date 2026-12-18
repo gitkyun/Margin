@@ -1,7 +1,10 @@
 import { t } from "@/lib/i18n";
 import { addDays } from "@/lib/datetime";
+import type { AIModelCapability } from "@/lib/ai-capabilities";
 import {
   phaseTitles,
+  type AIConversation,
+  type Decision,
   type Material,
   type MaterialVersion,
   type Milestone,
@@ -88,4 +91,69 @@ export function labVersions(versions: MaterialVersion[]): MaterialVersion[] {
   const [latest] = versions;
   if (!latest || versions.length > 1 || latest.number < 2 || !labAsks("doc-title")) return versions;
   return [latest, { ...latest, id: `${latest.id}-lab`, number: latest.number - 1 }];
+}
+
+/** 체험 모드에는 모델이 없어, 입력창의 고르기 칩을 보여 줄 때만 씁니다(보내기는 막혀 있음). */
+export const LAB_MODELS: AIModelCapability[] = [
+  {
+    id: "gemini-4-neon",
+    label: "Gemini 4 Neon",
+    provider: "google",
+    thinking: ["low", "medium", "high"],
+    recommended: true,
+  },
+  {
+    id: "gemini-4-hydrogen",
+    label: "Gemini 4 Hydrogen",
+    provider: "google",
+    thinking: ["low", "medium"],
+  },
+];
+
+export function labConversations(researchId: string): AIConversation[] {
+  const titles = [
+    t("다음 미팅 전에 끝낼 일이 뭐가 있지?"),
+    t("이 피드백은 어떻게 고치면 좋을까?"),
+  ];
+  return titles.map((title, index) => {
+    const at = new Date(Date.now() - (index + 1) * 2 * 86_400_000).toISOString();
+    return {
+      id: `lab-conversation-${index + 1}`,
+      researchId,
+      createdAt: at,
+      updatedAt: at,
+      title,
+      messages: [],
+      contexts: [],
+    };
+  });
+}
+
+/** 결정이 하나뿐이면 묶음과 열을 비교할 수 없어, 같은 연구의 미팅에서 나온 결정 세 개를 더합니다. */
+export function labDecisions(
+  decisions: Decision[],
+  meetings: { id: string; researchId: string; date: string | null }[],
+  researchId: string,
+): Decision[] {
+  if (!labAsks("decision-row")) return decisions;
+  const past = meetings
+    .filter((m) => m.researchId === researchId && !!m.date)
+    .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
+  const [first, second = first] = past;
+  if (!first || !second) return decisions;
+  const add = (id: string, meetingId: string, text: string, reason?: string): Decision => ({
+    id,
+    researchId,
+    createdAt: STAMP,
+    updatedAt: STAMP,
+    meetingId,
+    text,
+    reason,
+  });
+  return [
+    ...decisions,
+    add("lab-decision-1", second.id, t("인터뷰 대상은 석사과정생으로 좁힌다."), t("박사과정생은 도구를 쓰는 방식이 달라서")),
+    add("lab-decision-2", first.id, t("선행연구는 최근 5년으로 한정한다.")),
+    add("lab-decision-3", first.id, t("자료 수집은 반구조화 인터뷰로 한다.")),
+  ];
 }

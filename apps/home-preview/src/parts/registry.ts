@@ -85,6 +85,8 @@ const READY = new Set([
   "cal-head", "cal-grid", "cal-event", "flow-head", "phase-row", "goal-box", "empty",
   // 원고와 자료
   "docs-nav", "doc-row", "docs-search", "doc-tabs", "doc-title", "pdf-toolbar", "panel-materials",
+  // 도우미·결정·질문
+  "assistant-start", "composer", "decision-row",
 ]);
 
 export const PARTS: PartSpec[] = [
@@ -349,15 +351,15 @@ export const PARTS: PartSpec[] = [
     ["이름 한 줄 · 버전과 시간은 아래 회색", "종류 글자 칸과 굵은 이름 · 버전은 오른쪽", "줄 높이 32 · 이름·버전·시간 열"], { pad: 6, desktopOnly: true }),
 
   // ── 도우미·결정·질문 ───────────────────────────────────
-  p("도우미·결정·질문", "assistant-start", "도우미 첫 화면", "큰 마스코트 그림과 ‘어떤 기록을 찾을까요?’가 가운데 떠 있고, 무엇을 물을 수 있는지는 없어요.",
-    ["{r}?panel=assistant", ".ia-panel-tab", 1440],
-    ["그림 없이 예시 질문 세 줄", "짧은 인사와 최근에 물은 질문", "입력창을 위로 · 예시는 아래 목록"], { pad: 0, desktopOnly: true }),
+  p("도우미·결정·질문", "assistant-start", "도우미 첫 화면", "큰 마스코트 그림과 ‘어떤 기록을 찾을까요?’가 가운데 떠 있고, 예시 질문은 그 아래에 묻혀요.",
+    ["{r}?panel=assistant", ".ai-chat-main", 1440],
+    ["그림 없이 큰 인사 · 예시는 입력창 바로 위 글자", "최근 대화 먼저 · 예시는 회색 면", "입력창을 맨 위로 · 예시는 아래 낮은 줄"], { pad: 12, desktopOnly: true }),
   p("도우미·결정·질문", "composer", "도우미 입력창", "입력칸 아래 +·모델 고르기·보내기가 한 줄을 더 써서 입력창이 커요.",
-    ["{r}?panel=assistant", ".composer, .assistant-composer", 1440],
-    ["한 줄 입력과 보내기 · 모델 고르기는 + 안으로", "두 줄 입력 · 아래 도구 줄 없음", "바닥에 붙은 얇은 막대"], { pad: 12, desktopOnly: true }),
+    ["{r}?panel=assistant", ".assistant-composer-wrap", 1440],
+    ["한 줄 입력 · 모델 고르기는 쓰기 시작하면", "테두리 없는 회색 칸 · 글자 16 · 파란 보내기", "창 바닥에 붙은 얇은 막대 · 모델은 로고만"], { pad: 12, desktopOnly: true }),
   p("도우미·결정·질문", "decision-row", "결정 창 줄", "결정 내용과 ‘제5차 논문 지도 · 12월 14일’이 같은 무게로 붙어 있어요.",
-    ["{r}?panel=decisions", ".ia-panel-tab", 1440],
-    ["결정을 큰 글자로 · 출처는 아래 작은 회색", "날짜 묶음 머리 아래 결정 줄", "줄 높이 촘촘히 · 날짜 열"], { pad: 0, desktopOnly: true }),
+    ["{r}?panel=log", ".log-list, .log-groups", 1440],
+    ["결정을 큰 글자로 · 출처는 아래 작은 회색", "미팅 이름 아래로 묶기", "줄 32 · 왼쪽 날짜 열"], { pad: 12, desktopOnly: true }),
 
   // ── 연구 목록·만들기·설정 ─────────────────────────────
   p("연구 목록·만들기·설정", "research-card", "연구 카드", "카드마다 ‘진행 중’ 표시, 설명, 정보, ‘연구 설정’ 단추가 같은 무게로 쌓여 무엇을 눌러야 할지 흐려요.",
