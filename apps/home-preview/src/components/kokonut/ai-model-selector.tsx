@@ -238,7 +238,7 @@ function EffortTrack({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-y-0 left-0 rounded-(--radius-8) bg-[var(--surface-raised)] shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.08)] ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)] transition-[translate,width] duration-(--motion-duration-enter) ease-(--motion-ease-standard) motion-reduce:transition-none  ",
+            "absolute inset-y-0 left-0 rounded-(--radius-8) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)] transition-[translate,width] duration-(--motion-duration-enter) ease-(--motion-ease-standard) motion-reduce:transition-none ",
             dragging && "duration-(--motion-duration-micro)",
           )}
           // Moved with translate, which skips layout, rather than left.
@@ -393,7 +393,7 @@ export default function AIModelSelector({
             {open && (
               <motion.div
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                className={`absolute ${below ? "top-full mt-2 origin-top-left" : "bottom-full mb-2 origin-bottom-left"} left-0 z-10 w-72 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]`}
+                className={`absolute ${below ? "top-full mt-2 origin-top-left" : "bottom-full mb-2 origin-bottom-left"} left-0 z-10 w-72 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[var(--shadow-pop)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]`}
                 exit={{ opacity: 0, scale: 0.97, y: below ? -4 : 4 }}
                 id={panelId}
                 initial={{ opacity: 0, scale: 0.97, y: below ? -4 : 4 }}

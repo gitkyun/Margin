@@ -1410,7 +1410,7 @@ export function BadgePage() {
     <DocPage
       eyebrow="컴포넌트 · 표시"
       title="Badge"
-      description="기한, 반영 여부, 교수 검토 결과 같은 상태를 짧게 알리는 표시예요. 색은 역할마다 뜻이 정해져 있고, 흐르는 빛(live)은 지금 실행 중인 단 하나에만 써요."
+      description="기한, 반영 여부, 교수님 검토 의견 같은 상태를 짧게 알리는 표시예요. 색은 역할마다 뜻이 정해져 있고, 흐르는 빛(live)은 지금 실행 중인 단 하나에만 써요."
     >
       <Preview
         scale={1.25}
@@ -1478,7 +1478,7 @@ export function BadgePage() {
             { label: "solid", detail: "개수 · 강한 강조", node: <Badge tone="active" variant="solid">3</Badge> },
             {
               label: "outline",
-              detail: "교수 검토 결과",
+              detail: "교수님 검토 의견",
               node: (
                 <Badge tone="positive" variant="outline" icon={<Icon name="check" size={14} />}>
                   수정 내용 확인
@@ -1522,7 +1522,7 @@ export function BadgePage() {
 
       <DocSection
         title="가이드라인"
-        description="학생 작업 완료와 교수 검토 결과를 같은 모양으로 합치지 않고, live는 화면에 하나만 둬요."
+        description="학생 작업 완료와 교수님 검토 의견을 같은 모양으로 합치지 않고, live는 화면에 하나만 둬요."
       >
         <SubHead>강조 위계</SubHead>
         <HierarchyTable
@@ -2541,7 +2541,7 @@ export function AccordionPage() {
                   defaultValue={["s1"]}
                   items={[
                     { value: "s1", title: "검토 링크는 얼마나 유지되나요?", content: "학생이 공유를 중지하기 전까지 같은 주소로 확인할 수 있어요." },
-                    { value: "s2", title: "교수님 응답은 어디에 쌓이나요?", content: "항목별 ‘수정 내용 확인’·‘추가 수정 필요’ 기록으로 검토 상세에 남아요." },
+                    { value: "s2", title: "교수님 검토 의견은 어디에 쌓이나요?", content: "항목별 ‘수정 내용 확인’·‘추가 수정 필요’ 기록으로 검토 상세에 남아요." },
                   ]}
                 />
               ),

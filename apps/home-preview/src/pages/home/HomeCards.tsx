@@ -301,9 +301,9 @@ export function sentStatusLabel(item: SentItem): string {
     case "confirmed":
       return manuscript ? t("원고 확인") : t("확인함");
     case "partial":
-      return t("일부 응답");
+      return t("일부 검토함");
     default:
-      return t("응답 전");
+      return t("검토 전");
   }
 }
 

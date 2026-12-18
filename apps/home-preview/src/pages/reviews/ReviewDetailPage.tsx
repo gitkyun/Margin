@@ -469,7 +469,7 @@ function CommentThread({
 }
 
 /**
- * 교수가 이 항목에 결과를 남긴 뒤 다음에 할 일을 알려 줍니다(검수 H-3).
+ * 교수가 이 항목에 의견을 남긴 뒤 다음에 할 일을 알려 줍니다(검수 H-3).
  * 이 검토 요청 안의 항목만 셉니다. 여러 학생을 모아 보는 화면이 아닙니다.
  * ‘승인’·‘완료’라는 말은 쓰지 않습니다(docs/design/ux-writing.md).
  */
@@ -486,14 +486,14 @@ function ProfessorProgress({
         <Icon name="check-circle" variant="fill" size={16} />
         <p>
           {t(
-            "이 요청의 모든 항목에 결과를 남겼어요. 학생에게 알림으로 보여요.",
+            "이 요청의 모든 항목에 의견을 남겼어요. 학생에게 알림으로 보여요.",
           )}
         </p>
       </div>
     );
   return (
     <div className="review-progress" role="status">
-      <p>{t("결과를 남기지 않은 항목 {count}개", { count: pending.length })}</p>
+      <p>{t("의견을 남기지 않은 항목 {count}개", { count: pending.length })}</p>
       <Button size="sm" onClick={() => onNext(pending[0])}>
         {t("다음 항목")}
         <Icon name="arrow-right" size={14} />
@@ -745,7 +745,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const responseReason = useDisabledReason(
     !busy &&
       (!draft.result
-        ? t("검토 결과를 고르면 저장할 수 있어요.")
+        ? t("하나를 고르면 저장할 수 있어요.")
         : unchanged && t("바뀐 내용이 없어요.")),
   );
   const responseIsDirty = Object.entries(responseDrafts).some(([id, value]) => {
@@ -764,13 +764,13 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       (sharingOpen &&
         sharingEmail.trim().toLowerCase() !== request?.professorEmail),
     busy: !!busy && busy !== "history",
-    label: t("답변과 댓글"),
+    label: t("의견과 댓글"),
     exportDraft: () => ({
       title: t("검토 · {title}", { title: request?.title ?? "" }),
       text: [
         ...Object.values(responseDrafts)
           .filter((draft) => draft.comment.trim())
-          .map((draft) => t("응답 의견: {text}", { text: draft.comment.trim() })),
+          .map((draft) => t("검토 의견: {text}", { text: draft.comment.trim() })),
         ...Object.values(commentDrafts)
           .filter((text) => text.trim())
           .map((text) => t("댓글: {text}", { text: text.trim() })),
@@ -970,7 +970,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     event.preventDefault();
     if (!round || !canRespond) return;
     if (!draft.result) {
-      setError(t("이 항목의 검토 결과를 선택해 주세요."));
+      setError(t("이 항목이 어떤지 골라 주세요."));
       return;
     }
     const chosenResult = draft.result;
@@ -996,7 +996,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         }),
       chosenResult === "changes_requested"
         ? t("{number}차 검토에 의견을 남겼어요.", { number: round.number })
-        : t("검토 결과를 저장했어요."),
+        : t("검토 의견을 저장했어요."),
     );
     if (saved)
       setResponseDrafts((current) => {
@@ -1470,7 +1470,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         <div className="review-preview-banner">
           <Icon name="info" size={15} />
           {t(
-            "로컬 미리보기예요. 서버 연결 전이라 교수 계정으로 열거나 응답할 수 없어요.",
+            "로컬 미리보기예요. 서버 연결 전이라 교수 계정으로 열거나 의견을 남길 수 없어요.",
           )}
         </div>
       )}
@@ -1592,7 +1592,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               <div className="review-earlier-note">
                 <Icon name="clock" size={16} />
                 {t(
-                  "{number}차 검토예요. 당시의 설명, 파일, 응답을 그대로 보여 줘요.",
+                  "{number}차 검토예요. 당시의 설명, 파일, 의견을 그대로 보여 줘요.",
                   { number: round.number },
                 )}
                 <Button
@@ -1616,7 +1616,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   value: "document",
                   label: manuscriptRound ? t("원고") : t("수정 내용과 파일"),
                 },
-                { value: "response", label: t("답변과 댓글") },
+                { value: "response", label: t("의견과 댓글") },
               ]}
             />
             <div
@@ -1797,11 +1797,11 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               <aside
                 ref={responseColumn}
                 className="review-response-column"
-                aria-label={t("교수 응답과 댓글")}
+                aria-label={t("검토 의견과 댓글")}
               >
                 <section className="review-response-card">
                   <div className="section-heading">
-                    <h3>{t("교수 응답")}</h3>
+                    <h3>{t("검토 의견")}</h3>
                     <span className="review-badge-fit">
                       <ResponseStatus labels={labels} response={response} />
                     </span>
@@ -1815,8 +1815,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     <div className="review-saved-response">
                       <span className="meta">
                         {response.userId === user.id
-                          ? t("내가 남긴 응답")
-                          : t("교수님이 남긴 응답")}{" "}
+                          ? t("내가 남긴 의견")
+                          : t("교수님이 남긴 의견")}{" "}
                         · {timeText(response.updatedAt)}
                       </span>
                       {response.comment && <p>{response.comment}</p>}
@@ -1835,7 +1835,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       )}
                       {response.createdAt !== response.updatedAt && (
                         <span className="review-edited-label">
-                          {t("응답 변경됨")}
+                          {t("의견 변경됨")}
                         </span>
                       )}
                     </div>
@@ -1890,8 +1890,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       <fieldset>
                         <legend>
                           {ownResponse
-                            ? t("내 응답 변경")
-                            : t("이 항목에 대한 응답")}
+                            ? t("의견 바꾸기")
+                            : t("이 항목은 어떤가요?")}
                         </legend>
                         <RadioGroup
                           name={`response-${round.id}`}
@@ -1935,7 +1935,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       <Field
                         label={
                           draft.result !== "changes_requested"
-                            ? t("응답 댓글")
+                            ? t("남길 말")
                             : manuscriptRound
                               ? t("수정 의견")
                               : t("추가로 수정할 내용")
@@ -1958,7 +1958,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           ref={reasonInput}
                           aria-label={
                             draft.result !== "changes_requested"
-                              ? t("응답 댓글")
+                              ? t("남길 말")
                               : manuscriptRound
                                 ? t("수정 의견")
                                 : t("추가로 수정할 내용")
@@ -2021,7 +2021,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           ? t("저장 중")
                           : ownResponse
                             ? t("변경 내용 저장")
-                            : t("응답 저장")}
+                            : t("검토 의견 저장")}
                       </Button>
                       {responseReason.node}
                     </form>
@@ -2029,15 +2029,15 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     <p className="review-response-help">
                       {isProfessor && canWrite
                         ? t(
-                            "이 항목은 {latest}차 검토가 있어 {current}차에는 응답할 수 없어요. 최신 검토에서 결과를 남겨 주세요.",
+                            "이 항목은 {latest}차 검토가 있어 {current}차에는 의견을 남길 수 없어요. 최신 검토에서 남겨 주세요.",
                             {
                               latest: rounds[0]?.number ?? round.number,
                               current: round.number,
                             },
                           )
                         : canManageSending
-                          ? t("교수님 응답은 여기에 보여요.")
-                          : t("공유 중일 때 응답할 수 있어요.")}
+                          ? t("교수님 의견은 여기에 보여요.")
+                          : t("공유 중일 때 의견을 남길 수 있어요.")}
                     </p>
                   )}
                   {isProfessor && canWrite && response && (
@@ -2063,10 +2063,10 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       {busy === "history"
                         ? t("이력 불러오는 중")
                         : historyOpen
-                          ? t("응답 변경 이력 닫기")
+                          ? t("의견 변경 이력 닫기")
                           : historyError
                             ? t("이력 다시 불러오기")
-                            : t("응답 변경 이력 보기")}
+                            : t("의견 변경 이력 보기")}
                     </button>
                   )}
                   {historyError && (
@@ -2078,12 +2078,12 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     <div className="review-response-history">
                       {!history[round.id]?.length ? (
                         <p className="meta">
-                          {t("이 검토에서 응답을 바꾼 기록이 없어요.")}
+                          {t("이 검토에서 의견을 바꾼 기록이 없어요.")}
                         </p>
                       ) : (
                         // 서버 이력에는 바꾸기 전 값만 있어요. 오래된 순으로 늘어놓고 끝에 지금 응답을 붙여
                         // 마지막 줄이 위의 현재 결과와 같게 합니다(PF-02).
-                        <ol aria-label={t("응답 변경 이력")}>
+                        <ol aria-label={t("의견 변경 이력")}>
                           {[...history[round.id]]
                             .sort((a, b) =>
                               a.updatedAt.localeCompare(b.updatedAt),
@@ -2277,7 +2277,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     </form>
                   )}
                   <p className="review-comments-help">
-                    {t("해결로 표시해도 교수 응답은 바뀌지 않아요.")}
+                    {t("해결로 표시해도 검토 의견은 바뀌지 않아요.")}
                   </p>
                 </section>
                 {error && !sharingOpen && !recheckOpen && (
@@ -2354,7 +2354,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             </Field>
             <p className="review-settings-note">
               {t(
-                "이메일을 바꾸면 이전 교수님 계정으로는 더 이상 열 수 없어요. 이미 남긴 응답과 댓글은 그대로 남고, 새로 지정한 교수님도 볼 수 있어요.",
+                "이메일을 바꾸면 이전 교수님 계정으로는 더 이상 열 수 없어요. 이미 남긴 의견과 댓글은 그대로 남고, 새로 지정한 교수님도 볼 수 있어요.",
               )}
             </p>
             {error && (
@@ -2388,7 +2388,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     const confirmed = await askConfirm({
                       title: t("검토 공유를 중지할까요?"),
                       description: t(
-                        "{email} 계정에서는 더 이상 검토를 열 수 없어요. 보낸 내용과 응답은 남아요.",
+                        "{email} 계정에서는 더 이상 검토를 열 수 없어요. 보낸 내용과 검토 의견은 남아요.",
                         { email: request.professorEmail },
                       ),
                       confirmLabel: t("공유 중지"),

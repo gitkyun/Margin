@@ -22,8 +22,8 @@ const dictionary: Record<string, string> = {
   "취소한 미팅 포함": "キャンセルしたミーティングを含む",
   "기록 보기 방식": "記録の表示を選ぶ",
   "지금 보기": "現在の表示",
-  "공유 중 · 응답 {answered}/{total}": "共有中 · 回答 {answered}/{total}",
-  "안 읽은 응답": "未読の回答",
+  "공유 중 · 검토 {answered}/{total}": "共有中 · レビュー {answered}/{total}",
+  "안 읽은 의견": "未読の意見",
   "조율 중 · {total}명 중 {answered}명 응답":
     "調整中 · {total}人中 {answered}人が回答",
   "지금 녹음 중": "いま録音中",

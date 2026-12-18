@@ -43,7 +43,7 @@ const montageRules = [
   ],
   [
     "RadioGroup · RadioGroupItem",
-    "시작 안내, 회원 가입, 교수 응답에서 하나를 골라요.",
+    "시작 안내, 회원 가입, 검토 의견에서 하나를 골라요.",
     "선택지 전체를 누를 수 있도록 라벨을 연결해요.",
   ],
   [
@@ -111,7 +111,7 @@ function MontageExamples() {
         name={id}
         defaultValue="first"
         orientation="vertical"
-        aria-label={t("검토 결과")}
+        aria-label={t("검토 의견")}
       >
         <label className="dsx-catalog-choice">
           <RadioGroupItem value="first" size="small" /> {t("수정 내용 확인")}

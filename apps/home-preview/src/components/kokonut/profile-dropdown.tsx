@@ -565,7 +565,7 @@ export function ProfileThemeRow({
             >
               {checked ? (
                 <motion.span
-                  className="absolute inset-0 rounded-(--radius-12) bg-[var(--surface-raised)] shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.08)] "
+                  className="absolute inset-0 rounded-(--radius-12) bg-[var(--surface-raised)] "
                   layoutId={`${uid}-theme`}
                   transition={reduced ? INSTANT : INDICATOR_SPRING}
                 />
@@ -1000,7 +1000,7 @@ export default function ProfileDropdown({
             >
               <div
                 aria-hidden="true"
-                className="absolute inset-0 [filter:drop-shadow(0_12px_24px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.08))_drop-shadow(0_2px_4px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04))] dark:[filter:drop-shadow(0_12px_28px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.5))]"
+                className="absolute inset-0 [filter:drop-shadow(0_2px_10px_rgba(var(--semantic-static-black-rgb),0.1))] dark:[filter:drop-shadow(0_2px_10px_rgba(var(--semantic-static-black-rgb),0.4))]"
               >
                 <motion.div
                   className="absolute inset-0 bg-[var(--hover-fill)] "

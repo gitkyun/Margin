@@ -360,7 +360,7 @@ function ReviewScene() {
         </div>
         {professor ? (
           <div className="lp-review-respond">
-            <div role="radiogroup" aria-label={t("항목 응답")} className="lp-respond-options">
+            <div role="radiogroup" aria-label={t("항목 검토 의견")} className="lp-respond-options">
               {(
                 [
                   ["ok", t("수정 내용 확인")],
@@ -571,7 +571,7 @@ export function ReviewRoles() {
             {DEMO_HIDDEN.join(", ")}
           </li>
           <li>
-            <strong>{t("응답")}</strong>
+            <strong>{t("검토 의견")}</strong>
             <span className="lp-role-chips">
               <span>{t("수정 내용 확인")}</span>
               <span>{t("추가 수정 필요")}</span>

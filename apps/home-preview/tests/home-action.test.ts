@@ -119,7 +119,7 @@ describe("selectHomeAction (IA v2 03 §3)", () => {
       }),
     ).toMatchObject({
       kind: "open_review_response",
-      label: "교수 응답 보기",
+      label: "검토 의견 보기",
       href: "/reviews/q1?round=1",
       notice: "교수님이 ‘선행연구 표 수정’에 추가 수정 필요를 남겼어요.",
     });

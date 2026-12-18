@@ -2656,7 +2656,7 @@ export function ResearchAssistant({
                 : adopting?.mode === "suggest_revisions"
                   ? t("수정 방법으로 저장해요. 나만 볼 수 있어요.")
                   : t(
-                      "나만 볼 수 있는 할 일로 저장해요. 문서는 바뀌지 않고, 교수 응답도 그대로예요.",
+                      "나만 볼 수 있는 할 일로 저장해요. 문서는 바뀌지 않고, 교수님 검토 의견도 그대로예요.",
                     )}
             </DialogDescription>
           </DialogHeader>

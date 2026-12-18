@@ -210,7 +210,7 @@ function SourceStack({ sources }: { sources: SearchSource[] }) {
  * (Change, Sources) share it so the bands read as one piece.
  */
 const frameKey = cn(
-  "flex h-6 shrink-0 items-center gap-1.5 rounded-(--radius-8) bg-[var(--surface-raised)] px-2 font-medium kn-caption2 text-[var(--text)] shadow-[0_1px_1px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] outline-hidden ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]",
+  "flex h-6 shrink-0 items-center gap-1.5 rounded-(--radius-8) bg-[var(--surface-raised)] px-2 font-medium kn-caption2 text-[var(--text)] outline-hidden ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]",
   "transition-[background-color,box-shadow] duration-(--motion-duration-micro)",
   EASE_OUT_CSS,
   "hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_20%,transparent)]",
@@ -228,7 +228,7 @@ function SourceList({ id, sources }: { id: string; sources: SearchSource[] }) {
       initial={{ height: 0, opacity: 0 }}
       transition={{ duration: MOTION_DURATION.enter, ease: EASE_STANDARD }}
     >
-      <ol className="max-h-60 overflow-y-auto rounded-(--radius-16) bg-[var(--surface-raised)] py-1 shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ">
+      <ol className="max-h-60 overflow-y-auto rounded-(--radius-16) bg-[var(--surface-raised)] py-1 ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)] ">
         {sources.map((source, i) => (
           <motion.li
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -406,7 +406,7 @@ const ghostButton = cn(
 );
 
 const menuPanel =
-  "origin-(--radix-dropdown-menu-content-transform-origin) rounded-(--radius-16) border-[color-mix(in_srgb,var(--text)_10%,transparent)] p-1 shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)]  ";
+  "origin-(--radix-dropdown-menu-content-transform-origin) rounded-(--radius-16) border-[color-mix(in_srgb,var(--text)_10%,transparent)] p-1 shadow-[var(--shadow-pop)]";
 
 /**
  * Width of what an element holds, so its wrapper can animate to it rather
@@ -878,7 +878,7 @@ function SendStopButton({
         EASE_OUT_CSS,
         "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
         live
-          ? "bg-[var(--text)] text-[var(--surface-raised)] shadow-[inset_0_1px_0_rgb(var(--semantic-static-white-rgb)/0.12)] hover:bg-[var(--text)]   dark:shadow-none "
+          ? "bg-[var(--text)] text-[var(--surface-raised)] hover:bg-[var(--text)] "
           : "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] text-[var(--text-tertiary)]  ",
       )}
       disabled={!live}
@@ -1116,7 +1116,6 @@ export default function AI_Input_Search({
           <div
             className={cn(
               "flex flex-col rounded-(--radius-16) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  ",
-              "shadow-[0_1px_2px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.04),0_6px_20px_-10px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.12)]",
               "transition-shadow duration-(--motion-duration-micro) has-[textarea:focus-visible]:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
             )}
           >

@@ -387,7 +387,7 @@ export function WorkspaceProvider({
     async respond(input) {
       if (mode === "preview")
         throw new Error(
-          t("교수 응답은 실제 교수 계정으로 로그인한 뒤 남길 수 있어요."),
+          t("검토 의견은 실제 교수 계정으로 로그인한 뒤 남길 수 있어요."),
         );
       await rpc("rms_respond", { p_input: input });
       await refresh();

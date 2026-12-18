@@ -707,11 +707,11 @@ function RecordLine({
               ? t("수정 의견 있음")
               : t("원고 확인")
             : progress.state === "changes"
-              ? t("공유 중 · 응답 {answered}/{total} · 추가 수정 필요", {
+              ? t("공유 중 · 검토 {answered}/{total} · 추가 수정 필요", {
                   answered: progress.answered,
                   total: progress.total,
                 })
-              : t("공유 중 · 응답 {answered}/{total}", {
+              : t("공유 중 · 검토 {answered}/{total}", {
                   answered: progress.answered,
                   total: progress.total,
                 });
@@ -734,7 +734,7 @@ function RecordLine({
           <span
             className="record-line-dot"
             role="img"
-            aria-label={t("안 읽은 응답")}
+            aria-label={t("안 읽은 의견")}
           />
         )}
       </Link>

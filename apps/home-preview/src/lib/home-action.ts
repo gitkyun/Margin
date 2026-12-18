@@ -128,7 +128,7 @@ export function selectHomeAction({
   if (changes) {
     return {
       kind: "open_review_response",
-      label: t("교수 응답 보기"),
+      label: t("검토 의견 보기"),
       href: changes.href,
       icon: "feedback",
       notice: t("교수님이 ‘{title}’에 추가 수정 필요를 남겼어요.", {

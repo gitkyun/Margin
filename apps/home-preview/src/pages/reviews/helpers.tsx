@@ -162,7 +162,7 @@ export function ResponseStatus({
             : "neutral"
       }
     >
-      {response ? labels[response.result] : t("응답 전")}
+      {response ? labels[response.result] : t("검토 전")}
     </StatusBadge>
   );
 }

@@ -893,7 +893,7 @@ export default function AIInlineEdit({
               <motion.div
                 animate={{ opacity: 1, scale: 1, x: bar.x, y: bar.y }}
                 aria-label={t("AI로 고쳐 쓰기")}
-                className="absolute top-0 left-0 z-20 origin-top-left overflow-hidden rounded-(--radius-16) bg-[var(--surface-raised)] shadow-[0_12px_32px_-12px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.25)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)]  dark:shadow-[0_12px_32px_-12px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.7)] "
+                className="absolute top-0 left-0 z-20 origin-top-left overflow-hidden rounded-(--radius-16) bg-[var(--surface-raised)] shadow-[var(--shadow-pop)] ring-1 ring-[color-mix(in_srgb,var(--text)_8%,transparent)] "
                 exit={{
                   opacity: 0,
                   scale: 0.98,
@@ -1406,7 +1406,7 @@ export function InlineEditBar({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         aria-keyshortcuts={!focusPrompt ? "Meta+/ Control+/" : undefined}
         aria-label={t("AI로 고쳐 쓰기")}
-        className="fixed z-[100] origin-top-left overflow-hidden rounded-(--radius-16) bg-[var(--surface-raised)] shadow-[0_12px_32px_-12px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.25)] ring-1 ring-[var(--line)]"
+        className="fixed z-[100] origin-top-left overflow-hidden rounded-(--radius-16) bg-[var(--surface-raised)] shadow-[var(--shadow-pop)] ring-1 ring-[var(--line)]"
         exit={{
           opacity: 0,
           scale: 0.98,

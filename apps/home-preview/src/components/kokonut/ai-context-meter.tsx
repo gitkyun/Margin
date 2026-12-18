@@ -429,7 +429,7 @@ export default function AIContextMeter({
             {open && (
               <motion.div
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                className="absolute right-0 bottom-full z-10 mb-2 origin-bottom-right rounded-(--radius-16) bg-[var(--surface-raised)] shadow-[0_8px_24px_-8px_rgb(var(--semantic-foreground-neutral-primary-rgb)/0.18)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]  "
+                className="absolute right-0 bottom-full z-10 mb-2 origin-bottom-right rounded-(--radius-16) bg-[var(--surface-raised)] shadow-[var(--shadow-pop)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)] "
                 exit={{ opacity: 0, scale: 0.97, y: 4 }}
                 id={panelId}
                 initial={{ opacity: 0, scale: 0.97, y: 4 }}
