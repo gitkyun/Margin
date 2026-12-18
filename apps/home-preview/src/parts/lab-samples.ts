@@ -1,6 +1,13 @@
 import { t } from "@/lib/i18n";
 import { addDays } from "@/lib/datetime";
-import { phaseTitles, type Milestone, type ResearchPhase } from "@/lib/domain";
+import {
+  phaseTitles,
+  type Material,
+  type MaterialVersion,
+  type Milestone,
+  type ResearchPhase,
+} from "@/lib/domain";
+import type { OpenTab } from "@/lib/open-tabs";
 
 /**
  * 부분 비교 화면(/lab)에서만 쓰는 견본. 체험 자료에 단계·목표가 없어도 칸마다 같은 모습을 보이도록
@@ -64,4 +71,21 @@ export function labPhases(researchId: string, today: string): {
     ],
     currentId: phases[1].id,
   };
+}
+
+/** 열어 둔 탭이 하나뿐이면 탭 모양을 비교할 수 없어, 같은 연구의 다른 자료를 열어 둔 것처럼 더합니다. */
+export function labTabs(tabs: OpenTab[], researchId: string, materials: Material[]): OpenTab[] {
+  if (!labAsks("doc-tabs")) return tabs;
+  const more = materials
+    .filter((m) => m.researchId === researchId && !m.archivedAt && !tabs.some((tab) => tab.id === m.id))
+    .slice(0, 2)
+    .map((m): OpenTab => ({ kind: "m", id: m.id, seen: 0 }));
+  return [...tabs, ...more];
+}
+
+/** 버전이 하나뿐이면 버전 바꾸기를 비교할 수 없어, 같은 파일로 앞 버전 하나를 더합니다. */
+export function labVersions(versions: MaterialVersion[]): MaterialVersion[] {
+  const [latest] = versions;
+  if (!latest || versions.length > 1 || latest.number < 2 || !labAsks("doc-title")) return versions;
+  return [latest, { ...latest, id: `${latest.id}-lab`, number: latest.number - 1 }];
 }

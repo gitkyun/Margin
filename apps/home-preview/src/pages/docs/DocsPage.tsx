@@ -1,7 +1,13 @@
 import { MaterialBibliography } from "@/components/materials/WorkCard";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import {
   Link,
   useLocation,
@@ -61,6 +67,7 @@ import { FileDropzone, HiddenFileInput } from "@/components/ui/file-upload";
 import { useFileDrop } from "@/lib/use-file-drop";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { queryDown } from "@/design/responsive";
+import { part } from "@/parts/store";
 import "./docs.css";
 
 /** D22: 휴대폰은 새 글 대신 PDF 첨부만 두고, 고쳐 쓰기는 PC로 보낸다고 처음부터 알려요(시안 B-1). */
@@ -128,6 +135,17 @@ export function DocsPage() {
   // 링크 추가 및 레거시 폴백용 기존 업로더(PDF 다중 업로드는 uploadQueue가 담당)
   const uploader = useMaterialUpload(researchId);
   const phone = useMediaQuery(PHONE_QUERY);
+  // 부분 시안 docs-search 1: 찾기를 돋보기 단추로 접어 두고, 누르면 그 자리에서 펼칩니다.
+  const searchLook = part("docs-search");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchFolded = searchLook === 1 && !searchOpen && !query;
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const refocusSearch = useRef(false);
+  useEffect(() => {
+    if (!searchFolded || !refocusSearch.current) return;
+    refocusSearch.current = false;
+    searchButton.current?.focus();
+  }, [searchFolded]);
   const uploadFolder = folder && !archivedView ? folder : undefined;
 
   const drop = useFileDrop({
@@ -370,6 +388,19 @@ export function DocsPage() {
           ? t("자료")
           : t("전체"));
 
+  const archiveItem = (
+    <button
+      type="button"
+      className="docs-side-item"
+      aria-pressed={archivedView}
+      onClick={() => set({ folder: "archived", kind: null, type: null })}
+    >
+      <Icon name="archive" size={16} />
+      <span>{t("보관함")}</span>
+      <small>{counts.archived}</small>
+    </button>
+  );
+
   return (
     <div
       {...drop.getRootProps({ className: "docs-frame" })}
@@ -467,22 +498,15 @@ export function DocsPage() {
               <small>{count}</small>
             </button>
           ))}
+          {/* 부분 시안 docs-nav 2: 폴더를 맨 아래 묶음으로 내리고 보관함을 자료 바로 아래에 둡니다(읽는 순서도 같게). */}
+          {part("docs-nav") === 2 && archiveItem}
           <MaterialFolders
             embedded
             researchId={researchId}
             value={archivedView ? "" : folder}
             onChange={(value) => set({ folder: value || null, type: null })}
           />
-          <button
-            type="button"
-            className="docs-side-item"
-            aria-pressed={archivedView}
-            onClick={() => set({ folder: "archived", kind: null, type: null })}
-          >
-            <Icon name="archive" size={16} />
-            <span>{t("보관함")}</span>
-            <small>{counts.archived}</small>
-          </button>
+          {part("docs-nav") !== 2 && archiveItem}
         </nav>
         <section className="docs-main" aria-label={heading}>
           {/* 메뉴 이름 '원고'가 화면 제목(h1)이고, 지금 고른 분류·폴더는 이 구역 제목이에요(DR-NAV-01). */}
@@ -501,13 +525,47 @@ export function DocsPage() {
             />
           )}
           <div className="docs-filters">
-            <SearchField
-              className="docs-search"
-              value={query}
-              aria-label={t("원고에서 찾기")}
-              placeholder={t("원고에서 찾기")}
-              onChange={(event) => set({ q: event.target.value || null })}
-            />
+            {searchLook === 3 && (
+              <span className="docs-filters-count" role="status">
+                {t("{count}개", { count: rows.length })}
+              </span>
+            )}
+            {searchFolded ? (
+              <Button
+                ref={searchButton}
+                className="docs-search-open"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("원고에서 찾기")}
+                onClick={() => setSearchOpen(true)}
+              >
+                <Icon name="search" size={18} />
+              </Button>
+            ) : (
+              <SearchField
+                className="docs-search"
+                variant={searchLook === 2 ? "solid" : "outlined"}
+                value={query}
+                aria-label={t("원고에서 찾기")}
+                placeholder={t("원고에서 찾기")}
+                onChange={(event) => set({ q: event.target.value || null })}
+                {...(searchLook === 1
+                  ? {
+                      // 주소의 찾는 말로 이미 펼쳐진 채 들어왔을 때는 초점을 뺏지 않습니다.
+                      autoFocus: searchOpen,
+                      onFocus: () => setSearchOpen(true),
+                      onBlur: () => setSearchOpen(false),
+                      onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
+                        if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+                        event.preventDefault();
+                        refocusSearch.current = true;
+                        setSearchOpen(false);
+                        set({ q: null });
+                      },
+                    }
+                  : {})}
+              />
+            )}
             {kind === "material" && (
               <Choice
                 compact
@@ -818,7 +876,11 @@ function RowBody({
         {m.externalUrl ? (
           <Icon name="link" size={18} />
         ) : row.latest ? (
-          <MaterialPreviewBadge version={row.latest} />
+          // 카드 격자(doc-row 2)는 그림이 커서 첫 쪽을 크게 그립니다.
+          <MaterialPreviewBadge
+            version={row.latest}
+            size={part("doc-row") === 2 ? "large" : "badge"}
+          />
         ) : (
           <Icon name="file" size={18} />
         )}
