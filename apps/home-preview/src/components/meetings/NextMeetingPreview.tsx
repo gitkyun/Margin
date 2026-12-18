@@ -6,6 +6,7 @@ import { selectNextMeeting, seoulToday } from "@/lib/home-meeting";
 import { useWorkspace } from "@/lib/workspace";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
+import { part } from "@/parts/store";
 
 function when(meeting: Meeting): string {
   if (!meeting.date) return t("날짜 미정");
@@ -122,23 +123,73 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
     questions ? t("질문 {count}개", { count: questions }) : "",
   ].filter(Boolean);
 
+  const look = part("meeting-start");
+  const emptyLine = goalLine
+    ? t("가져갈 준비물이 없어요.")
+    : t("아직 준비한 내용이 없어요.");
   return (
-    <section className="meetings-next" aria-labelledby="meetings-next-heading">
+    <section
+      className="meetings-next"
+      aria-labelledby="meetings-next-heading"
+      data-look={look || undefined}
+    >
       <h2 id="meetings-next-heading">{t("다음 미팅")}</h2>
-      <p className="meetings-next-when">{when(next)}</p>
-      <p className="meetings-next-title">{next.title}</p>
-      {goalLine && (
-        <p className="meetings-next-goal">
-          <strong>{t("미팅 목표")}</strong> {goalLine}
-        </p>
+      {look === 3 ? (
+        // 3번: 제목 아래 일시·목표·준비를 두 열 표로 맞춰요.
+        <>
+          <p className="meetings-next-title">{next.title}</p>
+          <dl className="meetings-next-facts">
+            <div>
+              <dt>{t("일시")}</dt>
+              <dd>{when(next)}</dd>
+            </div>
+            {goalLine && (
+              <div>
+                <dt>{t("목표")}</dt>
+                <dd>{goalLine}</dd>
+              </div>
+            )}
+            <div>
+              <dt>{t("준비")}</dt>
+              <dd>{summary.length ? summary.join(" · ") : emptyLine}</dd>
+            </div>
+          </dl>
+        </>
+      ) : (
+        <>
+          <p className="meetings-next-when">{when(next)}</p>
+          <p className="meetings-next-title">{next.title}</p>
+          {goalLine && (
+            <p className="meetings-next-goal">
+              <strong>{t("미팅 목표")}</strong> {goalLine}
+            </p>
+          )}
+          {look === 2 && (tasks.length > 0 || versions > 0 || questions > 0) ? (
+            // 2번: 준비물을 굵은 숫자 세 칸으로(토스증권 요약 숫자).
+            <dl className="meetings-next-stats">
+              <div>
+                <dt>{t("할 일")}</dt>
+                <dd>
+                  {done}
+                  <small>/{tasks.length}</small>
+                </dd>
+              </div>
+              <div>
+                <dt>{t("자료")}</dt>
+                <dd>{versions}</dd>
+              </div>
+              <div>
+                <dt>{t("질문")}</dt>
+                <dd>{questions}</dd>
+              </div>
+            </dl>
+          ) : (
+            <p className="meetings-next-summary">
+              {summary.length ? summary.join(" · ") : emptyLine}
+            </p>
+          )}
+        </>
       )}
-      <p className="meetings-next-summary">
-        {summary.length
-          ? summary.join(" · ")
-          : goalLine
-            ? t("가져갈 준비물이 없어요.")
-            : t("아직 준비한 내용이 없어요.")}
-      </p>
       <div className="meetings-next-actions">
         <Button asChild>
           <Link to={`${base}/meetings/${next.id}?tab=prepare`}>

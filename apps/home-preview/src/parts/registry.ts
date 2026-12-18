@@ -2,7 +2,7 @@
  * 부분 시안 목록. 비교 화면(/lab)이 이 순서대로 보여 줍니다.
  * 각 시안의 모양은 src/parts/css/*.css의 `[data-p-부분="번호"]` 규칙에 있습니다.
  *
- * - path: 띄울 화면. {r}=연구 홈, {meeting}=다음 미팅, {doc}=첫 글, {material}=첫 자료
+ * - path: 띄울 화면. {r}=연구 홈, {meeting}=다음 미팅, {past}=가장 최근에 기록을 마친 미팅, {doc}=첫 글, {material}=첫 자료
  * - focus: 잘라 보여 줄 자리(CSS 선택자)
  * - width: 990 이상이면 넓은 화면, 390이면 휴대폰으로 먼저 엽니다.
  * - setup: 화면을 연 뒤 차례로 누를 자리(창·메뉴를 열어 둘 때)
@@ -71,6 +71,10 @@ const READY = new Set([
   // 홈
   "home-hero", "meeting-card-head", "prep-list", "feedback-list", "home-tasks", "home-sent",
   "home-layout", "phone-news", "phone-list",
+  // 미팅
+  "meeting-row", "meeting-list-head", "meeting-group", "meeting-head", "meeting-tabs", "meeting-goal",
+  "prep-section", "question-row", "attach-row", "record-tools", "record-memo", "summary-section",
+  "meeting-start",
 ]);
 
 export const PARTS: PartSpec[] = [
@@ -193,44 +197,56 @@ export const PARTS: PartSpec[] = [
 
   // ── 미팅 ────────────────────────────────────────────────
   p("미팅", "meeting-row", "회차 목록 줄", "줄마다 달력·연필·경고 아이콘이 앞에 붙고 ‘다음’ 표시가 오른쪽에 따로 있어 줄이 복잡해요.",
-    ["{r}/meetings/{meeting}", ".ia-pane-list, .meeting-list", 1440],
-    ["아이콘 없이 날짜 열(21 · 월)과 제목", "제목 굵게 · 상태 점 · 고른 줄은 회색 면", "줄 높이 32 · 날짜·제목·상태를 한 줄에"], { pad: 0 }),
+    ["{r}/meetings/{meeting}", ".record-list-groups", 1440],
+    ["아이콘 대신 날짜 열(21 · 월) · 아래 줄은 시각과 상태만", "아이콘 없이 제목 굵게 · 고른 줄은 회색 면 · ‘다음’은 진한 글자", "줄 높이 36 · 날짜·제목·상태를 한 줄에"], { pad: 0 }),
+
   p("미팅", "meeting-list-head", "회차 목록 머리", "‘미팅’ 제목 옆 +·필터·접기 아이콘 셋과 큰 찾기 칸이 목록보다 먼저 자리를 차지해요.",
-    ["{r}/meetings/{meeting}", ".ia-pane-list-head, .meeting-list-head", 1440],
-    ["찾기를 돋보기로 접고 + 하나만", "‘새 미팅’ 글자 단추 · 찾기 칸은 회색 채움", "제목 없이 찾기 칸이 맨 위 · 아이콘 작게"], { pad: 8 }),
+    ["{r}/meetings/{meeting}", ".record-index-head, .record-list-top, .record-list-groups > section:first-child", 1440],
+    ["큰 제목 · 찾기는 돋보기를 누를 때만 펼침", "‘추가’ 글자 단추 · 찾기 칸은 회색 채움", "제목 없이 찾기 칸과 아이콘을 한 줄에 · 높이 32"], { pad: 8 }),
+
   p("미팅", "meeting-group", "목록 묶음 머리", "‘예정’, ‘12월’ 묶음 머리가 작고 흐려 목록이 어디서 나뉘는지 잘 안 보여요.",
-    ["{r}/meetings/{meeting}", ".ia-pane-list", 1440],
-    ["작은 회색 글자 · 위 여백으로만 나눔", "굵은 머리와 개수", "가는 선과 접기 화살표"], { pad: 0 }),
+    ["{r}/meetings/{meeting}", ".record-list-groups", 1440],
+    ["작은 회색 글자 · 묶음 사이를 넓게 띄워 나눔", "굵은 머리와 개수", "가는 선 위 접기 화살표 · 눌러서 묶음 접기"], { pad: 0 }),
+
   p("미팅", "meeting-head", "미팅 머리", "날짜 칸·제목·준비 중 표시·날짜 줄·D-3·녹음 단추·…가 한 머리에 다 있어요.",
-    ["{r}/meetings/{meeting}", ".meeting-head, .ia-pane-head", 1440],
-    ["날짜 칸 없이 제목과 회색 한 줄(날짜 · 3일 뒤)", "큰 제목 · 상태 표시 · 녹음 단추는 파랑 그대로", "한 줄 머리 · 녹음 단추는 탭 줄 오른쪽으로"], { wide: true, pad: 12 }),
+    ["{r}/meetings/{meeting}", ".record-head", 1440],
+    ["날짜 칸 없이 제목과 회색 한 줄(날짜 · 3일 뒤 · 준비 중)", "날짜 칸 없이 큰 제목 · D-3은 진한 숫자", "한 줄 머리(제목·상태·날짜) · 단추 높이 32"], { wide: true, pad: 12 }),
+
   p("미팅", "meeting-tabs", "준비·기록·정리 전환", "세 단계가 일반 탭처럼 보여 지금 미팅이 어느 단계인지 알 수 없어요.",
-    ["{r}/meetings/{meeting}", ".meeting-tabs, .ia-pane-tabs", 1440],
-    ["밑줄 탭 · 지금 단계 글자 옆 작은 점", "회색 세그먼트 · 고른 칸 흰 면", "탭 줄 오른쪽에 저장 상태와 녹음 단추"], { wide: true, pad: 8 }),
+    ["{r}/meetings/{meeting}", ".record-head, .student-page > .margin-tabs", 1440],
+    ["밑줄 탭 · 지금 단계 글자 옆 작은 점", "회색 세그먼트 · 끝낸 단계는 체크, 지금 단계는 점", "작은 탭 · 탭 줄 오른쪽에 녹음 단추와 메뉴"], { wide: true, pad: 8 }),
+
   p("미팅", "meeting-goal", "미팅 목표", "목표 제목 위에 ‘미팅 목표’ 이름이 따로 있고, 아래 ‘지난 기록에서’ 줄이 회색 상자로 붙어 있어요.",
-    ["{r}/meetings/{meeting}", ".meeting-goal, .prep-goal", 1440],
-    ["이름 없이 목표를 큰 글자로 · 지난 기록은 회색 한 줄", "‘목표’ 이름과 흰 면 · 지난 기록은 펼침 줄", "목표와 지난 기록을 두 열로"], { wide: true, pad: 12 }),
+    ["{r}/meetings/{meeting}", ".preparation-goal, .prepare-history", 1440],
+    ["이름 없이 목표를 큰 글자로 · 지난 기록은 회색 글자 한 줄", "목표를 회색 면 하나에 · 지난 기록은 펼침 줄", "목표와 지난 기록을 두 열로"], { wide: true, pad: 12 }),
+
   p("미팅", "prep-section", "준비 구역 머리", "‘물어볼 질문 2’의 파란 숫자와 ‘+ 질문 추가’가 구역마다 되풀이돼 머리가 목록보다 눈에 띄어요.",
-    ["{r}/meetings/{meeting}", ".prep-section, .meeting-prep", 1440],
-    ["숫자는 회색 · 추가는 목록 맨 아래 줄", "굵은 머리와 회색 숫자 · 추가는 오른쪽 + 아이콘", "구역을 접을 수 있는 머리 · 줄 촘촘히"], { wide: true, pad: 12 }),
-  p("미팅", "question-row", "질문 줄", "질문 앞 체크 칸이 할 일 체크와 같아 ‘물어봤다’인지 ‘끝냈다’인지 헷갈려요.",
-    ["{r}/meetings/{meeting}", ".prep-questions, .question-list", 1440],
-    ["체크 칸 대신 작은 원 · 물어보면 채워짐", "줄 사이 가는 선 · 글자 크게", "한 회색 면 안에 묶은 목록"], { pad: 12 }),
+    ["{r}/meetings/{meeting}", ".preparation-columns", 1440],
+    ["숫자는 회색 · 추가는 목록 맨 아래 줄", "굵은 머리와 회색 숫자 · 추가는 오른쪽 + 아이콘", "접을 수 있는 작은 머리 · 줄 촘촘히"], { wide: true, pad: 12 }),
+
+  p("미팅", "question-row", "질문 줄", "질문 앞 체크 칸이 할 일 체크와 같아 ‘준비했다’인지 ‘끝냈다’인지 헷갈려요.",
+    ["{r}/meetings/{meeting}", ".preparation-questions", 1440],
+    ["체크 칸 대신 작은 원 · 준비하면 채워짐", "줄 사이 가는 선 · 글자 크게", "한 회색 면 안에 묶은 목록"], { pad: 12 }),
+
   p("미팅", "attach-row", "보여줄 자료 줄", "PDF 아이콘 타일과 회색 면이 자료 하나를 카드처럼 크게 보여요.",
-    ["{r}/meetings/{meeting}", ".prep-materials, .attach-list", 1440],
-    ["종류 글자(PDF)와 이름 한 줄 · 면 없음", "첫 쪽 작은 미리보기와 이름 · 버전", "줄 높이 32 · 이름·버전·크기 열"], { pad: 12 }),
+    ["{r}/meetings/{meeting}", ".preparation-materials", 1440],
+    ["파일 표 없이 이름과 종류·버전을 한 줄에 · 면 없음", "파일 표 크게 · 이름 굵게 · 오른쪽 회색 원 화살표", "줄 높이 32 · 이름과 버전을 한 줄에"], { pad: 12 }),
+
   p("미팅", "record-tools", "기록 도구 줄", "‘요약과 피드백 보기’, ‘녹음과 받아쓴 글’, ‘음성 파일 올리기’, ‘녹음 시작’이 크기가 다른 단추로 한 줄에 흩어져요.",
-    ["{r}/meetings/{meeting}?tab=record", ".record-toolbar, .meeting-record-tools", 1440],
-    ["녹음 단추 하나만 크게 · 나머지는 … 안으로", "왼쪽 보기 전환, 오른쪽 녹음 단추로 나눔", "작은 아이콘 단추 줄 · 단축키 표시"], { wide: true, pad: 12 }),
+    ["{r}/meetings/{meeting}?tab=record", ".record-side-slot, .recording-panel", 1440],
+    ["녹음 단추 하나만 진한 면 · 올리기는 아이콘 · 이름 줄 없음", "회색 면 한 칸에 이름과 단추를 모음", "작은 단추 줄(32) · 글자 작게"], { wide: true, pad: 12 }),
+
   p("미팅", "record-memo", "기록 메모", "‘미팅 원문 메모’ 제목과 두 줄 안내가 빈 화면에 작게 떠 있어 어디에 쓰는지 알기 어려워요.",
-    ["{r}/meetings/{meeting}?tab=record", ".record-memo, .memo-editor", 1440],
-    ["안내 없이 커서가 놓인 빈 종이 · 제목은 흐리게", "흰 면 안 큰 입력 자리와 예시 한 줄", "시간 표시 열이 있는 줄 메모"], { wide: true, pad: 12 }),
+    ["{r}/meetings/{meeting}?tab=record", ".memo-surface > .section-heading, .memo-surface > .student-footnote, .memo-marked, .memo-actions", 1440],
+    ["안내 없이 빈 종이 · 제목은 흐리게", "회색 면 안 큰 입력 자리와 예시 한 줄", "제목·안내를 줄이고 글자 15 · 메모 칸을 길게"], { wide: true, pad: 12 }),
+
   p("미팅", "summary-section", "정리 구역", "‘다음 미팅까지’, ‘질문’, ‘결정 사항’이 같은 모양의 구역으로 이어져 무엇이 중요한지 보이지 않아요.",
-    ["{r}/meetings/{meeting}?tab=summary", ".meeting-summary", 1440],
-    ["한 열 문서 · 구역 사이 넓은 여백", "결정을 맨 위 흰 면으로 · 할 일과 질문은 아래", "세 구역을 세 열로 나란히"], { wide: true, pad: 12 }),
+    ["{r}/meetings/{past}?tab=organize", ".meeting-organize", 1440],
+    ["한 열 문서 · 선 없이 구역 사이 넓은 여백", "결정을 맨 위 회색 면으로 · 할 일과 질문은 아래", "세 구역을 세 열로 나란히"], { wide: true, pad: 12 }),
+
   p("미팅", "meeting-start", "미팅 첫 화면", "목록 옆 큰 자리가 비고, 다음 미팅 요약이 왼쪽 위에 작게만 있어요.",
-    ["{r}/meetings", ".ia-pane-body, .meetings-empty", 1440],
-    ["다음 미팅 한 장을 가운데 크게", "다음 미팅 카드와 지난 미팅 줄 목록", "다가오는 미팅·지난 미팅 두 칸 표"], { wide: true, pad: 12 }),
+    ["{r}/meetings", ".meetings-record", 1440],
+    ["다음 미팅 한 장을 가운데 크게", "회색 면 카드 · 준비물은 굵은 숫자 세 칸", "제목 아래 일시·목표·준비를 두 열 표로 · 단추 작게"], { wide: true, pad: 0 }),
 
   // ── 검토 요청 ──────────────────────────────────────────
   p("검토 요청", "review-list", "검토 요청 목록", "‘요청 전·요청에 포함·보관함’과 ‘전체·공유 중·공유 중지’ 세그먼트 둘이 겹쳐 쌓여 있어요.",

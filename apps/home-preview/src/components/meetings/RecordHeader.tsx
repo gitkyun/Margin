@@ -23,6 +23,7 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import { queryDown } from "@/design/responsive";
 import type { MeetingTab, RecordMode } from "@/lib/record-view";
 import "./record-header.css";
+import { part } from "@/parts/store";
 
 const SOURCE_LABELS: Record<string, string> = {
   kakao: t("카톡"),
@@ -128,6 +129,8 @@ export function RecordHeader({
       ? daysUntil(seoulToday(), meeting.date)
       : null;
   const phone = useMediaQuery(queryDown("sm"));
+  // 부분 시안 1: 날짜 칸·상태 표 없이 회색 한 줄(날짜 · n일 뒤 · 상태)
+  const look = part("meeting-head");
   // PC는 주 행동 하나(녹음 시작)만 밖에 두고 '기록 남기기'는 ⋯ 메뉴로 옮겨요. 휴대폰 B안은 보조 단추로 보여요.
   const offerMemo = mode === "prepare" && view === "prepare";
 
@@ -136,6 +139,7 @@ export function RecordHeader({
       {confirmDialog}
       <header
         className="record-head"
+        data-look={look || undefined}
         data-menu-only={!offerMemo && mode !== "drafting" ? "" : undefined}
       >
         <Link
@@ -169,8 +173,20 @@ export function RecordHeader({
             >
               {when}
             </button>
-            {days !== null && days >= 0 && (
-              <span className="record-head-dday">{dDayLabel(days)}</span>
+            {look === 1 ? (
+              <>
+                {days !== null && days >= 0 && (
+                  <span className="record-head-rel">
+                    {days === 0 ? t("오늘") : t("{days}일 뒤", { days })}
+                  </span>
+                )}
+                <span className="record-head-state">{badge}</span>
+              </>
+            ) : (
+              days !== null &&
+              days >= 0 && (
+                <span className="record-head-dday">{dDayLabel(days)}</span>
+              )
             )}
             {collaborative && (
               <VisibilityField

@@ -6,7 +6,7 @@ import {
   rowMenuLabel,
   type RowAction,
 } from "@/components/row-actions/RowActions";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
@@ -41,6 +41,7 @@ import { canEditResearch } from "@/lib/review-permissions";
 import { HiddenFileInput } from "@/components/ui/file-upload";
 import "./record-list.css";
 import { handleListKeys } from "@/lib/list-keys";
+import { part } from "@/parts/store";
 
 const FILTERS: RecordFilter[] = ["all", "open", "written", "review", "poll"];
 
@@ -93,8 +94,14 @@ export function RecordList({
   onImport?(file: File): void;
 } = {}) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const searchBox = useRef<HTMLDivElement>(null);
   const { researchId = "", meetingId } = useParams();
   const [compact, setCompact] = useState(false);
+  // 부분 시안: 목록 머리(1 찾기를 돋보기로 접음 · 2 글자 단추) · 묶음 머리(2 개수 · 3 접기)
+  const headLook = part("meeting-list-head");
+  const groupLook = part("meeting-group");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<ReadonlySet<string>>(new Set());
   const { data, user, save, remove } = useWorkspace();
   const recorder = useOptionalRecorder();
   const navigate = useNavigate();
@@ -166,6 +173,23 @@ export function RecordList({
       group.rows.some((row) => row.kind === "meeting" && row.id === meetingId),
     );
   const folded = canFold && compact;
+  // 1번 머리: 찾기 칸은 돋보기를 누르거나 찾는 말·보기 조건이 있을 때만 펼쳐요.
+  const searchShown =
+    headLook !== 1 || searchOpen || !!query || filter !== "all" || showCancelled;
+  function openSearch() {
+    if (searchShown && headLook === 1 && !query) {
+      setSearchOpen(false);
+      return;
+    }
+    setSearchOpen(true);
+  }
+  // 돋보기로 펼치면 칸이 보인 뒤 글자 커서를 옮겨요.
+  useEffect(() => {
+    if (searchOpen)
+      searchBox.current
+        ?.querySelector<HTMLInputElement>(".record-list-search input")
+        ?.focus();
+  }, [searchOpen]);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function archive(meeting: Meeting) {
@@ -237,17 +261,41 @@ export function RecordList({
         <div className="record-index-tools">
           {!folded && (
             <>
+              {headLook === 1 && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="record-list-search-toggle"
+                  aria-label={searchShown && !query ? t("찾기 닫기") : t("기록에서 찾기")}
+                  aria-expanded={searchShown}
+                  onClick={openSearch}
+                >
+                  <Icon name="search" size={18} />
+                </Button>
+              )}
               <DropdownMenu>
                 <DropdownMenuTrigger>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="record-list-add"
-                    aria-label={t("기록 추가")}
-                    title={t("기록 추가")}
-                  >
-                    <Icon name="plus" size={18} />
-                  </Button>
+                  {headLook === 2 ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="record-list-add"
+                      aria-label={t("기록 추가")}
+                    >
+                      <Icon name="plus" size={16} />
+                      {t("추가")}
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="record-list-add"
+                      aria-label={t("기록 추가")}
+                      title={t("기록 추가")}
+                    >
+                      <Icon name="plus" size={18} />
+                    </Button>
+                  )}
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" label={t("기록 추가")}>
                   <DropdownMenuItem
@@ -365,7 +413,21 @@ export function RecordList({
           }))}
         </div>
       )}
-      <div className="record-list-top" hidden={folded}>
+      <div
+        className="record-list-top"
+        ref={searchBox}
+        hidden={folded || !searchShown}
+        onKeyDown={(event) => {
+          if (headLook === 1 && event.key === "Escape" && !query) {
+            setSearchOpen(false);
+            // 닫힌 칸에 초점이 남지 않게 돋보기 단추로 돌려요.
+            event.currentTarget
+              .closest(".record-list")
+              ?.querySelector<HTMLElement>(".record-list-search-toggle")
+              ?.focus();
+          }
+        }}
+      >
         <HiddenFileInput
           ref={fileInput}
           accept=".txt,.md,text/plain,text/markdown"
@@ -488,10 +550,40 @@ export function RecordList({
               />
             </>
           )}
-          {groups.map((group) => (
+          {groups.map((group) => {
+            const closed = groupLook === 3 && closedGroups.has(group.key);
+            return (
             <section key={group.key} aria-label={groupLabel(group, today)}>
-              <h3>{groupLabel(group, today)}</h3>
-              <ul>
+              {groupLook === 3 ? (
+                <h3>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="record-group-toggle"
+                    aria-expanded={!closed}
+                    onClick={() =>
+                      setClosedGroups((current) => {
+                        const next = new Set(current);
+                        if (next.has(group.key)) next.delete(group.key);
+                        else next.add(group.key);
+                        return next;
+                      })
+                    }
+                  >
+                    <Icon name="chevron-down" size={14} />
+                    {groupLabel(group, today)}
+                    <span className="record-group-count">{group.rows.length}</span>
+                  </Button>
+                </h3>
+              ) : (
+                <h3>
+                  {groupLabel(group, today)}
+                  {groupLook === 2 && (
+                    <span className="record-group-count">{group.rows.length}</span>
+                  )}
+                </h3>
+              )}
+              <ul hidden={closed}>
                 {group.rows.map((row) => {
                   const actions =
                     row.kind === "meeting"
@@ -540,7 +632,8 @@ export function RecordList({
                 })}
               </ul>
             </section>
-          ))}
+            );
+          })}
           {!groups.length && (
             <div className="record-list-empty-box">
               <p className="record-list-empty">
@@ -702,17 +795,62 @@ function RecordLine({
             ? "mic"
             : "edit"
           : "calendar";
+  // 부분 시안 1·3: 아이콘 대신 날짜 열, 아래 줄은 날짜를 뺀 짧은 상태(시각 · 준비 중 등).
+  const look = part("meeting-row");
+  const dated = look === 1 || look === 3;
+  const brief =
+    look === 3 && state === "preparing"
+      ? // 촘촘한 줄은 ‘예정’ 묶음이 준비 중임을 알려 주므로 시각만 둡니다.
+        meeting.date && meeting.time
+        ? formatClock(meeting.time)
+        : ""
+      : state === "recording"
+      ? t("녹음 중")
+      : state === "cancelled"
+        ? t("취소")
+        : state === "unrecorded"
+          ? t("기록 없음")
+          : state === "preparing"
+            ? meeting.date && meeting.time
+              ? `${formatClock(meeting.time)} · ${t("준비 중")}`
+              : t("준비 중")
+            : written
+              ? (SOURCE_LABELS[meeting.sourceLabel ?? "other"] ?? t("서면 피드백"))
+              : hasRecording
+                ? t("녹음")
+                : t("메모");
+  const leading = !icon ? (
+    <span className="record-line-live" aria-hidden="true" />
+  ) : dated ? (
+    <span
+      className="record-line-date"
+      data-empty={meeting.date ? undefined : ""}
+      aria-hidden="true"
+    >
+      {!meeting.date ? (
+        <small>{t("미정")}</small>
+      ) : look === 1 ? (
+        <>
+          <strong>{Number(meeting.date.slice(8, 10))}</strong>
+          <small>{formatDate(meeting.date, { weekday: "short" })}</small>
+        </>
+      ) : (
+        formatDate(meeting.date, { month: "numeric", day: "numeric" })
+          .replace(/\.\s*/g, ".")
+          .replace(/\.$/, "")
+      )}
+    </span>
+  ) : (
+    <Icon name={icon} size={16} />
+  );
   return (
     <Link
       className={`record-line ${state === "cancelled" ? "is-cancelled" : ""}`}
       to={`${base}/meetings/${meeting.id}`}
       aria-current={selected ? "page" : undefined}
+      data-look={look || undefined}
     >
-      {icon ? (
-        <Icon name={icon} size={16} />
-      ) : (
-        <span className="record-line-live" aria-hidden="true" />
-      )}
+      {leading}
       <span className="record-line-copy">
         {/* 표시(다음·할 일 n)는 제목 줄 끝에 두어 날짜 줄이 행 폭을 다 쓰게 합니다(시안 A). */}
         <span className="record-line-title">
@@ -728,7 +866,17 @@ function RecordLine({
             </span>
           )}
         </span>
-        <small>{sub}</small>
+        {dated ? (
+          <small>
+            <span className="sr-only">
+              {meeting.date ? date : ""}
+              {meeting.date && brief ? " · " : ""}
+            </span>
+            {brief}
+          </small>
+        ) : (
+          <small>{sub}</small>
+        )}
       </span>
     </Link>
   );

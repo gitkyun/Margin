@@ -35,6 +35,9 @@ const dictionary: Record<string, string> = {
   "반영 {count}개": "反映済み {count}件",
   "보낸 것에 아직 답이 없어요.": "送ったものにまだ返信がありません。",
   "최근 소식": "最近のお知らせ",
+  "찾기 닫기": "検索を閉じる",
+  "기록 없음": "記録なし",
+  "일시": "日時",
 };
 
 export default dictionary;

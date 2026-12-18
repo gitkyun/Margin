@@ -11,7 +11,7 @@ import { PART_GROUPS, PARTS, type PartSpec } from "./registry";
 import "./parts-lab.css";
 
 type Columns = 1 | 2 | 4;
-type Ids = Record<"r" | "meeting" | "doc" | "material", string>;
+type Ids = Record<"r" | "meeting" | "past" | "doc" | "material", string>;
 
 /** 부분 시안 비교 화면. 한 부분의 지금 모양과 시안 1·2·3을 실제 화면으로 나란히 띄웁니다. */
 export default function PartsLab() {
@@ -40,11 +40,16 @@ export default function PartsLab() {
       meetings
         .filter((item) => item.date && item.date >= today && item.status !== "cancelled")
         .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""))[0] ?? meetings[0];
+    // 정리 탭처럼 내용이 있어야 보이는 부분은 가장 최근에 기록을 마친 미팅으로 봐요.
+    const past = meetings
+      .filter((item) => item.status === "recorded" && item.recordType !== "written")
+      .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))[0];
     const doc = data.documents.find((item) => item.researchId === research.id);
     const material = data.materials.find((item) => item.researchId === research.id);
     return {
       r: `/r/${research.id}`,
       meeting: next?.id ?? "",
+      past: past?.id ?? next?.id ?? "",
       doc: doc?.id ?? "",
       material: material?.id ?? "",
     };
@@ -237,7 +242,7 @@ export default function PartsLab() {
 }
 
 function resolvePath(spec: PartSpec, ids: Ids, choice: number): string {
-  const path = spec.path.replace(/\{(r|meeting|doc|material)\}/g, (_, key: keyof Ids) => ids[key]);
+  const path = spec.path.replace(/\{(r|meeting|past|doc|material)\}/g, (_, key: keyof Ids) => ids[key]);
   const url = new URL(path, window.location.origin);
   url.searchParams.set("parts", `${spec.id}:${choice}`);
   return `${url.pathname}${url.search}${url.hash}`;

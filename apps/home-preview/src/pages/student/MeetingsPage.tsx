@@ -105,6 +105,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { entryFromSelection, titleFromText } from "@/lib/memo-selection";
 import { revealSection } from "@/lib/section-scroll";
 import type { AudioSource } from "@/lib/domain";
+import { part } from "@/parts/store";
 
 /**
  * D9: 메모 공간이 부족할 때만 보조 칸을 접습니다. 펼쳐도 본문 폭을 줄이지 않습니다.
@@ -443,6 +444,37 @@ export function MeetingsPage() {
 
 function MeetingDetail({ meeting }: { meeting: Meeting }) {
   const choiceId = useId();
+  // 부분 시안: 준비·기록·정리 탭(1 지금 단계 점 · 2 끝낸 단계 체크) · 준비 구역 머리(3 접기)
+  const tabsLook = part("meeting-tabs");
+  const sectionLook = part("prep-section");
+  const [foldedSections, setFoldedSections] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
+  function sectionFold(key: string, title: string) {
+    if (sectionLook !== 3) return null;
+    const open = !foldedSections.has(key);
+    return (
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        className="section-fold"
+        aria-expanded={open}
+        aria-label={title}
+        onClick={() =>
+          setFoldedSections((current) => {
+            const next = new Set(current);
+            if (next.has(key)) next.delete(key);
+            else next.add(key);
+            return next;
+          })
+        }
+      >
+        <Icon name="chevron-down" size={14} />
+      </Button>
+    );
+  }
+  const folded = (key: string) =>
+    sectionLook === 3 && foldedSections.has(key) ? "" : undefined;
   const back = useBackState();
   const navigate = useNavigate();
   const openDetail = useOpenDetail();
@@ -478,6 +510,36 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
     }),
   );
   const tab: MeetingTab = urlTab ?? autoTab;
+  // 지금 단계: 준비 중 → 준비, 기록 중 → 기록, 기록 완료 → 정리. 취소·서면 피드백에는 단계 표시가 없어요.
+  const stage: MeetingTab | null = written
+    ? null
+    : meeting.status === "preparing"
+      ? "prepare"
+      : meeting.status === "recording"
+        ? "record"
+        : meeting.status === "recorded"
+          ? "organize"
+          : null;
+  function stageLabel(value: MeetingTab, label: string): ReactNode {
+    if (!stage || (tabsLook !== 1 && tabsLook !== 2)) return label;
+    const steps: MeetingTab[] = ["prepare", "record", "organize"];
+    const done = steps.indexOf(value) < steps.indexOf(stage);
+    return (
+      <>
+        {tabsLook === 2 && done && (
+          <span className="meeting-stage-check" aria-hidden="true">
+            <Icon name="check" size={14} />
+          </span>
+        )}
+        {label}
+        {value === stage && (
+          <span className="meeting-stage-now">
+            <span className="sr-only">{t("지금 단계")}</span>
+          </span>
+        )}
+      </>
+    );
+  }
   // 즉석 녹음(?start=1)으로 들어오면 기록 탭의 녹음 칸이 한 번 시작해요. 새로고침에 다시 시작하지 않게 지웁니다.
   const [autoStart, setAutoStart] = useState(() => params.get("start") === "1");
   useEffect(() => {
@@ -1417,14 +1479,16 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
         }}
       />
       <Tabs
-        className="tabs-line"
+        className="tabs-line meeting-stage-tabs"
         label={t("미팅 탭")}
         value={tab}
         onChange={(value) => void changeTab(value as MeetingTab)}
         options={[
-          ...(written ? [] : [{ value: "prepare", label: t("준비") }]),
-          { value: "record", label: t("기록") },
-          { value: "organize", label: t("정리") },
+          ...(written
+            ? []
+            : [{ value: "prepare", label: stageLabel("prepare", t("준비")) }]),
+          { value: "record", label: stageLabel("record", t("기록")) },
+          { value: "organize", label: stageLabel("organize", t("정리")) },
         ]}
       />
       {/* 탭과 본문은 하나의 상태예요. 고른 탭의 본문만 보여 줍니다(D26, MB-02). */}
@@ -1454,8 +1518,12 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   </section>
                   <PrepareSide meeting={meeting} />
                   <div className="preparation-columns">
-                    <section className="surface preparation-questions">
+                    <section
+                      className="surface preparation-questions"
+                      data-folded={folded("questions")}
+                    >
                       <div className="section-heading">
+                        {sectionFold("questions", t("물어볼 질문"))}
                         <h2>
                           {t("물어볼 질문")}
                           <SectionCount value={openPrepared.length} />
@@ -1516,8 +1584,12 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                         <InlineEmpty>{t("물어볼 질문이 없어요.")}</InlineEmpty>
                       )}
                     </section>
-                    <section className="surface">
+                    <section
+                      className="surface preparation-materials"
+                      data-folded={folded("materials")}
+                    >
                       <div className="section-heading">
+                        {sectionFold("materials", t("보여줄 자료"))}
                         <h2>
                           {t("보여줄 자료")}
                           <SectionCount value={linkedVersions.length} />
@@ -1561,8 +1633,12 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                         </InlineEmpty>
                       )}
                     </section>
-                    <section className="surface">
+                    <section
+                      className="surface preparation-tasks"
+                      data-folded={folded("tasks")}
+                    >
                       <div className="section-heading">
+                        {sectionFold("tasks", t("할 일"))}
                         <h2>
                           {t("할 일")}
                           <SectionCount value={linkedTasks.length} />
@@ -2000,7 +2076,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
             canRun={!!memo.trim() || organize.hasMyRecording}
           />
           <div className="meeting-outcomes">
-          <section className="surface">
+          <section className="surface organize-questions">
             <div className="section-heading">
               {/* 개수는 아직 여쭤볼(미해결) 질문만 셉니다. 해결한 줄은 아래에 '해결됨'으로 남아요. */}
               <h2>
@@ -2072,7 +2148,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               <InlineEmpty>{t("아직 질문이 없어요")}</InlineEmpty>
             )}
           </section>
-          <section className="surface">
+          <section className="surface organize-decisions">
             <div className="section-heading">
               <h2>
                 {t("결정 사항")}
