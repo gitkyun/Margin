@@ -1,5 +1,4 @@
 [
-  {"rule":"S-COLOR-01","file":"src/components/brand/brand.css","value":"background: #0068ff","count":1},
   {"rule":"S-COLOR-01","file":"src/components/marketing/marketing-effects.css","value":"background: linear-gradient(\n      var(--cloud-sky-top, #bcd7f2),\n      var(--cloud-sky-bottom, #edf5fd)\n    )","count":1},
   {"rule":"S-COLOR-01","file":"src/components/start-glow.css","value":"-webkit-mask: linear-gradient(#000 0 0) content-box,\n      linear-gradient(#000 0 0)","count":1},
   {"rule":"S-COLOR-01","file":"src/components/start-glow.css","value":"mask: linear-gradient(#000 0 0) content-box,\n      linear-gradient(#000 0 0)","count":1},
@@ -252,7 +251,6 @@
   {"rule":"S-MEDIA-01","file":"src/pages/settings/meeting-cadence.css","value":"@media (max-width: 599px)","count":1},
   {"rule":"S-MEDIA-01","file":"src/styles.css","value":"@media (max-width: 639px)","count":1},
   {"rule":"S-MOTION-01","file":"src/components/account-menu.css","value":"transition: transform var(--hold-ms, 1000ms) linear","count":1},
-  {"rule":"S-MOTION-01","file":"src/components/brand/brand.css","value":"animation: margin-attending 2.4s ease-in-out infinite","count":1},
   {"rule":"S-MOTION-01","file":"src/components/kokonut/kokonut-tokens.css","value":"animation-duration: 0s","count":1},
   {"rule":"S-MOTION-01","file":"src/components/kokonut/kokonut-tokens.css","value":"transition-duration: 0s","count":1},
   {"rule":"S-MOTION-01","file":"src/components/marketing/public-navigation.css","value":"animation: lp-nav-enter 160ms ease-out","count":1},
@@ -308,7 +306,6 @@
   {"rule":"S-MOTION-01","file":"src/styles.css","value":"animation: dot-pulse 1.2s ease-in-out infinite","count":1},
   {"rule":"S-MOTION-01","file":"src/styles.css","value":"animation: spin 0.8s linear infinite","count":1},
   {"rule":"S-MOTION-01","file":"src/styles.css","value":"transition-duration: 0.01ms","count":1},
-  {"rule":"S-RADIUS-01","file":"src/components/brand/brand.css","value":"border-radius: 27%","count":1},
   {"rule":"S-RADIUS-01","file":"src/components/meeting/meeting.css","value":"border-radius: inherit","count":1},
   {"rule":"S-RADIUS-01","file":"src/components/recording/recording.css","value":"border-radius: inherit","count":1},
   {"rule":"S-RADIUS-01","file":"src/components/slide-to-confirm.css","value":"border-radius: inherit","count":1},

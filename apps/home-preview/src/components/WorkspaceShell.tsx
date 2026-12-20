@@ -79,6 +79,7 @@ import { pendingSuggestions } from "@/lib/assistant-runs";
 import { BottomDock } from "./shell/BottomDock";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { usePanelSide } from "@/lib/panel-side";
+import { MAJINI_COLOR_KEY, useAdoptAccountMajiniColor } from "@/lib/majini-color";
 import "./shell/shell.css";
 import {
   Link,
@@ -252,6 +253,8 @@ export function WorkspaceShell({
   const focusMainWidth = useRef(0);
   const focusReturnMode = useRef<Exclude<PanelMode, "focus">>("default");
   const panelSide = usePanelSide();
+  // 계정에 저장한 도우미 캐릭터 색을 이 기기의 마진이들에 맞춰요.
+  useAdoptAccountMajiniColor(user.preferences?.[MAJINI_COLOR_KEY]);
   const reviewEvents = reviewNotifications(data, user, researchId);
   const updates = reviewEvents.filter((event) => !event.readAt);
   const widePanel = WIDE_PANEL_ROUTE.test(location.pathname);

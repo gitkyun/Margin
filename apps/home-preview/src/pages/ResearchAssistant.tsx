@@ -1820,9 +1820,9 @@ export function ResearchAssistant({
               {!startLook && (
                 <AssistantMascot
                   state="question"
-                  size={72}
-                  eager
-                  className="assistant-welcome-mascot"
+                  size={88}
+                  follow
+                  className="assistant-welcome-mascot is-grounded"
                 />
               )}
               <h2 className="assistant-welcome-title">

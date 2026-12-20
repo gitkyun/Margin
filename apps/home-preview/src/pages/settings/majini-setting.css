@@ -1,0 +1,123 @@
+@layer margin {
+  /* 설정 › 연구 도우미의 캐릭터 고르기. 위에는 알약 모양 토글, 아래에는 은은한 빛 위의 큰 마진이. */
+  .majini-picker {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-8);
+    padding-block: var(--spacing-8) var(--spacing-4);
+  }
+
+  /* 알약 모양 토글. 흰 동그라미(thumb)가 고른 자리로 미끄러져요. 자리 번호는 --majini-toggle-index(MajiniSetting.tsx). */
+  .majini-toggle {
+    --toggle-item: calc(40px * var(--ui-scale));
+    --toggle-gap: var(--spacing-8);
+    --toggle-pad: var(--spacing-4);
+    position: relative;
+    display: inline-flex;
+    gap: var(--toggle-gap);
+    padding: var(--toggle-pad);
+    border-radius: var(--radius-full);
+    background: var(--surface-muted);
+  }
+  .majini-toggle-thumb {
+    position: absolute;
+    top: var(--toggle-pad);
+    left: var(--toggle-pad);
+    width: var(--toggle-item);
+    height: var(--toggle-item);
+    border-radius: var(--radius-full);
+    background: var(--surface-raised);
+    box-shadow: var(--semantic-elevation-shadow-normal-medium);
+    transform: translateX(calc(var(--majini-toggle-index) * (var(--toggle-item) + var(--toggle-gap))));
+    transition: transform var(--motion-duration-page) var(--motion-ease-standard);
+  }
+  .majini-toggle-item {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--toggle-item);
+    height: var(--toggle-item);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    cursor: pointer;
+  }
+  /* 캐릭터 안쪽 빛처럼 위 오른쪽은 밝고 아래 왼쪽은 진한 동그란 색 점. 고르지 않은 점은 조금 작고 옅어요. */
+  .majini-toggle-dot {
+    width: 60%;
+    height: 60%;
+    border-radius: var(--radius-full);
+    background:
+      radial-gradient(circle at 70% 28%, var(--swatch-glow) 0 16%, transparent 56%),
+      radial-gradient(circle at 34% 72%, var(--swatch-deep) 0 14%, transparent 62%),
+      var(--swatch-mid);
+    opacity: var(--opacity-74);
+    transform: scale(0.86);
+    transition:
+      transform var(--motion-duration-page) var(--motion-ease-standard),
+      opacity var(--motion-duration-page) var(--motion-ease-standard);
+  }
+  .majini-toggle-item:hover .majini-toggle-dot {
+    opacity: var(--opacity-100);
+  }
+  .majini-toggle-item:active .majini-toggle-dot {
+    transform: scale(0.76);
+  }
+  .majini-toggle-item[aria-checked="true"] .majini-toggle-dot {
+    opacity: var(--opacity-100);
+    transform: scale(1);
+  }
+  .majini-toggle-item:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .majini-picker-stage {
+    width: 100%;
+    max-width: 20rem;
+    height: 132px;
+  }
+  /* 토글 아래의 빛은 캐릭터 둘레보다 넓게 퍼져 바탕에 녹아들어요. */
+  .majini-picker-stage::before {
+    inset: 0 -10%;
+    filter: blur(14px);
+  }
+  .majini-picker-name {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-2);
+    margin: 0;
+    text-align: center;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .majini-picker-name strong {
+    font-size: var(--typography-headline2-fontSize);
+    line-height: var(--typography-headline2-lineHeight);
+    letter-spacing: var(--typography-headline2-letterSpacing);
+    font-weight: 700;
+  }
+  .majini-picker-name span {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  .majini-setting-hint {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    text-align: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .majini-toggle-thumb,
+    .majini-toggle-dot {
+      transition: none;
+    }
+    .majini-toggle-item:active .majini-toggle-dot {
+      transform: none;
+    }
+  }
+}
