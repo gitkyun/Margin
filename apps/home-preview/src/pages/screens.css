@@ -395,29 +395,6 @@
     color: var(--text-secondary);
     letter-spacing: var(--typography-label2-letterSpacing);
   }
-  .roadmap-diagram {
-    height: min(64dvh, 560px);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    overflow: hidden;
-    background: var(--surface-muted);
-    position: relative;
-  }
-  .roadmap-diagram > p {
-    position: absolute;
-    left: 12px;
-    bottom: 10px;
-    margin: 0;
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    color: var(--text-secondary);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-8);
-    padding: 4px 8px;
-    z-index: var(--z-sticky);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
 
   /* ── 시간 조율 ────────────────────────────────────────── */
   .schedule-option-input {
@@ -543,6 +520,91 @@
     padding-left: 30px;
   }
   .poll-option > [data-slot="button"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* 추천 시간(D-DS-22): 토스 일정 조율 목업처럼 가장 좋은 시간을 옅은 파랑 카드로 먼저 보여 줘요. */
+  .poll-picks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    margin-bottom: var(--spacing-16);
+  }
+  .poll-picks-head h2 {
+    margin: 0;
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    font-weight: 700;
+  }
+  .poll-picks-head p {
+    margin: var(--spacing-2) 0 0;
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    color: var(--text-secondary);
+  }
+  .poll-picks-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .poll-pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-8) var(--spacing-16);
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--surface);
+  }
+  .poll-pick.is-top {
+    border-color: transparent;
+    background: rgba(var(--semantic-foreground-brand-primary-rgb), var(--opacity-12));
+  }
+  .poll-pick-when {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .poll-pick-when strong {
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    font-weight: 700;
+  }
+  .poll-pick.is-top .poll-pick-when strong {
+    color: var(--semantic-foreground-brand-primary);
+  }
+  .poll-pick-when span {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .poll-pick-who {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-6) var(--spacing-8);
+  }
+  .poll-pick-missing {
+    min-width: 0;
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    color: var(--text-secondary);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .poll-pick > [data-slot="button"] {
     grid-column: 2;
     grid-row: 1;
   }

@@ -305,12 +305,12 @@
 ## 연구 만들기·서비스 소개 (`/r/new` · `pages/OnboardingPage.tsx`)
 - [ ] SH-248 "내 연구로 돌아가기"(상단) — 연구가 하나라도 있을 때만 보임, `/r` (`OnboardingPage.tsx:326`)
 - [ ] SH-249 서비스 소개 표시 조건 — 연구가 없고 아직 안 본 사람, 또는 `?intro=1`; 끝나면 다시 안 뜸(브라우저 저장) (`OnboardingPage.tsx:149`)
-- [ ] SH-250 소개 단계 막대(aria "{number}단계 · 지난/지금/다음 단계") — 누르면 그 장으로, 자동 넘김 남은 시간 표시 (`StepMeter.tsx:49`, `ServiceIntro.tsx:107`)
-- [ ] SH-251 "자동 넘김 멈추기"/"자동 넘김 켜기" — 소개 자동 넘김 토글(마지막 장에서는 숨김); 동작 줄이기 설정이면 처음부터 꺼짐 (`ServiceIntro.tsx:116`)
-- [ ] SH-252 둘째 장 흐름 단계 "미팅"·"피드백"·"할 일"·"수정 결과"·"검토 요청" — 누르기/초점 시 그 단계 장면, 그 장 자동 넘김 멈춤; 마우스 올리는 동안 일시 정지(hover) (`ServiceIntro.tsx:171`)
-- [ ] SH-253 "다음"/(마지막 장) "연구 만들기" — 다음 장, 마지막은 질문 화면으로 (`ServiceIntro.tsx:213`)
-- [ ] SH-254 "이전" — 앞 장 (`ServiceIntro.tsx:222`)
-- [ ] SH-255 "소개 건너뛰기" — 바로 질문 화면, 주소의 `intro=1` 제거 (`ServiceIntro.tsx:231`, `OnboardingPage.tsx:165`)
+- [ ] SH-250 주요 기능 둘러보기 진행 막대 6칸(aria "{current} / {total}. {이름}", 지금 칸 aria-current) — 누르면 그 장면으로, 자동 넘김 남은 시간이 지금 칸에 참 (`FeatureTour.tsx`)
+- [ ] SH-251 "자동 넘김 멈추기"/"자동 넘김 켜기" — 자동 넘김 토글(마지막 장면에서는 숨김); 동작 줄이기 설정이면 처음부터 꺼짐; 예시 화면·막대를 가리키거나 키보드 초점이 조작 요소에 있으면 멈춤 (`FeatureTour.tsx`)
+- [ ] SH-252 장면 이동 — ←/→ 키(보조 키와 함께면 무시), 손가락으로 옆으로 밀기(마우스 끌기는 무시) (`FeatureTour.tsx`)
+- [ ] SH-253 "다음"/(마지막 장면) "첫 연구 만들기"(연구가 있으면 "새 연구 만들기") — 다음 장면, 마지막은 질문 화면으로 (`FeatureTour.tsx`)
+- [ ] SH-254 "이전" — 앞 장면; 할 일 장면의 예시 체크 칸은 눌러 볼 수 있음 (`FeatureTour.tsx`)
+- [ ] SH-255 "소개 건너뛰기" — 바로 질문 화면, 주소의 `intro=1` 제거 (`FeatureTour.tsx`, `OnboardingPage.tsx`)
 - [ ] SH-256 질문 단계 막대(4개, aria=질문) — 앞으로 건너뛰면 이름 필수 검사·지난 질문은 '나중에'로 채움, 뒤로는 바로 (`OnboardingPage.tsx:386`)
 - [ ] SH-257 답한 내용 요약 줄 "고치기" — 누르면 그 질문으로 돌아감 (`OnboardingPage.tsx:359`)
 - [ ] SH-258 1/4 "연구 이름"(필수, 120자) — 비우고 "계속" 시 "연구 이름을 입력해 주세요."·초점 이동 (`OnboardingPage.tsx:425`)
@@ -406,7 +406,7 @@
 - [ ] SH-338 연구 카드 우클릭·터치 길게 누르기 메뉴 (`ResearchCardMenu.tsx:29`)
 - [ ] SH-339 옆 창 너비 끌기·두 번 누르기·←→/Home (`PanelResizer.tsx:113`)
 - [ ] SH-340 휴대폰 뒤로 가기로 층 닫기 (`WorkspaceShell.tsx:475`)
-- [ ] SH-341 마우스 올림 전용 — 상단 메뉴 미리보기 말풍선, 찾기·알림·레일 말풍선, 소개 흐름 단계 일시정지 (`TopBar.tsx:88`, `ServiceIntro.tsx:185`)
+- [ ] SH-341 마우스 올림 전용 — 상단 메뉴 미리보기 말풍선, 찾기·알림·레일 말풍선, 주요 기능 둘러보기 예시 화면 일시정지 (`TopBar.tsx:88`, `FeatureTour.tsx`)
 
 ## 이 묶음에서 다룬 .tsx 파일
 - `apps/home-preview/src/RmsApp.tsx`
@@ -447,10 +447,8 @@
 - `apps/home-preview/src/pages/settings/UsageMeters.tsx`
 - `apps/home-preview/src/pages/AuthPages.tsx` (ResearchSelectPage만, LoginPage 제외)
 - `apps/home-preview/src/pages/OnboardingPage.tsx`
-- `apps/home-preview/src/components/onboarding/ServiceIntro.tsx`
-- `apps/home-preview/src/components/onboarding/IntroStage.tsx` (조작 없음, 장면만)
+- `apps/home-preview/src/components/onboarding/FeatureTour.tsx`
 - `apps/home-preview/src/components/onboarding/HomePreview.tsx` (조작 없음, 미리보기만)
-- `apps/home-preview/src/components/onboarding/StepMeter.tsx`
 - `apps/home-preview/src/components/onboarding/AutoHeight.tsx` (조작 없음, 높이 애니메이션)
 - `apps/home-preview/src/pages/InvitePages.tsx`
 - `apps/home-preview/src/pages/JoinPage.tsx`

@@ -6,7 +6,6 @@
   "--_x": "components/ui/segmented.tsx (style)",
   "--accordion-panel-height": "Base UI Accordion",
   "--anchor-width": "Base UI 위치 잡기(Popover·Menu·Select)",
-  "--auto-ms": "components/onboarding/ServiceIntro.tsx (style)",
   "--available-height": "Base UI 위치 잡기(Popover·Menu·Select)",
   "--cloud-sky-bottom": "components/marketing/CloudShader.tsx (style)",
   "--cloud-sky-top": "components/marketing/CloudShader.tsx (style)",
