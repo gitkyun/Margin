@@ -125,7 +125,8 @@ export function OnboardingPage() {
   const solo = look === 1 || look === 3;
   // 2는 미리보기를 확대하지 않고 전체를 또렷하게 보여 줍니다.
   const zooms = look === 0;
-  const { data, user, save, saveResearch, loading, error } = useWorkspace();
+  const { data, user, save, saveResearch, loading, loaded, error } =
+    useWorkspace();
   const navigate = useNavigate();
   const today = seoulToday();
   const researchId = useRef(uid());
@@ -182,12 +183,15 @@ export function OnboardingPage() {
       forced: params.get("intro") === "1",
       loadFailed: Boolean(error),
     });
+  // 연결이 끊겨 불러오기가 '대기'에 머물면 loading도 error도 없이 빈 목록만 있어요. 실제 목록을 받았거나
+  // 불러오기에 실패했을 때만 정합니다(연결이 돌아오면 목록이 와서 그때 정해요).
+  const settled = (loaded ?? !loading) || Boolean(error);
   const [intro, setIntro] = useState<boolean | null>(() =>
-    params.get("intro") === "1" || isIntroSeen() || !loading
+    params.get("intro") === "1" || isIntroSeen() || settled
       ? decideIntro()
       : null,
   );
-  if (intro === null && !loading) setIntro(decideIntro());
+  if (intro === null && settled) setIntro(decideIntro());
   const questions = STEPS[step];
   const asks = (question: Question) => questions.includes(question);
   const lastStep = step === STEPS.length - 1;
