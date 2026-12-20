@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   saveResearch: vi.fn(),
   error: vi.fn(),
   researches: [] as { id: string }[],
+  loading: false,
 }));
 vi.mock("@/lib/workspace", () => ({
   useWorkspace: () => ({
@@ -25,6 +26,7 @@ vi.mock("@/lib/workspace", () => ({
     user: { id: "onboarding-user" },
     save: mocks.save,
     saveResearch: mocks.saveResearch,
+    loading: mocks.loading,
   }),
 }));
 vi.mock("sonner", () => ({ toast: { error: mocks.error } }));
@@ -42,6 +44,68 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   mocks.researches.length = 0;
+  mocks.loading = false;
+  localStorage.clear();
+});
+
+function onboardingTree(path = "/r/new") {
+  return h(ThemeProvider, null,
+      h(MemoryRouter, { initialEntries: [path] },
+        h(Routes, null,
+          h(Route, { path: "/r/new", element: h(OnboardingPage) }),
+          h(Route, { path: "/r/:id", element: h("div", null, "연구 홈") }),
+        ),
+      ),
+    );
+}
+
+function renderOnboarding(path = "/r/new") {
+  return render(onboardingTree(path));
+}
+
+describe("처음 시작할 때 주요 기능 둘러보기(D-PRD-28)", () => {
+  it("연구가 없는 사람에게 한 번 보여 주고, 건너뛰면 연구 만들기 질문으로 간다", () => {
+    renderOnboarding();
+    expect(screen.getByRole("heading", { name: "미팅을 녹음하면 받아쓴 글이 남아요" })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: /연구 이름/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "소개 건너뛰기" }));
+    expect(screen.getByRole("textbox", { name: /연구 이름/ })).toBeTruthy();
+    expect(localStorage.getItem("margin-intro-seen")).toBe("true");
+    cleanup();
+    // 같은 브라우저에서 다시 오면 바로 질문부터 봐요.
+    renderOnboarding();
+    expect(screen.getByRole("textbox", { name: /연구 이름/ })).toBeTruthy();
+  });
+
+  it("연구 목록을 읽는 동안에는 정하지 않고, 다 읽은 뒤 연구가 있으면 보여 주지 않는다", () => {
+    mocks.loading = true;
+    const view = renderOnboarding();
+    expect(screen.queryByText("주요 기능 1 / 6")).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /연구 이름/ })).toBeNull();
+    mocks.loading = false;
+    mocks.researches.push({ id: "r1" });
+    view.rerender(onboardingTree());
+    expect(screen.queryByText("주요 기능 1 / 6")).toBeNull();
+    expect(screen.getByRole("textbox", { name: /연구 이름/ })).toBeTruthy();
+  });
+
+  it("연구 목록을 다 읽었는데 연구가 없으면 그때 보여 준다", () => {
+    mocks.loading = true;
+    const view = renderOnboarding();
+    mocks.loading = false;
+    view.rerender(onboardingTree());
+    expect(screen.getByText("주요 기능 1 / 6")).toBeTruthy();
+  });
+
+  it("이미 연구가 있으면 저절로 보여 주지 않고, 사용 안내에서 다시 볼 수 있다", () => {
+    mocks.researches.push({ id: "r1" });
+    renderOnboarding();
+    expect(screen.getByRole("textbox", { name: /연구 이름/ })).toBeTruthy();
+    cleanup();
+    renderOnboarding("/r/new?intro=1");
+    expect(screen.getByRole("link", { name: "내 연구로 돌아가기" })).toBeTruthy();
+    expect(screen.getByText("주요 기능 1 / 6")).toBeTruthy();
+  });
 });
 
 it("retries the same phase and first meeting when their save responses are lost", async () => {
@@ -54,16 +118,9 @@ it("retries the same phase and first meeting when their save responses are lost"
     return value;
   });
 
-  render(
-    h(ThemeProvider, null,
-      h(MemoryRouter, { initialEntries: ["/r/new"] },
-        h(Routes, null,
-          h(Route, { path: "/r/new", element: h(OnboardingPage) }),
-          h(Route, { path: "/r/:id", element: h("div", null, "연구 홈") }),
-        ),
-      ),
-    ),
-  );
+  // 주요 기능 둘러보기는 따로 확인해요(아래). 여기서는 이미 본 사람으로 바로 질문부터 봐요.
+  localStorage.setItem("margin-intro-seen", "true");
+  renderOnboarding();
   fireEvent.change(screen.getByRole("textbox", { name: /연구 이름/ }), {
     target: { value: "다시 시도하는 연구" },
   });
