@@ -50,6 +50,7 @@ import {
   WEEKS_PER_MONTH_GUIDE,
   type AICredits,
   type UsageReading,
+  usageBlocked,
 } from "@/lib/ai-usage";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { AdvisorSettings } from "./settings/AdvisorSettings";
@@ -126,22 +127,26 @@ function meterOf(name: string, reading: UsageReading) {
 }
 
 function MonthBar({ credits, reading }: { credits: AICredits; reading: UsageReading }) {
-  // 월 한도를 다 썼어도 추가로 받은 사용량으로 계속 쓰는 중이면 막힌 것이 아니라 주의 색으로 둡니다.
+  // 월 한도를 다 썼어도 추가로 받은 사용량으로 계속 쓰는 중이면 막힌 것이 아니라 주의(진한 글자)로 둡니다.
   const extra = reading.tone === "full" && credits.balance > 0;
+  // 정산 기준으로는 남았어도 진행 중인 요청이 남은 한도를 잡고 있어 지금은 보낼 수 없을 때(잔액 기준).
+  const held = reading.tone !== "full" && usageBlocked(credits);
   return (
     <UsageMeter
       label={t("이번 달")}
       {...meterOf(t("이번 달 AI 사용량"), reading)}
-      tone={extra ? "caution" : reading.tone}
+      tone={extra || held ? "caution" : reading.tone}
       detail={detailOf(reading)}
       hint={
         reading.tone === "full"
           ? extra
             ? t("이번 달 한도를 다 써서 추가로 받은 사용량을 쓰고 있어요.")
             : t("이번 달 한도를 다 썼어요. 초기화되면 다시 쓸 수 있어요.")
-          : reading.tone === "caution"
-            ? t("한도에 가까워요. 답변 깊이를 낮추면 사용량이 줄어요.")
-            : undefined
+          : held
+            ? t("남은 한도가 진행 중인 요청에 잡혀 있어요. 요청이 정리되면 다시 쓸 수 있어요.")
+            : reading.tone === "caution"
+              ? t("한도에 가까워요. 답변 깊이를 낮추면 사용량이 줄어요.")
+              : undefined
       }
     />
   );

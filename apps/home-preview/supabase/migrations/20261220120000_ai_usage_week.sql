@@ -3,8 +3,8 @@
 -- 월 한도 규칙은 그대로이고, 주간 제한은 만들지 않습니다(주간 막대는 월 한도 ÷ 4를 기준으로 한 안내).
 --
 -- rms_ai_credit_summary가 돌려주는 값에 다섯을 더합니다. rms_ai_usage()가 이 함수를 그대로 부르므로 브라우저에도 같이 갑니다.
---  * monthlyReserved: 예약 중 월 기본분에서 잡은 몫. 기존 reserved는 추가 지급분 예약까지 합친 값이라
---    월 막대(used + monthlyReserved) / allowance에는 이 값을 씁니다.
+--  * monthlyReserved: 예약 중 월 기본분에서 잡은 몫(기존 reserved는 추가 지급분 예약까지 합친 값).
+--    월 막대는 정산한 값(used)만 쓰고, 이 값은 진행 중인 요청이 있는지 알리는 데만 씁니다.
 --  * weekStart: 이번 주 시작(UTC 월요일 0시 = 한국 시간 월요일 오전 9시). 월 초기화(매월 1일 UTC)와 같은 시각에 맞춥니다.
 --    weekResetsAt: 다음 주 시작(weekStart + 7일).
 --  * weekUsed: 이번 주에 시작한 실행 중 정산한 금액(반환한 실행은 0). 사용량은 정산한 값만 보이므로(AGENTS.md)

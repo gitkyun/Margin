@@ -7,6 +7,7 @@ import {
   runCreditUsage,
   usageResetText,
   useAIUsage,
+  usageBlocked,
 } from "@/lib/ai-usage";
 import { t } from "@/lib/i18n";
 import { ModelLogo } from "./ModelLogo";
@@ -95,7 +96,8 @@ export function AIComposerBanner({
 
 /**
  * 입력창 아래 한 줄: 이번 달 남은 비율과 방금 보낸 요청의 크기(월 한도 대비 %, D-PRD-29).
- * 80% 넘게 쓰면 주의 색과 짧은 안내, 다 쓰면 초기화 시각을 함께 보여 줘요.
+ * 80% 넘게 쓰면 진한 글자와 짧은 안내, 다 쓰면 초기화 시각을 함께 보여 줘요.
+ * 진행 중인 요청이 남은 한도를 잡고 있어 서버가 막으면 '남음' 대신 그렇게 알려요(잔액 기준).
  */
 export function AIComposerUsage({
   runId,
@@ -114,10 +116,12 @@ export function AIComposerUsage({
   const request =
     used === undefined ? undefined : requestShareLabel(used, credits?.allowance);
   // 입력창 아래는 좁아서, 다 썼을 때는 '한도를 다 썼어요 · 1월 1일 09:00에 초기화'처럼 짧게 둡니다.
-  const exhausted = month?.tone === "full" && credits!.balance <= 0;
+  const blocked = usageBlocked(credits);
+  const exhausted = month?.tone === "full" && blocked;
+  const held = blocked && !!month && month.tone !== "full";
   const note = exhausted
     ? usageResetText(month.resetsAt, { compact: true })
-    : month?.tone === "caution"
+    : !held && month?.tone === "caution"
       ? t("한도에 가까워요")
       : undefined;
   return (
@@ -126,7 +130,9 @@ export function AIComposerUsage({
         <span
           className="composer-usage-month"
           data-tone={
-            month?.tone === "full" && !exhausted ? "caution" : month?.tone
+            held || (month?.tone === "full" && !exhausted)
+              ? "caution"
+              : month?.tone
           }
         >
           {credits

@@ -308,6 +308,19 @@ describe("입력창 아래 한 줄: 이번 달 남은 비율", () => {
     expect(caution.getAttribute("data-tone")).toBe("caution");
   });
 
+  it("정산 기준으로는 남았어도 진행 중인 요청이 남은 한도를 잡아 서버가 막으면 '남음' 대신 그렇게 알린다", () => {
+    // 정산 19000(95%) + 진행 중 예약 1000 → 잔액 0. 서버는 새 요청을 거절한다.
+    const held = line({ ...base, used: 19000, monthlyReserved: 1000, reserved: 1000, balance: 0 });
+    expect(held.textContent).toBe("남은 한도가 진행 중인 요청에 잡혀 있어요");
+    expect(held.getAttribute("data-tone")).toBe("caution");
+    cleanup();
+    show({ ...base, used: 19000, monthlyReserved: 1000, reserved: 1000, balance: 0 });
+    expect(screen.getByText("95% 사용")).toBeTruthy();
+    expect(
+      screen.getByText("남은 한도가 진행 중인 요청에 잡혀 있어요. 요청이 정리되면 다시 쓸 수 있어요."),
+    ).toBeTruthy();
+  });
+
   it("다 쓰면 좁은 자리에 맞게 짧게, 초기화 시각(요일 없이)과 함께 알린다", () => {
     const full = line({ ...base, used: 20000, monthlyReserved: 0, reserved: 0, balance: 0 });
     expect(full.textContent).toMatch(/^한도를 다 썼어요 · 1월 1일 09:00에 초기화$/);

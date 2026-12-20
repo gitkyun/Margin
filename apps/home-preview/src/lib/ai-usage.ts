@@ -150,7 +150,7 @@ export function usageResetText(
   return when ? t("{when}에 초기화", { when }) : undefined;
 }
 
-/** 이번 요청이 월 한도에서 차지한 크기: '이번 요청 1% 미만'. 한도를 모르면 서버와 같은 월 한도로 셉니다. */
+/** 이번 요청이 월 한도에서 차지한 크기: '이번 요청 1% 미만'. 서버 한도를 모르면 만들지 않아요. */
 export function requestShareLabel(
   used: number,
   /** 서버가 준 월 한도. 모르면 비율을 만들지 않아요(앱에 적어 둔 값으로 나누지 않음). */
@@ -163,7 +163,18 @@ export function requestShareLabel(
     : t("이번 요청 {share}", { share: shareText(percent) });
 }
 
-/** 입력창 아래·작업 화면의 한 줄: 이번 달 남은 비율 */
+/**
+ * 지금 새 요청을 보낼 수 없는지: 서버의 잔액(정산 + 진행 중 예약을 뺀 값, 추가 지급분 포함)이 0 이하.
+ * 막대는 정산한 값만 보이지만, 보낼 수 있는지는 서버가 실제로 막는 기준(잔액)을 따라요(검수 #270 D5).
+ */
+export function usageBlocked(credits: AICredits | undefined): boolean {
+  return !!credits && finite(credits.balance) && credits.balance <= 0;
+}
+
+/**
+ * 입력창 아래·작업 화면의 한 줄: 이번 달 남은 비율(정산한 값 기준).
+ * 정산 기준으로는 남았어도 진행 중인 요청이 남은 한도를 잡고 있어 서버가 막으면 그렇게 알려요.
+ */
 export function monthRemainingLabel(credits: AICredits): string {
   const month = monthUsage(credits);
   if (!month) {
@@ -176,6 +187,7 @@ export function monthRemainingLabel(credits: AICredits): string {
     return finite(credits.balance) && credits.balance > 0
       ? t("이번 달 한도를 다 써서 추가 사용량을 쓰는 중")
       : t("이번 달 한도를 다 썼어요");
+  if (usageBlocked(credits)) return t("남은 한도가 진행 중인 요청에 잡혀 있어요");
   return left < 1
     ? t("이번 달 1% 미만 남음")
     : t("이번 달 {percent}% 남음", { percent: Math.floor(left) });
