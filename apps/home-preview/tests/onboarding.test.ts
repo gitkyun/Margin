@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   error: vi.fn(),
   researches: [] as { id: string }[],
   loading: false,
+  loadError: null as string | null,
 }));
 vi.mock("@/lib/workspace", () => ({
   useWorkspace: () => ({
@@ -27,6 +28,7 @@ vi.mock("@/lib/workspace", () => ({
     save: mocks.save,
     saveResearch: mocks.saveResearch,
     loading: mocks.loading,
+    error: mocks.loadError,
   }),
 }));
 vi.mock("sonner", () => ({ toast: { error: mocks.error } }));
@@ -45,6 +47,7 @@ afterEach(() => {
   vi.clearAllMocks();
   mocks.researches.length = 0;
   mocks.loading = false;
+  mocks.loadError = null;
   localStorage.clear();
 });
 
@@ -87,6 +90,19 @@ describe("처음 시작할 때 주요 기능 둘러보기(D-PRD-28)", () => {
     view.rerender(onboardingTree());
     expect(screen.queryByText("주요 기능 1 / 6")).toBeNull();
     expect(screen.getByRole("textbox", { name: /연구 이름/ })).toBeTruthy();
+  });
+
+  it("연구 목록을 불러오지 못했으면 빈 목록이어도 저절로 보여 주지 않는다", () => {
+    mocks.loadError = "연결이 불안정해요";
+    renderOnboarding();
+    expect(screen.queryByText("주요 기능 1 / 6")).toBeNull();
+    expect(screen.getByRole("textbox", { name: /연구 이름/ })).toBeTruthy();
+  });
+
+  it("불러오지 못했어도 사용 안내에서 다시 보기로 오면 보여 준다", () => {
+    mocks.loadError = "연결이 불안정해요";
+    renderOnboarding("/r/new?intro=1");
+    expect(screen.getByText("주요 기능 1 / 6")).toBeTruthy();
   });
 
   it("연구 목록을 다 읽었는데 연구가 없으면 그때 보여 준다", () => {

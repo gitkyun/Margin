@@ -39,6 +39,10 @@ describe("주요 기능 둘러보기를 보여 줄지", () => {
     expect(shouldShowIntro(base)).toBe(true);
     expect(shouldShowIntro({ ...base, seen: true })).toBe(false);
     expect(shouldShowIntro({ ...base, hasResearches: true })).toBe(false);
+    expect(shouldShowIntro({ ...base, loadFailed: true })).toBe(false);
+    expect(shouldShowIntro({ ...base, loadFailed: true, forced: true })).toBe(
+      true,
+    );
   });
 
   it("?intro=1로 들어오면 이미 봤어도 다시 보여 준다", () => {
