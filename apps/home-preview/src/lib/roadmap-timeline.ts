@@ -156,3 +156,41 @@ export function roadmapLayout<
     today: inRange ? middle(today) : null,
   };
 }
+
+/**
+ * 같은 줄의 표시가 서로 덮지 않게 가로 자리를 벌립니다(검수 #269 D1).
+ * `at`은 막대 칸 폭에 대한 비율(0~1), `width`는 그 칸의 px 폭, `gap`은 표시 하나가 차지하는 px(누를 자리),
+ * `edge`는 양 끝에서 띄울 px(누를 자리가 칸 밖으로 넘쳐 가로 스크롤이 생기지 않게).
+ * 가까운 표시끼리 묶어 묶음의 가운데가 원래 날짜들의 가운데에 오게 해요. 순서는 날짜 순서 그대로이고,
+ * 돌려주는 값은 입력과 같은 순서의 비율이에요. 폭을 모르면(0) 그대로 둬요.
+ */
+export function spreadMarkers(
+  at: readonly number[],
+  width: number,
+  gap: number,
+  edge = 0,
+): number[] {
+  if (!(width > 0) || at.length === 0) return [...at];
+  const order = at.map((_, i) => i).sort((a, b) => at[a] - at[b]);
+  // 묶음의 첫 자리 = 평균(원래 자리 − k·gap)을 칸 안으로 맞춘 값. sum은 그 평균의 합.
+  const groups: { sum: number; n: number }[] = [];
+  const start = ({ sum, n }: { sum: number; n: number }) =>
+    Math.max(edge, Math.min(sum / n, width - edge - (n - 1) * gap));
+  order.forEach((i) => {
+    groups.push({ sum: at[i] * width, n: 1 });
+    while (groups.length > 1) {
+      const b = groups[groups.length - 1];
+      const a = groups[groups.length - 2];
+      if (start(a) + a.n * gap <= start(b) + 0.01) break;
+      groups.splice(-2, 2, { sum: a.sum + b.sum - b.n * a.n * gap, n: a.n + b.n });
+    }
+  });
+  const placed = groups.flatMap((g) =>
+    Array.from({ length: g.n }, (_, k) => start(g) + k * gap),
+  );
+  const out = new Array<number>(at.length);
+  order.forEach((i, k) => {
+    out[i] = placed[k] / width;
+  });
+  return out;
+}

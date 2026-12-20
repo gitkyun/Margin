@@ -73,7 +73,7 @@
     display: grid;
     flex: 1 0 0;
     grid-template-rows:
-      var(--typography-caption2-lineHeight)
+      var(--typography-caption1-lineHeight)
       var(--typography-caption1-lineHeight);
     align-content: start;
     min-width: 0;
@@ -91,9 +91,9 @@
   .roadmap-month-year {
     grid-row: 1;
     color: var(--text-tertiary);
-    font-size: var(--typography-caption2-fontSize);
-    line-height: var(--typography-caption2-lineHeight);
-    letter-spacing: var(--typography-caption2-letterSpacing);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .roadmap-today-pill {
     position: absolute;
@@ -103,10 +103,10 @@
     border-radius: var(--radius-full);
     background: var(--today-fill);
     color: var(--today-text);
-    font-size: var(--typography-caption2-fontSize);
+    font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
-    line-height: var(--typography-caption2-lineHeight);
-    letter-spacing: var(--typography-caption2-letterSpacing);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
     white-space: nowrap;
     transform: translate(-50%, 50%);
   }
@@ -392,6 +392,11 @@
     .roadmap-row:last-child > .roadmap-label {
       padding-bottom: var(--spacing-4);
     }
+    /* 손가락으로 누르는 자리는 40×40(DR-AFF-01). 마름모 그림 크기는 그대로예요. */
+    .roadmap-marker {
+      width: var(--spacing-40);
+      height: var(--spacing-40);
+    }
   }
 
   /* ── 주요 목표 목록 ─────────────────────────────────────
@@ -404,7 +409,7 @@
     list-style: none;
   }
   .milestone-row {
-    margin-inline: calc(-1 * var(--spacing-10));
+    margin-inline: calc(-1 * var(--spacing-12));
   }
   .milestone-row-body {
     display: grid;
@@ -414,7 +419,7 @@
     width: 100%;
     min-height: 48px;
     margin: 0;
-    padding: var(--spacing-10);
+    padding: var(--spacing-8) var(--spacing-12);
     border: 0;
     border-radius: var(--radius-8);
     background: none;

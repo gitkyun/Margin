@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   barProgress,
+  spreadMarkers,
   compactMonthStep,
   roadmapLayout,
 } from "./roadmap-timeline";
@@ -128,5 +129,38 @@ describe("barProgress", () => {
     expect(barProgress("2026-12-01", "2026-12-10", "2026-12-05")).toBeCloseTo(
       4.5 / 10,
     );
+  });
+});
+
+describe("spreadMarkers", () => {
+  const px = (at: number[], width: number) => at.map((a) => Math.round(a * width));
+
+  it("멀리 떨어진 표시는 그대로 두고, 폭을 모르면 손대지 않는다", () => {
+    expect(px(spreadMarkers([0.1, 0.5, 0.9], 1000, 26), 1000)).toEqual([100, 500, 900]);
+    expect(spreadMarkers([0.5, 0.5], 0, 26)).toEqual([0.5, 0.5]);
+  });
+
+  it("하루 차이로 겹치는 두 표시는 원래 가운데를 기준으로 누를 자리만큼 벌린다", () => {
+    const [a, b] = spreadMarkers([0.5, 0.505], 1000, 26).map((v) => v * 1000);
+    expect(b - a).toBeCloseTo(26);
+    expect((a + b) / 2).toBeCloseTo(502.5);
+  });
+
+  it("셋 이상이 몰려도 날짜 순서를 지키고 입력 순서대로 돌려준다", () => {
+    const out = px(spreadMarkers([0.51, 0.5, 0.52], 390, 40), 390);
+    const sorted = [out[1], out[0], out[2]];
+    expect(sorted[1] - sorted[0]).toBe(40);
+    expect(sorted[2] - sorted[1]).toBe(40);
+  });
+
+  it("벌린 묶음이 앞 묶음과 다시 겹치면 하나로 합친다", () => {
+    const out = px(spreadMarkers([0.1, 0.12, 0.15, 0.16], 300, 30), 300);
+    for (let i = 1; i < out.length; i++) expect(out[i] - out[i - 1]).toBeGreaterThanOrEqual(30);
+  });
+
+  it("양 끝에서는 칸 안(edge)으로 들여 둔다", () => {
+    expect(px(spreadMarkers([0, 1], 300, 40, 4), 300)).toEqual([4, 296]);
+    const [a, b] = px(spreadMarkers([0.995, 1], 300, 40, 4), 300);
+    expect([a, b]).toEqual([256, 296]);
   });
 });

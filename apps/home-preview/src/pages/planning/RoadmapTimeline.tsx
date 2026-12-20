@@ -1,5 +1,5 @@
 import { dateLocale, t } from "@/lib/i18n";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Press } from "@/components/ui/press";
 import { Hint } from "@/components/ui/hint";
 import { Icon } from "@/components/icons";
@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/domain";
 import { todayKey } from "@/lib/roadmap-plan";
 import {
   roadmapLayout,
+  spreadMarkers,
   type PlacedMarker,
   type RoadmapBarInput,
   type RoadmapMarkerInput,
@@ -31,6 +32,51 @@ interface RoadmapTimelineProps {
 }
 
 const percent = (value: number) => `${(value * 100).toFixed(3)}%`;
+
+/** 막대 칸의 폭과 표시 하나의 누를 자리(px)를 재요. 표시를 벌리는 데 써요(검수 #269 D1). */
+function useTrackMetrics(watch: unknown) {
+  const body = useRef<HTMLDivElement>(null);
+  const [metrics, setMetrics] = useState({ width: 0, gap: 0, edge: 0 });
+  useEffect(() => {
+    const track = body.current?.querySelector<HTMLElement>(".roadmap-track");
+    if (!track || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const marker = body.current?.querySelector<HTMLElement>(".roadmap-marker");
+      const gap = marker ? marker.offsetWidth + 2 : 0;
+      const inset = parseFloat(getComputedStyle(track).marginLeft) || 0;
+      const next = {
+        width: track.clientWidth,
+        gap,
+        edge: Math.max(0, gap / 2 - inset),
+      };
+      setMetrics((prev) =>
+        prev.width === next.width && prev.gap === next.gap && prev.edge === next.edge
+          ? prev
+          : next,
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    measure();
+    return () => observer.disconnect();
+  }, [watch]);
+  return { body, ...metrics };
+}
+
+/** 같은 줄 표시가 서로 덮지 않게 자리를 벌린 사본 */
+function spread<M>(
+  list: PlacedMarker<M>[],
+  { width, gap, edge }: { width: number; gap: number; edge: number },
+): PlacedMarker<M>[] {
+  if (!gap) return list;
+  const at = spreadMarkers(
+    list.map((placed) => placed.at),
+    width,
+    gap,
+    edge,
+  );
+  return list.map((placed, i) => ({ ...placed, at: at[i] }));
+}
 const shortDate = (date: string) =>
   formatDate(date, { month: "long", day: "numeric" });
 
@@ -100,6 +146,7 @@ export function RoadmapTimeline({
   onOpenMarker,
 }: RoadmapTimelineProps) {
   const layout = roadmapLayout(bars, markers, today);
+  const track = useTrackMetrics(layout ? layout.rows.length + layout.loose.length : 0);
   if (!layout) return null;
   const { months, rows, loose } = layout;
   const format = (
@@ -162,7 +209,7 @@ export function RoadmapTimeline({
             {t("오늘 · {date}", { date: formatDate(today) })}
           </p>
         )}
-        <div className="roadmap-body">
+        <div className="roadmap-body" ref={track.body}>
           <div className="roadmap-layer roadmap-grid" aria-hidden="true">
             {months.map((m) => (
               <span
@@ -180,7 +227,7 @@ export function RoadmapTimeline({
                   <span className="roadmap-label-meta">{looseMeta}</span>
                 </div>
                 <div className="roadmap-track">
-                  {loose.map((placed) => (
+                  {spread(loose, track).map((placed) => (
                     <Marker
                       key={placed.marker.id}
                       placed={placed}
@@ -239,7 +286,7 @@ export function RoadmapTimeline({
                     >
                       {tone === "done" && <Icon name="check" size={16} />}
                     </span>
-                    {points.map((placed) => (
+                    {spread(points, track).map((placed) => (
                       <Marker
                         key={placed.marker.id}
                         placed={placed}
