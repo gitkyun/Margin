@@ -168,7 +168,6 @@ Kokonut은 [도입 매핑표](kokonut-map.md)와 [원본 매니페스트](kokonu
 | sonner | 외부 | 59 | Empty & Toast에 직접 | 공용 부품 | 문서화 · `/design-system.html#/components/external-libraries` · 공용 실행 결과 알림. |
 | motion | 외부 | 30 | 움직임 파운데이션에서 규칙 설명 | 내부 구현 | 표로만 기록 · `/design-system.html#/components/external-libraries` · 시작 화면·목록 행·연구 도우미 전환. |
 | @fullcalendar/react | 외부 | 1 | 없음 | 화면 전용 | 표로만 기록 · `/design-system.html#/components/external-libraries` · 연구 일정 달력. |
-| @xyflow/react | 외부 | 1 | 없음 | 화면 전용 | 표로만 기록 · `/design-system.html#/components/external-libraries` · 연구 로드맵의 노드·연결선. |
 | voice-glow | 외부 | 1 | 미팅 기록 패턴에 간접 | 내부 구현 | 표로만 기록 · `/design-system.html#/components/external-libraries` · 음성 입력 감지. |
 | react-compare-slider | 외부 | 1 | 원고 버전 패턴에 견본 | 화면 전용 | 문서화 · `/design-system.html#/components/external-libraries` · 원고 버전 비교 손잡이. |
 | cmdk | 외부 | 2 | 명령 팔레트 패턴에 간접 | 내부 구현 | 표로만 기록 · `/design-system.html#/components/external-libraries` · 명령 팔레트와 Compact Combobox. |
