@@ -1194,7 +1194,6 @@ export function PollPage() {
                 </div>
                 {canConfirm && (
                   <Button
-                    size="sm"
                     variant={index === 0 ? "default" : "outline"}
                     disabled={busy}
                     onClick={() =>

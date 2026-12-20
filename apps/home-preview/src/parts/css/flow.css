@@ -342,7 +342,15 @@ button[role="gridcell"][data-date][aria-current="date"][aria-selected="true"] {
 }
 :root .rms-calendar.rms-cal-soft .rms-cal-day .rms-ev.is-meeting .rms-list-title {
   order: -1;
+  /* 휴대폰 목록 보기 규칙(montage.css의 flex: 1 1 0 · 세 줄 자르기)이 세로 배치에서 높이를 0으로 만들지 않게,
+     달력 칸 안에서는 한 줄 말줄임으로 둡니다(검수 #265 D1). */
+  flex: none;
+  display: block;
+  width: 100%;
   max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 :root .rms-calendar.rms-cal-soft .rms-cal-day .rms-ev.is-meeting .rms-list-time {
   color: var(--ev-text);
