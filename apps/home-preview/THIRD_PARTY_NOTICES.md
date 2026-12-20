@@ -44,4 +44,4 @@ PDF.js 배포의 CMap·표준 글꼴·WASM 보조 파일은 `public/pdfjs/`에 �
 ## 2026-12-20 마진이 캐릭터 셰이더
 
 - **Hash without Sine** (`h31` 난수 한 줄) · Copyright (c) 2014 David Hoskins · MIT License · https://www.shadertoy.com/view/4djSRW · `src/components/brand/majini-engine.ts`의 셰이더에서 그대로 쓴다. MIT 전문은 `public/licenses/Majini-shader-MIT.txt`에 보존한다.
-- **Inigo Quilez의 거리 함수 공식** (`ell` 타원체 거리, `smin` 매끄러운 합치기) · Inigo Quilez · MIT(저자 홈페이지 https://iquilezles.org/ 의 고지: 이 사이트와 Shadertoy 계정에서 알고리즘을 구현한 코드는 MIT) · 공식 출처 https://iquilezles.org/articles/distfunctions/ · https://iquilezles.org/articles/smin/ · 같은 셰이더에서 공식을 옮겨 썼다. 전문은 같은 파일에 함께 둔다.
+- **Inigo Quilez의 거리 함수 공식** (`ell` 타원체 거리, `smin` 매끄러운 합치기) · Inigo Quilez · MIT(저자 글 목록 https://iquilezles.org/articles/ 의 고지: 글에 실린 기술 코드 조각은 MIT) · 공식 출처 https://iquilezles.org/articles/distfunctions/ · https://iquilezles.org/articles/smin/ · 같은 셰이더에서 공식을 옮겨 썼다. 전문은 같은 파일에 함께 둔다.
