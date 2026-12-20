@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   barProgress,
+  placeMarkers,
   spreadMarkers,
   compactMonthStep,
   roadmapLayout,
@@ -162,5 +163,37 @@ describe("spreadMarkers", () => {
     expect(px(spreadMarkers([0, 1], 300, 40, 4), 300)).toEqual([4, 296]);
     const [a, b] = px(spreadMarkers([0.995, 1], 300, 40, 4), 300);
     expect([a, b]).toEqual([256, 296]);
+  });
+});
+
+describe("placeMarkers", () => {
+  it("셋까지는 벌려 놓고, 넷 이상 몰리면 원래 날짜들의 가운데에 한 자리로 묶는다", () => {
+    const three = placeMarkers([0.5, 0.505, 0.51], 1000, 26);
+    expect(three.map((slot) => slot.members)).toEqual([[0], [1], [2]]);
+    const four = placeMarkers([0.5, 0.505, 0.51, 0.515, 0.9], 1000, 26);
+    expect(four).toHaveLength(2);
+    expect(four[0].members).toEqual([0, 1, 2, 3]);
+    expect(four[0].at).toBeCloseTo(0.5075);
+    expect(four[1]).toEqual({ members: [4], at: 0.9 });
+  });
+
+  it("좁은 칸에 여덟 개가 몰려도 칸 밖으로 넘치지 않는다", () => {
+    const slots = placeMarkers(
+      [0.4, 0.41, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47],
+      300,
+      40,
+      4,
+    );
+    expect(slots).toHaveLength(1);
+    expect(slots[0].members).toHaveLength(8);
+    expect(slots[0].at * 300).toBeGreaterThanOrEqual(4);
+    expect(slots[0].at * 300).toBeLessThanOrEqual(296);
+  });
+
+  it("폭을 모르면 하나씩 원래 자리에 둔다", () => {
+    expect(placeMarkers([0.2, 0.2], 0, 26)).toEqual([
+      { members: [0], at: 0.2 },
+      { members: [1], at: 0.2 },
+    ]);
   });
 });

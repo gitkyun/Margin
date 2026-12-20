@@ -2,12 +2,18 @@ import { dateLocale, t } from "@/lib/i18n";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Press } from "@/components/ui/press";
 import { Hint } from "@/components/ui/hint";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/icons";
 import { formatDate } from "@/lib/domain";
 import { todayKey } from "@/lib/roadmap-plan";
 import {
+  placeMarkers,
   roadmapLayout,
-  spreadMarkers,
   type PlacedMarker,
   type RoadmapBarInput,
   type RoadmapMarkerInput,
@@ -33,7 +39,10 @@ interface RoadmapTimelineProps {
 
 const percent = (value: number) => `${(value * 100).toFixed(3)}%`;
 
-/** 막대 칸의 폭과 표시 하나의 누를 자리(px)를 재요. 표시를 벌리는 데 써요(검수 #269 D1). */
+/**
+ * 막대 칸의 폭과 표시 하나의 누를 자리(px)를 재요. 표시를 벌리는 데 써요(검수 #269 D1).
+ * 칸 폭이 바뀌거나, 줄·표시 수가 바뀌면(`watch`) 다시 재요. 표시가 없다가 생겨도 그때 누를 자리를 재요.
+ */
 function useTrackMetrics(watch: unknown) {
   const body = useRef<HTMLDivElement>(null);
   const [metrics, setMetrics] = useState({ width: 0, gap: 0, edge: 0 });
@@ -41,8 +50,9 @@ function useTrackMetrics(watch: unknown) {
     const track = body.current?.querySelector<HTMLElement>(".roadmap-track");
     if (!track || typeof ResizeObserver === "undefined") return;
     const measure = () => {
+      // 표시는 정사각형이라 높이로 재요(여러 개를 묶은 자리는 옆으로 더 넓어요).
       const marker = body.current?.querySelector<HTMLElement>(".roadmap-marker");
-      const gap = marker ? marker.offsetWidth + 2 : 0;
+      const gap = marker ? marker.offsetHeight + 2 : 0;
       const inset = parseFloat(getComputedStyle(track).marginLeft) || 0;
       const next = {
         width: track.clientWidth,
@@ -63,19 +73,51 @@ function useTrackMetrics(watch: unknown) {
   return { body, ...metrics };
 }
 
-/** 같은 줄 표시가 서로 덮지 않게 자리를 벌린 사본 */
-function spread<M>(
+/** 같은 줄 표시를 겹치지 않게 놓은 자리들: 하나씩, 또는 너무 몰리면 여러 개를 한 자리로 */
+function slotsOf<M>(
   list: PlacedMarker<M>[],
   { width, gap, edge }: { width: number; gap: number; edge: number },
-): PlacedMarker<M>[] {
-  if (!gap) return list;
-  const at = spreadMarkers(
+): { key: string; at: number; members: PlacedMarker<M>[] }[] {
+  return placeMarkers(
     list.map((placed) => placed.at),
     width,
     gap,
     edge,
+  ).map((slot) => {
+    const members = slot.members.map((i) => list[i]);
+    return {
+      key: members.map((placed) => (placed.marker as { id: string }).id).join("+"),
+      at: slot.at,
+      members,
+    };
+  });
+}
+
+function MarkerSlots({
+  list,
+  track,
+  onOpen,
+}: {
+  list: PlacedMarker<TimelineMarker>[];
+  track: { width: number; gap: number; edge: number };
+  onOpen?(id: string): void;
+}) {
+  return slotsOf(list, track).map((slot) =>
+    slot.members.length === 1 ? (
+      <Marker
+        key={slot.key}
+        placed={{ ...slot.members[0], at: slot.at }}
+        onOpen={onOpen}
+      />
+    ) : (
+      <MarkerGroup
+        key={slot.key}
+        at={slot.at}
+        members={slot.members}
+        onOpen={onOpen}
+      />
+    ),
   );
-  return list.map((placed, i) => ({ ...placed, at: at[i] }));
 }
 const shortDate = (date: string) =>
   formatDate(date, { month: "long", day: "numeric" });
@@ -94,6 +136,70 @@ function markerStatus({ marker, days }: PlacedMarker<TimelineMarker>): string {
   return days > 0
     ? t("{count}일 남음", { count: days })
     : t("{count}일 지남", { count: -days });
+}
+
+/**
+ * 너무 몰린 주요 목표 여러 개를 한 자리로: 마름모 옆에 개수를 적고, 누르면 목록에서 골라 열어요(검수 #269 D5).
+ * 하나라도 기한이 지났으면 빨간 테두리로 보여 늦은 목표가 묻히지 않아요.
+ */
+function MarkerGroup({
+  at,
+  members,
+  onOpen,
+}: {
+  at: number;
+  members: PlacedMarker<TimelineMarker>[];
+  onOpen?(id: string): void;
+}) {
+  const state = members.some((placed) => placed.overdue)
+    ? "overdue"
+    : members.every((placed) => placed.marker.done)
+      ? "done"
+      : "planned";
+  const title = t("주요 목표 {count}개", { count: members.length });
+  const line = (placed: PlacedMarker<TimelineMarker>) =>
+    [placed.marker.label, formatDate(placed.marker.date), markerStatus(placed)].join(" · ");
+  const name = [title, ...members.map(line)].join(", ");
+  const face = (
+    <>
+      <span className="roadmap-diamond" data-state={state} />
+      <span className="roadmap-marker-count" aria-hidden="true">
+        {members.length}
+      </span>
+    </>
+  );
+  return (
+    <span className="roadmap-marker-slot" style={{ left: percent(at) }}>
+      {onOpen ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger>
+            <Press
+              className="roadmap-marker is-group"
+              depth={0.9}
+              aria-label={name}
+              title={title}
+            >
+              {face}
+            </Press>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" label={title}>
+            {members.map((placed) => (
+              <DropdownMenuItem
+                key={placed.marker.id}
+                onSelect={() => onOpen(placed.marker.id)}
+              >
+                {line(placed)}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        <span className="roadmap-marker is-group" role="img" aria-label={name}>
+          {face}
+        </span>
+      )}
+    </span>
+  );
 }
 
 function Marker({
@@ -146,7 +252,9 @@ export function RoadmapTimeline({
   onOpenMarker,
 }: RoadmapTimelineProps) {
   const layout = roadmapLayout(bars, markers, today);
-  const track = useTrackMetrics(layout ? layout.rows.length + layout.loose.length : 0);
+  const track = useTrackMetrics(
+    layout ? `${layout.rows.length}:${layout.loose.length}:${markers.length}` : "",
+  );
   if (!layout) return null;
   const { months, rows, loose } = layout;
   const format = (
@@ -227,13 +335,7 @@ export function RoadmapTimeline({
                   <span className="roadmap-label-meta">{looseMeta}</span>
                 </div>
                 <div className="roadmap-track">
-                  {spread(loose, track).map((placed) => (
-                    <Marker
-                      key={placed.marker.id}
-                      placed={placed}
-                      onOpen={onOpenMarker}
-                    />
-                  ))}
+                  <MarkerSlots list={loose} track={track} onOpen={onOpenMarker} />
                 </div>
               </li>
             )}
@@ -286,13 +388,7 @@ export function RoadmapTimeline({
                     >
                       {tone === "done" && <Icon name="check" size={16} />}
                     </span>
-                    {spread(points, track).map((placed) => (
-                      <Marker
-                        key={placed.marker.id}
-                        placed={placed}
-                        onOpen={onOpenMarker}
-                      />
-                    ))}
+                    <MarkerSlots list={points} track={track} onOpen={onOpenMarker} />
                   </div>
                 </li>
               );

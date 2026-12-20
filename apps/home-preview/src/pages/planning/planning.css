@@ -293,6 +293,24 @@
   button.roadmap-marker {
     cursor: pointer;
   }
+  /* 너무 몰린 목표 여러 개를 한 자리로: 마름모 옆에 개수. 누르면 목록에서 골라요. */
+  .roadmap-marker.is-group {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-4);
+    width: auto;
+    min-width: var(--spacing-24);
+    padding-inline: var(--spacing-4);
+  }
+  .roadmap-marker-count {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-variant-numeric: tabular-nums;
+  }
   /* 진행 중 막대(브랜드 색) 위에서도 보이게 초점 자리에 바탕 원을 깔아요. */
   button.roadmap-marker:focus-visible {
     outline: 2px solid var(--brand);
@@ -396,6 +414,9 @@
     .roadmap-marker {
       width: var(--spacing-40);
       height: var(--spacing-40);
+    }
+    .roadmap-marker.is-group {
+      min-width: var(--spacing-40);
     }
   }
 

@@ -157,12 +157,52 @@ export function roadmapLayout<
   };
 }
 
+type MarkerCluster = { members: number[]; start: number; want: number };
+
+/**
+ * 같은 줄의 표시를 겹치지 않는 묶음으로 나눕니다. 가까운 표시끼리 묶어 묶음의 가운데가 원래 날짜들의
+ * 가운데에 오게 하고, 칸 밖으로 나가지 않게 양 끝(edge)을 맞춰요. 모든 값은 px이에요.
+ */
+function clusterMarkers(
+  at: readonly number[],
+  width: number,
+  gap: number,
+  edge: number,
+): MarkerCluster[] {
+  const order = at.map((_, i) => i).sort((a, b) => at[a] - at[b]);
+  // 묶음의 첫 자리 = 평균(원래 자리 − k·gap)을 칸 안으로 맞춘 값. sum은 그 평균의 합.
+  const groups: { sum: number; raw: number; members: number[] }[] = [];
+  const start = ({ sum, members }: { sum: number; members: number[] }) =>
+    Math.max(
+      edge,
+      Math.min(sum / members.length, width - edge - (members.length - 1) * gap),
+    );
+  order.forEach((i) => {
+    const x = at[i] * width;
+    groups.push({ sum: x, raw: x, members: [i] });
+    while (groups.length > 1) {
+      const b = groups[groups.length - 1];
+      const a = groups[groups.length - 2];
+      if (start(a) + a.members.length * gap <= start(b) + 0.01) break;
+      groups.splice(-2, 2, {
+        sum: a.sum + b.sum - b.members.length * a.members.length * gap,
+        raw: a.raw + b.raw,
+        members: [...a.members, ...b.members],
+      });
+    }
+  });
+  return groups.map((g) => ({
+    members: g.members,
+    start: start(g),
+    want: g.raw / g.members.length,
+  }));
+}
+
 /**
  * 같은 줄의 표시가 서로 덮지 않게 가로 자리를 벌립니다(검수 #269 D1).
  * `at`은 막대 칸 폭에 대한 비율(0~1), `width`는 그 칸의 px 폭, `gap`은 표시 하나가 차지하는 px(누를 자리),
  * `edge`는 양 끝에서 띄울 px(누를 자리가 칸 밖으로 넘쳐 가로 스크롤이 생기지 않게).
- * 가까운 표시끼리 묶어 묶음의 가운데가 원래 날짜들의 가운데에 오게 해요. 순서는 날짜 순서 그대로이고,
- * 돌려주는 값은 입력과 같은 순서의 비율이에요. 폭을 모르면(0) 그대로 둬요.
+ * 순서는 날짜 순서 그대로이고, 돌려주는 값은 입력과 같은 순서의 비율이에요. 폭을 모르면(0) 그대로 둬요.
  */
 export function spreadMarkers(
   at: readonly number[],
@@ -171,26 +211,43 @@ export function spreadMarkers(
   edge = 0,
 ): number[] {
   if (!(width > 0) || at.length === 0) return [...at];
-  const order = at.map((_, i) => i).sort((a, b) => at[a] - at[b]);
-  // 묶음의 첫 자리 = 평균(원래 자리 − k·gap)을 칸 안으로 맞춘 값. sum은 그 평균의 합.
-  const groups: { sum: number; n: number }[] = [];
-  const start = ({ sum, n }: { sum: number; n: number }) =>
-    Math.max(edge, Math.min(sum / n, width - edge - (n - 1) * gap));
-  order.forEach((i) => {
-    groups.push({ sum: at[i] * width, n: 1 });
-    while (groups.length > 1) {
-      const b = groups[groups.length - 1];
-      const a = groups[groups.length - 2];
-      if (start(a) + a.n * gap <= start(b) + 0.01) break;
-      groups.splice(-2, 2, { sum: a.sum + b.sum - b.n * a.n * gap, n: a.n + b.n });
-    }
-  });
-  const placed = groups.flatMap((g) =>
-    Array.from({ length: g.n }, (_, k) => start(g) + k * gap),
-  );
   const out = new Array<number>(at.length);
-  order.forEach((i, k) => {
-    out[i] = placed[k] / width;
-  });
+  for (const c of clusterMarkers(at, width, gap, edge))
+    c.members.forEach((i, k) => {
+      out[i] = (c.start + k * gap) / width;
+    });
   return out;
+}
+
+/** 칸에 놓을 자리 하나: 표시 하나, 또는 너무 몰려 하나로 묶은 여러 표시 */
+export interface MarkerSlot {
+  /** 입력 순서의 번호들(날짜 순) */
+  members: number[];
+  /** 막대 칸 폭에 대한 비율(0~1) */
+  at: number;
+}
+
+/**
+ * 표시를 벌리되 너무 멀리 밀리지 않게 합니다(검수 #269 D5). 가까운 표시가 `most`개 이하면 벌려 놓고,
+ * 그보다 많이 몰리면 원래 날짜들의 가운데에 '목표 N개' 한 자리로 묶어요. 그래야 표시가 다른 달 칸이나
+ * 단계 막대 밖으로 밀려 날짜를 틀리게 보이지 않고, 좁은 화면에서 넘치지 않아요.
+ */
+export function placeMarkers(
+  at: readonly number[],
+  width: number,
+  gap: number,
+  edge = 0,
+  most = 3,
+): MarkerSlot[] {
+  if (!(width > 0) || !(gap > 0))
+    return at.map((value, i) => ({ members: [i], at: value }));
+  const clamp = (x: number) => Math.max(edge, Math.min(x, width - edge));
+  return clusterMarkers(at, width, gap, edge).flatMap((c) =>
+    c.members.length > most
+      ? [{ members: c.members, at: clamp(c.want) / width }]
+      : c.members.map((i, k) => ({
+          members: [i],
+          at: (c.start + k * gap) / width,
+        })),
+  );
 }
