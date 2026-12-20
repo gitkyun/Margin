@@ -129,7 +129,6 @@
   {"rule":"S-COMP-01","file":"src/pages/docs/EditorInfo.tsx","value":"<button>","count":3},
   {"rule":"S-COMP-01","file":"src/pages/docs/MaterialView.tsx","value":"<button>","count":1},
   {"rule":"S-COMP-01","file":"src/pages/docs/OpenTabs.tsx","value":"<button>","count":2},
-  {"rule":"S-COMP-01","file":"src/pages/planning/MilestoneTimeline.tsx","value":"<button>","count":1},
   {"rule":"S-COMP-01","file":"src/pages/reviews/ReviewDetailPage.tsx","value":"<button>","count":7},
   {"rule":"S-COMP-01","file":"src/pages/student/MaterialUploadField.tsx","value":"<input>","count":1},
   {"rule":"S-COMP-01","file":"src/pages/student/MeetingsPage.tsx","value":"<button>","count":3},

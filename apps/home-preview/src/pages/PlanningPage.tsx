@@ -385,9 +385,16 @@ export function PlanningPage() {
                   endDate: p.dueDate!,
                   tone: p.status,
                 }))}
+                // 주요 목표는 그 단계 줄 위에 놓고, 단계가 없거나 날짜 없는 단계의 목표는 맨 위 줄에 모아요.
                 markers={milestones
-                  .filter((m) => m.dueDate && m.status !== "done")
-                  .map((m) => ({ id: m.id, label: m.title, date: m.dueDate! }))}
+                  .filter((m) => m.dueDate)
+                  .map((m) => ({
+                    id: m.id,
+                    label: m.title,
+                    date: m.dueDate!,
+                    rowId: m.phaseId,
+                    done: m.status === "done",
+                  }))}
                 onOpenBar={(id) =>
                   setPhase(phases.find((p) => p.id === id) ?? null)
                 }
@@ -548,6 +555,7 @@ export function PlanningPage() {
               <MilestoneTimeline
                 milestones={milestones}
                 today={todayKey()}
+                phases={phases}
                 onOpen={setMilestone}
               />
             )}
