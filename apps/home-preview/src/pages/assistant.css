@@ -2035,6 +2035,11 @@
     flex: none;
     white-space: nowrap;
   }
+  /* 사용량 80% 넘을 때 글자 앞의 작은 마진이(확인 표정). 한 장만 그려요. */
+  .composer-usage-mascot {
+    flex: none;
+    margin-right: calc(var(--spacing-4) * -1);
+  }
   .composer-usage-footer button {
     flex: none;
     padding: 0;

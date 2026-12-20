@@ -2,6 +2,9 @@ import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { BrandMark, BrandWordmark } from "@/components/brand/Brand";
+import { Majini } from "@/components/brand/Majini";
+import type { MajiniMood } from "@/components/brand/majini-motion";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
 import {
@@ -12,6 +15,17 @@ import {
   type FeatureId,
 } from "@/lib/feature-tour";
 import "./feature-tour.css";
+
+/**
+ * 장면마다 안내자 마진이가 바라보는 곳(D-PRD-30). 넓은 화면은 오른쪽 예시 화면을, 좁은 화면은 위의 예시 화면을 봐요.
+ * 몸은 가만히 두고 눈만 조금씩 옮겨 장면이 바뀐 것을 거들어요.
+ */
+const GUIDE_GAZE = [0.12, -0.12, 0.22, -0.04, 0.16, 0];
+function guideMood(id: FeatureId, last: boolean): MajiniMood {
+  if (last) return "happy";
+  // 교수 검토 장면에서는 기뻐하거나 끄덕이는 표정을 쓰지 않아요(교수 판단을 캐릭터가 대신하지 않기).
+  return id === "review" ? "idle" : "curious";
+}
 
 interface FeatureTourProps {
   /** 끝까지 봤거나 건너뛰었을 때. 이어서 연구 만들기 질문이 나와요. */
@@ -60,6 +74,8 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const feature = TOUR_FEATURES[index];
   const last = index === TOUR_FEATURES.length - 1;
+  // 태블릿·휴대폰(991px 이하)은 예시 화면이 설명 위에 와요(feature-tour.css).
+  const stacked = useMediaQuery("(max-width: 991px)");
   const timed = auto && !pointerHold && !focusHold && !last;
 
   useEffect(() => {
@@ -182,6 +198,17 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
 
         <div className="ft-main">
           <div className="ft-copy-col">
+            {/* 안내자 마진이는 장면이 바뀌어도 그 자리에 두고 눈만 옮겨요. 글만 장면마다 새로 그려 들어와요. */}
+            <Majini
+              className="ft-guide"
+              size={stacked ? 40 : 56}
+              mood={guideMood(feature.id, last)}
+              look={
+                stacked
+                  ? [GUIDE_GAZE[index % GUIDE_GAZE.length], 0.8]
+                  : [0.8, GUIDE_GAZE[index % GUIDE_GAZE.length]]
+              }
+            />
             {/* 글만 장면마다 새로 그려 들어오게 하고, 단추 줄은 그대로 두어 초점이 사라지지 않게 해요. */}
             <div className="ft-copy" data-dir={direction} key={`copy-${run}`}>
               <p className="ft-eyebrow">

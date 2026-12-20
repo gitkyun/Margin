@@ -380,6 +380,12 @@
     background: var(--surface-muted);
     color: var(--text-secondary);
   }
+  /* 아이콘 대신 놓는 마진이(D-PRD-30). 아이콘 칸보다 조금 크게, 아래 그림자까지 한 덩어리로 둡니다. */
+  .empty-state-character {
+    display: inline-grid;
+    place-items: center;
+    margin-bottom: var(--spacing-4);
+  }
   .empty-state-points {
     display: grid;
     gap: var(--spacing-6);

@@ -17,6 +17,8 @@ import {
 import { Link } from "react-router-dom";
 import { chainHandlers, useInvalidMessage } from "@/lib/form-validation";
 import { Icon } from "./icons";
+import { Majini } from "@/components/brand/Majini";
+import type { MajiniMood } from "@/components/brand/majini-motion";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Callout } from "@/components/ui/callout";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -95,6 +97,7 @@ export function PageHeader({
 /** 빈 상태 문장과 가능한 다음 행동을 Montage FallbackView에 표시합니다. */
 export function EmptyState({
   icon,
+  character,
   title,
   description,
   points,
@@ -102,6 +105,11 @@ export function EmptyState({
 }: {
   /** 아이콘 이름(`@/components/icons`) 또는 직접 그린 요소 */
   icon?: ReactNode;
+  /**
+   * 아이콘 대신 마진이(D-PRD-30). 할 일을 다 마친 칸은 'sleep'(쉼), 처음 비어 있는 칸은 'curious'처럼
+   * 사용자가 오래 머무는 큰 빈 화면에만 씁니다. 오류·검색 결과 없음·알림·교수 검토 자리에는 쓰지 않아요.
+   */
+  character?: MajiniMood;
   title: string;
   description?: string;
   /** 이 화면에서 하는 일 요점. 두세 개만 적습니다. */
@@ -117,7 +125,11 @@ export function EmptyState({
       sm={{ platform: "desktop" }}
     >
       <FallbackViewContent>
-        {icon && (
+        {character ? (
+          <span className="empty-state-character" aria-hidden="true">
+            <Majini mood={character} size={72} className="is-grounded" />
+          </span>
+        ) : icon && (
           <span className="empty-state-icon" aria-hidden="true">
             {typeof icon === "string" ? <Icon name={icon} size={22} /> : icon}
           </span>

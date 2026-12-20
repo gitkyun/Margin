@@ -637,6 +637,7 @@ function TaskList({
       ) : (
         <EmptyState
           icon="tasks"
+          character={!filtering && status === "active" ? "sleep" : undefined}
           title={
             filtering
               ? t("조건에 맞는 할 일이 없어요.")
