@@ -29,6 +29,8 @@ if (typeof document !== "undefined") {
 }
 
 const IDLE_FRAME_MS = 1000 / 30;
+/** 한 번 하는 움직임(색 바꾸며 돌기 등) 중에는 60fps. 120Hz 화면에서도 60번만 그려요(조금 여유를 둠). */
+const BUSY_FRAME_MS = 1000 / 60 - 2;
 let seed = 0;
 
 export type MajiniProps = {
@@ -72,6 +74,8 @@ export function Majini({
     /** 마지막으로 그린 색. 도는 중에 또 바꾸면 여기서부터 이어 바꿔요. */
     shown: paletteVector(resolved),
     change: null as ColorChange | null,
+    /** 지난 프레임에 한 번 하는 움직임이 진행 중이었는지(그리기 간격을 정해요) */
+    busy: false,
     mood,
     moodSince: -10,
     look: [0, 0] as [number, number],
@@ -132,7 +136,8 @@ export function Majini({
         if (!s.visible) return false;
         const moving = s.animate && !s.still;
         if (!moving && !s.dirty && !s.change) return false;
-        if (moving && !s.dirty && ms - s.last < IDLE_FRAME_MS) return true;
+        const gap = s.busy || s.change ? BUSY_FRAME_MS : IDLE_FRAME_MS;
+        if (moving && !s.dirty && ms - s.last < gap) return true;
         s.last = ms;
         // 포인터 쪽으로 천천히(약 0.25초) 따라가요.
         s.look[0] += (s.lookTarget[0] - s.look[0]) * 0.16;
@@ -155,6 +160,7 @@ export function Majini({
           return false;
         }
         s.dirty = false;
+        s.busy = busy;
         s.shown = pose.palette;
         if (!busy && s.change && now() - s.change.start > 2) s.change = null;
         const following = Math.abs(s.lookTarget[0] - s.look[0]) + Math.abs(s.lookTarget[1] - s.look[1]) > 0.01;

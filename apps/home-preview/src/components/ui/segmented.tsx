@@ -96,17 +96,24 @@ export function SegmentedControl({
     const host = root.current;
     const active = host?.querySelector<HTMLElement>('[aria-checked="true"]');
     if (!host || !active || host.scrollWidth <= host.clientWidth + 1) return;
-    if (typeof active.scrollIntoView === "function") {
-      const reduced =
-        typeof window !== "undefined" &&
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      active.scrollIntoView({
-        block: "nearest",
-        inline: "nearest",
-        behavior: reduced ? "auto" : "smooth",
-      });
-    }
+    // scrollIntoView는 바깥 세로 스크롤까지 움직여, 휴대폰 설정 시트에서 화면이 저절로 내려갔어요(검수 #271 D1).
+    // 세그먼트 자신만 가로로 넘겨요.
+    const box = host.getBoundingClientRect();
+    const own = active.getBoundingClientRect();
+    const delta =
+      own.left < box.left
+        ? own.left - box.left
+        : own.right > box.right
+          ? own.right - box.right
+          : 0;
+    if (!delta) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof host.scrollBy === "function")
+      host.scrollBy({ left: delta, behavior: reduced ? "auto" : "smooth" });
+    else host.scrollLeft += delta;
   }, [value]);
 
   // 값이 바뀌면 렌즈가 옮겨 가는 동안만 부풀어요(길게 누르기 효과는 두지 않음).

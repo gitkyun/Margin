@@ -27,7 +27,10 @@
     height: var(--toggle-item);
     border-radius: var(--radius-full);
     background: var(--surface-raised);
+    /* 다크에서는 바탕과 면 차이가 작아 가는 선으로 고른 자리를 또렷하게 해요. */
     box-shadow: var(--semantic-elevation-shadow-normal-medium);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
     transform: translateX(calc(var(--majini-toggle-index) * (var(--toggle-item) + var(--toggle-gap))));
     transition: transform var(--motion-duration-page) var(--motion-ease-standard);
   }
@@ -109,7 +112,9 @@
     font-size: var(--typography-label2-fontSize);
     line-height: var(--typography-label2-lineHeight);
     letter-spacing: var(--typography-label2-letterSpacing);
-    text-align: center;
+  }
+  .majini-toggle[data-disabled] {
+    opacity: var(--opacity-52);
   }
   @media (prefers-reduced-motion: reduce) {
     .majini-toggle-thumb,

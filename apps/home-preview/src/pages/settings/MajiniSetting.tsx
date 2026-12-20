@@ -8,6 +8,8 @@ import { MAJINI_COLORS, MAJINI_PALETTES, type MajiniColor } from "@/components/b
 import { t } from "@/lib/i18n";
 import {
   MAJINI_COLOR_KEY,
+  getMajiniColor,
+  readMajiniColor,
   setMajiniColor,
   useMajiniColor,
 } from "@/lib/majini-color";
@@ -33,7 +35,8 @@ export function majiniColorName(color: MajiniColor): string {
 /**
  * 설정 › 연구 도우미 맨 위의 캐릭터 카드. 마진이를 크게 보여 주고 다섯 색 중 하나를 고르게 해요.
  * 고르면 화면의 모든 마진이가 한 바퀴 돌며 바뀌고, 계정에 저장돼 다른 기기에서도 같은 색으로 보여요.
- * 저장에 실패하면 원래 색으로 되돌립니다. 미리보기에서는 이 기기에만 기억해요.
+ * 저장에 실패하면 마지막으로 저장된 색으로 되돌리되, 그사이 다른 색을 골랐으면 그 색을 그대로 둬요.
+ * 계정 설정을 불러오기 전에는 고를 수 없어요(저장하지 못하는데 저장된다고 말하지 않게). 미리보기에서는 이 기기에만 기억해요.
  */
 export function MajiniSetting({
   preferences,
@@ -45,15 +48,19 @@ export function MajiniSetting({
 }) {
   const { mode } = useWorkspace();
   const color = useMajiniColor();
-  const { persist, setPrefs, loaded } = preferences;
+  const { persist, setPrefs, loaded, prefs } = preferences;
+  const waiting = mode !== "preview" && !loaded;
+  // 계정에 마지막으로 저장된 색. 저장에 실패하면 여기로 되돌려요.
+  const savedColor = useRef<MajiniColor | null>(null);
+  if (loaded && savedColor.current === null)
+    savedColor.current = readMajiniColor(prefs[MAJINI_COLOR_KEY]) ?? color;
   const groupId = useId();
   const [mood, setMood] = useState<MajiniMood>("idle");
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   async function choose(next: MajiniColor) {
-    if (next === color) return;
-    const previous = color;
+    if (next === color || waiting) return;
     setMajiniColor(next);
     // 다 돌고 나면 마음에 드는지 한 번 웃어요.
     window.clearTimeout(timer.current);
@@ -62,12 +69,15 @@ export function MajiniSetting({
       setMood("happy");
       timer.current = window.setTimeout(() => setMood("idle"), 1600);
     }, SPIN_SECONDS * 1000);
-    if (mode === "preview" || !loaded) return;
+    if (mode === "preview") return;
     if (await persist({ [MAJINI_COLOR_KEY]: next })) {
+      savedColor.current = next;
       // 아래 'AI 기본 설정' 저장이 예전 색으로 덮지 않게 함께 들고 있어요.
       setPrefs((current) => ({ ...current, [MAJINI_COLOR_KEY]: next }));
     } else {
-      setMajiniColor(previous);
+      // 그사이 다른 색을 골랐으면 그 선택이 이어서 저장되니 화면을 건드리지 않아요.
+      if (getMajiniColor() === next && savedColor.current)
+        setMajiniColor(savedColor.current);
       toast.error(t("캐릭터 색을 저장하지 못했어요. 다시 시도해 주세요."));
     }
   }
@@ -87,6 +97,7 @@ export function MajiniSetting({
           className="majini-toggle"
           aria-label={t("캐릭터 색")}
           value={color}
+          disabled={waiting}
           onValueChange={(next) => void choose(next)}
           style={{ "--majini-toggle-index": Math.max(0, index) } as CSSProperties}
         >
@@ -125,7 +136,9 @@ export function MajiniSetting({
       <p className="majini-setting-hint">
         {mode === "preview"
           ? t("고르면 한 바퀴 돌며 바뀌어요. 미리보기에서는 이 기기에만 기억해요.")
-          : t("고르면 한 바퀴 돌며 바뀌고 바로 저장돼요. 도우미 화면의 은은한 빛도 같은 색이 돼요.")}
+          : waiting
+            ? t("계정 설정을 불러오면 고를 수 있어요.")
+            : t("고르면 한 바퀴 돌며 바뀌고 바로 저장돼요. 다른 기기에서도 같은 색으로 보여요.")}
       </p>
     </section>
   );

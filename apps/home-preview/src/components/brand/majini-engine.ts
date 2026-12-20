@@ -79,7 +79,9 @@ export function heightTable(j: Jelly, t: number, wobble: number): Float32Array {
 }
 
 /* ───────── 셰이더 ─────────
-   ell(타원체 거리)과 smin(매끄러운 합치기)은 iquilezles.org에 공개된 공식, h31은 "Hash without Sine" 방식의 난수예요. */
+   ell(타원체 거리)과 smin(매끄러운 합치기)은 Inigo Quilez가 iquilezles.org에 공개한 공식(MIT),
+   h31은 Dave Hoskins의 "Hash without Sine"(MIT, Copyright (c) 2014 David Hoskins)이에요.
+   고지는 THIRD_PARTY_NOTICES.md와 public/licenses/Majini-shader-MIT.txt에 있어요. */
 
 const FRAGMENT = `#version 300 es
 precision highp float;
