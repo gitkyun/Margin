@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   saveResearch: vi.fn(),
   error: vi.fn(),
   researches: [] as { id: string }[],
+  loading: false,
 }));
 vi.mock("@/lib/workspace", () => ({
   useWorkspace: () => ({
@@ -25,6 +26,7 @@ vi.mock("@/lib/workspace", () => ({
     user: { id: "onboarding-user" },
     save: mocks.save,
     saveResearch: mocks.saveResearch,
+    loading: mocks.loading,
   }),
 }));
 vi.mock("sonner", () => ({ toast: { error: mocks.error } }));
@@ -42,20 +44,23 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   mocks.researches.length = 0;
+  mocks.loading = false;
   localStorage.clear();
 });
 
-function renderOnboarding(path = "/r/new") {
-  return render(
-    h(ThemeProvider, null,
+function onboardingTree(path = "/r/new") {
+  return h(ThemeProvider, null,
       h(MemoryRouter, { initialEntries: [path] },
         h(Routes, null,
           h(Route, { path: "/r/new", element: h(OnboardingPage) }),
           h(Route, { path: "/r/:id", element: h("div", null, "연구 홈") }),
         ),
       ),
-    ),
-  );
+    );
+}
+
+function renderOnboarding(path = "/r/new") {
+  return render(onboardingTree(path));
 }
 
 describe("처음 시작할 때 주요 기능 둘러보기(D-PRD-28)", () => {
@@ -70,6 +75,26 @@ describe("처음 시작할 때 주요 기능 둘러보기(D-PRD-28)", () => {
     // 같은 브라우저에서 다시 오면 바로 질문부터 봐요.
     renderOnboarding();
     expect(screen.getByRole("textbox", { name: /연구 이름/ })).toBeTruthy();
+  });
+
+  it("연구 목록을 읽는 동안에는 정하지 않고, 다 읽은 뒤 연구가 있으면 보여 주지 않는다", () => {
+    mocks.loading = true;
+    const view = renderOnboarding();
+    expect(screen.queryByText("주요 기능 1 / 6")).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /연구 이름/ })).toBeNull();
+    mocks.loading = false;
+    mocks.researches.push({ id: "r1" });
+    view.rerender(onboardingTree());
+    expect(screen.queryByText("주요 기능 1 / 6")).toBeNull();
+    expect(screen.getByRole("textbox", { name: /연구 이름/ })).toBeTruthy();
+  });
+
+  it("연구 목록을 다 읽었는데 연구가 없으면 그때 보여 준다", () => {
+    mocks.loading = true;
+    const view = renderOnboarding();
+    mocks.loading = false;
+    view.rerender(onboardingTree());
+    expect(screen.getByText("주요 기능 1 / 6")).toBeTruthy();
   });
 
   it("이미 연구가 있으면 저절로 보여 주지 않고, 사용 안내에서 다시 볼 수 있다", () => {

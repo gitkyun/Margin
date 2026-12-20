@@ -53,7 +53,9 @@
     max-width: 1120px;
     margin: 0 auto;
     padding: var(--spacing-8) var(--spacing-32) var(--spacing-48);
-  } /* 위쪽 진행 막대: 여섯 칸. 지난 칸은 채우고, 지금 칸은 다음으로 넘어갈 때까지 천천히 찹니다. */
+  }
+
+  /* 위쪽 진행 막대: 여섯 칸. 지난 칸은 채우고, 지금 칸은 다음으로 넘어갈 때까지 천천히 찹니다. */
   .ft-progress {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -62,7 +64,8 @@
   .ft-seg {
     display: grid;
     gap: var(--spacing-8);
-    min-height: 32px;
+    align-content: center;
+    min-height: 40px;
     padding: var(--spacing-6) 0;
     border: 0;
     border-radius: var(--radius-8);
@@ -122,6 +125,9 @@
     gap: var(--spacing-48);
     flex: 1;
   }
+  .ft-copy-col {
+    min-width: 0;
+  }
   .ft-eyebrow {
     color: var(--brand);
     font-size: var(--typography-label1-fontSize);
@@ -153,7 +159,9 @@
     align-items: center;
     gap: var(--spacing-8);
     margin-top: var(--spacing-32);
-  } /* 오른쪽 무대: 옅은 파란 바탕 위에 떠 있는 예시 화면 한 장 */
+  }
+
+  /* 오른쪽 무대: 옅은 파란 바탕 위에 떠 있는 예시 화면 한 장 */
   .ft-stage {
     display: grid;
     justify-items: center;
@@ -175,11 +183,13 @@
     width: min(460px, 100%);
     min-height: 280px;
     padding: var(--spacing-20);
-    border: 1px solid var(--line);
+    /* 떠 있는 예시 화면: 선 없이 면과 그림자로만 구분해요(검수 #266 D8). */
     border-radius: var(--radius-16);
     background: var(--surface-raised);
     box-shadow: var(--shadow-s3);
-  } /* 장면이 바뀔 때: 글은 가는 방향에서 들어오고, 화면 카드는 살짝 커지며 나타나요. */
+  }
+
+  /* 장면이 바뀔 때: 글은 가는 방향에서 들어오고, 화면 카드는 살짝 커지며 나타나요. */
   .ft-copy {
     animation: ft-copy-forward var(--motion-duration-page)
       var(--motion-ease-standard) both;
@@ -208,7 +218,9 @@
       opacity: 0;
       transform: translateY(12px) scale(0.97);
     }
-  } /* 장면 안: 공통 조각 */
+  }
+
+  /* 장면 안: 공통 조각 */
   .ft-scene {
     display: grid;
     gap: var(--spacing-16);
@@ -257,7 +269,9 @@
     color: var(--text-tertiary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
-  } /* 순서대로 나타나는 줄: --i번째로 아래에서 올라와요. */
+  }
+
+  /* 순서대로 나타나는 줄: --i번째로 아래에서 올라와요. */
   .ft-in {
     animation: ft-rise var(--motion-duration-page) var(--motion-ease-standard)
       both;
@@ -268,7 +282,9 @@
       opacity: 0;
       transform: translateY(8px);
     }
-  } /* 1. 미팅 기록: 소리 파형이 움직이고, 받아쓴 말이 한 줄씩 생겨요. */
+  }
+
+  /* 1. 미팅 기록: 소리 파형이 움직이고, 받아쓴 말이 한 줄씩 생겨요. */
   .ft-rec {
     flex: none;
     width: 8px;
@@ -332,7 +348,9 @@
   }
   .ft-who.is-prof {
     color: var(--brand);
-  } /* 2. 피드백: 받아쓴 글의 한 문장에 형광펜이 칠해지고, 그 문장이 피드백 카드로 떠올라요. */
+  }
+
+  /* 2. 피드백: 받아쓴 글의 한 문장에 형광펜이 칠해지고, 그 문장이 피드백 카드로 떠올라요. */
   .ft-quote {
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
@@ -384,7 +402,9 @@
       opacity: 0;
       transform: translateY(-28px) scale(0.92);
     }
-  } /* 3. 할 일: 할 일이 한 줄씩 생기고 첫 줄이 저절로 체크돼요. 나머지는 직접 눌러 볼 수 있어요. */
+  }
+
+  /* 3. 할 일: 할 일이 한 줄씩 생기고 첫 줄이 저절로 체크돼요. 나머지는 직접 눌러 볼 수 있어요. */
   .ft-tasks {
     display: grid;
     gap: var(--spacing-8);
@@ -401,22 +421,35 @@
     line-height: var(--typography-label1-lineHeight);
     transition: color var(--motion-duration-micro) var(--motion-ease-standard);
   }
+
+  /* 누르는 칸은 40px, 보이는 체크 칸은 안쪽 24px(휴대폰 누름 크기, 검수 #266 D2). */
   .ft-check {
     display: grid;
     flex: none;
     place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: calc(var(--spacing-8) * -1) 0 calc(var(--spacing-8) * -1)
+      calc(var(--spacing-8) * -1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-8);
+    background: none;
+    cursor: pointer;
+  }
+  .ft-box {
+    display: grid;
+    place-items: center;
     width: 24px;
     height: 24px;
-    padding: 0;
     border: 1.5px solid var(--line-strong);
     border-radius: var(--radius-6);
     background: var(--surface);
-    cursor: pointer;
     transition:
       background-color var(--motion-duration-micro) var(--motion-ease-standard),
       border-color var(--motion-duration-micro) var(--motion-ease-standard);
   }
-  .ft-check svg {
+  .ft-box svg {
     width: 14px;
     height: 14px;
     fill: none;
@@ -427,13 +460,13 @@
     stroke-dasharray: 16;
     stroke-dashoffset: 16;
   }
-  .ft-task.is-done .ft-check,
-  .ft-task.is-auto .ft-check {
+  .ft-task.is-done .ft-box,
+  .ft-task.is-auto .ft-box {
     border-color: var(--brand);
     background: var(--brand);
   }
-  .ft-task.is-done .ft-check svg,
-  .ft-task.is-auto .ft-check svg {
+  .ft-task.is-done .ft-box svg,
+  .ft-task.is-auto .ft-box svg {
     stroke-dashoffset: 0;
     transition: stroke-dashoffset var(--motion-duration-enter)
       var(--motion-ease-standard);
@@ -444,11 +477,14 @@
     text-decoration: line-through;
   }
   .ft-task.is-auto .ft-check {
+    cursor: default;
+  }
+  .ft-task.is-auto .ft-box {
     animation: ft-check-box var(--motion-duration-micro) linear both;
     animation-delay: calc(var(--ft-beat) * 7);
     cursor: default;
   }
-  .ft-task.is-auto .ft-check svg {
+  .ft-task.is-auto .ft-box svg {
     animation: ft-check-mark var(--motion-duration-enter)
       var(--motion-ease-standard) both;
     animation-delay: calc(var(--ft-beat) * 7);
@@ -478,7 +514,9 @@
     color: var(--text-tertiary);
     font-size: var(--typography-caption1-fontSize);
     text-align: right;
-  } /* 4. 원고: 지운 문장에 줄이 그어지고, 새 문장이 칠해지며, 고친 이유가 붙어요. */
+  }
+
+  /* 4. 원고: 지운 문장에 줄이 그어지고, 새 문장이 칠해지며, 고친 이유가 붙어요. */
   .ft-ver {
     display: inline-flex;
     align-items: center;
@@ -550,7 +588,9 @@
     border-radius: var(--radius-8);
     background: var(--surface-muted);
     font-size: var(--typography-label1-fontSize);
-  } /* 5. 교수 검토: 요청이 날아가고, 항목마다 검토 의견이 돌아와요. */
+  }
+
+  /* 5. 교수 검토: 요청이 날아가고, 항목마다 검토 의견이 돌아와요. */
   .ft-send {
     position: relative;
     display: grid;
@@ -600,7 +640,9 @@
     border-radius: var(--radius-8);
     background: var(--surface-muted);
     font-size: var(--typography-label1-fontSize);
-  } /* 교수 결과 이름은 앱과 같게: '수정 내용 확인'은 진한 글자, '추가 수정 필요'만 주황(patterns). */
+  }
+
+  /* 교수 결과 이름은 앱과 같게: '수정 내용 확인'은 진한 글자, '추가 수정 필요'만 주황(patterns). */
   .ft-ok {
     color: var(--text);
     font-weight: 700;
@@ -615,7 +657,9 @@
     gap: var(--spacing-4);
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
-  } /* 6. 일정: 후보 시간마다 된다는 사람이 차오르고, 모두 되는 시간이 추천으로 떠올라요. */
+  }
+
+  /* 6. 일정: 후보 시간마다 된다는 사람이 차오르고, 모두 되는 시간이 추천으로 떠올라요. */
   .ft-week {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -689,6 +733,7 @@
     font-size: var(--typography-body2-fontSize);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .ft-sr {
     position: absolute;
@@ -697,7 +742,9 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  } /* 태블릿·휴대폰: 화면 그림을 위, 설명을 아래에 둡니다. */
+  }
+
+  /* 태블릿·휴대폰: 화면 그림을 위, 설명을 아래에 둡니다. */
   @media (max-width: 991px) {
     .ft-main {
       grid-template-columns: minmax(0, 1fr);
@@ -711,6 +758,10 @@
     }
   }
   @media (max-width: 767px) {
+    .ft-link {
+      display: inline-flex;
+      align-items: center;
+    }
     .ft-top {
       padding: var(--spacing-12) var(--spacing-16);
     }
@@ -720,7 +771,9 @@
     }
     .ft-progress {
       gap: var(--spacing-4);
-    } /* 좁은 폭에서는 막대만 보여 주고, 이름은 화면 낭독기용 이름표로 읽어요. */
+    }
+
+    /* 좁은 폭에서는 막대만 보여 주고, 이름은 화면 낭독기용 이름표로 읽어요. */
     .ft-seg-label {
       display: none;
     }
@@ -745,10 +798,22 @@
       padding: var(--spacing-12) 0;
       background: var(--surface);
     }
-  } /* 동작 줄이기: 앱 전체 규칙(styles.css)이 길이를 없애고, 여기서는 기다리는 시간도 없애요. */
+  }
+
+  /* 동작 줄이기: 앱 전체 규칙(styles.css)이 길이를 없애고, 여기서는 기다리는 시간도 없애요. */
   @media (prefers-reduced-motion: reduce) {
     .ft-page {
       --ft-beat: 0ms;
     }
+  }
+}
+
+/* 휴대폰에서는 손가락으로 누르는 단추·링크를 모두 40px 이상으로 합니다(검수 #266 D2).
+   글자 단추(Montage TextButton)의 높이는 층 밖 스타일이라, 이 규칙만 층 밖에 둡니다. */
+@media (max-width: 767px) {
+  .ft-page .ft-top :is(a, button),
+  .ft-page .ft-actions button {
+    min-width: 40px;
+    min-height: 40px;
   }
 }

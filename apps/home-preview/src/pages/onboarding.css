@@ -27,8 +27,7 @@
     align-items: center;
     gap: 9px;
   }
-  .ob-leave,
-  .ob-skip {
+  .ob-leave {
     border: 0;
     background: none;
     padding: var(--spacing-8) 0;
@@ -37,13 +36,8 @@
     letter-spacing: var(--typography-label1-letterSpacing);
     cursor: pointer;
   }
-  .ob-leave:hover,
-  .ob-skip:hover {
+  .ob-leave:hover {
     color: var(--brand);
-  }
-  .ob-skip:disabled {
-    color: var(--text-tertiary);
-    cursor: default;
   }
   .ob-form {
     display: flex;
@@ -687,39 +681,6 @@
         calc(var(--spacing-12) + env(safe-area-inset-bottom));
       background: var(--surface);
     }
-    /* 휴대폰: 상단 줄만 빼고 본문 전체를 보여 줍니다. 읽을 크기는 확대가 만들어 줍니다. */
-    .ob-stage-canvas {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .ob-stage-rail,
-    .ob-shot-wide {
-      display: none;
-    }
-    .ob-shot {
-      gap: var(--spacing-8);
-    }
-    .ob-shot-grid {
-      gap: var(--spacing-6);
-    }
-    .ob-shot-card {
-      gap: var(--spacing-4);
-      padding: var(--spacing-8);
-      font-size: var(--typography-caption1-fontSize);
-      line-height: var(--typography-caption1-lineHeight);
-    }
-    .ob-stage-main,
-    .ob-stage-main:has(> .ob-shot) {
-      gap: var(--spacing-6);
-      padding: var(--spacing-12);
-    }
-    .ob-gather .ob-shot-title,
-    .ob-gather-row small {
-      display: none;
-    }
-    .ob-gather-row {
-      padding: var(--spacing-4) var(--spacing-12);
-      font-size: var(--typography-label1-fontSize);
-    }
     .ob-date-fields {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -728,30 +689,14 @@
     .ob-filled,
     .ob-window .ob-filled,
     .ob-window,
-    .ob-step,
-    .ob-gather .ob-shot-title,
-    .ob-gather-row,
-    .ob-shot,
-    .ob-meter-dot[data-timed]::after,
-    .ob-intro-step[data-timed]::after {
+    .ob-step {
       animation: none;
     }
-    .ob-stage-canvas *,
     .ob-window-canvas * {
-      transition: none;
-    }
-    .ob-gather-row {
-      box-shadow: none;
-    }
-    .ob-intro-step,
-    .ob-stage-cursor,
-    .ob-stage-nav span {
       transition: none;
     }
     .ob-progress-bars > i,
     .ob-meeting-choices .ds-choice,
-    .ob-intro-icon,
-    .ob-meter-dot,
     .ob-auto-height {
       transition: none;
     }

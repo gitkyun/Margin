@@ -155,6 +155,42 @@ describe("주요 기능 둘러보기 화면", () => {
     expect(box.getAttribute("aria-checked")).toBe("true");
   });
 
+  it("초점이 어디에 있든 ←/→로 옮기고, 보조 키와 함께면 브라우저에 맡긴다", () => {
+    renderTour();
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(screen.getByText(eyebrow(2))).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: "ArrowLeft", metaKey: true });
+    fireEvent.keyDown(document.body, { key: "ArrowLeft", altKey: true });
+    expect(screen.getByText(eyebrow(2))).toBeTruthy();
+  });
+
+  it("마우스로 끈 것은 장면을 넘기지 않는다", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <FeatureTour onDone={() => {}} />
+      </MemoryRouter>,
+    );
+    const stage = container.querySelector(".ft-stage")!;
+    fireEvent.pointerDown(stage, {
+      clientX: 300,
+      clientY: 100,
+      pointerType: "mouse",
+    });
+    fireEvent.pointerUp(stage, {
+      clientX: 100,
+      clientY: 100,
+      pointerType: "mouse",
+    });
+    expect(screen.getByText(eyebrow(1))).toBeTruthy();
+  });
+
+  it("이미 연구가 있는 사람이 다시 보면 마지막 단추가 새 연구 만들기다", () => {
+    renderTour({ canLeave: true });
+    fireEvent.click(screen.getByRole("button", { name: "6 / 6. 일정" }));
+    expect(screen.getByRole("button", { name: "새 연구 만들기" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "첫 연구 만들기" })).toBeNull();
+  });
+
   it("교수 검토 장면은 교수 결과 이름을 제품 용어 그대로 쓴다", () => {
     renderTour();
     fireEvent.click(screen.getByRole("button", { name: "5 / 6. 교수 검토" }));
@@ -188,6 +224,21 @@ describe("주요 기능 둘러보기 화면", () => {
       act(() => vi.advanceTimersByTime(60_000));
       expect(screen.getByText(eyebrow(total))).toBeTruthy();
       expect(screen.queryByRole("button", { name: /자동 넘김/ })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("저절로 넘어가도 단추에 있던 초점이 사라지지 않는다", () => {
+    vi.useFakeTimers();
+    try {
+      renderTour();
+      const next = screen.getByRole("button", { name: "다음" });
+      next.focus();
+      act(() => vi.advanceTimersByTime(TOUR_SCENE_MS));
+      expect(screen.getByText(eyebrow(2))).toBeTruthy();
+      expect(next.isConnected).toBe(true);
+      expect(document.activeElement).toBe(next);
     } finally {
       vi.useRealTimers();
     }

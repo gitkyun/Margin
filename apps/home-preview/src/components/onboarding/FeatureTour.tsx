@@ -27,11 +27,22 @@ function reducedMotion() {
   );
 }
 
+/** 키보드로 옮겨 온 조작 요소(단추·링크·체크 칸)에 초점이 있는지. 마우스로 누른 뒤 남은 초점은 빼요. */
+function keyboardFocused(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  if (!target.matches("button, a, [role='checkbox']")) return false;
+  try {
+    return target.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+}
+
 /**
  * 처음 시작할 때 주요 기능 여섯 가지를 움직이는 장면으로 보여 줘요(D-PRD-28).
- * 저절로 넘어가고(가리키거나 초점이 있으면 잠깐 멈춤), 위 진행 막대·이름을 누르거나
- * ←/→ 키, 옆으로 밀기로 옮길 수 있어요. 동작 줄이기 설정이면 저절로 넘기지 않고 장면도 멈춘 모습이에요.
- * 아무것도 저장하지 않아요.
+ * 저절로 넘어가고(예시 화면·진행 막대를 가리키는 동안, 키보드 초점이 조작 요소에 있는 동안은 멈춤),
+ * 위 진행 막대를 누르거나 ←/→ 키, 화면을 옆으로 밀어 옮길 수 있어요.
+ * 동작 줄이기 설정이면 저절로 넘기지 않고 장면도 멈춘 모습이에요. 아무것도 저장하지 않아요.
  */
 export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
   const [index, setIndex] = useState(0);
@@ -39,7 +50,9 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
   // 장면을 옮길 때마다 올려서 같은 장면으로 돌아와도 처음부터 다시 움직이게 해요.
   const [run, setRun] = useState(0);
   const [auto, setAuto] = useState(() => !reducedMotion());
-  const [hold, setHold] = useState(false);
+  // 가리키기와 키보드 초점은 따로 셉니다. 하나가 끝나도 다른 하나가 남아 있으면 계속 멈춰요.
+  const [pointerHold, setPointerHold] = useState(false);
+  const [focusHold, setFocusHold] = useState(false);
   // 저절로 넘어갔을 때만 바뀐 장면을 알림 줄로 읽어 줘요(사람이 옮기면 제목으로 초점이 가요).
   const [announce, setAnnounce] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -47,7 +60,7 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const feature = TOUR_FEATURES[index];
   const last = index === TOUR_FEATURES.length - 1;
-  const timed = auto && !hold && !last;
+  const timed = auto && !pointerHold && !focusHold && !last;
 
   useEffect(() => {
     if (!timed) return;
@@ -77,20 +90,37 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
     setRun((n) => n + 1);
   }
 
+  // ←/→는 초점이 어디에 있든(처음 열었을 때 포함) 장면을 옮겨요. 보조 키를 함께 누르면
+  // 브라우저 단축키(뒤로 가기 등)이므로 건드리지 않아요.
+  const goRef = useRef(go);
+  goRef.current = go;
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+        return;
+      if (event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.("input, textarea, select, [contenteditable]"))
+        return;
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goRef.current(indexRef.current + 1);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goRef.current(indexRef.current - 1);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
     <div
       className="ft-page"
-      onKeyDown={(event) => {
-        const target = event.target as HTMLElement;
-        if (target.closest("input, textarea, [contenteditable]")) return;
-        if (event.key === "ArrowRight") {
-          event.preventDefault();
-          go(index + 1);
-        } else if (event.key === "ArrowLeft") {
-          event.preventDefault();
-          go(index - 1);
-        }
-      }}
+      onFocusCapture={(event) => setFocusHold(keyboardFocused(event.target))}
+      onBlurCapture={() => setFocusHold(false)}
     >
       <header className="ft-top">
         <span className="ft-brand">
@@ -103,7 +133,7 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
           </Link>
         ) : (
           !last && (
-            <Button type="button" variant="ghost" size="sm" onClick={onDone}>
+            <Button type="button" variant="ghost" onClick={onDone}>
               {t("소개 건너뛰기")}
             </Button>
           )
@@ -115,8 +145,8 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
           className="ft-progress"
           role="group"
           aria-label={t("주요 기능 둘러보기")}
-          onPointerEnter={() => setHold(true)}
-          onPointerLeave={() => setHold(false)}
+          onPointerEnter={() => setPointerHold(true)}
+          onPointerLeave={() => setPointerHold(false)}
         >
           {TOUR_FEATURES.map((item, i) => (
             <button
@@ -151,24 +181,31 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
         </div>
 
         <div className="ft-main">
-          <div className="ft-copy" data-dir={direction} key={`copy-${run}`}>
-            <p className="ft-eyebrow">
-              {t("주요 기능 {current} / {total}", {
-                current: index + 1,
-                total: TOUR_FEATURES.length,
-              })}
-            </p>
-            <h1 id="ft-heading" ref={heading} tabIndex={-1}>
-              {feature.title}
-            </h1>
-            <p className="ft-text">{feature.text}</p>
+          <div className="ft-copy-col">
+            {/* 글만 장면마다 새로 그려 들어오게 하고, 단추 줄은 그대로 두어 초점이 사라지지 않게 해요. */}
+            <div className="ft-copy" data-dir={direction} key={`copy-${run}`}>
+              <p className="ft-eyebrow">
+                {t("주요 기능 {current} / {total}", {
+                  current: index + 1,
+                  total: TOUR_FEATURES.length,
+                })}
+              </p>
+              <h1 id="ft-heading" ref={heading} tabIndex={-1}>
+                {feature.title}
+              </h1>
+              <p className="ft-text">{feature.text}</p>
+            </div>
             <div className="ft-actions">
               <Button
                 type="button"
                 size="lg"
                 onClick={last ? onDone : () => go(index + 1)}
               >
-                {last ? t("첫 연구 만들기") : t("다음")}
+                {last
+                  ? canLeave
+                    ? t("새 연구 만들기")
+                    : t("첫 연구 만들기")
+                  : t("다음")}
                 <Icon name="arrow-right" variant="thick" size={18} />
               </Button>
               {index > 0 && (
@@ -184,7 +221,6 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
                 <Button
                   type="button"
                   variant="ghost"
-                  aria-pressed={!auto}
                   onClick={() => setAuto((on) => !on)}
                 >
                   <Icon name={auto ? "pause" : "play"} size={14} />
@@ -196,15 +232,17 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
 
           <div
             className="ft-stage"
-            onPointerEnter={() => setHold(true)}
+            onPointerEnter={() => setPointerHold(true)}
             onPointerLeave={() => {
-              setHold(false);
+              setPointerHold(false);
               swipe.current = null;
             }}
-            onFocusCapture={() => setHold(true)}
-            onBlurCapture={() => setHold(false)}
             onPointerDown={(e) => {
-              swipe.current = { x: e.clientX, y: e.clientY };
+              // 옆으로 밀기는 손가락·펜에서만 받아요. 마우스로 끌기는 글자 고르기 등과 섞이지 않게 둬요.
+              swipe.current =
+                e.pointerType === "mouse"
+                  ? null
+                  : { x: e.clientX, y: e.clientY };
             }}
             onPointerUp={(e) => {
               const start = swipe.current;
@@ -363,11 +401,14 @@ function TasksScene() {
                 aria-label={item}
                 onClick={() => setDone((d) => ({ ...d, [i]: !checked }))}
               >
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M3.5 8.5l3 3 6-7" />
-                </svg>
+                <span className="ft-box">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3.5 8.5l3 3 6-7" />
+                  </svg>
+                </span>
               </button>
-              <span>{item}</span>
+              {/* 체크 칸 이름과 같은 글이라 화면 낭독기가 두 번 읽지 않게 숨겨요. */}
+              <span aria-hidden="true">{item}</span>
             </li>
           );
         })}
