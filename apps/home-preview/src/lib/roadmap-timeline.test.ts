@@ -190,6 +190,17 @@ describe("placeMarkers", () => {
     expect(slots[0].at * 300).toBeLessThanOrEqual(296);
   });
 
+  it("벌린 표시가 자기 날짜의 달 칸을 벗어나면 둘이라도 묶는다(좁은 달 칸)", () => {
+    // 7달을 똑같이 나눈 칸. 0.56·0.565는 넷째 칸(0.4286~0.5714)의 끝 쪽.
+    const cells = [0, 1, 2, 3, 4, 5, 6].map((i) => i / 7);
+    // 324px, 표시 42px: 벌리면 뒤 것이 다섯째 칸으로 넘어간다 → 묶음.
+    const narrow = placeMarkers([0.56, 0.565], 324, 42, 4, 3, cells);
+    expect(narrow.map((slot) => slot.members)).toEqual([[0, 1]]);
+    // 1000px, 표시 26px: 칸 안에 남으니 벌려 둔다.
+    const wide = placeMarkers([0.5, 0.505], 1000, 26, 0, 3, cells);
+    expect(wide.map((slot) => slot.members)).toEqual([[0], [1]]);
+  });
+
   it("폭을 모르면 하나씩 원래 자리에 둔다", () => {
     expect(placeMarkers([0.2, 0.2], 0, 26)).toEqual([
       { members: [0], at: 0.2 },
