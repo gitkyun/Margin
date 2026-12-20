@@ -309,10 +309,47 @@
   .review-stopped-banner {
     color: var(--warning);
   }
-  /* 교수 화면: 머리 아래에 학생이 적은 연구 이름과 방향(목적·질문)을 한 줄 띠로 둡니다. */
+  /* 교수 화면: 상단 헤더의 [연구 방향] 버튼과 팝오버. 본문 위 공간은 바로 검토 영역에 내어 줍니다. */
   .review-direction-bar {
-    padding: var(--spacing-12) var(--spacing-20);
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--spacing-8) var(--spacing-20);
     border-bottom: 1px solid var(--line);
+  }
+  .review-direction-popover-wrap {
+    position: relative;
+  }
+  .review-direction-trigger {
+    gap: var(--spacing-6);
+  }
+  .review-direction-trigger .review-direction-chevron {
+    transition: transform var(--motion-duration-micro)
+      var(--motion-ease-standard);
+  }
+  .review-direction-trigger.is-open .review-direction-chevron {
+    transform: rotate(180deg);
+  }
+  .review-direction-popover {
+    position: absolute;
+    top: calc(100% + var(--spacing-8));
+    right: 0;
+    z-index: var(--z-control-popup);
+    display: grid;
+    gap: var(--spacing-10);
+    width: min(460px, calc(100vw - var(--spacing-32)));
+    max-height: calc(100dvh - 112px);
+    overflow-y: auto;
+    padding: var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--surface);
+    box-shadow: var(--shadow-pop);
+  }
+  .review-direction-popover .review-direction-block {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
   .review-direction-block {
     max-width: 80ch;

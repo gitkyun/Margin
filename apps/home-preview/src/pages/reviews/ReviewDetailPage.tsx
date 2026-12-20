@@ -101,8 +101,7 @@ import {
   versionForRound,
 } from "./helpers";
 import { Tabs } from "@/components/ui/tabs";
-import { RequestDirection } from "./RequestDirection";
-import { CitationShareBlock } from "./CitationShareBlock";
+import { ReviewDirectionButton } from "./RequestDirection";
 import { ColumnResizer } from "./ColumnResizer";
 import {
   defaultResponseWidth,
@@ -1396,6 +1395,14 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             {sharingBadge}
           </div>
           <div className="review-header-actions">
+            {!canManageSending && (
+              <ReviewDirectionButton
+                name={request.researchName}
+                purpose={request.researchPurpose}
+                questions={request.researchQuestions}
+                citationSummary={request.citationSummary}
+              />
+            )}
             <OverflowActions
               moreLabel={t("더보기")}
               secondary={[
@@ -1482,14 +1489,14 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           )}
         </div>
       )}
-      {!canManageSending && (
+      {embedded && !canManageSending && (
         <div className="review-direction-bar">
-          <RequestDirection
+          <ReviewDirectionButton
             name={request.researchName}
             purpose={request.researchPurpose}
             questions={request.researchQuestions}
+            citationSummary={request.citationSummary}
           />
-          <CitationShareBlock summary={request.citationSummary} />
         </div>
       )}
       <div className="review-workspace-body">
