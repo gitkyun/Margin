@@ -181,5 +181,5 @@ main에서 새 브랜치를 만들어 examples.js에 마진이 동작 하나를 
 - WebGL2가 필요합니다. 한 마리를 그리는 데 만들 때 쓴 맥(크롬)에서 약 9ms, 다섯 마리는 약 45ms가 걸렸습니다. 영상이나 그림으로 뽑는 용도이고, 앱 화면에서 계속 움직이는 마진이는 따로 가볍게 만든 `majini-engine.ts`(작게 잘라 그리고, 보이는 것만, 평소 30fps)를 씁니다.
 - 소리는 없습니다.
 - 소개 영상의 장면 소스는 여기에 없습니다. 예시는 그 장면들의 동작을 단순한 소품으로 다시 만든 것입니다.
-- 셰이더의 `ell`(타원체 거리)과 `smin`(매끄러운 합치기)은 [Inigo Quilez의 글](https://iquilezles.org/articles/)에 공개된 공식입니다(코드 예제 MIT). 노이즈 함수 `h31`은 Dave Hoskins의 [Hash without Sine](https://www.shadertoy.com/view/4djSRW)(MIT, Copyright (c) 2014 David Hoskins)입니다. 앱으로 옮긴 셰이더의 고지는 `apps/home-preview/THIRD_PARTY_NOTICES.md`에 있습니다.
+- 셰이더의 `ell`(타원체 거리)과 `smin`(매끄러운 합치기)은 [Inigo Quilez의 글](https://iquilezles.org/articles/)에 공개된 공식입니다. 저자 [홈페이지](https://iquilezles.org/)의 고지에 따라 알고리즘을 구현한 코드는 MIT입니다. 노이즈 함수 `h31`은 Dave Hoskins의 [Hash without Sine](https://www.shadertoy.com/view/4djSRW)(MIT, Copyright (c) 2014 David Hoskins)입니다. 앱으로 옮긴 셰이더의 고지는 `apps/home-preview/THIRD_PARTY_NOTICES.md`에 있습니다.
 - 그 밖의 코드와 그림에는 저장소의 [LICENSE](../../../LICENSE)가 적용됩니다.
