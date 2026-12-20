@@ -2022,6 +2022,21 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+  /* 이번 달 남은 비율(D-PRD-29): 80% 넘게 쓰면 주의 색, 다 쓰면 부정 색. 좁으면 이 글자가 먼저 줄어요. */
+  .composer-usage-month {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .composer-usage-month[data-tone="caution"] {
+    color: var(--warning);
+  }
+  .composer-usage-month[data-tone="full"] {
+    color: var(--danger);
+  }
+  .composer-request-usage {
+    flex: none;
+  }
   .composer-usage-footer button {
     flex: none;
     padding: 0;

@@ -17,7 +17,7 @@ export interface DisclosureProps {
 }
 
 /**
- * 화면 안 접힘·펼침(보관 폴더, 전사문 수정·비교, 크레딧 이력, FAQ 등).
+ * 화면 안 접힘·펼침(보관 폴더, 전사문 수정·비교, AI 사용 기록, FAQ 등).
  * Base UI Collapsible(Collapsible.Root / Trigger / Panel)을 씁니다.
  *
  * 키보드(Enter/Space)와 aria-expanded는 Base UI가 처리하며,

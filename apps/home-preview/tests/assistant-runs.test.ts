@@ -55,7 +55,7 @@ describe("runTarget (06 §2.8)", () => {
   });
 });
 
-describe("runCreditsLabel (06 §2.8)", () => {
+describe("runCreditsLabel (06 §2.8, D-PRD-29 월 한도 대비 %)", () => {
   const credits = (ledger: AICredits["ledger"]): AICredits => ({
     balance: 0,
     allowance: 20000,
@@ -76,7 +76,7 @@ describe("runCreditsLabel (06 §2.8)", () => {
     runId,
   });
 
-  it("정산된 사용량(청구에서 환불을 뺀 값)을 보입니다", () => {
+  it("정산된 사용량(청구에서 환불을 뺀 값)을 월 한도 대비 %로 보입니다", () => {
     expect(
       runCreditsLabel(
         credits([
@@ -85,7 +85,7 @@ describe("runCreditsLabel (06 §2.8)", () => {
         ]),
         "run-a",
       ),
-    ).toBe("1,200크레딧");
+    ).toBe("월 한도의 6%");
     expect(
       runCreditsLabel(
         credits([
@@ -94,10 +94,16 @@ describe("runCreditsLabel (06 §2.8)", () => {
         ]),
         "run-a",
       ),
-    ).toBe("200크레딧");
+    ).toBe("월 한도의 1%");
+    expect(
+      runCreditsLabel(credits([entry("run-b", "charge", -5)]), "run-b"),
+    ).toBe("월 한도의 0.1% 미만");
+    expect(
+      runCreditsLabel(credits([entry("run-b", "charge", -60)]), "run-b"),
+    ).toBe("월 한도의 0.3%");
   });
 
-  it("이력에 없거나 크레딧 정보가 없으면 비웁니다(예약은 세지 않음)", () => {
+  it("이력에 없거나 사용량 정보가 없으면 비웁니다(예약은 세지 않음)", () => {
     expect(runCreditsLabel(undefined, "run-a")).toBeUndefined();
     expect(runCreditsLabel(credits([]), "run-a")).toBeUndefined();
     expect(

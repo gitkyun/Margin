@@ -4,7 +4,7 @@ import { cleanup, render, screen, fireEvent, waitFor, within } from "@testing-li
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
-import { formatCredits, remainingCreditLabel, useAIUsage, type AICredits } from "@/lib/ai-usage";
+import { monthRemainingLabel, useAIUsage, type AICredits } from "@/lib/ai-usage";
 import { researchModelLabel } from "@/lib/assistant-presentation";
 import {
   AssistantRuns,
@@ -13,7 +13,6 @@ import {
 import AIPrompt from "@/components/kokonut/ai-prompt";
 import { emptyWorkspace, type SavedAICandidate } from "@/lib/domain";
 import { ResearchAssistant } from "@/pages/ResearchAssistant";
-import { UsageDetails } from "@/pages/SettingsPage";
 import { useWorkspace } from "@/lib/workspace";
 
 vi.mock("@/lib/workspace", async (importOriginal) => ({
@@ -75,7 +74,7 @@ function wrap(ui: ReactNode) {
 
 afterEach(cleanup);
 
-describe("SET-04 / AST-07: remainingCreditLabel", () => {
+describe("SET-04 / AST-07: monthRemainingLabel (D-PRD-29)", () => {
   const base: AICredits = {
     balance: 15000,
     allowance: 20000,
@@ -85,42 +84,40 @@ describe("SET-04 / AST-07: remainingCreditLabel", () => {
     ledger: [],
   };
 
-  it("지급량이 양수면 남은 비율을 퍼센트로 표시한다", () => {
-    expect(remainingCreditLabel(base)).toBe("월 기본분 · 75% 남음");
+  it("이번 달 남은 비율을 퍼센트로 표시하고 월 기본분 예약도 쓴 것으로 센다", () => {
+    expect(monthRemainingLabel({ ...base, reserved: 0 })).toBe("이번 달 75% 남음");
+    // 5000 + 100(예약) = 25.5% 사용 → 74.5% 남음 → 내림
+    expect(monthRemainingLabel(base)).toBe("이번 달 74% 남음");
   });
 
-  it("추가 지급과 예약이 있어도 월 기본분은 정산된 사용량으로 계산한다", () => {
+  it("서버가 월 기본분 예약을 따로 주면 추가 지급분 예약은 월 비율에 넣지 않는다", () => {
     expect(
-      remainingCreditLabel({ ...base, balance: 24900, grant: 10000 }),
-    ).toBe("월 기본분 · 75% 남음");
+      monthRemainingLabel({ ...base, reserved: 600, monthlyReserved: 0, grant: 10000 }),
+    ).toBe("이번 달 75% 남음");
+  });
+
+  it("다 쓰면 남은 비율 대신 다 썼다고 알리고, 추가 지급분이 있으면 그것을 쓰는 중이라고 알린다", () => {
     expect(
-      remainingCreditLabel({ ...base, balance: 9900, grant: 10000, used: 20000 }),
-    ).toBe("월 기본분 · 0% 남음");
+      monthRemainingLabel({ ...base, balance: 0, used: 20000, reserved: 0 }),
+    ).toBe("이번 달 한도를 다 썼어요");
+    expect(
+      monthRemainingLabel({ ...base, balance: 9900, grant: 10000, used: 20000, reserved: 0 }),
+    ).toBe("이번 달 한도를 다 써서 추가 사용량을 쓰는 중");
+    expect(
+      monthRemainingLabel({ ...base, used: 19990, reserved: 0 }),
+    ).toBe("이번 달 1% 미만 남음");
   });
 
-  it("설정에서 월 기본분 비율과 추가 잔액, 사용 가능량을 따로 표시한다", () => {
-    vi.mocked(useWorkspace).mockReturnValue({ mode: "connected" } as ReturnType<typeof useWorkspace>);
-    vi.mocked(useAIUsage).mockReturnValueOnce({
-      data: { credits: { ...base, balance: 24900, grant: 10000 } },
-      isError: false,
-      isPending: false,
-    } as ReturnType<typeof useAIUsage>);
-    wrap(<UsageDetails />);
-    expect(screen.getByText("월 기본분 · 75% 남음")).toBeTruthy();
-    expect(screen.getByText("추가 지급 잔액").nextElementSibling?.textContent).toBe(formatCredits(10000));
-    expect(screen.getByText("지금 쓸 수 있는 크레딧").nextElementSibling?.textContent).toBe(formatCredits(24900));
-  });
-
-  it("지급량이 0이면 비율을 계산하지 않고 미지급 안내를 반환한다", () => {
-    expect(remainingCreditLabel({ ...base, allowance: 0, balance: 0 })).toBe(
-      "이번 달 지급된 크레딧이 없어요.",
+  it("지급량이 0이면 비율을 계산하지 않고 한도가 없다고 알린다", () => {
+    expect(monthRemainingLabel({ ...base, allowance: 0, balance: 0 })).toBe(
+      "이번 달 AI 한도가 없어요.",
     );
   });
 
   it("숫자가 유효하지 않으면 조회 실패 안내를 반환한다", () => {
     expect(
-      remainingCreditLabel({ ...base, allowance: Number.NaN }),
-    ).toBe("크레딧 정보를 불러오지 못했어요.");
+      monthRemainingLabel({ ...base, allowance: Number.NaN }),
+    ).toBe("사용량을 불러오지 못했어요.");
   });
 });
 

@@ -197,7 +197,7 @@ export function SupportSection({
       )}
       {source && mode !== "connected" && (
         <p className="citation-secondary">
-          {t("근거 대조는 로그인한 연구에서 AI 크레딧으로 실행돼요.")}
+          {t("근거 대조는 로그인한 연구에서 실행할 수 있고, AI 사용량에 들어가요.")}
         </p>
       )}
       {claims.length > SUPPORT_CLAIM_LIMIT && (

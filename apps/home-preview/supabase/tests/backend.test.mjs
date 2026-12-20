@@ -1335,3 +1335,35 @@ test('역할 분리 전부터 소유자가 교수로 지정된 연구도 저장�
  await failure(()=>inputCall('rms_project_invite_resend',{id:editorInvite.id,tokenHash:'a'.repeat(64)}),'22023')
  await db.exec('reset role')
 })
+// ---- AI 사용량 막대(D-PRD-29): 이번 주 사용량과 월 기본분 예약. 위 역할 분리 테스트에서 마지막 마이그레이션까지 적용된 뒤에 돈다 ----
+test('credits: summary adds this week (Monday 0:00 UTC = 9:00 Seoul, same hour as the monthly reset) usage and the monthly part of reservations, read-only',async()=>{
+ await resetCredits()
+ let c=await summary(ids.student)
+ assert.equal(c.weekUsed,0);assert.equal(c.monthlyReserved,0)
+ const start=new Date(c.weekStart),seoul=new Date(start.getTime()+9*3600e3)
+ assert.deepEqual([start.getUTCDay(),start.getUTCHours(),start.getUTCMinutes()],[1,0,0],'UTC 월요일 0시')
+ assert.deepEqual([seoul.getUTCDay(),seoul.getUTCHours()],[1,9],'한국 시간 월요일 오전 9시(월 초기화와 같은 시각)')
+ assert.equal(new Date(c.weekResetsAt).getTime()-start.getTime(),7*864e5)
+ assert.ok(start.getTime()<=Date.now()&&Date.now()<new Date(c.weekResetsAt).getTime())
+ // 확정 금액 + 진행 중 예약을 세고, 반환한 실행은 세지 않는다.
+ const settled=await newRun();await reserve(settled,30);await settle(settled,12)
+ const live=await newRun();await reserve(live,40)
+ const refunded=await newRun();await reserve(refunded,50);await settle(refunded,0,true)
+ c=await summary(ids.student)
+ assert.deepEqual([c.weekUsed,c.monthlyReserved,c.reserved,c.used],[52,40,40,12])
+ // 지난주에 시작한 실행은 월 사용량에는 들어가도 이번 주에는 들어가지 않는다.
+ const old=await newRun();await reserve(old,20);await settle(old,20)
+ await db.exec('reset role');await db.query("update public.rms_ai_credit_holds set created_at=$2::timestamptz-interval '1 second' where run_id=$1",[old,c.weekStart])
+ c=await summary(ids.student);assert.deepEqual([c.weekUsed,c.used],[52,32])
+ // 월 기본분을 다 써 추가 지급분에서 잡은 예약은 reserved에만 들어가고 monthlyReserved에는 들어가지 않는다. 주간 사용량에는 들어간다.
+ await service();await call('rms_ai_credit_grant',[ids.student,500,'운영 지급','week-grant'])
+ await db.exec('reset role');await db.exec('update public.rms_ai_credit_balances set monthly_used=19960')
+ const extra=await newRun();await reserve(extra,100)
+ c=await summary(ids.student)
+ assert.deepEqual([c.monthlyReserved,c.reserved,c.weekUsed,c.balance],[40,140,152,400])
+ // 다른 계정은 자기 몫만, 브라우저는 요약 함수를 직접 부르지 못한다.
+ assert.equal((await summary(ids.professor)).weekUsed,0)
+ await as(ids.student);await failure(()=>call('rms_ai_credit_summary',[ids.student]),'42501')
+ await db.exec('reset role;set role anon');await failure(()=>call('rms_ai_usage'),'42501')
+ await db.exec('reset role')
+})

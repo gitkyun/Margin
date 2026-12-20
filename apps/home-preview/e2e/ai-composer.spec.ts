@@ -241,9 +241,9 @@ test("대기 질문이 원본 대기 줄에 쌓여 순서대로 전송된다", a
   await expect(
     composer(page).getByRole("button", { name: "대기 줄에서 삭제" }),
   ).toHaveCount(0);
-  await expect(composer(page)).toContainText("월 기본분 · 99% 남음");
+  await expect(composer(page)).toContainText("이번 달 99% 남음");
   await expect(
-    composer(page).getByRole("button", { name: "사용 내역" }),
+    composer(page).getByRole("button", { name: "사용량" }),
   ).toBeVisible();
   await expect(
     composer(page).getByRole("button", { name: /보내는 내용 .* 자세히 보기/ }),
@@ -880,7 +880,7 @@ test("대화 기록 아이콘으로 지난 대화를 열고, 쓰던 질문이 �
       },
     ],
   }));
-  // 쓴 크레딧은 정산 이력에 같은 실행이 있는 줄에만 보입니다(예약은 세지 않음).
+  // 쓴 사용량(월 한도 대비 %)은 정산 이력에 같은 실행이 있는 줄에만 보입니다(예약은 세지 않음).
   server.rpc("rms_ai_usage", () => ({
     ...credits,
     credits: {

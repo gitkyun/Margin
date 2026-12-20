@@ -1,6 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@/components/icons";
-import { formatCredits, remainingCreditLabel, runCreditUsage, useAIUsage } from "@/lib/ai-usage";
+import {
+  monthRemainingLabel,
+  monthUsage,
+  requestShareLabel,
+  runCreditUsage,
+  usageResetText,
+  useAIUsage,
+} from "@/lib/ai-usage";
 import { t } from "@/lib/i18n";
 import { ModelLogo } from "./ModelLogo";
 import "./ai-controls.css";
@@ -23,7 +30,7 @@ export interface ComposerBannerCommand {
 
 /**
  * 입력창 위 한 줄 띠(Kokonut AI Input Selector / AI Input Search의 머리 줄).
- * 요청 종류를 골랐으면 그 설명과 '바꾸기 /'를, 고르지 않았으면 추천 모델 '써 보기'나 내 잔액을 보여 줘요.
+ * 요청 종류를 골랐으면 그 설명과 '바꾸기 /'를, 고르지 않았으면 추천 모델 '써 보기'를 보여 줘요.
  */
 export function AIComposerBanner({
   runId,
@@ -86,6 +93,10 @@ export function AIComposerBanner({
   ) : null;
 }
 
+/**
+ * 입력창 아래 한 줄: 이번 달 남은 비율과 방금 보낸 요청의 크기(월 한도 대비 %, D-PRD-29).
+ * 80% 넘게 쓰면 주의 색과 짧은 안내, 다 쓰면 초기화 시각을 함께 보여 줘요.
+ */
 export function AIComposerUsage({
   runId,
   usedCredits,
@@ -96,25 +107,41 @@ export function AIComposerUsage({
   const usage = useAIUsage();
   const navigate = useNavigate();
   const credits = usage.isError ? undefined : usage.data?.credits;
+  const month = credits ? monthUsage(credits) : undefined;
   const used = runId
     ? (runCreditUsage(credits, runId) ?? usedCredits)
     : undefined;
+  const request =
+    used === undefined ? undefined : requestShareLabel(used, credits?.allowance);
+  // 입력창 아래는 좁아서, 다 썼을 때는 '한도를 다 썼어요 · 1월 1일 09:00에 초기화'처럼 짧게 둡니다.
+  const exhausted = month?.tone === "full" && credits!.balance <= 0;
+  const note = exhausted
+    ? usageResetText(month.resetsAt, { compact: true })
+    : month?.tone === "caution"
+      ? t("한도에 가까워요")
+      : undefined;
   return (
     <div className="composer-usage-footer" aria-live="polite">
       <span>
-        {credits
-          ? remainingCreditLabel(credits)
-          : usage.isError
-            ? t("크레딧 정보를 불러오지 못했어요.")
-            : usage.fetchStatus === "fetching"
-              ? t("크레딧 불러오는 중")
-              : t("크레딧 정보는 서버 연결 후 표시돼요.")}
-        {used !== undefined && (
-          <span className="composer-request-usage">
-            {t("이번 요청 실제 사용 · {credits}크레딧", {
-              credits: formatCredits(used),
-            })}
-          </span>
+        <span
+          className="composer-usage-month"
+          data-tone={
+            month?.tone === "full" && !exhausted ? "caution" : month?.tone
+          }
+        >
+          {credits
+            ? exhausted
+              ? t("한도를 다 썼어요")
+              : monthRemainingLabel(credits)
+            : usage.isError
+              ? t("사용량을 불러오지 못했어요.")
+              : usage.fetchStatus === "fetching"
+                ? t("사용량을 불러오는 중")
+                : t("사용량은 서버 연결 후 표시돼요.")}
+          {note && ` · ${note}`}
+        </span>
+        {request && (
+          <span className="composer-request-usage">{request}</span>
         )}
       </span>
       <button
@@ -123,7 +150,7 @@ export function AIComposerUsage({
           usage.isError ? void usage.refetch() : navigate("?settings=usage")
         }
       >
-        {usage.isError ? t("다시 불러오기") : t("사용 내역")}
+        {usage.isError ? t("다시 불러오기") : t("사용량")}
       </button>
     </div>
   );
