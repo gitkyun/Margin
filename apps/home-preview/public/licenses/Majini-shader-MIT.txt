@@ -1,7 +1,8 @@
 마진이 캐릭터 셰이더(apps/home-preview/src/components/brand/majini-engine.ts)에 쓴 외부 코드 조각의 라이선스입니다.
 
 - Hash without Sine (h31) — Copyright (c) 2014 David Hoskins — https://www.shadertoy.com/view/4djSRW
-- Ellipsoid distance and polynomial smooth minimum (ell, smin) — Copyright (c) Inigo Quilez — https://iquilezles.org/articles/
+- Ellipsoid distance and polynomial smooth minimum (ell, smin) — Copyright (c) Inigo Quilez — https://iquilezles.org/articles/distfunctions/ , https://iquilezles.org/articles/smin/
+  (license notice on the author's homepage https://iquilezles.org/ : code that implements an algorithm is under the MIT license)
 
 The MIT License
 

@@ -28,7 +28,8 @@ if (typeof document !== "undefined") {
   });
 }
 
-const IDLE_FRAME_MS = 1000 / 30;
+/** 평소 30fps. 화면 주기(60Hz면 16.7ms)가 조금만 흔들려도 한 장 건너뛰어 20fps가 되지 않게 2ms 여유를 둬요. */
+const IDLE_FRAME_MS = 1000 / 30 - 2;
 /** 한 번 하는 움직임(색 바꾸며 돌기 등) 중에는 60fps. 120Hz 화면에서도 60번만 그려요(조금 여유를 둠). */
 const BUSY_FRAME_MS = 1000 / 60 - 2;
 let seed = 0;
