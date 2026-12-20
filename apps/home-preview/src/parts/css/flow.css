@@ -3,6 +3,7 @@
  * 큰 달력(FullCalendar v7 forma 테마)은 클래스가 해시이고 레이어 밖 스타일이라, PlanningPage가 덧붙인
  * rms-cal-* · rms-ev 이름으로 레이어 밖에서 덮습니다. 색은 회색 단계만 쓰고(파랑은 누르는 것·초점, 주황은
  * ‘추가 수정 필요’), 반전 면은 다크에서도 뒤집히도록 --text 바탕 · --surface 글자로 씁니다.
+ * 단, 큰 달력의 일정 카드는 맨 아래 ‘연한 색 일정 카드’(D-DS-22)가 종류 색을 옅게 깔아 덮습니다.
  */
 
 /* ── cal-head · 달력 머리(레이어 밖) ─────────────────────── */
@@ -296,4 +297,115 @@ button[role="gridcell"][data-date][aria-current="date"][aria-selected="true"] {
   }
 
   /* ── goal-box · 주요 목표 ──────────────────────────────── */
+}
+
+/*
+ * ── 연한 색 일정 카드(2026-12-20, D-DS-22) ─────────────────
+ * 토스 프로덕트 디자이너 챌린지 2026의 일정 조율 달력 목업을 참고했어요.
+ * 미팅·단계·주요 목표는 종류 색을 옅게 깐 카드에 진한 같은 색 제목, 그 아래 시각을 둡니다.
+ * 할 일은 지금처럼 체크 칸과 회색 글자로 둬 '할 것'과 '일정'이 섞이지 않게 해요.
+ * 시안(cal-event)과 상관없이 적용하려고 .rms-cal-soft를 덧붙이고, 같은 무게의 시안 규칙보다 뒤에 둡니다.
+ */
+.rms-calendar.rms-cal-soft .rms-ev.is-meeting {
+  --ev-rgb: var(--semantic-foreground-brand-primary-rgb);
+  --ev-text: var(--semantic-foreground-brand-primary);
+}
+.rms-calendar.rms-cal-soft .rms-ev:is(.is-phase, .is-submission) {
+  --ev-rgb: var(--semantic-foreground-accent-violet-rgb);
+  --ev-text: var(--semantic-foreground-accent-violet);
+}
+.rms-calendar.rms-cal-soft .rms-ev.is-milestone {
+  --ev-rgb: var(--semantic-foreground-positive-primary-rgb);
+  --ev-text: var(--success-text);
+}
+
+/* 달 보기: 날짜 칸 안의 카드. 미팅은 제목 위, 시각 아래 두 줄이라 제목이 덜 잘려요. */
+:root .rms-calendar.rms-cal-soft .rms-cal-day .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission) {
+  padding: var(--spacing-4) var(--spacing-8);
+  border-radius: var(--radius-8);
+  background: rgba(var(--ev-rgb), var(--opacity-12));
+  color: var(--ev-text);
+}
+:root .rms-calendar.rms-cal-soft .rms-cal-day .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission):hover {
+  background: rgba(var(--ev-rgb), var(--opacity-16));
+}
+:root .rms-calendar.rms-cal-soft .rms-cal-day .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission) :is(.rms-list-title, .rms-bar-title) {
+  color: var(--ev-text);
+  font-weight: 600;
+}
+:root .rms-calendar.rms-cal-soft .rms-cal-day .rms-ev.is-meeting > div:has(> .rms-list-title) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-width: 0;
+  width: 100%;
+}
+:root .rms-calendar.rms-cal-soft .rms-cal-day .rms-ev.is-meeting .rms-list-title {
+  order: -1;
+  /* 휴대폰 목록 보기 규칙(montage.css의 flex: 1 1 0 · 세 줄 자르기)이 세로 배치에서 높이를 0으로 만들지 않게,
+     달력 칸 안에서는 한 줄 말줄임으로 둡니다(검수 #265 D1). */
+  flex: none;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .rms-calendar.rms-cal-soft .rms-cal-day .rms-ev.is-meeting .rms-list-time {
+  color: var(--ev-text);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 주 보기·일정 보기: 시간 선 위에 놓이므로 바탕 면 위에 같은 옅은 색을 겹쳐 비치지 않게 해요. */
+:root .rms-calendar.rms-cal-soft .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission):not(.rms-cal-day *) {
+  border-radius: var(--radius-8);
+  background:
+    linear-gradient(rgba(var(--ev-rgb), var(--opacity-12)), rgba(var(--ev-rgb), var(--opacity-12))),
+    var(--surface);
+  color: var(--ev-text);
+}
+:root .rms-calendar.rms-cal-soft .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission):not(.rms-cal-day *):hover {
+  background:
+    linear-gradient(rgba(var(--ev-rgb), var(--opacity-16)), rgba(var(--ev-rgb), var(--opacity-16))),
+    var(--surface);
+}
+:root .rms-calendar.rms-cal-soft .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission):not(.rms-cal-day *) :is(.rms-list-title, .rms-bar-title, .rms-list-time) {
+  color: var(--ev-text);
+}
+:root .rms-calendar.rms-cal-soft .rms-ev:is(.is-meeting, .is-phase, .is-milestone, .is-submission):not(.rms-cal-day *) :is(.rms-list-title, .rms-bar-title) {
+  font-weight: 600;
+}
+
+/* 지난달·다음 달 날짜는 회색 면 대신 숫자만 흐리게 해 이번 달이 먼저 보여요. */
+:root .rms-calendar.rms-cal-soft .rms-cal-day.is-other {
+  background: transparent;
+}
+:root .rms-calendar.rms-cal-soft .rms-cal-day.is-other .rms-cal-num {
+  color: var(--semantic-foreground-neutral-quaternary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rms-calendar.rms-cal-soft .rms-ev {
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+}
+
+/* 주 보기 시간 칸: 제목을 위에 굵게, 시각을 아래에(토스 목업과 같은 순서).
+ * 테마는 같은 이름표(block*)를 달 보기의 하루 종일 막대에도 붙이므로, 날짜 칸 밖의 시간 일정에만 씁니다. */
+:root .rms-calendar.rms-cal-soft .rms-ev.is-meeting:not(.rms-cal-day *) .rms-block-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4) var(--spacing-8);
+}
+:root .rms-calendar.rms-cal-soft .rms-ev.is-meeting:not(.rms-cal-day *) .rms-block-title {
+  order: -1;
+  color: var(--ev-text);
+  font-weight: 600;
+}
+:root .rms-calendar.rms-cal-soft .rms-ev.is-meeting:not(.rms-cal-day *) .rms-block-time {
+  color: var(--ev-text);
+  font-variant-numeric: tabular-nums;
 }

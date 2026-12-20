@@ -2,6 +2,7 @@ import { part } from "@/parts/store";
 import { currentLang, t } from "@/lib/i18n";
 import { AvailabilityGrid } from "@/components/meeting/AvailabilityGrid";
 import { formatTime } from "@/lib/datetime";
+import { recommendPollOptions } from "@/lib/poll-recommend";
 import themePlugin from "@fullcalendar/react/themes/forma";
 import { Input } from "@/components/ui/input";
 import "@fullcalendar/react/skeleton.css";
@@ -555,7 +556,7 @@ export function PlanningPage() {
         </>
       ) : tab === "calendar" ? (
         <>
-          <div className="rms-calendar">
+          <div className="rms-calendar rms-cal-soft">
             <FullCalendar
               plugins={[
                 themePlugin,
@@ -603,6 +604,9 @@ export function PlanningPage() {
               listItemEventTimeClass="rms-list-time"
               listItemEventTitleClass="rms-list-title"
               rowEventTitleClass="rms-bar-title"
+              blockEventInnerClass="rms-block-inner"
+              blockEventTimeClass="rms-block-time"
+              blockEventTitleClass="rms-block-title"
               // 부분 시안(cal-head·cal-grid·cal-event)이 고를 수 있게 해시가 아닌 이름을 덧붙입니다.
               headerToolbarClass="rms-cal-head"
               toolbarTitleClass="rms-cal-title"
@@ -641,6 +645,8 @@ export function PlanningPage() {
               // 부분 시안 cal-grid 3: 날짜 칸 높이를 낮춰(가로세로 비 1.35 → 1.9) 한 화면에 다섯 주가 들어오게 합니다.
               {...(calGridLook === 3 ? { aspectRatio: 1.9 } : {})}
               scrollTime="08:00:00"
+              // 시각은 '오후 2:00'처럼 분까지 적어요(토스 달력 목업과 같은 표기).
+              eventTimeFormat={{ hour: "numeric", minute: "2-digit", meridiem: "short" }}
               datesSet={(info) => setCalendarView(info.view.type)}
               events={[
                 ...(research.submissionDate
@@ -1023,7 +1029,8 @@ export function PollPage() {
   const [selected, setSelected] = useState<string[] | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    participantReasonId = useId();
+    participantReasonId = useId(),
+    picksHeadingId = useId();
   const sending = useRef(false);
   useEffect(() => {
     setSelected(null);
@@ -1041,6 +1048,7 @@ export function PollPage() {
         }
       />
     );
+  const recommendations = recommendPollOptions(p.options, p.participants);
   const mine = p.participants.find((m) => m.userId === user.id),
     available = selected ?? mine?.available ?? [],
     owner =
@@ -1128,6 +1136,58 @@ export function PollPage() {
         }
       />
       {error && <p className="rms-error">{error}</p>}
+      {p.status === "open" && recommendations.length > 0 && (
+        // 토스 챌린지 합격작처럼, 모든 사람의 표를 훑지 않아도 되는 시간을 먼저 보여 줘요(D-DS-22).
+        <section className="poll-picks" aria-labelledby={picksHeadingId}>
+          <div className="poll-picks-head">
+            <h2 id={picksHeadingId}>{t("추천 시간")}</h2>
+            <p>{t("가장 많은 사람이 되는 시간부터 보여 드려요.")}</p>
+          </div>
+          <ol className="poll-picks-list">
+            {recommendations.map((pick, index) => (
+              <li
+                key={pick.option.id}
+                className={`poll-pick${index === 0 ? " is-top" : ""}`}
+              >
+                <div className="poll-pick-when">
+                  <strong>{formatDate(pick.option.start)}</strong>
+                  <span>
+                    {formatTime(pick.option.start)} – {formatTime(pick.option.end)}
+                  </span>
+                </div>
+                <div className="poll-pick-who">
+                  <StatusBadge tone={pick.everyone ? "positive" : "neutral"}>
+                    {pick.everyone
+                      ? t("모두 가능")
+                      : t("{total}명 중 {count}명 가능", {
+                          total: pick.total,
+                          count: pick.count,
+                        })}
+                  </StatusBadge>
+                  {!pick.everyone && (
+                    <span className="poll-pick-missing">
+                      {t("{names}님은 고르지 않았어요", {
+                        names: pick.missing.join(", "),
+                      })}
+                    </span>
+                  )}
+                </div>
+                {canConfirm && (
+                  <Button
+                    variant={index === 0 ? "default" : "outline"}
+                    disabled={busy}
+                    onClick={() =>
+                      void run({ action: "confirm", optionId: pick.option.id })
+                    }
+                  >
+                    {t("이 시간으로 확정")}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       <section className="experience-panel">
         <DisabledReason id={participantReasonId} reason={participantReason} />
         <AvailabilityGrid
