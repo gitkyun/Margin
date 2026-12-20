@@ -386,12 +386,6 @@
     width: 18px;
     height: 18px;
   }
-  .roadmap-diagram {
-    height: 550px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-16);
-    overflow: hidden;
-  }
   .poll-options {
     display: grid;
     gap: 12px;
@@ -1090,9 +1084,6 @@
     .roadmap-timeline > article {
       padding: 18px;
       gap: 12px;
-    }
-    .roadmap-diagram {
-      height: 430px;
     }
     .recording-wave {
       flex-wrap: wrap;

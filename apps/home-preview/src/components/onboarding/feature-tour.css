@@ -1,0 +1,819 @@
+/* * 주요 기능 둘러보기(FeatureTour, D-PRD-28). 색·크기는 앱 토큰만 씁니다. * 움직임은 장면이 바뀔 때 한 번만 돌고, 동작 줄이기 설정이면 모두 멈춘 마지막 모습으로 보여요. * 각 요소의 기본 모습이 '다 움직인 뒤'이고, 키프레임의 from이 처음 모습입니다. */
+@layer margin {
+  .ft-page {
+    /* 장면 안 움직임의 박자. 모두 motion 토큰에서 나오고, 동작 줄이기면 0이 돼 마지막 모습만 보여요. */
+    --ft-beat: var(--motion-duration-page);
+    --ft-ms: 6500ms; /* lib/feature-tour.ts TOUR_SCENE_MS와 같게(진행 막대가 차는 시간) */
+    --ft-i: 0;
+    --ft-v: 0;
+    --ft-h: 50%;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .ft-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding: var(--spacing-20) var(--spacing-32);
+  }
+  .ft-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+  .ft-link {
+    min-height: 32px;
+    padding: var(--spacing-4) var(--spacing-8);
+    border-radius: var(--radius-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .ft-link:hover {
+    background: var(--surface-muted);
+    color: var(--text);
+  }
+  .ft-link:focus-visible,
+  .ft-seg:focus-visible,
+  .ft-check:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .ft-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-32);
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--spacing-8) var(--spacing-32) var(--spacing-48);
+  }
+
+  /* 위쪽 진행 막대: 여섯 칸. 지난 칸은 채우고, 지금 칸은 다음으로 넘어갈 때까지 천천히 찹니다. */
+  .ft-progress {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--spacing-8);
+  }
+  .ft-seg {
+    display: grid;
+    gap: var(--spacing-8);
+    align-content: center;
+    min-height: 40px;
+    padding: var(--spacing-6) 0;
+    border: 0;
+    border-radius: var(--radius-8);
+    background: none;
+    color: var(--text-tertiary);
+    text-align: left;
+    cursor: pointer;
+  }
+  .ft-seg-bar {
+    position: relative;
+    display: block;
+    height: 4px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--line);
+  }
+  .ft-seg-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-full);
+    background: var(--brand);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .ft-seg:is([data-state="done"], [data-state="current"]) .ft-seg-bar::after {
+    transform: scaleX(1);
+  }
+  .ft-seg-bar[data-timed]::after {
+    animation: ft-fill var(--ft-ms) linear both;
+  }
+  @keyframes ft-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .ft-seg-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .ft-seg[data-state="current"] .ft-seg-label {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .ft-seg:hover .ft-seg-label {
+    color: var(--text);
+  }
+  .ft-main {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-content: center;
+    align-items: center;
+    gap: var(--spacing-48);
+    flex: 1;
+  }
+  .ft-copy-col {
+    min-width: 0;
+  }
+  .ft-eyebrow {
+    color: var(--brand);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .ft-copy h1 {
+    margin-top: var(--spacing-8);
+    font-size: var(--typography-title2-fontSize);
+    line-height: var(--typography-title2-lineHeight);
+    letter-spacing: var(--typography-title2-letterSpacing);
+    font-weight: 700;
+    word-break: var(--text-word-break, keep-all);
+  }
+  .ft-copy h1:focus-visible {
+    outline: none;
+    color: var(--text-secondary);
+  }
+  .ft-text {
+    margin-top: var(--spacing-12);
+    color: var(--text-secondary);
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body2Reading-lineHeight);
+    word-break: var(--text-word-break, keep-all);
+  }
+  .ft-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-32);
+  }
+
+  /* 오른쪽 무대: 옅은 파란 바탕 위에 떠 있는 예시 화면 한 장 */
+  .ft-stage {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-40) var(--spacing-24);
+    border-radius: var(--radius-24);
+    background: rgba(
+      var(--semantic-foreground-brand-primary-rgb),
+      var(--opacity-5)
+    );
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .ft-note {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+  .ft-card {
+    width: min(460px, 100%);
+    min-height: 280px;
+    padding: var(--spacing-20);
+    /* 떠 있는 예시 화면: 선 없이 면과 그림자로만 구분해요(검수 #266 D8). */
+    border-radius: var(--radius-16);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-s3);
+  }
+
+  /* 장면이 바뀔 때: 글은 가는 방향에서 들어오고, 화면 카드는 살짝 커지며 나타나요. */
+  .ft-copy {
+    animation: ft-copy-forward var(--motion-duration-page)
+      var(--motion-ease-standard) both;
+  }
+  .ft-copy[data-dir="back"] {
+    animation-name: ft-copy-back;
+  }
+  @keyframes ft-copy-forward {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+  @keyframes ft-copy-back {
+    from {
+      opacity: 0;
+      transform: translateX(-16px);
+    }
+  }
+  .ft-card {
+    animation: ft-card-in var(--motion-duration-page)
+      var(--motion-ease-standard) both;
+  }
+  @keyframes ft-card-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+
+  /* 장면 안: 공통 조각 */
+  .ft-scene {
+    display: grid;
+    gap: var(--spacing-16);
+  }
+  .ft-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+  .ft-head {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+  }
+  .ft-head strong {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ft-chip {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    padding: 2px var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ft-chip.is-ok {
+    background: rgba(
+      var(--semantic-foreground-positive-primary-rgb),
+      var(--opacity-12)
+    );
+    color: var(--success-text);
+  }
+  .ft-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+  }
+
+  /* 순서대로 나타나는 줄: --i번째로 아래에서 올라와요. */
+  .ft-in {
+    animation: ft-rise var(--motion-duration-page) var(--motion-ease-standard)
+      both;
+    animation-delay: calc(var(--ft-i) * var(--ft-beat) * 1.5 + var(--ft-beat));
+  }
+  @keyframes ft-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* 1. 미팅 기록: 소리 파형이 움직이고, 받아쓴 말이 한 줄씩 생겨요. */
+  .ft-rec {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand);
+    animation: ft-blink calc(var(--motion-duration-page) * 4) ease-in-out 3;
+  }
+  @keyframes ft-blink {
+    50% {
+      opacity: 0.3;
+    }
+  }
+  .ft-wave {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 36px;
+    padding: 0 var(--spacing-4);
+  }
+  .ft-wave i {
+    flex: 1;
+    height: var(--ft-h);
+    border-radius: var(--radius-full);
+    background: rgba(
+      var(--semantic-foreground-brand-primary-rgb),
+      var(--opacity-16)
+    );
+    animation: ft-wave calc(var(--motion-duration-page) * 3) ease-in-out 3
+      alternate;
+    animation-delay: calc(var(--ft-i) * var(--ft-beat) * 0.13);
+  }
+  @keyframes ft-wave {
+    to {
+      transform: scaleY(0.35);
+      background: var(--brand);
+    }
+  }
+  .ft-lines {
+    display: grid;
+    gap: var(--spacing-12);
+  }
+  .ft-lines li {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--spacing-8);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .ft-lines time,
+  .ft-quote time {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-variant-numeric: tabular-nums;
+  }
+  .ft-who {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+  }
+  .ft-who.is-prof {
+    color: var(--brand);
+  }
+
+  /* 2. 피드백: 받아쓴 글의 한 문장에 형광펜이 칠해지고, 그 문장이 피드백 카드로 떠올라요. */
+  .ft-quote {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-body2Reading-lineHeight);
+  }
+  .ft-mark {
+    padding: 1px 2px;
+    border-radius: var(--radius-4);
+    background: linear-gradient(
+        rgba(var(--semantic-foreground-brand-primary-rgb), var(--opacity-16)),
+        rgba(var(--semantic-foreground-brand-primary-rgb), var(--opacity-16))
+      )
+      no-repeat left / 100% 100%;
+    color: var(--text);
+    font-weight: 600;
+    animation: ft-highlight calc(var(--motion-duration-page) * 2)
+      var(--motion-ease-standard) both;
+    animation-delay: calc(var(--ft-beat) * 1.5);
+  }
+  @keyframes ft-highlight {
+    from {
+      background-size: 0% 100%;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+  }
+  .ft-fly {
+    display: grid;
+    justify-items: start;
+    gap: var(--spacing-8);
+    padding: var(--spacing-16);
+    border: 1px solid
+      rgba(var(--semantic-foreground-brand-primary-rgb), var(--opacity-16));
+    border-radius: var(--radius-12);
+    background: rgba(
+      var(--semantic-foreground-brand-primary-rgb),
+      var(--opacity-5)
+    );
+    animation: ft-fly calc(var(--motion-duration-page) * 2)
+      var(--motion-ease-standard) both;
+    animation-delay: calc(var(--ft-beat) * 5);
+  }
+  .ft-fly strong {
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+  }
+  @keyframes ft-fly {
+    from {
+      opacity: 0;
+      transform: translateY(-28px) scale(0.92);
+    }
+  }
+
+  /* 3. 할 일: 할 일이 한 줄씩 생기고 첫 줄이 저절로 체크돼요. 나머지는 직접 눌러 볼 수 있어요. */
+  .ft-tasks {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+  .ft-task {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    min-height: 48px;
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    transition: color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+
+  /* 누르는 칸은 40px, 보이는 체크 칸은 안쪽 24px(휴대폰 누름 크기, 검수 #266 D2). */
+  .ft-check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: calc(var(--spacing-8) * -1) 0 calc(var(--spacing-8) * -1)
+      calc(var(--spacing-8) * -1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-8);
+    background: none;
+    cursor: pointer;
+  }
+  .ft-box {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius-6);
+    background: var(--surface);
+    transition:
+      background-color var(--motion-duration-micro) var(--motion-ease-standard),
+      border-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .ft-box svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--surface);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 16;
+    stroke-dashoffset: 16;
+  }
+  .ft-task.is-done .ft-box,
+  .ft-task.is-auto .ft-box {
+    border-color: var(--brand);
+    background: var(--brand);
+  }
+  .ft-task.is-done .ft-box svg,
+  .ft-task.is-auto .ft-box svg {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--motion-duration-enter)
+      var(--motion-ease-standard);
+  }
+  .ft-task.is-done > span,
+  .ft-task.is-auto > span {
+    color: var(--text-tertiary);
+    text-decoration: line-through;
+  }
+  .ft-task.is-auto .ft-check {
+    cursor: default;
+  }
+  .ft-task.is-auto .ft-box {
+    animation: ft-check-box var(--motion-duration-micro) linear both;
+    animation-delay: calc(var(--ft-beat) * 7);
+    cursor: default;
+  }
+  .ft-task.is-auto .ft-box svg {
+    animation: ft-check-mark var(--motion-duration-enter)
+      var(--motion-ease-standard) both;
+    animation-delay: calc(var(--ft-beat) * 7);
+  }
+  .ft-task.is-auto > span {
+    animation: ft-check-text var(--motion-duration-micro) linear both;
+    animation-delay: calc(var(--ft-beat) * 7.5);
+  }
+  @keyframes ft-check-box {
+    from {
+      border-color: var(--line-strong);
+      background: var(--surface);
+    }
+  }
+  @keyframes ft-check-mark {
+    from {
+      stroke-dashoffset: 16;
+    }
+  }
+  @keyframes ft-check-text {
+    from {
+      color: var(--text);
+      text-decoration: none;
+    }
+  }
+  .ft-hint {
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    text-align: right;
+  }
+
+  /* 4. 원고: 지운 문장에 줄이 그어지고, 새 문장이 칠해지며, 고친 이유가 붙어요. */
+  .ft-ver {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    flex: none;
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+  }
+  .ft-ver .is-new {
+    padding: 1px var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--brand);
+    color: var(--surface);
+    animation: ft-pop var(--motion-duration-enter) var(--motion-ease-standard)
+      both;
+    animation-delay: calc(var(--ft-beat) * 5.5);
+  }
+  @keyframes ft-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  .ft-para {
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2Reading-lineHeight);
+  }
+  .ft-del {
+    color: var(--text-tertiary);
+    text-decoration: none;
+    background: linear-gradient(var(--text-tertiary), var(--text-tertiary))
+      no-repeat left center / 100% 1.5px;
+    animation: ft-strike calc(var(--motion-duration-page) * 2)
+      var(--motion-ease-standard) both;
+    animation-delay: calc(var(--ft-beat) * 1.5);
+  }
+  @keyframes ft-strike {
+    from {
+      color: var(--text);
+      background-size: 0% 1.5px;
+    }
+  }
+  .ft-ins {
+    border-radius: var(--radius-4);
+    text-decoration: none;
+    background: linear-gradient(
+        rgba(var(--semantic-foreground-brand-primary-rgb), var(--opacity-12)),
+        rgba(var(--semantic-foreground-brand-primary-rgb), var(--opacity-12))
+      )
+      no-repeat left / 100% 100%;
+    color: var(--text);
+    font-weight: 600;
+    animation: ft-write calc(var(--motion-duration-page) * 2.5)
+      var(--motion-ease-standard) both;
+    animation-delay: calc(var(--ft-beat) * 3.5);
+  }
+  @keyframes ft-write {
+    from {
+      opacity: 0;
+      background-size: 0% 100%;
+    }
+  }
+  .ft-reason {
+    display: grid;
+    gap: var(--spacing-4);
+    padding: var(--spacing-12) var(--spacing-16);
+    border-left: 3px solid var(--brand);
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+    font-size: var(--typography-label1-fontSize);
+  }
+
+  /* 5. 교수 검토: 요청이 날아가고, 항목마다 검토 의견이 돌아와요. */
+  .ft-send {
+    position: relative;
+    display: grid;
+    gap: var(--spacing-4);
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    font-size: var(--typography-label1-fontSize);
+  }
+  .ft-send strong {
+    font-weight: 600;
+  }
+  .ft-plane {
+    position: absolute;
+    top: var(--spacing-16);
+    right: var(--spacing-16);
+    color: var(--brand);
+    opacity: 0;
+    animation: ft-plane calc(var(--motion-duration-page) * 4)
+      var(--motion-ease-standard) both;
+    animation-delay: calc(var(--ft-beat) * 1.5);
+  }
+  @keyframes ft-plane {
+    from {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+    60% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(48px, -32px);
+    }
+  }
+  .ft-results {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+  .ft-results li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    min-height: 44px;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+    font-size: var(--typography-label1-fontSize);
+  }
+
+  /* 교수 결과 이름은 앱과 같게: '수정 내용 확인'은 진한 글자, '추가 수정 필요'만 주황(patterns). */
+  .ft-ok {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .ft-more {
+    color: var(--warning);
+    font-weight: 700;
+  }
+  .ft-follow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+  }
+
+  /* 6. 일정: 후보 시간마다 된다는 사람이 차오르고, 모두 되는 시간이 추천으로 떠올라요. */
+  .ft-week {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--spacing-8);
+  }
+  .ft-day {
+    display: grid;
+    gap: var(--spacing-6);
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    text-align: center;
+  }
+  .ft-slot {
+    height: 28px;
+    border-radius: var(--radius-6);
+    /* 된다는 사람이 많을수록 진한 파랑(0~4명) */
+    background: var(--brand);
+    opacity: calc(var(--ft-v) * 0.2 + 0.08);
+    transform-origin: bottom center;
+    animation: ft-slot var(--motion-duration-page) var(--motion-ease-standard)
+      both;
+    animation-delay: calc(var(--ft-i) * var(--ft-beat) * 0.3 + var(--ft-beat));
+  }
+  @keyframes ft-slot {
+    from {
+      opacity: 0;
+      transform: scaleY(0.4);
+    }
+  }
+  .ft-slot.is-best {
+    --ft-ring-shadow: 0 0 0 3px
+      rgba(var(--semantic-foreground-brand-primary-rgb), var(--opacity-16));
+    --ft-ring-wide: 0 0 0 7px
+      rgba(var(--semantic-foreground-brand-primary-rgb), var(--opacity-8));
+    opacity: 1;
+    box-shadow: var(--ft-ring-shadow);
+    animation:
+      ft-slot var(--motion-duration-page) var(--motion-ease-standard) both
+        calc(var(--ft-i) * var(--ft-beat) * 0.3 + var(--ft-beat)),
+      ft-ring calc(var(--motion-duration-page) * 3) var(--motion-ease-standard)
+        calc(var(--ft-beat) * 5.5) 2;
+  }
+  @keyframes ft-ring {
+    50% {
+      box-shadow: var(--ft-ring-wide);
+    }
+  }
+  .ft-pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12) var(--spacing-16);
+    border-radius: var(--radius-12);
+    background: rgba(
+      var(--semantic-foreground-brand-primary-rgb),
+      var(--opacity-12)
+    );
+    animation: ft-rise var(--motion-duration-page) var(--motion-ease-standard)
+      both;
+    animation-delay: calc(var(--ft-beat) * 7);
+  }
+  .ft-pick .ft-label {
+    flex-basis: 100%;
+    color: var(--brand);
+  }
+  .ft-pick strong {
+    flex: 1;
+    color: var(--brand);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ft-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 태블릿·휴대폰: 화면 그림을 위, 설명을 아래에 둡니다. */
+  @media (max-width: 991px) {
+    .ft-main {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      align-items: start;
+      gap: var(--spacing-24);
+    }
+    .ft-stage {
+      order: -1;
+      padding: var(--spacing-24) var(--spacing-16);
+    }
+  }
+  @media (max-width: 767px) {
+    .ft-link {
+      display: inline-flex;
+      align-items: center;
+    }
+    .ft-top {
+      padding: var(--spacing-12) var(--spacing-16);
+    }
+    .ft-body {
+      gap: var(--spacing-16);
+      padding: 0 var(--spacing-16) var(--spacing-24);
+    }
+    .ft-progress {
+      gap: var(--spacing-4);
+    }
+
+    /* 좁은 폭에서는 막대만 보여 주고, 이름은 화면 낭독기용 이름표로 읽어요. */
+    .ft-seg-label {
+      display: none;
+    }
+    .ft-card {
+      min-height: 0;
+      padding: var(--spacing-16);
+    }
+    .ft-copy h1 {
+      font-size: var(
+        --typography-title3-fontSize,
+        var(--typography-title2-fontSize)
+      );
+      line-height: var(
+        --typography-title3-lineHeight,
+        var(--typography-title2-lineHeight)
+      );
+    }
+    .ft-actions {
+      position: sticky;
+      bottom: 0;
+      margin-top: var(--spacing-20);
+      padding: var(--spacing-12) 0;
+      background: var(--surface);
+    }
+  }
+
+  /* 동작 줄이기: 앱 전체 규칙(styles.css)이 길이를 없애고, 여기서는 기다리는 시간도 없애요. */
+  @media (prefers-reduced-motion: reduce) {
+    .ft-page {
+      --ft-beat: 0ms;
+    }
+  }
+}
+
+/* 휴대폰에서는 손가락으로 누르는 단추·링크를 모두 40px 이상으로 합니다(검수 #266 D2).
+   글자 단추(Montage TextButton)의 높이는 층 밖 스타일이라, 이 규칙만 층 밖에 둡니다. */
+@media (max-width: 767px) {
+  .ft-page .ft-top :is(a, button),
+  .ft-page .ft-actions button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
