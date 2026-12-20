@@ -58,6 +58,8 @@ import { ProjectInvites } from "./settings/ProjectInvites";
 import { ResearchProfileFields } from "./settings/ResearchProfileFields";
 import { usePreferences } from "./settings/use-preferences";
 import { AgentSettings } from "./settings/AgentSettings";
+import { MajiniSetting } from "./settings/MajiniSetting";
+import { readAgentProfile } from "@/lib/research-agent";
 import { SoundSetting } from "./settings/SoundSetting";
 import { PanelSideSetting } from "./settings/PanelSideSetting";
 import { MonthlyRunCount, StorageUsage } from "./settings/UsageMeters";
@@ -514,6 +516,12 @@ function PreferenceSettings({ kind }: { kind: "notifications" | "ai" }) {
   );
   return (
     <>
+      {kind === "ai" && (
+        <MajiniSetting
+          preferences={preferences}
+          name={readAgentProfile(prefs).name}
+        />
+      )}
       <section className="settings-section">
         <h2>{kind === "ai" ? t("AI 기본 설정") : t("알림 설정")}</h2>
         <p>

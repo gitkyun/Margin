@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n";
-import type { CSSProperties } from "react";
+import { Majini } from "./Majini";
+import { moodForMascotState } from "./majini-motion";
 
 /**
  * Supplied Margin artwork. The blue symbol is used in both themes so the brand
@@ -69,36 +70,33 @@ export const mascotImages = {
 } as const;
 export type MascotState = keyof typeof mascotImages;
 
-/** Decorative companion: adjacent text always carries the actual status. */
+/**
+ * 연구 도우미 캐릭터 자리. 예전 16장 그림 이름(state)을 그대로 받아 새 마진이의 표정으로 바꿔 그려요.
+ * 꾸밈 요소라 화면 읽기 프로그램에는 숨기고, 상태는 언제나 옆의 글자가 알려 줍니다.
+ * 56px보다 작은 자리는 한 장만 그려 두고 움직이지 않아요(목록·오류 상자처럼 눈이 머물지 않는 곳).
+ */
 export function AssistantMascot({
   state = "idle",
   size = 40,
   active = false,
   className = "",
-  eager = false,
+  follow = false,
 }: {
   state?: MascotState;
   size?: number;
   active?: boolean;
   className?: string;
+  /** 예전 그림 시절 옵션. 이제는 캔버스로 그려 쓰지 않아요. */
   eager?: boolean;
+  follow?: boolean;
 }) {
   return (
-    <span
+    <Majini
+      mood={active ? "thinking" : moodForMascotState(state)}
+      size={size}
+      animate={active || size >= 56}
+      follow={follow}
       className={`margin-mascot ${active ? "is-working" : ""} ${className}`}
-      style={{ "--mascot-size": `${size}px` } as CSSProperties}
-      aria-hidden="true"
-    >
-      <img
-        // 화면에는 64px 이하로만 그려서 1024px 원본(약 250KB) 대신 192px 사본(약 4KB)을 씁니다.
-        src={`/brand/mascot/192/${mascotImages[state]}.webp`}
-        alt=""
-        width="192"
-        height="192"
-        loading={eager ? "eager" : "lazy"}
-        decoding="async"
-        draggable={false}
-      />
-    </span>
+    />
   );
 }
