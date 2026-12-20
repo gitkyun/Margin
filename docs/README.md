@@ -39,6 +39,7 @@
 - [UX 라이팅](design/ux-writing.md) · [일본어 문구 기준](design/ux-writing-ja.md)
 - [UI 품질 기준](design/ui-quality.md): 확인 범위·한국어 줄바꿈·검수 도구·되풀이된 문제
 - [디자인 규칙 L1 검사](design/qa-l1.md): `npm run qa:l1`
+- [마진이 캐릭터 만들기](design/majini/README.md): 소개 영상용 마진이 5종의 코드, 동작 예시, 만드는 방법
 
 ## 기록 (당시 기준, 결정은 결정 기록이 우선)
 
