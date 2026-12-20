@@ -2012,30 +2012,28 @@
     font-size: var(--typography-caption1-fontSize);
     line-height: var(--typography-caption1-lineHeight);
   }
+  /* 좁은 칸(사이드 창 304·휴대폰 360)에서는 자르지 않고 줄을 바꿔요. 다 썼을 때의 초기화 시각이 잘리면 안 돼요. */
   .composer-usage-footer > span {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     flex: 1 1 auto;
     min-width: 0;
-    gap: var(--spacing-8);
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    column-gap: var(--spacing-8);
+    row-gap: var(--spacing-2);
   }
-  /* 이번 달 남은 비율(D-PRD-29): 80% 넘게 쓰면 주의 색, 다 쓰면 부정 색. 좁으면 이 글자가 먼저 줄어요. */
+  /* 이번 달 남은 비율(D-PRD-29): 80% 넘게 쓰면 진한 글자로. 빨강·주황은 쓰지 않아요(D-DS-20). */
   .composer-usage-month {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
-  .composer-usage-month[data-tone="caution"] {
-    color: var(--warning);
-  }
+  .composer-usage-month[data-tone="caution"],
   .composer-usage-month[data-tone="full"] {
-    color: var(--danger);
+    color: var(--text);
+    font-weight: 600;
   }
   .composer-request-usage {
     flex: none;
+    white-space: nowrap;
   }
   .composer-usage-footer button {
     flex: none;

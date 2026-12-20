@@ -84,10 +84,10 @@ describe("SET-04 / AST-07: monthRemainingLabel (D-PRD-29)", () => {
     ledger: [],
   };
 
-  it("이번 달 남은 비율을 퍼센트로 표시하고 월 기본분 예약도 쓴 것으로 센다", () => {
+  it("이번 달 남은 비율을 퍼센트로 표시하고, 정산 전 예약은 세지 않는다", () => {
     expect(monthRemainingLabel({ ...base, reserved: 0 })).toBe("이번 달 75% 남음");
-    // 5000 + 100(예약) = 25.5% 사용 → 74.5% 남음 → 내림
-    expect(monthRemainingLabel(base)).toBe("이번 달 74% 남음");
+    // 5000 정산 = 25% 사용 → 75% 남음. 진행 중 예약(100)은 정산되면 반영돼요(AGENTS.md).
+    expect(monthRemainingLabel(base)).toBe("이번 달 75% 남음");
   });
 
   it("서버가 월 기본분 예약을 따로 주면 추가 지급분 예약은 월 비율에 넣지 않는다", () => {

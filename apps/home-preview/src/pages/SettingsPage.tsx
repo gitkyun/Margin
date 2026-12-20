@@ -100,6 +100,16 @@ function showCurrentItem(item: HTMLButtonElement | null) {
   if (own.right > box.right) nav.scrollLeft += own.right - box.right;
   else if (own.left < box.left) nav.scrollLeft -= box.left - own.left;
 }
+/** 막대 아래 보조 줄: 초기화 시각과, 진행 중인 요청이 있으면 끝나면 반영된다는 안내(막대는 정산한 값만). */
+function detailOf(reading: UsageReading) {
+  return [
+    usageResetText(reading.resetsAt),
+    reading.pending ? t("진행 중인 요청은 끝나면 반영돼요") : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /** 막대 하나에 넘길 값. 읽어 주는 값은 실제 비율이고, 막대 채움만 100에서 멈춰요. */
 function meterOf(name: string, reading: UsageReading) {
   const text = t("{percent} 사용", { percent: usagePercentText(reading.percent) });
@@ -123,7 +133,7 @@ function MonthBar({ credits, reading }: { credits: AICredits; reading: UsageRead
       label={t("이번 달")}
       {...meterOf(t("이번 달 AI 사용량"), reading)}
       tone={extra ? "caution" : reading.tone}
-      detail={usageResetText(reading.resetsAt)}
+      detail={detailOf(reading)}
       hint={
         reading.tone === "full"
           ? extra
@@ -137,18 +147,27 @@ function MonthBar({ credits, reading }: { credits: AICredits; reading: UsageRead
   );
 }
 
-function WeekBar({ reading }: { reading: UsageReading }) {
-  // 주간 기준은 안내라 넘어도 막히지 않아요. 100%를 넘으면 빨강이 아니라 주의 색으로 둡니다.
+function WeekBar({
+  reading,
+  monthFull,
+}: {
+  reading: UsageReading;
+  /** 이번 달 한도를 다 썼으면 '이번 달 한도 안에서는 계속 쓸 수 있어요'를 붙이지 않아요(월 안내와 어긋남). */
+  monthFull: boolean;
+}) {
+  // 주간 기준은 안내라 넘어도 막히지 않아요. 100%를 넘어도 '다 씀'이 아니라 주의로 둡니다.
   const tone = reading.tone === "normal" ? "normal" : "caution";
   return (
     <UsageMeter
       label={t("이번 주")}
       {...meterOf(t("이번 주 AI 사용량(주간 기준 대비)"), reading)}
       tone={tone}
-      detail={usageResetText(reading.resetsAt)}
+      detail={detailOf(reading)}
       hint={
         reading.tone === "full"
-          ? t("이번 주 기준을 넘었어요. 이번 달 한도 안에서는 계속 쓸 수 있어요.")
+          ? monthFull
+            ? t("이번 주 기준을 넘었어요.")
+            : t("이번 주 기준을 넘었어요. 이번 달 한도 안에서는 계속 쓸 수 있어요.")
           : reading.tone === "caution"
             ? t("이번 주 기준에 가까워요.")
             : undefined
@@ -253,7 +272,7 @@ export function UsageDetails() {
       {credits && month ? (
         <>
           <UsageCard>
-            {week && <WeekBar reading={week} />}
+            {week && <WeekBar reading={week} monthFull={month.tone === "full"} />}
             <MonthBar credits={credits} reading={month} />
           </UsageCard>
           {(week || (grant !== undefined && grant > 0)) && (

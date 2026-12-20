@@ -37,8 +37,10 @@ export interface AICredits {
   ledger: AICreditEntry[];
   /** 예약 중 월 기본분에서 잡은 몫(2026-12-20 마이그레이션부터) */
   monthlyReserved?: number;
-  /** 이번 주(한국 시간 월요일 오전 9시 = UTC 월요일 0시부터, 월 초기화와 같은 시각) 확정 사용량 + 진행 중 예약(2026-12-20 마이그레이션부터) */
+  /** 이번 주(한국 시간 월요일 오전 9시 = UTC 월요일 0시부터, 월 초기화와 같은 시각) 정산한 사용량(2026-12-20 마이그레이션부터) */
   weekUsed?: number;
+  /** 이번 주에 시작해 아직 정산하지 않은 예약(막대에는 넣지 않음) */
+  weekReserved?: number;
   weekStart?: string;
   weekResetsAt?: string;
 }
@@ -51,6 +53,8 @@ export interface UsageReading {
   percent: number;
   tone: UsageTone;
   resetsAt: string;
+  /** 아직 정산하지 않은 진행 중 요청이 있는지. 막대에는 넣지 않고 끝나면 반영된다고만 적어요. */
+  pending: boolean;
 }
 
 export function usageTone(percent: number): UsageTone {
@@ -63,8 +67,8 @@ const finite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
 /**
- * 이번 달 막대: (월 기본분 정산 + 월 기본분 예약) ÷ 월 한도. 서버 값만 씁니다.
- * 예전 서버처럼 `monthlyReserved`가 없으면 전체 예약(`reserved`)으로 셉니다(추가 지급분 예약까지 들어가 조금 많게 보일 수 있음).
+ * 이번 달 막대: 월 기본분 정산 ÷ 월 한도. 서버 값만 쓰고, 사용량은 정산한 값만 보입니다(AGENTS.md).
+ * 진행 중 예약(`monthlyReserved`, 예전 서버면 `reserved`)은 막대에 넣지 않고 `pending`으로만 알려요.
  */
 export function monthUsage(credits: AICredits): UsageReading | undefined {
   if (!finite(credits.allowance) || credits.allowance <= 0) return undefined;
@@ -74,10 +78,13 @@ export function monthUsage(credits: AICredits): UsageReading | undefined {
     : finite(credits.reserved)
       ? credits.reserved
       : 0;
-  const percent =
-    (100 * (Math.max(0, credits.used) + Math.max(0, reserved))) /
-    credits.allowance;
-  return { percent, tone: usageTone(percent), resetsAt: credits.resetsAt };
+  const percent = (100 * Math.max(0, credits.used)) / credits.allowance;
+  return {
+    percent,
+    tone: usageTone(percent),
+    resetsAt: credits.resetsAt,
+    pending: reserved > 0,
+  };
 }
 
 /** 이번 주 막대: 이번 주 사용량 ÷ (월 한도 ÷ 4). 서버가 이번 주 값을 주지 않으면(마이그레이션 전) 없음. */
@@ -86,7 +93,12 @@ export function weekUsage(credits: AICredits): UsageReading | undefined {
   if (!finite(credits.weekUsed) || !credits.weekResetsAt) return undefined;
   const guide = credits.allowance / WEEKS_PER_MONTH_GUIDE;
   const percent = (100 * Math.max(0, credits.weekUsed)) / guide;
-  return { percent, tone: usageTone(percent), resetsAt: credits.weekResetsAt };
+  return {
+    percent,
+    tone: usageTone(percent),
+    resetsAt: credits.weekResetsAt,
+    pending: finite(credits.weekReserved) && credits.weekReserved > 0,
+  };
 }
 
 /** 막대 옆 비율: 0%, 1% 미만, 34%. 다 쓰기 전에는 100%로 보이지 않게 내림합니다. */
@@ -141,8 +153,10 @@ export function usageResetText(
 /** 이번 요청이 월 한도에서 차지한 크기: '이번 요청 1% 미만'. 한도를 모르면 서버와 같은 월 한도로 셉니다. */
 export function requestShareLabel(
   used: number,
-  allowance: number = MONTHLY_AI_CREDITS,
+  /** 서버가 준 월 한도. 모르면 비율을 만들지 않아요(앱에 적어 둔 값으로 나누지 않음). */
+  allowance: number | undefined,
 ): string | undefined {
+  if (allowance === undefined) return undefined;
   const percent = shareOfMonth(used, allowance);
   return percent === undefined
     ? undefined

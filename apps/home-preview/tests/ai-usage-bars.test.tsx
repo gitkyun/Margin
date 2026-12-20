@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // D-PRD-29: AI 사용량을 크레딧 숫자 대신 이번 주·이번 달 % 막대로 보여 준다.
-// 이번 달은 서버의 실제 값((월 기본분 정산 + 월 기본분 예약) ÷ 월 한도), 이번 주는 서버의 이번 주 사용량 ÷ (월 한도 ÷ 4)이고
-// 주간은 안내 기준이라 넘어도 '막힘(빨강)'으로 보이지 않는다.
+// 이번 달은 서버가 정산한 값(월 기본분 정산 ÷ 월 한도), 이번 주는 서버가 정산한 이번 주 사용량 ÷ (월 한도 ÷ 4)이다.
+// 진행 중 예약은 막대에 넣지 않고(AGENTS.md: 정산한 값만) 끝나면 반영된다고만 적는다. 주간은 안내 기준이라 넘어도 '다 씀'이 아니다.
+// 막대는 늘 브랜드 색이고 주의·다 씀은 진한 글자 문장으로 알린다(D-DS-20).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -65,12 +66,14 @@ describe("사용량 막대 기준값", () => {
     expect(usageTone(130)).toBe("full");
   });
 
-  it("이번 달은 월 기본분 정산 + 월 기본분 예약을 월 한도로 나눈다", () => {
-    expect(monthUsage(base)?.percent).toBe(34);
-    // monthlyReserved가 없는 예전 서버는 전체 예약으로 센다.
-    expect(monthUsage({ ...base, monthlyReserved: undefined })?.percent).toBe(34);
-    // 추가 지급분 예약(reserved − monthlyReserved)은 월 막대에 넣지 않는다.
-    expect(monthUsage({ ...base, reserved: 5800 })?.percent).toBe(34);
+  it("이번 달은 월 기본분 정산만 월 한도로 나누고, 진행 중 예약은 pending으로만 알린다", () => {
+    expect(monthUsage(base)?.percent).toBe(30);
+    expect(monthUsage(base)?.pending).toBe(true);
+    expect(monthUsage({ ...base, monthlyReserved: 0, reserved: 0 })?.pending).toBe(false);
+    // monthlyReserved가 없는 예전 서버는 전체 예약으로 진행 중 여부를 본다.
+    expect(monthUsage({ ...base, monthlyReserved: undefined })?.pending).toBe(true);
+    // 예약이 얼마든 막대 값은 정산한 값 그대로다.
+    expect(monthUsage({ ...base, reserved: 5800 })?.percent).toBe(30);
     expect(monthUsage({ ...base, allowance: 0 })).toBeUndefined();
     expect(monthUsage({ ...base, used: Number.NaN })).toBeUndefined();
     expect(monthUsage(base)?.resetsAt).toBe(base.resetsAt);
@@ -81,7 +84,9 @@ describe("사용량 막대 기준값", () => {
       percent: 20,
       tone: "normal",
       resetsAt: base.weekResetsAt,
+      pending: false,
     });
+    expect(weekUsage({ ...base, weekReserved: 300 })).toMatchObject({ percent: 20, pending: true });
     expect(weekUsage({ ...base, weekUsed: 6500 })?.percent).toBe(130);
     expect(weekUsage({ ...base, weekUsed: undefined })).toBeUndefined();
     expect(weekUsage({ ...base, weekResetsAt: undefined })).toBeUndefined();
@@ -101,7 +106,9 @@ describe("사용량 막대 기준값", () => {
     expect(shareText(0.07)).toBe("1% 미만");
     expect(shareText(2.4)).toBe("약 2%");
     expect(shareText(1.2, { max: true })).toBe("최대 2%");
-    expect(requestShareLabel(14)).toBe("이번 요청 1% 미만");
+    expect(requestShareLabel(14, 20000)).toBe("이번 요청 1% 미만");
+    // 서버 한도를 모르면 앱에 적어 둔 값으로 나누지 않는다.
+    expect(requestShareLabel(14, undefined)).toBeUndefined();
     expect(requestShareLabel(600, 20000)).toBe("이번 요청 약 3%");
     expect(requestShareLabel(600, 0)).toBeUndefined();
     expect(recordShareText(0)).toBe("0%");
@@ -168,11 +175,14 @@ describe("설정 › 사용량: 이번 주·이번 달 막대", () => {
     const month = bar("이번 달 AI 사용량");
     expect(week.getAttribute("aria-valuenow")).toBe("20");
     expect(week.getAttribute("aria-valuetext")).toBe("20% 사용");
-    expect(month.getAttribute("aria-valuenow")).toBe("34");
+    expect(month.getAttribute("aria-valuenow")).toBe("30");
     expect(screen.getByText("20% 사용")).toBeTruthy();
-    expect(screen.getByText("34% 사용")).toBeTruthy();
+    expect(screen.getByText("30% 사용")).toBeTruthy();
     expect(screen.getByText(/12월 28일 \(월\) 09:00에 초기화$/)).toBeTruthy();
-    expect(screen.getByText(/1월 1일 \(금\) 09:00에 초기화$/)).toBeTruthy();
+    // 월 기본분 예약(800)이 진행 중이라 막대에는 넣지 않고 끝나면 반영된다고 적는다.
+    expect(
+      screen.getByText(/1월 1일 \(금\) 09:00에 초기화 · 진행 중인 요청은 끝나면 반영돼요$/),
+    ).toBeTruthy();
     expect(
       screen.getByText("주간 막대는 월 한도를 4주로 나눈 기준이에요. 실제 제한은 월 한도예요."),
     ).toBeTruthy();
@@ -181,8 +191,8 @@ describe("설정 › 사용량: 이번 주·이번 달 막대", () => {
     expect(container.textContent).not.toMatch(/크레딧|13,200|20,000/);
   });
 
-  it("80% 이상: 주의 색과 짧은 안내", () => {
-    const { container } = show({ ...base, used: 16000, monthlyReserved: 500, reserved: 500 });
+  it("80% 이상: 진한 글자의 짧은 안내", () => {
+    const { container } = show({ ...base, used: 16500, monthlyReserved: 500, reserved: 500 });
     expect(screen.getByText("82% 사용")).toBeTruthy();
     expect(screen.getByText("한도에 가까워요. 답변 깊이를 낮추면 사용량이 줄어요.")).toBeTruthy();
     expect(container.querySelector('.ds-usage-meter[data-tone="caution"]')).toBeTruthy();
@@ -223,6 +233,13 @@ describe("설정 › 사용량: 이번 주·이번 달 막대", () => {
     ).toBeTruthy();
     expect(container.querySelector('.ds-usage-meter[data-tone="full"]')).toBeNull();
     expect(container.querySelector('.ds-usage-meter[data-tone="caution"]')).toBeTruthy();
+  });
+
+  it("이번 달 한도를 다 썼으면 주간 안내에 '이번 달 한도 안에서는 계속 쓸 수 있어요'를 붙이지 않는다", () => {
+    show({ ...base, used: 20000, monthlyReserved: 0, reserved: 0, balance: 0, weekUsed: 6500 });
+    expect(screen.getByText("이번 주 기준을 넘었어요.")).toBeTruthy();
+    expect(screen.queryByText(/이번 달 한도 안에서는 계속 쓸 수 있어요/)).toBeNull();
+    expect(screen.getByText("이번 달 한도를 다 썼어요. 초기화되면 다시 쓸 수 있어요.")).toBeTruthy();
   });
 
   it("서버가 이번 주 값을 주지 않으면(마이그레이션 전) 주간 막대를 지어내지 않는다", () => {
@@ -283,10 +300,10 @@ describe("입력창 아래 한 줄: 이번 달 남은 비율", () => {
 
   it("평소에는 남은 비율, 80% 이상이면 '한도에 가까워요'를 붙인다", () => {
     const normal = line(base);
-    expect(normal.textContent).toBe("이번 달 66% 남음");
+    expect(normal.textContent).toBe("이번 달 70% 남음");
     expect(normal.getAttribute("data-tone")).toBe("normal");
     cleanup();
-    const caution = line({ ...base, used: 16000, monthlyReserved: 500, reserved: 500 });
+    const caution = line({ ...base, used: 16500, monthlyReserved: 500, reserved: 500 });
     expect(caution.textContent).toBe("이번 달 17% 남음 · 한도에 가까워요");
     expect(caution.getAttribute("data-tone")).toBe("caution");
   });

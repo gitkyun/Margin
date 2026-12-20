@@ -60,11 +60,11 @@
     margin-top: var(--spacing-4);
     font-weight: 500;
   }
-  .ds-usage-meter[data-tone="caution"] .ds-usage-meter-hint {
-    color: var(--warning);
-  }
+  /* 주의·다 씀은 색 대신 진한 글자로(D-DS-20: 빨강·주황은 다른 뜻에만 씀) */
+  .ds-usage-meter[data-tone="caution"] .ds-usage-meter-hint,
   .ds-usage-meter[data-tone="full"] .ds-usage-meter-hint {
-    color: var(--danger);
+    color: var(--text);
+    font-weight: 600;
   }
   @media (max-width: 767px) {
     .ds-usage-card {
