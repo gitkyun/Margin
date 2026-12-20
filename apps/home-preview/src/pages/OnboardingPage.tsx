@@ -125,7 +125,7 @@ export function OnboardingPage() {
   const solo = look === 1 || look === 3;
   // 2는 미리보기를 확대하지 않고 전체를 또렷하게 보여 줍니다.
   const zooms = look === 0;
-  const { data, user, save, saveResearch, loading } = useWorkspace();
+  const { data, user, save, saveResearch, loading, error } = useWorkspace();
   const navigate = useNavigate();
   const today = seoulToday();
   const researchId = useRef(uid());
@@ -173,20 +173,21 @@ export function OnboardingPage() {
   const hasResearches = data.researches.some((item) => !item.deletedAt);
   const [params, setParams] = useSearchParams();
   // 연구 목록을 다 읽은 뒤 한 번만 정합니다(null: 아직 모름). 둘러보는 동안 연구 목록이 바뀌어도
-  // 화면이 갑자기 바뀌지 않게 해요. 읽는 중에 정하면 연구가 있는 사람에게도 잘못 뜰 수 있어요.
-  const [intro, setIntro] = useState<boolean | null>(() => {
-    const forced = params.get("intro") === "1";
-    if (forced || isIntroSeen()) return forced;
-    return loading ? null : !hasResearches;
-  });
-  if (intro === null && !loading)
-    setIntro(
-      shouldShowIntro({
-        hasResearches,
-        seen: isIntroSeen(),
-        forced: false,
-      }),
-    );
+  // 화면이 갑자기 바뀌지 않게 해요. 읽는 중에 정하거나, 읽기에 실패한 빈 목록으로 정하면
+  // 연구가 있는 사람에게도 잘못 뜰 수 있어요.
+  const decideIntro = () =>
+    shouldShowIntro({
+      hasResearches,
+      seen: isIntroSeen(),
+      forced: params.get("intro") === "1",
+      loadFailed: Boolean(error),
+    });
+  const [intro, setIntro] = useState<boolean | null>(() =>
+    params.get("intro") === "1" || isIntroSeen() || !loading
+      ? decideIntro()
+      : null,
+  );
+  if (intro === null && !loading) setIntro(decideIntro());
   const questions = STEPS[step];
   const asks = (question: Question) => questions.includes(question);
   const lastStep = step === STEPS.length - 1;
