@@ -127,7 +127,9 @@ export function AIComposerUsage({
     : !held && month?.tone === "caution"
       ? t("한도에 가까워요")
       : !held && month?.tone === "normal" && week && week.tone !== "normal"
-        ? t("이번 주 기준에 가까워요")
+        ? week.tone === "full"
+          ? t("이번 주 기준을 넘었어요")
+          : t("이번 주 기준에 가까워요")
         : undefined;
   // 이번 달이나 이번 주를 80% 넘게 쓰거나 진행 중인 요청이 남은 한도를 잡고 있으면, 글자 앞의 작은 마진이가
   // '확인' 표정이 돼요(D-PRD-30). 글자가 먼저, 캐릭터는 거들기.
@@ -136,9 +138,6 @@ export function AIComposerUsage({
   return (
     <div className="composer-usage-footer" aria-live="polite">
       <span>
-        {heads && (
-          <Majini className="composer-usage-mascot" mood="attention" size={20} />
-        )}
         <span
           className="composer-usage-month"
           data-tone={
@@ -147,6 +146,15 @@ export function AIComposerUsage({
               : month?.tone
           }
         >
+          {/* 글자 안 맨 앞에 두어, 좁은 칸에서 줄이 바뀌어도 캐릭터만 따로 한 줄을 차지하지 않게. 작아서 움직이지 않는 한 장. */}
+          {heads && (
+            <Majini
+              className="composer-usage-mascot"
+              mood="attention"
+              size={20}
+              animate={false}
+            />
+          )}
           {credits
             ? exhausted
               ? t("한도를 다 썼어요")

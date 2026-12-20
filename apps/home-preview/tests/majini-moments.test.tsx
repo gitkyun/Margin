@@ -87,6 +87,12 @@ describe("입력창 아래 사용량 줄의 마진이", () => {
     expect(text).toBe("이번 달 70% 남음 · 이번 주 기준에 가까워요");
   });
 
+  it("이번 주 기준을 다 쓰면 '넘었어요'로 적고, 캐릭터는 움직이지 않는 한 장이다", () => {
+    const { mascot, text } = footer({ ...base, weekUsed: 5200 });
+    expect(text).toBe("이번 달 70% 남음 · 이번 주 기준을 넘었어요");
+    expect(mascot!.closest(".composer-usage-month")).not.toBeNull();
+  });
+
   it("진행 중인 요청이 남은 한도를 잡아 막히면 그 안내와 함께 서고, 이번 주 안내는 덧붙이지 않는다", () => {
     const { mascot, text } = footer({
       ...base,
