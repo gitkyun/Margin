@@ -4,7 +4,12 @@ import {
   type SavedAICandidate,
 } from "@/lib/domain";
 import { t } from "@/lib/i18n";
-import { formatCredits, runCreditUsage, type AICredits } from "@/lib/ai-usage";
+import {
+  recordShareText,
+  runCreditUsage,
+  shareOfMonth,
+  type AICredits,
+} from "@/lib/ai-usage";
 
 /** 실행 내역의 한 줄을 누르면 갈 곳(IA v2 06 §2.8) */
 export type RunTarget =
@@ -29,17 +34,19 @@ export function runTarget(
 }
 
 /**
- * 실행 내역 줄의 쓴 크레딧(06 §2.8). 정산된 크레딧 이력(최근 50건)에 그 실행이 있을 때만 글자를 만들고,
- * 없으면(정산 전, 오래된 실행, 미리보기·서버 미연결) 비웁니다. 예약은 실제 사용이 아니라 세지 않습니다.
+ * 실행 내역 줄의 사용량(06 §2.8): 월 한도 대비 %(D-PRD-29). 서버의 정산 이력(최근 50건)에 그 실행이 있을 때만
+ * 글자를 만들고, 없으면(정산 전, 오래된 실행, 미리보기·서버 미연결) 비웁니다. 예약은 실제 사용이 아니라 세지 않습니다.
  */
 export function runCreditsLabel(
   credits: AICredits | undefined,
   runId: string,
 ): string | undefined {
   const used = runCreditUsage(credits, runId);
-  return used === undefined
+  const share =
+    used === undefined ? undefined : shareOfMonth(used, credits!.allowance);
+  return share === undefined
     ? undefined
-    : t("{credits}크레딧", { credits: formatCredits(used) });
+    : t("월 한도의 {share}", { share: recordShareText(share) });
 }
 
 /**

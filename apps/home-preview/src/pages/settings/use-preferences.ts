@@ -8,7 +8,8 @@ export type Preferences = Record<string, string | boolean>;
 /**
  * 계정 메타데이터(user_metadata.preferences)에 둔 설정을 읽고 저장합니다.
  * 저장은 마지막으로 불러오거나 저장한 값에 바꾼 조각만 덮어써서,
- * 한 화면의 다른 구역(AI 기본값·나만의 연구 도우미)이 서로의 값을 지우지 않게 해요.
+ * 한 화면의 다른 구역(AI 기본값·나만의 연구 도우미·캐릭터 색)이 서로의 값을 지우지 않게 해요.
+ * 저장이 겹치면 순서대로 하나씩 보내요. 앞 저장이 끝나기 전에 다음 저장이 오래된 값으로 덮지 않게요.
  */
 export function usePreferences() {
   const { mode } = useWorkspace();
@@ -17,6 +18,8 @@ export function usePreferences() {
   // 불러오기 전에 저장하면 다른 설정이 빈 값으로 덮일 수 있어 불러온 뒤에만 저장해요.
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const pending = useRef(0);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -40,9 +43,19 @@ export function usePreferences() {
     };
   }, [mode]);
 
-  /** 바꾼 조각을 저장. 성공하면 true, 실패하면 이유를 보여 주고 false */
-  async function persist(patch: Preferences): Promise<boolean> {
+  /** 바꾼 조각을 저장. 성공하면 true, 실패하면 이유를 보여 주고 false. 겹치면 앞 저장 뒤에 보내요. */
+  function persist(patch: Preferences): Promise<boolean> {
+    pending.current += 1;
     setBusy(true);
+    const run = queue.current.then(() => save(patch));
+    queue.current = run;
+    return run.finally(() => {
+      pending.current -= 1;
+      if (pending.current === 0) setBusy(false);
+    });
+  }
+
+  async function save(patch: Preferences): Promise<boolean> {
     setError("");
     try {
       if (mode === "preview")
@@ -58,8 +71,6 @@ export function usePreferences() {
     } catch (e) {
       setError(friendlyError(e));
       return false;
-    } finally {
-      setBusy(false);
     }
   }
 

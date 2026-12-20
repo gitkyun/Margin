@@ -40,3 +40,8 @@ PDF.js 배포의 CMap·표준 글꼴·WASM 보조 파일은 `public/pdfjs/`에 �
 ## 2026-11-16 Kokonut UI 실제 원본 도입
 
 앞선 “참고” 기록과 구분하여, 공식 공개 레지스트리의 18개 MIT 컴포넌트를 실제 소스로 가져왔다. 수정본은 `src/components/kokonut/`에 있으며 작성자 헤더를 유지한다. Copyright (c) 2025 kokonutUI. MIT 전문은 `public/licenses/Kokonut-MIT.txt`, 원본 주소·해시·제품 연결에 따른 차이는 `../../docs/design/kokonut-map.md` 및 연결된 소스 명세에 기록했다. Motion·Lucide·Radix와 shadcn 방식의 로컬 기본 부품을 함께 사용한다. 색/글꼴/문구와 실제 제품 기능을 연결했으며, 해당 영역을 Montage 부품으로 재구현하지 않는다.
+
+## 2026-12-20 마진이 캐릭터 셰이더
+
+- **Hash without Sine** (`h31` 난수 한 줄) · Copyright (c) 2014 David Hoskins · MIT License · https://www.shadertoy.com/view/4djSRW · `src/components/brand/majini-engine.ts`의 셰이더에서 그대로 쓴다. MIT 전문은 `public/licenses/Majini-shader-MIT.txt`에 보존한다.
+- **Inigo Quilez의 거리 함수 공식** (`ell` 타원체 거리, `smin` 매끄러운 합치기) · Inigo Quilez · MIT(저자 글 목록 https://iquilezles.org/articles/ 의 고지: 글에 실린 기술 코드 조각은 MIT) · 공식 출처 https://iquilezles.org/articles/distfunctions/ · https://iquilezles.org/articles/smin/ · 같은 셰이더에서 공식을 옮겨 썼다. 전문은 같은 파일에 함께 둔다.

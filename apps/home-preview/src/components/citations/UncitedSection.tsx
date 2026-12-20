@@ -19,6 +19,7 @@ import {
   uncitedSentences,
 } from "@/lib/scholar/uncited-check";
 import { useWorkspace } from "@/lib/workspace";
+import { MONTHLY_AI_CREDITS, shareOfMonth, shareText } from "@/lib/ai-usage";
 
 const reasonLabels = {
   statistic: () => t("수치와 통계"),
@@ -174,9 +175,13 @@ export function UncitedSection({
       <h3 id={id}>{t("인용이 더 필요할 수 있는 문장")}</h3>
       {picked.length > 0 ? (
         <p className="citation-secondary">
-          {t("문장 {count}개를 AI로 확인해요 · 예상 크레딧 {credits}", {
+          {t("문장 {count}개를 AI로 확인해요 · 이번 달 한도의 {share}", {
             count: picked.length,
-            credits: estimateUncitedCredits(picked),
+            // 서버가 미리 잡아 두는 최대치와 같은 계산이라 '최대'로 적어요(D-PRD-29).
+            share: shareText(
+              shareOfMonth(estimateUncitedCredits(picked), MONTHLY_AI_CREDITS) ?? 0,
+              { max: true },
+            ),
           })}
         </p>
       ) : (

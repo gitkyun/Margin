@@ -86,6 +86,7 @@ import { paddingComponentEntries } from "./pages/padding-components";
 import { kokonutComponentEntries } from "./pages/kokonut-components";
 import { libraryComponentEntries } from "./pages/library-components";
 import { UpdatesPage } from "./pages/updates";
+import { CharacterPage } from "./pages/character";
 import {
   HomeMock,
   MeetingMock,
@@ -432,6 +433,14 @@ const GROUPS: Group[] = [
         keywords: ["보이스", "톤", "보이스와 톤", "조교", "차분하게", "정확하게", "짧고 쉽게", "문구", "voice", "tone"],
         tag: "new",
         render: (go) => <VoiceTonePage go={go} />,
+      },
+      {
+        route: "foundations/character",
+        title: "캐릭터",
+        description: "연구 도우미 마진이: 성격, 표정 6가지, 색 5가지, 움직임 원칙과 쓰지 않는 자리",
+        keywords: ["캐릭터", "마진이", "마스코트", "도우미", "표정", "색 바꾸기", "회전", "character", "mascot", "majini"],
+        tag: "new",
+        render: (go) => <CharacterPage go={go} />,
       },
       {
         route: "foundations/writing",
