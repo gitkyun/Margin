@@ -4,7 +4,7 @@ import { useTheme } from "@/lib/theme";
 /**
  * Full-height footer ground drawn as a glyph grid: brand-blue cells that fill
  * the bottom and both sides and dissolve as a halftone of glyphs toward the
- * top, plus the Margin mascot rendered from its own artwork as white cells
+ * top, plus the Margin character (마진이) rendered from its still as white cells
  * textured with dots, squares and crosses, peeking out from behind the card.
  *
  * Decorative only (aria-hidden, pointer-events: none). The footer stays the
@@ -12,12 +12,12 @@ import { useTheme } from "@/lib/theme";
  * the host. With reduced motion it draws one still frame.
  */
 
-const MASCOT_SRC = "/brand/mascot/01_idle.png";
-// The cloud's box inside the 1024px artwork, and its eyes, in artwork pixels.
-const CROP = { x: 130, y: 210, w: 760, h: 670 };
+const MASCOT_SRC = "/brand/majini/blue.webp";
+// 마진이 정지 그림(256px, 투명 바탕) 안에서 몸이 차지하는 칸과 두 눈, 그림 픽셀 기준(D-PRD-30).
+const CROP = { x: 16, y: 50, w: 218, h: 190 };
 const EYES = [
-  { x: 535, y: 485, rx: 58, ry: 80 },
-  { x: 680, y: 452, rx: 53, ry: 75 },
+  { x: 142, y: 121, rx: 12, ry: 16 },
+  { x: 187.5, y: 118.5, rx: 9, ry: 15 },
 ];
 
 type Palette = {
@@ -189,12 +189,13 @@ export function FooterGlyphField({ className = "" }: { className?: string }) {
       };
     }
 
-    /** Read the artwork once at quarter size: tone = darkest channel, so the
-     *  saturated blue backdrop reads 0 and the white cloud reads near 1. */
+    /** Read the artwork once at half size. The still has a transparent
+     *  backdrop, so alpha separates the body; tone = darkest channel, lifted
+     *  into the textured range so the blue body reads as jelly, not a hole. */
     function sampleArtwork() {
       if (tones || !artwork) return;
-      toneCols = Math.round(CROP.w / 4);
-      toneRows = Math.round(CROP.h / 4);
+      toneCols = Math.round(CROP.w / 2);
+      toneRows = Math.round(CROP.h / 2);
       const sample = document.createElement("canvas");
       sample.width = toneCols;
       sample.height = toneRows;
@@ -215,39 +216,11 @@ export function FooterGlyphField({ className = "" }: { className?: string }) {
       const count = toneCols * toneRows;
       const next = new Float32Array(count);
       for (let i = 0; i < count; i++) {
-        next[i] = Math.min(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]) / 255;
-      }
-      // The cloud's body is blue too, so brightness alone can't separate it
-      // from the backdrop. Flood the backdrop in from the edges, stopping at
-      // the cloud's white rim; whatever the flood never reaches is the cloud.
-      const outside = new Uint8Array(count);
-      const stack: number[] = [];
-      const seed = (i: number) => {
-        if (!outside[i] && next[i] < 0.6) {
-          outside[i] = 1;
-          stack.push(i);
-        }
-      };
-      for (let c = 0; c < toneCols; c++) {
-        seed(c);
-        seed((toneRows - 1) * toneCols + c);
-      }
-      for (let r = 0; r < toneRows; r++) {
-        seed(r * toneCols);
-        seed(r * toneCols + toneCols - 1);
-      }
-      while (stack.length) {
-        const i = stack.pop()!;
-        const c = i % toneCols;
-        if (c > 0) seed(i - 1);
-        if (c < toneCols - 1) seed(i + 1);
-        if (i >= toneCols) seed(i - toneCols);
-        if (i < count - toneCols) seed(i + toneCols);
-      }
-      for (let i = 0; i < count; i++) {
-        // -1 marks the backdrop; inside, lift the blue body into the
-        // textured range so it reads as cloud, not as a hole.
-        next[i] = outside[i] ? -1 : Math.min(1, 0.32 + next[i] * 0.72);
+        const tone =
+          Math.min(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]) / 255;
+        // -1 marks the backdrop.
+        next[i] =
+          data[i * 4 + 3] < 128 ? -1 : Math.min(1, 0.32 + tone * 0.72);
       }
       tones = next;
     }
@@ -398,7 +371,7 @@ export function FooterGlyphField({ className = "" }: { className?: string }) {
       const r0 = Math.max(0, Math.floor(mascot.y / cell));
       const c1 = Math.min(cols, Math.ceil((mascot.x + mascot.w) / cell));
       const r1 = Math.min(rows, Math.ceil((mascot.y + mascot.h) / cell));
-      ctx.fillStyle = palette.eye; // eyes read as holes in the white cloud
+      ctx.fillStyle = palette.eye; // eyes read as holes in the white body
       for (let row = r0; row < r1; row++) {
         for (let col = c0; col < c1; col++) {
           const p = artworkPoint(col, row);
@@ -509,12 +482,13 @@ export function FooterGlyphField({ className = "" }: { className?: string }) {
         };
       } else {
         const margin = width - cardRight;
-        // Both eyes span ~0.34 of the mascot's width; fit them in the margin.
-        const w = Math.max(200, Math.min(460, (margin - 20) / 0.36));
+        // Both eyes span ~0.31 of the body's width, starting at 0.52 from its
+        // left edge, at 0.37 of its height; fit them in the margin.
+        const w = Math.max(200, Math.min(460, (margin - 20) / 0.33));
         const h = (w * CROP.h) / CROP.w;
         mascot = {
-          x: Math.round((cardRight + 14 - 0.457 * w) / cell) * cell,
-          y: Math.round((cardBottom - 0.4 * h - 90) / cell) * cell,
+          x: Math.round((cardRight + 14 - 0.523 * w) / cell) * cell,
+          y: Math.round((cardBottom - 0.37 * h - 90) / cell) * cell,
           w,
           h,
         };

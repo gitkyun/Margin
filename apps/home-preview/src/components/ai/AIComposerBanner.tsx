@@ -8,7 +8,9 @@ import {
   usageResetText,
   useAIUsage,
   usageBlocked,
+  weekUsage,
 } from "@/lib/ai-usage";
+import { Majini } from "@/components/brand/Majini";
 import { t } from "@/lib/i18n";
 import { ModelLogo } from "./ModelLogo";
 import "./ai-controls.css";
@@ -110,6 +112,7 @@ export function AIComposerUsage({
   const navigate = useNavigate();
   const credits = usage.isError ? undefined : usage.data?.credits;
   const month = credits ? monthUsage(credits) : undefined;
+  const week = credits ? weekUsage(credits) : undefined;
   const used = runId
     ? (runCreditUsage(credits, runId) ?? usedCredits)
     : undefined;
@@ -123,7 +126,15 @@ export function AIComposerUsage({
     ? usageResetText(month.resetsAt, { compact: true })
     : !held && month?.tone === "caution"
       ? t("한도에 가까워요")
-      : undefined;
+      : !held && month?.tone === "normal" && week && week.tone !== "normal"
+        ? week.tone === "full"
+          ? t("이번 주 기준을 넘었어요")
+          : t("이번 주 기준에 가까워요")
+        : undefined;
+  // 이번 달이나 이번 주를 80% 넘게 쓰거나 진행 중인 요청이 남은 한도를 잡고 있으면, 글자 앞의 작은 마진이가
+  // '확인' 표정이 돼요(D-PRD-30). 글자가 먼저, 캐릭터는 거들기.
+  const heads =
+    !!month && (held || month.tone !== "normal" || (!!week && week.tone !== "normal"));
   return (
     <div className="composer-usage-footer" aria-live="polite">
       <span>
@@ -135,6 +146,15 @@ export function AIComposerUsage({
               : month?.tone
           }
         >
+          {/* 글자 안 맨 앞에 두어, 좁은 칸에서 줄이 바뀌어도 캐릭터만 따로 한 줄을 차지하지 않게. 작아서 움직이지 않는 한 장. */}
+          {heads && (
+            <Majini
+              className="composer-usage-mascot"
+              mood="attention"
+              size={20}
+              animate={false}
+            />
+          )}
           {credits
             ? exhausted
               ? t("한도를 다 썼어요")

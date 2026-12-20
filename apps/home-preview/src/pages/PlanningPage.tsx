@@ -348,6 +348,7 @@ export function PlanningPage() {
           {!phases.length ? (
             <EmptyState
               icon="ordered-list"
+              character="curious"
               title={t("아직 연구 단계가 없어요")}
               description={t(
                 "기본 단계 여섯 개로 시작한 뒤 이름과 순서, 기간을 바꿀 수 있어요.",

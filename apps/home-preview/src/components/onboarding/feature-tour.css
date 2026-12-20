@@ -128,6 +128,11 @@
   .ft-copy-col {
     min-width: 0;
   }
+  /* 안내자 마진이(D-PRD-30): 장면 번호 위에 작게. 꾸밈이라 화면 읽기 프로그램은 건너뛰어요. */
+  .ft-guide {
+    display: block;
+    margin-bottom: var(--spacing-12);
+  }
   .ft-eyebrow {
     color: var(--brand);
     font-size: var(--typography-label1-fontSize);

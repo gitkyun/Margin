@@ -44,6 +44,11 @@ export type MajiniProps = {
   animate?: boolean;
   /** 포인터를 눈으로 따라봐요. 크게 보이는 한두 자리에만 씁니다. */
   follow?: boolean;
+  /**
+   * 정해 둔 곳을 바라봐요([가로, 세로], -1~1, 오른쪽·위가 +). 주면 `follow`보다 앞서요.
+   * 값이 바뀌면 눈이 그쪽으로 천천히 옮겨 가요(온보딩에서 장면이 바뀔 때).
+   */
+  look?: readonly [number, number];
   className?: string;
 };
 
@@ -57,6 +62,7 @@ export function Majini({
   size = 64,
   animate = true,
   follow = false,
+  look,
   className = "",
 }: MajiniProps) {
   const chosen = useMajiniColor();
@@ -189,8 +195,25 @@ export function Majini({
     };
   }, [s]);
 
+  // 정해 둔 곳 바라보기. 움직임 줄이기에서는 옮겨 가지 않고 바로 그 자리를 봐요.
+  const lookX = look?.[0];
+  const lookY = look?.[1];
+  useEffect(() => {
+    if (lookX === undefined || lookY === undefined) return;
+    const target: [number, number] = [
+      Math.max(-1, Math.min(1, lookX)),
+      Math.max(-1, Math.min(1, lookY)),
+    ];
+    s.lookTarget = target;
+    // 한 장만 그리는 자리(움직임 줄이기·작은 크기)는 옮겨 가는 프레임이 없어 바로 그 자리를 봐요.
+    if (reduced || !s.animate) s.look = [...target];
+    s.dirty = true;
+    wake();
+  }, [lookX, lookY, reduced, s]);
+
   // 포인터 따라보기: 캐릭터 중심에서 화면 반 폭쯤 떨어지면 끝까지 돌아봐요.
   useEffect(() => {
+    if (lookX !== undefined) return;
     if (!follow || reduced) {
       s.lookTarget = [0, 0];
       return;
@@ -218,7 +241,7 @@ export function Majini({
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  }, [follow, reduced, s]);
+  }, [follow, reduced, s, lookX]);
 
   return (
     <span

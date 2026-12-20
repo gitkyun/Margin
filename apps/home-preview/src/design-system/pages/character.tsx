@@ -219,6 +219,10 @@ export function CharacterPage({ go }: { go?: (route: string) => void }) {
             { where: "설정 › 연구 도우미 캐릭터 고르기(색 점 알약 토글 + 112px)", file: "pages/settings/MajiniSetting.tsx" },
             { where: "AI 작업 중 제목 옆(생각 표정)", file: "pages/student/AIWorkbench.tsx" },
             { where: "오류 상자(36px, 정지)", file: "pages/ResearchAssistant.tsx" },
+            { where: "빈 화면: 할 일을 다 마침(쉼)·연구 단계가 아직 없음(궁금, 72px)", file: "components/common.tsx EmptyState" },
+            { where: "처음 둘러보기 안내자(56px, 장면 쪽을 바라봄·휴대폰 40px)", file: "components/onboarding/FeatureTour.tsx" },
+            { where: "입력창 아래 사용량 80% 넘을 때(확인, 20px)", file: "components/ai/AIComposerBanner.tsx" },
+            { where: "소개 사이트 맨 아래 글자 그림", file: "components/marketing/FooterGlyphField.tsx" },
             { where: "공용 부품", file: "components/brand/Majini.tsx" },
           ]}
         />
