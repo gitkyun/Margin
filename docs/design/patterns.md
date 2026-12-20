@@ -67,7 +67,7 @@ PR마다 확인: `git grep -n 'data-theme="dark"'` 결과가 늘지 않았는지
 
 - `PageHeader`(`components/common.tsx`)의 `back`·`status`·`meta`·`tabs`·`toolbar` 자리를 씁니다. 화면에서 머리 요소를 따로 쌓지 않습니다. 간격·정렬 값은 §2-2 배치 규칙입니다.
 - 행동: solid primary 많아야 1개, outlined 1개, 나머지는 `IconButton`(더보기) + Montage Menu.
-- **탭 vs 보기 전환**: 탭(Montage Tab)은 다른 내용 묶음(피드백·할 일·수정 결과, 로드맵·캘린더·시간 조율). 보기 전환(`SegmentedControl`)은 같은 내용을 다르게 볼 때(시간순·관계도, 목록 거르기).
+- **탭 vs 보기 전환**: 탭(Montage Tab)은 다른 내용 묶음(피드백·할 일·수정 결과, 로드맵·캘린더·시간 조율). 보기 전환(`SegmentedControl`)은 같은 내용을 다르게 볼 때(시간순·월별, 목록 거르기).
 - 가로로 넘치는 탭·보기 전환은 끝에 더 있다는 표시(가장자리 흐림)를 둡니다.
 
 | 꼴 | 머리 | ≥1200 | 768–1199 | ≤767 |

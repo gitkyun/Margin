@@ -240,13 +240,6 @@ const externalLibraries = [
   ],
   ["@fullcalendar/react", "7.1.4", "MIT", "달력과 보기 전환", "연구 일정"],
   [
-    "@xyflow/react",
-    "12.12.1",
-    "MIT",
-    "노드와 연결선이 있는 그래프",
-    "연구 로드맵",
-  ],
-  [
     "voice-glow",
     "0.3.0",
     "MIT",
@@ -434,7 +427,6 @@ export const libraryComponentEntries = [
     keywords: [
       "FullCalendar",
       "number-flow",
-      "xyflow",
       "라이선스",
       ...externalLibraries.flatMap(([name, , , purpose]) => [name, purpose]),
     ],

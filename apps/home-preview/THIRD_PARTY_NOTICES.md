@@ -18,7 +18,6 @@ PDF.js 배포의 CMap·표준 글꼴·WASM 보조 파일은 `public/pdfjs/`에 �
 - Tiptap React/StarterKit/Table 3.32.2 · MIT · https://github.com/ueberdosis/tiptap · 기본 편집기만 사용. RMS 자체 버전 기록/비교이며 유료 플랫폼 기능은 사용하지 않는다.
 - React PDF renderer 4.9.0 · MIT · https://github.com/diegomura/react-pdf · 보존 PDF 생성. PDF용 Pretendard Regular 1.3.9도 기존 OFL 고지에 포함한다.
 - FullCalendar React 7.1.4 · MIT · https://github.com/fullcalendar/fullcalendar · 무료 표준 보기/테마만 사용.
-- React Flow (`@xyflow/react`) 12.12.1 · MIT · https://github.com/xyflow/xyflow · 연구 단계 다이어그램.
 - jsdiff (`diff`) 9.0.0 · BSD-3-Clause · https://github.com/kpdecker/jsdiff · 문자/단어 변경 비교.
 - Magic UI 및 Aceternity의 Cloud Shader를 제외한 구성은 상호작용 참고다. MagicCard·AnimatedList·Dock·도트·트리는 RMS가 Motion/Canvas/CSS로 직접 구현했다. 해당 서비스의 공식 소스를 복사하거나 유료 블록을 채택했다고 주장하지 않는다.
 

@@ -8,8 +8,6 @@ import { Input } from "@/components/ui/input";
 import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/forma/theme.css";
 import {
-  lazy,
-  Suspense,
   useEffect,
   useId,
   useMemo,
@@ -46,13 +44,11 @@ import {
   PageHeader,
   StatusBadge,
   EmptyState,
-  LoadingState,
   TextLink,
   InlineEmpty,
   DisabledReason,
   useDisabledReason,
 } from "@/components/common";
-import { SectionBoundary } from "@/components/SectionBoundary";
 import { Choice, Segments } from "@/components/experience";
 import { Tabs } from "@/components/ui/tabs";
 import {
@@ -136,7 +132,6 @@ function eventKindLabel(kind: unknown): string {
   }
 }
 
-const Diagram = lazy(() => import("./RoadmapDiagram"));
 export function PlanningPage() {
   const { researchId = "" } = useParams(),
     w = useExperience(),
@@ -157,12 +152,11 @@ export function PlanningPage() {
   const countdown = countdownDays === null ? "" : dDayLabel(countdownDays);
   const requestedView = params.get("view");
   // 평가표에 남은 월별 링크도 엽니다. 시간순 새 링크는 view=cards를 씁니다.
+  // 관계도는 지웠어요(2026-12-20). 옛 view=diagram 링크는 시간순으로 열려요.
   const view =
     requestedView === "months" || requestedView === "timeline"
       ? "months"
-      : requestedView === "diagram"
-        ? "diagram"
-        : "cards";
+      : "cards";
   const [phase, setPhase] = useState<ResearchPhase | null>(null),
     [milestone, setMilestone] = useState<Milestone | null>(null),
     [busy, setBusy] = useState(false),
@@ -298,7 +292,6 @@ export function PlanningPage() {
                     options={[
                       { value: "cards", label: t("시간순") },
                       { value: "months", label: t("월별") },
-                      { value: "diagram", label: t("관계도") },
                     ]}
                   />
                 </div>
@@ -425,19 +418,6 @@ export function PlanningPage() {
                 </section>
               )}
             </>
-          ) : view === "diagram" ? (
-            <SectionBoundary>
-              <Suspense fallback={<LoadingState />}>
-                <Diagram
-                  phases={phases}
-                  currentId={
-                    research.currentPhaseId ??
-                    phases.find((p) => p.status === "active")?.id
-                  }
-                  onEdit={setPhase}
-                />
-              </Suspense>
-            </SectionBoundary>
           ) : (
             <div className="roadmap-sortable">
               <SortableList
