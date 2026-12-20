@@ -1,145 +1,495 @@
-/* 일정: 주요 목표 세로 타임라인. Montage 토큰만 씁니다. */
+/* 연구 흐름 › 단계와 주요 목표: 월별 로드맵과 주요 목표 목록. Montage 토큰만 씁니다. */
 @layer margin {
-  /* ── 주요 목표 세로 타임라인 ─────────────────────────── */
-  .milestone-timeline {
-    position: relative;
-    display: grid;
-    gap: var(--spacing-8);
-    margin: var(--spacing-8) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  /* 세로 줄: 점들의 가운데를 잇습니다. */
-  .milestone-timeline::before {
-    content: "";
-    position: absolute;
-    top: var(--spacing-12);
-    bottom: var(--spacing-12);
-    left: 11px;
-    width: 2px;
-    border-radius: var(--radius-full);
-    background: var(--line);
-  }
-  .milestone-card {
-    position: relative;
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: var(--spacing-12);
-    align-items: start;
-  }
-  .milestone-dot {
-    position: relative;
-    z-index: var(--z-raised);
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    margin-top: var(--spacing-16);
-    border: 2px solid var(--line-strong);
-    border-radius: var(--radius-full);
-    background: var(--surface);
-    color: var(--text-tertiary);
-  }
-  .milestone-card-body {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-12);
-    width: 100%;
-    padding: var(--spacing-12) var(--spacing-16);
+  /* ── 월별 로드맵 ────────────────────────────────────────
+   * 왼쪽 이름 칸 + 오른쪽 월 눈금. 넓은 화면에서 넘치면 이 상자 안에서만 가로로 넘기고
+   * 이름 칸은 왼쪽에 붙어 있어요. 색은 토큰이라 라이트·다크를 따로 정하지 않아요.
+   * 겹침: 눈금선 < 막대 < 오늘 선 < 표시·오늘 알약 < 이름 칸 */
+  .roadmap-chart {
+    --roadmap-label: 208px;
+    --roadmap-inset: var(--spacing-12);
+    --roadmap-month-min: 56px;
+    --roadmap-row: 56px;
+    --roadmap-head: 48px;
+    --roadmap-bar: 28px;
+    --roadmap-label-fill: var(--surface);
+    margin: 0 0 var(--spacing-24);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
     border: 1px solid var(--line);
     border-radius: var(--radius-12);
     background: var(--surface);
-    color: var(--text);
-    text-align: left;
-    transition: border-color var(--motion-duration-micro)
-      var(--motion-ease-standard);
   }
-  .milestone-card-body:hover {
-    border-color: var(--hover-line, var(--line-strong));
-  }
-  .milestone-card-body:focus-visible {
+  .roadmap-chart:focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
-  .milestone-card-text {
+  .roadmap-proposal .roadmap-chart {
+    margin: 0;
+  }
+  /* 계획 초안 창(560)은 본문보다 좁아 이름 칸을 더 줄여요. 767 이하는 아래 쌓는 배치를 따라요. */
+  @media (min-width: 768px) {
+    .roadmap-proposal .roadmap-chart {
+      --roadmap-label: 152px;
+    }
+  }
+  .roadmap-canvas {
+    position: relative;
+    min-width: max(
+      100%,
+      calc(
+        var(--roadmap-label) + 2 * var(--roadmap-inset) +
+          var(--roadmap-months) * var(--roadmap-month-min)
+      )
+    );
+  }
+  .roadmap-head,
+  .roadmap-row {
+    display: grid;
+    grid-template-columns: var(--roadmap-label) minmax(0, 1fr);
+  }
+
+  /* 머리: 연도(첫 달과 1월에만) 아래 달 이름, 오늘 알약은 머리 아래 선에 걸쳐요.
+     연도를 따로 한 줄에 두어 좁은 달 칸에서도 글자가 겹치지 않아요. */
+  .roadmap-head {
+    position: relative;
+    z-index: var(--z-raised);
+    height: var(--roadmap-head);
+    border-bottom: 1px solid var(--line);
+  }
+  .roadmap-corner {
+    position: sticky;
+    left: 0;
+    z-index: var(--z-sticky);
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .roadmap-months {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    margin: 0 var(--roadmap-inset);
+  }
+  .roadmap-month {
+    display: grid;
+    flex: 1 0 0;
+    grid-template-rows:
+      var(--typography-caption2-lineHeight)
+      var(--typography-caption1-lineHeight);
+    align-content: start;
+    min-width: 0;
+    padding: var(--spacing-6) var(--spacing-8) 0;
+    white-space: nowrap;
+  }
+  .roadmap-month-name {
+    grid-row: 2;
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+  }
+  .roadmap-month-year {
+    grid-row: 1;
+    color: var(--text-tertiary);
+    font-size: var(--typography-caption2-fontSize);
+    line-height: var(--typography-caption2-lineHeight);
+    letter-spacing: var(--typography-caption2-letterSpacing);
+  }
+  .roadmap-today-pill {
+    position: absolute;
+    bottom: 0;
+    z-index: var(--z-raised);
+    padding: var(--spacing-2) var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--today-fill);
+    color: var(--today-text);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-caption2-lineHeight);
+    letter-spacing: var(--typography-caption2-letterSpacing);
+    white-space: nowrap;
+    transform: translate(-50%, 50%);
+  }
+
+  /* 몸통: 눈금선과 오늘 선은 막대 칸과 같은 폭의 층에 그려요. */
+  .roadmap-body {
+    position: relative;
+  }
+  .roadmap-layer {
+    position: absolute;
+    top: 0;
+    right: var(--roadmap-inset);
+    bottom: 0;
+    left: calc(var(--roadmap-label) + var(--roadmap-inset));
+    pointer-events: none;
+  }
+  .roadmap-grid > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--line);
+  }
+  .roadmap-grid > span:first-child {
+    display: none;
+  }
+  .roadmap-now > i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--today-fill);
+  }
+  .roadmap-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .roadmap-row {
+    min-height: var(--roadmap-row);
+  }
+  /* 이름 칸: 단계 이름, 그 아래 상태 · 기간. 누르면 단계 편집 창을 열어요. */
+  .roadmap-label {
+    position: sticky;
+    left: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    align-self: stretch;
+    gap: var(--spacing-2);
+    min-width: 0;
+    margin: 0;
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--roadmap-label-fill);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    transition: background-color var(--motion-duration-micro)
+      var(--motion-ease-standard);
+  }
+  .roadmap-label > strong {
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
+  .roadmap-label-meta {
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+  }
+  button.roadmap-label {
+    cursor: pointer;
+  }
+  button.roadmap-label:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    /* 이름 칸은 막대가 밑으로 지나가므로 불투명해야 해서 옅은 채움을 바탕 위에 겹쳐요. */
+    .roadmap-row.is-clickable:hover {
+      background: var(--hover-fill);
+    }
+    .roadmap-row.is-clickable:hover > .roadmap-label {
+      --roadmap-label-fill: linear-gradient(
+          var(--hover-fill),
+          var(--hover-fill)
+        )
+        var(--surface);
+    }
+  }
+  /* 막대 칸: 막대·표시는 가로로만 자리를 잡고 세로는 칸 가운데에 와요. */
+  .roadmap-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin: 0 var(--roadmap-inset);
+  }
+  /* 첫 줄과 끝 줄은 이름 칸과 막대 칸에 같은 여백을 더해 가운데가 맞아요. */
+  .roadmap-row:first-child > .roadmap-label {
+    padding-top: var(--spacing-16);
+  }
+  .roadmap-row:first-child > .roadmap-track {
+    padding-top: var(--spacing-8);
+  }
+  .roadmap-row:last-child > .roadmap-label {
+    padding-bottom: var(--spacing-16);
+  }
+  .roadmap-row:last-child > .roadmap-track {
+    padding-bottom: var(--spacing-8);
+  }
+
+  /* 막대: 채움으로 상태를 보여요. 완료=회색 채움과 체크, 진행 중=오늘까지 채움, 예정=빈 테두리 */
+  .roadmap-bar {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    min-width: var(--spacing-8);
+    height: var(--roadmap-bar);
+    border-radius: var(--radius-full);
+    color: var(--text-tertiary);
+    background: var(--semantic-surface-neutral-strong);
+  }
+  .roadmap-bar > svg {
+    flex: none;
+    margin-left: var(--spacing-6);
+  }
+  .roadmap-row.is-clickable .roadmap-bar {
+    cursor: pointer;
+  }
+  .roadmap-bar[data-tone="planned"] {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+  .roadmap-bar[data-tone="active"] {
+    background: var(--brand-soft);
+  }
+  .roadmap-bar[data-tone="active"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--roadmap-progress);
+    border-radius: var(--radius-full);
+    background: var(--primary);
+  }
+  /* AI·자동 계산 초안은 아직 저장하지 않은 것이라 점선 테두리로 구분해요. */
+  .roadmap-bar[data-tone="proposal"] {
+    border: 1.5px dashed var(--brand);
+    background: var(--brand-soft);
+  }
+
+  /* 주요 목표 표시: 마름모. 누를 자리는 24 원, 이름은 툴팁과 접근성 이름으로 읽혀요. */
+  .roadmap-marker-slot {
+    position: absolute;
+    z-index: var(--z-raised);
+    display: flex;
+    transform: translateX(-50%);
+  }
+  .roadmap-marker {
+    display: grid;
+    place-items: center;
+    width: var(--spacing-24);
+    height: var(--spacing-24);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: inherit;
+  }
+  button.roadmap-marker {
+    cursor: pointer;
+  }
+  /* 진행 중 막대(브랜드 색) 위에서도 보이게 초점 자리에 바탕 원을 깔아요. */
+  button.roadmap-marker:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 0;
+    background: var(--surface);
+  }
+  /* 마름모: 빈 것=예정, 채운 것=완료, 빨간 테두리=기한 지남(D-DS-20: 늦음은 빨강).
+     글자처럼 전경색(currentColor)으로 그려요. */
+  .roadmap-diamond {
+    display: block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid currentColor;
+    background: var(--surface);
+    color: var(--text-secondary);
+    transform: rotate(45deg);
+    transition: transform var(--motion-duration-micro)
+      var(--motion-ease-standard);
+  }
+  .roadmap-diamond[data-state="done"] {
+    color: var(--text-tertiary);
+    background: currentColor;
+  }
+  .roadmap-diamond[data-state="overdue"] {
+    color: var(--danger);
+  }
+  @media (hover: hover) {
+    button.roadmap-marker:hover > .roadmap-diamond {
+      transform: rotate(45deg) scale(1.25);
+    }
+  }
+  button.roadmap-marker:focus-visible > .roadmap-diamond {
+    transform: rotate(45deg) scale(1.25);
+  }
+
+  /* 768~1199: 사이드 창과 나란히 놓여 본문이 좁아져 이름 칸을 줄여요. */
+  @media (max-width: 1199px) {
+    .roadmap-chart {
+      --roadmap-label: 176px;
+    }
+  }
+  /* 767 이하: 이름을 막대 위 한 줄에 두고 눈금은 화면 폭에 맞춰요(가로 넘김 없음).
+     달 이름은 1월부터 같은 간격으로 솎고, 연도는 1월 위에만 적어요. */
+  @media (max-width: 767px) {
+    .roadmap-chart {
+      --roadmap-label: 0px;
+      --roadmap-inset: var(--spacing-16);
+      --roadmap-row: 0px;
+    }
+    .roadmap-canvas {
+      min-width: 100%;
+    }
+    .roadmap-head,
+    .roadmap-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* 이름 줄이 폭 전체를 덮으므로 오늘 알약이 첫 이름 줄 위에 오게 머리를 한 단계 올려요. */
+    .roadmap-head {
+      z-index: var(--z-sticky);
+    }
+    .roadmap-corner {
+      display: none;
+    }
+    .roadmap-month {
+      padding-inline: var(--spacing-4);
+    }
+    .roadmap-month[data-compact="false"] {
+      visibility: hidden;
+    }
+    .roadmap-month[data-january="false"] > .roadmap-month-year {
+      visibility: hidden;
+    }
+    .roadmap-grid > span[data-compact="false"] {
+      display: none;
+    }
+    .roadmap-label {
+      position: relative;
+      z-index: var(--z-raised);
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: var(--spacing-2) var(--spacing-8);
+      padding: var(--spacing-12) var(--spacing-16) var(--spacing-4);
+      border-right: 0;
+    }
+    .roadmap-track {
+      min-height: calc(var(--roadmap-bar) + var(--spacing-12));
+    }
+    .roadmap-row:first-child > .roadmap-label {
+      padding-top: var(--spacing-16);
+    }
+    .roadmap-row:first-child > .roadmap-track {
+      padding-top: 0;
+    }
+    .roadmap-row:last-child > .roadmap-label {
+      padding-bottom: var(--spacing-4);
+    }
+  }
+
+  /* ── 주요 목표 목록 ─────────────────────────────────────
+   * 할 일 줄과 같은 결: 줄마다 테두리 없이, 누를 때만 옅은 채움.
+   * 앞 마름모는 위 줄에 맞추고 뒤 상태 글은 세로 가운데. */
+  .milestone-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .milestone-row {
+    margin-inline: calc(-1 * var(--spacing-10));
+  }
+  .milestone-row-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--spacing-12);
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: var(--spacing-10);
+    border: 0;
+    border-radius: var(--radius-8);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-micro)
+      var(--motion-ease-standard);
+  }
+  @media (hover: hover) {
+    .milestone-row-body:hover {
+      background: var(--hover-fill);
+    }
+  }
+  .milestone-row-body:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+  }
+  .milestone-row-mark {
+    display: flex;
+    align-items: center;
+    align-self: start;
+    height: var(--typography-label1-lineHeight);
+  }
+  .milestone-row-text {
     display: grid;
     gap: var(--spacing-2);
     min-width: 0;
   }
-  .milestone-card-text strong {
-    font-size: var(--typography-body2-fontSize);
+  .milestone-row-text strong {
+    font-size: var(--typography-label1-fontSize);
     font-weight: 600;
-    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
     word-break: var(--text-word-break, keep-all);
     overflow-wrap: anywhere;
   }
-  .milestone-card-text small {
+  .milestone-row-text small {
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
-  .milestone-card-text .milestone-when {
+  .milestone-row-when {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 500;
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    white-space: nowrap;
+  }
+  .milestone-row[data-state="done"] .milestone-row-when,
+  .milestone-row[data-when="undated"] .milestone-row-when {
     color: var(--text-tertiary);
+  }
+  .milestone-row[data-state="overdue"] .milestone-row-when {
+    color: var(--danger);
+  }
+  .milestone-row[data-state="planned"][data-when="today"] .milestone-row-when {
+    color: var(--brand);
     font-weight: 600;
   }
-  /* 지난 것: 한 단계 낮춰 보여 줘요. 끝내지 못했으면 경고색으로 남겨요. */
-  .milestone-card.is-past .milestone-card-body {
-    background: var(--surface-muted);
-  }
-  .milestone-card.is-past .milestone-card-text strong {
-    color: var(--text-secondary);
-  }
-  .milestone-card.is-done .milestone-dot {
-    border-color: var(--success);
-    background: var(--success);
-    color: var(--semantic-static-white);
-  }
-  .milestone-card.is-overdue .milestone-dot {
-    border-color: var(--warning);
-    color: var(--warning);
-  }
-  .milestone-card.is-overdue .milestone-when {
-    color: var(--warning);
-  }
-  /* 오늘: 브랜드 색으로 가장 눈에 띄게 */
-  .milestone-card.is-today .milestone-dot {
-    border-color: var(--brand);
-    background: var(--brand);
-    color: var(--semantic-static-white);
-  }
-  .milestone-card.is-today .milestone-card-body {
-    border-color: var(--selected-line);
-    background: var(--selected-fill);
-  }
-  .milestone-card.is-today .milestone-when,
-  .milestone-card.is-upcoming .milestone-when {
-    color: var(--brand);
-  }
-  .milestone-card.is-upcoming .milestone-dot {
-    border-color: var(--brand);
-    color: var(--brand);
-  }
+  /* 오늘 선: 지난 목표와 다가올 목표 사이 */
   .milestone-today-line {
-    position: relative;
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
-    padding-left: var(--spacing-32);
+    padding: var(--spacing-8) 0;
     color: var(--brand);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
+    line-height: var(--typography-caption1-lineHeight);
     letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .milestone-today-line::before {
-    content: "";
-    position: absolute;
-    left: 6px;
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--surface);
-    border-radius: var(--radius-full);
-    background: var(--brand);
+    white-space: nowrap;
   }
   .milestone-today-line::after {
     content: "";
@@ -147,16 +497,16 @@
     height: 1px;
     background: var(--selected-line);
   }
-  @media (max-width: 767px) {
-    .milestone-card-body {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
 
   @media (prefers-reduced-motion: reduce) {
-    .milestone-card-body {
+    .roadmap-label,
+    .roadmap-diamond,
+    .milestone-row-body {
       transition: none;
+    }
+    button.roadmap-marker:hover > .roadmap-diamond,
+    button.roadmap-marker:focus-visible > .roadmap-diamond {
+      transform: rotate(45deg);
     }
   }
 }

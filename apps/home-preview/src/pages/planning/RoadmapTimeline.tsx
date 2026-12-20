@@ -1,71 +1,122 @@
 import { dateLocale, t } from "@/lib/i18n";
 import type { CSSProperties } from "react";
-import { Button } from "@/components/ui/button";
+import { Press } from "@/components/ui/press";
+import { Hint } from "@/components/ui/hint";
+import { Icon } from "@/components/icons";
 import { formatDate } from "@/lib/domain";
+import { todayKey } from "@/lib/roadmap-plan";
 import {
-  isDateKey,
-  timelineMonths,
-  timelineOffset,
-  todayKey,
-} from "@/lib/roadmap-plan";
+  roadmapLayout,
+  type PlacedMarker,
+  type RoadmapBarInput,
+  type RoadmapMarkerInput,
+  type RoadmapTone,
+} from "@/lib/roadmap-timeline";
+import "./planning.css";
 
-export interface TimelineBar {
-  id: string;
-  title: string;
-  startDate: string;
-  endDate: string;
-  tone?: "proposal" | "planned" | "active" | "done";
-}
-export interface TimelineMarker {
-  id: string;
-  label: string;
-  date: string;
-}
+export type TimelineBar = RoadmapBarInput;
+export type TimelineMarker = RoadmapMarkerInput;
+
 interface RoadmapTimelineProps {
   /** 표의 접근성 이름 */
   label: string;
   bars: TimelineBar[];
   markers?: TimelineMarker[];
+  /** 단계 줄에 놓지 못한 표시를 모으는 맨 위 줄 이름. 기본 ‘주요 목표’ */
+  looseLabel?: string;
+  /** YYYY-MM-DD. 기본은 오늘(한국 시간) */
+  today?: string;
   onOpenBar?(id: string): void;
   onOpenMarker?(id: string): void;
 }
 
 const percent = (value: number) => `${(value * 100).toFixed(3)}%`;
+const shortDate = (date: string) =>
+  formatDate(date, { month: "long", day: "numeric" });
+
+function toneLabel(tone: RoadmapTone): string {
+  if (tone === "done") return t("완료");
+  if (tone === "active") return t("진행 중");
+  if (tone === "planned") return t("예정");
+  return "";
+}
+
+/** 표시의 상태 글: 완료 · 오늘 · n일 남음 · n일 지남 */
+function markerStatus({ marker, days }: PlacedMarker<TimelineMarker>): string {
+  if (marker.done) return t("완료");
+  if (days === 0) return t("오늘");
+  return days > 0
+    ? t("{count}일 남음", { count: days })
+    : t("{count}일 지남", { count: -days });
+}
+
+function Marker({
+  placed,
+  onOpen,
+}: {
+  placed: PlacedMarker<TimelineMarker>;
+  onOpen?(id: string): void;
+}) {
+  const { marker, at, overdue } = placed;
+  const detail = [formatDate(marker.date), markerStatus(placed)].join(" · ");
+  const state = marker.done ? "done" : overdue ? "overdue" : "planned";
+  const name = `${marker.label} · ${detail}`;
+  return (
+    <span className="roadmap-marker-slot" style={{ left: percent(at) }}>
+      <Hint label={marker.label} detail={detail} position="top-center">
+        {onOpen ? (
+          <Press
+            className="roadmap-marker"
+            depth={0.9}
+            aria-label={name}
+            onClick={() => onOpen(marker.id)}
+          >
+            <span className="roadmap-diamond" data-state={state} />
+          </Press>
+        ) : (
+          <span className="roadmap-marker" role="img" aria-label={name}>
+            <span className="roadmap-diamond" data-state={state} />
+          </span>
+        )}
+      </Hint>
+    </span>
+  );
+}
 
 /**
- * 월 눈금 위에 단계 기간을 막대로 보여 줍니다.
- * 좁은 화면에서는 표 안에서만 가로로 넘겨 보고, 단계 이름과 날짜는 글자로도 읽을 수 있어요.
+ * 연구 단계를 월 눈금 위 막대로 보여 줍니다(왼쪽 이름 칸 + 오른쪽 눈금).
+ * 막대는 채움으로 상태를 보여요: 완료=채움과 체크, 진행 중=오늘까지 채움, 예정=빈 테두리.
+ * 주요 목표는 그 단계 줄 위의 작은 마름모이고, 단계가 없는 목표는 맨 위 한 줄에 모아요.
+ * 넓은 화면에서 넘치면 눈금만 가로로 넘기고 이름 칸은 왼쪽에 붙어 있어요.
+ * 767px 이하에서는 이름을 막대 위에 두고 눈금을 화면 폭에 맞춰요.
  */
 export function RoadmapTimeline({
   label,
   bars,
   markers = [],
+  looseLabel,
+  today = todayKey(),
   onOpenBar,
   onOpenMarker,
 }: RoadmapTimelineProps) {
-  const valid = bars.filter(
-    (bar) =>
-      isDateKey(bar.startDate) &&
-      isDateKey(bar.endDate) &&
-      bar.startDate <= bar.endDate,
-  );
-  const points = markers.filter((marker) => isDateKey(marker.date));
-  if (!valid.length && !points.length) return null;
-  const dates = [
-    ...valid.flatMap((bar) => [bar.startDate, bar.endDate]),
-    ...points.map((marker) => marker.date),
-  ].sort();
-  const months = timelineMonths(dates[0], dates[dates.length - 1]);
-  const today = todayKey();
-  const showToday =
-    today >= `${months[0].key}-01` &&
-    today.slice(0, 7) <= months[months.length - 1].key;
-  const monthLabel = (year: number, month: number, withYear: boolean) =>
+  const layout = roadmapLayout(bars, markers, today);
+  if (!layout) return null;
+  const { months, rows, loose } = layout;
+  const format = (
+    options: Intl.DateTimeFormatOptions,
+    year: number,
+    month: number,
+  ) =>
     new Intl.DateTimeFormat(dateLocale(), {
-      month: "short",
-      ...(withYear ? { year: "numeric" } : {}),
+      ...options,
       timeZone: "UTC",
     }).format(new Date(Date.UTC(year, month - 1, 1)));
+  const todayStyle =
+    layout.today === null ? undefined : { left: percent(layout.today) };
+  const looseMeta =
+    loose.length === 1
+      ? shortDate(loose[0].marker.date)
+      : t("{count}개", { count: loose.length });
   return (
     <div
       className="roadmap-chart"
@@ -75,89 +126,137 @@ export function RoadmapTimeline({
       tabIndex={0}
     >
       <div
-        className="roadmap-chart-grid"
+        className="roadmap-canvas"
         style={{ "--roadmap-months": months.length } as CSSProperties}
       >
-        <div className="roadmap-chart-lines" aria-hidden="true">
-          {months.map((m) => (
-            <span key={m.key} style={{ flexGrow: m.days }} />
-          ))}
-          {showToday && (
-            <i
-              className="roadmap-chart-today"
-              style={{ left: percent(timelineOffset(today, months)) }}
-            />
-          )}
-          {points.map((marker) => (
-            <i
-              key={marker.id}
-              className="roadmap-chart-marker-line"
-              style={{ left: percent(timelineOffset(marker.date, months)) }}
-            />
-          ))}
-        </div>
-        <div className="roadmap-chart-months" aria-hidden="true">
-          {months.map((m, i) => (
-            <span key={m.key} style={{ flexGrow: m.days }}>
-              {monthLabel(m.year, m.month, i === 0 || m.month === 1)}
-            </span>
-          ))}
-        </div>
-        <ol className="roadmap-chart-rows">
-          {valid.map((bar) => {
-            const left = timelineOffset(bar.startDate, months);
-            const right = timelineOffset(bar.endDate, months, "end");
-            return (
-              <li key={bar.id}>
-                <p className="roadmap-chart-label">
-                  {onOpenBar ? (
-                    <Button variant="ghost" size="xs" onClick={() => onOpenBar(bar.id)}>
-                      {bar.title}
-                    </Button>
-                  ) : (
-                    <strong>{bar.title}</strong>
-                  )}
-                  <span>
-                    {t("{start} ~ {end}", {
-                      start: formatDate(bar.startDate),
-                      end: formatDate(bar.endDate),
-                    })}
+        <div className="roadmap-head" aria-hidden="true">
+          <span className="roadmap-corner" />
+          <div className="roadmap-months">
+            {months.map((m) => (
+              <span
+                key={m.key}
+                className="roadmap-month"
+                data-compact={m.compact}
+                data-january={m.month === 1}
+                style={{ flexGrow: m.days }}
+              >
+                {m.showYear && (
+                  <span className="roadmap-month-year">
+                    {format({ year: "numeric" }, m.year, m.month)}
                   </span>
-                </p>
-                <div className="roadmap-chart-track" aria-hidden="true">
-                  <span
-                    className="roadmap-chart-bar"
-                    data-tone={bar.tone ?? "planned"}
-                    style={{
-                      left: percent(left),
-                      width: percent(right - left),
-                    }}
-                  />
+                )}
+                <span className="roadmap-month-name">
+                  {format({ month: "short" }, m.year, m.month)}
+                </span>
+              </span>
+            ))}
+            {todayStyle && (
+              <span className="roadmap-today-pill" style={todayStyle}>
+                {t("오늘")}
+              </span>
+            )}
+          </div>
+        </div>
+        {todayStyle && (
+          <p className="sr-only">
+            {t("오늘 · {date}", { date: formatDate(today) })}
+          </p>
+        )}
+        <div className="roadmap-body">
+          <div className="roadmap-layer roadmap-grid" aria-hidden="true">
+            {months.map((m) => (
+              <span
+                key={m.key}
+                data-compact={m.compact}
+                style={{ left: percent(m.start) }}
+              />
+            ))}
+          </div>
+          <ol className="roadmap-rows">
+            {loose.length > 0 && (
+              <li className="roadmap-row is-loose">
+                <div className="roadmap-label">
+                  <strong>{looseLabel ?? t("주요 목표")}</strong>
+                  <span className="roadmap-label-meta">{looseMeta}</span>
+                </div>
+                <div className="roadmap-track">
+                  {loose.map((placed) => (
+                    <Marker
+                      key={placed.marker.id}
+                      placed={placed}
+                      onOpen={onOpenMarker}
+                    />
+                  ))}
                 </div>
               </li>
-            );
-          })}
-        </ol>
-        {(showToday || points.length > 0) && (
-          <ul className="roadmap-chart-legend">
-            {showToday && (
-              <li data-kind="today">
-                {t("오늘 · {date}", { date: formatDate(today) })}
-              </li>
             )}
-            {points.map((marker) => (
-              <li key={marker.id} data-kind="marker">
-                {onOpenMarker ? (
-                  <Button variant="ghost" size="xs" onClick={() => onOpenMarker(marker.id)}>
-                    {t("{label} · {date}", { label: marker.label, date: formatDate(marker.date) })}
-                  </Button>
-                ) : (
-                  t("{label} · {date}", { label: marker.label, date: formatDate(marker.date) })
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+            {rows.map(({ bar, left, width, progress, markers: points }) => {
+              const tone = bar.tone ?? "planned";
+              const status = toneLabel(tone);
+              const range = t("{start} ~ {end}", {
+                start: shortDate(bar.startDate),
+                end: shortDate(bar.endDate),
+              });
+              const text = (
+                <>
+                  <strong>{bar.title}</strong>
+                  <span className="roadmap-label-meta">
+                    {status ? `${status} · ${range}` : range}
+                  </span>
+                </>
+              );
+              return (
+                <li
+                  key={bar.id}
+                  className={`roadmap-row${onOpenBar ? " is-clickable" : ""}`}
+                  data-tone={tone}
+                >
+                  {onOpenBar ? (
+                    <Press
+                      className="roadmap-label"
+                      depth={1}
+                      onClick={() => onOpenBar(bar.id)}
+                    >
+                      {text}
+                    </Press>
+                  ) : (
+                    <div className="roadmap-label">{text}</div>
+                  )}
+                  <div className="roadmap-track">
+                    {/* 이름 칸이 같은 일을 하는 버튼이라, 막대는 마우스로 누르는 넓은 자리만 더해요. */}
+                    <span
+                      className="roadmap-bar"
+                      data-tone={tone}
+                      aria-hidden="true"
+                      onClick={onOpenBar ? () => onOpenBar(bar.id) : undefined}
+                      style={
+                        {
+                          left: percent(left),
+                          width: percent(width),
+                          "--roadmap-progress": percent(progress),
+                        } as CSSProperties
+                      }
+                    >
+                      {tone === "done" && <Icon name="check" size={16} />}
+                    </span>
+                    {points.map((placed) => (
+                      <Marker
+                        key={placed.marker.id}
+                        placed={placed}
+                        onOpen={onOpenMarker}
+                      />
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          {todayStyle && (
+            <div className="roadmap-layer roadmap-now" aria-hidden="true">
+              <i style={todayStyle} />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
