@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   researches: [] as { id: string }[],
   loading: false,
   loadError: null as string | null,
+  loaded: undefined as boolean | undefined,
 }));
 vi.mock("@/lib/workspace", () => ({
   useWorkspace: () => ({
@@ -29,6 +30,7 @@ vi.mock("@/lib/workspace", () => ({
     saveResearch: mocks.saveResearch,
     loading: mocks.loading,
     error: mocks.loadError,
+    loaded: mocks.loaded,
   }),
 }));
 vi.mock("sonner", () => ({ toast: { error: mocks.error } }));
@@ -48,6 +50,7 @@ afterEach(() => {
   mocks.researches.length = 0;
   mocks.loading = false;
   mocks.loadError = null;
+  mocks.loaded = undefined;
   localStorage.clear();
 });
 
@@ -86,6 +89,19 @@ describe("처음 시작할 때 주요 기능 둘러보기(D-PRD-28)", () => {
     expect(screen.queryByText("주요 기능 1 / 6")).toBeNull();
     expect(screen.queryByRole("textbox", { name: /연구 이름/ })).toBeNull();
     mocks.loading = false;
+    mocks.researches.push({ id: "r1" });
+    view.rerender(onboardingTree());
+    expect(screen.queryByText("주요 기능 1 / 6")).toBeNull();
+    expect(screen.getByRole("textbox", { name: /연구 이름/ })).toBeTruthy();
+  });
+
+  it("연결이 끊겨 불러오기가 대기 중이면 정하지 않고, 목록이 오면 그때 정한다", () => {
+    // 대기 중: 읽는 중도 아니고 오류도 없지만, 실제 목록은 아직 받지 못함.
+    mocks.loaded = false;
+    const view = renderOnboarding();
+    expect(screen.queryByText("주요 기능 1 / 6")).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /연구 이름/ })).toBeNull();
+    mocks.loaded = true;
     mocks.researches.push({ id: "r1" });
     view.rerender(onboardingTree());
     expect(screen.queryByText("주요 기능 1 / 6")).toBeNull();

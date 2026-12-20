@@ -18,6 +18,11 @@ export interface WorkspaceContextValue {
   user: AppUser;
   mode: "preview" | "connected";
   loading: boolean;
+  /**
+   * 실제 기록을 한 번이라도 받았는지. 연결이 끊겨 불러오기가 '대기'에 머물면 loading·error가 모두 비어 있어
+   * 빈 목록이 '기록 없음'처럼 보이므로, 빈 목록으로 무언가를 정할 때는 이 값을 봅니다.
+   */
+  loaded?: boolean;
   error: string | null;
   refreshError: string | null;
   refresh(): Promise<void>;

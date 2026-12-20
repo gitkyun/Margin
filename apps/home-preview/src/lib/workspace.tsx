@@ -137,6 +137,7 @@ export function WorkspaceProvider({
     user,
     mode,
     loading: query.isLoading,
+    loaded: query.data !== undefined,
     error: !query.data && query.error ? friendlyError(query.error) : null,
     refreshError: query.data && query.error ? friendlyError(query.error) : null,
     refresh,
