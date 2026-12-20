@@ -231,6 +231,8 @@ export interface MarkerSlot {
  * 표시를 벌리되 너무 멀리 밀리지 않게 합니다(검수 #269 D5). 가까운 표시가 `most`개 이하면 벌려 놓고,
  * 그보다 많이 몰리면 원래 날짜들의 가운데에 '목표 N개' 한 자리로 묶어요. 그래야 표시가 다른 달 칸이나
  * 단계 막대 밖으로 밀려 날짜를 틀리게 보이지 않고, 좁은 화면에서 넘치지 않아요.
+ * `cells`(달 칸마다 시작 비율, 0~1 오름차순)를 주면 벌린 표시가 자기 날짜의 달 칸을 벗어날 때도 묶어요.
+ * 휴대폰처럼 달 칸이 표시보다 좁으면 둘만 벌려도 옆 달 칸에 그려지기 때문이에요(검수 #269 2차 D5).
  */
 export function placeMarkers(
   at: readonly number[],
@@ -238,12 +240,25 @@ export function placeMarkers(
   gap: number,
   edge = 0,
   most = 3,
+  cells: readonly number[] = [],
 ): MarkerSlot[] {
   if (!(width > 0) || !(gap > 0))
     return at.map((value, i) => ({ members: [i], at: value }));
   const clamp = (x: number) => Math.max(edge, Math.min(x, width - edge));
+  const cellOf = (fraction: number) => {
+    let index = 0;
+    cells.forEach((start, i) => {
+      if (fraction >= start) index = i;
+    });
+    return index;
+  };
+  const strays = (c: MarkerCluster) =>
+    cells.length > 1 &&
+    c.members.some(
+      (i, k) => cellOf((c.start + k * gap) / width) !== cellOf(at[i]),
+    );
   return clusterMarkers(at, width, gap, edge).flatMap((c) =>
-    c.members.length > most
+    c.members.length > most || (c.members.length > 1 && strays(c))
       ? [{ members: c.members, at: clamp(c.want) / width }]
       : c.members.map((i, k) => ({
           members: [i],
