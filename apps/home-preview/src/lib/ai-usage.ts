@@ -6,7 +6,7 @@ import { useWorkspace } from "./workspace";
 import { assertConnected, friendlyError } from "./supabase";
 /** 서버 `rms_ai_credit_allowance()`와 같은 월 한도. 서버 값을 아직 받지 못한 곳(예상 사용량)에서만 씁니다. */
 export const MONTHLY_AI_CREDITS = 20000;
-/** 사용량 막대가 주의 색으로 바뀌는 비율(%) */
+/** 사용량 막대가 주의(진한 글자 안내)로 바뀌는 비율(%) */
 export const USAGE_CAUTION_PERCENT = 80;
 /** 다 쓴 것으로 보는 비율(%) */
 export const USAGE_FULL_PERCENT = 100;
