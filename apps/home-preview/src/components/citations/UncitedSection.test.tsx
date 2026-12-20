@@ -73,7 +73,7 @@ it("shows the estimate, retries after failure, and keeps a stale judgment visibl
   );
   const view = render(<UncitedSection {...props} body={body} />);
   expect(
-    screen.getByText(/^문장 1개를 AI로 확인해요 · 예상 크레딧 \d+$/),
+    screen.getByText(/^문장 1개를 AI로 확인해요 · 이번 달 한도의 (1% 미만|최대 \d+%)$/),
   ).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "문장 찾기" }));
   expect((await screen.findByRole("alert")).textContent).toBe(

@@ -48,6 +48,7 @@ npm --prefix apps/home-preview run dev
 | Chip · TagGroup | `components/ui/chip.tsx` | 새로 | 적용 후보: 할 일 필터·연구 키워드 |
 | Skeleton · SkeletonText | `components/ui/skeleton.tsx` | 새로 | 4개 파일(자료 찾기·참고문헌). 적용 후보: 미팅 요약 불러오기 |
 | Progress Circle | `components/ui/progress-circle.tsx` | 새로 | 적용 후보: 업로드·전사 진행 |
+| Usage Meter · Usage Card | `components/ui/usage-meter.tsx` | 새로(Montage ProgressIndicator를 감쌈) | 설정 › 사용량의 AI 이번 주·이번 달과 저장 공간 막대(D-PRD-29). 8px 막대, 평소 브랜드 · 주의 cautionary · 다 씀 negative |
 | Notification Badge | `components/ui/notification-badge.tsx` | 새로 | 적용 후보: 알림 버튼·읽지 않은 피드백 |
 
 ## 패턴

@@ -332,7 +332,7 @@ export function AssistantRuns({
   onCancelRun,
   runLink,
 }: Pick<AssistantPanelProps, "runs" | "onCancelRun" | "runLink">) {
-  // 쓴 크레딧은 서버의 크레딧 이력에 같은 실행이 있을 때만 보입니다(06 §2.8).
+  // 쓴 사용량(월 한도 대비 %)은 서버의 정산 이력에 같은 실행이 있을 때만 보입니다(06 §2.8).
   const usage = useAIUsage();
   const caps = useAICapabilities();
   const credits = usage.isError ? undefined : usage.data?.credits;

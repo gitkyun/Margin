@@ -1820,9 +1820,9 @@ export function ResearchAssistant({
               {!startLook && (
                 <AssistantMascot
                   state="question"
-                  size={72}
-                  eager
-                  className="assistant-welcome-mascot"
+                  size={88}
+                  follow
+                  className="assistant-welcome-mascot is-grounded"
                 />
               )}
               <h2 className="assistant-welcome-title">
@@ -2392,7 +2392,7 @@ export function ResearchAssistant({
           )}
           {webSearch && (
             <p className="assistant-web-scope">
-              {t("웹 검색은 실제 검색어마다 14크레딧이 추가돼요.")}
+              {t("웹 검색은 실제 검색어마다 이번 달 한도의 1% 미만이 더 들어요.")}
             </p>
           )}
           {retiredModelFallback && selectedModelInfo && (

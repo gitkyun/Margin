@@ -872,6 +872,7 @@ const MARQUEE_ROW_2: MarqueeCard[] = [
   { route: "foundations/state", label: "상태", title: "상태", meta: "상호작용·옵션 8개 상태", accent: "green" },
   { route: "foundations/feedback", label: "반응", title: "피드백", meta: "겹침 층 · 2px 축소 · 부품 고르기", accent: "blue" },
   { route: "foundations/voice-tone", label: "태도", title: "보이스와 톤", meta: "차분한 조교 · 상황별 톤 7가지", accent: "amber" },
+  { route: "foundations/character", label: "캐릭터", title: "마진이", meta: "표정 6 · 색 5 · 한 바퀴 회전", accent: "blue" },
   { route: "foundations/writing", label: "문구", title: "글쓰기", meta: "해요체 · 확정 용어 · 요소별 규칙", accent: "amber" },
   { route: "foundations/inclusive-design", label: "포용", title: "포용적 디자인", meta: "4.5:1 대비 · 40px 터치 · 11기준", accent: "blue" },
   { route: "foundations/i18n", label: "다국어", title: "국제화", meta: "한국어·일본어 · 1.5-2.5배 확장", accent: "neutral" },

@@ -4,8 +4,8 @@ import { localizeServerMessage } from "@/lib/server-messages";
 /**
  * 연구 도우미 서버(ai-assist) 오류를 화면 문구로 바꿉니다(IA v2 09 A3·A4).
  *
- * 분당 요청 제한(`RATE_LIMITED`)은 이번 달 크레딧 소진(`CREDITS_EXHAUSTED`)과 다른 짧은 제한이에요.
- * 예전에는 둘 다 "AI 사용 한도에 도달했어요"로 보여 크레딧이 남았는데도 다 쓴 것처럼 읽혔어요(2026-12-05 검수).
+ * 분당 요청 제한(`RATE_LIMITED`)은 이번 달 한도 소진(`CREDITS_EXHAUSTED`)과 다른 짧은 제한이에요.
+ * 예전에는 둘 다 "AI 사용 한도에 도달했어요"로 보여 한도가 남았는데도 다 쓴 것처럼 읽혔어요(2026-12-05 검수).
  * 그래서 요청 제한은 오류 코드로 따로 읽고, 서버가 준 대기 시간(`retryAfter`, 초)이 있으면 함께 보여 줍니다.
  */
 export const RATE_LIMITED_CODE = "RATE_LIMITED";
@@ -24,7 +24,7 @@ export function readRetryAfter(value: unknown): number | undefined {
     : undefined;
 }
 
-/** 요청이 잦을 때(분당 제한) 문구. 크레딧과 상관없다는 점을 함께 알려요. */
+/** 요청이 잦을 때(분당 제한) 문구. 이번 달 사용량과 상관없다는 점을 함께 알려요. */
 export function rateLimitMessage(retryAfter?: number): string {
   const wait =
     retryAfter === undefined
@@ -36,7 +36,7 @@ export function rateLimitMessage(retryAfter?: number): string {
         : t("요청이 많아요. 약 {minutes}분 뒤에 다시 보낼 수 있어요.", {
             minutes: Math.ceil(retryAfter / 60),
           });
-  return `${wait} ${t("이번 요청에는 크레딧을 쓰지 않았어요.")}`;
+  return `${wait} ${t("이번 요청은 사용량에 들어가지 않았어요.")}`;
 }
 
 /** 오류 코드·서버 문구·대기 시간으로 보여 줄 문구를 정합니다. */

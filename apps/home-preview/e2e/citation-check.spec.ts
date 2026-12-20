@@ -788,7 +788,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.goto(`${base}/docs/w/${doc.id}`);
     await openCitations();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    await expect(section.getByText(/^문장 1개를 AI로 확인해요 · 예상 크레딧 \d+$/)).toBeVisible();
+    await expect(section.getByText(/^문장 1개를 AI로 확인해요 · 이번 달 한도의 (1% 미만|최대 \d+%)$/)).toBeVisible();
     await section.getByRole("button", { name: "문장 찾기" }).click();
     await expect(section.getByText(uncitedClaim)).toBeVisible();
     await expect(section.getByText("AI 판단")).toBeVisible();
