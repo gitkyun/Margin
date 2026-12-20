@@ -77,12 +77,16 @@ function useTrackMetrics(watch: unknown) {
 function slotsOf<M>(
   list: PlacedMarker<M>[],
   { width, gap, edge }: { width: number; gap: number; edge: number },
+  cells: readonly number[],
 ): { key: string; at: number; members: PlacedMarker<M>[] }[] {
+  // 벌린 표시가 자기 날짜의 달 칸을 벗어나면 묶어요(좁은 화면에서 옆 달로 보이지 않게).
   return placeMarkers(
     list.map((placed) => placed.at),
     width,
     gap,
     edge,
+    3,
+    cells,
   ).map((slot) => {
     const members = slot.members.map((i) => list[i]);
     return {
@@ -96,13 +100,15 @@ function slotsOf<M>(
 function MarkerSlots({
   list,
   track,
+  cells,
   onOpen,
 }: {
   list: PlacedMarker<TimelineMarker>[];
   track: { width: number; gap: number; edge: number };
+  cells: readonly number[];
   onOpen?(id: string): void;
 }) {
-  return slotsOf(list, track).map((slot) =>
+  return slotsOf(list, track, cells).map((slot) =>
     slot.members.length === 1 ? (
       <Marker
         key={slot.key}
@@ -257,6 +263,7 @@ export function RoadmapTimeline({
   );
   if (!layout) return null;
   const { months, rows, loose } = layout;
+  const cells = months.map((m) => m.start);
   const format = (
     options: Intl.DateTimeFormatOptions,
     year: number,
@@ -335,7 +342,7 @@ export function RoadmapTimeline({
                   <span className="roadmap-label-meta">{looseMeta}</span>
                 </div>
                 <div className="roadmap-track">
-                  <MarkerSlots list={loose} track={track} onOpen={onOpenMarker} />
+                  <MarkerSlots list={loose} track={track} cells={cells} onOpen={onOpenMarker} />
                 </div>
               </li>
             )}
@@ -388,7 +395,7 @@ export function RoadmapTimeline({
                     >
                       {tone === "done" && <Icon name="check" size={16} />}
                     </span>
-                    <MarkerSlots list={points} track={track} onOpen={onOpenMarker} />
+                    <MarkerSlots list={points} track={track} cells={cells} onOpen={onOpenMarker} />
                   </div>
                 </li>
               );

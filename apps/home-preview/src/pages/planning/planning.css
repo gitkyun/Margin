@@ -301,7 +301,11 @@
     gap: var(--spacing-4);
     width: auto;
     min-width: var(--spacing-24);
-    padding-inline: var(--spacing-4);
+    padding-inline: var(--spacing-6);
+    /* 완료 막대의 체크 위에 놓여도 개수가 섞여 보이지 않게, 바탕을 깐 작은 알약으로 */
+    background: var(--surface);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
   }
   .roadmap-marker-count {
     color: var(--text-secondary);
