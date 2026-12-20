@@ -1252,7 +1252,8 @@
     line-height: 1.23;
     letter-spacing: var(--typography-title2-letterSpacing);
     font-weight: 700;
-    word-break: keep-all;
+    /* 일본어는 띄어쓰기가 없어 keep-all이면 한 줄로 넘쳐 잘려요. 일본어에서는 토큰이 normal로 바꿔요. */
+    word-break: var(--text-word-break, keep-all);
   }
   /* Keep page content above the footer's field and shadow layers. The sticky
    header (z-index var(--z-sheet)) still sits above this layer. */
