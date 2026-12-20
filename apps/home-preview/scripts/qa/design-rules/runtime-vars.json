@@ -58,6 +58,7 @@
   "--radix-select-trigger-width": "Radix Select",
   "--review-response-width": "pages/reviews/ReviewDetailPage.tsx (style)",
   "--roadmap-months": "pages/planning/RoadmapTimeline.tsx (style)",
+  "--roadmap-progress": "pages/planning/RoadmapTimeline.tsx (style)",
   "--scale-factor": "components/PdfViewer.tsx (setProperty, pdf.js 글자 층)",
   "--slide-progress": "components/SlideToConfirm.tsx (style)",
   "--start-glow-delay": "components/StartGlow.tsx (style)",

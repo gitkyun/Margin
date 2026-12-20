@@ -16,8 +16,8 @@ export const reviewDepthHints: Record<string, string> = {
   low: t("빠르게 답해요."),
   medium: t("조금 더 생각한 뒤 답해요."),
   high: t("더 오래 생각한 뒤 답해요. 시간이 더 걸릴 수 있어요."),
-  max: t("더 깊이 살펴봐요. 시간과 크레딧이 더 들 수 있어요."),
-  xhigh: t("더 깊이 살펴봐요. 시간과 크레딧이 더 들 수 있어요."),
+  max: t("더 깊이 살펴봐요. 시간과 사용량이 더 들 수 있어요."),
+  xhigh: t("더 깊이 살펴봐요. 시간과 사용량이 더 들 수 있어요."),
 };
 export function resolveReviewDepth(allowed: string[], preferred: string) {
   return allowed.includes(preferred) ? preferred : (allowed[0] ?? "");

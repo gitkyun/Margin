@@ -455,6 +455,7 @@ export function RoadmapProposalDialog({
                     date: proposal.submissionDate,
                   },
                 ]}
+                looseLabel={t("투고일")}
               />
               <ol className="roadmap-proposal-stages">
                 {proposal.stages.map((stage, i) => (

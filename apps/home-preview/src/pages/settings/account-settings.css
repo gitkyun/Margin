@@ -7,73 +7,13 @@
     border: 0;
   }
 
-  /* 사용량 › 저장 공간 게이지(500MB 눈금) */
-  .storage-meter {
-    margin: var(--spacing-20) 0 var(--spacing-12);
-    min-width: 0;
-  }
-  .storage-meter-value {
-    display: flex;
-    align-items: baseline;
-    gap: var(--spacing-8);
-    margin-bottom: var(--spacing-12);
-  }
-  .storage-meter-value strong {
-    font-size: var(--typography-title2-fontSize);
-    letter-spacing: var(--typography-title2-letterSpacing);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .storage-meter-value small {
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-  }
-  .storage-meter-track {
-    position: relative;
-    height: 12px;
-    border-radius: var(--radius-full);
-    background: var(--surface-muted);
-    overflow: hidden;
-  }
-  .storage-meter-fill {
-    position: absolute;
-    inset: 0 auto 0 0;
-    min-width: 4px;
-    border-radius: inherit;
-    background: var(--brand);
-    transition: width var(--motion-duration-page) var(--motion-ease-standard);
-  }
-  .storage-meter-tick {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    margin-left: -1px;
-    background: var(--surface);
-  }
-  .storage-meter-scale {
-    position: relative;
-    height: 20px;
-    margin-top: var(--spacing-6);
+  /* 이번 달 요청 수: 막대보다 한 단계 낮춘 한 줄 */
+  .usage-runs {
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
     font-variant-numeric: tabular-nums;
-  }
-  .storage-meter-scale span {
-    position: absolute;
-    top: 0;
-    transform: translateX(-100%);
-    white-space: nowrap;
-  }
-  .storage-meter-scale span:first-child {
-    left: 0;
-    transform: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .storage-meter-fill {
-      transition: none;
-    }
   }
 }
 

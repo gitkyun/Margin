@@ -1,6 +1,5 @@
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { t, tc } from "@/lib/i18n";
-import { formatDateTime } from "@/lib/datetime";
 import { DateField } from "@/components/ui/date-field";
 import { submissionDateProblem, todayKey } from "@/lib/roadmap-plan";
 import { MIN_PASSWORD_LENGTH, PASSWORD_HELP } from "../lib/password-policy";
@@ -21,7 +20,6 @@ import { useWorkspace } from "@/lib/workspace";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import { assertConnected, friendlyError } from "@/lib/supabase";
 import { changeAccountPassword } from "@/lib/password-change";
-import { useAIUsage, formatCredits, remainingCreditLabel } from "@/lib/ai-usage";
 import { AIModelSelector } from "@/components/ai/AIModelSelector";
 import { useExperience } from "@/lib/experience";
 import { part } from "@/parts/store";
@@ -30,8 +28,8 @@ import { ThemeSwitch } from "./AuthPages";
 import { HourStyleSwitch } from "@/components/HourStyleSwitch";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { Button } from "@/components/ui/button";
+import { UsageCard, UsageMeter } from "@/components/ui/usage-meter";
 import {
-  ProgressIndicator,
   Table,
   TableBody,
   TableCell,
@@ -40,6 +38,20 @@ import {
   TableRow,
 } from "@montage-ui/core";
 import { Disclosure } from "@/components/ui/disclosure";
+import { formatDateTime } from "@/lib/datetime";
+import {
+  monthUsage,
+  recordShareText,
+  shareOfMonth,
+  usagePercentText,
+  usageResetText,
+  useAIUsage,
+  weekUsage,
+  WEEKS_PER_MONTH_GUIDE,
+  type AICredits,
+  type UsageReading,
+  usageBlocked,
+} from "@/lib/ai-usage";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { AdvisorSettings } from "./settings/AdvisorSettings";
 import { ProjectInvites } from "./settings/ProjectInvites";
@@ -50,7 +62,7 @@ import { MajiniSetting } from "./settings/MajiniSetting";
 import { readAgentProfile } from "@/lib/research-agent";
 import { SoundSetting } from "./settings/SoundSetting";
 import { PanelSideSetting } from "./settings/PanelSideSetting";
-import { UsageMeters } from "./settings/UsageMeters";
+import { MonthlyRunCount, StorageUsage } from "./settings/UsageMeters";
 import "./settings/account-settings.css";
 import "./settings/display-settings.css";
 import {
@@ -91,147 +103,235 @@ function showCurrentItem(item: HTMLButtonElement | null) {
   if (own.right > box.right) nav.scrollLeft += own.right - box.right;
   else if (own.left < box.left) nav.scrollLeft -= box.left - own.left;
 }
+/** 막대 아래 보조 줄: 초기화 시각과, 진행 중인 요청이 있으면 끝나면 반영된다는 안내(막대는 정산한 값만). */
+function detailOf(reading: UsageReading) {
+  return [
+    usageResetText(reading.resetsAt),
+    reading.pending ? t("진행 중인 요청은 끝나면 반영돼요") : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** 막대 하나에 넘길 값. 읽어 주는 값은 실제 비율이고, 막대 채움만 100에서 멈춰요. */
+function meterOf(name: string, reading: UsageReading) {
+  const text = t("{percent} 사용", { percent: usagePercentText(reading.percent) });
+  return {
+    value: text,
+    meter: {
+      fill: reading.percent,
+      name,
+      now: Math.round(reading.percent * 10) / 10,
+      max: 100,
+      text,
+    },
+  };
+}
+
+function MonthBar({ credits, reading }: { credits: AICredits; reading: UsageReading }) {
+  // 월 한도를 다 썼어도 추가로 받은 사용량으로 계속 쓰는 중이면 막힌 것이 아니라 주의(진한 글자)로 둡니다.
+  const extra = reading.tone === "full" && credits.balance > 0;
+  // 정산 기준으로는 남았어도 진행 중인 요청이 남은 한도를 잡고 있어 지금은 보낼 수 없을 때(잔액 기준).
+  const held = reading.tone !== "full" && usageBlocked(credits);
+  return (
+    <UsageMeter
+      label={t("이번 달")}
+      {...meterOf(t("이번 달 AI 사용량"), reading)}
+      tone={extra || held ? "caution" : reading.tone}
+      detail={detailOf(reading)}
+      hint={
+        reading.tone === "full"
+          ? extra
+            ? t("이번 달 한도를 다 써서 추가로 받은 사용량을 쓰고 있어요.")
+            : t("이번 달 한도를 다 썼어요. 초기화되면 다시 쓸 수 있어요.")
+          : held
+            ? t("남은 한도가 진행 중인 요청에 잡혀 있어요. 요청이 정리되면 다시 쓸 수 있어요.")
+            : reading.tone === "caution"
+              ? t("한도에 가까워요. 답변 깊이를 낮추면 사용량이 줄어요.")
+              : undefined
+      }
+    />
+  );
+}
+
+function WeekBar({
+  reading,
+  monthFull,
+}: {
+  reading: UsageReading;
+  /** 이번 달 한도를 다 썼으면 '이번 달 한도 안에서는 계속 쓸 수 있어요'를 붙이지 않아요(월 안내와 어긋남). */
+  monthFull: boolean;
+}) {
+  // 주간 기준은 안내라 넘어도 막히지 않아요. 100%를 넘어도 '다 씀'이 아니라 주의로 둡니다.
+  const tone = reading.tone === "normal" ? "normal" : "caution";
+  return (
+    <UsageMeter
+      label={t("이번 주")}
+      {...meterOf(t("이번 주 AI 사용량(주간 기준 대비)"), reading)}
+      tone={tone}
+      detail={detailOf(reading)}
+      hint={
+        reading.tone === "full"
+          ? monthFull
+            ? t("이번 주 기준을 넘었어요.")
+            : t("이번 주 기준을 넘었어요. 이번 달 한도 안에서는 계속 쓸 수 있어요.")
+          : reading.tone === "caution"
+            ? t("이번 주 기준에 가까워요.")
+            : undefined
+      }
+    />
+  );
+}
+
+/** 값을 모를 때(미리보기·불러오는 중·오류): 같은 자리에 빈 막대와 '—'만 둡니다. */
+function EmptyBars() {
+  return (
+    <UsageCard hidden>
+      <UsageMeter label={t("이번 주")} value="—" />
+      <UsageMeter label={t("이번 달")} value="—" />
+    </UsageCard>
+  );
+}
+
+const kindLabel = (kind: string) =>
+  kind === "grant" || kind === "monthly_grant"
+    ? t("추가 사용량 받음")
+    : kind === "refund"
+      ? t("차감 안 함")
+      : ["usage", "charge", "debit", "settle", "settlement"].includes(kind)
+        ? t("AI 사용")
+        : t("조정");
+
+function History({ credits }: { credits: AICredits }) {
+  const rows = [...credits.ledger].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  );
+  return (
+    <Disclosure summary={t("사용 기록")}>
+      {rows.length ? (
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableHeadCell scope="col">{t("구분")}</TableHeadCell>
+              <TableHeadCell scope="col" align="right">
+                {t("월 한도 대비")}
+              </TableHeadCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.map((entry) => {
+              const share = shareOfMonth(entry.amount, credits.allowance);
+              return (
+                <TableRow key={entry.id}>
+                  <TableCell>
+                    <strong>{kindLabel(entry.kind)}</strong>
+                    <div>
+                      <small>
+                        {formatDateTime(entry.createdAt) || "—"}
+                        {entry.model ? ` · ${entry.model}` : ""}
+                      </small>
+                    </div>
+                  </TableCell>
+                  <TableCell
+                    align="right"
+                    sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}
+                  >
+                    <strong>
+                      {share === undefined
+                        ? "—"
+                        : `${entry.amount > 0 ? "+" : ""}${recordShareText(share)}`}
+                    </strong>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      ) : (
+        <p className="settings-note">{t("아직 사용 기록이 없어요.")}</p>
+      )}
+      <p className="settings-note">
+        {t("최근 50건까지 보여요. 진행 중인 요청은 끝난 뒤에 기록돼요.")}
+      </p>
+    </Disclosure>
+  );
+}
+
+/**
+ * 계정 설정 › 사용량 › AI 사용량(D-PRD-29). 크레딧 숫자 대신 한도 대비 %로 보여 줍니다.
+ * 이번 달 = 서버의 (월 기본분 정산 + 월 기본분 예약) ÷ 월 한도. 이번 주 = 서버의 이번 주 사용량 ÷ (월 한도 ÷ 4)이고
+ * 안내용 기준이에요. 실제 제한은 월 한도입니다. 값이 없으면 지어내지 않고 빈 막대와 안내만 둡니다.
+ */
 export function UsageDetails() {
   const { mode } = useWorkspace();
   const usage = useAIUsage();
   const credits = usage.isError ? undefined : usage.data?.credits;
-  const amount = (value: number | undefined) =>
-    value === undefined ? "—" : formatCredits(value);
-  const date = (value: string) => formatDateTime(value) || "—";
-  const kinds: Record<string, string> = {
-    grant: t("크레딧 지급"),
-    allowance: t("월 지급"),
-    monthly_grant: t("크레딧 지급"),
-    reserve: t("사용 예약"),
-    reservation: t("사용 예약"),
-    release: t("예약 해제"),
-    refund: t("환급"),
-    usage: t("실제 사용"),
-    charge: t("실제 사용"),
-    debit: t("실제 사용"),
-    settle: t("실제 사용"),
-    settlement: t("실제 사용"),
-  };
+  const month = credits ? monthUsage(credits) : undefined;
+  const week = credits ? weekUsage(credits) : undefined;
+  const grant =
+    credits && credits.grant ? shareOfMonth(credits.grant, credits.allowance) : undefined;
   return (
     <section className="settings-section">
-      <h2>{t("내 AI 크레딧")}</h2>
+      <h2>{t("AI 사용량")}</h2>
       <p>
-        {credits ? remainingCreditLabel(credits) : t("크레딧은 매월 지급해요.")}
+        {t("연구 도우미와 AI 기능은 실제로 처리한 양만큼 한도를 써요.")}
       </p>
-      <div className="usage-summary">
-        <div>
-          <span>{t("지금 쓸 수 있는 크레딧")}</span>
-          <strong>{amount(credits?.balance)}</strong>
-        </div>
-        {credits?.grant !== undefined && (
-          <div>
-            <span>{t("추가 지급 잔액")}</span>
-            <strong>{amount(credits.grant)}</strong>
-          </div>
-        )}
-        <div>
-          <span>{t("월 기본분 사용")}</span>
-          <strong>{amount(credits?.used)}</strong>
-        </div>
-        <div>
-          <span>{t("사용 예약 중")}</span>
-          <strong>{amount(credits?.reserved)}</strong>
-        </div>
-      </div>
-      {credits && credits.allowance > 0 && (
-        <ProgressIndicator
-          className="usage-progress"
-          percent={Math.min(
-            100,
-            Math.max(0, (credits.used / credits.allowance) * 100),
+      {credits && month ? (
+        <>
+          <UsageCard>
+            {week && <WeekBar reading={week} monthFull={month.tone === "full"} />}
+            <MonthBar credits={credits} reading={month} />
+          </UsageCard>
+          {(week || (grant !== undefined && grant > 0)) && (
+            <p className="settings-note">
+              {week &&
+                t(
+                  "주간 막대는 월 한도를 {weeks}주로 나눈 기준이에요. 실제 제한은 월 한도예요.",
+                  { weeks: WEEKS_PER_MONTH_GUIDE },
+                )}
+              {week && grant !== undefined && grant > 0 && " "}
+              {grant !== undefined &&
+                grant > 0 &&
+                (month.tone === "full"
+                  ? t("추가로 받은 사용량이 월 한도의 {share}만큼 있어요.", {
+                      share: recordShareText(grant),
+                    })
+                  : t(
+                      "추가로 받은 사용량이 월 한도의 {share}만큼 있어요. 이번 달 한도를 다 쓰면 이어서 써요.",
+                      { share: recordShareText(grant) },
+                    ))}
+            </p>
           )}
-          aria-label={t("월 기본분 사용 비율")}
-          sx={{ height: "4px", borderRadius: "999px", marginTop: "10px" }}
-        />
+          <MonthlyRunCount />
+          <History credits={credits} />
+        </>
+      ) : (
+        <>
+          <EmptyBars />
+          {mode === "preview" ? (
+            <p className="inline-notice">
+              {t("미리보기에서는 AI를 실행할 수 없어 사용량을 세지 않아요.")}
+            </p>
+          ) : usage.isError ? (
+            <div className="inline-notice" role="alert">
+              {t("사용량을 불러오지 못했어요.")}{" "}
+              <Button variant="link" onClick={() => usage.refetch()}>
+                {t("다시 불러오기")}
+              </Button>
+            </div>
+          ) : usage.isPending ? (
+            <p className="inline-notice" role="status">
+              {t("사용량을 불러오는 중")}
+            </p>
+          ) : credits && credits.allowance <= 0 ? (
+            <p className="inline-notice">{t("이번 달 AI 한도가 없어요.")}</p>
+          ) : (
+            <p className="inline-notice">
+              {t("서버에서 사용량을 아직 받지 못했어요.")}
+            </p>
+          )}
+        </>
       )}
-      <p className="settings-note">
-        {t(
-          "월 기본분 비율과 추가 지급 잔액은 정산 기준이에요. 지금 쓸 수 있는 크레딧에서는 예약분을 빼요.",
-        )}
-      </p>
-      {mode === "preview" ? (
-        <p className="inline-notice">
-          {t("미리보기에서는 크레딧 잔액과 이력을 만들지 않아요.")}
-        </p>
-      ) : usage.isError ? (
-        <div className="inline-notice" role="alert">
-          {t("크레딧 정보를 불러오지 못했어요.")}{" "}
-          <Button variant="link" onClick={() => usage.refetch()}>
-            {t("다시 불러오기")}
-          </Button>
-        </div>
-      ) : usage.isPending ? (
-        <p role="status">{t("사용량을 불러오는 중")}</p>
-      ) : !credits ? (
-        <p className="inline-notice">
-          {t("서버에서 크레딧 정보를 아직 제공하지 않아요.")}
-        </p>
-      ) : null}
-      <div className="settings-list">
-        <div>
-          <span>{t("월 지급 크레딧")}</span>
-          <strong>
-            {amount(credits?.allowance)}
-          </strong>
-        </div>
-        <div>
-          <span>{t("다음 지급일")}</span>
-          <strong>{credits?.resetsAt ? date(credits.resetsAt) : "—"}</strong>
-        </div>
-        <div>
-          <span>{t("사용 범위")}</span>
-          <strong>{t("내가 볼 수 있는 이 연구 기록")}</strong>
-        </div>
-      </div>
-      <Disclosure summary={t("크레딧 이력")}>
-        {credits?.ledger.length ? (
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableHeadCell scope="col">{t("구분")}</TableHeadCell>
-                <TableHeadCell scope="col" align="right">
-                  {t("크레딧")}
-                </TableHeadCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {[...credits.ledger]
-                .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-                .map((entry) => (
-                  <TableRow key={entry.id}>
-                    <TableCell>
-                      <strong>{kinds[entry.kind] ?? t("크레딧 조정")}</strong>
-                      <div>
-                        <small>
-                          {date(entry.createdAt)}
-                          {entry.model ? ` · ${entry.model}` : ""}
-                        </small>
-                      </div>
-                    </TableCell>
-                    <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-                      <strong>
-                        {t("{amount}크레딧", {
-                          amount: `${entry.amount > 0 ? "+" : ""}${formatCredits(entry.amount)}`,
-                        })}
-                      </strong>
-                    </TableCell>
-                  </TableRow>
-                ))}
-            </TableBody>
-          </Table>
-        ) : (
-          <p className="settings-note">
-            {credits
-              ? t("아직 크레딧 이력이 없어요.")
-              : t("크레딧 정보는 서버 연결 후 표시돼요.")}
-          </p>
-        )}
-      </Disclosure>
     </section>
   );
 }
@@ -284,7 +384,7 @@ export function AccountPage({ embedded, section }: EmbeddedSettingsProps = {}) {
           {tab === "usage" ? (
             <>
               <UsageDetails />
-              <UsageMeters />
+              <StorageUsage />
               <PlanComparison />
             </>
           ) : tab === "notifications" ? (

@@ -2320,7 +2320,7 @@ function AIContextMeterDoc() {
           tone="warning"
           title="지금 마진 실제 화면에서는 쓰지 않는 원본 참고 견본이에요"
         >
-          현재 마진은 연구 도우미 입력창 아래에 서버에서 정산한 실제 크레딧 사용량(
+          현재 마진은 연구 도우미 입력창 아래에 서버에서 정산한 실제 사용량을 이번 달 한도 대비 %로(
           <code>AIComposerUsage</code>,{" "}
           <code>src/components/ai/AIComposerBanner.tsx</code>)을 표시해요. 고리형
           문맥 미터는 문자 기준 래퍼(<code>ComposerContextMeter</code>)만 코드에
@@ -2485,7 +2485,7 @@ function AIContextMeterDoc() {
             [
               "실제 화면 사용 여부",
               "프롬프트 하단에 토큰 문맥 고리를 항상 배치",
-              "2026-11-16 결정으로 입력창에서 제거했고, 실제 화면은 정산 크레딧(AIComposerUsage)만 표시해요.",
+              "2026-11-16 결정으로 입력창에서 제거했고, 실제 화면은 정산한 사용량을 월 한도 대비 %(AIComposerUsage, D-PRD-29)로만 표시해요.",
             ],
             [
               "측정 단위 (보존 래퍼)",
@@ -2508,13 +2508,13 @@ function AIContextMeterDoc() {
         <DoDont
           doContent={
             <div className="dsd-kob-dodont-card">
-              <strong>이번 요청 실제 사용 · 14크레딧</strong>
+              <strong>이번 달 66% 남음 · 이번 요청 1% 미만</strong>
               <span className="dsd-kob-dodont-meta">
-                AIComposerUsage: 서버가 정산한 실제 크레딧만 표시
+                AIComposerUsage: 서버가 정산한 값만 월 한도 대비 %로 표시
               </span>
             </div>
           }
-          doText="실제 화면의 사용량은 서버에서 정산한 크레딧으로 보여 주고, 미연결 상태면 그 사실을 알려요."
+          doText="실제 화면의 사용량은 서버에서 정산한 값을 월 한도 대비 %로 보여 주고, 미연결 상태면 그 사실을 알려요."
           dontContent={
             <div className="dsd-kob-dodont-card">
               <span className="dsd-kob-dodont-warn">
@@ -2580,7 +2580,7 @@ function AIContextMeterDoc() {
             {
               route: "components/ai-prompt",
               title: "AI Prompt",
-              description: "현재 실제 크레딧 사용량(AIComposerUsage)이 아래에 붙는 입력창",
+              description: "정산한 사용량을 월 한도 대비 %(AIComposerUsage)로 아래에 붙인 입력창",
             },
             {
               route: "patterns/assistant-input",
