@@ -185,10 +185,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .docs-row-lock {
-    flex: none;
-    color: var(--text-tertiary);
-  }
   .docs-row-tools {
     display: flex;
     flex: none;

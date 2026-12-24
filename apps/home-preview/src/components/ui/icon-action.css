@@ -1,0 +1,57 @@
+@layer margin {
+  .icon-actions {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--spacing-8);
+  }
+  .icon-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-12);
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .icon-action-face {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: calc(44px * var(--ui-scale, 1));
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text);
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .icon-action:is(:hover, :focus-visible):not(:disabled) .icon-action-face {
+    background: var(--navigation-selected-fill);
+  }
+  .icon-action:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .icon-action:disabled {
+    color: var(--text-tertiary);
+    cursor: default;
+  }
+  /* 이미 한 일: 자리는 그대로 두고 채움만 빼서 테두리로 남깁니다. */
+  .icon-action:disabled .icon-action-face {
+    background: none;
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    color: var(--text-tertiary);
+  }
+}

@@ -1,46 +1,73 @@
 @layer margin {
   /*
-   * 파일 종류 표(시안 A). 36×42 종이에 위쪽 두 줄, 아래쪽 확장자 띠를 그립니다.
-   * 종류는 띠의 글자로만 구분합니다. 빨강은 늦은 일·녹음·지우기, 파랑은 주요 행동에만 쓰기 때문입니다(D-DS-20).
+   * 파일 종류 표(시안 A). 36×42 종이에 위쪽 두 줄, 아래쪽 종류 띠를 그립니다.
+   * PDF는 빨간 띠, 글은 파란 띠, 나머지는 회색 띠입니다. 상태가 아니라 파일 종류를 알리는 그림이라
+   * 빨강·파랑 사용 규칙(D-DS-20)의 예외로 둡니다(사용자 요청 2026-12-24).
    * 띠 글자는 장식용 그림이라 9px을 씁니다(TYPE-03 장식 예외, 읽기 도구에는 숨김).
    */
   .file-glyph {
+    --glyph-w: 36px;
+    --glyph-line: 2px;
     position: relative;
     flex: none;
     display: block;
-    width: calc(36px * var(--ui-scale, 1));
-    height: calc(42px * var(--ui-scale, 1));
+    width: calc(var(--glyph-w) * var(--ui-scale, 1));
+    aspect-ratio: 6 / 7;
     overflow: hidden;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-6);
+    background: var(--surface-raised);
+  }
+  .file-glyph[data-size="sm"] {
+    --glyph-w: 24px;
+    --glyph-line: 1px;
     border-radius: var(--radius-4);
-    background: var(--surface);
-    box-shadow: var(--shadow-paper);
+  }
+  .file-glyph[data-size="lg"] {
+    --glyph-w: 44px;
   }
   .file-glyph::before {
     content: "";
     position: absolute;
-    top: 22%;
+    top: 20%;
     left: 50%;
     width: 52%;
-    height: calc(7px * var(--ui-scale, 1));
-    border-top: 2px solid var(--line-strong);
-    border-bottom: 2px solid var(--line);
+    height: 17%;
+    border-block: var(--glyph-line) solid var(--line-strong);
     translate: -50% 0;
   }
-  .file-glyph b {
+  .file-glyph > b {
     position: absolute;
     bottom: 12%;
     left: 50%;
-    min-width: 66%;
+    display: grid;
+    place-items: center;
+    min-width: 70%;
+    height: 34%;
     padding-inline: 2px;
     border-radius: var(--radius-4);
     background: var(--text-secondary);
     color: var(--surface);
-    font-size: calc(9px * var(--ui-scale, 1));
+    font-size: calc(var(--glyph-w) / 4 * var(--ui-scale, 1));
     font-weight: 800;
-    line-height: 1.45;
+    line-height: 1;
     letter-spacing: 0.01em;
-    text-align: center;
     translate: -50% 0;
+  }
+  .file-glyph > b > svg {
+    width: calc(var(--glyph-w) / 3.4 * var(--ui-scale, 1));
+    height: calc(var(--glyph-w) / 3.4 * var(--ui-scale, 1));
+  }
+  .file-glyph[data-type="pdf"] > b {
+    background: var(--file-pdf);
+    color: var(--semantic-static-white);
+  }
+  .file-glyph:is([data-type="writing"], [data-type="doc"], [data-type="docx"], [data-type="hwp"], [data-type="hwpx"]) > b {
+    background: var(--semantic-surface-brand-primary);
+    color: var(--semantic-static-white);
+  }
+  /* 파일 없이 서지만 있는 참고문헌 */
+  .file-glyph[data-type="reference"] {
+    border-style: dashed;
   }
 }

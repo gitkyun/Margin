@@ -939,7 +939,11 @@ export function WorkspaceShell({
               </PanelModeContext.Provider>
               </PanelLayerContext.Provider>
               {detailOpen && detail && researchId && (
-                <ItemDetail researchId={researchId} detail={detail} />
+                <ItemDetail
+                  researchId={researchId}
+                  detail={detail}
+                  behind={visibleRailTab !== null || !!layerSegment}
+                />
               )}
             </aside>
           </div>

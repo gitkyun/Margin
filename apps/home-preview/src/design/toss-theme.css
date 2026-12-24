@@ -134,6 +134,8 @@ html:root {
   --navigation-selected-fill: var(--semantic-surface-neutral-secondary);
   /* D7 녹음 중 점. 빨강은 위험·지우기·녹음 점에만 씁니다(07 5-2). 밝기와 관계없이 같은 빨강이에요. */
   --recording-live: var(--toss-recording-live);
+  /* 파일 종류 표(FileGlyph)의 PDF 띠. 상태가 아니라 종류 그림이라 빨강 규칙의 예외입니다(사용자 요청 2026-12-24). */
+  --file-pdf: var(--toss-recording-live);
   /* 위 막대는 비치지 않는 흰 판 */
   --topbar: var(--semantic-background-neutral-primary);
 

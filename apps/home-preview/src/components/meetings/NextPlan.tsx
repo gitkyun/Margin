@@ -91,6 +91,7 @@ export function NextPlan({
               task={task}
               today={today}
               source={quote(task.sourceQuote)}
+              sourceIcon="quote"
               completion={completion}
               rowMotion={rowMotion}
             />

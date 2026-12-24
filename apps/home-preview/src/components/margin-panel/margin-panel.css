@@ -148,10 +148,10 @@
     flex: none;
     align-items: center;
     gap: var(--spacing-2);
-    min-height: calc(64px * var(--ui-scale, 1));
+    min-height: calc(52px * var(--ui-scale, 1));
     /* 창 안쪽 여백(위 8 · 좌우 16)을 넘어 창 가장자리까지 채워, 스크롤된 내용이 머리 옆으로 비치지 않게 합니다. */
     margin: calc(-1 * var(--spacing-8)) calc(-1 * var(--spacing-16)) 0;
-    padding: var(--spacing-16) var(--spacing-12) var(--spacing-12) var(--spacing-20);
+    padding: var(--spacing-12) var(--spacing-12) var(--spacing-12) var(--spacing-20);
     border-bottom: 0;
     background: var(--surface);
   }
@@ -212,7 +212,7 @@
     }
     .panel-toolbar .margin-tabs .margin-tabs-list {
       border-bottom: 0;
-      padding-inline: var(--spacing-16) var(--spacing-8);
+      padding-inline: var(--spacing-20) var(--spacing-8);
     }
     .panel-toolbar .tasks-panel-tabs .margin-tabs .margin-tabs-list .margin-tabs-tab {
       height: 44px;
@@ -221,18 +221,15 @@
 
   /* 제목 옆에는 추가 동작을 붙이고, 창 조절은 오른쪽에 모읍니다. */
   @media (min-width: 768px) {
-    .margin-panel .panel-toolbar .panel-head > h2 {
+    .margin-panel :is(.panel-toolbar .panel-head, .assistant-panel-head-row) > h2 {
       flex: 0 1 auto;
       margin-inline-end: var(--spacing-4);
     }
-    .margin-panel .panel-toolbar .panel-head > h2 + * {
+    .margin-panel :is(.panel-toolbar .panel-head, .assistant-panel-head-row) > h2 + * {
       margin-inline-end: auto;
     }
-  }
-  /* 터치, 키보드, 넓힌 창에서 돌아가는 동작은 항상 유지합니다. */
-  @media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
-    .margin-panel .panel-head:not(:hover, :focus-within) :is(.panel-size-action[aria-pressed="false"], .ia-panel-close) {
-      opacity: 0;
+    .margin-panel .assistant-panel-head-row > .assistant-panel-actions {
+      margin-inline: auto 0px;
     }
   }
   .margin-panel .tasks-panel-group {
@@ -295,9 +292,11 @@
   .margin-panel .log-list > .log-question:is(:hover, :focus-within) {
     background: var(--hover-fill);
   }
+  /* 결정과 질문은 이름이 아니라 문장이라, 할 일·자료의 이름(14)보다 한 단계 크게 읽히게 둡니다. */
   .margin-panel .log-row strong {
-    font-size: var(--type-list-size);
-    line-height: var(--type-list-line);
-    font-weight: var(--type-list-weight);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 500;
   }
 }

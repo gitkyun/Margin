@@ -8,6 +8,7 @@ import {
 } from "@/lib/ai-capabilities";
 import {
   researchModelLabel,
+  researchModelNote,
   reviewDepthHints,
   reviewDepthOptions,
 } from "@/lib/assistant-presentation";
@@ -49,7 +50,7 @@ export function ComposerModelSettings({
         options={models.map((item) => ({
           value: item.id,
           label: researchModelLabel(item),
-          description: item.description ? t(item.description) : undefined,
+          description: researchModelNote(item),
           leading: <ModelLogo provider={item.provider} />,
           badge: item.recommended ? t("추천") : undefined,
           disabled: !isAIModelAvailable(item),

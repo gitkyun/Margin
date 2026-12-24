@@ -37,6 +37,7 @@ import {
 } from "@/components/row-actions/RowActions";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
+import { FeedbackStateIcon } from "./FeedbackStateIcon";
 import { TaskCreateDialog, type TaskCreateContext } from "./TaskCreateDialog";
 import "./tasks.css";
 
@@ -51,6 +52,7 @@ export function TaskRow({
   task,
   today,
   source,
+  sourceIcon,
   excerpt,
   completion,
   rowMotion,
@@ -60,6 +62,8 @@ export function TaskRow({
   task: Task;
   today: string;
   source?: string;
+  /** 출처 앞 그림. 적지 않으면 미팅(말풍선)이나 검토(보내기)입니다. */
+  sourceIcon?: string;
   excerpt?: string;
   completion: Completion;
   rowMotion: ReturnType<typeof useTaskRowMotion>;
@@ -209,6 +213,7 @@ export function TaskRow({
       className={due.overdue && !done ? "task-line-overdue" : "task-line-due"}
       data-soon={(due.soon && !done) || undefined}
     >
+      <Icon name={due.overdue && !done ? "clock" : "calendar"} size={14} />
       {due.hidden && !done && <span className="sr-only">{due.hidden} </span>}
       {due.text}
     </span>
@@ -217,7 +222,8 @@ export function TaskRow({
   if (source && !sourceAside)
     metaItems.push(
       <span key="source" className="task-line-source">
-        {source}
+        <Icon name={sourceIcon ?? (task.reviewRef ? "send" : "message")} size={14} />
+        <span>{source}</span>
       </span>,
     );
   if (high && !priorityLook) {
@@ -281,10 +287,7 @@ export function TaskRow({
             {metaItems.length > 0 && (
               <small className="task-line-meta">
                 {metaItems.map((item, index) => (
-                  <Fragment key={index}>
-                    {index > 0 && " · "}
-                    {item}
-                  </Fragment>
+                  <Fragment key={index}>{item}</Fragment>
                 ))}
               </small>
             )}
@@ -359,30 +362,32 @@ export function FeedbackRow({
         .filter((item) => item.roundId === round.id)
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
     : undefined;
-  const metaParts: string[] = [];
-  metaParts.push(feedbackLabels[feedback.status]);
-  if (tasks.length > 0) {
-    metaParts.push(t("할 일 {done}/{total}", { done, total: tasks.length }));
-  }
   return (
     <Link
       className="task-line task-line-feedback"
       to={{ search: detailSearch(feedback.id, "feedback") }}
       state={FEEDBACK_DETAIL_STATE}
     >
-      <span className="task-feedback-lead" aria-hidden="true">
-        <Icon name="quote" size={16} />
+      <span className="task-feedback-lead">
+        <FeedbackStateIcon status={feedback.status} done={done} total={tasks.length} />
       </span>
       <span className="task-line-text">
         <strong title={feedback.title}>{feedback.title}</strong>
         <small className="task-line-meta">
-          {meetingTitle && (
-            <>
-              <span className="task-line-source">{meetingTitle}</span>
-              {" · "}
-            </>
+          <span>{feedbackLabels[feedback.status]}</span>
+          {tasks.length > 0 && (
+            <span className="task-line-fact">
+              <Icon name="tasks" size={14} />
+              <span className="sr-only">{t("할 일")} </span>
+              {done}/{tasks.length}
+            </span>
           )}
-          {metaParts.join(" · ")}
+          {meetingTitle && (
+            <span className="task-line-source">
+              <Icon name="message" size={14} />
+              <span>{meetingTitle}</span>
+            </span>
+          )}
         </small>
       </span>
       {response && (

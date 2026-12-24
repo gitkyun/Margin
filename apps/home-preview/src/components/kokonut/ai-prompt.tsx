@@ -73,6 +73,8 @@ export interface PromptModel {
 
 interface AIPromptProps {
   modelControls?: React.ReactNode;
+  /** 흰 입력칸 아래, 받침 위의 줄(모델·깊이·사용량). 주면 입력칸 안의 모델 선택은 그리지 않습니다. */
+  footer?: React.ReactNode;
   leadingControl?: React.ReactNode;
   attachControl?: React.ReactNode;
   header?: ReactNode;
@@ -360,14 +362,6 @@ function MatchedLabel({ label, query }: { label: string; query: string }) {
   );
 }
 
-function Kbd({ children }: { children: ReactNode }) {
-  return (
-    <kbd className="inline-flex h-4 min-w-4 items-center justify-center rounded-(--radius-4) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-1 font-sans kn-caption2 text-[var(--text-secondary)]  ">
-      {children}
-    </kbd>
-  );
-}
-
 function CommandMenu({
   id,
   commands,
@@ -396,16 +390,18 @@ function CommandMenu({
       {/* The highlight follows the keyboard instantly, without a transition. */}
       <div
         aria-label={t("요청 종류")}
-        className="max-h-[min(420px,52dvh)] overflow-y-auto"
+        className="ai-command-list"
+        data-many={commands.length > 6 || undefined}
         id={id}
         role="listbox"
       >
         {commands.map((command, i) => (
           // biome-ignore lint/a11y/useKeyWithClickEvents: options are driven from the textarea with the arrow keys
           <div
+            aria-description={command.description}
             aria-selected={i === activeIndex}
             className={cn(
-              "flex min-h-9 cursor-pointer items-start gap-2 rounded-(--radius-12) px-2 py-1.5",
+              "flex min-h-9 cursor-pointer items-center gap-3 rounded-(--radius-12) px-3 py-2",
               i === activeIndex &&
                 "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] ",
             )}
@@ -417,37 +413,24 @@ function CommandMenu({
             role="option"
             tabIndex={-1}
           >
-            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center text-[var(--text-tertiary)]  [&_svg]:size-4">
+            <span className="flex size-5 shrink-0 items-center justify-center text-[var(--text-secondary)] [&_svg]:size-[18px]">
               {command.icon ?? <Slash />}
             </span>
-            <span className="flex min-w-0 flex-1 flex-col leading-snug">
-              <span className="text-[var(--text-secondary)] kn-label1 ">
-                <MatchedLabel label={command.label} query={query ?? ""} />
-              </span>
-              {command.description && (
-                <span className="break-keep text-[var(--text-tertiary)] kn-caption1 ">
-                  {command.description}
-                </span>
-              )}
+            <span className="min-w-0 flex-1 truncate text-[var(--text)] kn-label1">
+              <MatchedLabel label={command.label} query={query ?? ""} />
             </span>
           </div>
         ))}
       </div>
-      <div className="mt-1 flex items-center gap-3 border-[color-mix(in_srgb,var(--text)_5%,transparent)] border-t px-2 pt-1.5 pb-1 kn-caption2 text-[var(--text-tertiary)]  ">
-        <span className="flex items-center gap-1">
-          <Kbd>↑</Kbd>
-          <Kbd>↓</Kbd>
-          {t("이동")}
-        </span>
-        <span className="flex items-center gap-1">
-          <Kbd>↵</Kbd>
-          {t("선택")}
-        </span>
-        <span className="flex items-center gap-1">
-          <Kbd>esc</Kbd>
-          {t("닫기")}
-        </span>
-      </div>
+      {/* 설명은 항목마다 늘어놓지 않고, 지금 고른 것의 한 줄만 아래에 둡니다. 두 줄 높이를 잡아 두어 옮겨 다녀도 목록이 움직이지 않습니다. */}
+      {commands.some((command) => command.description) && (
+        <p
+          aria-hidden="true"
+          className="mt-1 flex min-h-[calc(2*var(--typography-caption1-lineHeight)+var(--spacing-12))] items-center break-keep border-[var(--line)] border-t px-3 pt-2 pb-1 text-[var(--text-secondary)] kn-caption1"
+        >
+          {commands[activeIndex]?.description}
+        </p>
+      )}
     </motion.div>
   );
 }
@@ -520,7 +503,7 @@ function SendButton({
         // Fills in once there is something to send, so the button says
         // "ready" before it is pressed. Stop keeps the same fill.
         responding || canSend
-          ? "bg-[var(--text)] text-[var(--surface-raised)] hover:bg-[color-mix(in_srgb,var(--text)_80%,transparent)]   "
+          ? "bg-[var(--brand)] text-[var(--semantic-static-white)] hover:bg-[color-mix(in_srgb,var(--brand)_88%,var(--text))]"
           : "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] text-[var(--text-tertiary)]  ",
       )}
       disabled={!(responding || canSend)}
@@ -789,6 +772,7 @@ function EffortMenu({
 
 export default function AI_Prompt({
   modelControls,
+  footer,
   leadingControl,
   attachControl,
   header,
@@ -1082,9 +1066,10 @@ export default function AI_Prompt({
       {/* 12-03: 머리 띠(명령·안내)가 있을 때만 회색 판으로 감싸요. 없으면 입력칸 하나만. */}
       <div
         className={cn(
-          (header || headerText) &&
+          (header || headerText || footer) &&
             "rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1",
         )}
+        data-slot="ai-prompt-tray"
       >
         {header ??
           (headerText && (
@@ -1108,7 +1093,9 @@ export default function AI_Prompt({
           data-slot="ai-prompt-box"
           className={cn(
             // 테두리는 화면 쪽 규칙(.assistant-composer-wrap)이 그려요. 여기서 또 그리면 두 겹이 돼요.
-            "relative flex flex-col rounded-(--radius-16) bg-[var(--surface-raised)] transition-shadow duration-(--motion-duration-micro)",
+            // 받침 위에 놓일 때는 안쪽 모서리를 받침(16)보다 여백(4)만큼 작게 둬 두 곡선이 나란합니다.
+            "relative flex flex-col bg-[var(--surface-raised)] transition-shadow duration-(--motion-duration-micro)",
+            footer ? "rounded-(--radius-12)" : "rounded-(--radius-16)",
             isDragging &&
               "ring-1 ring-[color-mix(in_srgb,var(--brand)_60%,transparent)]",
           )}
@@ -1260,7 +1247,7 @@ export default function AI_Prompt({
                 <Plus aria-hidden="true" className="size-4" />
               </label>
             )}
-            {modelControls ?? (
+            {footer ? null : modelControls ?? (
               <>
                 <ModelMenu
                   models={models}
@@ -1296,6 +1283,8 @@ export default function AI_Prompt({
             {t("파일을 놓으면 첨부해요")}
           </div>
         </div>
+        {/* 고르는 줄(모델·답변 깊이·사용량): 쓰는 칸 밖, 받침 위에 둡니다. */}
+        {footer}
       </div>
     </div>
   );

@@ -1694,7 +1694,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                             to={`/r/${researchId}/materials/${version.materialId}?version=${version.id}`}
                             state={back(meeting.title)}
                           >
-                            <FileGlyph fileName={version.fileName} />
+                            <FileGlyph fileName={version.fileName} size="lg" />
                             <span className="grow">
                               <strong>{version.fileName}</strong>
                               <small>

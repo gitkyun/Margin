@@ -1,0 +1,127 @@
+/* 원고 화면 격자의 작은 표지: 회색 판 위로 종이가 올라온 모양 */
+@layer margin {
+  .doc-cover {
+    position: relative;
+    display: flex;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--spacing-16) var(--spacing-20) 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--semantic-surface-neutral-secondary);
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .doc-cover-sheet,
+  .doc-cover .material-preview-badge.is-large {
+    position: relative;
+    display: block;
+    flex: 1;
+    min-width: 0;
+    inline-size: 100%;
+    block-size: auto;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: var(--radius-6) var(--radius-6) var(--radius-0) var(--radius-0);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-paper);
+  }
+  .doc-cover .material-preview-badge.is-large {
+    background: var(--semantic-static-white);
+  }
+  .doc-cover .material-preview-badge.is-large :is(.material-preview-canvas, .preview-fallback, .preview-shimmer) {
+    position: static;
+    inline-size: 100%;
+    block-size: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: var(--radius-0);
+    object-fit: cover;
+    object-position: top center;
+  }
+  .doc-cover-sheet > svg {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    color: var(--text-tertiary);
+  }
+  /* 쓴 내용이 비치는 종이: 본문 크기로 쓴 글을 통째로 줄여 실제 쪽처럼 보입니다. */
+  .doc-cover-mini {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: block;
+    inline-size: 250%;
+    padding: var(--spacing-24) var(--spacing-24) 0;
+    transform: scale(0.4);
+    transform-origin: 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-body1Reading-lineHeight, 1.6);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .doc-cover-mini::before {
+    content: attr(data-title);
+    display: block;
+    margin-block-end: var(--spacing-10);
+    color: var(--text);
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    font-weight: 700;
+  }
+  .doc-cover-mini::after {
+    content: attr(data-text);
+    display: block;
+    white-space: pre-line;
+  }
+  /* 파일이 없는 참고문헌은 점선 종이로, 첫 쪽이 있는 PDF와 구분합니다. */
+  .doc-cover[data-kind="reference"] .doc-cover-sheet {
+    border-style: dashed;
+    border-color: var(--line-strong);
+    background: transparent;
+    box-shadow: none;
+  }
+  .doc-cover-bar {
+    display: flex;
+    gap: var(--spacing-4);
+    padding: var(--spacing-6) var(--spacing-8);
+    border-block-end: 1px solid var(--line);
+  }
+  .doc-cover-bar i {
+    inline-size: var(--spacing-4);
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background: var(--line-strong);
+  }
+  /* 모서리 표시(버전·나만 보기): 제목 옆에 두면 줄이 바뀔 때마다 자리가 달라져, 늘 같은 모서리에 둡니다. */
+  .doc-cover-marks {
+    position: absolute;
+    inset-block-end: var(--spacing-8);
+    inset-inline-end: var(--spacing-8);
+    display: flex;
+    gap: var(--spacing-4);
+  }
+  .doc-cover-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: calc(24px * var(--ui-scale, 1));
+    block-size: calc(24px * var(--ui-scale, 1));
+    padding-inline: var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-paper);
+    color: var(--text-secondary);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: 1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .doc-cover-mark[data-lock] {
+    padding: 0;
+  }
+}

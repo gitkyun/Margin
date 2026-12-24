@@ -31,7 +31,7 @@ export const COMPOSER_COMMANDS: ComposerCommand[] = [
     id: "organize_meeting",
     label: String(modeLabels.organize_meeting),
     description: t("최근 미팅에서 피드백과 결정 사항, 질문을 찾아요"),
-    icon: "calendar",
+    icon: "list",
   },
   {
     id: "suggest_revisions",
@@ -43,19 +43,19 @@ export const COMPOSER_COMMANDS: ComposerCommand[] = [
     id: "review_writing",
     label: String(modeLabels.review_writing),
     description: t("최근 문서의 흐름과 근거, 문장 표현을 점검해요"),
-    icon: "edit",
+    icon: "eye",
   },
   {
     id: "check_feedback",
     label: String(modeLabels.check_feedback),
     description: t("남은 피드백이 최근 원고에 반영됐는지 확인해요"),
-    icon: "check",
+    icon: "check-circle",
   },
   {
     id: "plan_research",
     label: String(modeLabels.plan_research),
     description: t("이 연구의 기록에서 해야 할 일을 정리해요"),
-    icon: "check",
+    icon: "tasks",
   },
   {
     id: "read_material",
@@ -67,7 +67,7 @@ export const COMPOSER_COMMANDS: ComposerCommand[] = [
     id: "translate_paper",
     label: t("논문 번역"),
     description: t("첨부한 논문이나 최근 자료를 한국어로 번역하고 요약해요"),
-    icon: "file",
+    icon: "book",
   },
 ];
 
@@ -325,11 +325,6 @@ export function ComposerContextMeter({
   );
 }
 
-const CHIP_CLASS =
-  "flex h-11 max-w-60 items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--text)_3%,transparent)] py-1 pr-1.5 pl-1 ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)]";
-const CHIP_ICON_CLASS =
-  "flex size-9 shrink-0 items-center justify-center rounded-md bg-[color-mix(in_srgb,var(--text)_5%,transparent)] text-[var(--text-tertiary)]";
-
 function contextKindLabel(kind: AIContext["kind"]): string {
   switch (kind) {
     case "meetings":
@@ -361,16 +356,6 @@ function contextKindLabel(kind: AIContext["kind"]): string {
 
 /** 근거 종류 아이콘은 답의 근거 목록과 같은 규칙을 씁니다. */
 const contextIcon = sourceIcon;
-
-/** 기록 칩 아래에 종류와 알고 있는 쪽 수를 보여 줘요. */
-function contextMeta(context: AIContext): string {
-  return [
-    contextKindLabel(context.kind),
-    context.page ? t("{page}쪽", { page: context.page }) : undefined,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
 
 /**
  * 입력창 안 칩 줄(AIPrompt `tray`)에 그리는 붙인 기록·첨부 파일.
@@ -414,19 +399,17 @@ export function ComposerAttachmentCards({
         return (
           <li
             key={`${context.kind}:${context.id}:${context.page ?? ""}`}
-            className={CHIP_CLASS}
+            className="composer-record"
           >
-            <span className={CHIP_ICON_CLASS}>
-              <Icon name={contextIcon(context.kind)} size={16} />
-            </span>
-            <span className="min-w-0 flex-1 leading-tight">
-              <span className="block truncate text-xs text-[var(--text)]">
-                {context.title}
+            {/* 종류는 그림이 말합니다. 글자로는 낭독에만 남깁니다. */}
+            <Icon name={contextIcon(context.kind)} size={16} />
+            <span className="min-w-0 truncate">{context.title}</span>
+            <span className="sr-only">{contextKindLabel(context.kind)}</span>
+            {context.page ? (
+              <span className="shrink-0 text-[var(--text-tertiary)] tabular-nums">
+                {t("{page}쪽", { page: context.page })}
               </span>
-              <span className="block truncate text-[10px] text-[var(--text-tertiary)] tabular-nums">
-                {contextMeta(context)}
-              </span>
-            </span>
+            ) : null}
             <button
               type="button"
               className="flex size-6 shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] transition-colors hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--brand)]"

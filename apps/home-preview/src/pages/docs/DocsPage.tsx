@@ -1,3 +1,4 @@
+import { DocCover, docCoverLabel } from "@/components/materials/DocCover";
 import { MaterialBibliography } from "@/components/materials/WorkCard";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
@@ -858,17 +859,12 @@ function RowBody({
     return (
       <>
         <span className="docs-row-icon">
-          <Icon name="edit" size={18} />
+          <DocCover row={row} />
         </span>
         <span className="docs-row-copy">
           <strong>
             <span className="docs-row-title">{d.title}</span>
-            {d.visibility === "private" && (
-              <span className="docs-row-lock">
-                <Icon name="lock" size={13} />
-                <span className="sr-only">{t("나만 보기")}</span>
-              </span>
-            )}
+            <span className="sr-only">, {docCoverLabel(row)}</span>
           </strong>
           <small>
             {[documentTypeLabel(d.type), sinceLabel(d.updatedAt)].join(" · ")}
@@ -890,42 +886,19 @@ function RowBody({
   return (
     <>
       <span className="docs-row-icon">
-        {m.externalUrl ? (
-          <Icon name="link" size={18} />
-        ) : row.latest ? (
-          // 카드 격자(doc-row 2)는 그림이 커서 첫 쪽을 크게 그립니다.
-          <MaterialPreviewBadge
-            version={row.latest}
-            size={part("doc-row") === 2 ? "large" : "badge"}
-          />
-        ) : (
-          <Icon name="file" size={18} />
-        )}
+        <DocCover row={row} />
       </span>
       <span className="docs-row-copy">
         <strong>
           <span className="docs-row-title">{m.title}</span>
-          {m.visibility === "private" && (
-            <span className="docs-row-lock">
-              <Icon name="lock" size={13} />
-              <span className="sr-only">{t("나만 보기")}</span>
-            </span>
-          )}
+          <span className="sr-only">, {docCoverLabel(row)}</span>
         </strong>
+        {/* 버전은 표지 모서리에 있습니다. 좁은 카드에서 말줄임되지 않게 둘까지만 적어요. */}
         <small>
-          {m.externalUrl
-            ? [
-                kindLabel,
-                formatDate(kstDateKey(m.createdAt)),
-                domainOf(m.externalUrl),
-              ]
-                .filter(Boolean)
-                .join(" · ")
-            : [
-                kindLabel,
-                date,
-                row.latest ? `v${row.latest.number}` : t("파일 없음"),
-              ].join(" · ")}
+          {[
+            m.externalUrl ? domainOf(m.externalUrl) || kindLabel : kindLabel,
+            m.externalUrl || row.latest ? date : t("파일 없음"),
+          ].join(" · ")}
         </small>
         <MaterialBibliography material={m} />
       </span>

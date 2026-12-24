@@ -177,7 +177,7 @@
   .record-date-tile span {
     padding: var(--spacing-2) 0;
     background: var(--brand-soft);
-    color: var(--brand);
+    color: var(--brand-on-selected);
     font-size: var(--typography-caption1-fontSize);
     line-height: var(--typography-caption1-lineHeight);
     font-weight: 700;

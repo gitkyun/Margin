@@ -83,3 +83,22 @@ export function PanelModeActions({
     </>
   );
 }
+
+/**
+ * 창 닫기(×). 아이콘 줄이 보이는 폭(768px 이상)에서는 창 바로 옆의 접기(≫)가 같은 일을 하므로 그리지 않고,
+ * 아이콘 줄이 없는 휴대폰에서만 씁니다.
+ */
+export function PanelClose({ label, onClose }: { label: string; onClose?: () => void }) {
+  if (useContext(PanelModeContext)) return null;
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      className="ia-panel-close"
+      aria-label={label}
+      onClick={onClose}
+    >
+      <Icon name="close" size={18} />
+    </Button>
+  );
+}

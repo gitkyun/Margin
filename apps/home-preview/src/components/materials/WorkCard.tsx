@@ -9,7 +9,7 @@ import {
   type SearchWork,
   type WorkMeta,
 } from "@/lib/scholar";
-import { doiHref, referenceDoi } from "./reference-data";
+import { doiHref, referenceDoi, referenceLine } from "./reference-data";
 import { openPdfInput, OpenPdfAction, type FetchOpenPdf } from "./OpenPdfAction";
 import "./references.css";
 
@@ -34,16 +34,6 @@ export function asReferenceWork(
 }
 
 const sentences = new Intl.Segmenter(undefined, { granularity: "sentence" });
-
-function referenceLine(item: CslItem) {
-  return [
-    item.author?.map(displayName).filter(Boolean).join(", "),
-    citationYear(item),
-    item["container-title"],
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
 
 export function MaterialBibliography({ material }: { material: Material }) {
   if (material.type !== "reference" || !material.work) return null;

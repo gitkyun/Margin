@@ -4,6 +4,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DialogBody } from "@/components/ui/dialog";
 import { Disclosure } from "@/components/ui/disclosure";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
@@ -30,6 +36,7 @@ import { RevisionSuggestions } from "@/pages/student/RevisionSuggestions";
 import { isAISourceStale } from "@/pages/student/ai-source";
 import { useAIUnavailable } from "@/lib/ai-unavailable";
 import { AIUnavailableNote } from "@/components/ai/AIUnavailableNote";
+import { Section, SectionAction } from "./ItemDetail";
 
 /**
  * 항목 상세의 수정 방법 구획(IA v2 06 §6.2): 저장한 방법 · [직접 쓰기] · [연구 도우미에게 제안받기].
@@ -125,18 +132,74 @@ export function FeedbackPlans({
 
   const isNew = !!draft && !plans.some((plan) => plan.id === draft.id);
 
+  const open = aiOpen && !!aiInput && !aiUnavailable;
   return (
-    <>
+    <Section
+      title={t("수정 방법")}
+      icon="edit"
+      empty={!plans.length && !open}
+      action={
+        <span className="item-detail-section-actions">
+          <SectionAction
+            icon="sparkles"
+            label={t("제안받기")}
+            name={t("연구 도우미에게 제안받기")}
+            expanded={aiOpen}
+            // 연구 도우미를 쓸 수 없으면 처음부터 꺼 두고 이유를 보여 줍니다. [추가]는 그대로예요(QA-44).
+            disabled={!!aiUnavailable}
+            describedBy={aiUnavailable ? aiUnavailableId : undefined}
+            onClick={() => (aiOpen && !aiStale ? setAiOpen(false) : openAI())}
+          />
+          <SectionAction
+            label={t("추가")}
+            name={t("수정 방법 추가")}
+            onClick={() => {
+              setDraft(emptyPlan(recordBase(researchId), feedback.id));
+              form.setError(null);
+            }}
+          />
+        </span>
+      }
+    >
       {saved.map((plan, index) => {
         const taskCount = data.tasks.filter(
           (task) => task.planId === plan.id && !task.archivedAt,
         ).length;
         return (
           <article key={plan.id} className="item-detail-plan">
-            <small className="item-detail-plan-index">
-              {t("방법 {number}", { number: index + 1 })}
-              {plan.origin === "ai" && ` · ${t("AI 제안")}`}
-            </small>
+            <div className="item-detail-plan-head">
+              <small className="item-detail-plan-index">
+                {t("방법 {number}", { number: index + 1 })}
+                {plan.origin === "ai" && ` · ${t("AI 제안")}`}
+              </small>
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={t("{label} 메뉴", { label: plan.title })}
+                    disabled={busy === plan.id}
+                  >
+                    <Icon name="more" size={16} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setDraft({ ...plan });
+                      form.setError(null);
+                    }}
+                  >
+                    <Icon name="edit" size={16} />
+                    {t("편집")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => void setStatus(plan, "cancelled")}>
+                    <Icon name="undo" size={16} />
+                    {t("선택 취소")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
             <strong>{plan.title}</strong>
             {plan.method && <p>{plan.method}</p>}
             {plan.expectedResult && (
@@ -156,80 +219,30 @@ export function FeedbackPlans({
               </p>
             )}
             <div className="item-detail-plan-actions">
-              <small>{t("할 일 {count}개", { count: taskCount })}</small>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={t("{title} 편집", { title: plan.title })}
-                disabled={busy === plan.id}
-                onClick={() => {
-                  setDraft({ ...plan });
-                  form.setError(null);
-                }}
-              >
-                <Icon name="edit" variant="fill" size={15} />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={busy === plan.id}
-                onClick={() => void setStatus(plan, "cancelled")}
-              >
-                {t("선택 취소")}
-              </Button>
               <Button
                 variant="outline"
                 size="sm"
                 disabled={busy === plan.id}
                 onClick={() => void addTask(plan)}
               >
-                <Icon name="plus" size={15} />
+                <Icon name="plus" size={16} />
                 {t("할 일 추가")}
               </Button>
+              {taskCount > 0 && <small>{t("할 일 {count}개", { count: taskCount })}</small>}
             </div>
           </article>
         );
       })}
-      {!saved.length && (
-        <p className="item-detail-empty">
-          {t("아직 정한 수정 방법이 없어요.")}
-        </p>
-      )}
-      <div className="item-detail-actions">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setDraft(emptyPlan(recordBase(researchId), feedback.id));
-            form.setError(null);
-          }}
-        >
-          <Icon name="edit" variant="fill" size={15} />
-          {t("직접 쓰기")}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-expanded={aiOpen}
-          // 연구 도우미를 쓸 수 없으면 처음부터 꺼 두고 이유를 보여 줍니다. [직접 쓰기]는 그대로예요(QA-44).
-          disabled={!!aiUnavailable}
-          aria-describedby={aiUnavailable ? aiUnavailableId : undefined}
-          onClick={() => (aiOpen && !aiStale ? setAiOpen(false) : openAI())}
-        >
-          <Icon name="sparkles" variant="fill" size={15} />
-          {t("연구 도우미에게 제안받기")}
-        </Button>
-      </div>
       <AIUnavailableNote
         id={aiUnavailableId}
         className="item-detail-empty"
         reason={aiUnavailable}
       />
-      {aiOpen && aiInput && !aiUnavailable && (
+      {open && (
         <div className="item-detail-suggestions">
           <RevisionSuggestions
             key={aiRun}
-            input={aiInput}
+            input={aiInput!}
             stale={aiStale}
             isQuoteInSource={isQuoteInSource}
             onRefresh={openAI}
@@ -360,6 +373,6 @@ export function FeedbackPlans({
           <SaveActions saving={form.saving} onCancel={() => setDraft(null)} />
         </form>
       </FormDialog>
-    </>
+    </Section>
   );
 }

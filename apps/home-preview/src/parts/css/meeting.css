@@ -145,10 +145,6 @@
   :root[data-p-attach-row="2"] .meeting-preparation section > .student-simple-row.prepare-material:is(:hover, :focus-visible) {
     background: var(--hover-fill);
   }
-  :root[data-p-attach-row="2"] .prepare-material .file-glyph {
-    width: calc(44px * var(--ui-scale, 1));
-    height: calc(52px * var(--ui-scale, 1));
-  }
   :root[data-p-attach-row="2"] .prepare-material .grow strong {
     font-size: var(--typography-body1-fontSize);
     line-height: var(--typography-body1-lineHeight);

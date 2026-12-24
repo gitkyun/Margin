@@ -614,6 +614,8 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* 도구마다 창 폭(기본 · 넓게 · 크게)에 맞춰 칸을 나눌 때 재는 자리 */
+    container: side / inline-size;
   }
   .ia-shell .ia-rail {
     position: relative;
@@ -638,7 +640,7 @@
     flex: none;
     place-items: center;
     width: 100%;
-    padding: var(--spacing-2) 0 var(--spacing-4);
+    padding: var(--spacing-4) 0 var(--spacing-2);
   }
   .ia-shell .ia-rail-item.ia-rail-push-button {
     display: grid;

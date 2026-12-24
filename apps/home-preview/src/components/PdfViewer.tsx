@@ -595,10 +595,12 @@ export function PdfViewer({
   useEffect(() => {
     if (!host.current) return;
     const observer = new ResizeObserver((entries) => {
-      const horizontalInset = embedded ? 0 : 40;
+      // 옆 창처럼 좁은 칸에서는 둘레 여백만으로 충분해 쪽을 칸 폭에 꽉 채웁니다.
+      const room = entries[0].contentRect.width;
+      const horizontalInset = embedded || room < 480 ? 0 : 40;
       const next = Math.min(
         980,
-        Math.max(240, Math.floor(entries[0].contentRect.width - horizontalInset)),
+        Math.max(240, Math.floor(room - horizontalInset)),
       );
       setWidth(next);
     });
@@ -804,10 +806,12 @@ export function PdfViewer({
           {toolbarLook !== 2 && (
             <>
               {pageGroup}
-              <span className="pdf-toolbar-divider" aria-hidden="true" />
             </>
           )}
 
+          {/* 좁은 옆 창에서는 쪽 넘기기만 남기고 이 묶음을 감춥니다(materials-panel.css). */}
+          <span className="pdf-more-tools">
+          <span className="pdf-toolbar-divider" aria-hidden="true" />
           {toolbarLook === 3 ? (
             <Hint label={modeLabel}>
               <Button
@@ -883,6 +887,7 @@ export function PdfViewer({
               <Icon name="download" size={17} />
             </Button>
           )}
+          </span>
         </div>
       </div>
 

@@ -787,6 +787,9 @@
     flex-wrap: wrap;
     gap: 4px;
   }
+  .pdf-more-tools {
+    display: contents;
+  }
   .pdf-control-group {
     display: inline-flex;
     align-items: center;

@@ -77,17 +77,15 @@
   .material-head-main > .reference-material-meta {
     flex-basis: 100%;
   }
+  /* 원고 격자에서는 저자 한 줄만 둡니다. DOI와 출처는 자료를 열면 있습니다. */
+  .docs-row .reference-material-meta > :not(span:first-child) {
+    display: none;
+  }
   .reference-material-meta > span:first-child {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .reference-panel-row-copy {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    flex: 1;
-    min-inline-size: 0;
   }
   .reference-years {
     display: grid;

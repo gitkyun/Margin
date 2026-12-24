@@ -15,9 +15,9 @@ export const reviewDepthHints: Record<string, string> = {
   minimal: t("생각 과정을 거의 생략하고 바로 답해요."),
   low: t("빠르게 답해요."),
   medium: t("조금 더 생각한 뒤 답해요."),
-  high: t("더 오래 생각한 뒤 답해요. 시간이 더 걸릴 수 있어요."),
-  max: t("더 깊이 살펴봐요. 시간과 사용량이 더 들 수 있어요."),
-  xhigh: t("더 깊이 살펴봐요. 시간과 사용량이 더 들 수 있어요."),
+  high: t("더 오래 생각한 뒤 답해요."),
+  max: t("사용량을 더 써서 깊이 답해요."),
+  xhigh: t("사용량을 더 써서 깊이 답해요."),
 };
 export function resolveReviewDepth(allowed: string[], preferred: string) {
   return allowed.includes(preferred) ? preferred : (allowed[0] ?? "");
@@ -40,6 +40,18 @@ export function researchModelLabel(model: { id: string; label: string }) {
     .replace(/\bcarbon\b/g, "Carbon")
     .replace(/\btranscribe\b/g, "Transcribe")
     .replace(/-/g, " ");
+}
+/** 모델 메뉴의 한 줄. '써 볼 수 있어요' 같은 말끝을 빼고 무엇에 좋은지만 적습니다(N186). 목록에 없는 모델은 서버가 준 설명을 씁니다. */
+const researchModelNotes: Record<string, string> = {
+  "gemini-4-neon": t("연구 분석, 원고·기록 정리"),
+  "gemini-4-hydrogen": t("빠른 문서 이해와 정리"),
+  "gemini-4-carbon": t("문서 분석과 원고 검토"),
+};
+export function researchModelNote(model: { id: string; description?: string }) {
+  return (
+    researchModelNotes[model.id] ??
+    (model.description ? t(model.description) : undefined)
+  );
 }
 export function workingMascot(mode: AIInput["mode"] | string): MascotState {
   switch (mode) {

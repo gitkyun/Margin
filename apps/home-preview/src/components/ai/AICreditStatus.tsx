@@ -1,5 +1,5 @@
 import {
-  monthRemainingLabel,
+  monthUsageLabel,
   requestShareLabel,
   runCreditUsage,
   useAIUsage,
@@ -19,7 +19,7 @@ export function AICreditStatus({ runId }: { runId?: string }) {
       {runId
         ? (request ?? t("이번 요청의 실제 사용량은 정산 후 표시돼요."))
         : credits
-          ? monthRemainingLabel(credits)
+          ? monthUsageLabel(credits)
           : usage.isError
             ? t("사용량을 불러오지 못했어요.")
             : t("사용량은 서버 연결 후 표시돼요.")}

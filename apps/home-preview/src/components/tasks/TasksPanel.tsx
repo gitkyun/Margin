@@ -1,12 +1,13 @@
-import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { PanelClose, PanelModeActions, PanelModeContext } from "@/components/margin-panel/PanelModeActions";
 import { part } from "@/parts/store";
 import { PanelToolbar } from "@/components/margin-panel/PanelToolbar";
 import { t } from "@/lib/i18n";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Press } from "@/components/ui/press";
 import { Tabs } from "@/components/ui/tabs";
 import { Icon } from "@/components/icons";
 import { useTaskRowMotion } from "@/components/task-row-motion";
@@ -72,7 +73,9 @@ export function TasksPanel({
   const near = groups.filter((group) =>
     ["overdue", "today", "week"].includes(group.key),
   );
-  const showLater = laterToggled ?? near.length === 0;
+  // 크게 볼 때는 자리가 넉넉하니 처음부터 다 펼칩니다.
+  const focus = useContext(PanelModeContext)?.mode === "focus";
+  const showLater = laterToggled ?? (focus || near.length === 0);
   const later = groups
     .filter((group) => !["overdue", "today", "week"].includes(group.key))
     .flatMap((group) => group.tasks);
@@ -129,6 +132,8 @@ export function TasksPanel({
       : tab === "tasks"
         ? !open.length
         : !open.length && !openFeedback.length;
+  // 창을 크게 보면 할 일과 피드백을 나란히 둡니다(tasks.css의 폭 단계).
+  const split = tab === "all" && open.length > 0 && openFeedback.length > 0;
 
   return (
     <section className="tasks-panel" aria-labelledby="tasks-panel-heading">
@@ -150,15 +155,7 @@ export function TasksPanel({
               </Link>
             )}
             <PanelModeActions />
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="ia-panel-close"
-              aria-label={t("할 일 창 닫기")}
-              onClick={onClose}
-            >
-              <Icon name="close" size={18} />
-            </Button>
+            <PanelClose label={t("할 일 창 닫기")} onClose={onClose} />
           </header>
         }
         tabs={
@@ -176,7 +173,7 @@ export function TasksPanel({
           </div>
         }
       />
-      <div className="tasks-panel-body">
+      <div className="tasks-panel-body" data-split={split || undefined}>
         {adding && (
           <QuickTaskInput
             onAdd={add}
@@ -184,6 +181,7 @@ export function TasksPanel({
             details={{ researchId, documentId: activeDocument?.id }}
           />
         )}
+        <div className="tasks-panel-col">
         {showTasks && activeDocument && (
           <section className="tasks-group">
             <h3 className="tasks-panel-group">
@@ -217,27 +215,22 @@ export function TasksPanel({
           ))}
         {showTasks && later.length > 0 && (
           <section className="tasks-group">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="tasks-finished-toggle"
+            <Press
+              className="tasks-panel-group tasks-panel-fold"
               aria-expanded={showLater}
               onClick={() => setShowLater(!showLater)}
             >
-              <Icon
-                name={showLater ? "chevron-down" : "chevron-right"}
-                size={16}
-              />
               {t("그 뒤 {count}개", { count: later.length })}
-            </Button>
+              <Icon name={showLater ? "chevron-up" : "chevron-down"} size={16} />
+            </Press>
             {showLater && (
               <AnimatePresence initial={false}>{later.map(row)}</AnimatePresence>
             )}
           </section>
         )}
+        </div>
         {showFeedback && openFeedback.length > 0 && (
-          <section className="tasks-group">
+          <section className="tasks-group tasks-panel-col">
             {tab === "all" && (
               <h3 className="tasks-panel-group">
                 {t("피드백")}
@@ -275,6 +268,7 @@ export function TasksPanel({
           ) : (
             <span>{t("할 일 전체 보기")}</span>
           )}
+          <Icon name="chevron-right" size={16} />
         </Link>
       </footer>
     </section>

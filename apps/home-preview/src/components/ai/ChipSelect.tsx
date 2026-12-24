@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Select } from "@base-ui/react/select";
 import { Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -44,16 +44,25 @@ export function ChipSelect({
 }) {
   const current = options.find((option) => option.value === value);
   const text = current?.label ?? placeholder ?? "";
+  const trigger = useRef<HTMLButtonElement>(null);
+  // 입력창 안에서는 목록이 입력창 카드의 좌우를 넘지 않게 합니다. 좁은 옆 창에서 목록이 본문을 덮지 않습니다.
+  const [room, setRoom] = useState<{ x: number; y: number; width: number; height: number }>();
   return (
     <Select.Root
       value={current ? current.value : null}
       onValueChange={(next) => {
         if (typeof next === "string") onChange(next);
       }}
+      onOpenChange={(open) => {
+        const card = trigger.current?.closest("[data-slot='ai-prompt-tray']")?.getBoundingClientRect();
+        if (open && card?.width)
+          setRoom({ x: card.left, y: 0, width: card.width, height: window.innerHeight });
+      }}
       disabled={disabled}
       modal={false}
     >
       <Select.Trigger
+        ref={trigger}
         className={cn("composer-chip", className)}
         aria-label={text ? `${label} · ${text}` : label}
       >
@@ -68,9 +77,11 @@ export function ChipSelect({
           side="top"
           align="start"
           sideOffset={8}
-          collisionPadding={16}
+          collisionBoundary={room}
+          collisionPadding={room ? 0 : 16}
           alignItemWithTrigger={false}
           className="chip-select-positioner"
+          style={room && ({ "--chip-select-room": `${room.width}px` } as CSSProperties)}
         >
           <Select.Popup className="chip-select-popup" aria-label={label}>
             <p className="chip-select-heading" aria-hidden="true">

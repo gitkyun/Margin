@@ -68,10 +68,7 @@
   /* ── 옆 창 머리와 탭(panel-head) ────────────────────── */
 
   /* ── 옆 창 할 일·피드백 줄(panel-rows) ──────────────── */
-  /* 공통: 옆 창 안에서는 피드백 앞 따옴표를 빼고, 우선순위는 회색으로(주황은 ‘추가 수정 필요’에만) */
-  :is( [data-p-panel-rows="2"]) .margin-panel .task-feedback-lead {
-    display: none;
-  }
+  /* 공통: 옆 창 안에서는 우선순위를 회색으로(주황은 ‘추가 수정 필요’에만) */
   :is( [data-p-panel-rows="2"]) .margin-panel .task-line-priority {
     color: var(--text-secondary);
     font-weight: 500;
@@ -84,11 +81,6 @@
   [data-p-panel-rows="2"] .margin-panel .task-line-text strong {
     font-weight: 600;
   }
-  [data-p-panel-rows="2"] .margin-panel .task-line-meta {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   [data-p-panel-rows="2"] .margin-panel .task-line {
     position: relative;
   }
@@ -96,7 +88,8 @@
     content: "";
     position: absolute;
     top: 0;
-    inset-inline: var(--spacing-10);
+    /* 줄 사이 선은 글 시작선부터(앞 그림 20 + 간격 12). 앞 그림이 한 기둥으로 이어져 보입니다. */
+    inset-inline: calc(var(--spacing-8) + var(--spacing-20) + var(--spacing-12)) var(--spacing-8);
     border-top: 1px solid var(--line);
   }
 

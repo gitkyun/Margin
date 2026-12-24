@@ -1,5 +1,5 @@
 import { usePanelNav } from "@/lib/use-panel-nav";
-import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { PanelClose, PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { isImeComposing } from "@/lib/ime";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,11 +13,8 @@ import {
 } from "@/lib/ai-capabilities";
 import { AIModelSelector } from "@/components/ai/AIModelSelector";
 import { ComposerModelSettings } from "@/components/ai/ComposerModelSettings";
-import { ComposerGooMenu } from "@/components/ai/ComposerGooMenu";
-import {
-  AIComposerBanner,
-  AIComposerUsage,
-} from "@/components/ai/AIComposerBanner";
+import { ComposerAttachMenu } from "@/components/ai/ComposerAttachMenu";
+import { AIComposerUsage } from "@/components/ai/AIComposerUsage";
 import {
   ComposerAttachmentCards,
   ComposerCommandMenu,
@@ -128,6 +125,7 @@ import { AssistantMascot } from "@/components/brand/Brand";
 import { readAgentProfile } from "@/lib/research-agent";
 import {
   researchModelLabel,
+  researchModelNote,
   workingMascot,
 } from "@/lib/assistant-presentation";
 import {
@@ -327,6 +325,19 @@ export function ResearchAssistant({
   const messageSources = (message: { contexts?: AIContext[] }) =>
     message.contexts ?? linkedContexts;
   const effectiveContexts = contexts.length ? contexts : linkedContexts;
+  async function unlinkContext(index: number) {
+    if (!conversation) return;
+    try {
+      setConversation(
+        await save("conversations", {
+          ...conversation,
+          contexts: linkedContexts.filter((_, i) => i !== index),
+        }),
+      );
+    } catch (error) {
+      setError((error as Error).message);
+    }
+  }
   const pendingResume = loadPendingRun(researchId);
   const activeRun = runs.find(
     (r) =>
@@ -1555,7 +1566,7 @@ export function ResearchAssistant({
   const starters = assistantStarters(location.pathname, data, researchId);
   const shownStarters: Starter[] = starters.length
     ? starters
-    : GENERIC_STARTERS.map((prompt) => ({ id: prompt, label: prompt, prompt }));
+    : GENERIC_STARTERS.map((prompt) => ({ id: prompt, label: prompt, icon: "sparkles", prompt }));
   const startLook = part("assistant-start");
   const composerLook = part("composer");
   const recentConversations = conversations.slice(0, 3);
@@ -1720,6 +1731,19 @@ export function ResearchAssistant({
       <header className="assistant-panel-head">
         <div className="assistant-panel-head-row panel-head">
           <h2>{t("연구 도우미")}</h2>
+          {messages.length > 0 && (
+            <Hint label={t("새 대화")}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("새 대화")}
+                disabled={running}
+                onClick={() => void startNew()}
+              >
+                <Icon name="plus" size={18} />
+              </Button>
+            </Hint>
+          )}
           <span className="assistant-panel-actions">
             {conversations.length > 0 && (
               <DropdownMenu
@@ -1764,26 +1788,8 @@ export function ResearchAssistant({
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t("새 대화")}
-              title={t("새 대화")}
-              disabled={running}
-              onClick={() => void startNew()}
-            >
-              <Icon name="plus" size={18} />
-            </Button>
             <PanelModeActions onBack={panelNav.canGoBack ? panelNav.back : undefined} />
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="ia-panel-close"
-              aria-label={t("연구 도우미 창 닫기")}
-              onClick={onClose}
-            >
-              <Icon name="close" size={18} />
-            </Button>
+            <PanelClose label={t("연구 도우미 창 닫기")} onClose={onClose} />
           </span>
         </div>
       </header>
@@ -1815,24 +1821,24 @@ export function ResearchAssistant({
         >
           {running && !messages.length ? null : !messages.length ? (
             <div className="assistant-welcome">
-              {/* 12-14 시안 A(D-DS-17): 물음표 마스코트 · 인사 · 한 줄 안내, 그 아래 예시 질문 행.
+              {/* 12-14 시안 A(D-DS-17): 물음표 마스코트 · 인사 · 한 줄 안내. 예시 질문은 입력창 바로 위에 글만 둡니다.
                   안내 문장은 도우미가 볼 수 있는 기록을 전부 읽는다는 약속(D-PRD-02)을 그대로 말합니다. */}
-              {!startLook && (
-                <AssistantMascot
-                  state="question"
-                  size={88}
-                  follow
-                  className="assistant-welcome-mascot is-grounded"
-                />
-              )}
-              <h2 className="assistant-welcome-title">
-                {agent.name
-                  ? t("{name}에게 물어보세요", { name: agent.name })
-                  : t("어떤 기록을 찾을까요?")}
-              </h2>
-              <p className="assistant-welcome-note">
-                {t("연구 기록과 자료를 참고해 답해요.")}
-              </p>
+              <div className="assistant-hero">
+                {!startLook && (
+                  <AssistantMascot
+                    state="question"
+                    size={88}
+                    follow
+                    className="is-grounded"
+                  />
+                )}
+                <h2>
+                  {agent.name
+                    ? t("{name}에게 물어보세요", { name: agent.name })
+                    : t("어떤 기록을 찾을까요?")}
+                </h2>
+                <p>{t("연구 기록과 자료를 참고해 답해요.")}</p>
+              </div>
               {/* 부분 시안 assistant-start 2: 하던 대화를 먼저 잇고, 예시 질문은 그 아래에 둡니다. */}
               {startLook === 2 && recentConversations.length > 0 && (
                 <section className="assistant-recent" aria-label={t("최근 대화")}>
@@ -1873,8 +1879,7 @@ export function ResearchAssistant({
                           composerRef.current?.focus();
                         }}
                       >
-                        <span>{starter.label}</span>
-                        <Icon name="chevron-right" size={16} />
+                        {starter.label}
                       </button>
                     </div>
                   ))}
@@ -2161,22 +2166,30 @@ export function ResearchAssistant({
             <AIPrompt
               className="max-w-none py-0"
               minHeight={composerLook === 1 || composerLook === 3 ? 40 : 56}
-              modelControls={
-                <ComposerModelSettings
-                  models={models}
-                  model={selection.model}
-                  thinking={selection.thinking}
-                  loading={!unavailable && caps.isPending}
-                  failed={caps.isError}
-                  disabled={unavailable || uploading || working}
-                  onChange={(next) => {
-                    setModel(next.model);
-                    setThinking(next.thinking);
-                  }}
-                />
+              footer={
+                <div className="composer-base">
+                  <ComposerModelSettings
+                    models={models}
+                    model={selection.model}
+                    thinking={selection.thinking}
+                    loading={!unavailable && caps.isPending}
+                    failed={caps.isError}
+                    disabled={unavailable || uploading || working}
+                    onChange={(next) => {
+                      setModel(next.model);
+                      setThinking(next.thinking);
+                    }}
+                  />
+                  {!unavailable && (
+                    <AIComposerUsage
+                      runId={lastRunId || undefined}
+                      usedCredits={lastUsedCredits}
+                    />
+                  )}
+                </div>
               }
               attachControl={
-                <ComposerGooMenu
+                <ComposerAttachMenu
                   disabled={unavailable || uploading || working}
                   voiceActive={voiceOpen}
                   onAttachFile={() => openComposerFileDialog()}
@@ -2220,9 +2233,7 @@ export function ResearchAssistant({
               }
               models={models.filter(isAIModelAvailable).map((model) => ({
                 name: researchModelLabel(model),
-                description: model.description
-                  ? t(model.description)
-                  : undefined,
+                description: researchModelNote(model),
                 efforts: model.thinking,
                 defaultEffort: selection.thinking,
               }))}
@@ -2242,41 +2253,23 @@ export function ResearchAssistant({
               }}
               onEffortChange={setThinking}
               headerText=""
-              header={
-                !unavailable && activeCommand ? (
-                  <AIComposerBanner
-                    usageHref="?settings=usage"
-                    command={
-                      activeCommand
-                        ? {
-                            label: activeCommand.label,
-                            description: activeCommand.description,
-                            icon: activeCommand.icon,
-                            onChangeCommand: () => {
-                              selectComposerCommand(undefined);
-                              setDraft("/");
-                              requestAnimationFrame(() => {
-                                composerRef.current?.focus();
-                              });
-                            },
-                          }
-                        : undefined
-                    }
-                  />
-                ) : null
-              }
               tray={
                 !webSearch &&
                 !calendar &&
-                (contexts.length > 0 || uploading) && (
+                (effectiveContexts.length > 0 || uploading) && (
+                  // 새로 붙인 기록이 없으면 이 대화에 이어진 기록을 같은 칩으로 보여 줍니다. 다음 질문에 함께 가는 기록이 늘 여기 있습니다.
                   <ComposerAttachmentCards
-                    contexts={contexts}
+                    contexts={effectiveContexts}
                     data={data}
                     uploading={uploading}
                     uploadProgress={uploadProgress}
                     uploadingFile={attachmentFile}
                     disabled={working || uploading}
                     onRemove={(index) => {
+                      if (!contexts.length) {
+                        void unlinkContext(index);
+                        return;
+                      }
                       // 사이드 창에서 '지금 보는 기록'을 ×로 빼면 이 창을 연 동안 다시 놓지 않습니다.
                       const removed = contexts[index];
                       if (
@@ -2349,37 +2342,6 @@ export function ResearchAssistant({
               }}
             />
           </fieldset>
-          {!webSearch &&
-            !calendar &&
-            !contexts.length &&
-            linkedContexts.length > 0 && (
-              <div className="assistant-linked-sources">
-                <span>
-                  {t("이 대화에서 참고하는 기록 {count}개", {
-                    count: linkedContexts.length,
-                  })}
-                </span>
-                <button
-                  type="button"
-                  disabled={working || uploading}
-                  onClick={async () => {
-                    if (!conversation) return;
-                    try {
-                      setConversation(
-                        await save("conversations", {
-                          ...conversation,
-                          contexts: [],
-                        }),
-                      );
-                    } catch (error) {
-                      setError((error as Error).message);
-                    }
-                  }}
-                >
-                  {t("기록 연결 해제")}
-                </button>
-              </div>
-            )}
           {webSearch && (
             <p className="assistant-web-scope">
               {t("웹 검색에는 질문만 보내요. 선택한 연구 기록과 이전 대화는 보내지 않아요.")}
@@ -2402,12 +2364,6 @@ export function ResearchAssistant({
                 { model: researchModelLabel(selectedModelInfo) },
               )}
             </p>
-          )}
-          {!unavailable && (
-            <AIComposerUsage
-              runId={lastRunId || undefined}
-              usedCredits={lastUsedCredits}
-            />
           )}
           {voiceOpen && (
             <AIVoice

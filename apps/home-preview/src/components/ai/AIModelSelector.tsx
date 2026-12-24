@@ -7,6 +7,7 @@ import {
 } from "@/lib/ai-capabilities";
 import {
   researchModelLabel,
+  researchModelNote,
   reviewDepthHints,
   reviewDepthOptions,
 } from "@/lib/assistant-presentation";
@@ -59,7 +60,7 @@ export function AIModelSelector({
       models={models.map((item) => ({
         id: item.id,
         name: researchModelLabel(item),
-        description: item.description ? t(item.description) : undefined,
+        description: researchModelNote(item),
         efforts: reviewDepthOptions(item.thinking ?? []).map((option) => ({
           id: option.value,
           label: option.label,

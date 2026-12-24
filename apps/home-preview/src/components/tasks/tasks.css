@@ -220,18 +220,38 @@
     color: var(--text);
     text-decoration: none;
   }
+  /* 체크 칸(24)은 그림(18)보다 커서, 그림이 창 제목과 피드백 동그라미의 시작선에 오게 당깁니다. */
   .task-line-check {
-    margin-top: var(--spacing-2);
+    margin: var(--spacing-2) -1px 0 -3px;
     flex: none;
   }
   .task-feedback-lead {
     display: grid;
     place-items: center;
     flex: none;
-    width: 20px;
-    height: 20px;
+    width: var(--spacing-20);
+    height: var(--spacing-20);
     margin-top: var(--spacing-2);
+  }
+  /* 피드백 상태 동그라미. 상태 색은 회색이고 모양으로 구분합니다(D-DS-20). */
+  .feedback-state {
+    width: 100%;
+    height: 100%;
+    color: var(--text-secondary);
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .feedback-state[data-status="unprocessed"] {
     color: var(--text-tertiary);
+  }
+  .feedback-state[data-status="unprocessed"] .feedback-state-ring {
+    stroke-dasharray: 1.6 3.58;
+  }
+  .feedback-state-pie {
+    stroke-width: 5.5;
+    stroke-linecap: butt;
   }
   .task-line-text {
     display: flex;
@@ -266,24 +286,39 @@
     -webkit-line-clamp: 2;
     overflow: hidden;
   }
+  /* 아래 한 줄: 가운뎃점 대신 작은 그림이 날짜·미팅·할 일을 나눕니다. */
   .task-line-meta {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2) var(--spacing-10);
+    min-width: 0;
     color: var(--text-tertiary);
     font-size: var(--typography-label2-fontSize);
     letter-spacing: var(--typography-label2-letterSpacing);
     line-height: var(--typography-label2-lineHeight);
     font-variant-numeric: tabular-nums;
-    word-break: var(--text-word-break, keep-all);
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
-  /* 연결된 미팅·피드백 이름이 길어도 기한·우선순위가 밀려나지 않게 한 줄로 줄입니다. */
-  .task-line-source {
-    display: inline-block;
-    max-width: min(100%, 22em);
+  .task-line-meta > * {
+    flex: none;
+  }
+  :is(.task-line-due, .task-line-overdue, .task-line-source, .task-line-fact) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+  :is(.task-line-due, .task-line-overdue, .task-line-source, .task-line-fact) > svg {
+    flex: none;
+  }
+  /* 연결된 미팅·피드백 이름이 길어도 기한·우선순위가 밀려나지 않게 이 칸만 줄입니다. */
+  .task-line-meta > .task-line-source {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 22em;
+  }
+  .task-line-source > span {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
-    vertical-align: bottom;
   }
   .task-line.is-complete .task-line-text strong {
     color: var(--text-tertiary);
@@ -396,6 +431,7 @@
     gap: var(--spacing-20);
   }
   .tasks-panel-tabs .margin-tabs .margin-tabs-list .margin-tabs-tab {
+    padding-inline: 0px;
     font-size: var(--typography-label1-fontSize);
   }
   .tasks-panel-body {
@@ -429,10 +465,31 @@
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
+  /* 접힌 묶음: 이름은 다른 묶음 제목과 같은 자리, 여는 표시는 오른쪽 끝 */
+  .tasks-panel-fold {
+    justify-content: space-between;
+    width: 100%;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .tasks-panel-fold > svg {
+    color: var(--text-tertiary);
+  }
   .tasks-panel .task-line {
     min-height: 48px;
-    margin-inline: calc(-1 * var(--spacing-10));
-    padding: var(--spacing-10);
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding: var(--spacing-10) var(--spacing-8);
+    gap: var(--spacing-12);
+  }
+  /* 창의 제목은 20 줄높이라, 체크(24)와 상태 동그라미(20)를 제목 첫 줄 가운데에 맞춥니다. */
+  .tasks-panel .task-line-check {
+    margin-top: -2px;
+  }
+  .tasks-panel .task-feedback-lead {
+    margin-top: 0;
   }
   .tasks-panel .task-line-text strong {
     font-size: var(--type-list-size);
@@ -477,6 +534,33 @@
     outline-offset: 1px;
   }
 
+  /*
+   * 창 폭 세 단계. 할 일·결정·질문·자료가 같은 단계를 씁니다(rem이라 큰 화면 배율을 따라갑니다).
+   *   기본 304        제목과 아래 한 줄. 이유·원문은 눌러서 봅니다.
+   *   넓게 380 이상    오른쪽 끝에 날짜·응답 칸이 생기고 이유와 원문이 나옵니다.
+   *   크게 672 이상    두 칸으로 나눕니다(할 일 | 피드백). 한 가지만 볼 때는 표처럼 열을 맞춥니다.
+   */
+  /* 기본: 교수님 응답은 제목을 밀지 않고 아래 줄 오른쪽에 둡니다. 미팅 이름은 넓을 때만 함께 적습니다. */
+  @container task-panel (max-width: 23.74rem) {
+    .task-line-feedback:has(> .task-line-badge) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--spacing-2) var(--spacing-12);
+    }
+    .task-line-feedback:has(> .task-line-badge) > .task-feedback-lead {
+      grid-row: 1 / span 2;
+    }
+    .task-line-feedback:has(> .task-line-badge) > .task-line-text {
+      display: contents;
+    }
+    .task-line-feedback:has(> .task-line-badge) strong {
+      grid-column: 2 / -1;
+    }
+    .task-line-feedback:has(> .task-line-badge) .task-line-source {
+      display: none;
+    }
+  }
+
   .task-source-quote {
     display: none;
   }
@@ -491,6 +575,83 @@
       font-size: var(--typography-label2-fontSize);
       line-height: var(--typography-label2-lineHeight);
       color: var(--text-secondary);
+    }
+    /* 넓게: 기한을 제목과 같은 높이의 오른쪽 끝 칸으로 옮깁니다. */
+    .tasks-panel .task-line:not(.task-line-feedback) .task-line-text {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--spacing-16);
+      align-content: center;
+    }
+    .tasks-panel .task-line:not(.task-line-feedback) .task-line-text > * {
+      grid-column: 1;
+    }
+    .tasks-panel .task-line:not(.task-line-feedback) .task-line-meta {
+      display: contents;
+      color: var(--text-tertiary);
+    }
+    .tasks-panel .task-line-meta > :is(.task-line-due, .task-line-overdue) {
+      grid-row: 1;
+      grid-column: 2;
+      justify-self: end;
+      min-height: var(--type-list-line);
+    }
+    .tasks-panel .task-line:not(.task-line-feedback) .task-line-meta > .task-line-source {
+      grid-column: 1;
+      max-width: 100%;
+    }
+    .tasks-panel .task-line-meta > :is(.task-line-due, .task-line-overdue, .task-line-source) {
+      font-size: var(--typography-label2-fontSize);
+      line-height: var(--typography-label2-lineHeight);
+    }
+    /* 응답도 날짜처럼 제목 줄과 같은 높이에 섭니다. */
+    .tasks-panel .task-line-feedback > .task-line-badge {
+      align-self: flex-start;
+      line-height: var(--type-list-line);
+    }
+    /* ⋯는 자리를 따로 비우지 않고, 줄에 올렸을 때 날짜 자리에 나옵니다. 그래서 날짜와 응답이 한 끝선에 섭니다. */
+    @media (hover: hover) {
+      .tasks-panel .task-line-more {
+        position: absolute;
+        inset-block-start: var(--spacing-10);
+        inset-inline-end: var(--spacing-4);
+      }
+      .tasks-panel .task-line:is(:hover, :focus-within) .task-line-meta > :is(.task-line-due, .task-line-overdue) {
+        opacity: 0;
+      }
+    }
+  }
+  /* 크게: 할 일과 피드백을 나란히 두고, 가운데에 줄 하나만 둡니다. */
+  @container task-panel (min-width: 42rem) {
+    .tasks-panel-body[data-split] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--spacing-48);
+      align-content: start;
+    }
+    .tasks-panel-body[data-split] > .task-quick-add {
+      grid-column: 1 / -1;
+    }
+    .tasks-panel-body[data-split] > .tasks-panel-col + .tasks-panel-col {
+      position: relative;
+    }
+    .tasks-panel-body[data-split] > .tasks-panel-col + .tasks-panel-col::before {
+      content: "";
+      position: absolute;
+      inset-block: var(--spacing-20) 0;
+      inset-inline-start: calc(-1 * var(--spacing-24));
+      border-inline-start: 1px solid var(--line);
+    }
+    .tasks-panel-body:not([data-split]) .task-line:not(.task-line-feedback) .task-line-text {
+      grid-template-columns: minmax(0, 1fr) 13rem 6rem;
+    }
+    .tasks-panel-body:not([data-split]) .task-line-meta > :is(.task-line-due, .task-line-overdue) {
+      grid-column: 3;
+    }
+    .tasks-panel-body:not([data-split]) .task-line:not(.task-line-feedback) .task-line-meta > .task-line-source {
+      grid-row: 1;
+      grid-column: 2;
+      min-height: var(--type-list-line);
     }
   }
 
