@@ -15,7 +15,8 @@ test("내 연구에서 연구 홈으로 들어가 주요 메뉴를 오간다", a
   await expect(page).toHaveURL(/\/r\/[0-9a-f-]{36}$/);
   const menu = page.getByRole("navigation", { name: "주요 메뉴" }).first();
   for (const [name, path, title] of [
-    ["미팅", "/meetings", "미팅"],
+    // PC에서는 다음 미팅 기록이 바로 열려요(LST-03, 결정 기록 Q-29 제안).
+    ["미팅", "/meetings/[0-9a-f-]{36}", "미팅"],
     ["원고", "/docs\\?kind=writing", "원고"],
     ["홈", "", "홈"],
   ] as const) {
@@ -30,6 +31,29 @@ test("내 연구에서 연구 홈으로 들어가 주요 메뉴를 오간다", a
     ).toHaveAttribute("aria-current", "page");
   }
   expect(errors).toEqual([]);
+});
+
+test("미팅은 PC에서 다음 미팅으로 바로 열리고, 휴대폰과 걸러 보기에서는 목록이 남는다", async ({
+  page,
+}) => {
+  await page.goto("/r");
+  await page
+    .getByRole("link", { name: new RegExp(RESEARCH) })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/r\/[0-9a-f-]{36}$/);
+  const base = new URL(page.url()).pathname;
+  await page.goto(`${base}/meetings`);
+  await expect(page).toHaveURL(/\/meetings\/[0-9a-f-]{36}$/);
+  await expect(page.locator(".record-head")).toBeVisible();
+  // 걸러 보기 주소는 옮기지 않아요.
+  await page.goto(`${base}/meetings?type=open`);
+  await expect(page.locator(".meetings-next")).toBeVisible();
+  await expect(page).toHaveURL(/\/meetings\?type=open$/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${base}/meetings`);
+  await expect(page.locator(".record-list")).toBeVisible();
+  await expect(page).toHaveURL(/\/meetings$/);
 });
 
 test("할 일 목록에 가상 연구의 할 일이 보인다", async ({ page }) => {
@@ -574,13 +598,20 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   ).toBeVisible();
   // D26: 정리할 것이 남은 서면 피드백은 정리 탭으로 열려요. 피드백 옆 할 일 추가는 기록 탭의 오른쪽 열에 있어요.
   await page.getByRole("tab", { name: "기록", exact: true }).click();
-  // 회차 목록과 옆 창이 함께 열린 좁은 본문에서는 오른쪽 열이 접혀 있어요(D9).
-  const fold = page.getByRole("button", { name: "요약과 피드백 보기" });
+  // 회차 목록과 옆 창이 함께 열린 좁은 본문에서는 구역마다 작은 단추로 접혀 있어요(D9, N27).
+  const fold = page
+    .getByRole("group", { name: "요약과 피드백" })
+    .getByRole("button", { name: /^피드백/ });
   const side = page.getByRole("complementary", { name: "요약과 할 일" });
-  await expect(fold.or(side.getByRole("button", { name: "할 일 추가", exact: true }))).toBeVisible();
+  const add = side.getByRole("button", { name: "추가", exact: true });
+  await expect(fold.or(add).first()).toBeVisible();
   if (await fold.isVisible()) await fold.click();
-  await side.getByRole("button", { name: "할 일 추가", exact: true }).click();
+  // 피드백·할 일·결정·질문은 [추가] 하나에 모여 있어요(N31).
+  await add.click();
+  await page.getByRole("menuitem", { name: "할 일 추가" }).click();
   const task = side.getByRole("textbox", { name: "새 할 일 제목" });
+  // 메뉴가 닫히면 초점이 새로 열린 칸으로 와서 바로 적을 수 있어요.
+  await expect(task).toBeFocused();
   await task.fill("비교 기준 출처 확인");
   await task.press("Enter");
   // D28: 기록 탭은 빠르게 더하기만 하고 목록은 정리 탭·할 일 화면에서 봐요. 저장은 할 일 화면에서 확인합니다.

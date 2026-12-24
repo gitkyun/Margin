@@ -23,13 +23,6 @@
 .record-head[data-look="1"] .record-head-titleline .status-badge {
   display: none;
 }
-/* 기록 도구 2: 회색 칸 안 흰 단추 */
-:root[data-p-record-tools="2"] .recording-start-actions [data-slot="button"][data-variant="outline"] {
-  background: var(--surface);
-  box-shadow: none;
-  font-weight: 700;
-}
-
 /* 미팅 첫 화면 2: 꽉 찬 단추 · 3: 단추 높이 32 */
 
 @layer variants {
@@ -144,7 +137,9 @@
   :root[data-p-attach-row="2"] .meeting-preparation section > .student-simple-row.prepare-material {
     min-height: calc(72px * var(--ui-scale, 1));
     gap: var(--spacing-16);
-    padding: var(--spacing-12) var(--spacing-12) var(--spacing-12) var(--spacing-4);
+    width: auto;
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding: var(--spacing-12) var(--spacing-8);
     background: transparent;
   }
   :root[data-p-attach-row="2"] .meeting-preparation section > .student-simple-row.prepare-material:is(:hover, :focus-visible) {
@@ -167,35 +162,7 @@
     color: var(--text-secondary);
   }
 
-  /* ── 기록 도구 줄(record-tools) ───────────────────────────── */
-  :root[data-p-record-tools="2"] .memo-surface > .recording-panel {
-    padding: var(--spacing-12) var(--spacing-12) var(--spacing-12) var(--spacing-20);
-    border-bottom: 0;
-    border-radius: var(--radius-16);
-    background: var(--semantic-surface-neutral-secondary);
-  }
-  :root[data-p-record-tools="2"] .recording-panel > .section-heading h3 {
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 700;
-  }
-  :root[data-p-record-tools="2"] .record-side-fold {
-    min-height: var(--dimension-40);
-    padding-inline: var(--spacing-16);
-    border: 0;
-    border-radius: var(--radius-12);
-    background: var(--semantic-surface-neutral-secondary);
-    font-weight: 700;
-  }
-  :root[data-p-record-tools="2"] .record-side-fold:hover {
-    background: var(--navigation-selected-fill);
-  }
-
   /* ── 기록 메모(record-memo) ───────────────────────────────── */
-  :root[data-p-record-memo="2"] .memo-surface > .student-footnote {
-    margin-bottom: var(--spacing-8);
-    color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
-  }
   :root[data-p-record-memo="2"] .memo-surface > .memo-marked {
     margin-bottom: var(--spacing-16);
     border-radius: var(--radius-16);
@@ -218,7 +185,7 @@
   /* 정리 탭은 미팅 칸 컨테이너(.record-columns) 밖에 있어 탭 본문을 컨테이너로 삼습니다. */
 
   /* ── 미팅 첫 화면(meeting-start) ──────────────────────────── */
-  :root[data-p-meeting-start="1"] .meetings-record:has(> .meetings-next[data-look="1"]) {
+  :root[data-p-meeting-start="1"] .meetings-record:has(> .meetings-next:is([data-look="1"], [data-look="start"])) {
     display: flex;
     flex-direction: column;
   }
@@ -276,6 +243,7 @@
     display: none;
   }
   .meetings-next[data-look="1"] .meetings-next-actions {
+    align-self: stretch;
     justify-content: center;
     margin-top: var(--spacing-20);
   }

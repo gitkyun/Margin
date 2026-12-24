@@ -865,10 +865,22 @@
   .disclosure-root > .disclosure-trigger > svg {
     transition: transform var(--motion-duration-spring) var(--motion-ease-spring);
   }
-  .disclosure-root[data-open] > .disclosure-trigger {
-    background-image: var(--glass-specular);
-    box-shadow: var(--glass-refract-rim);
+  .disclosure-root > .disclosure-trigger:not(:has(> svg:not(.disclosure-arrow))) {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
   }
+  .disclosure-arrow {
+    flex: none;
+    color: var(--text-tertiary);
+  }
+  .disclosure-root[data-open] > .disclosure-trigger > .disclosure-arrow {
+    transform: rotate(180deg);
+  }
+  .disclosure-trigger:has(> svg:not(.disclosure-arrow)) > .disclosure-arrow {
+    display: none;
+  }
+  /* 펼친 머리에 따로 테두리를 두르지 않아요. 카드 안에서 각진 상자가 하나 더 생겼습니다(N33). */
 
   /* ───────── 자주 쓰는 패턴 ───────── */
   /* 구역(Section): 제목 + 개수 + 오른쪽 링크. 카드 안 카드를 만들지 않습니다. */

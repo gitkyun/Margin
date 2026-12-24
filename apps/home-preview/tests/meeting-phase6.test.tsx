@@ -31,6 +31,7 @@ const mockState: {
   user: { id: string; email: string; name: string };
   data: WorkspaceData;
   save: ReturnType<typeof vi.fn>;
+  remove: ReturnType<typeof vi.fn>;
   uploadPrivate: ReturnType<typeof vi.fn>;
   privateBlob: ReturnType<typeof vi.fn>;
   action: ReturnType<typeof vi.fn>;
@@ -74,6 +75,7 @@ const mockState: {
     aiConversations: [],
   } as unknown as WorkspaceData,
   save: vi.fn(),
+  remove: vi.fn(),
   uploadPrivate: vi.fn(),
   privateBlob: vi.fn(),
   action: vi.fn(),
@@ -91,6 +93,7 @@ vi.mock("@/lib/workspace", () => ({
     user: mockState.user,
     data: mockState.data,
     save: mockState.save,
+    remove: mockState.remove,
   }),
 }));
 
@@ -146,6 +149,7 @@ beforeEach(() => {
   transcriptMocks.getLiveTranscript.mockReset().mockResolvedValue(null);
   transcriptMocks.saveLiveTranscript.mockReset();
   mockState.save.mockReset();
+  mockState.remove.mockReset();
   mockState.uploadPrivate.mockReset();
   mockState.privateBlob.mockReset();
   mockState.action.mockReset();
@@ -171,7 +175,7 @@ describe("NextMeetingPreview (MTG-01, MTG-04, MTG-13)", () => {
     );
     expect(screen.getByText("아직 미팅 기록이 없어요")).toBeTruthy();
     expect(screen.getByRole("link", { name: "미팅 만들기" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "시간 조율" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^시간 조율/ })).toBeTruthy();
   });
 
   it("목표만 있는 다음 미팅은 목표 첫 줄과 준비물 없음 안내를 함께 보여 주고 열린 시간 조율을 연결한다", () => {
@@ -413,7 +417,8 @@ describe("RecordingPanel audio share & retry (REC-02)", () => {
 
     renderRecordingPanel();
 
-    fireEvent.click(screen.getByRole("button", { name: "음성 공유" }));
+    fireEvent.click(screen.getByRole("button", { name: "지도 녹음 메뉴" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "음성 공유" }));
     expect(
       await screen.findByText(
         "공동연구자는 음성만 들을 수 있어요. 받아쓴 글은 나만 봐요.",
@@ -435,6 +440,63 @@ describe("RecordingPanel audio share & retry (REC-02)", () => {
       "recordings",
       expect.objectContaining({ id: "rec-share-1", visibility: "shared" }),
     );
+  });
+});
+
+describe("저장한 녹음 관리 (REC-06)", () => {
+  const recording = {
+    id: "rec-1",
+    researchId: "r1",
+    meetingId: "m1",
+    title: "지도 녹음",
+    fileName: "meeting.webm",
+    storagePath: "u-student/r1/rec-1.webm",
+    mimeType: "audio/webm",
+    size: 1000,
+    duration: 42,
+    consentAt: "2026-12-01T00:00:00Z",
+    visibility: "private",
+    createdAt: "2026-12-01T00:00:00Z",
+    updatedAt: "2026-12-01T00:00:00Z",
+    createdBy: "u-student",
+  } as Recording;
+
+  it("⋯에서 이름을 바꾸면 이름만 저장한다", async () => {
+    mockState.data.recordings = [recording];
+    mockState.save.mockResolvedValue({ ...recording, title: "제5차 녹음" });
+    renderRecordingPanel();
+
+    fireEvent.click(screen.getByRole("button", { name: "지도 녹음 메뉴" }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "이름 바꾸기" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "녹음 이름 바꾸기",
+    });
+    const field = within(dialog).getByRole("textbox", { name: "녹음 이름" });
+    expect((field as HTMLInputElement).value).toBe("지도 녹음");
+    fireEvent.change(field, { target: { value: "  제5차 녹음 " } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "저장" }));
+
+    await waitFor(() =>
+      expect(mockState.save).toHaveBeenCalledWith("recordings", {
+        ...recording,
+        title: "제5차 녹음",
+      }),
+    );
+  });
+
+  it("⋯에서 보관하면 지우지 않고 보관 함수를 한 번 부른다", async () => {
+    mockState.data.recordings = [recording];
+    renderRecordingPanel();
+
+    fireEvent.click(screen.getByRole("button", { name: "지도 녹음 메뉴" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "보관" }));
+
+    await waitFor(() =>
+      expect(mockState.remove).toHaveBeenCalledWith("recordings", "rec-1"),
+    );
+    expect(mockState.remove).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -473,7 +535,11 @@ describe("SavedTranscript AI replacement", () => {
     });
     renderRecordingPanel(true);
 
-    fireEvent.click(await screen.findByRole("button", { name: button }));
+    // 가끔 쓰는 일은 ⋯ 안에 있어요. 밖에는 '글 수정'만 둡니다(REC-11).
+    fireEvent.click(
+      await screen.findByRole("button", { name: "받아쓴 글 메뉴" }),
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: button }));
     const dialog = await screen.findByRole("alertdialog", { name: title });
     expect(within(dialog).getByText("저장한 수정문을 AI 결과로 바꿔요. 원문은 남아요.")).toBeTruthy();
     expect(transcriptMocks.executeAI).not.toHaveBeenCalled();

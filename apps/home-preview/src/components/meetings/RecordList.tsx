@@ -174,6 +174,7 @@ export function RecordList({
     );
   const folded = canFold && compact;
   // 1번 머리: 찾기 칸은 돋보기를 누르거나 찾는 말·보기 조건이 있을 때만 펼쳐요.
+  const nothingYet = !allGroups.length && !query && filter === "all" && !showCancelled;
   const searchShown =
     headLook !== 1 || searchOpen || !!query || filter !== "all" || showCancelled;
   function openSearch() {
@@ -416,7 +417,8 @@ export function RecordList({
       <div
         className="record-list-top"
         ref={searchBox}
-        hidden={folded || !searchShown}
+        // 찾을 기록이 하나도 없으면 찾기 칸도 두지 않아요(LST-04).
+        hidden={folded || !searchShown || nothingYet}
         onKeyDown={(event) => {
           if (headLook === 1 && event.key === "Escape" && !query) {
             setSearchOpen(false);
@@ -642,12 +644,14 @@ export function RecordList({
                   : t("아직 기록이 없어요.")}
               </p>
               {!query && filter === "all" && (
-                <Button variant="outline" size="sm" asChild>
-                  <Link to={`${base}/meetings?new=1`}>
-                    <Icon name="plus" size={15} />
-                    {t("미팅 만들기")}
-                  </Link>
-                </Button>
+                <span className="record-list-empty-add">
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to={`${base}/meetings?new=1`}>
+                      <Icon name="plus" size={15} />
+                      {t("미팅 만들기")}
+                    </Link>
+                  </Button>
+                </span>
               )}
             </div>
           )}
@@ -686,6 +690,7 @@ function RecordLine({
   unread: boolean;
   data: ReturnType<typeof useWorkspace>["data"];
 }) {
+  const paused = useOptionalRecorder()?.state === "paused";
   if (row.kind === "review") {
     // 항목마다 최근 차수의 응답만 셉니다. 아이콘도 결과마다 달라요(QA-42).
     const progress = reviewListProgress(data, row.review.id);
@@ -764,6 +769,8 @@ function RecordLine({
     );
   }
   const { meeting, state, remaining } = row;
+  // 잠시 멈춘 녹음은 빨간 점과 '녹음 중' 대신 회색 점과 '일시정지'로 보여 줘요(N126).
+  const liveLabel = paused ? t("일시정지") : t("녹음 중");
   const written = meeting.recordType === "written";
   const hasRecording = data.recordings.some(
     (recording) => recording.meetingId === meeting.id,
@@ -771,7 +778,7 @@ function RecordLine({
   const date = formatDate(meeting.date);
   const sub =
     state === "recording"
-      ? t("녹음 중")
+      ? liveLabel
       : state === "cancelled"
         ? t("{date} · 취소", { date })
         : state === "unrecorded"
@@ -805,7 +812,7 @@ function RecordLine({
         ? formatClock(meeting.time)
         : ""
       : state === "recording"
-      ? t("녹음 중")
+      ? liveLabel
       : state === "cancelled"
         ? t("취소")
         : state === "unrecorded"
@@ -820,7 +827,11 @@ function RecordLine({
                 ? t("녹음")
                 : t("메모");
   const leading = !icon ? (
-    <span className="record-line-live" aria-hidden="true" />
+    <span
+      className="record-line-live"
+      data-paused={paused || undefined}
+      aria-hidden="true"
+    />
   ) : dated ? (
     <span
       className="record-line-date"

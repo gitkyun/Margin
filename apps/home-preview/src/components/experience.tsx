@@ -260,7 +260,19 @@ export function VisibilityField({
         label={t("공개 범위")}
         value={value ?? "private"}
         onChange={(v) => onChange(v as "private" | "shared")}
-        options={options}
+        options={options.map((option) => ({
+          value: option.value,
+          search: option.label,
+          label: (
+            <span className="visibility-option">
+              <Icon
+                name={option.value === "shared" ? "users" : "lock"}
+                size={14}
+              />
+              {option.label}
+            </span>
+          ),
+        }))}
       />
     ) : (
       // 누를 수 없는 표시라 테두리·바탕 없이 보조 글자로 둡니다(버튼처럼 보이지 않게).

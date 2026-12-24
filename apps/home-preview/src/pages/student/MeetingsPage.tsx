@@ -50,13 +50,18 @@ import {
   useTextareaSelection,
 } from "@/components/recording/SelectionPopover";
 import { orderedBy, reorderIds } from "@/lib/meeting-order";
-import { seoulNowTime, seoulToday } from "@/lib/home-meeting";
+import {
+  selectNextMeeting,
+  seoulNowTime,
+  seoulToday,
+} from "@/lib/home-meeting";
 import { taskDueView } from "@/lib/task-groups";
 import { togglePrepared } from "@/lib/home-brief";
 import { SelectField } from "@/components/experience";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   Link,
+  Navigate,
   useNavigate,
   useParams,
   useSearchParams,
@@ -110,26 +115,37 @@ import { part } from "@/parts/store";
 
 /**
  * D9: 메모 공간이 부족할 때만 보조 칸을 접습니다. 펼쳐도 본문 폭을 줄이지 않습니다.
+ * 접었을 때는 구역마다 단추 하나씩 두고, 누른 구역만 바로 펼쳐요. 접기 안에 접기를 또 두지 않습니다(N27, N170).
  */
 function FoldableSide({
-  label,
+  parts,
   children,
 }: {
-  label: string;
+  parts: { id: string; label: string; count?: number }[];
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
   return (
-    <div className="record-side-slot" data-open={open || undefined}>
-      <button
-        type="button"
-        className="record-side-fold"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <Icon name={open ? "chevron-up" : "chevron-down"} size={16} />
-        {open ? t("보조 칸 접기") : label}
-      </button>
+    <div className="record-side-slot" data-open={open ?? undefined}>
+      <div className="record-side-folds" role="group" aria-label={t("요약과 피드백")}>
+        {parts.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="record-side-fold"
+            aria-expanded={open === item.id}
+            onClick={() =>
+              setOpen((value) => (value === item.id ? null : item.id))
+            }
+          >
+            {item.label}
+            {!!item.count && (
+              <span className="record-side-fold-count">{item.count}</span>
+            )}
+            <Icon name="chevron-down" size={16} />
+          </button>
+        ))}
+      </div>
       <div className="record-side-slot-body">{children}</div>
     </div>
   );
@@ -152,6 +168,12 @@ function PreparedTaskDue({ task }: { task: Pick<Task, "dueDate" | "status"> }) {
 function tabName(tab: MeetingTab): string {
   return tab === "prepare" ? t("준비") : tab === "record" ? t("기록") : t("정리");
 }
+
+/**
+ * 제안(결정 대기): PC에서 '미팅'을 누르면 중간 화면 없이 다음 미팅을 바로 엽니다(LST-03, N163).
+ * 예전처럼 다음 미팅 카드를 먼저 보여 주려면 false로 바꿉니다.
+ */
+const OPEN_NEXT_MEETING = true;
 
 export function MeetingsPage() {
   const { researchId = "", meetingId } = useParams();
@@ -327,6 +349,19 @@ export function MeetingsPage() {
       toast.success(t("미팅을 만들었어요"));
     });
   }
+  // 걸러 보기·새로 만들기처럼 할 일이 정해진 주소와 휴대폰(목록이 첫 화면)에서는 옮기지 않아요.
+  const openNext =
+    OPEN_NEXT_MEETING && wide && !meetingId && !creating && !writing && !pageParams.size
+      ? selectNextMeeting(
+          data.meetings.filter(
+            (item) =>
+              item.researchId === researchId &&
+              !item.archivedAt &&
+              item.status !== "cancelled",
+          ),
+          data.researches.find((item) => item.id === researchId)?.nextMeetingId,
+        )
+      : null;
   return (
     <div
       className="meetings-frame"
@@ -377,7 +412,14 @@ export function MeetingsPage() {
               <div className="meetings-record-head">
                 <PageHeader title={t("미팅")} />
               </div>
-              <NextMeetingPreview researchId={researchId} />
+              {openNext ? (
+                <Navigate
+                  replace
+                  to={`/r/${researchId}/meetings/${openNext.id}`}
+                />
+              ) : (
+                <NextMeetingPreview researchId={researchId} />
+              )}
             </>
           )}
         </div>
@@ -653,6 +695,23 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
     kind: MarkKind;
   } | null>(null);
   const sourceItems = recordItems(meeting, data);
+  const memoMarks = validMarks(
+    relocateMarks(meeting.memoMarks, meeting.memo, memo),
+    memo,
+  );
+  /** 미팅 중에 다시 볼 목표나 질문을 준비했는지. 서면 피드백에는 준비가 없습니다. */
+  const hasPrepared =
+    !written && (!!meeting.goal.trim() || meeting.questionIds.length > 0);
+  /** 적은 글·녹음·피드백·요약 가운데 하나라도 있는 기록인지 */
+  const hasRecord =
+    !!memo.trim() ||
+    meeting.status === "recorded" ||
+    sourceItems.feedback.length > 0 ||
+    sourceItems.decisions.length > 0 ||
+    !!meeting.summary ||
+    data.recordings.some(
+      (item) => item.meetingId === meeting.id && !item.archivedAt,
+    );
   const anchors = sourceAnchors(memo, meeting.memoRevision, [
     ...sourceItems.feedback.map((item) => ({
       kind: "feedback" as const,
@@ -1515,20 +1574,30 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   <section className="surface preparation-goal">
                     <div className="section-heading">
                       <h2>{t("미팅 목표")}</h2>
-                      <Button variant="ghost" size="sm" onClick={beginPreparation}>
-                        <Icon name="edit" size={16} />
-                        {t("준비 편집")}
-                      </Button>
+                      {!!meeting.goal && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={beginPreparation}
+                        >
+                          <Icon name="edit" size={16} />
+                          {t("준비 편집")}
+                        </Button>
+                      )}
                     </div>
-                    <p
-                      className={
-                        meeting.goal
-                          ? "preparation-goal-text"
-                          : "preparation-goal-text is-empty"
-                      }
-                    >
-                      {meeting.goal || t("아직 정하지 않았어요")}
-                    </p>
+                    {/* 비어 있으면 상태 문장 대신 바로 적을 수 있는 단추를 둬요(MTG-13). */}
+                    {meeting.goal ? (
+                      <p className="preparation-goal-text">{meeting.goal}</p>
+                    ) : (
+                      <Button
+                        className="preparation-goal-add"
+                        variant="outline"
+                        onClick={beginPreparation}
+                      >
+                        <Icon name="edit" size={16} />
+                        {t("목표 적기")}
+                      </Button>
+                    )}
                   </section>
                   <PrepareSide meeting={meeting} />
                   <div className="preparation-columns">
@@ -1641,9 +1710,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                         ))
                       ) : (
                         <InlineEmpty>
-                          {t(
-                            "고른 자료가 없어요. 자료를 고르면 그 버전 그대로 준비에 추가돼요.",
-                          )}
+                          {t("보여줄 자료가 없어요.")}
                         </InlineEmpty>
                       )}
                     </section>
@@ -1730,7 +1797,10 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
         {tab === "record" && (
         <div className="record-columns">
           <div className="record-with-side">
-            <section id="meeting-recording" className="surface memo-surface">
+            <section
+              id={written ? "meeting-recording" : undefined}
+              className="surface memo-surface"
+            >
               {/* 서면 피드백 기록에는 녹음·전사가 없습니다(04 §5.5). */}
               {!written && (
                 <RecordingPanel
@@ -1809,7 +1879,13 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 />
               )}
               <div className="section-heading">
-                <h2>{written ? t("받은 서면 피드백") : t("미팅 원문 메모")}</h2>
+                <h2>{written ? t("받은 서면 피드백") : t("미팅 메모")}</h2>
+                {/* 고를 문장이 생긴 뒤에만 알려 줘요. 빈 칸 위에 설명을 먼저 쌓지 않습니다. */}
+                {!!memo.trim() && (
+                  <p className="memo-hint">
+                    {t("문장을 선택하면 피드백이나 할 일로 남길 수 있어요.")}
+                  </p>
+                )}
                 <span role="status" className={`save-state ${memoState}`}>
                   {(memoTouched || memoState === "error") && (
                     <>
@@ -1827,9 +1903,6 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   )}
                 </span>
               </div>
-              <p className="student-footnote">
-                {t("문장을 선택하면 피드백이나 할 일로 남길 수 있어요.")}
-              </p>
               <div className="selection-host memo-marked" ref={memoHost}>
                 {/* 형광펜은 글 칸 뒤에 같은 글을 그려 칠합니다(글 칸 안에는 표시를 넣을 수 없음). */}
                 <div
@@ -2026,12 +2099,10 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   )
                 )}
               </div>
+              {hasRecord && (
               <div className="memo-actions">
                 <span className="meta">
-                  {t("원문 v{revision} · {count}자", {
-                    revision: meeting.memoRevision,
-                    count: memo.length.toLocaleString(),
-                  })}
+                  {t("{count}자", { count: memo.length.toLocaleString() })}
                 </span>
                 {/* 메모 다음 걸음(시안 A): 정리 탭으로 넘어가 할 일·질문·결정을 고릅니다. */}
                 <Button
@@ -2043,9 +2114,38 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   <Icon name="arrow-right" size={16} />
                 </Button>
               </div>
+              )}
             </section>
-            <FoldableSide label={t("요약과 피드백 보기")}>
+            {/* 아직 적은 것도 녹음도 없으면 요약과 피드백도 없으므로 칸을 만들지 않아요(N21). */}
+            {(hasRecord || hasPrepared) && (
+            <FoldableSide
+              parts={[
+                ...(hasRecord
+                  ? [
+                      { id: "summary", label: t("요약") },
+                      {
+                        id: "work",
+                        label: t("피드백"),
+                        count: sourceItems.feedback.length,
+                      },
+                      ...(memoMarks.length
+                        ? [
+                            {
+                              id: "marks",
+                              label: t("형광펜"),
+                              count: memoMarks.length,
+                            },
+                          ]
+                        : []),
+                    ]
+                  : []),
+                ...(hasPrepared
+                  ? [{ id: "prepared", label: t("준비한 것") }]
+                  : []),
+              ]}
+            >
               <RecordSide
+                preparedOnly={!hasRecord}
                 meeting={meeting}
                 numbers={anchorNumbers}
                 onPoint={setPointed}
@@ -2056,10 +2156,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 onAddQuestion={() => openEntry("question")}
                 onShowPreparation={() => void changeTab("prepare")}
                 onShowOrganize={() => void changeTab("organize")}
-                marks={validMarks(
-                  relocateMarks(meeting.memoMarks, meeting.memo, memo),
-                  memo,
-                ).map((mark) => ({
+                marks={memoMarks.map((mark) => ({
                   start: mark.start,
                   end: mark.end,
                   kind: readMarkKind(mark.kind),
@@ -2075,6 +2172,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 }}
               />
             </FoldableSide>
+            )}
           </div>
         </div>
         )}
@@ -2155,7 +2253,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 </div>
               ))
             ) : (
-              <InlineEmpty>{t("아직 질문이 없어요")}</InlineEmpty>
+              <InlineEmpty>{t("아직 질문이 없어요.")}</InlineEmpty>
             )}
           </section>
           <section className="surface organize-decisions">

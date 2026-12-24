@@ -11,12 +11,20 @@
     align-items: start;
     gap: var(--spacing-24);
   }
-  /* 접기 버튼은 컨테이너가 좁을 때만 본문 위에 보입니다. */
+  /* 구역 단추는 컨테이너가 좁을 때만 녹음 칸과 메모 사이에 보입니다. */
   .record-side-slot {
     min-width: 0;
   }
-  .record-side-fold {
+  .record-side-folds {
     display: none;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+  .record-side-section[data-folded] > .record-side-body {
+    display: none;
+  }
+  .record-side-fold {
+    display: inline-flex;
     align-items: center;
     gap: var(--spacing-6);
     min-height: 36px;
@@ -35,6 +43,13 @@
   .record-side-fold:hover {
     background: var(--hover-fill);
   }
+  .record-side-folds > .record-side-fold[aria-expanded="true"] {
+    border-color: transparent;
+    background: var(--selected-fill);
+  }
+  .record-side-folds > .record-side-fold[aria-expanded="true"] > svg {
+    rotate: 180deg;
+  }
   .record-side-fold:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
@@ -48,17 +63,52 @@
       grid-template-columns: minmax(0, 1fr);
       gap: var(--spacing-12);
     }
-    .record-side-slot {
-      grid-row: 1;
+    /* 녹음 → 요약·피드백 단추 → 메모 순서로 읽습니다(D-PRD-17: 녹음 한 줄과 메모 먼저).
+       메모 상자를 펼쳐 안의 두 부분 사이에 단추 줄을 놓아요. */
+    .record-with-side:has(> .record-side-slot) > .memo-surface {
+      display: contents;
+    }
+    .record-with-side:has(> .record-side-slot) {
+      padding-block: var(--spacing-8) var(--spacing-20);
+    }
+    .record-with-side > .record-side-slot {
+      order: 1;
       display: grid;
-      gap: var(--spacing-12);
+      gap: var(--spacing-16);
+      margin-block: var(--spacing-4) var(--spacing-20);
     }
-    .record-side-fold {
-      display: inline-flex;
-      justify-self: start;
+    .record-with-side > .memo-surface > :not(.recording-panel) {
+      order: 2;
     }
-    .record-side-slot:not([data-open]) .record-side-slot-body {
+    .record-with-side:has(> .record-side-slot) > .memo-surface > .recording-panel {
+      margin-bottom: 0;
+    }
+    .record-with-side:has(> .record-side-slot) > .memo-surface > .section-heading {
+      margin-bottom: 0;
+    }
+    .record-side-folds {
+      display: flex;
+    }
+    .record-side-slot:not([data-open]) > .record-side-slot-body {
       display: none;
+    }
+    /* 누른 구역만 보여요. 구역 이름은 단추에 이미 있으므로 안쪽 머리는 숨깁니다. */
+    .record-side-slot .record-side > [data-part] {
+      display: none;
+      border: 0;
+      padding: 0;
+    }
+    .record-side-slot[data-open="summary"] .record-side > [data-part="summary"],
+    .record-side-slot[data-open="work"] .record-side > [data-part="work"],
+    .record-side-slot[data-open="marks"] .record-side > [data-part="marks"],
+    .record-side-slot[data-open="prepared"] .record-side > [data-part="prepared"] {
+      display: flex;
+    }
+    .record-side-slot .record-side-section > .record-side-head {
+      display: none;
+    }
+    .record-side-slot .record-side-section[data-folded] > .record-side-body {
+      display: flex;
     }
   }
   .record-side {
@@ -264,7 +314,8 @@
   .record-side-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-4);
+    align-items: center;
+    gap: var(--spacing-4) var(--spacing-14);
   }
   .record-side-row-head {
     display: flex;
@@ -279,8 +330,11 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-8);
-    padding: var(--spacing-12) 0;
-    border-top: 1px solid var(--line);
+    padding: var(--spacing-12) var(--spacing-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .record-side > :last-child {
+    border-bottom: 0;
   }
   .record-side-asks {
     margin: 0;
@@ -442,9 +496,10 @@
     min-width: 0;
     font-size: var(--typography-label1-fontSize);
     letter-spacing: var(--typography-label1-letterSpacing);
-    padding-inline-start: var(--spacing-8);
-    margin-inline-start: var(--spacing-4);
+    padding-inline-start: var(--spacing-10);
+    margin-inline-start: var(--spacing-10);
     border-inline-start: 1px solid var(--line-strong);
+    color: var(--text-secondary);
     font-weight: 400;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -534,6 +589,28 @@
     }
   }
   /* 메모 형광펜(04 §5.3): 글 칸 뒤에 같은 글을 같은 글꼴·간격으로 그려 칠합니다. */
+  /* 메모 머리: 제목 · 쓰는 법 한 줄 · 저장 상태. 안내가 따로 한 줄을 차지하지 않습니다. */
+  .memo-surface > .section-heading {
+    justify-content: flex-start;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--spacing-2) var(--spacing-12);
+    margin-bottom: var(--spacing-8);
+  }
+  .memo-surface > .section-heading > .save-state {
+    margin-inline-start: auto;
+  }
+  .memo-hint {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  .preparation-goal-add {
+    justify-self: start;
+    margin-top: var(--spacing-4);
+  }
   .memo-marked {
     position: relative;
     /* 글 칸의 위 여백(12px)이 바깥으로 빠지지 않게 해서 뒤 그림과 자리를 맞춥니다. */

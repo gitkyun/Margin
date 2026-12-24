@@ -127,6 +127,9 @@
     margin-top: var(--spacing-6);
     margin-inline: var(--spacing-4);
   }
+  .record-line-live[data-paused] {
+    background: var(--text-tertiary);
+  }
   .record-line-dot {
     background: var(--brand);
   }
@@ -198,10 +201,15 @@
     line-height: var(--typography-body2-lineHeight);
   }
   .record-list-empty-box {
+    padding-inline: var(--spacing-10);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-8);
+  }
+  /* PC는 오른쪽 본문에 같은 [미팅 만들기]가 크게 있어 목록에서는 되풀이하지 않습니다(LST-04). */
+  .meetings-frame[data-canvas-flush] .record-list-empty-add {
+    display: none;
   }
   /* 줄 메뉴는 올리거나 초점이 갈 때 보입니다(04 §2.2). 터치 기기는 늘 보입니다. */
   .record-line-row {
@@ -493,6 +501,123 @@
   .meetings-next-poll a:hover {
     text-decoration: underline;
   }
+  /* 첫 미팅 시작 화면(LST-04): 큰 단추 하나, 그 아래 설명이 달린 길 셋. */
+  .meetings-next-mark {
+    display: grid;
+    place-items: center;
+    width: calc(56px * var(--ui-scale));
+    height: calc(56px * var(--ui-scale));
+    margin-bottom: var(--spacing-10);
+    border-radius: var(--radius-16);
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .meetings-next[data-look="start"] {
+    align-items: center;
+    width: 100%;
+    max-width: calc(440px * var(--ui-scale));
+    margin: auto;
+    padding-block: var(--spacing-48);
+    text-align: center;
+  }
+  .meetings-next[data-look="start"] .meetings-next-title {
+    font-size: var(--typography-title3-fontSize);
+    line-height: var(--typography-title3-lineHeight);
+    letter-spacing: var(--typography-title3-letterSpacing);
+  }
+  .meetings-next[data-look="start"] .meetings-next-summary {
+    word-break: keep-all;
+  }
+  .meetings-next[data-look="start"] .meetings-next-actions {
+    width: 100%;
+    margin-top: var(--spacing-16);
+  }
+  .meetings-next[data-look="start"] .meetings-next-actions > * {
+    flex: 1;
+  }
+  .meetings-next-ways {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: var(--spacing-24) 0 0;
+    padding: var(--spacing-8);
+    border-radius: var(--radius-16);
+    background: var(--semantic-surface-neutral-secondary);
+    list-style: none;
+    text-align: start;
+  }
+  .meetings-next-ways a {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-12);
+    border-radius: var(--radius-12);
+    color: var(--text-tertiary);
+    text-decoration: none;
+    transition: background-color var(--motion-duration-micro) ease-out;
+  }
+  .meetings-next-ways a:hover {
+    background: var(--hover-fill);
+  }
+  .meetings-next-way-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(40px * var(--ui-scale));
+    height: calc(40px * var(--ui-scale));
+    border-radius: var(--radius-12);
+    background: var(--segment-selected-fill);
+    color: var(--text-secondary);
+  }
+  .meetings-next-way-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .meetings-next-way-text strong {
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+    font-weight: 600;
+  }
+  .meetings-next-way-text small {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .meetings-next[data-look="start"] .meetings-next-poll {
+    width: 100%;
+  }
+  /* 다음 미팅에 가져갈 것 세 줄(LST-03) */
+  .meetings-next-prep {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: var(--spacing-16) 0 0;
+    padding: var(--spacing-8) var(--spacing-20);
+    border-radius: var(--radius-16);
+    background: var(--semantic-surface-neutral-secondary);
+    list-style: none;
+    text-align: start;
+  }
+  .meetings-next-prep li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    padding-block: var(--spacing-10);
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .meetings-next-prep li > strong {
+    margin-inline-start: auto;
+    color: var(--text);
+    font-weight: 600;
+  }
   /* 미팅 탭 본문(D26): 고른 탭의 본문만 그립니다. */
   .meeting-tab-panel {
     display: flex;
@@ -514,6 +639,9 @@
   .prepare-row > .student-question-row {
     flex: 1;
     min-width: 0;
+  }
+  .prepare-row > :first-child:not(.student-simple-row, .student-question-row) {
+    margin-inline-start: calc(-1 * var(--spacing-4) + 1px);
   }
   /* 준비 목록 행(T16·T20): 행마다 선을 긋지 않고 제목 14/20 500 + 보조 13. 포인터를 올린 행 하나만 칠합니다. */
   .meeting-preparation :is(.student-simple-row, .student-question-row) {

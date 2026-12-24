@@ -56,9 +56,39 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
 
   if (!next) {
     const hasRecords = allMeetings.length > 0;
+    // 큰 단추는 하나, 나머지 길은 무엇을 하는 곳인지 한 줄씩 적은 목록으로 둬요(LST-04).
+    const ways: { to: string; icon: string; title: string; note: string }[] = [
+      {
+        to: `${base}/meetings?new=1&intent=record`,
+        icon: "mic",
+        title: t("녹음 시작"),
+        note: t("녹음하면 글로 옮겨 적어요"),
+      },
+      {
+        to: `${base}/meetings?new=written`,
+        icon: "file",
+        title: t("서면 피드백 붙여넣기"),
+        note: t("메일이나 카톡으로 받은 의견을 붙여 넣어요"),
+      },
+      {
+        to: `${base}/meetings?type=poll&new=poll`,
+        icon: "clock",
+        title: t("시간 조율"),
+        note: t("가능한 시간을 보내고 함께 정해요"),
+      },
+    ];
     return (
-      <section className="meetings-next" aria-labelledby="meetings-next-heading">
-        <h2 id="meetings-next-heading">{t("다음 미팅")}</h2>
+      <section
+        className="meetings-next"
+        aria-labelledby="meetings-next-heading"
+        data-look="start"
+      >
+        <h2 id="meetings-next-heading" className="sr-only">
+          {t("다음 미팅")}
+        </h2>
+        <span className="meetings-next-mark" aria-hidden>
+          <Icon name="calendar" variant="fill" size={26} />
+        </span>
         <p className="meetings-next-title">
           {hasRecords
             ? t("다음 미팅이 아직 없어요")
@@ -67,35 +97,29 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
         <p className="meetings-next-summary">
           {hasRecords
             ? t("새 미팅을 잡거나 지난 기록을 열어 보세요.")
-            : t("미팅을 준비하거나 녹음과 서면 피드백을 남길 수 있어요.")}
+            : t("날짜와 목표를 적어 두면 미팅 전에 준비할 것을 모아 드려요.")}
         </p>
         <div className="meetings-next-actions">
           <Button asChild>
             <Link to={`${base}/meetings?new=1`}>{t("미팅 만들기")}</Link>
           </Button>
-          <Button variant="outline" asChild>
-            <Link to={`${base}/meetings?type=poll&new=poll`}>
-              <Icon name="clock" variant="fill" size={15} />
-              {t("시간 조율")}
-            </Link>
-          </Button>
-          {!hasRecords && (
-            <>
-              <Button variant="ghost" asChild>
-                <Link to={`${base}/meetings?new=1&intent=record`}>
-                  <Icon name="mic" variant="fill" size={15} />
-                  {t("녹음 시작")}
-                </Link>
-              </Button>
-              <Button variant="ghost" asChild>
-                <Link to={`${base}/meetings?new=written`}>
-                  <Icon name="file" variant="fill" size={15} />
-                  {t("서면 피드백 붙여넣기")}
-                </Link>
-              </Button>
-            </>
-          )}
         </div>
+        <ul className="meetings-next-ways">
+          {ways.map((way) => (
+            <li key={way.to}>
+              <Link to={way.to}>
+                <span className="meetings-next-way-icon" aria-hidden>
+                  <Icon name={way.icon} variant="fill" size={20} />
+                </span>
+                <span className="meetings-next-way-text">
+                  <strong>{way.title}</strong>
+                  <small>{way.note}</small>
+                </span>
+                <Icon name="chevron-right" size={16} />
+              </Link>
+            </li>
+          ))}
+        </ul>
         {activePoll && (
           <div className="meetings-next-poll">
             <Icon name="clock" size={15} />
@@ -126,6 +150,26 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
     (q) => next.questionIds.includes(q.id) && !q.archivedAt,
   ).length;
   const goalLine = goalFirstLine(next.goal);
+  // 준비할 것 세 가지를 늘 같은 자리에 적어, 비어 있는 칸도 한눈에 보여요(LST-03).
+  const prep: { icon: string; label: string; value: string }[] = [
+    {
+      icon: "tasks",
+      label: t("가져갈 할 일"),
+      value: tasks.length
+        ? t("{done}/{total} 끝냄", { done, total: tasks.length })
+        : t("없음"),
+    },
+    {
+      icon: "file",
+      label: t("보여 줄 글과 자료"),
+      value: versions ? t("{count}개", { count: versions }) : t("없음"),
+    },
+    {
+      icon: "help",
+      label: t("물어볼 질문"),
+      value: questions ? t("{count}개", { count: questions }) : t("없음"),
+    },
+  ];
   const summary = [
     tasks.length
       ? t("가져갈 할 일 {done}/{total} 끝냄", { done, total: tasks.length })
@@ -194,6 +238,16 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
                 <dd>{questions}</dd>
               </div>
             </dl>
+          ) : look === 1 && summary.length > 0 ? (
+            <ul className="meetings-next-prep">
+              {prep.map((row) => (
+                <li key={row.label}>
+                  <Icon name={row.icon} variant="fill" size={18} />
+                  <span>{row.label}</span>
+                  <strong>{row.value}</strong>
+                </li>
+              ))}
+            </ul>
           ) : (
             <p className="meetings-next-summary">
               {summary.length ? summary.join(" · ") : emptyLine}
@@ -206,9 +260,6 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
           <Link to={`${base}/meetings/${next.id}?tab=prepare`}>
             {t("미팅 준비하기")}
           </Link>
-        </Button>
-        <Button variant="outline" asChild>
-          <Link to={`${base}/meetings/${next.id}`}>{t("기록 열기")}</Link>
         </Button>
       </div>
       {activePoll && (

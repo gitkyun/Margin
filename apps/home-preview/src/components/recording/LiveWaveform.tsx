@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./recording.css";
 
 /** Kokonut AIVoice 기준 기본 막대 수(48개 + 오른쪽 대기 1개). */
@@ -16,6 +16,8 @@ interface LiveWaveformProps {
   label: string;
   /** 막대 수(미니 녹음 창처럼 좁은 곳은 적게) */
   bars?: number;
+  /** 켜면 놓인 칸의 폭을 재서 막대 수를 맞춰요. 새 소리는 늘 오른쪽 끝에서 들어옵니다. */
+  fill?: boolean;
   className?: string;
 }
 
@@ -27,11 +29,25 @@ export function LiveWaveform({
   analyser,
   active,
   label,
-  bars: count = DEFAULT_BARS,
+  bars = DEFAULT_BARS,
+  fill = false,
   className = "",
 }: LiveWaveformProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [fitted, setFitted] = useState(bars);
+  const count = fill ? fitted : bars;
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!fill || !host || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.min(240, Math.ceil(entry.contentRect.width / 5));
+      if (next > 20) setFitted(next);
+    });
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [fill]);
   const rowRef = useRef<HTMLDivElement>(null);
-  const bars = useRef<(HTMLSpanElement | null)[]>([]);
+  const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const activeRef = useRef(active);
   activeRef.current = active;
   const source = useRef(analyser);
@@ -53,7 +69,7 @@ export function LiveWaveform({
     let last = performance.now();
 
     const applyScales = () => {
-      bars.current.forEach((bar, i) => {
+      barRefs.current.forEach((bar, i) => {
         if (!bar) return;
         const scale = history[i] ?? REST_LEVEL;
         bar.style.transform = `scaleY(${scale.toFixed(3)})`;
@@ -125,8 +141,10 @@ export function LiveWaveform({
 
   return (
     <div
+      ref={hostRef}
       className={`live-waveform ${className}`}
       data-compact={count <= 20 || undefined}
+      data-fill={fill || undefined}
       role="img"
       aria-label={label}
     >
@@ -135,7 +153,7 @@ export function LiveWaveform({
           <span
             key={i}
             ref={(el) => {
-              bars.current[i] = el;
+              barRefs.current[i] = el;
             }}
           />
         ))}

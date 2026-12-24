@@ -342,6 +342,7 @@
     border-radius: var(--radius-full);
     background: var(--recording-live);
   }
+  .recording-live[data-state="recording"] .recording-live-dot,
   .mini-recorder[data-state="recording"] .mini-recorder-dot {
     animation: mini-recorder-pulse 1.6s var(--motion-ease-standard) infinite;
   }
@@ -764,13 +765,18 @@
     background: var(--brand);
   }
   /* [지금 표시] 개수(04 §6.2) */
-  .record-moments,
   .mini-recorder-count {
-    color: var(--text-secondary);
+    color: var(--text);
     font-size: var(--typography-caption1-fontSize);
+    line-height: 1;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  .mini-recorder-count {
-    margin-left: 2px;
+  /* 표시 개수가 붙으면 단추가 옆으로 넓어져요. 28px 안에 두 줄로 쌓이면 막대 밖으로 나갑니다(REC-08). */
+  .mini-recorder-button:has(.mini-recorder-count) {
+    grid-auto-flow: column;
+    width: auto;
+    gap: var(--spacing-4);
+    padding-inline: var(--spacing-8);
   }
 }

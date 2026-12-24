@@ -43,6 +43,14 @@ import {
   type SyncedTranscriptSegment,
 } from "./recording/SyncedTranscript";
 import { Button } from "./ui/button";
+import { Icon } from "./icons";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 import { useConfirm } from "./ConfirmDialog";
 import { DisabledReason, StatusBadge } from "./common";
 import { Disclosure } from "./ui/disclosure";
@@ -105,8 +113,7 @@ export function SavedTranscript({
     }
   }, [draft]);
   const base = useRef<LiveTranscript | null>(null),
-    saveReasonId = useId(),
-    appendReasonId = useId();
+    saveReasonId = useId();
   const [confirmDialog, confirm] = useConfirm();
   const current = query.data,
     dirty = draft !== null && draft !== base.current?.edited_text;
@@ -246,7 +253,9 @@ export function SavedTranscript({
       });
       const text = result.answer?.trim();
       if (!text) {
-        throw new Error(t("AI가 다듬은 글을 받지 못했어요. 다시 시도해 주세요."));
+        throw new Error(
+          t("AI가 다듬은 글을 받지 못했어요. 다시 시도해 주세요."),
+        );
       }
       const saved = await saveLiveTranscript(
         {
@@ -279,9 +288,7 @@ export function SavedTranscript({
     if (existing) {
       const ok = await confirm({
         title: t("다시 받아쓸까요?"),
-        description: t(
-          "저장한 수정문을 AI 결과로 바꿔요. 원문은 남아요.",
-        ),
+        description: t("저장한 수정문을 AI 결과로 바꿔요. 원문은 남아요."),
         confirmLabel: t("다시 받아쓰기"),
       });
       if (!ok) return;
@@ -535,13 +542,6 @@ export function SavedTranscript({
     selection.clear();
     if (inside) textBox.current?.focus();
   }
-  const appendReason =
-    !!onAppend &&
-    !saving &&
-    (dirty
-      ? t("수정문을 저장하면 메모에 추가할 수 있어요.")
-      : !current.edited_text.trim() &&
-        t("받아쓴 글이 비어 있어요."));
   return (
     <Disclosure
       className="saved-transcript"
@@ -549,27 +549,23 @@ export function SavedTranscript({
       onOpenChange={setTranscriptOpen}
       summary={
         <>
-          {t("받아쓴 글")}{" "}
-          <StatusBadge tone="neutral">{t("나만 보기")}</StatusBadge>
-          <span>
+          {t("받아쓴 글")}
+          <span className="saved-transcript-count">
             {t("{count}자", {
               count: current.edited_text.length.toLocaleString(),
             })}
           </span>
+          {/* 받아쓴 글은 늘 나만 봐요. 미팅을 함께 볼 때만 다르다는 것을 알립니다(N175). */}
+          {memoShared && (
+            <StatusBadge tone="neutral">{t("나만 보기")}</StatusBadge>
+          )}
         </>
       }
     >
       <div className="transcript-content">
-        <p className="student-footnote">
-          {t(
-            "녹음을 듣고 전문용어와 빠진 말을 확인해 주세요.",
-          )}
-        </p>
         {current.warnings.length > 0 && (
           <div className="transcript-notice">
-            {t(
-              "받아쓰기가 끊긴 구간이 있는지 녹음을 듣고 확인해 주세요.",
-            )}
+            {t("받아쓰기가 끊긴 구간이 있는지 녹음을 듣고 확인해 주세요.")}
           </div>
         )}
         {draft === null ? (
@@ -631,15 +627,13 @@ export function SavedTranscript({
         {draft === null && !!value && (
           <p className="transcript-mark-hint" id={readingHintId}>
             {onPick
-              ? t(
-                  "문장을 선택해 형광펜으로 표시하거나 피드백, 결정 사항, 질문으로 남겨 보세요.",
-                )
-              : t(
-                  "글을 고르면 형광펜을 칠할 수 있어요.",
-                )}
-            {` ${t("키보드로는 위아래 화살표로 문장을 고르고, Shift를 함께 눌러 넓힌 뒤 Enter로 메뉴를 열어요. H를 누르면 형광펜을 칠해요.")}`}
-            {lostMarks &&
-              ` ${t("글을 고쳐 일부 형광펜 표시가 사라졌어요.")}`}
+              ? t("문장을 고르면 형광펜, 피드백, 할 일로 남길 수 있어요.")
+              : t("글을 고르면 형광펜을 칠할 수 있어요.")}
+            {/* 키보드 조작은 화면 읽기와 단축키 창이 알려 줍니다. 눈으로 볼 안내는 한 줄만 둬요(REC-11). */}
+            <span className="sr-only">
+              {` ${t("키보드로는 위아래 화살표로 문장을 고르고, Shift를 함께 눌러 넓힌 뒤 Enter로 메뉴를 열어요. H를 누르면 형광펜을 칠해요.")}`}
+            </span>
+            {lostMarks && ` ${t("글을 고쳐 일부 형광펜 표시가 사라졌어요.")}`}
           </p>
         )}
         {error && (
@@ -670,10 +664,7 @@ export function SavedTranscript({
             </p>
           </div>
         )}
-        <Disclosure
-          className="transcript-original"
-          summary={t("원문 보기")}
-        >
+        <Disclosure className="transcript-original" summary={t("원문 보기")}>
           {timedSegments?.length ? (
             <SyncedTranscript
               segments={timedSegments}
@@ -697,7 +688,10 @@ export function SavedTranscript({
                     {part.text}
                   </span>
                   {unsure && (
-                    <span className="sr-only"> ({t("잘못 받아썼을 수 있어요")})</span>
+                    <span className="sr-only">
+                      {" "}
+                      ({t("잘못 받아썼을 수 있어요")})
+                    </span>
                   )}
                 </p>
               );
@@ -706,46 +700,28 @@ export function SavedTranscript({
             <p>{t("받아쓰기 원문이 없어요.")}</p>
           )}
         </Disclosure>
-        <div className="button-row">
+        <div className="transcript-actions">
+          <span className="transcript-version">
+            {punctuating
+              ? t("AI로 다듬는 중")
+              : transcribing
+                ? t("받아쓰는 중")
+                : t("{date} 수정", {
+                    date: formatDateTime(current.updated_at),
+                  })}
+          </span>
           {draft === null ? (
-            <>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={transcribing || punctuating}
-                onClick={() => {
-                  base.current = current;
-                  setDraft(current.edited_text);
-                }}
-              >
-                {t("글 수정")}
-              </Button>
-              {mode === "connected" && (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={
-                      transcribing || punctuating || !current.edited_text.trim()
-                    }
-                    title={t(
-                      "AI가 용어와 문장 부호를 다듬고 화자를 구분해요.",
-                    )}
-                    onClick={() => void punctuateWithAI(current)}
-                  >
-                    {punctuating ? t("AI로 다듬는 중") : t("AI 다듬기")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={transcribing || punctuating}
-                    onClick={() => void transcribeWithAI(current)}
-                  >
-                    {transcribing ? t("받아쓰는 중") : t("다시 받아쓰기")}
-                  </Button>
-                </>
-              )}
-            </>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={transcribing || punctuating}
+              onClick={() => {
+                base.current = current;
+                setDraft(current.edited_text);
+              }}
+            >
+              {t("글 수정")}
+            </Button>
           ) : (
             <>
               <Button
@@ -770,40 +746,57 @@ export function SavedTranscript({
               </Button>
             </>
           )}
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => downloadTranscript(value, recording.title)}
-          >
-            {t("TXT 내려받기")}
-          </Button>
-          {onAppend && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={dirty || !current.edited_text.trim() || saving}
-              aria-describedby={appendReason ? appendReasonId : undefined}
-              onClick={() => setAppend(true)}
-            >
-              {t("미팅 메모에 추가")}
-            </Button>
-          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                disabled={saving || transcribing || punctuating}
+                aria-label={t("받아쓴 글 메뉴")}
+              >
+                <Icon name="more" size={18} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {draft === null && mode === "connected" && (
+                <>
+                  {!!current.edited_text.trim() && (
+                    <DropdownMenuItem
+                      onSelect={() => void punctuateWithAI(current)}
+                    >
+                      <Icon name="sparkles" size={16} />
+                      {t("AI 다듬기")}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem
+                    onSelect={() => void transcribeWithAI(current)}
+                  >
+                    <Icon name="mic" size={16} />
+                    {t("다시 받아쓰기")}
+                  </DropdownMenuItem>
+                </>
+              )}
+              {onAppend && !dirty && !!current.edited_text.trim() && (
+                <DropdownMenuItem onSelect={() => setAppend(true)}>
+                  <Icon name="plus" size={16} />
+                  {t("미팅 메모에 추가")}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem
+                onSelect={() => downloadTranscript(value, recording.title)}
+              >
+                <Icon name="download" size={16} />
+                {t("TXT 내려받기")}
+              </DropdownMenuItem>
+              {draft === null && mode === "connected" && (
+                <DropdownMenuLabel>
+                  {t("AI 받아쓰기는 음성을, AI 다듬기는 글과 음성을 보내요.")}
+                </DropdownMenuLabel>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         <DisabledReason id={saveReasonId} reason={saveReason} />
-        <DisabledReason id={appendReasonId} reason={appendReason} />
-        {mode === "connected" && (
-          <p className="student-footnote">
-            {t(
-              "AI 받아쓰기는 음성을 보내요. AI 다듬기는 글을 보내고, 음성도 함께 보낼 수 있어요.",
-            )}
-          </p>
-        )}
-        <small className="student-footnote">
-          {t("수정본 v{revision} · {date}", {
-            revision: current.revision,
-            date: formatDateTime(current.updated_at),
-          })}
-        </small>
       </div>
       <Dialog open={append} onOpenChange={setAppend}>
         <DialogContent className="rms-dialog">
@@ -811,12 +804,8 @@ export function SavedTranscript({
             <DialogTitle>{t("받아쓴 글을 메모에 추가할까요?")}</DialogTitle>
             <DialogDescription>
               {memoShared
-                ? t(
-                    "메모에 넣으면 공동연구자도 이 글을 볼 수 있어요.",
-                  )
-                : t(
-                    "메모 끝에 받아쓴 글을 붙여요.",
-                  )}
+                ? t("메모에 넣으면 공동연구자도 이 글을 볼 수 있어요.")
+                : t("메모 끝에 받아쓴 글을 붙여요.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

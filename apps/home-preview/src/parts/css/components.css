@@ -75,7 +75,20 @@
   background: var(--surface);
 }
 
+/* 미팅 머리의 공개 범위는 이름·날짜와 같은 줄의 보조 고르기입니다. 회색 면 없이 두고 올렸을 때만 칠합니다(L01). */
+:root[data-p-input] .record-head-actions .rms-choice:not(:focus-within, [aria-expanded="true"]) {
+  background: transparent;
+  color: var(--text-secondary);
+}
+:root[data-p-input] .record-head-actions .rms-choice:not(:focus-within, [aria-expanded="true"]):hover {
+  background: var(--hover-fill);
+}
+
 /* ── 체크 칸(checkbox) · Montage Checkbox ───────────────────────── */
+/* 회색 상자 안의 체크 칸: 종이색 바탕은 어두운 화면에서 검은 네모로 보여, 상자 위에 얹는 밝은 칠을 씁니다(N113). */
+.recording-consent [data-component="checkbox"][aria-checked="false"] [data-role="checkbox-icon-wrapper"] {
+  background-color: var(--segment-selected-fill);
+}
 
 /* ── 더보기 메뉴(menu) · Montage Menu 목록 ──────────────────────── */
 :root[data-p-menu="2"] [role="menu"] > [role="menuitem"] {
@@ -139,6 +152,16 @@
 :root[data-p-input="2"] .rms-choice [data-role="select-values"] {
   display: grid;
   align-items: center;
+}
+/* 화살표는 글자와 같은 가운데 줄에 맞춥니다. 원본은 위에 붙어 작은 칸에서 2px 높아 보입니다. */
+:root[data-p-input] .rms-choice [data-role="select-values"] ~ * {
+  align-self: center;
+}
+/* 앞에 그림이 있는 고르기 칸(공개 범위)은 그림과 글자를 한 줄에 둡니다. */
+:root[data-p-input] .rms-choice [data-role="select-values"]:has(> svg) {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-6);
 }
 
 @layer variants {

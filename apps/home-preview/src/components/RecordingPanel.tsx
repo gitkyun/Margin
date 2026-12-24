@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useWorkspace } from "@/lib/workspace";
 import { privateBlob, uploadPrivate } from "@/lib/experience";
+import { friendlyError } from "@/lib/supabase";
 import { executeAI } from "@/lib/repository";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import { recordBase, type Recording } from "@/lib/domain";
@@ -13,7 +14,7 @@ import { isUncertain } from "@/lib/recording-timeline";
 import { Icon } from "./icons";
 import { Button } from "./ui/button";
 import { VisibilityField } from "./experience";
-import { StatusBadge, useDisabledReason } from "./common";
+import { SectionCount, useDisabledReason } from "./common";
 import { useConfirm } from "./ConfirmDialog";
 import { SavedTranscript, type TranscriptPick } from "./SavedTranscript";
 import {
@@ -27,6 +28,7 @@ import {
   saveRecordingConsent,
   useRecordingConsent,
 } from "@/lib/recording-consent";
+import "./recording/recording-panel.css";
 import { LiveWaveform } from "./recording/LiveWaveform";
 import { RecordingAudioPlayer } from "./recording/RecordingAudioPlayer";
 import { RecordingAlert } from "./recording/RecordingAlert";
@@ -35,10 +37,17 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogBody,
   DialogFooter,
 } from "./ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import { Input } from "./ui/input";
+import { Switch } from "./ui/switch";
 import { Checkbox, ProgressIndicator } from "@montage-ui/core";
 import { HiddenFileInput } from "@/components/ui/file-upload";
 
@@ -167,10 +176,12 @@ function RecordingPanelView({
   autoStart = false,
   onAutoStarted,
 }: RecordingPanelProps) {
-  const { data, user, mode, save } = useWorkspace();
+  const { data, user, mode, save, remove } = useWorkspace();
   const recorder = useRecorder();
   const savedConsent = useRecordingConsent();
   const [confirmDialog, confirm] = useConfirm();
+  const [renaming, setRenaming] = useState<Recording | null>(null);
+  const [renameTitle, setRenameTitle] = useState("");
   const [consent, setConsent] = useState(false),
     [agree, setAgree] = useState(false),
     [punctuating, setPunctuating] = useState(false),
@@ -395,8 +406,7 @@ function RecordingPanelView({
         await uploadPrivate(uploadFile, storagePath, mode);
         uploaded = true;
       }
-      const title =
-        file.name.replace(/\.[^.]+$/, "").trim() || t("올린 녹음");
+      const title = file.name.replace(/\.[^.]+$/, "").trim() || t("올린 녹음");
       const nextRecording: Recording = {
         ...base,
         meetingId,
@@ -414,9 +424,7 @@ function RecordingPanelView({
       setUploadError("");
       toast.success(
         file.size > 25 * 1024 * 1024
-          ? t(
-              "파일을 올렸어요. AI 받아쓰기는 25MB 이하 파일만 지원해요.",
-            )
+          ? t("파일을 올렸어요. AI 받아쓰기는 25MB 이하 파일만 지원해요.")
           : t("파일을 올렸어요. ‘AI 받아쓰기’를 눌러 받아쓸 수 있어요."),
       );
     } catch {
@@ -449,12 +457,8 @@ function RecordingPanelView({
             : t("음성 공유를 중지할까요?"),
         description:
           nextVisibility === "shared"
-            ? t(
-                "공동연구자는 음성만 들을 수 있어요. 받아쓴 글은 나만 봐요.",
-              )
-            : t(
-                "공동연구자가 더 이상 녹음을 들을 수 없어요.",
-              ),
+            ? t("공동연구자는 음성만 들을 수 있어요. 받아쓴 글은 나만 봐요.")
+            : t("공동연구자가 더 이상 녹음을 들을 수 없어요."),
         confirmLabel:
           nextVisibility === "shared" ? t("음성 공유") : t("음성 공유 중지"),
       });
@@ -486,6 +490,46 @@ function RecordingPanelView({
     }
   }
 
+  /** 저장한 녹음의 이름을 바꿉니다. 받아쓴 글과 음성은 그대로예요. */
+  function beginRename(r: Recording) {
+    setRenaming(r);
+    setRenameTitle(r.title);
+  }
+  async function storeRename(event: React.FormEvent) {
+    event.preventDefault();
+    if (!renaming) return;
+    const title = renameTitle.trim();
+    if (!title || title === renaming.title) {
+      setRenaming(null);
+      return;
+    }
+    try {
+      await save("recordings", { ...renaming, title });
+      setRenaming(null);
+      toast.success(t("이름을 바꿨어요."));
+    } catch (error) {
+      toast.error(friendlyError(error));
+    }
+  }
+  /** 미팅 기록의 '보관'과 같아요. 바로 숨기고 6초 동안 되돌릴 수 있습니다. */
+  async function archiveRecording(r: Recording) {
+    try {
+      await remove("recordings", r.id);
+      toast.success(t("보관했어요."), {
+        duration: 6000,
+        action: {
+          label: t("되돌리기"),
+          onClick: () =>
+            void save("recordings", { ...r, archivedAt: undefined }).catch(
+              (error) => toast.error(friendlyError(error)),
+            ),
+        },
+      });
+    } catch (error) {
+      toast.error(friendlyError(error));
+    }
+  }
+
   async function loadAudioUrl(r: Recording): Promise<string> {
     const cached = playbackUrls.current.get(r.id);
     if (cached) return cached;
@@ -499,18 +543,68 @@ function RecordingPanelView({
   const otherMeeting = elsewhere
     ? data.meetings.find((m) => m.id === recorder.session?.meetingId)
     : undefined;
+  const meetingStatus = data.meetings.find((m) => m.id === meetingId)?.status;
+  const saved = data.recordings.filter(
+    (r) => r.meetingId === meetingId && !r.archivedAt,
+  );
+  // 아직 녹음이 없고 끝나지 않은 미팅에서는 '녹음 시작'이 이 화면의 주 행동이라 크게 보여요(REC-01·13).
+  // 녹음이 있거나 끝난 미팅에서는 제목 줄의 작은 단추로 물러나고(MTG-03), 취소한 미팅에는 두지 않아요.
+  const closed = meetingStatus === "recorded" || meetingStatus === "cancelled";
+  const hero = state === "idle" && !elsewhere && !saved.length && !closed;
+  const view =
+    state === "idle"
+      ? hero
+        ? "start"
+        : "list"
+      : state === "review" || state === "uploading"
+        ? "review"
+        : "live";
+  const liveLabel =
+    state === "recording"
+      ? t("녹음 중")
+      : state === "paused"
+        ? t("일시정지")
+        : state === "finishing"
+          ? t("마무리 중")
+          : t("마이크 연결 중");
   return (
-    <section className="recording-panel" ref={panel}>
-      <div className="section-heading">
-        <h3>
-          <Icon name="mic" size={18} /> {t("녹음과 받아쓴 글")}
-        </h3>
-        {liveCapture && (
-          <StatusBadge tone={state === "recording" ? "negative" : "neutral"}>
-            {state === "recording" ? t("녹음 중") : state === "paused" ? t("일시정지") : t("마무리 중")}
-          </StatusBadge>
-        )}
-      </div>
+    <section
+      id="meeting-recording"
+      className="recording-panel"
+      data-view={view}
+      ref={panel}
+    >
+      {view === "start" ? (
+        <div className="recording-hero">
+          <span className="recording-hero-icon" aria-hidden="true">
+            <Icon name="mic" variant="fill" size={28} />
+          </span>
+          <div className="recording-hero-copy">
+            <h3>{t("녹음하면 글로 옮겨 적어요")}</h3>
+            <p>
+              {speechSupported
+                ? t("받아쓴 글은 나만 볼 수 있어요.")
+                : t("이 브라우저에서는 음성만 녹음할 수 있어요.")}
+            </p>
+          </div>
+        </div>
+      ) : view === "review" ? (
+        <div className="recording-review-head">
+          <h3>{t("저장하기 전에 확인해 주세요")}</h3>
+          <p>{t("녹음을 듣고 틀린 말을 고쳐 주세요. 원문도 함께 저장돼요.")}</p>
+        </div>
+      ) : (
+        <div
+          className={
+            view === "live" ? "section-heading sr-only" : "section-heading"
+          }
+        >
+          <h3>
+            {t("녹음과 받아쓴 글")}
+            {saved.length > 1 && <SectionCount value={saved.length} />}
+          </h3>
+        </div>
+      )}
       {mine && recorder.error && (
         <div className="recording-error" role="alert">
           <p className="rms-error">{recorder.error}</p>
@@ -573,7 +667,10 @@ function RecordingPanelView({
             )}
           </div>
         ) : (
-          <div className="recording-start">
+          <div
+            className="recording-start"
+            hidden={meetingStatus === "cancelled" || undefined}
+          >
             <div className="recording-start-actions">
               <HiddenFileInput
                 ref={audioFileInput}
@@ -583,18 +680,21 @@ function RecordingPanelView({
               />
               <Button
                 variant="ghost"
+                size={hero ? "default" : "sm"}
                 disabled={uploadingAudio || failedUpload?.uploaded}
                 onClick={() => audioFileInput.current?.click()}
               >
-                <Icon name="upload" size={16} />{" "}
+                {!hero && <Icon name="upload" size={16} />}
                 {uploadingAudio ? t("올리는 중") : t("음성 파일 올리기")}
               </Button>
               <Button
-                variant="outline"
+                variant={hero ? "default" : "outline"}
+                size={hero ? "default" : "sm"}
                 disabled={uploadingAudio || failedUpload?.uploaded}
                 onClick={requestStart}
               >
-                <Icon name="mic" size={17} /> {t("녹음 시작")}
+                <Icon name="mic" variant="fill" size={16} />
+                {t("녹음 시작")}
               </Button>
             </div>
             {savedConsent.at && speechSupported && (
@@ -619,7 +719,9 @@ function RecordingPanelView({
                         void handleAudioUpload(failedUpload.file, failedUpload)
                       }
                     >
-                      {failedUpload.uploaded ? t("다시 등록") : t("다시 올리기")}
+                      {failedUpload.uploaded
+                        ? t("다시 등록")
+                        : t("다시 올리기")}
                     </Button>
                   )}
                   <Button
@@ -637,24 +739,30 @@ function RecordingPanelView({
         )
       ) : (
         <>
-          <div
-            className="recording-wave"
-            data-paused={state !== "recording" || undefined}
-          >
-            {liveCapture || state === "starting" ? (
-              <LiveWaveform
-                analyser={recorder.analyser}
-                active={state === "recording"}
-                label={t("마이크 입력 파형")}
-              />
-            ) : (
-              <span className="grow" />
-            )}
-            <strong>{durationText(seconds)}</strong>
-          </div>
-          {liveCapture || state === "starting" ? (
-            <>
-              <div className="button-row">
+          {view === "live" && (
+            <div className="recording-live" data-state={state}>
+              {/* 시간이 가장 중요한 정보라 크게, 소리 물결은 남는 폭을 다 씁니다(N122·N123). */}
+              <div className="recording-live-top">
+                <span className="recording-live-clock">
+                  <span className="recording-live-dot" aria-hidden="true" />
+                  <strong>{durationText(seconds)}</strong>
+                </span>
+                <LiveWaveform
+                  analyser={recorder.analyser}
+                  active={state === "recording"}
+                  label={t("마이크 입력 파형")}
+                  fill
+                />
+                <span
+                  className={
+                    state === "recording" ? "sr-only" : "recording-live-state"
+                  }
+                  role="status"
+                >
+                  {liveLabel}
+                </span>
+              </div>
+              <div className="recording-live-actions">
                 <Button
                   variant="outline"
                   disabled={busy}
@@ -676,7 +784,10 @@ function RecordingPanelView({
                   {t("지금 표시")}
                   {recorder.moments > 0 && (
                     <span className="record-moments" aria-live="polite">
-                      {t("표시 {count}개", { count: recorder.moments })}
+                      <span className="sr-only">
+                        {t("표시 {count}개", { count: recorder.moments })}
+                      </span>
+                      <span aria-hidden="true">{recorder.moments}</span>
                     </span>
                   )}
                 </Button>
@@ -686,14 +797,20 @@ function RecordingPanelView({
                     {t("취소")}
                   </Button>
                 )}
-                <Button disabled={busy} onClick={recorder.stop}>
-                  {state === "starting"
-                    ? t("마이크 연결 중")
-                    : state === "finishing"
-                      ? t("마지막 문장 확인 중")
-                      : t("녹음 마치기")}
+                <Button
+                  className="recording-live-stop"
+                  disabled={busy}
+                  onClick={recorder.stop}
+                >
+                  {state === "finishing"
+                    ? t("마지막 문장 확인 중")
+                    : t("녹음 마치기")}
                 </Button>
               </div>
+            </div>
+          )}
+          {view === "live" ? (
+            <>
               <div className="live-transcript">
                 <div className="section-heading">
                   <h4>{t("실시간 받아쓰기")}</h4>
@@ -703,7 +820,8 @@ function RecordingPanelView({
                       : speech.state === "error"
                         ? t("받아쓰기 중단")
                         : state === "paused"
-                          ? t("일시정지")
+                          ? // 멈춘 것은 바로 위 녹음 칸이 알려 줘요. 같은 말을 두 번 적지 않습니다.
+                            ""
                           : state === "finishing"
                             ? t("마무리 중")
                             : speech.state === "listening"
@@ -729,7 +847,9 @@ function RecordingPanelView({
                         >
                           <span
                             className={unsure ? "speech-uncertain" : undefined}
-                            title={unsure ? t("잘못 받아썼을 수 있어요") : undefined}
+                            title={
+                              unsure ? t("잘못 받아썼을 수 있어요") : undefined
+                            }
                           >
                             {part.text}
                           </span>
@@ -822,11 +942,6 @@ function RecordingPanelView({
                   </p>
                 )}
               </div>
-              <p className="student-footnote">
-                {t(
-                  "녹음을 듣고 틀린 말을 고쳐 주세요. 원문도 함께 저장돼요.",
-                )}
-              </p>
               {speech.segments.some((p) => !p.final) && (
                 <p className="transcript-notice">
                   {t(
@@ -848,15 +963,17 @@ function RecordingPanelView({
                   )}
                 </p>
               )}
-              <VisibilityField
-                value={recorder.visibility}
-                onChange={recorder.setVisibility}
-              />
-              <p className="student-footnote">
-                {t(
-                  "음성을 공유해도 받아쓴 글은 나만 봐요.",
-                )}
-              </p>
+              <div className="recording-review-share">
+                <div>
+                  <strong>{t("음성 공개 범위")}</strong>
+                  <small>{t("음성을 공유해도 받아쓴 글은 나만 봐요.")}</small>
+                </div>
+                <VisibilityField
+                  compact
+                  value={recorder.visibility}
+                  onChange={recorder.setVisibility}
+                />
+              </div>
               {(state === "uploading" ||
                 recorder.saveSteps.audio === "failed" ||
                 recorder.saveSteps.transcript === "failed") && (
@@ -869,7 +986,8 @@ function RecordingPanelView({
                   sx={{ height: "4px", borderRadius: "999px" }}
                 />
               )}
-              <div className="button-row">
+              {/* 받아쓴 글이 길어도 '녹음 저장'이 늘 보이게 아래에 붙여 둡니다(REC-02). */}
+              <div className="recording-review-bar">
                 <Button
                   variant="ghost"
                   disabled={state === "uploading" || punctuating}
@@ -878,14 +996,16 @@ function RecordingPanelView({
                   {t("버리기")}
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   disabled={!transcript.trim()}
                   aria-describedby={downloadReason.describedBy}
                   onClick={() => downloadTranscript(transcript, t("미팅 녹음"))}
                 >
+                  <Icon name="download" size={16} />
                   {t("TXT로 받기")}
                 </Button>
                 <Button
+                  className="recording-review-save"
                   disabled={
                     state === "uploading" || punctuating || !recorder.hasAudio
                   }
@@ -905,133 +1025,172 @@ function RecordingPanelView({
           )}
         </>
       )}
-      {data.recordings
-        .filter((r) => r.meetingId === meetingId && !r.archivedAt)
-        .map((r) => (
-          <div key={r.id} className="recording-entry">
-            <div className="saved-recording">
-              <div className="saved-recording-head">
-                <div className="saved-recording-meta">
-                  <span className="saved-recording-icon" aria-hidden="true">
-                    <Icon name="mic" size={16} />
-                  </span>
-                  <div className="saved-recording-title">
-                    <strong>{r.title}</strong>
-                    <small>
-                      {durationText(r.duration)} ·{" "}
-                      {r.visibility === "shared"
-                        ? t("음성 공유 중")
-                        : t("음성 나만 보기")}
-                    </small>
-                  </div>
-                </div>
-                {r.createdBy === user.id && (
-                  <div className="saved-recording-actions">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={togglingVisibilityId === r.id}
-                      onClick={() => void toggleAudioVisibility(r)}
-                    >
-                      {togglingVisibilityId === r.id
-                        ? t("변경 중")
-                        : r.visibility === "shared"
-                          ? t("음성 공유 중지")
-                          : t("음성 공유")}
-                    </Button>
-                  </div>
+      {saved.map((r) => (
+        <div key={r.id} className="recording-entry">
+          <div className="saved-recording">
+            <div className="saved-recording-head">
+              <div className="saved-recording-title">
+                <strong>{r.title}</strong>
+                {/* 길이는 재생 막대에 있고, 나만 보기는 기본값이라 공유 중일 때만 적어요(N175). */}
+                {r.visibility === "shared" && (
+                  <small>{t("음성 공유 중")}</small>
                 )}
               </div>
-              {visibilityErrors[r.id] && (
-                <div className="transcript-notice" role="alert">
-                  <p className="rms-error">{visibilityErrors[r.id]}</p>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={togglingVisibilityId === r.id}
-                    onClick={() => void toggleAudioVisibility(r, true)}
-                  >
-                    {t("다시 시도")}
-                  </Button>
+              {r.createdBy === user.id && (
+                <div className="saved-recording-actions">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger>
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        disabled={togglingVisibilityId === r.id}
+                        aria-label={t("{title} 메뉴", { title: r.title })}
+                      >
+                        <Icon name="more" size={18} />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onSelect={() => void toggleAudioVisibility(r)}
+                      >
+                        <Icon
+                          name={r.visibility === "shared" ? "lock" : "users"}
+                          size={16}
+                        />
+                        {r.visibility === "shared"
+                          ? t("음성 공유 중지")
+                          : t("음성 공유")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => beginRename(r)}>
+                        <Icon name="edit" size={16} />
+                        {t("이름 바꾸기")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onSelect={() => void archiveRecording(r)}
+                      >
+                        <Icon name="archive" size={16} />
+                        {t("보관")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               )}
-              <RecordingAudioPlayer
-                audioId={`audio-${r.id}`}
-                initialDuration={r.duration}
-                label={r.title}
-                fileName={r.fileName}
-                onLoadSrc={() => loadAudioUrl(r)}
-              />
             </div>
-            {r.createdBy === user.id && (
-              <SavedTranscript
-                recording={r}
-                defaultOpen={openTranscript}
-                memoShared={
-                  data.meetings.find((m) => m.id === meetingId)?.visibility ===
-                  "shared"
-                }
-                onAppend={onAppend}
-                onPick={onPick}
-              />
+            {visibilityErrors[r.id] && (
+              <div className="transcript-notice" role="alert">
+                <p className="rms-error">{visibilityErrors[r.id]}</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={togglingVisibilityId === r.id}
+                  onClick={() => void toggleAudioVisibility(r, true)}
+                >
+                  {t("다시 시도")}
+                </Button>
+              </div>
             )}
+            <RecordingAudioPlayer
+              audioId={`audio-${r.id}`}
+              initialDuration={r.duration}
+              label={r.title}
+              fileName={r.fileName}
+              onLoadSrc={() => loadAudioUrl(r)}
+            />
           </div>
-        ))}
+          {r.createdBy === user.id && (
+            <SavedTranscript
+              recording={r}
+              defaultOpen={openTranscript}
+              memoShared={
+                data.meetings.find((m) => m.id === meetingId)?.visibility ===
+                "shared"
+              }
+              onAppend={onAppend}
+              onPick={onPick}
+            />
+          )}
+        </div>
+      ))}
       {confirmDialog}
+      <Dialog
+        open={!!renaming}
+        onOpenChange={(open) => {
+          if (!open) setRenaming(null);
+        }}
+      >
+        <DialogContent className="rms-dialog" showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>{t("녹음 이름 바꾸기")}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={storeRename}>
+            <DialogBody>
+              <Input
+                autoFocus
+                value={renameTitle}
+                maxLength={200}
+                aria-label={t("녹음 이름")}
+                onChange={(event) => setRenameTitle(event.target.value)}
+              />
+            </DialogBody>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setRenaming(null)}
+              >
+                {t("취소")}
+              </Button>
+              <Button type="submit">{t("저장")}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
       <Dialog open={consent} onOpenChange={setConsent}>
-        <DialogContent className="rms-dialog">
+        <DialogContent className="rms-dialog" showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("녹음을 시작할까요?")}</DialogTitle>
-            <DialogDescription>
-              {t("녹음 전에 참석자에게 알리고 동의를 받아 주세요.")}
-            </DialogDescription>
           </DialogHeader>
           <DialogBody>
-            {speechSupported && (
-              <p className="student-footnote">
-                {t(
-                  "실시간 받아쓰기를 켜면 음성이 브라우저 제공업체의 음성 인식 서버로 전송될 수 있어요. 인터넷 연결이 필요해요.",
-                )}
-              </p>
-            )}
-            <p className="student-footnote">
-              {t(
-                "녹음은 2시간이 되면 자동으로 멈춰요. 파일이 500MB를 넘으면 저장할 수 없어요.",
-              )}
-            </p>
-            <label className="student-choice-row">
-              <Checkbox
-                checked={liveText && speechSupported}
-                disabled={!speechSupported}
-                aria-describedby={speechSupported ? undefined : speechNoticeId}
-                onCheckedChange={(next) => setLiveText(next)}
-              />
-              {t("실시간 받아쓰기 켜기")}
-            </label>
-            {!speechSupported && (
-              <p id={speechNoticeId} className="transcript-notice">
-                {t(
-                  "이 브라우저에서는 음성만 녹음할 수 있어요.",
-                )}
-              </p>
-            )}
-            <label className="student-choice-row">
+            {/* 꼭 필요한 확인은 동의 하나라 가장 크게 둡니다(REC-03). */}
+            <label
+              className="recording-consent"
+              data-checked={agree || undefined}
+            >
               <Checkbox
                 checked={agree}
                 onCheckedChange={(next) => setAgree(next)}
               />
-              {liveText && speechSupported
-                ? t("참석자에게 녹음과 받아쓰기를 알리고 동의를 받았어요.")
-                : t("참석자에게 녹음을 알리고 동의를 받았어요.")}
+              <span>
+                {liveText && speechSupported
+                  ? t("참석자에게 녹음과 받아쓰기를 알리고 동의를 받았어요.")
+                  : t("참석자에게 녹음을 알리고 동의를 받았어요.")}
+              </span>
             </label>
-            {agreeReason.node}
-            {recorder.scope === "app" && (
-              <p className="student-footnote">
-                {t(
-                  "다른 화면에서도 녹음은 이어져요. 녹음 막대에서 녹음을 마치거나 미팅으로 돌아올 수 있어요.",
-                )}
-              </p>
-            )}
+            <label className="recording-option">
+              <span>
+                <strong>{t("실시간 받아쓰기")}</strong>
+                <small id={speechNoticeId}>
+                  {speechSupported
+                    ? t("음성이 브라우저의 음성 인식 서버로 전송될 수 있어요.")
+                    : t("이 브라우저에서는 음성만 녹음할 수 있어요.")}
+                </small>
+              </span>
+              <Switch
+                checked={liveText && speechSupported}
+                disabled={!speechSupported}
+                aria-describedby={speechNoticeId}
+                onCheckedChange={(next) => setLiveText(next)}
+              />
+            </label>
+            <p className="recording-limit">
+              {recorder.scope === "app"
+                ? t(
+                    "최대 2시간, 500MB까지 녹음돼요. 다른 화면으로 가도 이어져요.",
+                  )
+                : t("최대 2시간, 500MB까지 녹음돼요.")}
+            </p>
+            {/* 바로 위 동의 칸이 이유를 말해 주므로 화면 읽기용으로만 남깁니다. */}
+            <div className="sr-only">{agreeReason.node}</div>
           </DialogBody>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConsent(false)}>
