@@ -191,18 +191,22 @@ for (const profile of [
       await expect(page.locator(".ia-panel-frame[data-layer]")).toBeVisible();
     }
 
-    // 1. `/` 목록에 두 바로가기가 이름·설명과 함께 보인다.
+    // 1. `/` 목록에 두 바로가기가 이름으로 보이고, 설명은 낭독과 아래 한 줄이 맡는다.
     await composerInput(page).fill("/");
     const paperOption = page.getByRole("option", { name: /^논문 찾기/ });
     const citationOption = page.getByRole("option", { name: /^인용 점검/ });
     await paperOption.scrollIntoViewIfNeeded();
     await expect(paperOption).toBeVisible();
-    await expect(paperOption).toContainText(
+    await expect(paperOption).toHaveAttribute(
+      "aria-description",
       "자료 탭에서 영어 검색어로 논문을 찾아요",
     );
     await citationOption.scrollIntoViewIfNeeded();
     await expect(citationOption).toBeVisible();
-    await expect(citationOption).toContainText("글 편집 화면의 인용 탭을 열어요");
+    await expect(citationOption).toHaveAttribute(
+      "aria-description",
+      "글 편집 화면의 인용 탭을 열어요",
+    );
     await page.screenshot({
       path: `${SHOTS_DIR}/shortcuts-menu-${profile.name}.png`,
     });

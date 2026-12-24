@@ -135,10 +135,12 @@ test("원고에서만 인용 탭을 열고 서지를 대조한 뒤 원문 선택
   await expect(summary(page)).toContainText("짝 없는 본문 인용 1개");
   await expect(summary(page)).toContainText("인용되지 않은 참고문헌 1개");
   await expect(panel(page).getByText("2020 → 2021")).toBeVisible();
+  // 글쓰기 화면의 옆 창은 처음부터 440이라, 결과가 나와도 원고를 더 좁히지 않습니다.
   await expect(page.locator(".ia-shell")).toHaveAttribute(
     "data-panel-mode",
-    "wide",
+    "default",
   );
+  expect((await panel(page).boundingBox())?.width).toBe(440);
   await expect
     .poll(
       () =>

@@ -124,7 +124,7 @@ export function ItemDetail({
 }: {
   researchId: string;
   detail: DetailRef;
-  /** 뒤에 옆 창 목록이 열려 있는지. 있으면 ←(목록으로), 없으면 ×(닫기) 하나만 둡니다. */
+  /** 뒤에 옆 창 목록이 열려 있는지. 있으면 ←(돌아가기), 없으면 ×(닫기) 하나만 둡니다. */
   behind?: boolean;
 }) {
   const { data, loading, save, remove } = useWorkspace();
@@ -215,7 +215,7 @@ export function ItemDetail({
       <header className="item-detail-head" data-behind={behind || undefined}>
         {/* 닫는 길은 하나입니다. 목록 위에 열렸으면 왼쪽 ←, 바로 열렸으면 오른쪽 ×. 이름은 같습니다. */}
         {behind && (
-          <Hint label={t("목록으로")}>
+          <Hint label={t("돌아가기")}>
             <Button
               variant="ghost"
               size="icon-sm"

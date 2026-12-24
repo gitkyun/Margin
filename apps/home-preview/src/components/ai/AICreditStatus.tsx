@@ -7,7 +7,7 @@ import {
 import { t } from "@/lib/i18n";
 import "./ai-controls.css";
 
-/** 작업 화면의 AI 사용량 한 줄: 이번 달 남은 비율, 또는 방금 실행한 요청의 크기(월 한도 대비 %, D-PRD-29). */
+/** 작업 화면의 AI 사용량 한 줄: 이번 달에 쓴 비율, 또는 방금 실행한 요청의 크기(월 한도 대비 %, D-PRD-29). */
 export function AICreditStatus({ runId }: { runId?: string }) {
   const usage = useAIUsage();
   const credits = usage.isError ? undefined : usage.data?.credits;

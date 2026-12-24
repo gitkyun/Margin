@@ -25,7 +25,7 @@ import {
 } from "@/lib/ai-usage";
 import { UsageDetails } from "@/pages/SettingsPage";
 import { useWorkspace } from "@/lib/workspace";
-import { AIComposerUsage } from "@/components/ai/AIComposerBanner";
+import { AIComposerUsage } from "@/components/ai/AIComposerUsage";
 
 vi.mock("@/lib/workspace", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/workspace")>()),
@@ -291,24 +291,27 @@ describe("설정 › 사용량: 이번 주·이번 달 막대", () => {
   });
 });
 
-describe("입력창 아래 한 줄: 이번 달 남은 비율", () => {
+describe("입력창 아래: 이번 달에 쓴 비율과 안내 한 줄", () => {
   const line = (credits: AICredits, props: { runId?: string; usedCredits?: number } = {}) => {
     mockUsage(credits);
     const { container } = wrap(<AIComposerUsage {...props} />);
-    return container.querySelector(".composer-usage-month")!;
+    return container.querySelector(".composer-usage-note")!;
   };
 
-  it("평소에는 남은 비율, 80% 이상이면 '한도에 가까워요'를 붙인다", () => {
+  it("평소에는 고리와 'N%'만 보이고 이름이 뜻을 말하며, 80% 이상이면 '한도에 가까워요'를 알린다", () => {
     const normal = line(base);
-    expect(normal.textContent).toBe("이번 달 70% 남음");
+    const link = screen.getByRole("link", { name: "이번 달 30% 사용, 사용량 보기" });
+    expect(link.textContent).toBe("30%");
+    expect(link.getAttribute("href")).toContain("settings=usage");
+    expect(normal.textContent).toBe("");
     expect(normal.getAttribute("data-tone")).toBe("normal");
     cleanup();
     const caution = line({ ...base, used: 16500, monthlyReserved: 500, reserved: 500 });
-    expect(caution.textContent).toBe("이번 달 17% 남음 · 한도에 가까워요");
+    expect(caution.textContent).toBe("이번 달 82% 사용 · 한도에 가까워요");
     expect(caution.getAttribute("data-tone")).toBe("caution");
   });
 
-  it("정산 기준으로는 남았어도 진행 중인 요청이 남은 한도를 잡아 서버가 막으면 '남음' 대신 그렇게 알린다", () => {
+  it("정산 기준으로는 남았어도 진행 중인 요청이 남은 한도를 잡아 서버가 막으면 비율 대신 그렇게 알린다", () => {
     // 정산 19000(95%) + 진행 중 예약 1000 → 잔액 0. 서버는 새 요청을 거절한다.
     const held = line({ ...base, used: 19000, monthlyReserved: 1000, reserved: 1000, balance: 0 });
     expect(held.textContent).toBe("남은 한도가 진행 중인 요청에 잡혀 있어요");
@@ -331,10 +334,11 @@ describe("입력창 아래 한 줄: 이번 달 남은 비율", () => {
     expect(extra.getAttribute("data-tone")).toBe("caution");
   });
 
-  it("방금 요청이 쓴 양은 월 한도 대비로 따로 보인다", () => {
+  it("방금 요청이 쓴 양은 월 한도 대비로, 비율에 마우스를 올리면 함께 보인다", async () => {
     mockUsage(base);
     wrap(<AIComposerUsage runId="run-x" usedCredits={0.831} />);
-    expect(screen.getByText("이번 요청 1% 미만")).toBeTruthy();
+    fireEvent.mouseEnter(screen.getByRole("link").parentElement!);
+    expect(await screen.findByText("이번 달 30% 사용 · 이번 요청 1% 미만")).toBeTruthy();
     expect(document.body.textContent).not.toContain("크레딧");
   });
 });

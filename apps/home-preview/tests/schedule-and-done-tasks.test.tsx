@@ -38,9 +38,9 @@ describe("시연 자료에서 드러난 화면 결함", () => {
   });
 
   it("참고문헌 줄의 긴 저자 이름이 칸을 넓히지 않는다", () => {
-    expect(css("components/materials/references.css")).toMatch(
-      /\.reference-panel-row-copy \{[^}]*grid-template-columns: minmax\(0, 1fr\)/,
-    );
+    const references = css("components/materials/references.css");
+    expect(references).toMatch(/\.reference-work-copy \{[^}]*min-width: 0/);
+    expect(references).toMatch(/\.reference-work-copy > :is\(p, h3\) \{\s*max-width: 100%/);
   });
 
   it("원고와 연구 질문의 번호 목록에 번호가 보인다", () => {

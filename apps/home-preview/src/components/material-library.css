@@ -104,6 +104,7 @@
     list-style: none;
   }
   .folder-tree-row {
+    padding-inline-start: calc(var(--depth, 0) * var(--folder-indent, 14px));
     border-radius: var(--radius-8);
     transition: background-color var(--motion-duration-micro)
       var(--motion-ease-standard);

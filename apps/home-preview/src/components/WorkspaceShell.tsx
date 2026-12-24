@@ -17,6 +17,8 @@ import {
 import {
   DOCS_PANEL_WIDTH_KEY,
   PANEL_WIDTH_KEY,
+  PANEL_MAX_WIDTH,
+  PANEL_MIN_WIDTH,
   PanelResizer,
   usePanelWidth,
 } from "./margin-panel/PanelResizer";
@@ -30,8 +32,10 @@ import {
   WIDE_DEFAULT_WIDTH,
   WIDE_MIN_WIDTH,
   WIDE_PANEL_WIDTH_KEY,
+  wideWidth,
   type PanelMode,
 } from "@/lib/panel-mode";
+import { useUiScale } from "@/lib/ui-scale";
 import type { PanelLayerState } from "@/lib/use-panel-nav";
 import { TopBar } from "./shell/TopBar";
 import { SideRail } from "./shell/SideRail";
@@ -262,8 +266,18 @@ export function WorkspaceShell({
     widePanel ? DOCS_PANEL_WIDTH_KEY : PANEL_WIDTH_KEY,
   );
   const [storedWideWidth, setWideWidth] = usePanelWidth(WIDE_PANEL_WIDTH_KEY, clampStoredWideWidth);
-  const wideLimit = widePanelWidthLimit(width);
-  const effectiveWideWidth = clampWideWidth(storedWideWidth ?? WIDE_DEFAULT_WIDTH, wideLimit);
+  // 옆 창 폭은 배율 1 기준으로 기억하고 계산한 뒤, 화면에 적을 때만 배율을 곱합니다(D-DS-15).
+  // 그래야 노트북에서 정한 폭이 큰 모니터에서도 글자 크기에 맞는 폭으로 보입니다.
+  const scale = useUiScale();
+  const designWidth = width / scale;
+  const px = (value: number) => Math.round(value * scale);
+  const basePanelWidth = Math.min(
+    panelWidth ?? (scale > 1 || widePanel ? WIDE_DEFAULT_WIDTH : PANEL_MIN_WIDTH),
+    designWidth / 2,
+  );
+  const wideLimit = widePanelWidthLimit(designWidth);
+  const nextWideWidth = wideWidth(basePanelWidth, storedWideWidth, wideLimit);
+  const effectiveWideWidth = nextWideWidth ?? Math.round(basePanelWidth);
   const [notificationFilter, setNotificationFilter] = useState("unread");
   const visibleReviewEvents = notificationFilter === "all" ? reviewEvents : updates;
   useEffect(() => {
@@ -380,7 +394,16 @@ export function WorkspaceShell({
   const focusPanel = panelMode === "focus";
   const baseMode = focusPanel ? focusReturnMode.current : panelMode;
   const wideMode = baseMode === "wide";
-  const overlapsMain = wideMode ? !canPushWidePanel(width) : overlayPanel;
+  const overlapsMain = wideMode ? !canPushWidePanel(designWidth) : overlayPanel;
+  // 결과 목록이 나와 자리가 더 필요할 때 한 번 넓힙니다. 직접 정한 폭과 이미 넓은 창은 그대로 둡니다.
+  const widenForResults = (tab: SidePanelTab) => {
+    if (phone || panelWidth !== null || basePanelWidth >= WIDE_DEFAULT_WIDTH) return;
+    setRailSelection((previous) =>
+      previous.active === tab && previous.mode === "default"
+        ? { ...previous, mode: "wide" }
+        : previous,
+    );
+  };
 
   function toggleFocus() {
     if (focusPanel) {
@@ -721,9 +744,9 @@ export function WorkspaceShell({
     <ActivePdfProvider value={pdfContext}>
     <div
       style={{
-        "--margin-panel-user-width": panelWidth ? `${panelWidth}px` : undefined,
-        "--ia-wide-panel-width": wideMode ? `${effectiveWideWidth}px` : undefined,
-        "--ia-wide-spare": wideMode ? `${maxWideWidth(width) - effectiveWideWidth}px` : undefined,
+        "--margin-panel-user-width": panelWidth ? `${px(panelWidth)}px` : undefined,
+        "--ia-wide-panel-width": wideMode ? `${px(effectiveWideWidth)}px` : undefined,
+        "--ia-wide-spare": wideMode ? `${px(maxWideWidth(designWidth) - effectiveWideWidth)}px` : undefined,
       } as CSSProperties}
       data-panel-mode={panelMode}
       data-panel-base={baseMode}
@@ -792,12 +815,14 @@ export function WorkspaceShell({
             <PanelResizer
               panelId="margin-panel"
               side={panelSide}
-              width={wideMode ? effectiveWideWidth : panelWidth}
-              minWidth={wideMode ? WIDE_MIN_WIDTH : undefined}
-              maxWidth={wideMode ? wideLimit : undefined}
-              onChange={wideMode
-                ? (next) => setWideWidth(next === null ? null : clampWideWidth(next, wideLimit))
-                : setPanelWidth}
+              width={wideMode ? px(effectiveWideWidth) : panelWidth === null ? null : px(panelWidth)}
+              minWidth={px(wideMode ? Math.max(WIDE_MIN_WIDTH, basePanelWidth + 1) : PANEL_MIN_WIDTH)}
+              maxWidth={px(wideMode ? wideLimit : PANEL_MAX_WIDTH)}
+              onChange={(next) => {
+                const value = next === null ? null : next / scale;
+                if (!wideMode) setPanelWidth(value);
+                else setWideWidth(value === null ? null : clampWideWidth(Math.max(value, basePanelWidth + 1), wideLimit));
+              }}
               onDraggingChange={setPanelResizing}
               currentWidth={() =>
                 document.querySelector<HTMLElement>(".margin-panel")
@@ -818,6 +843,8 @@ export function WorkspaceShell({
                 mode: panelMode,
                 toggleFocus,
                 toggleWide: () => setPanelMode(wideMode ? "default" : "wide"),
+                canWiden: nextWideWidth !== null,
+                widenForResults: () => visibleRailTab && widenForResults(visibleRailTab),
               }}>
                 {layerSegment && !detailOpen && (
                   <MobileLayerHead
@@ -857,14 +884,7 @@ export function WorkspaceShell({
                         else if (overlapsMain) setRailTab(null);
                         else if (focusPanel) setPanelMode(focusReturnMode.current);
                       }}
-                      onResults={() => {
-                        if (phone || panelWidth !== null) return;
-                        setRailSelection((previous) =>
-                          previous.active === "citations" && previous.mode === "default"
-                            ? { ...previous, mode: "wide" }
-                            : previous,
-                        );
-                      }}
+                      onResults={() => widenForResults("citations")}
                     />
                   </div>
                 ))}
@@ -875,6 +895,7 @@ export function WorkspaceShell({
                     hidden={detailOpen || visibleRailTab !== "translate"}
                   >
                     <PaperTranslateSidePanel
+                      researchId={researchId}
                       onClose={() => setRailTab(null, true)}
                     />
                   </div>

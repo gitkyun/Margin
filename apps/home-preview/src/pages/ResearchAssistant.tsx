@@ -1,5 +1,5 @@
 import { usePanelNav } from "@/lib/use-panel-nav";
-import { PanelClose, PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { PanelBack, PanelClose, PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { isImeComposing } from "@/lib/ime";
 import { Textarea } from "@/components/ui/textarea";
@@ -1730,6 +1730,7 @@ export function ResearchAssistant({
       {confirmDialog}
       <header className="assistant-panel-head">
         <div className="assistant-panel-head-row panel-head">
+          {panelView === "suggestions" && <PanelBack onBack={panelNav.back} />}
           <h2>{t("연구 도우미")}</h2>
           {messages.length > 0 && (
             <Hint label={t("새 대화")}>
@@ -1788,7 +1789,7 @@ export function ResearchAssistant({
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            <PanelModeActions onBack={panelNav.canGoBack ? panelNav.back : undefined} />
+            <PanelModeActions />
             <PanelClose label={t("연구 도우미 창 닫기")} onClose={onClose} />
           </span>
         </div>

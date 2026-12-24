@@ -8,7 +8,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useAIUsage, type AICredits } from "@/lib/ai-usage";
 import { useWorkspace } from "@/lib/workspace";
-import { AIComposerUsage } from "@/components/ai/AIComposerBanner";
+import { AIComposerUsage } from "@/components/ai/AIComposerUsage";
 import { EmptyState } from "@/components/common";
 
 vi.mock("@/lib/workspace", async (importOriginal) => ({
@@ -61,40 +61,43 @@ function footer(credits: AICredits) {
   const { container } = wrap(<AIComposerUsage />);
   return {
     mascot: container.querySelector(".composer-usage-mascot"),
-    text: container.querySelector(".composer-usage-month")!.textContent,
+    /** 입력창 아래 한 줄 안내. 평소에는 비어 있습니다. */
+    note: container.querySelector(".composer-usage-note")!.textContent,
+    percent: container.querySelector(".composer-usage-percent")!.textContent,
   };
 }
 
 describe("입력창 아래 사용량 줄의 마진이", () => {
-  it("평소에는 나오지 않는다", () => {
-    const { mascot, text } = footer(base);
+  it("평소에는 나오지 않고, 안내 없이 쓴 비율만 남는다", () => {
+    const { mascot, note, percent } = footer(base);
     expect(mascot).toBeNull();
-    expect(text).toBe("이번 달 70% 남음");
+    expect(note).toBe("");
+    expect(percent).toBe("30%");
   });
 
   it("이번 달을 80% 넘게 쓰면 '확인' 표정으로 글자 앞에 서고, 읽어 주는 대상에서는 빠진다", () => {
-    const { mascot, text } = footer({ ...base, used: 16500, monthlyReserved: 500, reserved: 500, balance: 3000 });
+    const { mascot, note } = footer({ ...base, used: 16500, monthlyReserved: 500, reserved: 500, balance: 3000 });
     expect(mascot).not.toBeNull();
     expect(mascot!.getAttribute("data-mood")).toBe("attention");
     expect(mascot!.getAttribute("aria-hidden")).toBe("true");
-    expect(text).toBe("이번 달 17% 남음 · 한도에 가까워요");
+    expect(note).toBe("이번 달 82% 사용 · 한도에 가까워요");
   });
 
   it("이번 달은 괜찮아도 이번 주를 80% 넘게 쓰면 이번 주 안내와 함께 선다", () => {
     // 주간 기준 = 월 한도 ÷ 4 = 5000. 4500이면 90%.
-    const { mascot, text } = footer({ ...base, weekUsed: 4500 });
+    const { mascot, note } = footer({ ...base, weekUsed: 4500 });
     expect(mascot).not.toBeNull();
-    expect(text).toBe("이번 달 70% 남음 · 이번 주 기준에 가까워요");
+    expect(note).toBe("이번 달 30% 사용 · 이번 주 기준에 가까워요");
   });
 
   it("이번 주 기준을 다 쓰면 '넘었어요'로 적고, 캐릭터는 움직이지 않는 한 장이다", () => {
-    const { mascot, text } = footer({ ...base, weekUsed: 5200 });
-    expect(text).toBe("이번 달 70% 남음 · 이번 주 기준을 넘었어요");
-    expect(mascot!.closest(".composer-usage-month")).not.toBeNull();
+    const { mascot, note } = footer({ ...base, weekUsed: 5200 });
+    expect(note).toBe("이번 달 30% 사용 · 이번 주 기준을 넘었어요");
+    expect(mascot!.closest(".composer-usage-note")).not.toBeNull();
   });
 
   it("진행 중인 요청이 남은 한도를 잡아 막히면 그 안내와 함께 서고, 이번 주 안내는 덧붙이지 않는다", () => {
-    const { mascot, text } = footer({
+    const { mascot, note } = footer({
       ...base,
       used: 15000,
       monthlyReserved: 5000,
@@ -103,7 +106,7 @@ describe("입력창 아래 사용량 줄의 마진이", () => {
       weekUsed: 4500,
     });
     expect(mascot).not.toBeNull();
-    expect(text).toBe("남은 한도가 진행 중인 요청에 잡혀 있어요");
+    expect(note).toBe("남은 한도가 진행 중인 요청에 잡혀 있어요");
   });
 });
 

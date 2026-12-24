@@ -4,7 +4,7 @@ import { cleanup, render, screen, fireEvent, waitFor, within } from "@testing-li
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
-import { monthRemainingLabel, useAIUsage, type AICredits } from "@/lib/ai-usage";
+import { monthUsageLabel, useAIUsage, type AICredits } from "@/lib/ai-usage";
 import { researchModelLabel } from "@/lib/assistant-presentation";
 import {
   AssistantRuns,
@@ -74,7 +74,7 @@ function wrap(ui: ReactNode) {
 
 afterEach(cleanup);
 
-describe("SET-04 / AST-07: monthRemainingLabel (D-PRD-29)", () => {
+describe("SET-04 / AST-07: monthUsageLabel (D-PRD-29)", () => {
   const base: AICredits = {
     balance: 15000,
     allowance: 20000,
@@ -84,39 +84,39 @@ describe("SET-04 / AST-07: monthRemainingLabel (D-PRD-29)", () => {
     ledger: [],
   };
 
-  it("이번 달 남은 비율을 퍼센트로 표시하고, 정산 전 예약은 세지 않는다", () => {
-    expect(monthRemainingLabel({ ...base, reserved: 0 })).toBe("이번 달 75% 남음");
-    // 5000 정산 = 25% 사용 → 75% 남음. 진행 중 예약(100)은 정산되면 반영돼요(AGENTS.md).
-    expect(monthRemainingLabel(base)).toBe("이번 달 75% 남음");
+  it("이번 달에 쓴 비율을 퍼센트로 표시하고, 정산 전 예약은 세지 않는다", () => {
+    expect(monthUsageLabel({ ...base, reserved: 0 })).toBe("이번 달 25% 사용");
+    // 5000 정산 = 25% 사용. 진행 중 예약(100)은 정산되면 반영돼요(AGENTS.md).
+    expect(monthUsageLabel(base)).toBe("이번 달 25% 사용");
   });
 
   it("서버가 월 기본분 예약을 따로 주면 추가 지급분 예약은 월 비율에 넣지 않는다", () => {
     expect(
-      monthRemainingLabel({ ...base, reserved: 600, monthlyReserved: 0, grant: 10000 }),
-    ).toBe("이번 달 75% 남음");
+      monthUsageLabel({ ...base, reserved: 600, monthlyReserved: 0, grant: 10000 }),
+    ).toBe("이번 달 25% 사용");
   });
 
-  it("다 쓰면 남은 비율 대신 다 썼다고 알리고, 추가 지급분이 있으면 그것을 쓰는 중이라고 알린다", () => {
+  it("다 쓰면 비율 대신 다 썼다고 알리고, 추가 지급분이 있으면 그것을 쓰는 중이라고 알린다", () => {
     expect(
-      monthRemainingLabel({ ...base, balance: 0, used: 20000, reserved: 0 }),
+      monthUsageLabel({ ...base, balance: 0, used: 20000, reserved: 0 }),
     ).toBe("이번 달 한도를 다 썼어요");
     expect(
-      monthRemainingLabel({ ...base, balance: 9900, grant: 10000, used: 20000, reserved: 0 }),
+      monthUsageLabel({ ...base, balance: 9900, grant: 10000, used: 20000, reserved: 0 }),
     ).toBe("이번 달 한도를 다 써서 추가 사용량을 쓰는 중");
     expect(
-      monthRemainingLabel({ ...base, used: 19990, reserved: 0 }),
-    ).toBe("이번 달 1% 미만 남음");
+      monthUsageLabel({ ...base, used: 19990, reserved: 0 }),
+    ).toBe("이번 달 99% 사용");
   });
 
   it("지급량이 0이면 비율을 계산하지 않고 한도가 없다고 알린다", () => {
-    expect(monthRemainingLabel({ ...base, allowance: 0, balance: 0 })).toBe(
+    expect(monthUsageLabel({ ...base, allowance: 0, balance: 0 })).toBe(
       "이번 달 AI 한도가 없어요.",
     );
   });
 
   it("숫자가 유효하지 않으면 조회 실패 안내를 반환한다", () => {
     expect(
-      monthRemainingLabel({ ...base, allowance: Number.NaN }),
+      monthUsageLabel({ ...base, allowance: Number.NaN }),
     ).toBe("사용량을 불러오지 못했어요.");
   });
 });
@@ -167,14 +167,36 @@ describe("AST-03: 사용자용 모델 이름 표시", () => {
 });
 
 it("새 대화는 확인을 닫으면 질문을 보존하고 버리기를 선택하면 비운다", async () => {
+  const now = "2026-12-01T00:00:00Z";
+  const data = emptyWorkspace();
+  data.conversations = [
+    {
+      id: "c-1",
+      researchId: "",
+      createdAt: now,
+      updatedAt: now,
+      title: "지난 대화",
+      contexts: [],
+      messages: [
+        { role: "user", text: "무엇부터 볼까요?", createdAt: now },
+        { role: "assistant", text: "비교표부터 봐요.", createdAt: now },
+      ],
+    },
+  ];
   vi.mocked(useWorkspace).mockReturnValue({
-    data: emptyWorkspace(),
+    data,
     user: { preferences: {} },
     mode: "connected",
   } as ReturnType<typeof useWorkspace>);
   wrap(<ResearchAssistant />);
+  // jsdom에는 화면을 옮기는 기능이 없습니다(대화를 열면 마지막 답으로 옮깁니다).
+  HTMLElement.prototype.scrollIntoView = vi.fn();
+  // 대화를 시작하기 전에는 이미 새 대화라 단추가 없고, 지난 대화를 열면 생깁니다.
+  expect(screen.queryByRole("button", { name: "새 대화" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "대화 기록" }));
+  fireEvent.click(await screen.findByText("지난 대화"));
   const question = screen.getByRole("textbox", { name: "연구 도우미에게 질문" });
-  const newConversation = screen.getByRole("button", { name: "새 대화" });
+  const newConversation = await screen.findByRole("button", { name: "새 대화" });
   fireEvent.change(question, { target: { value: "아직 보내지 않은 질문" } });
   fireEvent.click(newConversation);
   const confirmation = () => screen.getByRole("alertdialog", { name: "작성 중인 질문을 버릴까요?" });

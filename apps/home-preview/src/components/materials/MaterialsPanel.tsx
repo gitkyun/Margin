@@ -1,7 +1,8 @@
 import { Tabs } from "@/components/ui/tabs";
 import "@/components/tasks/tasks.css";
 import { usePanelNav } from "@/lib/use-panel-nav";
-import { PanelClose, PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { PanelIntro, PaperFan } from "@/components/margin-panel/PanelIntro";
+import { PanelBack, PanelClose, PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { PanelToolbar } from "@/components/margin-panel/PanelToolbar";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
@@ -47,6 +48,7 @@ import { findReference, newReference, referenceLine } from "./reference-data";
 import { DocReadOnly } from "./DocReadOnly";
 import { ComparisonCreate, ComparisonList, ComparisonView } from "./ComparisonView";
 import { HiddenFileInput } from "@/components/ui/file-upload";
+import { Hint } from "@/components/ui/hint";
 import { IconAction, IconActions } from "@/components/ui/icon-action";
 import "./materials-panel.css";
 
@@ -90,6 +92,22 @@ export function MaterialsPanel({
   const selectedWork = nav.view?.startsWith("work:") ? Number(nav.view.slice(5)) : undefined;
   const isSearch = selectedWork !== undefined || (!nav.view && tab === "search");
   const selectedMaterial = nav.view?.startsWith("material:") ? nav.view.slice(9) : undefined;
+  // 하위 보기(DOI로 추가·참고문헌·비교표·폴더·논문 정보)는 창 이름 자리에 자기 이름과 ←를 두고 탭을 걷습니다.
+  const subTitle = !nav.view || selectedMaterial
+    ? undefined
+    : nav.view.startsWith("work:")
+      ? t("논문 정보")
+      : nav.view.startsWith("comparison:")
+        ? t("비교표")
+        : {
+            doi: t("DOI로 추가"),
+            import: t("참고문헌 가져오기"),
+            bibliography: t("참고문헌 목록"),
+            comparisons: t("선행연구 비교표"),
+            "compare-new": t("비교표 만들기"),
+            folders: t("폴더 관리"),
+          }[nav.view as "doi" | "import" | "bibliography" | "comparisons" | "compare-new" | "folders"];
+  const [folderRequest, setFolderRequest] = useState(0);
   const materials = data.materials.filter((item) => item.researchId === researchId && !item.archivedAt);
   const currentMaterials = useRef(materials);
   currentMaterials.current = materials;
@@ -246,12 +264,20 @@ export function MaterialsPanel({
     returnPosition.current = null;
   }, [openKey, !!open, nav.view, isSearch]);
 
+  // 하위 보기를 여닫으면 누른 단추가 사라지므로 초점을 창 이름으로 옮깁니다(논문 정보는 ScholarSearch가 맡음).
+  const viewed = useRef(subTitle);
+  useEffect(() => {
+    if (viewed.current === subTitle) return;
+    viewed.current = subTitle;
+    if (!isSearch) heading.current?.focus({ preventScroll: true });
+  }, [subTitle, isSearch]);
+
   return (
     <section
       {...drop.getRootProps({ className: "materials-panel" })}
       data-dragging={drop.isDragActive || undefined}
       aria-disabled={undefined}
-      aria-labelledby="materials-panel-heading"
+      aria-label={t("자료")}
     >
       <input {...drop.getInputProps()} />
       {canUpload && (
@@ -263,7 +289,20 @@ export function MaterialsPanel({
         />
       )}
       <PanelToolbar
-        head={
+        head={subTitle ? (
+          <header className="materials-panel-head panel-head" data-sub>
+            <PanelBack onBack={nav.back} />
+            <h2 ref={heading} tabIndex={-1}>{subTitle}</h2>
+            {nav.view === "comparisons" && canUpload && data.comparisons.some((item) => item.researchId === researchId && !item.archivedAt) && (
+              <HeadAdd label={t("새 비교표")} onClick={() => nav.push("compare-new")} />
+            )}
+            {nav.view === "folders" && canUpload && folders.length > 0 && (
+              <HeadAdd label={t("폴더 만들기")} onClick={() => setFolderRequest((count) => count + 1)} />
+            )}
+            <PanelModeActions />
+            <PanelClose label={t("자료 창 닫기")} onClose={onClose} />
+          </header>
+        ) : (
           <header className="materials-panel-head panel-head">
             <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("자료")}</h2>
             {/* 12-03 토스증권식: 추가·가져오기 기능은 머리 줄 + 메뉴 하나에 모아요. */}
@@ -309,11 +348,11 @@ export function MaterialsPanel({
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-            <PanelModeActions onBack={nav.canGoBack ? nav.back : undefined} />
+            <PanelModeActions />
             <PanelClose label={t("자료 창 닫기")} onClose={onClose} />
           </header>
-        }
-        tabs={
+        )}
+        tabs={subTitle ? null : (
           // 시안 A: 옆 창 세 곳(할 일·결정·질문·자료)이 같은 밑줄 탭을 씁니다.
           <div className="tasks-panel-tabs">
             <Tabs
@@ -329,9 +368,9 @@ export function MaterialsPanel({
               ]}
             />
           </div>
-        }
+        )}
       />
-      <div className="reference-stack" hidden={!isSearch}>
+      <div hidden={!isSearch}>
         <ScholarSearch
           active={isSearch}
           mode={mode}
@@ -347,10 +386,7 @@ export function MaterialsPanel({
         />
       </div>
       {nav.view === "doi" && (
-        <div className="reference-stack">
-          <h3>{t("DOI로 추가")}</h3>
-          <ReferenceLookup materials={materials} onSave={saveReference} onFetchPdf={openPdfAction} onViewSaved={(id) => nav.push(`material:${id}`)} />
-        </div>
+        <ReferenceLookup materials={materials} onSave={saveReference} onFetchPdf={openPdfAction} onViewSaved={(id) => nav.push(`material:${id}`)} />
       )}
       {nav.view === "bibliography" && <ReferenceList researchId={researchId} />}
       {nav.view === "import" && canUpload && <ReferenceImport materials={materials} versions={data.versions} onSave={saveReference} />}
@@ -371,11 +407,14 @@ export function MaterialsPanel({
         <ComparisonView comparisonId={nav.view.slice(11)} />
       )}
       {nav.view === "folders" && canUpload && (
-        <div className="reference-stack">
-          <h3>{t("폴더 관리")}</h3>
-          {/* 폴더를 고르면 그 폴더로 거른 목록으로 돌아갑니다. */}
-          <MaterialFolders researchId={researchId} value={activeFolder} onChange={(id) => { setFolder(id); nav.back(); }} embedded />
-        </div>
+        // 폴더를 고르면 그 폴더로 거른 목록으로 돌아갑니다. 이름과 +는 창 머리에 있습니다.
+        <MaterialFolders
+          researchId={researchId}
+          value={activeFolder}
+          onChange={(id) => { setFolder(id); nav.back(); }}
+          embedded
+          createRequest={folderRequest}
+        />
       )}
       {/* 훑어보는 동안 목록은 뒤로 물러납니다. 창을 크게 보면 목록과 훑어보기를 나란히 둡니다(materials-panel.css). */}
       <div className="materials-panel-main" data-split={(!!open && !nav.view) || undefined}>
@@ -443,14 +482,22 @@ export function MaterialsPanel({
           </p>
         )}
         {!all.length && (
-          <div className="materials-panel-empty">
-            <p className="item-detail-empty">
-              {t("아직 글이나 자료가 없어요.")}
-            </p>
-            <Button variant="outline" size="sm" asChild>
-              <Link to={docsHref}>{t("원고로 가기")}</Link>
-            </Button>
-          </div>
+          <PanelIntro
+            art={<PaperFan icon={canUpload ? "plus" : undefined} />}
+            title={t("아직 글이나 자료가 없어요.")}
+            text={canUpload ? t("PDF를 이 창에 끌어 놓아도 돼요.") : undefined}
+          >
+            {canUpload ? (
+              <Button onClick={() => fileInput.current?.click()}>
+                <Icon name="upload" size={16} />
+                {t("PDF 올리기")}
+              </Button>
+            ) : (
+              <Button variant="secondary" asChild>
+                <Link to={docsHref}>{t("원고로 가기")}</Link>
+              </Button>
+            )}
+          </PanelIntro>
         )}
       </div>
       {open && (
@@ -468,6 +515,19 @@ export function MaterialsPanel({
       )}
       </div>
     </section>
+  );
+}
+
+/** 하위 보기 이름 오른쪽의 추가(+). '자료 +'와 같은 자리입니다. */
+function HeadAdd({ label, onClick }: { label: string; onClick(): void }) {
+  return (
+    <span className="panel-head-add">
+      <Hint label={label}>
+        <Button variant="ghost" size="icon-sm" aria-label={label} onClick={onClick}>
+          <Icon name="plus" size={18} />
+        </Button>
+      </Hint>
+    </span>
   );
 }
 

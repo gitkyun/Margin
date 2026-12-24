@@ -348,7 +348,7 @@ test("글·자료 창에서 찾아 훑어보고, 준비 중인 미팅에 자료�
   ).toBeDisabled();
 
   // [← 목록]으로 돌아오면 찾던 말이 남아 있습니다.
-  await peek.getByRole("button", { name: "목록" }).click();
+  await panel.getByRole("button", { name: "목록", exact: true }).click();
   await expect(search).toHaveValue("계획서");
   await search.fill("");
   // 이미 보여 줄 자료에 든 자료는 처음부터 가져간 상태입니다.
@@ -404,7 +404,7 @@ test("피드백 상세에서 수정 방법을 직접 쓰고, 할 일로 만들�
   await expect(
     detail.getByRole("link", { name: "수정 방법 쓰기·제안받기" }),
   ).toHaveCount(0);
-  await plans.getByRole("button", { name: "직접 쓰기" }).click();
+  await plans.getByRole("button", { name: "수정 방법 추가" }).click();
   const dialog = page.getByRole("dialog", { name: "수정 방법 작성" });
   await dialog.getByRole("textbox", { name: /제목/ }).fill("비교 기준 열 추가");
   await dialog
@@ -422,7 +422,8 @@ test("피드백 상세에서 수정 방법을 직접 쓰고, 할 일로 만들�
     detail.getByRole("checkbox", { name: /비교 기준 열 추가/ }),
   ).toBeVisible();
 
-  await plan.getByRole("button", { name: "선택 취소" }).click();
+  await plan.getByRole("button", { name: "비교 기준 열 추가 메뉴" }).click();
+  await page.getByRole("menuitem", { name: "선택 취소" }).click();
   await expect(plans.getByText("선택 취소한 방법 1개")).toBeVisible();
   await plans.getByText("선택 취소한 방법 1개").click();
   await plans.getByRole("button", { name: "다시 선택" }).click();

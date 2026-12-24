@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Icon } from "@/components/icons";
 import { FormField, Input } from "@/components/ui/input";
 import { SkeletonText } from "@/components/ui/skeleton";
 import type { Material, MaterialVersion } from "@/lib/domain";
@@ -111,7 +112,7 @@ export function ReferenceLookup({
 
   const selected = chosen === null ? undefined : works?.[chosen];
   return (
-    <div className="reference-stack">
+    <div className="reference-stack reference-lookup">
       {attachTo && (
         <div className="reference-actions">
           <Button
@@ -153,6 +154,7 @@ export function ReferenceLookup({
           <Input
             value={input}
             maxLength={method === "doi" ? 512 : 500}
+            placeholder={method === "doi" ? "10.1000/xyz123" : undefined}
             disabled={!!busy}
             onChange={(event) => {
               setInput(event.target.value);
@@ -162,24 +164,32 @@ export function ReferenceLookup({
             }}
           />
         </FormField>
-        <div className="reference-actions">
-          <Button type="submit" size="sm" disabled={!!busy || !input.trim()}>
+        {!selected && (
+          <Button type="submit" fullWidth disabled={!!busy || !input.trim()}>
             {t("서지 조회")}
           </Button>
-        </div>
+        )}
       </form>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <div className="scholar-notice" role="alert">
+          <Icon name="info" size={20} />
+          <p>{error}</p>
+        </div>
+      )}
       {busy === "lookup" && (
         <div role="status" aria-label={t("서지 정보를 찾는 중")}>
           <SkeletonText />
         </div>
       )}
       {works?.length === 0 && (
-        <p role="status">{t("서지 정보를 찾지 못했어요. 제목이나 DOI를 확인해 주세요.")}</p>
+        <div className="scholar-notice" role="status">
+          <Icon name="search" size={20} />
+          <p>{t("서지 정보를 찾지 못했어요. 제목이나 DOI를 확인해 주세요.")}</p>
+        </div>
       )}
       {works && works.length > 0 && !selected && (
         <>
-          <h4>{t("자료와 일치하는 서지 정보를 골라 주세요.")}</h4>
+          <h4 className="reference-heading">{t("자료와 일치하는 서지 정보를 골라 주세요.")}</h4>
           {works.map((work, index) => (
             <WorkCard
               key={index}
@@ -192,7 +202,7 @@ export function ReferenceLookup({
       )}
       {selected && (
         <>
-          <h4>{t("서지 미리보기")}</h4>
+          <h4 className="reference-heading">{t("서지 미리보기")}</h4>
           <WorkCard
             work={selected}
             detail
@@ -203,7 +213,7 @@ export function ReferenceLookup({
             onFetchPdf={onFetchPdf?.(selected)}
             saveLabel={attachTo ? t("서지 정보 붙이기") : undefined}
           />
-          {saved && <p role="status">{t("저장했어요.")}</p>}
+          {saved && <p role="status" className="sr-only">{t("저장했어요.")}</p>}
           {method === "title" && !saved && (
             <div className="reference-actions">
               <Button

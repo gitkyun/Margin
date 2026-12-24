@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { IconSquare } from "@/components/ui/icon-action";
 import { safeUrl } from "@/lib/domain";
 import { t } from "@/lib/i18n";
 import type { WorkMeta } from "@/lib/scholar";
@@ -43,10 +44,13 @@ export function OpenPdfAction({
   work,
   fetchPdf,
   disabled,
+  compact,
 }: {
   work: WorkMeta;
   fetchPdf: FetchOpenPdf;
   disabled?: boolean;
+  /** 논문 정보의 단추 줄에서는 그림 단추로 둡니다. */
+  compact?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -77,16 +81,27 @@ export function OpenPdfAction({
     }
   }
 
+  const label = busy ? t("공개 원문을 가져오는 중") : t("공개 원문 가져오기");
   return (
     <>
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={disabled || busy}
-        onClick={() => void getPdf()}
-      >
-        {busy ? t("공개 원문을 가져오는 중") : t("공개 원문 가져오기")}
-      </Button>
+      {compact ? (
+        <IconSquare
+          icon="download"
+          label={label}
+          busy={busy}
+          disabled={disabled}
+          onClick={() => void getPdf()}
+        />
+      ) : (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={disabled || busy}
+          onClick={() => void getPdf()}
+        >
+          {label}
+        </Button>
+      )}
       {link && (
         <div className="reference-stack">
           <p role="status" className="reference-metadata">

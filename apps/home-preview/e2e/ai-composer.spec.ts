@@ -241,9 +241,11 @@ test("대기 질문이 원본 대기 줄에 쌓여 순서대로 전송된다", a
   await expect(
     composer(page).getByRole("button", { name: "대기 줄에서 삭제" }),
   ).toHaveCount(0);
-  await expect(composer(page)).toContainText("이번 달 99% 남음");
+  // 사용량은 고리와 'N%' 하나로 보이고, 이름이 이번 달 값과 갈 곳을 말합니다(D-PRD-29).
   await expect(
-    composer(page).getByRole("button", { name: "사용량" }),
+    composer(page).getByRole("link", {
+      name: /이번 달 .*사용.*사용량 보기/,
+    }),
   ).toBeVisible();
   await expect(
     composer(page).getByRole("button", { name: /보내는 내용 .* 자세히 보기/ }),
@@ -539,9 +541,12 @@ test("기존 PDF 전체 본문을 다시 추출하고 보낸 첨부와 후속 �
       .first()
       .getByRole("list", { name: "첨부한 파일" }),
   ).toContainText("전체본문검증.pdf");
-  await expect(
-    page.getByText("이 대화에서 참고하는 기록 1개", { exact: true }),
-  ).toBeVisible();
+  // 이어서 참고하는 기록은 입력칸 위에 이름표로 남습니다.
+  const linked = page.getByRole("button", {
+    name: "전체본문검증.pdf 빼기",
+    exact: true,
+  });
+  await expect(linked).toBeVisible();
   await shot(page, "pdf-sent-linked-sources");
   await input(page).fill("이 논문의 결과를 더 설명해 줘");
   await input(page).press("Enter");
@@ -556,12 +561,8 @@ test("기존 PDF 전체 본문을 다시 추출하고 보낸 첨부와 후속 �
   expect(requests()[1].contexts).toEqual(
     expect.arrayContaining([expect.objectContaining({ id: attachment.id })]),
   );
-  await page
-    .getByRole("button", { name: "기록 연결 해제", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "기록 연결 해제", exact: true }),
-  ).toHaveCount(0);
+  await linked.click();
+  await expect(linked).toHaveCount(0);
   await input(page).fill("자료 없이 일반적으로 설명해 줘");
   await input(page).press("Enter");
   await expect(page.locator(".ai-message.assistant")).toHaveCount(3);
@@ -918,12 +919,11 @@ test("대화 기록 아이콘으로 지난 대화를 열고, 쓰던 질문이 �
   await panelInput.fill("쓰던 질문");
 
   const history = panel.getByRole("button", { name: "대화 기록" });
-  const back = panel.getByRole("button", { name: "뒤로", exact: true });
   const previous = page.getByRole("menuitemradio", { name: /지난 대화/ });
+  // 대화 기록은 제목 줄에 붙은 메뉴라 따로 '뒤로' 없이 Esc로 닫습니다.
   await history.click();
   await expect(previous).toBeVisible();
-  await expect(back).toBeVisible();
-  await back.click();
+  await page.keyboard.press("Escape");
   await expect(previous).toBeHidden();
   await expect(panelInput).toHaveText("쓰던 질문");
 

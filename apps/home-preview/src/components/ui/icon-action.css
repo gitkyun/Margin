@@ -54,4 +54,28 @@
     outline-offset: -1px;
     color: var(--text-tertiary);
   }
+  .icon-square {
+    display: grid;
+    place-items: center;
+    inline-size: calc(48px * var(--ui-scale, 1));
+    block-size: calc(48px * var(--ui-scale, 1));
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .icon-square:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--navigation-selected-fill);
+  }
+  .icon-square:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .icon-square:disabled {
+    color: var(--text-tertiary);
+    cursor: default;
+  }
 }

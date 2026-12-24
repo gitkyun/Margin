@@ -217,7 +217,7 @@
   }
   :root[data-p-segment="2"] .ds-segmented-lens,
   :root[data-p-segment="2"] .ds-segmented[data-traveling] .ds-segmented-lens {
-    background-color: var(--surface);
+    background-color: var(--segment-selected-fill);
     box-shadow: var(--shadow-s1);
   }
   :root[data-p-segment="2"] .ds-segmented-item[aria-checked="true"] {

@@ -168,7 +168,8 @@ describe("experience pages render with an empty research", () => {
       screen.queryByRole("tablist", { name: "연구 도우미 보기" }),
     ).toBeNull();
     expect(screen.queryByRole("tab", { name: /근거/ })).toBeNull();
-    expect(screen.getByRole("button", { name: "새 대화" })).toBeTruthy();
+    // 아직 나눈 대화가 없으면 지금이 새 대화라 '새 대화' 단추를 두지 않아요(대화가 생기면 창 이름 옆에 나와요).
+    expect(screen.queryByRole("button", { name: "새 대화" })).toBeNull();
     // 빈 연구에는 확인할 제안이 없으므로 알림 줄도 없어요.
     expect(screen.queryByText(/확인할 제안/)).toBeNull();
   });

@@ -3,8 +3,17 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@montage-ui/core";
 import { DrawnCheck } from "@/components/DrawnCheck";
-import { CompactSelect } from "@/components/ui/compact-select";
+import { FileGlyph } from "@/components/FileGlyph";
+import { Icon } from "@/components/icons";
+import { CompactButton, CompactSelect } from "@/components/ui/compact-select";
 import { Button } from "@/components/ui/button";
+import { useOpenSettings } from "@/components/settings/SettingsDialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { t } from "@/lib/i18n";
 import {
@@ -96,6 +105,7 @@ export function FormattedReferenceRow({
 
 export function ReferenceList({ researchId }: { researchId: string }) {
   const { data, mode } = useWorkspace();
+  const openSettings = useOpenSettings();
   const configured = data.researches.find(
     (research) => research.id === researchId,
   )?.citationStyle;
@@ -167,18 +177,20 @@ export function ReferenceList({ researchId }: { researchId: string }) {
 
   return (
     <div className="reference-stack">
-      <div className="reference-actions">
-        <h3>{t("참고문헌 목록")}</h3>
-        <Badge>{styleNames[style]}</Badge>
-      </div>
-      {!hasStyle && (
-        <p className="reference-metadata">
-          {t("연구 설정에서 양식을 고를 수 있어요")}
-        </p>
-      )}
       {items.length ? (
         <>
-          <div className="reference-actions">
+          <div className="reference-actions reference-list-tools">
+            {/* 양식은 연구 설정이 맡으므로, 지금 양식을 누르면 그 설정이 열립니다. */}
+            <CompactButton
+              icon="chevron-right"
+              aria-label={t("인용 양식 바꾸기, 지금 {style}", { style: styleNames[style] })}
+              onClick={() => openSettings("research")}
+            >
+              {styleNames[style]}
+            </CompactButton>
+            <span className="reference-list-count">
+              {t("{count}편", { count: items.length })}
+            </span>
             <Button
               size="sm"
               variant="outline"
@@ -195,18 +207,23 @@ export function ReferenceList({ researchId }: { researchId: string }) {
                 }
               }}
             >
+              <Icon name="copy" size={16} />
               {t("모두 복사")}
             </Button>
-            {exportFormats.map(({ label, ext, mime, encode }) => (
-              <Button
-                key={ext}
-                size="sm"
-                variant="outline"
-                onClick={() => download(encode(items), ext, mime)}
-              >
-                {t("{format} 내려받기", { format: label })}
-              </Button>
-            ))}
+            <DropdownMenu>
+              <DropdownMenuTrigger>
+                <Button size="icon-sm" variant="ghost" aria-label={t("내려받기")} aria-haspopup="menu">
+                  <Icon name="download" size={18} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {exportFormats.map(({ label, ext, mime, encode }) => (
+                  <DropdownMenuItem key={ext} onSelect={() => download(encode(items), ext, mime)}>
+                    {t("{format} 내려받기", { format: label })}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           {entries && (
             <ol className="reference-list">
@@ -234,7 +251,10 @@ export function ReferenceList({ researchId }: { researchId: string }) {
           )}
         </>
       ) : (
-        <p>{t("저장한 참고문헌이 없어요.")}</p>
+        <div className="panel-empty">
+          <Icon name="book" size={20} />
+          <p>{t("저장한 참고문헌이 없어요.")}</p>
+        </div>
       )}
     </div>
   );
@@ -429,24 +449,34 @@ export function ReferenceImport({
 
   return (
     <div className="reference-stack">
-      <h3>{t("참고문헌 가져오기")}</h3>
       <HiddenFileInput
         ref={fileInput}
         accept=".bib,.ris"
         onFiles={(files) => void load(files[0])}
       />
-      <div className="reference-actions">
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={busy}
-          onClick={() => fileInput.current?.click()}
-        >
-          {t("BibTeX·RIS 파일 고르기")}
-        </Button>
-      </div>
+      <section className="reference-source">
+        <FileGlyph fileName="references.bib" />
+        <div>
+          <h4>{t("BibTeX·RIS 파일")}</h4>
+          <p className="reference-metadata">
+            {t("Zotero나 EndNote에서 내보낸 파일")}
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            aria-label={t("BibTeX·RIS 파일 고르기")}
+            onClick={() => fileInput.current?.click()}
+          >
+            {t("파일 고르기")}
+          </Button>
+        </div>
+      </section>
       {pdfs.length > 0 && (
-        <div className="reference-stack">
+        <section className="reference-source">
+          <FileGlyph fileName="paper.pdf" />
+          <div>
+          <h4>{t("올린 PDF의 참고문헌")}</h4>
           <CompactSelect
             label={t("참고문헌을 찾을 PDF")}
             value={pdfId}
@@ -464,24 +494,22 @@ export function ReferenceImport({
           <p className="reference-metadata">
             {offline
               ? t("서지 조회는 온라인에서만 돼요")
-              : t(
-                  "DOI가 있는 항목부터 최대 {count}개를 조회해요. DOI가 없으면 영어 제목과 연도를 조회에 사용해요.",
-                  { count: PDF_REFERENCE_LOOKUP_LIMIT },
-                )}
+              : t("한 번에 {count}개까지, DOI가 있는 것부터 찾아요.", {
+                  count: PDF_REFERENCE_LOOKUP_LIMIT,
+                })}
           </p>
-          <div className="reference-actions">
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={!chosenPdf || busy || offline}
-              onClick={() => void loadPdf()}
-            >
-              {pdfRequest.current
-                ? t("PDF에서 참고문헌을 찾는 중")
-                : t("PDF에서 참고문헌 찾기")}
-            </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!chosenPdf || busy || offline}
+            onClick={() => void loadPdf()}
+          >
+            {pdfRequest.current
+              ? t("PDF에서 참고문헌을 찾는 중")
+              : t("PDF에서 참고문헌 찾기")}
+          </Button>
           </div>
-        </div>
+        </section>
       )}
       {pdfNotice && (
         <p role="status" className="reference-metadata">
@@ -497,7 +525,7 @@ export function ReferenceImport({
             })}
           </p>
           {preview.fresh.length > 0 && (
-            <ol className="reference-list">
+            <ol className="reference-list is-picks">
               {preview.fresh.map((item, index) => (
                 <li key={index}>
                   {selected ? (

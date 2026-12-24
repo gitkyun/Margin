@@ -1,7 +1,10 @@
+import { FileGlyph } from "@/components/FileGlyph";
+import { PanelIntro } from "@/components/margin-panel/PanelIntro";
 import { PanelClose, PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { Spinner } from "@/components/ui/spinner";
 import { useEffect, useId, useRef, useState } from "react";
 import Markdown from "react-markdown";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
 import { useActivePdf } from "@/lib/active-pdf";
@@ -11,7 +14,7 @@ import { useAIUnavailable } from "@/lib/ai-unavailable";
 import { AIUnavailableNote } from "@/components/ai/AIUnavailableNote";
 import { Segments } from "@/components/experience";
 import { Button } from "@/components/ui/button";
-import { Hint } from "@/components/ui/hint";
+import { IconAction, IconActions } from "@/components/ui/icon-action";
 import { Icon } from "@/components/icons";
 import {
   SaveDraftDialog,
@@ -45,8 +48,10 @@ const ALLOWED_ELEMENTS = [
  * PDF를 열었을 때만 레일에 나타나며, 현재 쪽 동기화·선택 문단 번역·전체 논문 요약을 한곳에서 처리해요.
  */
 export function PaperTranslateSidePanel({
+  researchId: currentResearchId,
   onClose,
 }: {
+  researchId: string;
   onClose(): void;
 }) {
   const { mode, refresh } = useWorkspace();
@@ -204,14 +209,18 @@ export function PaperTranslateSidePanel({
       >
         <div className="paper-translate-head panel-head">
           <h2>{t("논문 번역")}</h2>
-          <div className="paper-translate-head-meta">
-            <PanelModeActions />
-            <PanelClose label={t("논문 번역 창 닫기")} onClose={onClose} />
-          </div>
+          <PanelModeActions />
+          <PanelClose label={t("논문 번역 창 닫기")} onClose={onClose} />
         </div>
-        <div className="paper-translate-empty">
-          <p>{t("원고에서 PDF 논문을 열면 쪽별 번역과 요약을 볼 수 있어요.")}</p>
-        </div>
+        <PanelIntro
+          art={<TranslateArt />}
+          title={t("번역할 PDF를 열어 주세요")}
+          text={t("쪽마다 번역문과 핵심 요약을 볼 수 있어요.")}
+        >
+          <Button variant="secondary" asChild>
+            <Link to={`/r/${currentResearchId}/docs`}>{t("원고로 가기")}</Link>
+          </Button>
+        </PanelIntro>
       </section>
     );
   }
@@ -273,13 +282,8 @@ export function PaperTranslateSidePanel({
     >
       <div className="paper-translate-head panel-head">
         <h2>{t("논문 번역")}</h2>
-        <div className="paper-translate-head-meta">
-          <span className="paper-translate-page-badge">
-            v{version.number} · {t("{page}쪽", { page: currentPage })}
-          </span>
-          <PanelModeActions />
-          <PanelClose label={t("논문 번역 창 닫기")} onClose={onClose} />
-        </div>
+        <PanelModeActions />
+        <PanelClose label={t("논문 번역 창 닫기")} onClose={onClose} />
       </div>
 
       <div className="paper-translate-controls">
@@ -304,7 +308,7 @@ export function PaperTranslateSidePanel({
           ]}
         />
 
-        {scope === "page" && translatedPages.length > 0 && (
+        {scope === "page" && translatedPages.some((page) => page !== currentPage) && (
           <div
             className="paper-translate-pages"
             role="group"
@@ -339,22 +343,21 @@ export function PaperTranslateSidePanel({
       )}
 
       {isRunning ? (
-        <div className="paper-translate-status" role="status">
-          <div className="paper-translate-status-row">
-            <Spinner size={15} />
-            <p>
-              {scope === "page"
-                ? t("{page}쪽을 한국어 논문 문체로 번역하고 요약하는 중이에요.", {
-                    page: currentPage,
-                  })
-                : scope === "selection"
-                  ? t("선택한 문단을 번역하고 핵심을 정리하고 있어요.")
-                  : t("논문 전체를 읽고 번역문과 요약을 만들고 있어요.")}
-            </p>
-          </div>
+        <PanelIntro
+          status
+          art={<TranslateArt running />}
+          text={
+            scope === "page"
+              ? t("{page}쪽을 한국어 논문 문체로 번역하고 요약하는 중이에요.", {
+                  page: currentPage,
+                })
+              : scope === "selection"
+                ? t("선택한 문단을 번역하고 핵심을 정리하고 있어요.")
+                : t("논문 전체를 읽고 번역문과 요약을 만들고 있어요.")
+          }
+        >
           <Button
-            size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => {
               abortRef.current?.abort();
               abortRef.current = null;
@@ -363,7 +366,7 @@ export function PaperTranslateSidePanel({
           >
             {t("중단")}
           </Button>
-        </div>
+        </PanelIntro>
       ) : activeText ? (
         <>
           <div className="paper-translate-body">
@@ -371,18 +374,11 @@ export function PaperTranslateSidePanel({
               {activeText}
             </Markdown>
           </div>
-          <div className="paper-translate-footer">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => void copyResult()}
-            >
-              <Icon name="copy" size={14} />
-              {t("복사")}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
+          <IconActions>
+            <IconAction icon="copy" label={t("복사")} onClick={() => void copyResult()} />
+            <IconAction
+              icon="file"
+              label={t("글로 저장")}
               onClick={() =>
                 setDraftSource({
                   text: activeText,
@@ -408,49 +404,36 @@ export function PaperTranslateSidePanel({
                   ],
                 })
               }
-            >
-              <Icon name="file" variant="fill" size={14} />
-              {t("글로 저장")}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
+            />
+            <IconAction
+              icon="sparkles"
+              label={t("도우미")}
+              name={t("연구 도우미에게 묻기")}
               onClick={() => void askFollowUp()}
-            >
-              <Icon name="sparkles" variant="fill" size={14} />
-              {t("도우미 질문")}
-            </Button>
-            <span className="paper-translate-spacer" />
-            <Hint label={t("다시 번역")} position="top-center">
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label={t("다시 번역")}
-                disabled={!!aiUnavailable}
-                aria-describedby={aiUnavailable ? aiUnavailableId : undefined}
-                onClick={() => void runTranslate(scope)}
-              >
-                <Icon name="refresh" size={15} />
-              </Button>
-            </Hint>
-          </div>
+            />
+            <IconAction
+              icon="refresh"
+              label={t("다시")}
+              name={t("다시 번역")}
+              disabled={!!aiUnavailable}
+              describedBy={aiUnavailable ? aiUnavailableId : undefined}
+              onClick={() => void runTranslate(scope)}
+            />
+          </IconActions>
           {/* 'AI 사용 불가' 공용 상태(QA-44): 결과를 본 뒤에도 다시 번역이 왜 꺼졌는지 같은 문구로 알려요. */}
           <AIUnavailableNote id={aiUnavailableId} reason={aiUnavailable} />
         </>
       ) : (
-        <div className="paper-translate-empty">
-          <p>
-            {scope === "page"
-              ? t(
-                  "지금 보고 있는 {page}쪽을 학술 한국어로 번역하고 핵심을 요약해요.",
-                  { page: currentPage },
-                )
+        <PanelIntro
+          art={<TranslateArt />}
+          text={
+            scope === "page"
+              ? t("지금 보는 쪽의 번역문과 핵심 요약을 함께 만들어요.")
               : scope === "selection"
-                ? t("드래그해 고른 문단을 학술 한국어로 번역하고 용어를 정리해요.")
-                : t(
-                    "연구 목적과 방법, 결과를 요약하고 주요 내용을 번역해요. 스캔한 PDF도 읽을 수 있어요.",
-                  )}
-          </p>
+                ? t("고른 문단을 번역하고 용어를 정리해요.")
+                : t("연구 목적과 방법, 결과를 요약하고 주요 내용을 번역해요. 스캔한 PDF도 읽을 수 있어요.")
+          }
+        >
           <Button
             disabled={!!aiUnavailable}
             aria-describedby={aiUnavailable ? aiUnavailableId : undefined}
@@ -460,7 +443,7 @@ export function PaperTranslateSidePanel({
             {ctaLabel}
           </Button>
           <AIUnavailableNote id={aiUnavailableId} reason={aiUnavailable} />
-        </div>
+        </PanelIntro>
       )}
 
       <SaveDraftDialog
@@ -469,5 +452,16 @@ export function PaperTranslateSidePanel({
         onClose={() => setDraftSource(null)}
       />
     </section>
+  );
+}
+
+/** 번역이 하는 일을 보여 주는 그림: 원문 PDF → 한국어 글 */
+function TranslateArt({ running }: { running?: boolean }) {
+  return (
+    <>
+      <FileGlyph fileName="paper.pdf" size="lg" />
+      {running ? <Spinner size={20} /> : <Icon name="arrow-right" size={20} />}
+      <FileGlyph kind="korean" size="lg" />
+    </>
   );
 }

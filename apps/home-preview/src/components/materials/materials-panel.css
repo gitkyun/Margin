@@ -45,7 +45,7 @@
     background: var(--hover-fill);
   }
   .materials-panel-row[aria-current] {
-    background: var(--selected-fill);
+    background: var(--navigation-selected-fill);
   }
   .materials-panel-row-copy {
     display: flex;
@@ -154,11 +154,53 @@
       display: none;
     }
   }
-  .materials-panel-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-8);
+  /* 폴더 관리: 창 안에서는 상자 없이 줄만 둡니다. 폴더 그림 20, 이름은 52 선, 개수와 메뉴는 오른쪽 끝 */
+  .materials-panel .folder-tree {
+    --folder-indent: calc(24px * var(--ui-scale, 1));
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .materials-panel .folder-tree-row {
+    margin-inline: calc(-1 * var(--spacing-8));
+    gap: 0px;
+  }
+  .materials-panel .folder-tree-row > [data-slot="button"]:last-child {
+    margin-inline-end: var(--spacing-4);
+  }
+  .materials-panel .folder-tree-row:is(:hover, :focus-within) {
+    background: var(--hover-fill);
+  }
+  .materials-panel .folder-tree:not(:has(.folder-toggle)) .folder-toggle-space {
+    display: none;
+  }
+  .materials-panel .folder-tree-row .folder-select {
+    gap: var(--spacing-12);
+    min-height: calc(48px * var(--ui-scale, 1));
+    padding: var(--spacing-10) var(--spacing-8);
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    font-weight: 600;
+  }
+  .materials-panel .folder-tree-row .folder-select > svg {
+    flex: none;
+    width: var(--dimension-20);
+    height: var(--dimension-20);
+    color: var(--text-tertiary);
+  }
+  .materials-panel .folder-tree-row .folder-select:is(:hover, [aria-pressed="true"]) {
+    background: none;
+  }
+  .materials-panel .folder-tree-row small {
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .materials-panel .folder-drop-hint {
+    margin-top: var(--spacing-16);
+    padding: 0;
   }
 
   /* 훑어보기: 목록으로 가는 단추는 카드 위에, 종류 표와 이름·그림 단추·본문은 카드 하나에 둡니다. */

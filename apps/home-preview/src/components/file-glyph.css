@@ -62,7 +62,7 @@
     background: var(--file-pdf);
     color: var(--semantic-static-white);
   }
-  .file-glyph:is([data-type="writing"], [data-type="doc"], [data-type="docx"], [data-type="hwp"], [data-type="hwpx"]) > b {
+  .file-glyph:is([data-type="writing"], [data-type="korean"], [data-type="doc"], [data-type="docx"], [data-type="hwp"], [data-type="hwpx"]) > b {
     background: var(--semantic-surface-brand-primary);
     color: var(--semantic-static-white);
   }

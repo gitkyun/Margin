@@ -172,6 +172,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* 하위 보기: 이름 왼쪽의 ←. 화살표 그림이 가장자리 20 선에 섭니다. */
+  .margin-panel .panel-head > .panel-back {
+    margin-inline: calc(-1 * var(--spacing-8)) var(--spacing-2);
+  }
+  .margin-panel .panel-head > h2:focus {
+    outline: none;
+  }
   /* 머리 오른쪽 묶음(번역의 쪽 표시·도우미의 행동 묶음)은 제목을 밀지 않고 한 줄에 둡니다. */
   .margin-panel .panel-head > :not(h2) {
     flex: none;
@@ -204,6 +211,11 @@
       margin: 0;
       padding-inline: var(--spacing-4) var(--spacing-12);
     }
+    /* 하위 보기는 탭 없이 ←와 이름만 서므로 줄을 다 씁니다. */
+    .ia-panel-frame[data-layer] .panel-toolbar .panel-head[data-sub] {
+      flex: 1;
+      padding-inline-start: var(--spacing-20);
+    }
     /* 탭은 PanelToolbar가 휴대폰에서 먼저 그려 왼쪽에 와요(초점 순서와 보이는 순서가 같게). */
     .ia-panel-frame[data-layer] .panel-toolbar .tasks-panel-tabs {
       flex: 1;
@@ -228,6 +240,13 @@
     .margin-panel :is(.panel-toolbar .panel-head, .assistant-panel-head-row) > h2 + * {
       margin-inline-end: auto;
     }
+    /* 하위 보기 이름 옆에 +가 없으면 이름이 남은 자리를 다 씁니다. */
+    .margin-panel .panel-toolbar .panel-head[data-sub] > h2:not(:has(+ .panel-head-add)) {
+      flex: 1 1 auto;
+    }
+    .margin-panel .panel-toolbar .panel-head[data-sub] > h2 + :not(.panel-head-add) {
+      margin-inline-end: 0px;
+    }
     .margin-panel .assistant-panel-head-row > .assistant-panel-actions {
       margin-inline: auto 0px;
     }
@@ -245,13 +264,103 @@
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
-  /* 빈 상태: 토스증권 '대기중인 주문이 없어요'처럼 목록이 시작할 자리에 작은 아이콘과 한 줄. 가운데 큰 여백을 두지 않습니다. */
+  /*
+   * 목록이 잠시 빈 상태: 토스증권 '대기중인 주문이 없어요'처럼 목록이 시작할 자리에 작은 아이콘과 한 줄. 가운데 큰 여백을 두지 않습니다.
+   * 처음 여는 화면처럼 무엇을 하는 곳인지 알려야 할 때만 아래 .panel-intro를 씁니다.
+   */
   .panel-empty {
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
     padding: var(--spacing-8) 0;
     color: var(--semantic-foreground-neutral-quaternary);
+  }
+  /* 첫 화면: 하는 일을 보여 주는 그림, 이름 한 줄, 도움말 한 줄, 단추 하나 */
+  .panel-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-56) var(--spacing-8) var(--spacing-24);
+    text-align: center;
+  }
+  .panel-intro-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-16);
+    min-height: calc(72px * var(--ui-scale, 1));
+    margin-bottom: var(--spacing-20);
+    color: var(--text-tertiary);
+  }
+  .panel-intro-tile {
+    display: grid;
+    place-items: center;
+    width: calc(64px * var(--ui-scale, 1));
+    height: calc(64px * var(--ui-scale, 1));
+    border-radius: var(--radius-16);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+  }
+  .panel-intro p {
+    max-width: 18rem;
+    margin: 0;
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+  .panel-intro-title {
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 700;
+  }
+  .panel-intro-text {
+    color: var(--text-secondary);
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+  }
+  .panel-intro-title + .panel-intro-text {
+    margin-top: var(--spacing-4);
+  }
+  .panel-intro-action {
+    margin-top: var(--spacing-20);
+  }
+  .paper-pair {
+    display: flex;
+  }
+  .paper-pair > .file-glyph + .file-glyph {
+    margin-inline-start: calc(-26px * var(--ui-scale, 1));
+    margin-block-start: calc(8px * var(--ui-scale, 1));
+  }
+  .paper-fan {
+    position: relative;
+    display: block;
+    width: calc(112px * var(--ui-scale, 1));
+    height: calc(64px * var(--ui-scale, 1));
+  }
+  .paper-fan > .file-glyph {
+    position: absolute;
+    top: calc(6px * var(--ui-scale, 1));
+    left: calc(50% - 22px * var(--ui-scale, 1));
+  }
+  .paper-fan > .file-glyph:nth-child(1) {
+    transform: translate(-62%, 8%) rotate(-12deg);
+  }
+  .paper-fan > .file-glyph:nth-child(2) {
+    transform: translate(62%, 8%) rotate(12deg);
+  }
+  .paper-fan-badge {
+    position: absolute;
+    right: calc(28px * var(--ui-scale, 1));
+    bottom: calc(-6px * var(--ui-scale, 1));
+    display: grid;
+    place-items: center;
+    width: calc(28px * var(--ui-scale, 1));
+    height: calc(28px * var(--ui-scale, 1));
+    border: 2px solid var(--surface);
+    border-radius: var(--radius-full);
+    background: var(--text);
+    color: var(--surface);
   }
   .panel-empty > svg {
     flex: none;

@@ -1037,7 +1037,7 @@
     .ia-shell .ia-panel-frame[data-layer] :is(.tasks-panel-head, .materials-panel-head, .assistant-panel-head-row) {
       justify-content: flex-end;
     }
-    .ia-shell .ia-panel-frame[data-layer] :is(.tasks-panel-head, .materials-panel-head) > h2,
+    .ia-shell .ia-panel-frame[data-layer] :is(.tasks-panel-head, .materials-panel-head:not([data-sub])) > h2,
     .ia-shell .ia-panel-frame[data-layer] .assistant-panel-head h2 {
       position: absolute;
       width: 1px;
@@ -1059,10 +1059,12 @@
     border-bottom: 1px solid var(--line);
     background: var(--surface);
   }
+  /* 첫 창 이름의 글자가 아래 탭·본문과 같은 가장자리 20 선에서 시작하도록 탭 안쪽 여백만큼 당깁니다. */
   .ia-shell .ia-layer-segments {
     flex: 1;
     min-width: 0;
     align-self: stretch;
+    margin-inline-start: calc(-1 * clamp(var(--spacing-6), 2.5vw, var(--spacing-12)));
   }
   /* 상위 메뉴에는 글자 위계만 쓰고, 밑줄은 바로 아래의 세부 탭에서만 씁니다. */
   .ia-shell .ia-layer-head .margin-tabs-list [data-slot="tab-indicator"] {
@@ -1221,7 +1223,7 @@
     }
     .ia-shell[data-panel-mode="focus"] .ia-panel-tab:not([data-focus-full-width]):not([hidden]) {
       width: 100%;
-      max-width: 960px;
+      max-width: calc(960px * var(--ui-scale, 1));
       margin-inline: auto;
     }
   }

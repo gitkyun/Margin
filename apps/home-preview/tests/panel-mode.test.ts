@@ -5,6 +5,7 @@ import {
   clampWideWidth,
   maxWideWidth,
   widePanelWidthLimit,
+  wideWidth,
 } from "@/lib/panel-mode";
 import { clampPanelWidth } from "@/components/margin-panel/PanelResizer";
 import { contextualRailItems, contextualRailTab } from "@/lib/side-panel";
@@ -42,6 +43,21 @@ describe("옆 창 너비", () => {
     expect(clampWideWidth(312, 580)).toBe(440);
     expect(clampWideWidth(560, 580)).toBe(560);
     expect(clampWideWidth(740, 580)).toBe(580);
+  });
+
+  it("'넓게 보기'는 지금 폭보다 넓어지는 폭만 고르고, 더 넓힐 자리가 없으면 고르지 않는다", () => {
+    // 기본 304 → 440, 처음부터 440인 글·자료 보기와 큰 화면 → 640
+    expect(wideWidth(304, null, 740)).toBe(440);
+    expect(wideWidth(440, null, 740)).toBe(640);
+    // 끌어서 정한 폭은 지키되, 기본보다 좁으면 쓰지 않는다
+    expect(wideWidth(304, 560, 740)).toBe(560);
+    expect(wideWidth(440, 440, 740)).toBe(640);
+    // 끌어서 500까지 넓혀 둔 창도 좁아지지 않는다
+    expect(wideWidth(500, null, 740)).toBe(640);
+    expect(wideWidth(640, null, 740)).toBe(740);
+    // 본문 640을 남기느라 더 넓힐 수 없는 화면
+    expect(wideWidth(440, null, 580)).toBe(580);
+    expect(wideWidth(600, null, 500)).toBeNull();
   });
 });
 
