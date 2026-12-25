@@ -33,6 +33,7 @@ vi.mock("@/lib/use-media-query", () => ({
 
 vi.mock("@/lib/navigation-guard", () => ({
   useNavigationGuard: () => {},
+  usePrepareLeave: () => undefined,
 }));
 
 afterEach(cleanup);

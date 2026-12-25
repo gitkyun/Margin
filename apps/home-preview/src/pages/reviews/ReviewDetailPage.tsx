@@ -76,6 +76,7 @@ import {
 import { useMediaQuery } from "@/lib/use-media-query";
 import { playCue } from "@/lib/ui-sound";
 import { useWorkspace } from "@/lib/workspace";
+import { useLogout } from "@/components/LogoutDraftsDialog";
 import {
   responseLabelsFor,
   uid,
@@ -509,6 +510,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const openSettings = useOpenSettings();
   const [confirmDialog, askConfirm] = useConfirm();
   const context = useWorkspace();
+  const [logoutDialog, logout] = useLogout();
   const {
     data,
     user,
@@ -1451,11 +1453,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onSelect={() =>
-                    void context
-                      .signOut()
-                      .catch((failure) => toast.error(errorText(failure)))
-                  }
+                  onSelect={() => void logout()}
                 >
                   <Icon name="logout" size={16} />
                   {t("로그아웃")}
@@ -2573,6 +2571,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         </DialogContent>
       </Dialog>
       {confirmDialog}
+      {logoutDialog}
       {!embedded && <SettingsDialog />}
     </Root>
   );

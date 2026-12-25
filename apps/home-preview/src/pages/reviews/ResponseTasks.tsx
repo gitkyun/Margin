@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { errorText } from "./helpers";
+import { undoToast } from "@/lib/undo-toast";
 
 /**
  * 교수님 의견을 할 일로 옮기는 버튼(07 기획안 3-1의 10). 새 할 일을 만들거나 열린 할 일 하나에 이어요.
@@ -83,16 +84,7 @@ export function ResponseTasks({
             reviewRef: reference,
           }),
         );
-        toast.success(t("할 일을 만들었어요."), {
-          duration: 6000,
-          action: {
-            label: t("되돌리기"),
-            onClick: () =>
-              void remove("tasks", saved.id).catch((failure) =>
-                toast.error(errorText(failure)),
-              ),
-          },
-        });
+        undoToast(t("할 일을 만들었어요."), () => remove("tasks", saved.id));
       } catch (failure) {
         toast.error(errorText(failure));
       }

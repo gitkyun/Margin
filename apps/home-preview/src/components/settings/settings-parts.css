@@ -131,6 +131,10 @@
   .set-row {
     isolation: isolate;
   }
+  /* 줄 안에서 펼친 메뉴(기본 모델)가 다음 칸에 덮이지 않게 그 줄을 위로 올립니다. */
+  .set-row:has([aria-expanded="true"]) {
+    z-index: var(--z-sticky);
+  }
   label.set-row:hover::before,
   .set-row[data-press]:hover::before {
     background: var(--hover-fill);

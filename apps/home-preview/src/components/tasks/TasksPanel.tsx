@@ -21,6 +21,7 @@ import { groupTasks, taskSource, taskReviewExcerpt } from "@/lib/task-groups";
 import { documentTasks } from "@/lib/doc-margin";
 import { recordBase, type Task } from "@/lib/domain";
 import { FeedbackRow, QuickTaskInput, TaskRow } from "./TaskRow";
+import { undoToast } from "@/lib/undo-toast";
 import "./tasks.css";
 
 type PanelTab = "all" | "tasks" | "feedback";
@@ -94,13 +95,7 @@ export function TasksPanel({
         feedbackIds: [],
         documentId: activeDocument?.id,
       } as Task);
-      toast.success(t("할 일을 추가했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => void remove("tasks", task.id),
-        },
-      });
+      undoToast(t("할 일을 추가했어요."), () => remove("tasks", task.id));
     } catch (error) {
       toast.error(friendlyError(error));
       throw error;

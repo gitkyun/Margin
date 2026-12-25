@@ -38,6 +38,7 @@ import {
 import { MaterialFolders } from "@/components/MaterialFolders";
 import { MaterialPreviewBadge } from "@/components/MaterialPreviewBadge";
 import { readDocsList, rememberDocsList } from "@/lib/open-tabs";
+import { undoToast } from "@/lib/undo-toast";
 import { useWorkspace } from "@/lib/workspace";
 import { useUploadQueue } from "@/lib/upload-queue";
 import { koreanScore } from "@/lib/hangul-search";
@@ -240,14 +241,8 @@ export function DocsPage() {
 
   async function archive(row: DocRow) {
     try {
-      await remove(row.kind === "writing" ? "documents" : "materials", row.id);
-      toast.success(t("보관했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => void restore(row),
-        },
-      });
+      const kind = row.kind === "writing" ? "documents" : "materials";
+      undoToast(t("보관했어요."), await remove(kind, row.id), t("복원했어요."));
     } catch (error) {
       toast.error(friendlyError(error));
     }

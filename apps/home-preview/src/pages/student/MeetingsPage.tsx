@@ -485,7 +485,7 @@ export function MeetingsPage() {
                 }}
               >
                 <Icon name="clock" variant="fill" size={15} />
-                {t("시간 같이 정하기")}
+                {t("시간 조율")}
               </Button>
             </div>
             <ErrorNotice error={form.error} />
@@ -553,8 +553,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
   const recorder = useOptionalRecorder();
   const recordingHere =
     recorder?.session?.meetingId === meeting.id &&
-    recorder.state !== "idle" &&
-    recorder.state !== "review";
+    recorder.state !== "idle";
   const written = meeting.recordType === "written";
   const wantsTranscript = params.get("src") === "transcript";
   // D26·D27 탭은 하나의 상태예요. 주소의 ?tab=이 있으면 그 탭, 없으면 처음 열 때 진행 상태로 한 번 정합니다.
@@ -1325,8 +1324,11 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
       // 준비에서 새로 적은 할 일은 고른 것만 먼저 만들고, 그다음 준비를 저장합니다.
       for (const task of tasks.filter((item) =>
         selectedTaskIds.includes(item.id),
-      ))
+      )) {
         await save("tasks", task);
+        // 만든 할 일은 바로 초안에서 빼야, 뒤에서 막혀 다시 저장할 때 같은 할 일을 또 보내지 않아요.
+        setDraftTasks((drafts) => drafts.filter((item) => item.id !== task.id));
+      }
       setDraftTasks([]);
       await savePreparation(
         {
@@ -1719,7 +1721,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                                 })}
                               </small>
                             </span>
-                            <Icon name="arrow-up-right" size={15} />
+                            <Icon name="chevron-right" size={16} />
                           </Link>
                         ))
                       ) : null}
@@ -1879,6 +1881,8 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   }}
                 />
               )}
+              {/* 좁은 폭에서는 녹음 칸과 이 메모 칸 사이에 요약·피드백 단추 줄이 들어가 한 덩어리로 묶어 둡니다. */}
+              <div className="memo-body">
               <div className="section-heading">
                 <h2>{written ? t("받은 서면 피드백") : t("미팅 메모")}</h2>
                 {/* 고를 문장이 생긴 뒤에만 알려 줘요. 빈 칸 위에 설명을 먼저 쌓지 않습니다. */}
@@ -2112,10 +2116,10 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   onClick={() => void changeTab("organize")}
                 >
                   {t("정리하기")}
-                  <Icon name="arrow-right" size={16} />
                 </Button>
               </div>
               )}
+              </div>
             </section>
             {/* 아직 적은 것도 녹음도 없으면 요약과 피드백도 없으므로 칸을 만들지 않아요(N21). */}
             {(hasRecord || hasPrepared) && (
@@ -2309,7 +2313,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                         onClick: () => openEntry("decision", decision),
                       },
                       {
-                        icon: "tasks",
+                        icon: "plus",
                         label: t("할 일에 추가"),
                         onClick: () => openTaskFrom(decision),
                       },
@@ -2453,7 +2457,10 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                     <span>
                       {version.fileName}
                       <small>
-                        {t("파일 v{number}", { number: version.number })}
+                        {t("{type} · 버전 {number}", {
+                          type: fileTypeLabel(version.fileName) ?? t("파일"),
+                          number: version.number,
+                        })}
                       </small>
                     </span>
                   </label>

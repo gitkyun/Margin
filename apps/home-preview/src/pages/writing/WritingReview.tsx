@@ -5,6 +5,7 @@ import {
   InlineDiffPreview,
 } from "@/components/kokonut/ai-inline-edit";
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { useEffect, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { toast } from "sonner";
@@ -158,7 +159,7 @@ export function useWritingReview({
       dispatchMeta({ type: "start", range });
       setRun((value) => value + 1);
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(friendlyError(error));
     } finally {
       setRefreshing(false);
     }
@@ -348,7 +349,7 @@ export function useWritingReview({
       });
     } catch (error) {
       if (controller.signal.aborted) return;
-      toast.error((error as Error).message);
+      toast.error(friendlyError(error));
       setInlineEdit(null);
     }
   }

@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/icons";
+import { undoToast } from "@/lib/undo-toast";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
 import {
@@ -84,24 +85,12 @@ export function FeedbackPlans({
   async function setStatus(plan: RevisionPlan, status: RevisionPlan["status"]) {
     setBusy(plan.id);
     try {
-      await save("plans", { ...plan, status });
-      toast.success(
-        status === "cancelled"
-          ? t("선택을 취소했어요. 만든 할 일은 그대로 있어요.")
-          : t("방법을 다시 선택했어요"),
-        status === "cancelled"
-          ? {
-              duration: 6000,
-              action: {
-                label: t("되돌리기"),
-                onClick: () =>
-                  void save("plans", { ...plan, status: "saved" }).catch(
-                    (error) => toast.error(friendlyError(error)),
-                  ),
-              },
-            }
-          : undefined,
-      );
+      const saved = await save("plans", { ...plan, status });
+      if (status === "cancelled")
+        undoToast(t("선택을 취소했어요. 만든 할 일은 그대로 있어요."), () =>
+          save("plans", { ...saved, status: "saved" }),
+        );
+      else toast.success(t("방법을 다시 선택했어요"));
     } catch (error) {
       toast.error(friendlyError(error));
     } finally {
@@ -116,13 +105,7 @@ export function FeedbackPlans({
         "tasks",
         taskFromPlan(plan, recordBase(researchId)),
       );
-      toast.success(t("할 일을 추가했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => void remove("tasks", task.id),
-        },
-      });
+      undoToast(t("할 일을 추가했어요."), () => remove("tasks", task.id));
     } catch (error) {
       toast.error(friendlyError(error));
     } finally {

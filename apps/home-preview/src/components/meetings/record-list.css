@@ -208,6 +208,11 @@
     gap: var(--spacing-8);
   }
   /* PC는 오른쪽 본문에 같은 [미팅 만들기]가 크게 있어 목록에서는 되풀이하지 않습니다(LST-04). */
+  @container meeting-frame (width >= 48rem) {
+    .record-list-empty-box[data-blank] {
+      display: none;
+    }
+  }
   .meetings-frame[data-canvas-flush] .record-list-empty-add {
     display: none;
   }

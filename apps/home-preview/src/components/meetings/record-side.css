@@ -83,9 +83,6 @@
     .record-with-side:has(> .record-side-slot) > .memo-surface > .recording-panel {
       margin-bottom: 0;
     }
-    .record-with-side:has(> .record-side-slot) > .memo-surface > .section-heading {
-      margin-bottom: 0;
-    }
     .record-side-folds {
       display: flex;
     }
@@ -596,14 +593,14 @@
   }
   /* 메모 형광펜(04 §5.3): 글 칸 뒤에 같은 글을 같은 글꼴·간격으로 그려 칠합니다. */
   /* 메모 머리: 제목 · 쓰는 법 한 줄 · 저장 상태. 안내가 따로 한 줄을 차지하지 않습니다. */
-  .memo-surface > .section-heading {
+  .memo-body > .section-heading {
     justify-content: flex-start;
     align-items: baseline;
     flex-wrap: wrap;
     gap: var(--spacing-2) var(--spacing-12);
     margin-bottom: var(--spacing-8);
   }
-  .memo-surface > .section-heading > .save-state {
+  .memo-body > .section-heading > .save-state {
     margin-inline-start: auto;
   }
   .memo-hint {
@@ -722,7 +719,7 @@
   }
   .organize-tag {
     align-self: flex-start;
-    color: var(--brand);
+    color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
   }
@@ -824,6 +821,18 @@
       border: 0;
       background: var(--surface);
       border-radius: var(--radius-16);
+    }
+    /* 단추 줄을 사이에 두느라 메모 상자를 펼쳤으므로, 흰 칸은 녹음과 메모가 하나씩 갖습니다. */
+    .record-with-side:has(> .record-side-slot) > .memo-surface > :is(.recording-panel, .memo-body) {
+      padding: var(--spacing-16);
+      background: var(--surface);
+      border-radius: var(--radius-16);
+    }
+    .record-with-side:has(> .record-side-slot) {
+      padding-block: 0 var(--spacing-20);
+    }
+    .record-with-side > .record-side-slot {
+      margin-block: 0;
     }
     .meeting-preparation .prepare-history {
       margin: calc(-1 * var(--spacing-12)) 0 0;

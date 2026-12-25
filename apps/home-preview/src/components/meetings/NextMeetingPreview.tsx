@@ -62,19 +62,19 @@ export function NextMeetingPreview({ researchId }: { researchId: string }) {
         to: `${base}/meetings?new=1&intent=record`,
         icon: "mic",
         title: t("녹음 시작"),
-        note: t("녹음하면 글로 옮겨 적어요"),
+        note: t("녹음하면 글로 옮겨 적어요."),
       },
       {
         to: `${base}/meetings?new=written`,
         icon: "file",
         title: t("서면 피드백 붙여넣기"),
-        note: t("메일이나 카톡으로 받은 의견을 붙여 넣어요"),
+        note: t("메일이나 카톡으로 받은 의견을 붙여 넣어요."),
       },
       {
         to: `${base}/meetings?type=poll&new=poll`,
         icon: "clock",
         title: t("시간 조율"),
-        note: t("가능한 시간을 보내고 함께 정해요"),
+        note: t("가능한 시간을 보내고 함께 정해요."),
       },
     ];
     return (

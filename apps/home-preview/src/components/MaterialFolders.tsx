@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { RowContextMenu } from "@/components/row-actions/RowActions";
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import { Input } from "@/components/ui/input";
@@ -47,7 +48,7 @@ export function useMoveMaterial() {
           : t("‘{title}’을 폴더에서 뺐어요.", { title: material.title }),
       );
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     }
   };
 }
@@ -336,7 +337,7 @@ export function MaterialFolders({
                       });
                       toast.success(t("폴더를 복원했어요"));
                     } catch (e) {
-                      toast.error((e as Error).message);
+                      toast.error(friendlyError(e));
                     } finally {
                       setBusy(false);
                     }
@@ -379,7 +380,7 @@ export function MaterialFolders({
                   });
                   setDraft(null);
                 } catch (e) {
-                  setError((e as Error).message);
+                  setError(friendlyError(e));
                 } finally {
                   setBusy(false);
                 }
@@ -438,7 +439,7 @@ export function MaterialFolders({
                         if (value === draft.id) onChange("");
                         setDraft(null);
                       } catch (e) {
-                        toast.error((e as Error).message);
+                        toast.error(friendlyError(e));
                       } finally {
                         setBusy(false);
                       }

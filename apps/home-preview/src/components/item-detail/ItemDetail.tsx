@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/icons";
+import { undoToast } from "@/lib/undo-toast";
 import { useWorkspace } from "@/lib/workspace";
 import { useTaskCompletion } from "@/lib/use-task-completion";
 import { taskRecordId } from "@/lib/task-groups";
@@ -177,11 +178,7 @@ export function ItemDetail({
   async function archive() {
     if (!record) return;
     try {
-      await remove(kind, record.id);
-      toast.success(t("보관했어요."), {
-        duration: 6000,
-        action: { label: t("되돌리기"), onClick: () => void restore() },
-      });
+      undoToast(t("보관했어요."), await remove(kind, record.id));
     } catch (error) {
       toast.error(friendlyError(error));
     }
@@ -919,13 +916,7 @@ function AddTaskButton({
               documentId,
             }),
           );
-          toast.success(t("할 일을 추가했어요."), {
-            duration: 6000,
-            action: {
-              label: t("되돌리기"),
-              onClick: () => void remove("tasks", task.id),
-            },
-          });
+          undoToast(t("할 일을 추가했어요."), () => remove("tasks", task.id));
         } catch (error) {
           toast.error(friendlyError(error));
         } finally {

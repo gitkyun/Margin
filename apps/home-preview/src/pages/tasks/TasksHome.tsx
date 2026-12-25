@@ -50,6 +50,7 @@ import { ListMoreButton } from "@/components/ListMoreButton";
 import { LIST_PAGE, pageGroups } from "@/lib/list-page";
 import "@/components/tasks/tasks.css";
 import { handleListKeys } from "@/lib/list-keys";
+import { undoToast } from "@/lib/undo-toast";
 
 /** 할 일 화면의 주간 띠는 고를 때만 펼쳐요(QA-16). 펼친 상태를 기억해요. */
 export const TASKS_WEEK_KEY = "margin-tasks-week-strip";
@@ -137,13 +138,7 @@ export function TasksHome() {
         visibility: "private",
         feedbackIds: addFeedback ? [addFeedback.id] : [],
       } as Task);
-      toast.success(t("할 일을 추가했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => void remove("tasks", task.id),
-        },
-      });
+      undoToast(t("할 일을 추가했어요."), () => remove("tasks", task.id));
     } catch (error) {
       toast.error(friendlyError(error));
       throw error;

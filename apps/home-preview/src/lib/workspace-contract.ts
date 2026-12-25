@@ -34,7 +34,8 @@ export interface WorkspaceContextValue {
     value: EntityMap[K],
     options?: { skipRefresh?: boolean },
   ): Promise<EntityMap[K]>;
-  remove(kind: EntityKind, id: string): Promise<void>;
+  /** 보관합니다. 돌려주는 함수를 부르면 보관을 되돌려요(서버가 새로 찍은 수정 시각을 기준으로 저장). */
+  remove(kind: EntityKind, id: string): Promise<() => Promise<void>>;
   saveResearch(value: Research): Promise<Research>;
   upload(
     file: File,

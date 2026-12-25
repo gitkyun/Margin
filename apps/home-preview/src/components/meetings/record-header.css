@@ -192,6 +192,18 @@
     font-weight: 800;
     letter-spacing: var(--typography-title3-letterSpacing);
   }
+  .record-date-tile[data-empty] {
+    grid-template-rows: 1fr;
+    place-items: center;
+    border-style: dashed;
+    border-color: var(--line-strong);
+    box-shadow: none;
+    color: var(--text-tertiary);
+  }
+  .record-head-when[data-empty] {
+    color: var(--brand);
+    font-weight: 600;
+  }
   @media (min-width: 768px) {
     .record-head .record-head-title,
     .record-head .record-head-title-input {

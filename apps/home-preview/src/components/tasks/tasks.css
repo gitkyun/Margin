@@ -616,7 +616,8 @@
         inset-block-start: var(--spacing-10);
         inset-inline-end: var(--spacing-4);
       }
-      .tasks-panel .task-line:is(:hover, :focus-within) .task-line-meta > :is(.task-line-due, .task-line-overdue) {
+      /* 메뉴를 펼친 동안에는 마우스가 줄을 벗어나도 ⋯가 남으므로 날짜도 계속 비켜 둡니다. */
+      .tasks-panel .task-line:is(:hover, :focus-within, :has([aria-expanded="true"])) .task-line-meta > :is(.task-line-due, .task-line-overdue) {
         opacity: 0;
       }
     }

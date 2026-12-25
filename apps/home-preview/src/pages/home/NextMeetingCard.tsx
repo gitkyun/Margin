@@ -176,14 +176,14 @@ function NoMeetingCard({
       to: `${base}/meetings?new=1&intent=record`,
       icon: "mic",
       title: t("녹음 시작"),
-      note: t("녹음하면 글로 옮겨 적어요"),
+      note: t("녹음하면 글로 옮겨 적어요."),
     },
     {
       kind: "written",
       to: `${base}/meetings?new=1&intent=written`,
       icon: "file",
       title: t("서면 피드백 붙여넣기"),
-      note: t("메일이나 카톡으로 받은 의견을 붙여 넣어요"),
+      note: t("메일이나 카톡으로 받은 의견을 붙여 넣어요."),
     },
     ...(first
       ? [
@@ -192,7 +192,7 @@ function NoMeetingCard({
             to: `${base}/meetings?new=review`,
             icon: "send",
             title: t("첫 원고 검토 요청하기"),
-            note: t("쓴 글을 교수님께 보내요"),
+            note: t("쓴 글을 교수님께 보내요."),
           },
         ]
       : []),

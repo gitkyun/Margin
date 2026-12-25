@@ -14,6 +14,8 @@ import { loadConnected, rpc, updatePreview, UploadConnectionError } from "@/lib/
 import type { Material, MaterialVersion } from "@/lib/domain";
 import { docsListHref } from "@/lib/open-tabs";
 import { CitationEditorContext } from "@/lib/citation-editor";
+import { friendlyError } from "@/lib/supabase";
+import { undoToast } from "@/lib/undo-toast";
 import { useWorkspace } from "@/lib/workspace";
 import { useNavigationGuard } from "@/lib/navigation-guard";
 import {
@@ -129,7 +131,7 @@ export function WritingPage() {
                   await save("documents", { ...archived, archivedAt: undefined });
                   toast.success(t("복원했어요."));
                 } catch (e) {
-                  toast.error((e as Error).message);
+                  toast.error(friendlyError(e));
                 } finally {
                   setRestoring(false);
                 }
@@ -459,7 +461,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       guard.clear();
       return true;
     } catch (e) {
-      setError((e as Error).message);
+      setError(friendlyError(e));
       return false;
     } finally {
       setBusy("");
@@ -625,8 +627,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         setVisibilityState("failed");
         writeLocalDraft(next);
         toast.error(
-          (e as Error).message ||
-            t("공개 범위를 저장하지 못했어요. 다시 시도해 주세요."),
+          friendlyError(e),
         );
       }
     }
@@ -637,7 +638,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     try {
       await fn();
     } catch (e) {
-      setError((e as Error).message);
+      setError(friendlyError(e));
     } finally {
       setBusy("");
     }
@@ -771,7 +772,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       try {
         await save("aiCandidates", { ...record, status });
       } catch (e) {
-        toast.error((e as Error).message);
+        toast.error(friendlyError(e));
       }
     },
   });
@@ -820,7 +821,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       setSuggestOpen(false);
       announceSuggestions(result.candidates.length, result.droppedQuotes);
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     } finally {
       setSuggesting(false);
     }
@@ -932,25 +933,12 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       const listHref = `/r/${initial.researchId}/docs`;
       navigate(listHref);
       try {
-        await remove("documents", initial.id);
+        const undo = await remove("documents", initial.id);
+        undoToast(t("보관했어요."), undo, t("복원했어요."));
       } catch (e) {
         // 화면을 떠났으니 오류 줄 대신 알림으로 알려요.
-        toast.error((e as Error).message);
-        return;
+        toast.error(friendlyError(e));
       }
-      toast.success(t("보관했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => {
-            const latest =
-              data.documents.find((d) => d.id === initial.id) ?? base;
-            void save("documents", { ...latest, archivedAt: undefined })
-              .then(() => toast.success(t("복원했어요.")))
-              .catch((e: Error) => toast.error(e.message));
-          },
-        },
-      });
     });
   }
   // 정보 보기(05 §3.8, WRT-02): 여백 자리에 300px 정보 열(`?side=info`), 좁은 화면 목차(`?side=outline`).
@@ -1420,7 +1408,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
                 try {
                   return await persist();
                 } catch (e) {
-                  setError((e as Error).message);
+                  setError(friendlyError(e));
                   throw e;
                 } finally {
                   setBusy("");

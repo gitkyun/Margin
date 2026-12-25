@@ -86,7 +86,7 @@ export function HomePage() {
     now: seoulNowTime(),
     recordingMeetingId:
       recorder?.session?.researchId === researchId &&
-      (recorder.state === "recording" || recorder.state === "paused")
+      recorder.state !== "idle"
         ? recorder.session.meetingId
         : null,
     next,

@@ -37,6 +37,7 @@ import {
 } from "@/lib/home-brief";
 import { part } from "@/parts/store";
 import { BlankSlot } from "@/components/ui/blank-slot";
+import { undoToast } from "@/lib/undo-toast";
 
 /** 홈 아래 카드에 보이는 줄 수(휴대폰 할 일 3 · 보낸 것 4) */
 const TASK_MAX = 3;
@@ -119,13 +120,7 @@ export function HomeTasksCard({
         visibility: "private",
         feedbackIds: [],
       } as Task);
-      toast.success(t("할 일을 추가했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => void remove("tasks", task.id),
-        },
-      });
+      undoToast(t("할 일을 추가했어요."), () => remove("tasks", task.id));
     } catch (error) {
       toast.error(friendlyError(error));
       throw error;

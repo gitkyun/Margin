@@ -153,6 +153,7 @@ beforeEach(() => {
   mockState.uploadPrivate.mockReset();
   mockState.privateBlob.mockReset();
   mockState.action.mockReset();
+  mockState.data.members = [];
   mockState.data.meetings = [];
   mockState.data.polls = [];
   mockState.data.recordings = [];
@@ -392,7 +393,36 @@ describe("SelectionPopover IME & touch (MTG-08)", () => {
 });
 
 describe("RecordingPanel audio share & retry (REC-02)", () => {
+  it("혼자 하는 연구에는 공유할 사람이 없어 음성 공유가 보이지 않는다", async () => {
+    mockState.data.recordings = [
+      {
+        id: "rec-solo",
+        researchId: "r1",
+        meetingId: "m1",
+        title: "혼자 한 녹음",
+        fileName: "meeting.webm",
+        storagePath: "u-student/r1/rec-solo.webm",
+        mimeType: "audio/webm",
+        size: 1000,
+        duration: 42,
+        consentAt: "2026-12-01T00:00:00Z",
+        visibility: "private",
+        createdAt: "2026-12-01T00:00:00Z",
+        updatedAt: "2026-12-01T00:00:00Z",
+        createdBy: "u-student",
+      } as Recording,
+    ];
+    renderRecordingPanel();
+    fireEvent.click(screen.getByRole("button", { name: "혼자 한 녹음 메뉴" }));
+    expect(await screen.findByRole("menuitem", { name: "이름 바꾸기" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "음성 공유" })).toBeNull();
+  });
+
   it("소유자만 음성 공유 버튼이 보이고, 확인 후 저장 실패 시 인라인 오류와 재시도 버튼을 표시한다", async () => {
+    mockState.data.members = [
+      { researchId: "r1", userId: "u-student", role: "owner", status: "active" },
+      { researchId: "r1", userId: "u-mate", role: "editor", status: "active" },
+    ] as typeof mockState.data.members;
     mockState.data.recordings = [
       {
         id: "rec-share-1",
@@ -541,7 +571,7 @@ describe("SavedTranscript AI replacement", () => {
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: button }));
     const dialog = await screen.findByRole("alertdialog", { name: title });
-    expect(within(dialog).getByText("저장한 수정문을 AI 결과로 바꿔요. 원문은 남아요.")).toBeTruthy();
+    expect(within(dialog).getByText(/처음 받아쓴 글은 ‘원문 보기’에 남아요/)).toBeTruthy();
     expect(transcriptMocks.executeAI).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole("button", { name: button }));
 

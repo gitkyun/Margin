@@ -112,13 +112,12 @@ export function recordMode(
   if (recordingHere) return "recording";
   // 서면 피드백에는 준비 내용과 녹음이 없습니다(04 §5.5).
   if (meeting.recordType === "written") return "recorded";
-  const finished =
-    meeting.status === "recorded" || meeting.status === "cancelled";
+  // 취소한 미팅은 어느 탭에서 열어도 취소한 미팅이에요. 준비 중처럼 [녹음 시작]을 보이지 않습니다.
+  if (meeting.status === "cancelled") return "cancelled";
   if (urlMode === "prepare") return "prepare";
-  if (urlMode === "record" && !finished) return "drafting";
+  if (urlMode === "record" && meeting.status !== "recorded") return "drafting";
   if (meeting.status === "recording") return "unfinished";
   if (meeting.status === "recorded") return "recorded";
-  if (meeting.status === "cancelled") return "cancelled";
   if (meeting.memo.trim()) return "drafting";
   return "prepare";
 }

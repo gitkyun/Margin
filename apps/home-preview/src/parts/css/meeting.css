@@ -162,7 +162,7 @@
   }
 
   /* ── 기록 메모(record-memo) ───────────────────────────────── */
-  :root[data-p-record-memo="2"] .memo-surface > .memo-marked {
+  :root[data-p-record-memo="2"] .memo-body > .memo-marked {
     margin-bottom: var(--spacing-16);
     border-radius: var(--radius-16);
     background: var(--semantic-surface-neutral-secondary);
@@ -175,7 +175,7 @@
     inset-block-start: 0;
     padding-inline: var(--spacing-24);
   }
-  :root[data-p-record-memo="2"] .memo-surface > .memo-actions {
+  :root[data-p-record-memo="2"] .memo-body > .memo-actions {
     border-top: 0;
     padding-top: 0;
   }

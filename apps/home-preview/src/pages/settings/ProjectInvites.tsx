@@ -8,7 +8,10 @@ import {
 } from "@/components/common";
 import { Segments } from "@/components/experience";
 import { Icon } from "@/components/icons";
-import { SettingsGroup, SettingsRow } from "@/components/settings/settings-parts";
+import {
+  SettingsGroup,
+  SettingsRow,
+} from "@/components/settings/settings-parts";
 import { Avatar } from "@/components/ui/avatar";
 import { CopyAddress } from "@/components/ui/copy-address";
 import { Button } from "@/components/ui/button";
@@ -47,7 +50,9 @@ function statusLabel(status: ProjectInvite["status"]): string {
 /** 줄 아래 한 줄: 언제까지 받을 수 있는지, 끝난 초대는 어떻게 됐는지 */
 function inviteDetail(invite: ProjectInvite): string {
   if (invite.status === "pending")
-    return t("{when}까지 수락할 수 있어요", { when: formatDateTime(invite.expiresAt) });
+    return t("{when}까지 수락할 수 있어요", {
+      when: formatDateTime(invite.expiresAt),
+    });
   if (invite.status === "expired")
     return t("{when}에 만료됐어요", { when: formatDateTime(invite.expiresAt) });
   return t("{name}님이 {when}에 초대", {
@@ -145,7 +150,9 @@ function ProjectInvitesForTarget({
     if (!yes) return;
     void run(`revoke:${invite.id}`, async () => {
       await revokeProjectInvite(invite.id);
-      setLatest((current) => (current?.invite.id === invite.id ? null : current));
+      setLatest((current) =>
+        current?.invite.id === invite.id ? null : current,
+      );
       toast.success(t("초대를 취소했어요."));
     });
   }
@@ -174,13 +181,15 @@ function ProjectInvitesForTarget({
               label={t("초대할 이메일")}
               error={problem}
               hint={
-                typed && !EMAIL.test(typed)
-                  ? t("이메일 주소를 확인해 주세요.")
-                  : role === "advisor"
-                  ? t(
-                      "지도교수에게는 이 연구 기록이 보이지 않아요. 검토를 요청한 항목과 연구 방향만 볼 수 있어요.",
-                    )
-                  : t("아직 가입하지 않은 사람도 초대할 수 있어요.")
+                problem
+                  ? undefined
+                  : typed && !EMAIL.test(typed)
+                    ? t("이메일 주소를 확인해 주세요.")
+                    : role === "advisor"
+                      ? t(
+                          "지도교수에게는 이 연구 기록이 보이지 않아요. 검토를 요청한 항목과 연구 방향만 볼 수 있어요.",
+                        )
+                      : t("아직 가입하지 않은 사람도 초대할 수 있어요.")
               }
             >
               <Input
@@ -267,49 +276,52 @@ function ProjectInvitesForTarget({
           <InlineEmpty>{t("아직 만든 초대가 없어요.")}</InlineEmpty>
         ) : (
           list.map((invite) => {
-            const open = invite.status === "pending" || invite.status === "expired";
+            const open =
+              invite.status === "pending" || invite.status === "expired";
             return (
-                <SettingsRow
-                  key={invite.id}
-                  className="project-invite-row"
-                  stack
-                  lead={<Avatar name={invite.email} size={36} />}
-                  label={invite.email}
-                  hint={`${roleLabel(invite.role)} · ${inviteDetail(invite)}`}
-                >
-                  {statusLabel(invite.status)}
-                  {open && invite.canManage && (
-                    <>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={!!busy}
-                        onClick={() =>
-                          void run(`renew:${invite.id}`, async () =>
-                            setLatest({
-                              ...(await renewProjectInviteLink(invite.id)),
-                              renewed: true,
-                            }),
-                          )
-                        }
-                      >
-                        {busy === `renew:${invite.id}` ? t("만드는 중") : t("새 링크 만들기")}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={t("초대 취소")}
-                        title={t("초대 취소")}
-                        disabled={!!busy}
-                        onClick={() => void revoke(invite)}
-                      >
-                        <Icon name="close" size={16} />
-                      </Button>
-                    </>
-                  )}
-                </SettingsRow>
+              <SettingsRow
+                key={invite.id}
+                className="project-invite-row"
+                stack
+                lead={<Avatar name={invite.email} size={36} />}
+                label={invite.email}
+                hint={`${roleLabel(invite.role)} · ${inviteDetail(invite)}`}
+              >
+                {statusLabel(invite.status)}
+                {open && invite.canManage && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={!!busy}
+                      onClick={() =>
+                        void run(`renew:${invite.id}`, async () =>
+                          setLatest({
+                            ...(await renewProjectInviteLink(invite.id)),
+                            renewed: true,
+                          }),
+                        )
+                      }
+                    >
+                      {busy === `renew:${invite.id}`
+                        ? t("만드는 중")
+                        : t("새 링크 만들기")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t("초대 취소")}
+                      title={t("초대 취소")}
+                      disabled={!!busy}
+                      onClick={() => void revoke(invite)}
+                    >
+                      <Icon name="close" size={16} />
+                    </Button>
+                  </>
+                )}
+              </SettingsRow>
             );
           })
         )}

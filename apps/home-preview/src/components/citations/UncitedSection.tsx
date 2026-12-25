@@ -11,6 +11,7 @@ import {
 } from "@/lib/domain";
 import { textMap, toEditorRange } from "@/lib/edit-suggestions";
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { requestUncited } from "@/lib/repository";
 import {
   estimateUncitedCredits,
@@ -138,7 +139,7 @@ export function UncitedSection({
     } catch (caught) {
       if (!run.signal.aborted)
         setError(
-          (caught as Error).message || t("인용 점검 결과를 받지 못했어요. 다시 시도해 주세요."),
+          friendlyError(caught),
         );
     } finally {
       controller.current = null;

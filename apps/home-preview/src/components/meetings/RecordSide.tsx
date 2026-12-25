@@ -38,6 +38,7 @@ export interface SideMark {
   text: string;
 }
 import { SummaryBody, type Organize } from "./OrganizeParts";
+import { undoToast } from "@/lib/undo-toast";
 
 const DETAIL_STATE: DetailHistoryState = { layer: "detail", depth: 1 };
 const FOLD_KEY = "margin-record-side-folded";
@@ -159,13 +160,7 @@ export async function createTask(
       feedbackIds: link.feedbackIds ?? [],
       ...(link.sourceRecordId ? { sourceRecordId: link.sourceRecordId } : {}),
     } as Task);
-    toast.success(t("할 일을 추가했어요."), {
-      duration: 6000,
-      action: {
-        label: t("되돌리기"),
-        onClick: () => void remove("tasks", task.id),
-      },
-    });
+    undoToast(t("할 일을 추가했어요."), () => remove("tasks", task.id));
   } catch (error) {
     toast.error(friendlyError(error));
     throw error;
@@ -217,6 +212,7 @@ export function RecordSide({
   const items = recordItems(meeting, data);
   const [addingFor, setAddingFor] = useState<string | null>(null);
   const quickBox = useRef<HTMLElement>(null);
+  const focusQuick = useRef(false);
   const written = meeting.recordType === "written";
   const researchId = meeting.researchId;
   const byFeedback = items.feedback.map((feedback) => ({
@@ -229,6 +225,14 @@ export function RecordSide({
       question.status === "open" &&
       !question.archivedAt,
   );
+  // 보관한 것은 준비 탭에서도 세지 않으므로 여기서도 뺍니다.
+  const live = (ids: readonly string[], rows: { id: string; archivedAt?: string }[]) =>
+    rows.filter((row) => ids.includes(row.id) && !row.archivedAt).length;
+  const prepared = {
+    tasks: live(meeting.taskIds, data.tasks),
+    docs: live(meeting.versionIds, data.versions),
+    questions: live(meeting.questionIds, data.questions),
+  };
   const point = (id: string) => ({
     onMouseEnter: () => onPoint?.(id),
     onMouseLeave: () => onPoint?.(null),
@@ -324,7 +328,9 @@ export function RecordSide({
                 <DropdownMenuContent
                   align="start"
                   onCloseAutoFocus={(event) => {
-                    // 할 일을 고르면 새로 열린 입력 칸에서 바로 적게 해요.
+                    // 할 일을 고르면 새로 열린 입력 칸에서 바로 적게 해요. 다른 것을 고르면 그 창이 초점을 받습니다.
+                    if (!focusQuick.current) return;
+                    focusQuick.current = false;
                     const field = quickBox.current?.querySelector("input");
                     if (!field) return;
                     event.preventDefault();
@@ -334,7 +340,12 @@ export function RecordSide({
                   <DropdownMenuItem onSelect={onAddFeedback}>
                     {t("피드백 추가")}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setAddingFor("record")}>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      focusQuick.current = true;
+                      setAddingFor("record");
+                    }}
+                  >
                     {t("할 일 추가")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={onAddDecision}>
@@ -347,7 +358,6 @@ export function RecordSide({
               </DropdownMenu>
               <Button size="sm" variant="ghost" onClick={onShowOrganize}>
                 {t("정리에서 보기")}
-                <Icon name="arrow-right" size={14} />
               </Button>
             </div>
           </section>
@@ -399,16 +409,16 @@ export function RecordSide({
             </ul>
           )}
           <p className="record-side-note">
-            {t(
-              "가져간 할 일 {tasks}개 · 보여 준 글과 자료 {docs}개 · 질문 {questions}개",
-              {
-                tasks: meeting.taskIds.length,
-                docs:
-                  meeting.versionIds.length +
-                  (meeting.documentIds?.length ?? 0),
-                questions: meeting.questionIds.length,
-              },
-            )}
+            {/* 아직 하지 않은 미팅을 지난 일처럼 적지 않아요. */}
+            {meeting.status === "preparing"
+              ? t(
+                  "가져갈 할 일 {tasks}개 · 보여 줄 자료 {docs}개 · 질문 {questions}개",
+                  prepared,
+                )
+              : t(
+                  "가져간 할 일 {tasks}개 · 보여 준 자료 {docs}개 · 질문 {questions}개",
+                  prepared,
+                )}
           </p>
           <Button size="sm" variant="outline" onClick={onShowPreparation}>
             {t("준비 내용 보기")}
@@ -504,6 +514,8 @@ function FeedbackGroup({
 export function PrepareSide({ meeting }: { meeting: Meeting }) {
   const { data, save } = useWorkspace();
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const bringing = useRef(false);
   const regionId = useId();
   const carried = carriedTasks(meeting, data);
   const key = (m: Pick<Meeting, "date" | "time" | "createdAt">) =>
@@ -540,11 +552,18 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
   };
 
   async function bring(patch: Partial<Meeting>, done: string) {
+    // 저장이 끝나기 전에 또 누르면 먼저 가져온 것이 빠진 목록으로 덮어쓰게 돼요.
+    if (bringing.current) return;
+    bringing.current = true;
+    setBusy(true);
     try {
       await save("meetings", { ...meeting, ...patch });
       toast.success(done);
     } catch (error) {
       toast.error(friendlyError(error));
+    } finally {
+      bringing.current = false;
+      setBusy(false);
     }
   }
 
@@ -587,23 +606,26 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
         <section className="record-side-section">
           <div className="record-side-row-head">
             <h3>{t("넘어온 할 일 {count}개", { count: carried.length })}</h3>
-            <Button
-              size="xs"
-              variant="outline"
-              onClick={() =>
-                void bring(
-                  {
-                    taskIds: [
-                      ...meeting.taskIds,
-                      ...carried.map((task) => task.id),
-                    ],
-                  },
-                  t("넘어온 할 일을 모두 가져갔어요."),
-                )
-              }
-            >
-              {t("모두 가져가기")}
-            </Button>
+            {carried.length > 1 && (
+              <Button
+                size="xs"
+                variant="outline"
+                disabled={busy}
+                onClick={() =>
+                  void bring(
+                    {
+                      taskIds: [
+                        ...meeting.taskIds,
+                        ...carried.map((task) => task.id),
+                      ],
+                    },
+                    t("넘어온 할 일을 모두 가져갔어요."),
+                  )
+                }
+              >
+                {t("모두 가져가기")}
+              </Button>
+            )}
           </div>
           {carried.map((task) => (
             <div key={task.id} className="record-side-carry">
@@ -614,6 +636,7 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
               <Button
                 size="xs"
                 variant="ghost"
+                disabled={busy}
                 onClick={() =>
                   void bring(
                     { taskIds: [...meeting.taskIds, task.id] },
@@ -638,6 +661,7 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
               <Button
                 size="xs"
                 variant="ghost"
+                disabled={busy}
                 onClick={() =>
                   void bring(
                     { questionIds: [...meeting.questionIds, question.id] },

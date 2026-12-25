@@ -417,22 +417,8 @@
   .transcript-notice .button-row {
     margin-top: var(--spacing-10);
   }
-  .recording-review-share {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-16);
-  }
-  .recording-review-share > div:first-child {
-    display: grid;
-    min-width: 0;
-  }
-  .recording-review-share strong {
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    font-weight: 600;
-  }
-  .recording-review-share small {
+  .recording-voice-only {
+    margin: 0;
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
@@ -444,7 +430,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-8) var(--spacing-20);
+    gap: var(--spacing-8) var(--spacing-12);
     margin-inline: calc(var(--spacing-20) * -1);
     padding: var(--spacing-12) var(--spacing-20) var(--spacing-16);
     border-top: 1px solid var(--line);
@@ -457,7 +443,8 @@
       ),
       var(--surface);
   }
-  .recording-review-save {
+  /* 지우는 '버리기'만 왼쪽 끝에 떼어 두고, 받기와 저장은 오른쪽에 함께 둡니다. */
+  .recording-review-txt {
     margin-inline-start: auto;
   }
 

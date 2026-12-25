@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import { recordBase, type Task } from "@/lib/domain";
 import { friendlyError } from "@/lib/supabase";
 import { useWorkspace } from "@/lib/workspace";
+import { undoToast } from "@/lib/undo-toast";
 
 /**
  * 휴대폰에서 원고를 읽다 남기는 짧은 메모(D22 B 확장, 시안 B-2·B-3). 메모는 할 일로 저장됩니다.
@@ -60,16 +61,7 @@ export function MemoDialog({
         feedbackIds: [],
         ...link,
       });
-      toast.success(doneMessage, {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () =>
-            void remove("tasks", task.id).catch((cause) =>
-              toast.error(friendlyError(cause)),
-            ),
-        },
-      });
+      undoToast(doneMessage, () => remove("tasks", task.id));
       onClose();
     } catch (cause) {
       setError(friendlyError(cause));

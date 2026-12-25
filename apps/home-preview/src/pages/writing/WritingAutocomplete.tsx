@@ -10,6 +10,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { uid, type AIInput } from "@/lib/domain";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
@@ -260,7 +261,7 @@ export function WritingAutocomplete({
       setSuggestion(text);
       editor.commands.focus();
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     } finally {
       setBusy(false);
     }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { useExperience } from "@/lib/experience";
 import { uid, type MeetingPoll } from "@/lib/domain";
 import { POLL_OPTION_LIMIT, validatePollDraft } from "@/lib/meeting-poll";
@@ -137,7 +138,7 @@ export function PollCreate({
               onClose();
               navigate(`/schedule/${p.id}`);
             } catch (e) {
-              setError((e as Error).message);
+              setError(friendlyError(e));
             } finally {
               setBusy(false);
             }

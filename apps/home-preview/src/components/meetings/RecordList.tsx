@@ -17,6 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { undoToast } from "@/lib/undo-toast";
 import { useWorkspace } from "@/lib/workspace";
 import { toast } from "sonner";
 import { friendlyError } from "@/lib/supabase";
@@ -24,7 +25,7 @@ import { useOptionalRecorder } from "@/components/recording/RecordingProvider";
 import { seoulToday, selectNextMeeting } from "@/lib/home-meeting";
 import { koreanScore } from "@/lib/hangul-search";
 import { formatClock } from "@/lib/time-format";
-import { formatDate, kstDateKey, type Meeting } from "@/lib/domain";
+import { formatDate, kstDateKey, meetingLabels, type Meeting } from "@/lib/domain";
 import { unreadReviewNotifications } from "@/lib/notifications";
 import {
   recordGroups,
@@ -132,8 +133,8 @@ export function RecordList({
     ),
   );
   const recordingId =
-    recorder?.session?.researchId === researchId &&
-    (recorder.state === "recording" || recorder.state === "paused")
+    // 녹음을 마치고 아직 저장하지 않은 기록도 '저장 전'으로 보여야 다시 찾아갈 수 있어요.
+    recorder?.session?.researchId === researchId && recorder.state !== "idle"
       ? recorder.session.meetingId
       : null;
   // 검토 보기의 검토 요청 줄 보조 필터(04 §2.4): 전체 | 공유 중 | 공유 중지
@@ -167,6 +168,10 @@ export function RecordList({
           .filter((group) => group.rows.length > 0)
       : allGroups;
 
+  // 기록이 하나도 없는 연구. 오른쪽 칸이 첫 할 일을 안내하므로 목록은 같은 말과 거르기를 되풀이하지 않아요.
+  const blank =
+    !groups.length && !query && filter === "all" && !showCancelled &&
+    !showArchived && !archived.length;
   // 같은 필터 결과의 회차만 날짜로 줄여 표시합니다. 검색·검토·보관 중에는 원래 목록을 유지합니다.
   const canFold = collapsible && !!meetingId && !showArchived && !query &&
     filter === "all" && groups.some((group) =>
@@ -197,15 +202,9 @@ export function RecordList({
     if (busyId === meeting.id) return;
     setBusyId(meeting.id);
     try {
-      await remove("meetings", meeting.id);
+      const undo = await remove("meetings", meeting.id);
       if (meeting.id === meetingId) navigate(`${base}/meetings`);
-      toast.success(t("보관했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => void restore(meeting),
-        },
-      });
+      undoToast(t("보관했어요."), undo, t("복원했어요."));
     } catch (error) {
       toast.error(friendlyError(error));
     } finally {
@@ -330,6 +329,7 @@ export function RecordList({
                 </DropdownMenuContent>
               </DropdownMenu>
               {/* 종류 거르기·취소한 미팅·보관함·달력은 보기 메뉴 하나에 모아요. */}
+              {!blank && (
               <DropdownMenu value={showArchived ? undefined : filter}>
                 <DropdownMenuTrigger>
                   <Button
@@ -376,6 +376,7 @@ export function RecordList({
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+              )}
             </>
           )}
           {canFold && (
@@ -396,6 +397,14 @@ export function RecordList({
       {folded && (
         <div className="record-date-index">
           {groups.flatMap((group) => group.rows.map((row) => {
+            if (row.kind === "review")
+              return (
+                <Link key={row.id} className="record-line" to={`/reviews/${row.id}`}
+                  title={t("검토 요청 · {title}", { title: row.review.title })}
+                  aria-label={t("검토 요청 · {title}", { title: row.review.title })}>
+                  <Icon name="check-circle" size={18} />
+                </Link>
+              );
             if (row.kind !== "meeting") return null;
             const { id, date, title, time } = row.meeting;
             const label = [date ? formatDate(date) : t("날짜 미정"), date && time ? formatClock(time) : null, title].filter(Boolean).join(" · ");
@@ -637,7 +646,7 @@ export function RecordList({
             );
           })}
           {!groups.length && (
-            <div className="record-list-empty-box">
+            <div className="record-list-empty-box" data-blank={blank || undefined}>
               <p className="record-list-empty">
                 {query || filter !== "all"
                   ? t("조건에 맞는 기록이 없어요.")
@@ -690,7 +699,10 @@ function RecordLine({
   unread: boolean;
   data: ReturnType<typeof useWorkspace>["data"];
 }) {
-  const paused = useOptionalRecorder()?.state === "paused";
+  const captureState = useOptionalRecorder()?.state;
+  // 녹음은 마쳤지만 아직 저장하지 않았으면 '녹음 중'이 아니에요.
+  const unsaved = captureState === "review" || captureState === "uploading";
+  const paused = captureState === "paused" || unsaved;
   if (row.kind === "review") {
     // 항목마다 최근 차수의 응답만 셉니다. 아이콘도 결과마다 달라요(QA-42).
     const progress = reviewListProgress(data, row.review.id);
@@ -770,11 +782,21 @@ function RecordLine({
   }
   const { meeting, state, remaining } = row;
   // 잠시 멈춘 녹음은 빨간 점과 '녹음 중' 대신 회색 점과 '일시정지'로 보여 줘요(N126).
-  const liveLabel = paused ? t("일시정지") : t("녹음 중");
+  const liveLabel = unsaved
+    ? t("저장 전")
+    : paused
+      ? t("일시정지")
+      : t("녹음 중");
   const written = meeting.recordType === "written";
   const hasRecording = data.recordings.some(
-    (recording) => recording.meetingId === meeting.id,
+    (recording) => recording.meetingId === meeting.id && !recording.archivedAt,
   );
+  // 녹음도 메모도 없이 끝난 기록을 '메모'라고 적지 않아요.
+  const kept = hasRecording
+    ? t("녹음")
+    : meeting.memo.trim()
+      ? t("메모")
+      : meetingLabels.recorded;
   const date = formatDate(meeting.date);
   const sub =
     state === "recording"
@@ -791,7 +813,7 @@ function RecordLine({
               : t("날짜 미정 · 준비 중")
             : written
               ? `${date} · ${SOURCE_LABELS[meeting.sourceLabel ?? "other"] ?? t("서면 피드백")}`
-              : `${date} · ${hasRecording ? t("녹음") : t("메모")}`;
+              : `${date} · ${kept}`;
   const icon =
     state === "recording"
       ? null
@@ -823,9 +845,7 @@ function RecordLine({
               : t("준비 중")
             : written
               ? (SOURCE_LABELS[meeting.sourceLabel ?? "other"] ?? t("서면 피드백"))
-              : hasRecording
-                ? t("녹음")
-                : t("메모");
+              : kept;
   const leading = !icon ? (
     <span
       className="record-line-live"

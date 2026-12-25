@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { Link } from "react-router-dom";
 import { Checkbox } from "@montage-ui/core";
 import { toast } from "sonner";
@@ -69,7 +70,7 @@ export function EditorInfo({
           : milestone.documentIds.filter((id) => id !== documentId),
       });
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     }
   }
   return (

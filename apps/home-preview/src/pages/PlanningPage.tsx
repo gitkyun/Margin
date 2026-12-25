@@ -1,3 +1,4 @@
+import { friendlyError } from "@/lib/supabase";
 import { part } from "@/parts/store";
 import { currentLang, t } from "@/lib/i18n";
 import { AvailabilityGrid } from "@/components/meeting/AvailabilityGrid";
@@ -205,8 +206,8 @@ export function PlanningPage() {
     try {
       await fn();
     } catch (e) {
-      setError((e as Error).message);
-      toast.error((e as Error).message);
+      setError(friendlyError(e));
+      toast.error(friendlyError(e));
     } finally {
       setBusy(false);
     }
@@ -1084,7 +1085,7 @@ export function PollPage() {
             : t("가능한 시간을 저장했어요"),
       );
     } catch (e) {
-      setError((e as Error).message);
+      setError(friendlyError(e));
     } finally {
       sending.current = false;
       setBusy(false);

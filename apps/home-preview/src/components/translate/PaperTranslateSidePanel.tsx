@@ -7,6 +7,7 @@ import Markdown from "react-markdown";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { useActivePdf } from "@/lib/active-pdf";
 import { executeAI } from "@/lib/repository";
 import { useWorkspace } from "@/lib/workspace";
@@ -174,7 +175,7 @@ export function PaperTranslateSidePanel({
       void refresh().catch(() => undefined);
     } catch (e) {
       if (controller.signal.aborted) return;
-      setError((e as Error).message);
+      setError(friendlyError(e));
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;

@@ -174,14 +174,33 @@ export function WorkspaceProvider({
       if (mode === "connected") {
         await rpc("rms_delete_record", { p_kind: kind, p_id: id });
         await refresh();
-        return;
+      } else {
+        // 서버처럼 보관도 수정 시각을 새로 찍어요. 예전 값으로 되돌리면 충돌로 막히는 것까지 같습니다.
+        await localChange((data) => {
+          const record = (
+            data[kind] as {
+              id: string;
+              updatedAt: string;
+              archivedAt?: string;
+            }[]
+          ).find((r) => r.id === id);
+          if (record) record.archivedAt = record.updatedAt = now();
+        });
       }
-      await localChange((data) => {
-        const record = (
-          data[kind] as { id: string; archivedAt?: string }[]
-        ).find((r) => r.id === id);
-        if (record) record.archivedAt = now();
-      });
+      return async () => {
+        const latest = () =>
+          (
+            cache.getQueryData<WorkspaceData>(key)?.[kind] as
+              (EntityMap[typeof kind] & { archivedAt?: string })[] | undefined
+          )?.find((r) => r.id === id);
+        // 보관한 뒤 새로 불러오지 못했으면 화면에 남은 값이 예전 것이라 먼저 다시 불러와요.
+        if (!latest()?.archivedAt) await refresh();
+        const record = latest();
+        if (!record)
+          throw new Error(t("되돌릴 기록을 찾지 못했어요. 새로고침해 주세요."));
+        if (record.archivedAt)
+          await save(kind, { ...record, archivedAt: undefined });
+      };
     },
     async upload(file, material, onProgress, signal) {
       const version = await uploadFile(
@@ -247,7 +266,9 @@ export function WorkspaceProvider({
           status: "shared",
           createdAt: time,
           updatedAt: time,
-          ...(input.citationSummary ? { citationSummary: input.citationSummary } : {}),
+          ...(input.citationSummary
+            ? { citationSummary: input.citationSummary }
+            : {}),
         };
         data.reviews.push(result);
         if (file) {
