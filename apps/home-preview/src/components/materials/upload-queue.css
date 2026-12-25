@@ -174,7 +174,12 @@
       grid-template-columns: auto minmax(0, 1fr) auto;
     }
     .staging-row > .rms-choice {
-      grid-column: 2 / -1;
+      grid-column: 2 / 3;
+      grid-row: 2;
+    }
+    .staging-row > .staging-row-size {
+      grid-column: 3;
+      grid-row: 1 / 3;
     }
   }
 

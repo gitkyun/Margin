@@ -198,12 +198,12 @@ export function HomeMock() {
                   href="#"
                   lead={<Asset icon="file" shape="square" size="md" acc={<AssetAccDot tone="brand" />} accPosition="top-right" />}
                   title="2장 이론적 배경 초안"
-                  meta="11월 24일 보냄 · 박교수님이 읽음"
+                  meta="11월 24일 보냄 · 박교수님"
                   trail={<Badge tone="active" dot>답장 1</Badge>}
                 />
               </li>
               <li>
-                <ListRow as="a" href="#" lead={<Asset icon="file" shape="square" size="md" />} title="인터뷰 질문지 v2" meta="11월 20일 보냄" trail="읽음" />
+                <ListRow as="a" href="#" lead={<Asset icon="file" shape="square" size="md" />} title="인터뷰 질문지 v2" meta="11월 20일 보냄" trail="기다리는 중" />
               </li>
               <li>
                 <ListRow as="a" href="#" lead={<Asset icon="file" shape="square" size="md" acc={<AssetAccCheck />} />} title="연구계획서 심사 자료" meta="11월 12일 보냄" trail={<Badge tone="positive">확인함</Badge>} />
@@ -577,8 +577,8 @@ export function SendMock() {
               </Button>
               <span style={{ flex: 1 }} />
               <Button variant="outline">취소</Button>
-              <ActionButton icon="send" onAction={() => wait(1200)} pendingLabel="보내는 중" doneLabel="보냈어요">
-                메일로 보내기
+              <ActionButton icon="send" onAction={() => wait(1200)} pendingLabel="링크 만드는 중" doneLabel="링크를 만들었어요">
+                검토 링크 만들기
               </ActionButton>
             </footer>
           </GlassSurface>

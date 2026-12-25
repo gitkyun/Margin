@@ -759,7 +759,9 @@
     background: var(--line);
   }
   @media (max-width: 639px) {
-    .pdf-toolbar-divider {
+    /* 내려받기가 둘째 줄로 떨어지지 않게 배율 숫자를 뺍니다(− + 는 그대로). */
+    .pdf-toolbar-divider,
+    .pdf-zoom-reset {
       display: none;
     }
   }

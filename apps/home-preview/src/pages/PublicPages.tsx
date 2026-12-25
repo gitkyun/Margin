@@ -187,17 +187,19 @@ export function PublicFrame({
             onNavigate={() => setMenu(false)}
           />
           <div className="lp-nav-actions">
-            {!signedIn && (
+            {/* 지금 보고 있는 화면으로 가는 단추는 두지 않아요. 로그인 화면의 파란 단추는 양식 안에 하나뿐이에요. */}
+            {!signedIn && location.pathname !== "/login" && (
               <Link className="lp-login" to={`/login${returnTo}`}>
                 {t("로그인")}
               </Link>
             )}
-            <Button asChild>
-              <Link to={signedIn ? "/r" : `/signup${returnTo}`}>
-                {signedIn ? t("내 연구 열기") : t("시작하기")}
-                <Icon name="arrow-right" variant="thick" size={16} />
-              </Link>
-            </Button>
+            {(signedIn || location.pathname !== "/signup") && (
+              <Button asChild variant={compact ? "outline" : "default"}>
+                <Link to={signedIn ? "/r" : `/signup${returnTo}`}>
+                  {signedIn ? t("내 연구 열기") : t("시작하기")}
+                </Link>
+              </Button>
+            )}
             <button
               ref={menuButton}
               type="button"
@@ -228,7 +230,6 @@ export function PublicFrame({
             </p>
             <Link className="lp-footer-start" to={signedIn ? "/r" : "/signup"}>
               {signedIn ? t("내 연구 열기") : t("시작하기")}
-              <Icon name="arrow-right" variant="thick" size={18} />
             </Link>
           </div>
           <div className="lp-footer-columns">

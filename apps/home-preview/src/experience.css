@@ -333,6 +333,12 @@
     flex: none;
     margin-top: 1px;
   }
+  @media (max-width: 767px) {
+    .auth-privacy {
+      justify-content: flex-start;
+      text-align: start;
+    }
+  }
   .signup-finish > p {
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2-lineHeight);

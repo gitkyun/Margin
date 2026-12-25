@@ -2729,7 +2729,7 @@ export function DialogPage() {
     </DialogBody>
     <DialogFooter caption="보낸 설명과 원고 버전이 함께 저장돼요.">
       <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>
-      <Button>메일로 보내기</Button>
+      <Button>링크 만들기</Button>
     </DialogFooter>
   </DialogContent>
 </Dialog>`}
@@ -2756,7 +2756,7 @@ export function DialogPage() {
                 취소
               </Button>
               <Button size="sm" onClick={() => setOpenSend(true)}>
-                메일로 보내기
+                링크 만들기
               </Button>
             </DialogFooter>
           </GlassSurface>
@@ -2791,7 +2791,7 @@ export function DialogPage() {
               doneLabel="보냈어요"
               icon="send"
             >
-              메일로 보내기
+              링크 만들기
             </ActionButton>
           </DialogFooter>
         </DialogContent>

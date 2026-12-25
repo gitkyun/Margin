@@ -848,6 +848,13 @@
       background: var(--surface);
       border-radius: var(--radius-16);
     }
+    /* 받은 글도 다른 칸과 같은 흰 판에 둡니다. */
+    .written-source {
+      margin-block: 0;
+      padding: var(--spacing-16);
+      background: var(--surface);
+      border-radius: var(--radius-16);
+    }
     /* 단추 줄을 사이에 두느라 메모 상자를 펼쳤으므로, 흰 칸은 녹음과 메모가 하나씩 갖습니다. */
     .record-with-side:has(> .record-side-slot) > .memo-surface > :is(.recording-panel, .memo-body) {
       padding: var(--spacing-16);

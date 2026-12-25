@@ -731,11 +731,13 @@
     }
   }
   /* 휴대폰(768px 미만)에서는 글이 읽기 전용이라 머리 도구가 ⋯(버전이 있으면 버전까지)뿐이에요.
-     ⋯가 혼자 한 줄을 차지하지 않게 제목 줄 오른쪽에 두고, 고칠 할 일 표시가 없으면
+     ⋯는 제목 줄 오른쪽 끝에, 공개 범위와 버전은 저장 시각 아래 한 줄에 두고, 고칠 할 일 표시가 없으면
      여백 칸(48 + 8)을 걷어 종이가 폭을 다 써요(시안 A 휴대폰 편집기). */
   @media (max-width: 767px) {
     .editor-head {
-      flex-flow: row nowrap;
+      position: relative;
+      flex-flow: column nowrap;
+      align-items: stretch;
       gap: var(--spacing-8);
       padding-block: var(--spacing-12);
     }
@@ -745,11 +747,18 @@
     }
     .editor-head-main {
       width: auto;
-      flex: 1;
+      flex: none;
+      padding-inline-end: var(--spacing-40);
     }
     .editor-head-actions {
       flex: none;
-      justify-content: flex-end;
+      justify-content: flex-start;
+      margin-inline-start: calc(-1 * var(--spacing-8));
+    }
+    .editor-head-actions > .editor-more {
+      position: absolute;
+      inset-block-start: var(--spacing-12);
+      inset-inline-end: calc(-1 * var(--spacing-8));
     }
     .editor-gutter:empty {
       display: none;

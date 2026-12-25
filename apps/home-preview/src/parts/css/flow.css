@@ -137,7 +137,7 @@
 }
 
 /* 끝낸 할 일: 목록처럼 칸을 채우고 이름에 줄을 긋습니다. */
-:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task.is-done::before,
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev.is-task.is-done::before,
 :root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task.is-done:not(.rms-cal-day *) .rms-list-title::before {
   content: "✓";
   border-color: var(--text-tertiary);

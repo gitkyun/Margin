@@ -202,7 +202,7 @@
     border: 0;
     background: transparent;
   }
-  :root[data-p-login="1"] .login-layout .auth-panel > :is(h2, p) {
+  :root[data-p-login="1"] .login-layout .auth-panel > :is(h2, p:not(.auth-privacy)) {
     text-align: center;
   }
   :root[data-p-login="1"] .login-layout .auth-panel > h2 {
