@@ -204,25 +204,6 @@ export function MagicCard({
     </div>
   );
 }
-// Keyed, non-looping arrival animations: no invented events or staggered artificial waits.
-export function AnimatedList({ children }: { children: ReactNode }) {
-  const reduced = useReducedMotion();
-  return (
-    <div className="rms-animated-list">
-      {Children.toArray(children).map((child, i) => (
-        <motion.div
-          key={isValidElement(child) ? (child.key ?? i) : i}
-          layout
-          initial={reduced ? false : { opacity: 0, y: 7 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduced ? 0 : 0.16 }}
-        >
-          {child}
-        </motion.div>
-      ))}
-    </div>
-  );
-}
 export function VisibilityField({
   value,
   onChange,

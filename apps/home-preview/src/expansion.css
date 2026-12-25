@@ -48,10 +48,6 @@
     );
     z-index: var(--z-behind);
   }
-  .rms-animated-list {
-    display: grid;
-    gap: 4px;
-  }
   .phase-strip {
     border: 1px solid var(--line);
     border-radius: var(--radius-16);
@@ -575,19 +571,6 @@
     overflow-wrap: anywhere;
   }
 
-  .notification-item {
-    display: flex;
-    gap: 14px;
-    border-bottom: 1px solid var(--line);
-    padding: 20px 0;
-  }
-  .notification-item small {
-    display: block;
-    margin-top: 8px;
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
   .invitation-row {
     display: flex;
     gap: 20px;

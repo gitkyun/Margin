@@ -682,59 +682,6 @@
     flex-shrink: 0;
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
-  /* 알림 목록은 대화상자 본문(DialogBody)이라 안쪽 여백은 틀이 맡습니다. 묶음 사이만 좁힙니다. */
-  .notification-content.margin-dialog-body {
-    gap: var(--spacing-8);
-  }
-  .notification-item {
-    display: flex;
-    gap: 12px;
-    padding: 22px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .notification-event {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-  }
-  .notification-event.amber {
-    color: var(--warning);
-  }
-  .notification-event.green {
-    color: var(--success-text);
-  }
-  .notification-item strong {
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .notification-item p {
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    color: var(--text-secondary);
-    margin-top: 6px;
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .notification-item blockquote {
-    margin: 12px 0;
-    padding: 10px 12px;
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .notification-item small {
-    display: block;
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    margin-top: 12px;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
   .pdf-viewer {
     background: var(--surface-muted);
     border: 1px solid var(--line);
@@ -1357,10 +1304,6 @@
   }
 
   /* Shared request entry stays separate from the student's private research. */
-  .notification-event.blue {
-    background: var(--brand-soft);
-    color: var(--brand);
-  }
   .shared-review-section {
     margin-bottom: 28px;
   }

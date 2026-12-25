@@ -4,7 +4,6 @@ import { t } from "@/lib/i18n";
 import { MiniRecorder } from "@/components/recording/MiniRecorder";
 import { AccountMenuPanel } from "@/components/AccountMenuPanel";
 import { useTheme } from "@/lib/theme";
-import { formatDateTime } from "@/lib/domain";
 import {
   useEffect,
   useId,
@@ -102,7 +101,7 @@ import { useOpenSettings, useShortcutHelpKey } from "./settings/use-settings-nav
 import { RESEARCH_NAVIGATION, isIncomingOnly } from "@/lib/command-items";
 import { useGoShortcuts } from "@/lib/use-go-shortcuts";
 import { Button } from "./ui/button";
-import { EmptyState, LoadingState } from "./common";
+import { LoadingState } from "./common";
 import { useWorkspace } from "@/lib/workspace";
 import { canEditResearch } from "@/lib/review-permissions";
 import { useAnnounceShell } from "@/lib/shell-presence";
@@ -110,37 +109,12 @@ import { friendlyError } from "@/lib/supabase";
 import { offlineBannerText } from "@/lib/offline-copy";
 import { useExperience } from "@/lib/experience";
 import { queryDown } from "@/design/responsive";
-import { AnimatedList, Segments } from "./experience";
 import {
   reviewNotifications,
-  notificationHref,
   activityEnabled,
 } from "@/lib/notifications";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "./ui/sheet";
-import { DialogBody } from "./ui/dialog";
+import { NotificationsSheet } from "./shell/NotificationsSheet";
 const navigation = RESEARCH_NAVIGATION;
-const activityTitles: Record<string, string> = {
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "새 기록이 추가되었습니다": t("새 기록을 추가했어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "연구 기록이 변경되었습니다": t("기록을 수정했어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "공동연구에 참여했습니다": t("공동연구에 참여했어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "수정 결과를 검토에 공개했습니다": t("검토 요청에 수정 결과를 넣었어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "새 차수의 재확인을 요청했습니다": t("다시 확인을 요청했어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "미팅 시간이 확정되었습니다": t("미팅 시간을 정했어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "시간 조율이 취소되었습니다": t("시간 조율을 취소했어요"),
-};
 function AccountMenu({ incomingOnly, researchId, phone, onFeedback }: { incomingOnly: boolean; researchId?: string; phone: boolean; onFeedback(): void }) {
   const { user } = useWorkspace();
   const navigate = useNavigate();
@@ -234,7 +208,7 @@ export function WorkspaceShell({
 }: { children?: ReactNode; researchOverride?: string } = {}) {
   const params = useParams();
   const researchId = researchOverride ?? params.researchId;
-  const { data, user, mode, markEvent } = useExperience(),
+  const { data, user, mode } = useExperience(),
     location = useLocation();
   const navigate = useNavigate();
   const [citationEditor, setCitationEditor] = useState<CitationEditor | null>(null);
@@ -277,8 +251,6 @@ export function WorkspaceShell({
   const wideLimit = widePanelWidthLimit(designWidth);
   const nextWideWidth = wideWidth(basePanelWidth, storedWideWidth, wideLimit);
   const effectiveWideWidth = nextWideWidth ?? Math.round(basePanelWidth);
-  const [notificationFilter, setNotificationFilter] = useState("unread");
-  const visibleReviewEvents = notificationFilter === "all" ? reviewEvents : updates;
   useEffect(() => {
     const query = new URLSearchParams(location.search);
     if (query.get("notifications") !== "1") return;
@@ -1003,122 +975,12 @@ export function WorkspaceShell({
       )}
       {/* `?new=poll`로 미팅 시간 조율 창을 그 자리에서 엽니다(01 §3.3). */}
       {inResearch && researchId && <PollCreateHost researchId={researchId} />}
-      <Sheet open={notifications} onOpenChange={setNotifications}>
-        <SheetContent className="notifications-sheet">
-          <SheetHeader>
-            <SheetTitle>{t("알림")}</SheetTitle>
-            <SheetDescription>
-              {data.researches.length === 0
-                ? t("검토 요청과 댓글, 미팅 시간 조율 알림을 확인하세요.")
-                : t(
-                    "검토 의견과 댓글, 담당 할 일, 미팅 일정, 공동연구 알림을 확인하세요.",
-                  )}
-            </SheetDescription>
-          </SheetHeader>
-          <DialogBody className="notification-content">
-            <div className="button-row">
-              <Segments
-                value={notificationFilter}
-                onChange={setNotificationFilter}
-                label={t("알림 필터")}
-                options={[
-                  {
-                    value: "unread",
-                    label: t("읽지 않음"),
-                    count: totalUnread,
-                  },
-                  { value: "all", label: t("전체") },
-                ]}
-              />
-              <Button
-                variant="ghost"
-                onClick={() =>
-                  void markEvent().catch((e) => toast.error(friendlyError(e)))
-                }
-              >
-                {t("검토 알림 빼고 모두 읽음")}
-              </Button>
-            </div>
-            <AnimatedList>
-              {events
-                .filter((e) => notificationFilter === "all" || !e.readAt)
-                .map((e) => (
-                  <Link
-                    key={e.id}
-                    to={e.href}
-                    className="notification-item"
-                    onClick={() => {
-                      setNotifications(false);
-                      void markEvent(e.id).catch((e) =>
-                        toast.error(friendlyError(e)),
-                      );
-                    }}
-                  >
-                    <span className="notification-event blue">
-                      <Icon
-                        name={
-                          e.kind === "schedule"
-                            ? "calendar"
-                            : e.kind === "invite"
-                              ? "users"
-                              : "file"
-                        }
-                        size={18}
-                      />
-                    </span>
-                    <div>
-                      <strong>
-                        {e.actorName} · {activityTitles[e.title] ?? e.title}
-                      </strong>
-                      <p>{e.message}</p>
-                      <small>
-                        {formatDateTime(e.createdAt)}
-                        {e.readAt ? ` · ${t("읽음")}` : ""}
-                      </small>
-                    </div>
-                  </Link>
-                ))}
-            </AnimatedList>
-            {visibleReviewEvents.length ? (
-              visibleReviewEvents.map((event) => (
-                <Link
-                  key={event.id}
-                  to={notificationHref(event)}
-                  onClick={() => setNotifications(false)}
-                  className="notification-item"
-                >
-                  <span className={`notification-event ${event.tone}`}>
-                    <Icon
-                      name={
-                        event.kind === "round"
-                          ? "send"
-                          : event.tone === "green"
-                            ? "check"
-                            : "message"
-                      }
-                      size={18}
-                    />
-                  </span>
-                  <div>
-                    <strong>{event.title}</strong>
-                    <p>{event.message}</p>
-                    {event.excerpt && <blockquote>{event.excerpt}</blockquote>}
-                    <small>
-                      {t("{round}차 검토", { round: event.roundNumber })} ·{" "}
-                      {formatDateTime(event.createdAt)}
-                      {event.readAt ? ` · ${t("읽음")}` : ""}
-                    </small>
-                  </div>
-                </Link>
-              ))
-            ) : !(notificationFilter === "all"
-                ? events.length
-                : newEvents.length) ? (
-              <EmptyState icon="bell" title={t("확인할 새 알림이 없어요.")} />
-            ) : null}
-          </DialogBody>
-        </SheetContent>
-      </Sheet>
+      <NotificationsSheet
+        open={notifications}
+        onOpenChange={setNotifications}
+        events={events}
+        reviews={reviewEvents}
+      />
       <CommandPalette
         open={search}
         onOpenChange={setSearch}
