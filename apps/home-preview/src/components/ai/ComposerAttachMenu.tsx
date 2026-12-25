@@ -34,7 +34,11 @@ export function ComposerAttachMenu({
           <Icon name="plus" size={18} />
         </Press>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" label={label} contentSx={{ width: 220 }}>
+      <DropdownMenuContent side="top" align="start" label={label} contentSx={{
+          width: "calc(200px * var(--ui-scale, 1))",
+          "& [role='menu']": { gap: 0, paddingBlock: "var(--spacing-4)" },
+          "& [role='menuitem']": { paddingBlock: "var(--spacing-8)" },
+        }}>
         <DropdownMenuItem onSelect={onAttachFile}>
           <Icon name="file" size={18} variant="fill" />
           {t("파일 첨부")}

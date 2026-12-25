@@ -73,8 +73,8 @@ export interface PromptModel {
 
 interface AIPromptProps {
   modelControls?: React.ReactNode;
-  /** 흰 입력칸 아래, 받침 위의 줄(모델·깊이·사용량). 주면 입력칸 안의 모델 선택은 그리지 않습니다. */
-  footer?: React.ReactNode;
+  /** 회색 받침 위, 흰 입력칸 바로 위의 줄(고른 요청·함께 보는 기록·사용량). 주면 요청과 첨부는 이 줄이 보여 줍니다. */
+  strip?: React.ReactNode;
   leadingControl?: React.ReactNode;
   attachControl?: React.ReactNode;
   header?: ReactNode;
@@ -772,7 +772,7 @@ function EffortMenu({
 
 export default function AI_Prompt({
   modelControls,
-  footer,
+  strip,
   leadingControl,
   attachControl,
   header,
@@ -1059,19 +1059,19 @@ export default function AI_Prompt({
     Array.from(e.dataTransfer.types).includes("Files");
 
   const efforts = effortsOf(currentModel);
-  const hasTray = attachments.length > 0 || command !== null || !!tray;
+  const hasTray = !strip && (attachments.length > 0 || command !== null || !!tray);
 
   return (
     <div className={cn("w-full max-w-lg py-4", className)}>
       {/* 12-03: 머리 띠(명령·안내)가 있을 때만 회색 판으로 감싸요. 없으면 입력칸 하나만. */}
       <div
         className={cn(
-          (header || headerText || footer) &&
+          (header || headerText || strip) &&
             "rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_4%,transparent)] p-1",
         )}
         data-slot="ai-prompt-tray"
       >
-        {header ??
+        {strip ?? header ??
           (headerText && (
             <PromoHeader
               action={headerAction}
@@ -1093,9 +1093,8 @@ export default function AI_Prompt({
           data-slot="ai-prompt-box"
           className={cn(
             // 테두리는 화면 쪽 규칙(.assistant-composer-wrap)이 그려요. 여기서 또 그리면 두 겹이 돼요.
-            // 받침 위에 놓일 때는 안쪽 모서리를 받침(16)보다 여백(4)만큼 작게 둬 두 곡선이 나란합니다.
             "relative flex flex-col bg-[var(--surface-raised)] transition-shadow duration-(--motion-duration-micro)",
-            footer ? "rounded-(--radius-12)" : "rounded-(--radius-16)",
+            "rounded-(--radius-16)",
             isDragging &&
               "ring-1 ring-[color-mix(in_srgb,var(--brand)_60%,transparent)]",
           )}
@@ -1247,7 +1246,7 @@ export default function AI_Prompt({
                 <Plus aria-hidden="true" className="size-4" />
               </label>
             )}
-            {footer ? null : modelControls ?? (
+            {modelControls ?? (
               <>
                 <ModelMenu
                   models={models}
@@ -1283,8 +1282,6 @@ export default function AI_Prompt({
             {t("파일을 놓으면 첨부해요")}
           </div>
         </div>
-        {/* 고르는 줄(모델·답변 깊이·사용량): 쓰는 칸 밖, 받침 위에 둡니다. */}
-        {footer}
       </div>
     </div>
   );

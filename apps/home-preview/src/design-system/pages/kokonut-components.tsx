@@ -129,7 +129,7 @@ const examples: CatalogExample[] = [
     keywords: ["연구 도우미", "질문", "입력창", "첨부", "composer"],
     description:
       "연구 도우미에 질문을 쓰고 모델과 답변 깊이를 고르는 입력창이에요.",
-    rule: "기본 질문을 쓸 때 사용해요. 마진은 모델·깊이 칩을 유지하고 첨부와 음성 동작을 연결해요.",
+    rule: "기본 질문을 쓸 때 사용해요. 마진은 모델과 깊이를 단추 하나로 모으고 첨부와 음성 동작을 연결해요.",
     usedIn: [
       { where: "연구 도우미 입력창", file: "src/pages/ResearchAssistant.tsx" },
     ],

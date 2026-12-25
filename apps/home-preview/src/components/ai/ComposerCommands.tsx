@@ -1,13 +1,18 @@
 import AIContextMeter from "@/components/kokonut/ai-context-meter";
 import { QueueList } from "@/components/kokonut/ai-message-queue";
 import { toast } from "sonner";
+import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { FileUploadRow } from "@/components/ui/file-upload";
+import { FileGlyph } from "@/components/FileGlyph";
+import { Hint } from "@/components/ui/hint";
+import { Press } from "@/components/ui/press";
+import { ProgressCircle } from "@/components/ui/progress-circle";
 import { Button } from "@/components/ui/button";
 import type { AIContext, AIInput, WorkspaceData } from "@/lib/domain";
 import { modeLabels } from "@/lib/experience";
 import { koreanScore } from "@/lib/hangul-search";
 import { t } from "@/lib/i18n";
+import { sourcePageLabel } from "@/lib/assistant-source";
 import { sourceIcon } from "@/lib/ai-source-links";
 
 export interface ComposerCommand {
@@ -354,16 +359,12 @@ function contextKindLabel(kind: AIContext["kind"]): string {
   }
 }
 
-/** 근거 종류 아이콘은 답의 근거 목록과 같은 규칙을 씁니다. */
-const contextIcon = sourceIcon;
-
 /**
- * 입력창 안 칩 줄(AIPrompt `tray`)에 그리는 붙인 기록·첨부 파일.
- * 파일만 공용 업로드 행을 쓰고 연구 기록은 기존 칩을 유지해요.
+ * 입력창 받침 윗줄에 놓는 칩. 함께 보낼 기록과 파일은 종류 그림 · 제목 · 빼기로, 올리는 중인 파일은 빼기 대신 진행 고리로 그립니다.
+ * 올리기에 실패한 파일은 칩으로 남기지 않고 올리는 쪽이 알림으로 말합니다.
  */
 export function ComposerAttachmentCards({
   contexts,
-  data,
   uploading,
   uploadProgress,
   uploadingFile,
@@ -371,7 +372,6 @@ export function ComposerAttachmentCards({
   onRemove,
 }: {
   contexts: AIContext[];
-  data: WorkspaceData;
   uploading: boolean;
   uploadProgress: number | null;
   uploadingFile?: File | null;
@@ -381,59 +381,100 @@ export function ComposerAttachmentCards({
   if (!contexts.length && !uploading) return null;
   return (
     <>
-      {contexts.map((context, index) => {
-        if (context.kind === "attachments") {
-          const attachment = data.attachments.find((item) => item.id === context.id);
-          return (
-            <FileUploadRow
-              as="li"
-              key={`attachments:${context.id}:${context.page ?? ""}`}
-              name={context.title}
-              size={attachment?.size}
-              state={{ kind: "done", label: t("첨부됨") }}
-              onRemove={() => onRemove(index)}
-              removeDisabled={disabled}
-            />
-          );
-        }
-        return (
-          <li
-            key={`${context.kind}:${context.id}:${context.page ?? ""}`}
-            className="composer-record"
+      {contexts.map((context, index) => (
+        <li
+          key={`${context.kind}:${context.id}:${context.page ?? ""}`}
+          className="composer-chip"
+        >
+          {context.kind === "attachments" || context.kind === "versions" ? (
+            <FileGlyph fileName={/\.\w{2,4}$/.test(context.title) ? context.title : "file.pdf"} size="sm" />
+          ) : (
+            <Icon name={sourceIcon(context.kind)} size={16} variant="fill" />
+          )}
+          <span className="composer-chip-name">{context.title}</span>
+          {/* 종류는 그림이 말합니다. 글자로는 낭독에만 남깁니다. */}
+          <span className="sr-only">{contextKindLabel(context.kind)}</span>
+          {sourcePageLabel(context) && (
+            <span className="composer-chip-page">{sourcePageLabel(context)}</span>
+          )}
+          <Press
+            className="composer-chip-remove"
+            disabled={disabled}
+            aria-label={t("{name} 빼기", { name: context.title })}
+            onClick={() => onRemove(index)}
           >
-            {/* 종류는 그림이 말합니다. 글자로는 낭독에만 남깁니다. */}
-            <Icon name={contextIcon(context.kind)} size={16} />
-            <span className="min-w-0 truncate">{context.title}</span>
-            <span className="sr-only">{contextKindLabel(context.kind)}</span>
-            {context.page ? (
-              <span className="shrink-0 text-[var(--text-tertiary)] tabular-nums">
-                {t("{page}쪽", { page: context.page })}
-              </span>
-            ) : null}
-            <button
-              type="button"
-              className="flex size-6 shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] transition-colors hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:text-[var(--text)] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--brand)]"
-              disabled={disabled}
-              aria-label={t("{title} 첨부 해제", { title: context.title })}
-              onClick={() => onRemove(index)}
-            >
-              <Icon name="close" size={13} />
-            </button>
-          </li>
-        );
-      })}
+            <Icon name="close" size={14} />
+          </Press>
+        </li>
+      ))}
       {uploading && (
-        <FileUploadRow
-          as="li"
-          name={uploadingFile?.name ?? t("파일 올리는 중")}
-          size={uploadingFile?.size}
-          state={{
-            kind: "progress",
-            label: uploadProgress === null ? t("내용 읽는 중") : t("파일 업로드 중"),
-            percent: uploadProgress,
-          }}
-        />
+        <li className="composer-chip" data-uploading>
+          <FileGlyph fileName={uploadingFile?.name} size="sm" />
+          <span className="composer-chip-name">
+            {uploadingFile?.name ?? t("파일 올리는 중")}
+          </span>
+          <ProgressCircle
+            size={16}
+            value={uploadProgress ?? undefined}
+            label={uploadProgress === null ? t("내용 읽는 중") : t("파일 업로드 중")}
+          />
+        </li>
       )}
     </>
+  );
+}
+
+/**
+ * 입력창 받침 윗줄. 이번 질문에 AI가 무엇을 보고 답하는지를 말하고, 오른쪽 끝에 이번 달 사용량을 둡니다.
+ * 고른 것이 없으면 연구 기록 전체를 본다는 한 줄, 고르면 그 요청과 기록이 칩으로 놓입니다.
+ */
+export function ComposerStrip({
+  command,
+  onClearCommand,
+  scope,
+  scopeDetail,
+  children,
+  usage,
+}: {
+  command?: { label: string; icon: string } | null;
+  onClearCommand: () => void;
+  /** 칩만으로 알 수 없는 범위(예: 질문만 보내요) */
+  scope?: string;
+  scopeDetail?: string;
+  children?: ReactNode;
+  usage?: ReactNode;
+}) {
+  return (
+    <div className="composer-strip">
+      <ul className="composer-chips" aria-label={t("함께 보내는 것")}>
+        {command && (
+          <li className="composer-chip" data-command>
+            <Icon name={command.icon} size={16} variant="fill" />
+            <span className="composer-chip-name">{command.label}</span>
+            <Press
+              className="composer-chip-remove"
+              aria-label={t("{label} 선택 해제", { label: command.label })}
+              onClick={onClearCommand}
+            >
+              <Icon name="close" size={14} />
+            </Press>
+          </li>
+        )}
+        {children}
+        {scope && (
+          <li className="composer-scope">
+            {!command && <Icon name="folder" size={16} variant="fill" />}
+            {scopeDetail ? (
+              <Hint label={scopeDetail} position="top-center">
+                <span tabIndex={0}>{scope}</span>
+              </Hint>
+            ) : (
+              <span>{scope}</span>
+            )}
+          </li>
+        )}
+      </ul>
+      {usage}
+    </div>
   );
 }

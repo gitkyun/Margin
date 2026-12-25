@@ -120,7 +120,7 @@
 :is([data-placement] > [role="dialog"][data-status], .compact-select-content,
     .compact-combobox-content, .filter-menu-content, .editor-feedback-popover,
     .editor-outline-popover, .material-info-popover, .glass-model-menu,
-    .chip-select-popup:has(.model-logo)) {
+    .model-pick-panel) {
   background: var(--glass-sheen), var(--glass-overlay-fill);
   color: var(--text);
   -webkit-backdrop-filter: var(--glass-overlay-filter);
@@ -186,15 +186,15 @@
   transition: height var(--motion-duration-morph) var(--motion-ease-glide);
 }
 
-/* 쉬는 상태는 옆 칩(답변 깊이)과 같이 평평하게, 유리 렌즈는 누르거나 열었을 때만(12-03). */
-:is(.ai-model-trigger, .glass-model-trigger) {
+/* 쉬는 상태는 옆 칩과 같이 평평하게, 유리 렌즈는 누르거나 열었을 때만(12-03). */
+.glass-model-trigger {
   color: var(--text);
   transition:
     scale var(--motion-duration-spring) var(--motion-ease-spring),
     background-color var(--motion-duration-micro) ease-out;
 }
 
-:is(.ai-model-trigger, .glass-model-trigger):is([data-popup-open], [data-state="open"], :active):not(:disabled) {
+.glass-model-trigger:is([data-popup-open], [data-state="open"], :active):not(:disabled) {
   background: var(--glass-sheen), var(--glass-lens-fill);
   -webkit-backdrop-filter: var(--glass-lens-filter);
   backdrop-filter: var(--glass-lens-filter);
@@ -202,23 +202,7 @@
   scale: var(--press-scale);
 }
 
-.chip-select-popup:has(.model-logo) {
-  transition:
-    scale var(--glass-overlay-enter) var(--motion-ease-slide),
-    opacity var(--glass-overlay-enter) ease-out;
-}
-
-.chip-select-popup:has(.model-logo):is([data-starting-style], [data-ending-style]) {
-  scale: 0.94 0.88;
-  transform: none;
-}
-
-.chip-select-popup:has(.model-logo)[data-ending-style] {
-  transition-duration: var(--glass-overlay-exit);
-}
-
-:is(.chip-select-popup:has(.model-logo), .glass-model-menu)
-  :is(.chip-select-heading, .chip-select-description, small, [data-slot="dropdown-menu-label"], .glass-model-detail) {
+.glass-model-menu :is(small, [data-slot="dropdown-menu-label"], .glass-model-detail) {
   color: var(--text-secondary);
 }
 
@@ -254,20 +238,18 @@
 
   :is([data-placement] > [role="dialog"][data-status], .compact-select-content,
       .compact-combobox-content, .filter-menu-content, .editor-feedback-popover,
-      .editor-outline-popover, .material-info-popover, .glass-model-menu,
-      .chip-select-popup:has(.model-logo)) {
+      .editor-outline-popover, .material-info-popover, .glass-model-menu) {
     animation: none;
     transition: none;
   }
 
   .command-palette .command-palette-list,
-  :is(.ai-model-trigger, .glass-model-trigger),
-  :is(.ai-model-trigger, .glass-model-trigger) :is(svg, .composer-chip-caret) {
+  .glass-model-trigger,
+  .glass-model-trigger svg {
     transition: none;
   }
 
-  :is(.ai-model-trigger, .glass-model-trigger):is([data-popup-open], [data-state="open"], :active):not(:disabled),
-  .chip-select-popup:has(.model-logo):is([data-starting-style], [data-ending-style]) {
+  .glass-model-trigger:is([data-popup-open], [data-state="open"], :active):not(:disabled) {
     scale: 1;
   }
 }

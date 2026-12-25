@@ -3,13 +3,14 @@ import type { MascotState } from "@/components/brand/Brand";
 import { t } from "@/lib/i18n";
 
 // Values sent to the server are unchanged. Only allowed capability values enter the UI.
+/** 답변 깊이 단계 이름. 모델 고르는 단추가 짧아지게 어느 언어에서나 이 이름을 쓰고, 뜻은 아래 설명이 맡습니다(D-DS-29). */
 export const reviewDepthLabels: Record<string, string> = {
-  minimal: t("최소"),
-  low: t("간단히"),
-  medium: t("보통"),
-  high: t("자세히"),
-  max: t("최대한 자세히"),
-  xhigh: t("최대한 자세히"),
+  minimal: "Minimal",
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  xhigh: "xHigh",
+  max: "Max",
 };
 export const reviewDepthHints: Record<string, string> = {
   minimal: t("생각 과정을 거의 생략하고 바로 답해요."),

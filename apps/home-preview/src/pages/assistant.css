@@ -82,7 +82,8 @@
   }
   .assistant-prompts button {
     min-height: calc(40px * var(--ui-scale, 1));
-    padding: 0 var(--spacing-12);
+    /* 아래 입력창의 글과 같은 시작선(받침 4 + 흰 칸 16) */
+    padding: 0 var(--spacing-20);
     border: 0;
     border-radius: var(--radius-12);
     background: transparent;
@@ -596,14 +597,6 @@
     outline: 2px solid var(--brand);
     outline-offset: 1px;
   }
-  .composer-actions > .composer-chip,
-  .composer-actions > .ai-model-controls {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-  .composer-actions > .ai-model-controls {
-    flex-wrap: nowrap;
-  }
   /* 손가락으로 누르는 화면에서는 누르는 면을 44px로 키워요. */
   @media (pointer: coarse) {
     .composer-attach,
@@ -627,64 +620,6 @@
   }
 
   /* 자료 선택 */
-  .source-picker {
-    display: grid;
-    /* In a height-capped scroll list, auto rows shrink to min-height and the
-     secondary label spills over the row border. Size rows to their content. */
-    grid-auto-rows: max-content;
-    gap: 6px;
-    max-height: min(60dvh, 520px);
-    overflow-y: auto;
-  }
-  .source-picker > button:not([data-slot="button"]) > span {
-    flex: 1;
-  }
-  .source-picker > [data-slot="button"] {
-    justify-content: center;
-    margin-bottom: 6px;
-  }
-  .source-picker h3 {
-    margin: 14px 0 4px;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    font-weight: 600;
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .source-picker > button:not([data-slot="button"]) {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    min-height: 48px;
-    padding: 11px 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--typography-label1-fontSize);
-    text-align: left;
-    transition:
-      border-color var(--motion-duration-micro) ease-out,
-      background-color var(--motion-duration-micro) ease-out;
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .source-picker > button:not([data-slot="button"]) svg {
-    flex-shrink: 0;
-    margin-top: 2px;
-    color: var(--text-secondary);
-  }
-  .source-picker > button:not([data-slot="button"]):hover {
-    border-color: var(--hover-line);
-    background: var(--hover-fill);
-  }
-  .source-picker small {
-    display: block;
-    margin-top: 3px;
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-
   /* 작업 오버뷰 */
   .candidate-overview-row {
     display: flex;
@@ -1120,11 +1055,6 @@
   }
   /* 좁은 화면: 모델·깊이 칩을 아래 줄로 내리고 마이크·보내기는 첫 줄 오른쪽에 둬요. */
   @media (max-width: 767px) {
-    .composer-actions > .ai-model-controls {
-      order: 1;
-      flex: 1 1 100%;
-      margin-right: 0;
-    }
     .composer-actions > button[aria-pressed],
     .composer-actions > button[type="submit"],
     .composer-actions > button[aria-label="실행 중단"] {

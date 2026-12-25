@@ -500,12 +500,12 @@ function AIPromptDoc() {
             [
               "모델 · 깊이 선택",
               "내장 ModelMenu · EffortMenu",
-              "modelControls 슬롯으로 마진의 두 선택 칩(ComposerModelSettings)을 연결해 모델·깊이 칩을 유지해요.",
+              "modelControls 슬롯에 AIModelSelector를 연결해 모델과 답변 깊이를 단추 하나에서 골라요.",
             ],
             [
               "첨부 · 음성 연결",
               "단일 + 파일 <input>",
-              "attachControl 슬롯에 ComposerGooMenu를 꽂아 파일 첨부·음성 입력·자료 붙이기를 한곳에서 열어요.",
+              "attachControl 슬롯에 ComposerAttachMenu를 꽂아 파일 첨부·음성 입력·자료 붙이기를 한곳에서 열어요.",
             ],
             [
               "슬래시 검색 · 바로가기",
@@ -523,7 +523,7 @@ function AIPromptDoc() {
 
       <DocSection
         title="가이드라인"
-        description="기본 질문을 쓸 때 사용해요. 마진은 모델·깊이 칩을 유지하고 첨부와 음성 동작을 연결해요."
+        description="기본 질문을 쓸 때 사용해요. 마진은 모델과 깊이를 단추 하나로 모으고 첨부와 음성 동작을 연결해요."
       >
         <SubHead>입력 모드 위계</SubHead>
         <HierarchyTable
@@ -680,12 +680,12 @@ function AIPromptDoc() {
               file: "src/components/ai/AIComposerBanner.tsx",
             },
             {
-              where: "트레이 첨부·기록 칩(tray)",
+              where: "받침 윗줄의 요청·기록 칩(strip)",
               file: "src/components/ai/ComposerCommands.tsx",
             },
             {
-              where: "모델·깊이 두 칩(modelControls) · 첨부 메뉴(attachControl)",
-              file: "src/components/ai/ComposerModelSettings.tsx · ComposerGooMenu.tsx",
+              where: "모델·깊이 단추(modelControls) · 첨부 메뉴(attachControl)",
+              file: "src/components/ai/AIModelSelector.tsx · ComposerAttachMenu.tsx",
             },
           ]}
         />
@@ -2448,7 +2448,7 @@ function AIModelSelectorDoc() {
             [
               "쓰는 자리 구분",
               "단일 모델 선택기",
-              "설정 창·AI 작업대에서는 이 부품을 쓰고, 연구 도우미 입력창에서는 모델·깊이 두 칩(ComposerModelSettings)을 유지해요.",
+              "설정 창, AI 작업대, 연구 도우미 입력창이 모두 이 부품을 써요. 입력창에서는 바탕 없는 모양(plain)이에요.",
             ],
           ]}
         />
@@ -2543,7 +2543,7 @@ function AIModelSelectorDoc() {
             {
               route: "components/ai-prompt",
               title: "AI Prompt",
-              description: "연구 도우미 입력창에서 모델·깊이 칩과 함께 쓰는 입력창",
+              description: "연구 도우미 입력창에서 모델·깊이 단추와 함께 쓰는 입력창",
             },
             {
               route: "components/select",

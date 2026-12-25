@@ -70,6 +70,8 @@ async function open(
   });
   await signInAs(page, OWNER);
   const server = await mockServer(page);
+  // 계정 정보를 저장한 뒤 돌아오는 사용자도 로그인한 사람과 같아야 화면이 새로 그려지지 않습니다.
+  server.account(OWNER);
   server.rpc("rms_bootstrap", () => WORKSPACE);
   server.rpc("rms_ai_usage", () => credits);
   server.rpc(
@@ -111,7 +113,7 @@ test("원본 입력창이 데스크톱 너비에서 넘치지 않는다", async 
     await page.goto(`/r/${RESEARCH_ID}/assistant`);
     await expect(input(page)).toBeVisible();
     await expect(
-      composer(page).getByRole("combobox", {
+      composer(page).getByRole("button", {
         name: /AI 모델 · Gemini 3.8 Flash/,
       }),
     ).toBeVisible();
@@ -125,28 +127,30 @@ test("원본 입력창이 데스크톱 너비에서 넘치지 않는다", async 
   expect(errors).toEqual([]);
 });
 
-test("원본 모델 메뉴에서 다른 모델을 골랐다가 다시 바꾼다", async ({ page }) => {
+test("모델 단추 하나에서 모델을 바꾸고 답변 깊이를 밀어 고른다", async ({
+  page,
+}) => {
   const { errors } = await open(page);
-  await composer(page)
-    .getByRole("combobox", { name: /AI 모델 · Gemini 3.8 Flash/ })
-    .click();
-  await page.getByRole("option", { name: /Gemini 4 Carbon/ }).click();
-  await expect(
-    composer(page).getByRole("combobox", { name: /AI 모델 · Gemini 4 Carbon/ }),
-  ).toBeVisible();
-  // 추천 모델 띠(시도하기)는 12-03에 뺐습니다. 모델 메뉴에서 다시 고릅니다.
-  await composer(page)
-    .getByRole("combobox", { name: /AI 모델 · Gemini 4 Carbon/ })
-    .click();
-  await page.getByRole("option", { name: /Gemini 3.8 Flash/ }).click();
-  const trigger = composer(page).getByRole("combobox", {
-    name: /AI 모델 · Gemini 3.8 Flash/,
-  });
-  await expect(trigger).toBeVisible();
+  const trigger = composer(page).getByRole("button", { name: /^AI 모델/ });
+  await expect(trigger).toHaveAccessibleName(/Gemini 3.8 Flash/);
   await trigger.click();
-  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.getByRole("radio", { name: /Gemini 4 Carbon/ }).click();
+  await expect(trigger).toHaveAccessibleName(/Gemini 4 Carbon/);
+  // 모델을 고른 뒤에도 열려 있어 깊이까지 이어서 고릅니다.
+  const depth = page.getByRole("slider", { name: "답변 깊이" });
+  await depth.press("End");
+  const deepest = await depth.getAttribute("aria-valuetext");
+  await expect(trigger).toHaveAccessibleName(
+    new RegExp(`${deepest!.split(",")[0]}$`),
+  );
+  // 가장 왼쪽 칸을 누르면 가장 얕은 단계로 갑니다.
+  const box = (await depth.boundingBox())!;
+  await page.mouse.click(box.x + 12, box.y + box.height / 2);
+  await expect(depth).toHaveAttribute("aria-valuenow", "0");
+  await page.getByRole("radio", { name: /Gemini 3.8 Flash/ }).click();
+  await expect(trigger).toHaveAccessibleName(/Gemini 3.8 Flash/);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("listbox")).toBeHidden();
+  await expect(depth).toBeHidden();
   await expect(trigger).toBeFocused();
   expect(errors).toEqual([]);
 });
@@ -257,10 +261,10 @@ test("다크 모드에서 원본 모델 메뉴가 열린다", async ({ page }) =
   await page.emulateMedia({ colorScheme: "dark" });
   const { errors } = await open(page);
   await composer(page)
-    .getByRole("combobox", { name: /AI 모델 · Gemini 3.8 Flash/ })
+    .getByRole("button", { name: /AI 모델 · Gemini 3.8 Flash/ })
     .click();
   await expect(
-    page.getByRole("option", { name: /Gemini 4 Carbon/ }),
+    page.getByRole("radio", { name: /Gemini 4 Carbon/ }),
   ).toBeVisible();
   await shot(page, "kokonut-dark-selector");
   await page.keyboard.press("Escape");
@@ -662,7 +666,7 @@ test("기존 대화의 표지 PDF를 재선택 없이 전체 추출하고 실패
   await page.getByRole("button", { name: /대화 기록/ }).click();
   await page.getByRole("menuitemradio", { name: /^기존 논문 대화/ }).click();
   await expect(page.getByText("과거 표지 요약")).toBeVisible();
-  await expect(page.getByRole("combobox", { name: /^AI 모델/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /^AI 모델/ })).toBeEnabled();
   await input(page).click();
   await input(page).fill("이 논문의 결과를 본문으로 다시 요약해 줘");
   await expect(input(page)).toHaveValue(

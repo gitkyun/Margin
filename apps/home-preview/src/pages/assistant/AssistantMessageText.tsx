@@ -4,6 +4,7 @@ import { WebGroundedText, type WebGroundingData } from "./WebGroundedText";
 import AICitations from "@/components/kokonut/ai-citations";
 import { Icon } from "@/components/icons";
 import { t } from "@/lib/i18n";
+import { sourcePageLabel } from "@/lib/assistant-source";
 import type { AIContext } from "@/lib/domain";
 import {
   sourceIcon,
@@ -75,8 +76,8 @@ export function AssistantMessageText({
               // 앱 안 기록 주소. 갈 곳이 없으면 빈 주소로 두고 누르면 보낸 근거를 보여 줍니다.
               url: sourceHref?.(context) ?? "",
               site: kind,
-              meta: context.page
-                ? `${kind} · ${t("{page}쪽", { page: context.page })}`
+              meta: sourcePageLabel(context)
+                ? `${kind} · ${sourcePageLabel(context)}`
                 : kind,
               icon: <Icon name={sourceIcon(context.kind)} size={12} />,
               snippet: context.text?.trim(),

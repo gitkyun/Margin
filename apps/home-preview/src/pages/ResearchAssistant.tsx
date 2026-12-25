@@ -12,11 +12,11 @@ import {
   useAICapabilities,
 } from "@/lib/ai-capabilities";
 import { AIModelSelector } from "@/components/ai/AIModelSelector";
-import { ComposerModelSettings } from "@/components/ai/ComposerModelSettings";
 import { ComposerAttachMenu } from "@/components/ai/ComposerAttachMenu";
 import { AIComposerUsage } from "@/components/ai/AIComposerUsage";
 import {
   ComposerAttachmentCards,
+  ComposerStrip,
   ComposerCommandMenu,
   ComposerCommandPill,
   ComposerContextMeter,
@@ -34,7 +34,17 @@ import {
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { writingDocumentId } from "@/lib/side-panel";
 import { contextKey, viewingContext } from "@/lib/viewing-context";
-import { isSourceChanged, refreshSourceContexts } from "@/lib/assistant-source";
+import {
+  isSourceChanged,
+  refreshSourceContexts,
+  sourcePageLabel,
+} from "@/lib/assistant-source";
+import {
+  conversationHistory,
+  conversationIsFull,
+} from "@/lib/conversation-history";
+import { friendlyError } from "@/lib/supabase";
+import { SourcePicker } from "./assistant/SourcePicker";
 import {
   canInsertInto,
   canSuggestIn,
@@ -57,6 +67,7 @@ import {
   RESUME_GIVE_UP_MS,
   RESUME_NOT_STARTED_MS,
   RESUME_POLL_MS,
+  releaseRun,
   savePendingRun,
   type StoredRunResult,
 } from "@/lib/ai-resume";
@@ -201,7 +212,7 @@ export function ResearchAssistant({
     w = useExperience(),
     navigate = useNavigate(),
     location = useLocation(),
-    { data, user, save, runAI, mode, refresh } = w;
+    { data, user, save, runAI, mode, refresh, openFile } = w;
   // 계정 설정에서 고른 나만의 연구 도우미 이름. 고르지 않았으면 기본 마스코트.
   const agent = readAgentProfile(user.preferences);
   const panelNav = usePanelNav<"suggestions" | "history">("assistant");
@@ -328,14 +339,16 @@ export function ResearchAssistant({
   async function unlinkContext(index: number) {
     if (!conversation) return;
     try {
-      setConversation(
-        await save("conversations", {
-          ...conversation,
-          contexts: linkedContexts.filter((_, i) => i !== index),
-        }),
+      const saved = await save("conversations", {
+        ...conversation,
+        contexts: linkedContexts.filter((_, i) => i !== index),
+      });
+      // 저장하는 사이 다른 대화를 열었으면 그 대화를 덮지 않아요.
+      setConversation((current) =>
+        current?.id === saved.id ? saved : current,
       );
     } catch (error) {
-      setError((error as Error).message);
+      setError(friendlyError(error));
     }
   }
   const pendingResume = loadPendingRun(researchId);
@@ -637,9 +650,11 @@ export function ResearchAssistant({
           await new Promise((done) => setTimeout(done, RESUME_POLL_MS));
         }
       } catch (e) {
-        if (live()) setError((e as Error).message);
+        if (live()) setError(friendlyError(e));
       } finally {
-        if (live()) {
+        // 답을 받기 전에 화면을 떠났으면 자리를 내놓아야, 다시 열 때 이어 받을 수 있어요.
+        if (!live()) releaseRun(pendingRun.runId);
+        else {
           clearPendingRun(researchId, pendingRun.runId);
           setRunning(false);
           runId.current = "";
@@ -719,7 +734,7 @@ export function ResearchAssistant({
           "PDF 전체 본문을 준비하지 못했어요. 파일을 확인하거나 다시 첨부해 주세요.",
         ) +
           " " +
-          (error as Error).message,
+          friendlyError(error),
       );
     } finally {
       if (extracting) setUploading(false);
@@ -835,7 +850,7 @@ export function ResearchAssistant({
       setAttachmentFile(null);
       toast.success(t("자료를 첨부했어요. 나만 볼 수 있어요."));
     } catch (e) {
-      const message = (e as Error).message;
+      const message = friendlyError(e);
       // 앞서 올린 파일의 재시도는 새로 고른 파일과 함께 표시하지 않아요.
       if (!file || !previousPending || pendingFile.current !== previousPending) {
         setAttachmentError(message);
@@ -1000,7 +1015,7 @@ export function ResearchAssistant({
             "PDF 전체 본문을 준비하지 못했어요. 파일을 확인하거나 다시 첨부해 주세요.",
           ) +
             " " +
-            (error as Error).message,
+            friendlyError(error),
         );
         return false;
       } finally {
@@ -1008,6 +1023,17 @@ export function ResearchAssistant({
       }
     }
     const text = question.trim();
+    // 대화 하나에는 100개까지만 담겨요. 답이 저장되지 않을 질문은 보내지 않고 새 대화를 권합니다.
+    if (
+      conversationIsFull(
+        override?.conversation !== undefined
+          ? override.conversation
+          : conversation,
+      )
+    ) {
+      setError(t("이 대화가 가득 찼어요. 새 대화에서 이어서 질문해 주세요."));
+      return false;
+    }
     if (retryQuestion === undefined || override?.fromComposer) {
       setDraft("");
       lastSentRef.current = text;
@@ -1132,9 +1158,7 @@ export function ResearchAssistant({
           history:
             useWebSearch || useCalendar
               ? []
-              : c.messages
-                  .slice(-10, -1)
-                  .map(({ role, text }) => ({ role, text })),
+              : conversationHistory(c.messages),
           conversationId: c.id,
           clientRunId: id,
           resumable: true,
@@ -1197,7 +1221,7 @@ export function ResearchAssistant({
           setError(message);
         } else
           setError(
-            e instanceof AINotConfiguredError ? "" : (e as Error).message,
+            e instanceof AINotConfiguredError ? "" : friendlyError(e),
           );
       }
     } finally {
@@ -1418,7 +1442,7 @@ export function ResearchAssistant({
           : undefined,
       );
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     } finally {
       setSaveBusy(false);
     }
@@ -1446,7 +1470,7 @@ export function ResearchAssistant({
         failed.push({
           id: item.id,
           title: item.title,
-          error: (e as Error).message,
+          error: friendlyError(e),
         });
       }
     }
@@ -1479,7 +1503,7 @@ export function ResearchAssistant({
         failed.push({
           id: item.id,
           title: item.title,
-          error: (e as Error).message,
+          error: friendlyError(e),
         });
       }
     }
@@ -1489,7 +1513,7 @@ export function ResearchAssistant({
     try {
       await save("aiCandidates", { ...c, status: "dismissed" });
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     }
   }
   function confirmDraftDiscard() {
@@ -1568,7 +1592,18 @@ export function ResearchAssistant({
     ? starters
     : GENERIC_STARTERS.map((prompt) => ({ id: prompt, label: prompt, icon: "sparkles", prompt }));
   const startLook = part("assistant-start");
-  const composerLook = part("composer");
+  /** 받침 윗줄의 칩 빼기. 이어진 기록이면 대화에서 풀고, 새로 붙인 기록이면 목록에서 뺍니다. */
+  const removeContextAt = (index: number) => {
+    if (!contexts.length) {
+      void unlinkContext(index);
+      return;
+    }
+    // 사이드 창에서 '지금 보는 기록'을 ×로 빼면 이 창을 연 동안 다시 놓지 않습니다.
+    const removed = contexts[index];
+    if (removed && contextKey(removed) === placedViewing.current)
+      removedViewing.current.add(placedViewing.current);
+    setContexts((items) => items.filter((_, i) => i !== index));
+  };
   const recentConversations = conversations.slice(0, 3);
   // 답 아래 [글로 저장]·[이 글에 넣기](06 §2.4)
   const [draftSource, setDraftSource] = useState<DraftSource | null>(null);
@@ -1664,7 +1699,7 @@ export function ResearchAssistant({
       if (conversationRef.current?.id === saved.id) setConversation(saved);
       toast.success(t("할 일로 추가했어요."));
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     } finally {
       setTaskBusy(null);
     }
@@ -2166,28 +2201,65 @@ export function ResearchAssistant({
           >
             <AIPrompt
               className="max-w-none py-0"
-              minHeight={composerLook === 1 || composerLook === 3 ? 40 : 56}
-              footer={
-                <div className="composer-base">
-                  <ComposerModelSettings
-                    models={models}
-                    model={selection.model}
-                    thinking={selection.thinking}
-                    loading={!unavailable && caps.isPending}
-                    failed={caps.isError}
-                    disabled={unavailable || uploading || working}
-                    onChange={(next) => {
-                      setModel(next.model);
-                      setThinking(next.thinking);
-                    }}
-                  />
-                  {!unavailable && (
-                    <AIComposerUsage
-                      runId={lastRunId || undefined}
-                      usedCredits={lastUsedCredits}
+              strip={
+                <ComposerStrip
+                  command={activeCommand}
+                  onClearCommand={() => {
+                    selectComposerCommand(undefined);
+                    composerRef.current?.focus();
+                  }}
+                  scope={
+                    webSearch
+                      ? t("질문만 보내요")
+                      : calendar
+                        ? t("일정만 봐요")
+                        : !activeCommand && !effectiveContexts.length && !uploading
+                          ? t("모든 기록을 보고 답해요")
+                          : undefined
+                  }
+                  scopeDetail={
+                    webSearch
+                      ? `${t("웹 검색에는 질문만 보내요. 선택한 연구 기록과 이전 대화는 보내지 않아요.")} ${t("웹 검색은 실제 검색어마다 이번 달 한도의 1% 미만이 더 들어요.")}`
+                      : calendar
+                        ? t("일정 확인에는 이 연구의 일정만 사용해요. 선택한 파일은 보내지 않아요.")
+                        : undefined
+                  }
+                  usage={
+                    unavailable ? undefined : (
+                      <AIComposerUsage
+                        runId={lastRunId || undefined}
+                        usedCredits={lastUsedCredits}
+                      />
+                    )
+                  }
+                >
+                  {!webSearch && !calendar && (
+                    // 새로 붙인 기록이 없으면 이 대화에 이어진 기록을 같은 칩으로 보여 줍니다. 다음 질문에 함께 가는 기록이 늘 여기 있습니다.
+                    <ComposerAttachmentCards
+                      contexts={effectiveContexts}
+                      uploading={uploading}
+                      uploadProgress={uploadProgress}
+                      uploadingFile={attachmentFile}
+                      disabled={working || uploading}
+                      onRemove={removeContextAt}
                     />
                   )}
-                </div>
+                </ComposerStrip>
+              }
+              modelControls={
+                <AIModelSelector
+                  plain
+                  models={models}
+                  model={selection.model}
+                  thinking={selection.thinking}
+                  loading={!unavailable && caps.isPending}
+                  failed={caps.isError}
+                  disabled={unavailable || uploading || working}
+                  onChange={(next) => {
+                    setModel(next.model);
+                    setThinking(next.thinking);
+                  }}
+                />
               }
               attachControl={
                 <ComposerAttachMenu
@@ -2254,37 +2326,6 @@ export function ResearchAssistant({
               }}
               onEffortChange={setThinking}
               headerText=""
-              tray={
-                !webSearch &&
-                !calendar &&
-                (effectiveContexts.length > 0 || uploading) && (
-                  // 새로 붙인 기록이 없으면 이 대화에 이어진 기록을 같은 칩으로 보여 줍니다. 다음 질문에 함께 가는 기록이 늘 여기 있습니다.
-                  <ComposerAttachmentCards
-                    contexts={effectiveContexts}
-                    data={data}
-                    uploading={uploading}
-                    uploadProgress={uploadProgress}
-                    uploadingFile={attachmentFile}
-                    disabled={working || uploading}
-                    onRemove={(index) => {
-                      if (!contexts.length) {
-                        void unlinkContext(index);
-                        return;
-                      }
-                      // 사이드 창에서 '지금 보는 기록'을 ×로 빼면 이 창을 연 동안 다시 놓지 않습니다.
-                      const removed = contexts[index];
-                      if (
-                        removed &&
-                        contextKey(removed) === placedViewing.current
-                      )
-                        removedViewing.current.add(placedViewing.current);
-                      setContexts((items) =>
-                        items.filter((_, i) => i !== index),
-                      );
-                    }}
-                  />
-                )
-              }
               onAttach={(files) => {
                 if (!working && !unavailable)
                   void (async () => {
@@ -2343,21 +2384,6 @@ export function ResearchAssistant({
               }}
             />
           </fieldset>
-          {webSearch && (
-            <p className="assistant-web-scope">
-              {t("웹 검색에는 질문만 보내요. 선택한 연구 기록과 이전 대화는 보내지 않아요.")}
-            </p>
-          )}
-          {calendar && (
-            <p className="assistant-web-scope">
-              {t("일정 확인에는 이 연구의 일정만 사용해요. 선택한 파일은 보내지 않아요.")}
-            </p>
-          )}
-          {webSearch && (
-            <p className="assistant-web-scope">
-              {t("웹 검색은 실제 검색어마다 이번 달 한도의 1% 미만이 더 들어요.")}
-            </p>
-          )}
           {retiredModelFallback && selectedModelInfo && (
             <p className="assistant-web-scope" role="status">
               {t(
@@ -2463,105 +2489,18 @@ export function ResearchAssistant({
         source={draftSource}
         onClose={() => setDraftSource(null)}
       />
-      <Dialog
+      <SourcePicker
         open={sourcePickerOpen}
-        onOpenChange={(open) => setSourcePickerOpen(open)}
-      >
-        <DialogContent className="rms-dialog">
-          <DialogHeader>
-            <DialogTitle>{t("자료 붙이기")}</DialogTitle>
-            <DialogDescription>
-              {t("참고할 기록이나 자료를 선택하세요.")}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogBody>
-            <div className="source-picker">
-              {[
-                ...data.documents
-                  .filter((d) => d.researchId === researchId && !d.archivedAt)
-                  .map((d) => ({
-                    kind: "documents" as const,
-                    id: d.id,
-                    title: d.title,
-                    icon: "file",
-                  })),
-                ...data.materials
-                  .filter((m) => m.researchId === researchId && !m.archivedAt)
-                  .map((m) => ({
-                    kind: "materials" as const,
-                    id: m.id,
-                    title: m.title,
-                    icon: "file",
-                  })),
-                ...data.meetings
-                  .filter((m) => m.researchId === researchId && !m.archivedAt)
-                  .map((m) => ({
-                    kind: "meetings" as const,
-                    id: m.id,
-                    title: m.title,
-                    icon: "calendar",
-                  })),
-              ].length ? (
-                [
-                  ...data.documents
-                    .filter((d) => d.researchId === researchId && !d.archivedAt)
-                    .map((d) => ({
-                      kind: "documents" as const,
-                      id: d.id,
-                      title: d.title,
-                      icon: "file",
-                    })),
-                  ...data.materials
-                    .filter((m) => m.researchId === researchId && !m.archivedAt)
-                    .map((m) => ({
-                      kind: "materials" as const,
-                      id: m.id,
-                      title: m.title,
-                      icon: "file",
-                    })),
-                  ...data.meetings
-                    .filter((m) => m.researchId === researchId && !m.archivedAt)
-                    .map((m) => ({
-                      kind: "meetings" as const,
-                      id: m.id,
-                      title: m.title,
-                      icon: "calendar",
-                    })),
-                ].map((item) => (
-                  <button
-                    key={`${item.kind}:${item.id}`}
-                    type="button"
-                    onClick={() => {
-                      void addContext({
-                        kind: item.kind,
-                        id: item.id,
-                        title: item.title,
-                      });
-                      setSourcePickerOpen(false);
-                    }}
-                  >
-                    <Icon name={item.icon} size={16} />
-                    <span>{item.title}</span>
-                  </button>
-                ))
-              ) : (
-                <p className="student-empty-inline">
-                  {t("붙일 수 있는 글이나 기록이 아직 없어요.")}
-                </p>
-              )}
-            </div>
-          </DialogBody>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setSourcePickerOpen(false)}
-            >
-              {t("닫기")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        onOpenChange={setSourcePickerOpen}
+        data={data}
+        researchId={researchId}
+        attached={contexts}
+        max={MAX_SOURCES}
+        openFile={openFile}
+        onAttach={(picked) => {
+          for (const context of picked) void addContext(context);
+        }}
+      />
       <Dialog
         open={!!viewingSources}
         onOpenChange={(open) => {
@@ -2585,9 +2524,7 @@ export function ResearchAssistant({
               >
                 <h3>
                   {context.title}
-                  {context.page
-                    ? ` · ${t("{page}쪽", { page: context.page })}`
-                    : ""}
+                  {sourcePageLabel(context) && ` · ${sourcePageLabel(context)}`}
                 </h3>
                 <p>
                   {context.text?.trim() ||

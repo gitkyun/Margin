@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * @author: @kokonutui
  * @description: AI Model Selector
@@ -8,15 +6,16 @@
  * @license: MIT
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
+ *
+ * 마진: 색·치수는 패딩 토큰(ai-model-selector.css)을 쓰고, 여는 방향·맞출 쪽·끈 모델·추천 표시를 더했습니다.
  */
 
-import "./kokonut-tokens.css";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { EASE_STANDARD, MOTION_DURATION } from "@/lib/motion";
-import { useEffect, useId, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
+import "./ai-model-selector.css";
 
 export interface EffortLevel {
   id: string;
@@ -28,11 +27,17 @@ export interface EffortLevel {
 export interface ModelOption {
   id: string;
   name: string;
+  /** 좁은 자리에서 쓰는 짧은 이름. 로고가 제공사를 말해 주므로 앞의 제공사 이름을 뺍니다. */
+  shortName?: string;
   description?: string;
+  /** A mark shown before the name. */
+  icon?: ReactNode;
   /** Effort levels the model supports, lowest first. */
   efforts: EffortLevel[];
   /** Effort to land on when the model is picked fresh. */
   defaultEffort?: string;
+  /** 이름 옆 작은 표시(추천) */
+  badge?: string;
   disabled?: boolean;
 }
 
@@ -42,7 +47,7 @@ export interface ModelSelection {
 }
 
 interface AIModelSelectorProps {
-  models?: ModelOption[];
+  models: ModelOption[];
   /** Controlled selection. Pair with `onChange`. */
   value?: ModelSelection;
   defaultValue?: ModelSelection;
@@ -50,73 +55,13 @@ interface AIModelSelectorProps {
   defaultOpen?: boolean;
   disabled?: boolean;
   className?: string;
-  /** 마진 차이: 목록을 여는 방향. 원본은 위("top"). 창 위쪽에 놓일 때 "bottom"(kokonut-map.md). */
+  /** 마진 차이: 목록을 여는 방향. 원본은 위("top"). 창 위쪽에 놓일 때 "bottom" */
   placement?: "top" | "bottom";
   /** 마진 차이: 목록을 맞출 쪽. 줄 오른쪽 끝에 놓일 때 "end" */
   align?: "start" | "end";
+  /** 마진 차이: 바탕 없이 줄 안에 놓는 모양(연구 도우미 입력창). 목록은 입력창 폭에 맞춥니다. */
+  plain?: boolean;
 }
-
-
-const LOW: EffortLevel = {
-  id: "low",
-  label: "Low",
-  hint: "Answers right away. Best for quick edits and lookups.",
-};
-const MEDIUM: EffortLevel = {
-  id: "medium",
-  label: "Medium",
-  hint: "Thinks briefly first. A good default for most work.",
-};
-const HIGH: EffortLevel = {
-  id: "high",
-  label: "High",
-  hint: "Thinks longer on hard problems. Slower, uses more tokens.",
-};
-const MAX: EffortLevel = {
-  id: "max",
-  label: "Max",
-  hint: "No limit on thinking. For the hardest tasks only.",
-};
-
-const DEMO_MODELS: ModelOption[] = [
-  {
-    id: "opus",
-    name: "Claude Opus 5.5",
-    description: "Most capable, for complex work",
-    efforts: [LOW, MEDIUM, HIGH, MAX],
-    defaultEffort: "high",
-  },
-  {
-    id: "sonnet",
-    name: "Claude Sonnet 5.5",
-    description: "Fast and capable for everyday tasks",
-    efforts: [LOW, MEDIUM, HIGH],
-    defaultEffort: "medium",
-  },
-  {
-    id: "haiku",
-    name: "Claude Haiku 5.5",
-    description: "Fastest, for quick answers",
-    efforts: [LOW, MEDIUM],
-    defaultEffort: "low",
-  },
-  {
-    id: "gpt",
-    name: "GPT-5.6",
-    description: "Strong at agentic coding",
-    efforts: [
-      {
-        id: "minimal",
-        label: "Minimal",
-        hint: "Skips reasoning almost entirely. Lowest latency.",
-      },
-      LOW,
-      MEDIUM,
-      HIGH,
-    ],
-    defaultEffort: "medium",
-  },
-];
 
 const effortIndex = (model: ModelOption, effort: string) =>
   Math.max(
@@ -129,9 +74,7 @@ const effortIndex = (model: ModelOption, effort: string) =>
  * has it, otherwise the one at the same relative height on its track.
  */
 function carryEffort(from: ModelOption, to: ModelOption, effort: string) {
-  if (to.efforts.some((level) => level.id === effort)) {
-    return effort;
-  }
+  if (to.efforts.some((level) => level.id === effort)) return effort;
   const share =
     from.efforts.length > 1
       ? effortIndex(from, effort) / (from.efforts.length - 1)
@@ -141,20 +84,18 @@ function carryEffort(from: ModelOption, to: ModelOption, effort: string) {
 }
 
 /** Rising bars that fill to the current effort, like a signal meter. */
-function EffortGlyph({ count, level }: { count: number; level: number }) {
+export function EffortGlyph({ count, level }: { count: number; level: number }) {
   return (
-    <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">
+    <span aria-hidden="true" className="model-pick-bars">
       {Array.from({ length: count }, (_, i) => (
-        <span
-          className={cn(
-            "w-[3px] rounded-(--radius-4) transition-colors duration-(--motion-duration-enter)",
-            i <= level
-              ? "bg-[var(--text-secondary)] "
-              : "bg-[var(--hover-fill)] ",
-          )}
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed bars, never reordered
+        <i
           key={i}
-          style={{ height: `${((i + 1) / count) * 100}%` }}
+          data-on={i <= level || undefined}
+          style={{
+            height: `${((i + 1) / count) * 100}%`,
+            // Bars fill bottom up and empty top down.
+            transitionDelay: `${(i <= level ? i : count - 1 - i) * 30}ms`,
+          }}
         />
       ))}
     </span>
@@ -182,9 +123,7 @@ function EffortTrack({
 
   const indexAt = (clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect();
-    if (!rect) {
-      return value;
-    }
+    if (!rect?.width) return value;
     const share = (clientX - rect.left) / rect.width;
     return Math.min(count - 1, Math.max(0, Math.floor(share * count)));
   };
@@ -210,54 +149,42 @@ function EffortTrack({
       aria-valuemax={count - 1}
       aria-valuemin={0}
       aria-valuenow={value}
-      aria-valuetext={levels[value]?.label}
-      className="h-8 cursor-pointer touch-none select-none rounded-(--radius-12) bg-[var(--surface-muted)] p-0.5 outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)] "
+      aria-valuetext={[levels[value]?.label, levels[value]?.hint]
+        .filter(Boolean)
+        .join(", ")}
+      className="model-pick-track"
+      data-dragging={dragging || undefined}
       onKeyDown={onKeyDown}
       onLostPointerCapture={() => setDragging(false)}
       onPointerDown={(event) => {
-        if (event.button !== 0) {
-          return;
-        }
-        event.currentTarget.setPointerCapture(event.pointerId);
+        if (event.button !== 0) return;
+        event.currentTarget.setPointerCapture?.(event.pointerId);
         setDragging(true);
         onChange(indexAt(event.clientX));
       }}
       onPointerMove={(event) => {
-        if (dragging) {
-          const next = indexAt(event.clientX);
-          if (next !== value) {
-            onChange(next);
-          }
-        }
+        if (!dragging) return;
+        const next = indexAt(event.clientX);
+        if (next !== value) onChange(next);
       }}
       onPointerUp={() => setDragging(false)}
       role="slider"
       tabIndex={0}
     >
-      <div className="relative flex h-full" ref={trackRef}>
+      <div className="model-pick-stops" ref={trackRef}>
         {/* The thumb glides between stops, and resizes when a model has more
           or fewer levels. */}
         <span
           aria-hidden="true"
-          className={cn(
-            "absolute inset-y-0 left-0 rounded-(--radius-8) bg-[var(--surface-raised)] ring-1 ring-[color-mix(in_srgb,var(--text)_5%,transparent)] transition-[translate,width] duration-(--motion-duration-enter) ease-(--motion-ease-standard) motion-reduce:transition-none ",
-            dragging && "duration-(--motion-duration-micro)",
-          )}
+          className="model-pick-thumb"
           // Moved with translate, which skips layout, rather than left.
-          style={{
-            translate: `${value * 100}% 0`,
-            width: `${100 / count}%`,
-          }}
+          style={{ translate: `${value * 100}% 0`, width: `${100 / count}%` }}
         />
         {levels.map((level, index) => (
           <span
             aria-hidden="true"
-            className={cn(
-              "relative flex flex-1 items-center justify-center kn-caption1 transition-colors duration-(--motion-duration-micro)",
-              index === value
-                ? "font-medium text-[var(--text)] "
-                : "text-[var(--text-secondary)] ",
-            )}
+            className="model-pick-stop"
+            data-on={index === value || undefined}
             key={level.id}
           >
             {level.label}
@@ -269,7 +196,7 @@ function EffortTrack({
 }
 
 export default function AIModelSelector({
-  models = DEMO_MODELS,
+  models,
   value: valueProp,
   defaultValue,
   onChange,
@@ -278,9 +205,8 @@ export default function AIModelSelector({
   className,
   placement = "top",
   align = "start",
+  plain = false,
 }: AIModelSelectorProps) {
-  const below = placement === "bottom";
-  const end = align === "end";
   const first = models[0];
   const [inner, setInner] = useState<ModelSelection>(
     defaultValue ?? {
@@ -299,42 +225,34 @@ export default function AIModelSelector({
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const panelId = useId();
   const effortLabelId = useId();
+  const shift = placement === "bottom" ? -4 : 4;
 
   const commit = (next: ModelSelection) => {
-    if (valueProp === undefined) {
-      setInner(next);
-    }
-    if (!disabled && !models.find((item) => item.id === next.model)?.disabled)
-      onChange?.(next);
+    if (disabled || models.find((item) => item.id === next.model)?.disabled)
+      return;
+    if (valueProp === undefined) setInner(next);
+    onChange?.(next);
   };
 
   const pickModel = (next: ModelOption) => {
-    commit({
-      model: next.id,
-      effort: carryEffort(model, next, value.effort),
-    });
+    commit({ model: next.id, effort: carryEffort(model, next, value.effort) });
   };
 
   useEffect(() => {
-    if (!open) {
-      return;
-    }
+    if (!open) return;
     const onPointer = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        // 마진: 설정 창 같은 대화상자 안에서도 Esc는 이 메뉴만 닫습니다(대화상자까지 닫히지 않게).
-        event.stopPropagation();
-        // Only pull focus back when it was in the panel; Escape pressed
-        // elsewhere on the page just closes it.
-        if (rootRef.current?.contains(document.activeElement)) {
-          triggerRef.current?.focus();
-        }
-        setOpen(false);
-      }
+      if (event.key !== "Escape") return;
+      // 마진: 설정 창 같은 대화상자 안에서도 Esc는 이 메뉴만 닫습니다(대화상자까지 닫히지 않게).
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      // Only pull focus back when it was in the panel; Escape pressed
+      // elsewhere on the page just closes it.
+      if (rootRef.current?.contains(document.activeElement))
+        triggerRef.current?.focus();
+      setOpen(false);
     };
     document.addEventListener("pointerdown", onPointer);
     // 마진: 대화상자의 Esc 처리보다 먼저 받도록 window 캡처 단계에서 듣습니다.
@@ -348,9 +266,7 @@ export default function AIModelSelector({
   // Up and Down move through the models, like a radio group.
   const onOptionKey = (event: React.KeyboardEvent, index: number) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (step === undefined) {
-      return;
-    }
+    if (step === undefined) return;
     event.preventDefault();
     let next = index;
     for (let attempt = 0; attempt < models.length; attempt++) {
@@ -363,144 +279,160 @@ export default function AIModelSelector({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn(end ? "w-fit max-w-full" : "w-full max-w-sm", className)} ref={rootRef}>
-        <div
-          className={cn(
-            "relative flex items-center",
-            // 줄 오른쪽 끝에 설 때는 같은 줄의 작은 조작(높이 32)과 크기를 맞춰요.
-            end
-              ? "h-(--control-height-small) rounded-(--radius-control) bg-[var(--semantic-surface-neutral-secondary)]"
-              : "h-11 rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-1.5",
-          )}
+      <div
+        className={["model-pick", className].filter(Boolean).join(" ")}
+        data-align={align}
+        data-placement={placement}
+        data-plain={plain || undefined}
+        ref={rootRef}
+      >
+        <button
+          aria-controls={open ? panelId : undefined}
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          aria-label={[
+            t("AI 모델 · {model}", { model: model.name }),
+            effort?.label,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          className="model-pick-trigger"
+          disabled={disabled}
+          onClick={() => setOpen((current) => !current)}
+          ref={triggerRef}
+          type="button"
         >
-          <button
-            disabled={disabled}
-            aria-controls={panelId}
-            aria-expanded={open}
-            aria-label={t("AI 모델 · {model}", { model: model.name })}
-            className={cn(
-              "flex h-8 items-center gap-2 rounded-(--radius-12) px-2 kn-caption1 text-[var(--text-secondary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)]  ",
-              end && "rounded-(--radius-control) px-3",
-              open && "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] ",
-            )}
-            onClick={() => setOpen((current) => !current)}
-            ref={triggerRef}
-            type="button"
-          >
-            <span className="font-medium">{model.name}</span>
-            <span className="flex items-center gap-1.5 text-[var(--text-tertiary)] ">
-              <EffortGlyph count={model.efforts.length} level={level} />
-              {effort?.label}
+          {model.icon}
+          <span className="model-pick-name" data-long={!!model.shortName || undefined}>
+            {model.name}
+          </span>
+          {model.shortName && (
+            <span className="model-pick-name" data-short>
+              {model.shortName}
             </span>
-            <ChevronDown
-              aria-hidden="true"
-              className={cn(
-                "size-3 text-[var(--text-tertiary)] transition-transform duration-(--motion-duration-enter) ease-(--motion-ease-standard)",
-                open && "rotate-180",
-              )}
-            />
-          </button>
-          {/* After the trigger in the DOM, so Tab moves from it into the
-            panel, which still opens above. */}
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                className={`absolute ${below ? "top-full mt-2" : "bottom-full mb-2"} ${end ? "right-0" : "left-0"} ${below ? (end ? "origin-top-right" : "origin-top-left") : end ? "origin-bottom-right" : "origin-bottom-left"} z-10 w-72 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[var(--shadow-pop)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]`}
-                exit={{ opacity: 0, scale: 0.97, y: below ? -4 : 4 }}
-                id={panelId}
-                initial={{ opacity: 0, scale: 0.97, y: below ? -4 : 4 }}
-                transition={{ duration: MOTION_DURATION.exit, ease: EASE_STANDARD }}
+          )}
+          {effort && (
+            <span
+              className="model-pick-effort"
+              // 가장 좁은 옆 창에서 모델 이름과 단계 이름이 함께 들어가는 길이는 열두 자까지입니다.
+              data-long={(model.shortName ?? model.name).length + effort.label.length > 12 || undefined}
+            >
+              <EffortGlyph count={model.efforts.length} level={level} />
+              <span className="model-pick-level">{effort.label}</span>
+            </span>
+          )}
+          <ChevronDown aria-hidden="true" className="model-pick-caret" />
+        </button>
+        {/* After the trigger in the DOM, so Tab moves from it into the
+          panel, which still opens above. */}
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              className="model-pick-panel"
+              exit={{ opacity: 0, scale: 0.97, y: shift }}
+              id={panelId}
+              role="dialog"
+              aria-label={t("AI 모델과 답변 깊이")}
+              initial={{ opacity: 0, scale: 0.97, y: shift }}
+              transition={{
+                duration: MOTION_DURATION.exit,
+                ease: EASE_STANDARD,
+              }}
+            >
+              <div
+                aria-label={t("AI 모델")}
+                className="model-pick-list"
+                role="radiogroup"
               >
-                <div aria-label={t("AI 모델")} role="radiogroup">
-                  {models.map((option, index) => {
-                    const selected = option.id === model.id;
-                    return (
-                      // biome-ignore lint/a11y/useSemanticElements: a two-line option with a check doesn't fit a native radio input
-                      <button
-                        disabled={option.disabled}
-                        aria-checked={selected}
-                        className="flex w-full items-center gap-3 rounded-(--radius-12) px-2.5 py-2 text-left outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] focus-visible:bg-[var(--surface-muted)]  "
-                        key={option.id}
-                        onClick={() => pickModel(option)}
-                        onKeyDown={(event) => onOptionKey(event, index)}
-                        ref={(node) => {
-                          optionRefs.current[index] = node;
-                        }}
-                        role="radio"
-                        tabIndex={selected ? 0 : -1}
-                        type="button"
-                      >
-                        <span className="min-w-0 flex-1">
-                          <span className="block kn-label1 text-[var(--text)] ">
-                            {option.name}
-                          </span>
-                          {option.description && (
-                            <span className="block truncate kn-caption1 text-[var(--text-tertiary)] ">
-                              {option.description}
-                            </span>
-                          )}
-                        </span>
-                        <span className="flex size-4 shrink-0 items-center justify-center">
-                          {selected && (
-                            <Check
-                              aria-hidden="true"
-                              className="size-4 text-[var(--text)] "
+                {models.map((option, index) => {
+                  const selected = option.id === model.id;
+                  return (
+                    <button
+                      aria-checked={selected}
+                      className="model-pick-option"
+                      disabled={option.disabled}
+                      key={option.id}
+                      onClick={() => pickModel(option)}
+                      onKeyDown={(event) => onOptionKey(event, index)}
+                      ref={(node) => {
+                        optionRefs.current[index] = node;
+                      }}
+                      role="radio"
+                      tabIndex={selected ? 0 : -1}
+                      type="button"
+                    >
+                      <span className="model-pick-mark">{option.icon}</span>
+                      <span className="model-pick-copy">
+                        <strong>
+                          {option.name}
+                          {option.badge && <em>{option.badge}</em>}
+                        </strong>
+                        {option.description && (
+                          <small>{option.description}</small>
+                        )}
+                      </span>
+                      <span className="model-pick-check">
+                        {selected && (
+                          <svg aria-hidden="true" fill="none" viewBox="0 0 16 16">
+                            <motion.path
+                              animate={{ pathLength: 1 }}
+                              d="M3.5 8.5 6.5 11.5 12.5 4.5"
+                              initial={{ pathLength: 0 }}
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.75}
+                              transition={{
+                                duration: MOTION_DURATION.enter,
+                                ease: EASE_STANDARD,
+                              }}
                             />
-                          )}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="mx-1.5 my-1 border-[var(--line)] border-t " />
-
-                {model.efforts.length > 0 && (
-                  <div className="px-1.5 pt-1.5 pb-2">
-                    <div className="mb-2 flex items-baseline justify-between">
-                      <p
-                        className="font-medium kn-caption1 text-[var(--text)] "
-                        id={effortLabelId}
+                          </svg>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {effort && (
+                <div className="model-pick-depth">
+                  <p className="model-pick-depth-name" id={effortLabelId}>
+                    {t("답변 깊이")}
+                  </p>
+                  <EffortTrack
+                    labelId={effortLabelId}
+                    levels={model.efforts}
+                    onChange={(index) =>
+                      commit({
+                        model: model.id,
+                        effort: model.efforts[index].id,
+                      })
+                    }
+                    value={level}
+                  />
+                  {/* Fixed height so the panel doesn't jump as hints change. */}
+                  <div className="model-pick-hint">
+                    <AnimatePresence initial={false} mode="popLayout">
+                      <motion.p
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        initial={{ opacity: 0, y: 4 }}
+                        key={`${model.id}-${effort.id}`}
+                        transition={{
+                          duration: MOTION_DURATION.exit,
+                          ease: EASE_STANDARD,
+                        }}
                       >
-                        {t("답변 깊이")}
-                      </p>
-                      <p className="kn-caption2 text-[var(--text-tertiary)]  [@media(hover:none)]:hidden">
-                        {t("← →로 조절")}
-                      </p>
-                    </div>
-                    <EffortTrack
-                      labelId={effortLabelId}
-                      levels={model.efforts}
-                      onChange={(index) =>
-                        commit({
-                          model: model.id,
-                          effort: model.efforts[index].id,
-                        })
-                      }
-                      value={level}
-                    />
-                    {/* Fixed height so the panel doesn't jump as hints change. */}
-                    <div className="relative mt-2 h-8">
-                      <AnimatePresence initial={false} mode="popLayout">
-                        <motion.p
-                          animate={{ opacity: 1, filter: "blur(0px)" }}
-                          className="absolute inset-x-0 top-0 kn-fs-caption1 text-[var(--text-tertiary)] leading-4 "
-                          exit={{ opacity: 0, filter: "blur(2px)" }}
-                          initial={{ opacity: 0, filter: "blur(2px)" }}
-                          key={`${model.id}-${effort?.id}`}
-                          transition={{ duration: MOTION_DURATION.exit, ease: EASE_STANDARD }}
-                        >
-                          {effort?.hint}
-                        </motion.p>
-                      </AnimatePresence>
-                    </div>
+                        {effort.hint}
+                      </motion.p>
+                    </AnimatePresence>
                   </div>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </MotionConfig>
   );
