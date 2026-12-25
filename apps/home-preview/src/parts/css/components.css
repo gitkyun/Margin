@@ -75,12 +75,12 @@
   background: var(--surface);
 }
 
-/* 미팅 머리의 공개 범위는 이름·날짜와 같은 줄의 보조 고르기입니다. 회색 면 없이 두고 올렸을 때만 칠합니다(L01). */
-:root[data-p-input] .record-head-actions .rms-choice:not(:focus-within, [aria-expanded="true"]) {
+/* 미팅·글 머리의 공개 범위와 글쓰기 도구 줄의 문단 형식은 줄 안의 보조 고르기입니다. 회색 면 없이 두고 올렸을 때만 칠합니다(L01). */
+:root[data-p-input] :is(.record-head-actions, .editor-head-actions, .editor-toolbar) .rms-choice:not(:focus-within, [aria-expanded="true"]) {
   background: transparent;
   color: var(--text-secondary);
 }
-:root[data-p-input] .record-head-actions .rms-choice:not(:focus-within, [aria-expanded="true"]):hover {
+:root[data-p-input] :is(.record-head-actions, .editor-head-actions, .editor-toolbar) .rms-choice:not(:focus-within, [aria-expanded="true"]):hover {
   background: var(--hover-fill);
 }
 

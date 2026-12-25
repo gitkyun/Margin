@@ -40,7 +40,7 @@ function createMockEditor(getPoint: () => { left: number; bottom: number }, empt
         textBetween: () => (empty ? "" : "선택된 문장"),
       },
     },
-    view: { coordsAtPos },
+    view: { coordsAtPos, dom: document.createElement("div") },
     commands: { focus: vi.fn() },
   } as unknown as Editor;
   return { editor, coordsAtPos };

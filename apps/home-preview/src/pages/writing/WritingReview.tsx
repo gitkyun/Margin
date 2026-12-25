@@ -599,9 +599,14 @@ export function useWritingReview({
       const top = splitBounds?.top ?? 0;
       const bottom = splitBounds?.bottom ?? window.innerHeight;
       const width = Math.min(460, right - left - 32);
+      const column = editor.view.dom.getBoundingClientRect();
       selectionInView = !splitBounds || (point.bottom >= top && point.top <= bottom);
       toolbarPosition = {
-        x: Math.max(left + 16, Math.min(point.left, right - width - 16)),
+        // 글줄 안에 머무릅니다. 문단 끝이 오른쪽이어도 옆 창을 덮지 않아요.
+        x: Math.max(
+          left + 16,
+          Math.min(point.left, column.right - width, right - width - 16),
+        ),
         y: Math.max(top + 16, Math.min(point.bottom + 8, bottom - 100)),
         width,
       };

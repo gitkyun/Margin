@@ -4,7 +4,6 @@ import { Popover } from "radix-ui";
 import { useMenuPopoverFocus } from "./menu-popover";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Hint } from "@/components/ui/hint";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,7 +60,7 @@ export function Outline({
   );
 }
 
-/** 저장·공개 범위는 제목 아래, 버전과 PDF는 편집 동작 옆에 둡니다. */
+/** 제목 아래에는 종류·글자 수·저장 상태만 적고, 글 전체에 하는 일(공개 범위·버전·PDF)은 오른쪽에 둡니다. 문장에 하는 일은 도구 줄이 맡아요. */
 export function EditorHeader({
   readOnly = false,
   titleField,
@@ -80,7 +79,7 @@ export function EditorHeader({
   versionAuthors,
   onKeepVersion,
   onOpenVersion,
-  review,
+  count,
   onEditInfo,
   onShowInfo,
   onPdf,
@@ -108,12 +107,8 @@ export function EditorHeader({
   versionAuthors?: Record<string, string>;
   onKeepVersion: () => void;
   onOpenVersion: (id: string) => void;
-  review: {
-    disabled: boolean;
-    hint: string;
-    selection: boolean;
-    onStart: () => void;
-  };
+  /** 본문 글자 수 */
+  count: number;
   onEditInfo: () => void;
   onShowInfo: () => void;
   onPdf: () => void;
@@ -131,7 +126,8 @@ export function EditorHeader({
       <div className="editor-head-main">
         {titleField}
         <div className="editor-head-meta">
-          <span className="editor-type-badge">{DOC_TYPE_LABEL[type]}</span>
+          <span className="editor-type">{DOC_TYPE_LABEL[type]}</span>
+          <span className="editor-count">{t("{count}자", { count: count.toLocaleString() })}</span>
           <span className="editor-save" role="status">
             {/* 상태가 바뀔 때마다 key가 바뀌어 흐림→선명 전환이 한 번 재생돼요 */}
             <span key={save} className="text-swap">
@@ -145,7 +141,7 @@ export function EditorHeader({
               ) : save === "dirty" ? (
                 t("저장하지 않은 내용")
               ) : (
-                t("저장됨 · {time}", { time: savedAt })
+                t("저장됨 {time}", { time: savedAt })
               )}
             </span>
           </span>
@@ -154,7 +150,6 @@ export function EditorHeader({
               {t("다시 시도")}
             </Button>
           )}
-          <VisibilityField compact value={visibility} onChange={onVisibility} />
           {visibilityStatus?.state === "saving" && (
             <span className="editor-vis-status" role="status">
               {t("공개 범위 저장 중")}
@@ -178,6 +173,8 @@ export function EditorHeader({
         </div>
       </div>
       <div className="editor-head-actions">
+        {/* 공개 범위는 미팅 기록 머리와 같은 자리(오른쪽 끝 ⋯ 앞)에 같은 모양으로 둡니다. */}
+        <VisibilityField compact value={visibility} onChange={onVisibility} />
         {(!readOnly || versions.length > 0) && (
           <DropdownMenu>
             <DropdownMenuTrigger>
@@ -210,16 +207,15 @@ export function EditorHeader({
                           key={v.id}
                           onSelect={() => onOpenVersion(v.id)}
                         >
-                          {author
-                            ? t("v{number} · {date} · {author}", {
-                                number: v.number,
-                                date: formatDateTime(v.createdAt),
-                                author,
-                              })
-                            : t("v{number} · {date}", {
-                                number: v.number,
-                                date: formatDateTime(v.createdAt),
-                              })}
+                          <span className="editor-version-row">
+                            <strong>
+                              {t("버전 {number}", { number: v.number })}
+                            </strong>
+                            <span>
+                              {formatDateTime(v.createdAt)}
+                              {author && ` · ${author}`}
+                            </span>
+                          </span>
                         </DropdownMenuItem>
                       );
                     })}
@@ -227,21 +223,6 @@ export function EditorHeader({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
-        )}
-        {!readOnly && (
-          <Hint label={review.hint} position="bottom-center">
-            <span>
-              <Button
-                variant="ghost" size="sm"
-                disabled={review.disabled}
-                // 누를 때 본문의 선택 영역이 풀리지 않게 합니다(고른 부분만 점검).
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={review.onStart}
-              >
-                {review.selection ? t("선택 문장 점검") : t("문장 점검")}
-              </Button>
-            </span>
-          </Hint>
         )}
         {!readOnly && (
           <Button variant="outline" size="sm" disabled={busy} onClick={onPdf}

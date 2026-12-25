@@ -1011,7 +1011,7 @@ export function PromptBar({
   return (
     <>
       <form
-        className="flex h-11 items-center gap-2 pr-1.5 pl-3"
+        className="flex h-11 items-center gap-2 pr-2 pl-4"
         onSubmit={(event) => {
           event.preventDefault();
           if (instruction.trim()) {
@@ -1029,7 +1029,7 @@ export function PromptBar({
         />
         <button
           aria-label={t("고쳐 쓰기")}
-          className="flex size-7 shrink-0 items-center justify-center rounded-(--radius-12) bg-[var(--text)] text-[var(--surface-raised)] transition-[background-color,opacity] duration-(--motion-duration-micro) hover:bg-[var(--hover-fill)] active:bg-[var(--hover-fill)] disabled:opacity-30    "
+          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--text)] text-[var(--surface-raised)] transition-colors duration-(--motion-duration-micro) enabled:hover:bg-[color-mix(in_srgb,var(--text)_80%,transparent)] disabled:bg-[var(--hover-fill)] disabled:text-[var(--text-tertiary)]"
           disabled={!instruction.trim()}
           type="submit"
         >
@@ -1136,7 +1136,7 @@ export function ReviewBar({
           {t("버리기")}
         </button>
         <button
-          className="flex h-7 items-center gap-1.5 rounded-(--radius-12) bg-[var(--text)] px-2.5 font-medium kn-caption1 text-[var(--surface-raised)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--hover-fill)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_30%,transparent)] focus-visible:ring-offset-1 active:bg-[var(--hover-fill)]      "
+          className="flex h-7 items-center gap-1.5 rounded-(--radius-12) bg-[var(--text)] px-2.5 font-medium kn-caption1 text-[var(--surface-raised)] outline-hidden transition-colors duration-(--motion-duration-micro) enabled:hover:bg-[color-mix(in_srgb,var(--text)_80%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_30%,transparent)] focus-visible:ring-offset-1      "
           disabled={unchanged}
           onClick={onAccept}
           ref={acceptRef}

@@ -6,6 +6,7 @@ import { DrawnCheck } from "@/components/DrawnCheck";
 import { Hint } from "@/components/ui/hint";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { ProgressCircle } from "@/components/ui/progress-circle";
 import { feedbackLabels, type Feedback, type Task } from "@/lib/domain";
 import {
   isHandled,
@@ -202,11 +203,17 @@ export function FeedbackHandled({
     <Popover.Root>
       <Popover.Trigger asChild>
         <Button variant="ghost" size="sm">
+          <span className="editor-feedback-ring" aria-hidden="true">
+            <ProgressCircle
+              size={16}
+              label=""
+              value={(handled / items.length) * 100}
+            />
+          </span>
           {t("피드백 {handled}/{total} 다룸", {
             handled,
             total: items.length,
           })}
-          <Icon name="chevron-down" size={14} />
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
@@ -216,11 +223,6 @@ export function FeedbackHandled({
           sideOffset={6}
           collisionPadding={16}
         >
-          <p className="editor-feedback-note">
-            {t(
-              "학생이 표시한 진행 상태를 센 수예요. 교수님 검토 의견은 피드백 상세에서 따로 보여요.",
-            )}
-          </p>
           <ul>
             {items.map(({ feedback, number }) => (
               <li key={feedback.id}>

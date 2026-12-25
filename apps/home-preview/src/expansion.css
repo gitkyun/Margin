@@ -283,13 +283,6 @@
   .diff-legend .added {
     background: var(--semantic-line-positive-primary);
   }
-  .pdf-export-preview {
-    width: 100%;
-    height: 60vh;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--semantic-static-white);
-  }
   .quiet-placeholder {
     padding: 28px 16px;
     color: var(--text-secondary);
@@ -667,9 +660,6 @@
     }
     .schedule-option-input {
       flex-wrap: wrap;
-    }
-    .pdf-export-preview {
-      height: 52vh;
     }
   }
 

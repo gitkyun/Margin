@@ -353,7 +353,7 @@
       inset: calc(100% + 1px) 0 auto;
       height: var(--spacing-8);
     }
-    .doc-tabs + .editor-page .editor-toolbar {
+    .doc-tabs + .editor-page .editor-bar {
       top: calc(var(--editor-tab-bar-height) + var(--spacing-8));
     }
     .doc-tabs + .editor-page .rms-error.editor-save-error {

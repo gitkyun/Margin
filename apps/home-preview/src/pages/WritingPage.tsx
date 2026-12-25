@@ -36,6 +36,7 @@ import {
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/common";
+import { PdfViewer } from "@/components/PdfViewer";
 import { SectionBoundary } from "@/components/SectionBoundary";
 import {
   Dialog,
@@ -229,7 +230,6 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     [preview, setPreview] = useState<{
       blob: Blob;
       version: DocumentVersion;
-      url: string;
     } | null>(null),
     [infoEdit, setInfoEdit] = useState(false);
   const baseRef = useRef(base);
@@ -442,12 +442,6 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       id: `writing-draft-${initial.id}`,
     });
   }, [restored, initial.id]);
-  useEffect(
-    () => () => {
-      if (preview) URL.revokeObjectURL(preview.url);
-    },
-    [preview],
-  );
   // 열어 둔 탭을 닫거나 바꿀 때 먼저 저장합니다(05 §3.2). 실패하면 이동 보호가 확인을 띄웁니다.
   const flushRef = useRef<() => Promise<boolean>>(async () => true);
   flushRef.current = async () => {
@@ -922,7 +916,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         { documentPDF } = await import("@/lib/document-pdf"),
         blob = await documentPDF(version);
       pendingPDF.current = {};
-      setPreview({ blob, version, url: URL.createObjectURL(blob) });
+      setPreview({ blob, version });
     });
   }
   /** 보관(05 §3.3 ⋯ › 보관): 쓰던 내용을 먼저 저장하고 목록으로 돌아가 6초 되돌리기를 띄웁니다. */
@@ -1270,20 +1264,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
           })
         }
         onOpenVersion={openCompare}
-        review={{
-          disabled:
-            phone ||
-            !!aiUnavailable ||
-            !!busy ||
-            suggesting ||
-            !editor?.getText().trim(),
-          hint:
-            aiUnavailable ??
-            t("고른 부분이나 글 전체에서 고칠 곳을 찾아 본문 안에 제안받아요."),
-          selection: editor?.state.selection.empty === false,
-          // 본문 안 수정 제안(05 §3.6): 보낼 범위와 지시·근거를 확인하는 창을 엽니다.
-          onStart: () => setSuggestOpen(true),
-        }}
+        count={editor?.getText().length ?? 0}
         onEditInfo={() => setInfoEdit(true)}
         onShowInfo={() => setSideInfo(true)}
         onPdf={makePDF}
@@ -1330,13 +1311,31 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
               )}
             </div>
           )}
-          <EditorToolbar editor={editor} />
-          {(marginFeedback.length > 0 || suggestions.count > 0) && (
-            <div className="editor-toolbar-2">
+          <EditorToolbar
+            editor={editor}
+            feedback={
               <FeedbackHandled
                 items={marginFeedback}
                 onOpen={(id) => openDetail({ kind: "feedback", id })}
               />
+            }
+            review={{
+              disabled:
+                phone ||
+                !!aiUnavailable ||
+                !!busy ||
+                suggesting ||
+                !editor?.getText().trim(),
+              hint:
+                aiUnavailable ??
+                t("고른 부분이나 글 전체에서 고칠 곳을 찾아 본문 안에 제안받아요."),
+              selection: editor?.state.selection.empty === false,
+              // 본문 안 수정 제안(05 §3.6): 보낼 범위와 지시·근거를 확인하는 창을 엽니다.
+              onStart: () => setSuggestOpen(true),
+            }}
+          />
+          {suggestions.count > 0 && (
+            <div className="editor-toolbar-2">
               <SuggestionBar
                 count={suggestions.count}
                 index={suggestions.live.findIndex(
@@ -1461,15 +1460,6 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
           )}
         </div>
       </div>
-      <p className="editor-status">
-        {t("{count}자", {
-          count: (editor?.getText().length ?? 0).toLocaleString(),
-        })}
-        <span aria-hidden="true">·</span>
-        {t("버전 {count}개", { count: versionList.length })}
-        <span aria-hidden="true">·</span>
-        {t("마지막 저장 {time}", { time: savedTime(base.updatedAt) })}
-      </p>
       {memo && (
         <MemoDialog
           researchId={initial.researchId}
@@ -1632,52 +1622,55 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
           if (!busy && !v) setPreview(null);
         }}
       >
-        <DialogContent className="rms-dialog wide-dialog">
+        <DialogContent
+          className="rms-dialog wide-dialog pdf-export-dialog"
+          style={{ width: "var(--pdf-export-width)" }}
+        >
           <DialogHeader>
-            <DialogTitle>{t("검토용 PDF 미리보기")}</DialogTitle>
+            <DialogTitle>{t("검토용 PDF")}</DialogTitle>
             <DialogDescription>
-              {t(
-                "지금 내용을 새 버전으로 남기고 만든 PDF예요. 자료로 등록한 PDF는 문서를 더 고쳐도 바뀌지 않아요.",
-              )}
+              {t("지금 글을 그대로 담았어요. 나중에 글을 고쳐도 이 PDF는 바뀌지 않아요.")}
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
             {error && <div className="rms-error" role="alert">{error}</div>}
             {preview && (
-              <iframe
-                title={t("검토용 PDF 미리보기")}
-                src={preview.url}
-                className="pdf-export-preview"
-              />
+              <section className="pdf-export-preview" aria-label={t("PDF 미리보기")}>
+                <PdfViewer
+                  source={preview.blob}
+                  version={{
+                    ...recordBase(initial.researchId),
+                    id: preview.version.id,
+                    materialId: "",
+                    number: preview.version.number,
+                    fileName: `${preview.version.title.replace(/[\\/]/g, "_")}_v${preview.version.number}.pdf`,
+                    storagePath: "",
+                    size: preview.blob.size,
+                    mimeType: "application/pdf",
+                  }}
+                />
+              </section>
             )}
           </DialogBody>
           <DialogFooter>
-            <Button
-              variant="outline"
-              disabled={!!busy}
-              onClick={() => setPreview(null)}
-            >
-              {t("닫기")}
-            </Button>
+            {/* 닫기는 오른쪽 위 X 하나입니다. 저장하지 않고 닫아도 남긴 버전은 그대로예요. */}
             <Button
               variant="outline"
               disabled={!!busy}
               onClick={() => void registerPDF("stay")}
             >
-              {busy === "register-stay" ? t("등록 중") : t("자료에 등록")}
+              {busy === "register-stay" ? t("저장 중") : t("자료에 저장")}
             </Button>
             <Button
               variant={canRequestPDF ? "outline" : "default"}
               disabled={!!busy}
               onClick={() => void registerPDF("result")}
             >
-              {busy === "register-result"
-                ? t("등록 중")
-                : t("등록하고 수정 결과 쓰기")}
+              {busy === "register-result" ? t("저장 중") : t("수정 결과 작성")}
             </Button>
             {canRequestPDF && (
               <Button disabled={!!busy} onClick={() => void registerPDF("review")}>
-                {busy === "register-review" ? t("등록 중") : t("이 PDF로 검토 요청")}
+                {busy === "register-review" ? t("저장 중") : t("검토 요청")}
               </Button>
             )}
           </DialogFooter>

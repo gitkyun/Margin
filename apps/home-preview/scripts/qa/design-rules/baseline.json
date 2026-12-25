@@ -222,7 +222,6 @@
   {"rule":"S-IMPORT-01","file":"src/pages/student/ResultEditorDialog.tsx","value":"@montage-ui/core › Checkbox","count":1},
   {"rule":"S-INLINE-01","file":"src/components/kokonut/ai-loading.tsx","value":"WebkitMaskImage: linear-gradient(to bottom, rgb(0 0 0 / 0.25), black 70%)","count":1},
   {"rule":"S-INLINE-01","file":"src/components/kokonut/ai-loading.tsx","value":"maskImage: linear-gradient(to bottom, rgb(0 0 0 / 0.25), black 70%)","count":1},
-  {"rule":"S-INLINE-01","file":"src/lib/document-pdf.tsx","value":"borderColor: #ccd0d6","count":1},
   {"rule":"S-MEDIA-01","file":"src/components/ui/dialog-footer.css","value":"@media (max-width: 600px)","count":1},
   {"rule":"S-MEDIA-01","file":"src/design-system/catalog.css","value":"@media (max-width: 600px)","count":1},
   {"rule":"S-MEDIA-01","file":"src/design-system/home.css","value":"@media (max-width: 600px)","count":1},

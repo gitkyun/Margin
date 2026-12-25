@@ -10,7 +10,7 @@ const markup = index.toString();
 const js = markup.match(/src="([^"]+\.js)"/)?.[1];
 const css = markup.match(/href="([^"]+\.css)"/)?.[1];
 if (!js || !css) throw new Error("Missing public entry assets.");
-const paths = ["/", "/login", "/r", "/r/00000000-0000-4000-8000-000000000000/writing", js, css, "/fonts/Pretendard-Regular.woff"];
+const paths = ["/", "/login", "/r", "/r/00000000-0000-4000-8000-000000000000/writing", js, css, "/fonts/Pretendard-Regular.ttf"];
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const checks = [];
 for (const path of paths) {

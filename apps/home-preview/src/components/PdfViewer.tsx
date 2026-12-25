@@ -355,6 +355,7 @@ function PdfPageCanvas({
 
 export function PdfViewer({
   version,
+  source,
   ref,
   pins = [],
   pinMode = false,
@@ -371,6 +372,8 @@ export function PdfViewer({
   passage,
 }: {
   version: MaterialVersion;
+  /** 아직 올리지 않은 파일(방금 만든 검토용 PDF). 있으면 저장소에서 받지 않고 이것을 엽니다. */
+  source?: Blob;
   ref?: Ref<PdfViewerHandle>;
   pins?: PdfPin[];
   pinMode?: boolean;
@@ -562,7 +565,7 @@ export function PdfViewer({
 
     (async () => {
       const pdf = await loadPdfJs();
-      const file = await openFile(version);
+      const file = source ?? (await openFile(version));
       if (!active) return;
       setBlob(file);
       loaded = await pdf.getDocument({
