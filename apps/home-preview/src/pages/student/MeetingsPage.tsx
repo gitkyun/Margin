@@ -2186,6 +2186,19 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
         )}
         {tab === "organize" && (
         <div id="meeting-decisions" className="meeting-organize">
+          {/* 서면 피드백은 정리 탭이 먼저 열려요. 받은 글을 위에 두어 읽으면서 정리합니다. */}
+          {written && memo.trim() && (
+            <section className="written-source" aria-label={t("받은 글")}>
+              <p>{memo.trim()}</p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => void changeTab("record")}
+              >
+                {t("기록에서 보기")}
+              </Button>
+            </section>
+          )}
           <NextPlan
             meeting={meeting}
             organize={organize}

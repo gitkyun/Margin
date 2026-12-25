@@ -359,15 +359,10 @@ const examples: CatalogExample[] = [
   {
     id: "ai-schedule",
     title: "AI Schedule",
-    keywords: ["미팅 일정", "가능한 시간", "투표", "AvailabilityGrid"],
+    keywords: ["미팅 일정", "가능한 시간", "투표"],
     description: "미팅에 참여할 수 있는 시간대를 골라요.",
     rule: "마진에서는 한 사람이 여러 시간대를 고를 수 있어요. 선택한 시간대를 외부 달력에 보내지 않아요.",
-    usedIn: [
-      {
-        where: "미팅 일정 투표",
-        file: "src/components/meeting/AvailabilityGrid.tsx",
-      },
-    ],
+    usedIn: [],
     specimen: <ScheduleExample />,
   },
   {

@@ -260,40 +260,32 @@ button[role="gridcell"][data-date][aria-current="date"][aria-selected="true"] {
   /* 3 촘촘하게: 뒤로·제목·탭·단추를 한 줄에 작게(휴대폰은 쌓음) */
 
   /* ── phase-row · 단계 줄 ───────────────────────────────── */
-  :root:is( [data-p-phase-row="2"]) .planning-page .phase-card {
-    box-shadow: none;
-  }
-
   /* 2 또렷하게: 지금 단계는 흰 면으로 크게, 나머지는 접힌 회색 줄 */
   :root[data-p-phase-row="2"] .planning-page .phase-card {
-    padding: var(--spacing-12) var(--spacing-20);
+    padding: var(--spacing-8) var(--spacing-20);
     border: 1px solid transparent;
-    border-radius: var(--radius-16);
+    border-radius: var(--radius-12);
     background: var(--surface-muted);
   }
-  :root[data-p-phase-row="2"] .planning-page .phase-card:not(.is-current) :is(.phase-card-body > p, .phase-milestones) {
-    display: none;
-  }
-  :root[data-p-phase-row="2"] .planning-page .phase-card:not(.is-current) .phase-card-heading h2 {
-    color: var(--text-secondary);
-    font-size: var(--typography-body1-fontSize);
-    line-height: var(--typography-body1-lineHeight);
+  :root[data-p-phase-row="2"] .planning-page .phase-card h2 {
+    font-size: var(--typography-body2-fontSize);
     font-weight: 600;
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  :root[data-p-phase-row="2"] .planning-page [data-state="done"] .phase-card h2 {
+    color: var(--text-secondary);
   }
   :root[data-p-phase-row="2"] .planning-page .phase-card.is-current {
-    padding: var(--spacing-20) var(--spacing-24);
+    padding: var(--spacing-16) var(--spacing-20) var(--spacing-20);
     border-color: var(--line-strong);
     background: var(--surface);
   }
-  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current .phase-card-heading h2 {
-    font-size: var(--typography-heading2-fontSize);
-    line-height: var(--typography-heading2-lineHeight);
-    letter-spacing: var(--typography-heading2-letterSpacing);
+  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current h2 {
+    font-size: var(--typography-headline1-fontSize);
     font-weight: 700;
-  }
-  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current .phase-card-body > p {
-    margin-top: var(--spacing-4);
-    color: var(--text-secondary);
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    line-height: var(--typography-headline1-lineHeight);
   }
 
   /* ── goal-box · 주요 목표 ──────────────────────────────── */

@@ -149,7 +149,7 @@ export function ResponseTasks({
           if (!busy) setPicking(open);
         }}
       >
-        <DialogContent>
+        <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("연결할 할 일을 골라 주세요")}</DialogTitle>
             <DialogDescription>

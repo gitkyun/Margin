@@ -100,7 +100,7 @@ export function PermanentResearchDelete({
       >
         <DialogContent
           className="rms-dialog"
-          showCloseButton={!busy}
+          showCloseButton={false}
           disableEscapeKeyDownClose={busy}
           disableOutsideClickClose={busy}
         >

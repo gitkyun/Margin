@@ -1,0 +1,26 @@
+@layer margin {
+  .stage-steps {
+    display: flex;
+    gap: var(--spacing-4);
+  }
+  .stage-steps > span {
+    flex: 1 1 0;
+    height: var(--spacing-4);
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--line);
+  }
+  .stage-steps > [data-state="done"] {
+    background: var(--text-tertiary);
+    opacity: 0.7;
+  }
+  .stage-steps > [data-state="now"] {
+    background: var(--selected-line);
+  }
+  .stage-steps > [data-state="now"] > span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--brand);
+  }
+}

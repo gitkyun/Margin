@@ -93,6 +93,7 @@ import {
 } from "react-router-dom";
 import { Suspense, useSyncExternalStore } from "react";
 import { toast } from "sonner";
+import { StatePage } from "@/components/StatePage";
 import { Icon } from "./icons";
 import { CommandPalette } from "./CommandPalette";
 import { SettingsDialog } from "./settings/SettingsDialog";
@@ -659,14 +660,17 @@ export function WorkspaceShell({
   }, [sheet, panelVisible]);
   if (researchId && (!research || research.deletedAt))
     return (
-      <div className="not-found">
-        <Icon name="lock" size={32} />
-        <h1>{t("이 연구를 열 수 없어요")}</h1>
+      <StatePage
+        icon="lock"
+        title={t("이 연구를 열 수 없어요")}
+        actions={
+          <Button asChild>
+            <Link to="/r">{t("내 연구로 돌아가기")}</Link>
+          </Button>
+        }
+      >
         <p>{t("휴지통에 있거나 접근 권한이 없는 연구예요.")}</p>
-        <Button asChild>
-          <Link to="/r">{t("내 연구로 돌아가기")}</Link>
-        </Button>
-      </div>
+      </StatePage>
     );
   const canComposeReview = canEditResearch(research, user.id, data);
   railRef.current = { railTab, inResearch };

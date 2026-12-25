@@ -2541,7 +2541,7 @@ export function ResearchAssistant({
           if (!v && !saveBusy) setAdopting(null);
         }}
       >
-        <DialogContent className="rms-dialog">
+        <DialogContent showCloseButton={false} className="rms-dialog">
           <DialogHeader>
             <DialogTitle>{t("AI 제안 선택")}</DialogTitle>
             <DialogDescription>

@@ -84,13 +84,14 @@ describe("QA-15 검토 화면 읽기 열", () => {
     expect(shouldStackReviewColumns(1000, true)).toBe(false);
     const fitted = fitResponseWidth(560, 1000);
     expect(fitted).toBe(maxResponseWidth(1000));
-    expect(1000 - 48 - 12 - 16 - fitted).toBeGreaterThanOrEqual(
+    // 보낸 내용은 카드 없이 바로 놓여 안쪽 여백을 빼지 않는다(경계선 12 + 양옆 16만).
+    expect(1000 - 12 - 16 - fitted).toBeGreaterThanOrEqual(
       READING_MIN_WIDTH,
     );
     // 992–1199(경계선 없음)는 CSS가 고정한 310으로 판정한다.
     expect(FIXED_RESPONSE_WIDTH).toBe(310);
-    expect(shouldStackReviewColumns(942, false)).toBe(false);
-    expect(shouldStackReviewColumns(941, false)).toBe(true);
+    expect(shouldStackReviewColumns(894, false)).toBe(false);
+    expect(shouldStackReviewColumns(893, false)).toBe(true);
   });
 
   it("경계선은 읽기 열을 지키는 폭까지만 넓히고, Home·두 번 누르기로 기본 폭으로 돌아간다", () => {

@@ -105,7 +105,7 @@ export function MaterialHeader({
             onValueChange={onVersion}
             options={[...versions].reverse().map((v) => ({
               value: v.id,
-              label: `v${v.number}`,
+              label: t("버전 {number}", { number: v.number }),
             }))}
           />
         ) : selected && versions.length > 1 && (
@@ -116,20 +116,20 @@ export function MaterialHeader({
             onChange={onVersion}
             options={versions.map((v) => ({
               value: v.id,
-              label: `v${v.number}`,
+              label: t("버전 {number}", { number: v.number }),
             }))}
           />
         )}
         {selected && versions.length === 1 && (
-          <span className="material-head-version">v{selected.number}</span>
+          <span className="material-head-version">{t("버전 {number}", { number: selected.number })}</span>
         )}
         <MaterialBibliography material={material} />
         {versions[0] && <PdfBibliography material={material} version={versions[0]} />}
       </div>
       <div className="material-head-actions">
         <Button
-          variant={titleLook === 2 ? "default" : titleLook === 1 ? "ghost" : "outline"}
-          size={titleLook === 3 ? "sm" : "default"}
+          variant="outline"
+          size="sm"
           className="material-head-upload"
           onClick={onUpload}
         >
@@ -266,7 +266,7 @@ export function MaterialInfo({
                   aria-current={selected?.id === version.id || undefined}
                   onClick={() => onVersion(version.id)}
                 >
-                  <strong>v{version.number}</strong>
+                  <strong>{t("버전 {number}", { number: version.number })}</strong>
                   <span>
                     {formatDate(version.createdAt, { month: "long", day: "numeric" })} ·{" "}
                     {byteSize(version.size)}
@@ -384,7 +384,7 @@ export function MoveFolderDialog({
         if (!busy) onOpenChange(next);
       }}
     >
-      <DialogContent className="rms-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog">
         <DialogHeader>
           <DialogTitle>{t("폴더로 옮기기")}</DialogTitle>
           <DialogDescription>
@@ -477,7 +477,7 @@ export function MaterialInfoDialog({
         if (!busy) onOpenChange(next);
       }}
     >
-      <DialogContent className="rms-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog">
         <DialogHeader>
           <DialogTitle>{t("자료 정보 편집")}</DialogTitle>
           <DialogDescription>

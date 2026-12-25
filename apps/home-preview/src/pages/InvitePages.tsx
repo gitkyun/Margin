@@ -23,14 +23,15 @@ import { MIN_PASSWORD_LENGTH, PASSWORD_HELP } from "@/lib/password-policy";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { assertConnected, friendlyError } from "@/lib/supabase";
 import { useManuscriptHint } from "@/lib/manuscript-hint";
-import { AuthStory, PublicFrame } from "./PublicPages";
+import { AuthPrivacy, AuthStory, PublicFrame } from "./PublicPages";
 
 const NAME_MAX = 40;
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <PublicFrame compact>
-      <section className="signup-layout">
+      {/* 로그인과 같은 한 열: 제목과 칸만 두고 상자는 없어요. */}
+      <section className="signup-layout login-layout">
         <AuthStory />
         <div className="auth-panel">{children}</div>
       </section>
@@ -82,7 +83,6 @@ function InviteLinkForm({
       )}
       <Button fullWidth size="lg" type="submit">
         {submitLabel}
-        <Icon name="arrow-right" variant="thick" size={18} />
       </Button>
     </form>
   );
@@ -172,14 +172,16 @@ export function InviteSignupPage() {
     return (
       <AuthLayout>
         <div className="signup-finish" role="status">
-          <Icon name="arrow-right" size={38} />
-          <h2>{t("로그인이 필요해요")}</h2>
-          <p>{email.trim()}</p>
-          <p>{t("가입한 이메일로 로그인해 주세요.")}</p>
-          <Link className="rms-action primary full" to={login}>
-            {t("로그인")}
-            <Icon name="arrow-right" variant="thick" size={18} />
-          </Link>
+          <Icon name="check-circle" size={38} />
+          <h2>{t("가입했어요")}</h2>
+          <p>
+            {t("{email}로 로그인하면 바로 시작할 수 있어요.", {
+              email: email.trim(),
+            })}
+          </p>
+          <Button fullWidth size="lg" asChild>
+            <Link to={login}>{t("로그인")}</Link>
+          </Button>
         </div>
       </AuthLayout>
     );
@@ -293,7 +295,6 @@ export function InviteSignupPage() {
         )}
         <Button fullWidth size="lg" type="submit" disabled={pending}>
           {pending ? t("가입하는 중") : t("가입하기")}
-          <Icon name="arrow-right" variant="thick" size={18} />
         </Button>
       </form>
       <KakaoLoginButton
@@ -311,6 +312,7 @@ export function InviteSignupPage() {
       <p className="auth-switch">
         {t("이미 가입했나요?")} <Link to={login}>{t("로그인")}</Link>
       </p>
+      <AuthPrivacy />
     </AuthLayout>
   );
 }

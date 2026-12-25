@@ -152,7 +152,8 @@ test("미리보기에서는 공동연구자 설정이 열리고, 초대 링크 �
   page,
 }) => {
   await page.goto("/r");
-  await page.getByRole("link", { name: "연구 설정" }).first().click();
+  await page.getByRole("button", { name: /더보기$/ }).first().click();
+  await page.getByRole("menuitem", { name: "연구 설정" }).click();
   // IA v2: 연구 설정은 그 연구 홈 위의 설정 창(`?settings=`)으로 열립니다.
   await expect(page).toHaveURL(/\/r\/[^/?]+\?settings=research$/);
   const dialog = page.getByRole("dialog", { name: "설정" });
@@ -264,7 +265,8 @@ test("연결이 끊기면 상단 띠 하나만 연결 끊김으로 바뀐다", a
   context,
 }) => {
   await page.goto("/r");
-  await page.getByRole("link", { name: "연구 설정" }).first().click();
+  await page.getByRole("button", { name: /더보기$/ }).first().click();
+  await page.getByRole("menuitem", { name: "연구 설정" }).click();
   await page.keyboard.press("Escape");
   await expect(page.locator(".preview-banner")).toHaveCount(1);
   await context.setOffline(true);
@@ -625,7 +627,7 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await page.goto(`${base}/docs?new=doc`);
   const newDoc = page.getByRole("dialog", { name: "새 글" });
   await newDoc
-    .getByRole("textbox", { name: "제목 (필수)" })
+    .getByRole("textbox", { name: "제목", exact: true })
     .fill("비교표 원고");
   await newDoc.getByRole("button", { name: "만들기", exact: true }).click();
   const body = page.locator(".rms-document-editor");

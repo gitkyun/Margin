@@ -187,18 +187,20 @@ export function FeedbackPlans({
             {plan.method && <p>{plan.method}</p>}
             {plan.expectedResult && (
               <p className="item-detail-plan-extra">
-                <span>{t("예상 결과")}</span> {plan.expectedResult}
+                <span>{t("예상 결과")}</span>
+                {plan.expectedResult}
               </p>
             )}
             {plan.requiredMaterials && (
               <p className="item-detail-plan-extra">
-                <span>{t("준비물")}</span>{" "}
+                <span>{t("준비물")}</span>
                 {plan.requiredMaterials}
               </p>
             )}
             {plan.assumptions && (
               <p className="item-detail-plan-extra">
-                <span>{t("확인이 필요한 가정")}</span> {plan.assumptions}
+                <span>{t("확인이 필요한 가정")}</span>
+                {plan.assumptions}
               </p>
             )}
             <div className="item-detail-plan-actions">

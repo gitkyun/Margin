@@ -690,11 +690,11 @@
     letter-spacing: var(--typography-headline1-letterSpacing);
   }
   .review-saved-response {
+    padding: var(--spacing-16);
+    border-radius: var(--radius-12);
     display: grid;
     gap: var(--spacing-8);
     margin-bottom: var(--spacing-12);
-    padding: var(--spacing-16);
-    border-radius: var(--radius-12);
     background: var(--surface-muted);
   }
   .review-saved-meta {

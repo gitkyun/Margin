@@ -49,6 +49,15 @@
   background: var(--semantic-surface-neutral-strong);
 }
 
+/* 꺼진 단추: 파란 단추도 회색으로 바뀌고 글자는 한 단계 옅지만 읽을 수 있게 둡니다. */
+:root [data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="soft"], [data-variant="destructive"]):is(:disabled, [aria-disabled="true"]) {
+  background: var(--control-fill);
+  color: var(--text-tertiary);
+}
+:root [data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="soft"], [data-variant="destructive"]):is(:disabled, [aria-disabled="true"]) > * {
+  color: inherit;
+}
+
 /* ── 글자 단추(btn-text) · Montage TextButton primary ────────────── */
 :root[data-p-btn-text="1"] [data-slot="button"][data-variant="link"] {
   color: var(--text-secondary);

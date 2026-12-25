@@ -812,7 +812,7 @@ export function SavedTranscript({
         <DisabledReason id={saveReasonId} reason={saveReason} />
       </div>
       <Dialog open={append} onOpenChange={setAppend}>
-        <DialogContent className="rms-dialog">
+        <DialogContent showCloseButton={false} className="rms-dialog">
           <DialogHeader>
             <DialogTitle>{t("받아쓴 글을 메모에 추가할까요?")}</DialogTitle>
             <DialogDescription>

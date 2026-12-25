@@ -342,6 +342,16 @@
     width: 100%;
     background: var(--surface);
   }
+  .product-feedback-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--spacing-6);
+    padding-inline: var(--spacing-4);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+  }
   .product-feedback-context {
     display: flex;
     align-items: center;

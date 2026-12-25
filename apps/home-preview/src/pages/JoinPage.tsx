@@ -48,7 +48,6 @@ function Closed({ title, children }: { title: string; children: ReactNode }) {
         <Button asChild fullWidth size="lg">
           <Link to="/r">
             {t("마진으로 이동")}
-            <Icon name="arrow-right" variant="thick" size={18} />
           </Link>
         </Button>
       </div>
@@ -252,19 +251,19 @@ export function JoinPage({ session, ready }: JoinPageProps) {
     return (
       <AuthLayout>
         <div className="signup-finish" role="status">
-          <Icon name="arrow-right" size={38} />
-          <h2>{t("로그인이 필요해요")}</h2>
+          <Icon name="check-circle" size={38} />
+          <h2>{t("가입했어요")}</h2>
           <p>{invite.email}</p>
           <p>
             {t("초대받은 이메일로 로그인하면 초대 수락 화면으로 돌아와요.")}
           </p>
-          <Link
-            className="rms-action primary full"
-            to={`/login?next=${encodeURIComponent(joinPath(token ?? ""))}`}
-          >
-            {t("로그인")}
-            <Icon name="arrow-right" variant="thick" size={18} />
-          </Link>
+          <Button fullWidth size="lg" asChild>
+            <Link
+              to={`/login?next=${encodeURIComponent(joinPath(token ?? ""))}`}
+            >
+              {t("로그인")}
+            </Link>
+          </Button>
         </div>
       </AuthLayout>
     );
@@ -333,7 +332,6 @@ export function JoinPage({ session, ready }: JoinPageProps) {
               : invite.status === "accepted"
                 ? t("연구 열기")
                 : t("초대 수락")}
-            <Icon name="arrow-right" variant="thick" size={18} />
           </Button>
         </div>
         <p className="auth-switch">
@@ -397,7 +395,6 @@ export function JoinPage({ session, ready }: JoinPageProps) {
           )}
           <Button fullWidth size="lg" type="submit" disabled={pending}>
             {pending ? t("가입하는 중") : t("가입하고 계속")}
-            <Icon name="arrow-right" variant="thick" size={18} />
           </Button>
         </form>
         <p className="auth-switch">
@@ -427,7 +424,6 @@ export function JoinPage({ session, ready }: JoinPageProps) {
             onClick={() => token && rememberPendingJoin(token)}
           >
             {t("로그인하고 수락")}
-            <Icon name="arrow-right" variant="thick" size={18} />
           </Link>
         </Button>
         <Button

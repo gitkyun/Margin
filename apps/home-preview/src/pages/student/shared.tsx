@@ -209,7 +209,8 @@ export function FormDialog({
       <Dialog open={open} onOpenChange={requestClose}>
         <DialogContent
           className="student-dialog"
-          showCloseButton={!busy}
+          // 아래에 [취소]가 있어요. 닫는 길은 하나만 둡니다.
+          showCloseButton={false}
           aria-busy={busy}
           disableEscapeKeyDownClose={busy}
           disableOutsideClickClose={busy}

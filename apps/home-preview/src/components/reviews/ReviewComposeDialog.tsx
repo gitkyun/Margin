@@ -331,7 +331,7 @@ function RevisionDialog({
         }}
       >
         <DialogContent
-          showCloseButton={!busy}
+          showCloseButton={false}
           className="review-compose-dialog"
           disableEscapeKeyDownClose={busy}
           disableOutsideClickClose

@@ -875,6 +875,7 @@ function TaskCheckRow({ task }: { task: Task }) {
           <span className={done ? "is-done" : undefined}>{task.title}</span>
           {task.dueDate && <small>{formatDate(task.dueDate)}</small>}
         </span>
+        <Icon name="chevron-right" size={16} />
       </DetailRow>
     </div>
   );

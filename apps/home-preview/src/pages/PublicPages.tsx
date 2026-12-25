@@ -631,6 +631,20 @@ export function AuthStory() {
   );
 }
 
+/** 가입 칸 아래의 공개 범위 두 줄. 왼쪽 소개 글은 화면 읽기 프로그램에만 남아 있어 여기서 보여 줘요. */
+export function AuthPrivacy() {
+  return (
+    <p className="auth-privacy" aria-hidden="true">
+      <Icon name="lock" variant="fill" size={16} />
+      <span>
+        {PRIVATE_BY_DEFAULT}
+        <br />
+        {PROFESSOR_VISIBILITY}
+      </span>
+    </p>
+  );
+}
+
 export function SignupPage() {
   const [step, setStep] = useState(0),
     [name, setName] = useState(""),
@@ -640,7 +654,7 @@ export function SignupPage() {
     [role, setRole] = useState("student");
   return (
     <PublicFrame compact>
-      <section className="signup-layout">
+      <section className="signup-layout login-layout">
         <AuthStory />
         <div className="auth-panel">
           <span className="demo-label">{t("가입 과정 미리보기")}</span>
@@ -742,7 +756,6 @@ export function SignupPage() {
                 </fieldset>
                 <Button fullWidth size="lg" type="submit">
                   {t("가입 미리보기 마치기")}
-                  <Icon name="arrow-right" variant="thick" size={18} />
                 </Button>
               </form>
               <p className="auth-switch">
@@ -770,10 +783,9 @@ export function SignupPage() {
                 <br />
                 {t("인증 메일도 보내지 않았어요.")}
               </p>
-              <Link className="rms-action primary full" to="/login">
-                {t("발급받은 계정으로 로그인")}
-                <Icon name="arrow-right" variant="thick" size={18} />
-              </Link>
+              <Button fullWidth size="lg" asChild>
+                <Link to="/login">{t("발급받은 계정으로 로그인")}</Link>
+              </Button>
               <Button
                 variant="outline"
                 fullWidth
@@ -895,10 +907,11 @@ export function InfoPage({
             <FaqList items={GUIDE_FAQ} />
           </section>
         )}
-        <Link className="rms-action primary" to={signedIn ? "/r" : "/signup"}>
-          {signedIn ? t("내 연구 열기") : t("시작하기")}
-          <Icon name="arrow-right" variant="thick" size={17} />
-        </Link>
+        <Button size="lg" asChild>
+          <Link to={signedIn ? "/r" : "/signup"}>
+            {signedIn ? t("내 연구 열기") : t("시작하기")}
+          </Link>
+        </Button>
       </article>
     </PublicFrame>
   );

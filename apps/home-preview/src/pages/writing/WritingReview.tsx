@@ -460,7 +460,7 @@ export function useWritingReview({
         if (!open) cancelApply();
       }}
     >
-      <DialogContent className="rms-dialog wide-dialog writing-apply">
+      <DialogContent showCloseButton={false} className="rms-dialog wide-dialog writing-apply">
         <DialogHeader>
           <DialogTitle>{t("제안 문장 반영")}</DialogTitle>
           <DialogDescription>

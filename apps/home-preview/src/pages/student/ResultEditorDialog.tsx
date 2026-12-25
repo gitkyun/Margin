@@ -10,7 +10,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
-import { SelectField } from "@/components/experience";
+import { Segments,  SelectField } from "@/components/experience";
 import { useWorkspace } from "@/lib/workspace";
 import type { RevisionResult } from "@/lib/domain";
 import {
@@ -211,28 +211,27 @@ export function ResultEditorDialog({
                   );
                 }}
                 placeholder={t("예: 2장 선행연구 비교표에 비교 기준 3개 추가")}
-                rows={5}
+                rows={3}
               />
-              <label className="field">
+              <div className="field">
                 <span className="field-name">{t("수정 종류")}</span>
-                <SelectField
-                  className="native-select"
+                <Segments
+                  fill
+                  label={t("수정 종류")}
                   value={draft.kind}
-                  onChange={(event) =>
+                  onChange={(kind) =>
                     setDraft((value) =>
                       value
-                        ? {
-                            ...value,
-                            kind: event.target.value as RevisionResult["kind"],
-                          }
+                        ? { ...value, kind: kind as RevisionResult["kind"] }
                         : value,
                     )
                   }
-                >
-                  <option value="document">{t("문서 수정")}</option>
-                  <option value="other">{t("문서 외 수정")}</option>
-                </SelectField>
-              </label>
+                  options={[
+                    { value: "document", label: t("문서 수정") },
+                    { value: "other", label: t("문서 외 수정") },
+                  ]}
+                />
+              </div>
               {draft.kind === "document" && (
                 <>
                   <label className="field">

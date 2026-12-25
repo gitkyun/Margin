@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recommendPollOptions } from "./poll-recommend";
+import { pollChoices, recommendPollOptions } from "./poll-recommend";
 
 const now = new Date("2026-12-20T00:00:00+09:00");
 const options = [
@@ -37,5 +37,25 @@ describe("시간 조율 추천 시간", () => {
     const blank = people.map((p) => ({ ...p, available: [] }));
     expect(recommendPollOptions(options, blank, now)).toEqual([]);
     expect(recommendPollOptions(options, [], now)).toEqual([]);
+  });
+});
+
+describe("시간 조율 화면의 후보 목록", () => {
+  it("추천한 시간은 나머지 목록에 다시 나오지 않고, 모든 후보가 한 번씩 나온다", () => {
+    const { recommended, others } = pollChoices(
+      { options, participants: people, status: "open" },
+      now,
+    );
+    expect(recommended.map((item) => item.option.id)).toEqual(["b", "c", "a"]);
+    expect(others.map((item) => item.option.id)).toEqual(["d", "past"]);
+  });
+
+  it("조율이 끝나면 추천 없이 후보를 원래 순서로 둔다", () => {
+    const { recommended, others } = pollChoices(
+      { options, participants: people, status: "confirmed" },
+      now,
+    );
+    expect(recommended).toEqual([]);
+    expect(others.map((item) => item.option.id)).toEqual(options.map((o) => o.id));
   });
 });

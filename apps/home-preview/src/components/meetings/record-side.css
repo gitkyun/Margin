@@ -578,6 +578,32 @@
   .meeting-organize .surface.next-plan {
     padding-top: var(--spacing-8);
   }
+  /* 서면 피드백의 받은 글: 정리하는 동안 위에서 바로 읽어요. 길면 여섯 줄까지만 보이고 기록 탭에서 다 읽습니다. */
+  .written-source {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+    margin-block: var(--spacing-24);
+    padding: var(--spacing-20);
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+  }
+  .written-source > p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    max-width: 72ch;
+    margin: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--typography-body1-fontSize);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    line-height: var(--typography-body1Reading-lineHeight);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
   .meeting-outcomes {
     display: flex;
     flex-direction: column;

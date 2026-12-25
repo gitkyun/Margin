@@ -353,7 +353,7 @@ export function MaterialFolders({
         open={!!draft}
         onOpenChange={(v) => !v && !busy && setDraft(null)}
       >
-        <DialogContent className="rms-dialog">
+        <DialogContent showCloseButton={false} className="rms-dialog">
           <DialogHeader>
             <DialogTitle>
               {folders.some((f) => f.id === draft?.id)

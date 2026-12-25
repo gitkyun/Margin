@@ -2389,7 +2389,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         }}
       >
         <DialogContent
-          showCloseButton={!busy}
+          showCloseButton={false}
           className="review-settings-dialog"
           disableOutsideClickClose
         >
@@ -2529,7 +2529,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         }}
       >
         <DialogContent
-          showCloseButton={!busy}
+          showCloseButton={false}
           className="review-recheck-dialog"
           disableOutsideClickClose
         >

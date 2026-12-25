@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { t } from "@/lib/i18n";
 import { formatInstant } from "@/lib/datetime";
 import type { Meeting, ResearchPhase } from "@/lib/domain";
-import { daysUntil, phaseShare, phaseWindow } from "@/lib/home-brief";
+import { StageSteps } from "@/components/StageSteps";
+import { daysUntil } from "@/lib/home-brief";
 import { meetingWhen } from "./meeting-when";
 
 /**
@@ -93,27 +94,8 @@ function HomeStage({
         {number > 0 && <small>{t("{number}단계", { number })}</small>}
         <span>{name}</span>
       </span>
-      {phases.length > 1 && (
-        <span className="hm-steps" aria-hidden="true">
-          {phaseWindow(phases, number - 1).map((phase) => (
-            <span
-              key={phase.id}
-              data-state={
-                phase === current
-                  ? "now"
-                  : phase.status === "done"
-                    ? "done"
-                    : undefined
-              }
-            >
-              {/* 진행 중인 단계는 오늘까지만 채워요. 연구 흐름의 월별 일정표와 같은 규칙입니다(D-DS-24). */}
-              {phase === current && (
-                <span style={{ width: `${phaseShare(phase, today) * 100}%` }} />
-              )}
-            </span>
-          ))}
-        </span>
-      )}
+      {/* 진행 중인 단계는 오늘까지만 채워요. 연구 흐름의 월별 일정표와 같은 규칙입니다(D-DS-24). */}
+      <StageSteps phases={phases} current={current} today={today} />
     </Link>
   );
 }

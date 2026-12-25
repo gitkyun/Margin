@@ -1894,7 +1894,7 @@ function AIScheduleDoc() {
             [
               "외부 달력 연동",
               "확정 시 화상 회의 초대장 발송 데모 문구 포함",
-              "외부 달력(Google Calendar 등)에 보내지 않고, AvailabilityGrid에서 실제 참석자 응답 수({count}/{total}명 가능)만 연결해요.",
+              "외부 달력(Google Calendar 등)에 보내지 않아요. 앱의 시간 조율 화면은 후보마다 한 줄인 목록을 써요.",
             ],
             [
               "시간대 · 시각",
@@ -1999,14 +1999,6 @@ function AIScheduleDoc() {
               route: "foundations/i18n",
               title: "국제화",
               description: "24시간제 시각 표기와 날짜 형식 기준",
-            },
-          ]}
-        />
-        <UsedIn
-          items={[
-            {
-              where: "미팅 시간 조율 투표 (다중 선택 · 확정 표시)",
-              file: "src/components/meeting/AvailabilityGrid.tsx",
             },
           ]}
         />

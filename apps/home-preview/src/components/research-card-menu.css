@@ -51,67 +51,231 @@
     }
   }
 
-  /* 내 연구 목록: 카드 격자와 카드 안 긴 글 (배치 규칙 2-4·2-6) */
+  /* 내 연구 목록. 카드 하나가 통째로 누르는 자리이고, 단계·미팅·할 일·투고가 늘 같은 줄에 있어요. */
   .research-list-page .research-grid {
-    grid-template-columns: repeat(auto-fill, minmax(calc(280px * var(--ui-scale)), 1fr));
-    gap: var(--spacing-24);
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(calc(300px * var(--ui-scale)), 1fr)
+    );
+    gap: var(--spacing-16);
   }
-  .research-list-page .research-card-wrap h2,
-  .research-list-page .research-card-wrap .research-card p {
+  .research-card-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition:
+      border-color var(--motion-duration-micro) ease,
+      box-shadow var(--motion-duration-micro) ease;
+  }
+  .floating-workspace .research-card-wrap:hover,
+  .floating-workspace .research-card-wrap:focus-within {
+    border-color: var(--hover-line);
+  }
+  .research-card-wrap:hover {
+    box-shadow: var(--raise-shadow);
+  }
+  .research-card-wrap > .research-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    min-width: 0;
+    padding: var(--spacing-20);
+    border-radius: var(--radius-12);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .research-card-wrap > .research-card:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  .research-card-wrap .research-card h2,
+  .research-card-wrap .research-card p {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
+    margin: 0;
+    overflow-wrap: anywhere;
   }
-  .research-list-page .research-card-wrap .research-card p {
-    margin: var(--spacing-8) 0 var(--spacing-24);
+  .research-card-wrap .research-card h2 {
+    padding-inline-end: var(--spacing-32);
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: 600;
+    letter-spacing: var(--typography-headline2-letterSpacing);
+    line-height: var(--typography-headline2-lineHeight);
   }
-  .research-list-page .research-card-meta-text {
-    min-width: 0;
+  .research-card-wrap .research-card p {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .research-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    margin-top: auto;
+    padding-top: var(--spacing-16);
+  }
+  .research-card-stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .research-card-stage > span:first-child {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* 아래 버튼 줄의 왼쪽 가장자리를 카드 안 글자와 맞추고 ⋯ 버튼은 오른쪽 끝에 둡니다. */
-  .research-list-page .research-card-actions {
-    padding: 0 var(--spacing-24) var(--spacing-20);
+  .research-card-stage small {
+    margin-inline-end: var(--spacing-2);
+    color: var(--text-tertiary);
+    font-size: inherit;
+    font-weight: 500;
   }
-  .research-list-page .research-card-more {
-    margin-inline-start: auto;
-  }
-  @media (max-width: 767px) {
-    .research-list-page .research-card-wrap > .research-card {
-      padding: var(--spacing-16);
-    }
-    .research-list-page .research-card-actions {
-      padding: 0 var(--spacing-16) var(--spacing-16);
-    }
-  }
-
-  /* 카드 상태 배지: 목록을 바꿀 때 살짝 떠오르며 나타나요. */
-  .research-card-top {
+  .research-card-facts {
     display: flex;
-    margin-bottom: var(--spacing-12);
+    flex-direction: column;
+    gap: var(--spacing-8);
   }
-  .research-card-badge {
-    display: inline-flex;
-    animation: research-badge-in var(--motion-duration-enter)
-      var(--motion-ease-standard) both;
+  .research-card-facts > span {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
   }
-  @keyframes research-badge-in {
-    from {
-      opacity: 0;
-      transform: translateY(4px) scale(0.92);
-    }
+  .research-card-facts svg {
+    flex: none;
+    color: var(--text-tertiary);
+  }
+  .research-card-facts strong {
+    margin-inline-start: auto;
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .research-card-facts strong[data-none] {
+    color: var(--text-tertiary);
+    font-weight: 400;
+  }
+  /* ⋯ 는 제목 줄 오른쪽 위에. 카드 전체가 링크라 그 위에 따로 놓아요. */
+  .research-card-more-slot {
+    position: absolute;
+    top: var(--spacing-12);
+    right: var(--spacing-12);
+    display: flex;
+  }
+  .research-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: 0 var(--spacing-20) var(--spacing-20);
   }
 
-  .research-card-wrap:hover {
-    box-shadow: var(--raise-shadow);
+  /* 받은 검토 요청: 한 장 안의 줄. 상태 그림 | 제목과 보낸 사람 | 남은 수 */
+  .shared-review-section {
+    margin-bottom: var(--spacing-32);
+  }
+  .shared-review-section > h2 {
+    margin: 0 0 var(--spacing-12);
+    font-size: var(--typography-headline2-fontSize);
+    font-weight: 600;
+    letter-spacing: var(--typography-headline2-letterSpacing);
+    line-height: var(--typography-headline2-lineHeight);
+  }
+  .shared-review-list {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+  }
+  .shared-review-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-16) var(--spacing-20);
+  }
+  .shared-review-row + .shared-review-row {
+    border-top: 1px solid var(--line);
+  }
+  .shared-review-row:hover {
+    background: var(--hover-fill);
+  }
+  .shared-review-row:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  .shared-review-row > svg {
+    flex: none;
+    color: var(--text-tertiary);
+  }
+  .shared-review-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--spacing-40);
+    height: var(--spacing-40);
+    border-radius: var(--radius-full);
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .shared-review-mark[data-done] {
+    background: var(--control-fill);
+    color: var(--text-secondary);
+  }
+  .shared-review-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+  .shared-review-copy > strong {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    overflow-wrap: anywhere;
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .shared-review-copy > small {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .shared-review-new {
+    flex: none;
+    width: var(--spacing-6);
+    height: var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--brand);
+  }
+  .shared-review-state {
+    flex: none;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .shared-review-state[data-wait] {
+    color: var(--text);
+    font-weight: 600;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .research-context-menu,
-    .research-card-badge {
+    .research-context-menu {
       animation: none;
     }
   }

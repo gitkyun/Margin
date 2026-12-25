@@ -606,8 +606,13 @@
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
+  /* 이름은 내용 위에 작게 두어, 한 문장처럼 붙어 읽히지 않게 합니다. */
   .item-detail-plan .item-detail-plan-extra span {
+    display: block;
     color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .item-detail-plan-actions {
     display: flex;

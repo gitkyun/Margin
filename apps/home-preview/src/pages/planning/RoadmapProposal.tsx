@@ -313,7 +313,7 @@ export function RoadmapProposalDialog({
         if (!next && !applying) onClose();
       }}
     >
-      <DialogContent className="rms-dialog wide-dialog roadmap-proposal">
+      <DialogContent showCloseButton={false} className="rms-dialog wide-dialog roadmap-proposal">
         <DialogHeader>
           <DialogTitle>
             {even ? t("기간 똑같이 나누기") : t("투고일로 계획 제안받기")}

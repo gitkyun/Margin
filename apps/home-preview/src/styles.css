@@ -1028,59 +1028,26 @@
   }
   .research-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
+    gap: var(--spacing-16);
   }
-  .research-card {
-    padding: 26px;
-    transition: border-color var(--motion-duration-micro);
-  }
-  .research-card:hover {
-    border-color: var(--hover-line);
-  }
-  .research-card h2 {
-    font-size: var(--typography-headline1-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-headline1-letterSpacing);
-  }
-  .research-card p {
-    font-size: var(--typography-body2-fontSize);
-    color: var(--text-secondary);
-    line-height: var(--typography-body2-lineHeight);
-    margin: 10px 0 28px;
-    min-height: calc(46px * var(--ui-scale));
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .research-card .meta {
-    font-size: var(--typography-caption1-fontSize);
-    justify-content: space-between;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .connection-error,
   .not-found {
     max-width: calc(600px * var(--ui-scale));
     margin: 110px auto;
     text-align: center;
     padding: 24px;
   }
-  .connection-error h1,
   .not-found h1 {
     font-size: var(--typography-title3-fontSize);
     font-weight: 700;
     margin: 25px 0 20px;
     letter-spacing: var(--typography-title3-letterSpacing);
   }
-  .connection-error > p,
   .not-found > p {
     color: var(--text-secondary);
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2-lineHeight);
     margin-bottom: 25px;
     letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .connection-error .error-notice {
-    text-align: left;
-    margin-bottom: 20px;
   }
   @media (min-width: 1600px) {
     .home-bento {
@@ -1202,9 +1169,6 @@
       grid-template-columns: 1fr;
       gap: 16px;
     }
-    .research-card {
-      padding: 23px;
-    }
     .form-grid {
       grid-template-columns: 1fr;
     }
@@ -1304,60 +1268,6 @@
   }
 
   /* Shared request entry stays separate from the student's private research. */
-  .shared-review-section {
-    margin-bottom: 28px;
-  }
-  .shared-review-section > h2 {
-    margin-bottom: 16px;
-    font-size: var(--typography-heading2-fontSize);
-    letter-spacing: var(--typography-heading2-letterSpacing);
-  }
-  .shared-review-list {
-    display: grid;
-    gap: 12px;
-  }
-  .shared-review-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px;
-  }
-  .shared-review-row:hover {
-    border-color: var(--hover-line);
-  }
-  .shared-review-row > svg {
-    flex-shrink: 0;
-    color: var(--brand);
-  }
-  .shared-review-row > div {
-    min-width: 0;
-    flex: 1;
-  }
-  .shared-review-row strong {
-    display: block;
-    overflow-wrap: anywhere;
-    font-size: var(--typography-body1-fontSize);
-    letter-spacing: var(--typography-body1-letterSpacing);
-  }
-  .shared-review-row div > span {
-    display: block;
-    margin-top: 6px;
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
-  }
-  @media (max-width: 767px) {
-    .shared-review-row {
-      padding: 16px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .shared-review-row > div {
-      flex-basis: calc(100% - 60px);
-    }
-  }
-
   /* The mobile menu uses the same focus trap and Escape behavior as other sheets. */
   .rms-mobile-sheet {
     position: fixed;

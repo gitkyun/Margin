@@ -69,7 +69,7 @@ test("제품 의견 작성은 명시적으로 선택할 때만 화면 주소를 
   expect(decodeURIComponent((await draft.getAttribute("href"))!)).not.toContain(url.pathname);
   await dialog.getByText("화면 경로와 창 너비도 보내기").click();
   expect(decodeURIComponent((await draft.getAttribute("href"))!)).toContain(url.pathname);
-  await dialog.getByRole("button", { name: "닫기", exact: true }).last().click();
+  await dialog.getByRole("button", { name: "취소", exact: true }).click();
   await expect(dialog).toBeHidden();
 });
 

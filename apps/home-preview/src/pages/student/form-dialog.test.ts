@@ -15,10 +15,15 @@ function setup(busy = false) {
       onOpenChange: change,
       title: "수정 결과 작성",
       busy,
-      children: createElement("input", {
-        "aria-label": "수정 설명",
-        defaultValue: "",
-      }),
+      children: createElement(
+        "div",
+        null,
+        createElement("input", {
+          "aria-label": "수정 설명",
+          defaultValue: "",
+        }),
+        createElement("button", { type: "button" }, "취소"),
+      ),
     }),
   );
   return change;
@@ -33,7 +38,9 @@ describe("저장 중 입력 보존", () => {
   });
   it("변경이 없는 창은 정상적으로 닫힌다", () => {
     const change = setup();
-    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    // 닫는 길은 [취소] 하나다. X를 함께 두지 않는다.
+    expect(screen.queryByRole("button", { name: "닫기" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
     expect(change).toHaveBeenCalledWith(false);
   });
   it("변경한 창은 확인하고, 계속 작성하면 입력을 보존한다", () => {
@@ -42,14 +49,14 @@ describe("저장 중 입력 보존", () => {
       name: "수정 설명",
     }) as HTMLInputElement;
     fireEvent.input(input, { target: { value: "비교 기준 세 가지 추가" } });
-    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
     expect(change).not.toHaveBeenCalled();
     expect(
       screen.getByRole("heading", { name: "저장하지 않고 닫을까요?" }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "계속 작성" }));
     expect(input.value).toBe("비교 기준 세 가지 추가");
-    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
     fireEvent.click(screen.getByRole("button", { name: "버리고 닫기" }));
     expect(change).toHaveBeenCalledWith(false);
   });

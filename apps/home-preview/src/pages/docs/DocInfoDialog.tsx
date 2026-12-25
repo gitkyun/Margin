@@ -74,7 +74,7 @@ export function DocInfoDialog({
         if (!saving) onOpenChange(next);
       }}
     >
-      <DialogContent className="rms-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog">
         <DialogHeader>
           <DialogTitle>{t("글 정보")}</DialogTitle>
           {!editTitle && (

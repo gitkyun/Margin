@@ -121,7 +121,7 @@ export function recordEntries(
     .map((d) => ({
       id: `record:decisions:${d.id}`,
       label: d.text.slice(0, DECISION_LABEL_MAX),
-      icon: "check",
+      icon: "decision",
       hint: t("결정"),
       keywords: [d.text, t("결정"), d.reason ?? ""],
       updatedAt: d.updatedAt,

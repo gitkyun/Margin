@@ -103,12 +103,12 @@ export function PollCreate({
         if (!v && !busy) onClose();
       }}
     >
-      <DialogContent className="rms-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog">
         <DialogHeader>
           <DialogTitle>{t("미팅 시간 조율")}</DialogTitle>
           <DialogDescription>
             {t(
-              "입력한 계정에 마진 알림을 보내요. 이메일은 보내지 않아요. 공동연구자가 아닌 사람에게는 연구 이름, 미팅 제목, 후보 시간, 참석자별 응답만 보여요.",
+              "참석자에게 마진 알림을 보내요. 이메일은 보내지 않아요.",
             )}
           </DialogDescription>
         </DialogHeader>
@@ -177,7 +177,7 @@ export function PollCreate({
               />
               <small>
                 {t(
-                  "마진 계정이 있는 사람만 초대할 수 있어요. 이메일은 최대 20개예요.",
+                  "마진 계정이 있는 사람만, 20명까지 초대해요. 공동연구자가 아니면 연구 이름과 미팅 제목, 후보 시간과 응답만 보여요.",
                 )}
               </small>
               {emailError && (
@@ -186,12 +186,33 @@ export function PollCreate({
                 </p>
               )}
             </label>
-            <p className="student-footnote">
-              {t("기준 시간대: {timeZone}", { timeZone: t("한국 시간") })}
+            <p className="schedule-options-head">
+              <strong>{t("후보 시간")}</strong>
+              {t("한국 시간")}
             </p>
             {options.map((o, i) => (
               <div className="schedule-option-input" key={o.id}>
-                <strong>{t("후보 {n}", { n: i + 1 })}</strong>
+                {/* 후보가 하나면 이름을 붙일 것이 없어요. */}
+                {options.length > 1 && (
+                  <div className="schedule-option-head">
+                    <strong>{t("후보 {n}", { n: i + 1 })}</strong>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setOptions(options.filter((v) => v.id !== o.id));
+                        setSlotErrors((prev) => {
+                          const next = { ...prev };
+                          delete next[o.id];
+                          return next;
+                        });
+                      }}
+                    >
+                      {t("후보 제거")}
+                    </Button>
+                  </div>
+                )}
                 <div className="schedule-option-field">
                   <span>{t("시작")}</span>
                   <DateTimeField
@@ -240,23 +261,6 @@ export function PollCreate({
                   <p className="rms-error" role="alert">
                     {slotErrors[o.id]}
                   </p>
-                )}
-                {options.length > 1 && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setOptions(options.filter((v) => v.id !== o.id));
-                      setSlotErrors((prev) => {
-                        const next = { ...prev };
-                        delete next[o.id];
-                        return next;
-                      });
-                    }}
-                  >
-                    {t("후보 제거")}
-                  </Button>
                 )}
               </div>
             ))}

@@ -64,7 +64,7 @@ export function SuggestRequestDialog({
         if (!busy) onOpenChange(next);
       }}
     >
-      <DialogContent className="rms-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog">
         <DialogHeader>
           <DialogTitle>
             {hasSelection ? t("선택 문장 점검") : t("문장 점검")}

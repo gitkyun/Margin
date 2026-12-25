@@ -305,7 +305,7 @@ function MetadataReviewDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="rms-dialog staging-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog staging-dialog">
         <DialogHeader>
           <DialogTitle>
             {drafts.length === 1

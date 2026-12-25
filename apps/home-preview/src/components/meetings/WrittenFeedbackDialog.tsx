@@ -138,7 +138,7 @@ export function WrittenFeedbackDialog({
       busy={form.saving}
       title={t("서면 피드백 붙여넣기")}
       description={t(
-        "카카오톡이나 이메일, 문서 댓글로 받은 피드백을 붙여 넣으세요. 하나의 기록으로 저장돼요.",
+        "카톡이나 메일, 문서 댓글로 받은 의견을 기록 하나로 남겨요.",
       )}
     >
       <form noValidate className="written-form" onSubmit={submit}>
@@ -193,7 +193,7 @@ export function WrittenFeedbackDialog({
             <LabeledText
               label={t("내용")}
               required
-              rows={10}
+              rows={7}
               maxLength={null}
               value={body}
               onChange={setBody}
@@ -204,12 +204,15 @@ export function WrittenFeedbackDialog({
                   : undefined
               }
             />
-            <p className="written-count" aria-live="polite">
-              {t("{count} / {max}자", {
-                count: body.length.toLocaleString(),
-                max: WRITTEN_MAX.toLocaleString(),
-              })}
-            </p>
+            {/* 글자 수는 끝이 가까울 때만 알려요. */}
+            {body.length > WRITTEN_MAX * 0.8 && (
+              <p className="written-count" aria-live="polite">
+                {t("{count} / {max}자", {
+                  count: body.length.toLocaleString(),
+                  max: WRITTEN_MAX.toLocaleString(),
+                })}
+              </p>
+            )}
           </div>
           {collaborative && (
             <VisibilityField value={visibility} onChange={setVisibility} />

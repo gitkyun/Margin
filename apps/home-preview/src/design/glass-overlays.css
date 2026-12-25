@@ -183,6 +183,9 @@
 
 .command-palette .command-palette-list {
   height: min(420px, 56vh, calc(var(--cmdk-list-height) + 2 * var(--spacing-8)));
+  /* 더 있는 줄이 칼로 자른 듯 끊기지 않게 아래 끝을 흐려요. 맨 아래까지 내리면 빈 여백만 흐려집니다. */
+  padding-bottom: var(--spacing-32);
+  mask-image: linear-gradient(to top, transparent, black var(--spacing-32));
   transition: height var(--motion-duration-morph) var(--motion-ease-glide);
 }
 

@@ -1,9 +1,8 @@
 import { friendlyError } from "@/lib/supabase";
 import { part } from "@/parts/store";
 import { currentLang, t } from "@/lib/i18n";
-import { AvailabilityGrid } from "@/components/meeting/AvailabilityGrid";
 import { formatTime } from "@/lib/datetime";
-import { recommendPollOptions } from "@/lib/poll-recommend";
+import { pollChoices, type PollRecommendation } from "@/lib/poll-recommend";
 import themePlugin from "@fullcalendar/react/themes/forma";
 import { Input } from "@/components/ui/input";
 import "@fullcalendar/react/skeleton.css";
@@ -37,6 +36,8 @@ import {
   type ResearchPhase,
   type Milestone,
 } from "@/lib/domain";
+import { Press } from "@/components/ui/press";
+import { phaseShare } from "@/lib/home-brief";
 import { Button } from "@/components/ui/button";
 import { SortableList } from "@/components/meeting/SortableList";
 import { savePhaseOrder } from "@/lib/phase-order";
@@ -45,7 +46,6 @@ import {
   PageHeader,
   StatusBadge,
   EmptyState,
-  TextLink,
   InlineEmpty,
   DisabledReason,
   useDisabledReason,
@@ -117,6 +117,15 @@ function calendarToolbar(look: number) {
   };
 }
 
+/** 단계 기간: ‘12월 21일 ~ 1월 4일’. 시작일이 없으면 목표일만. */
+function phaseDates(phase: ResearchPhase): string {
+  const day = (value: string) =>
+    formatDate(value, { month: "long", day: "numeric" });
+  return phase.startDate
+    ? `${day(phase.startDate)} ~ ${day(phase.dueDate!)}`
+    : t("{date}까지", { date: day(phase.dueDate!) });
+}
+
 /** 달력 일정 종류의 읽는 이름(부분 시안 cal-event에서 이름 앞 말을 뺄 때 씁니다) */
 function eventKindLabel(kind: unknown): string {
   switch (kind) {
@@ -141,7 +150,6 @@ export function PlanningPage() {
     [params, setParams] = useSearchParams();
   const calHeadLook = part("cal-head");
   const calEventLook = part("cal-event");
-  const calGridLook = part("cal-grid");
   // 시간 조율 탭은 미팅 목록의 '시간 조율' 보기로 옮겼습니다(07 §4).
   const tab = params.get("tab") === "calendar" ? "calendar" : "roadmap";
   const countdownDays = useMemo(() => {
@@ -192,6 +200,9 @@ export function PlanningPage() {
   const evenHint = useDisabledReason(
     !phases.length && t("단계를 먼저 추가하면 기간을 고르게 나눠 드려요."),
   );
+  const currentPhase =
+    phases.find((p) => p.id === research.currentPhaseId) ??
+    phases.find((p) => p.status === "active");
   const linkedPhase = params.get("phase");
   useEffect(() => {
     if (!linkedPhase || tab !== "roadmap" || view !== "cards") return;
@@ -223,23 +234,14 @@ export function PlanningPage() {
       visibility: "shared",
     });
   }
-  const flowHeadLook = part("flow-head");
   return (
     <div className="experience-page planning-page">
       <PageHeader
         back={<BackLink to={`/r/${researchId}`}>{t("홈")}</BackLink>}
         title={t("연구 흐름")}
         description={
-          // 부분 시안 flow-head 1·3: 늘 같은 안내 문장은 빼고 투고까지 남은 날만 남깁니다.
-          flowHeadLook === 1 || flowHeadLook === 3
-            ? countdown
-              ? t("투고 {label}", { label: countdown })
-              : undefined
-            : countdown
-              ? t("투고 {label} · 연구 단계와 주요 목표를 확인하세요.", {
-                  label: countdown,
-                })
-              : t("연구 단계와 주요 목표를 확인하세요.")
+          // 늘 같은 안내 문장은 두지 않고 투고까지 남은 날만 보여요.
+          countdown ? t("투고 {label}", { label: countdown }) : undefined
         }
         actions={
           // 탭마다 그 탭에서 만드는 것 하나만 주 행동으로 둡니다.
@@ -334,18 +336,6 @@ export function PlanningPage() {
       {error && <p className="rms-error">{error}</p>}
       {tab === "roadmap" ? (
         <>
-          {phases.length > 0 && (
-            <div className="planning-summary">
-              <StatusBadge>
-                {phases.find((p) => p.id === research.currentPhaseId)?.title ??
-                  phases.find((p) => p.status === "active")?.title ??
-                  t("현재 단계 미정")}
-              </StatusBadge>
-              <p>
-                {t("단계와 목표의 날짜를 바꿔도 할 일 기한은 바뀌지 않아요.")}
-              </p>
-            </div>
-          )}
           {!phases.length ? (
             <EmptyState
               icon="ordered-list"
@@ -446,88 +436,138 @@ export function PlanningPage() {
                     throw error;
                   }
                 }}
-                renderItem={(p) => (
-                  <article
-                    key={p.id}
-                    id={`phase-${p.id}`}
-                    tabIndex={-1}
-                    className={`phase-card ${research.currentPhaseId === p.id ? "is-current" : ""}`}
-                  >
-                    <div className="phase-card-body">
-                      <div className="phase-card-heading">
-                        <h2>{p.title}</h2>
-                        {/* 아직 시작하지 않은 단계는 배지를 달지 않아, 지금 단계만 눈에 띄게 합니다. */}
-                        {(research.currentPhaseId === p.id ||
-                          p.status !== "planned") && (
-                          <StatusBadge
-                            tone={
-                              research.currentPhaseId !== p.id && p.status === "done"
-                                ? "positive"
-                                : "neutral"
-                            }
-                          >
-                            {research.currentPhaseId === p.id
-                              ? t("현재 단계")
-                              : p.status === "done"
-                                ? t("완료")
-                                : t("진행 중")}
-                          </StatusBadge>
+                renderItem={(p) => {
+                  const current = currentPhase?.id === p.id;
+                  const done = !current && p.status === "done";
+                  const tasks = data.tasks.filter(
+                    (task) => task.phaseId === p.id && !task.archivedAt,
+                  ).length;
+                  const goals = milestones.filter((m) => m.phaseId === p.id);
+                  const left = p.dueDate
+                    ? daysUntil(todayKey(), p.dueDate)
+                    : null;
+                  return (
+                    <div className="phase-row" data-state={current ? "now" : done ? "done" : undefined}>
+                      {/* 순서와 상태를 한 자리에: 끝난 단계는 체크, 나머지는 번호 */}
+                      <span className="phase-node" aria-hidden="true">
+                        {done ? (
+                          <Icon name="check" size={14} />
+                        ) : (
+                          phases.indexOf(p) + 1
                         )}
-                        {p.id !== research.currentPhaseId && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={busy}
-                            onClick={() =>
-                              void run(async () => {
-                                await saveResearch({
-                                  ...research,
-                                  currentPhaseId: p.id,
-                                });
-                                toast.success(t("현재 단계를 바꿨어요"));
-                              })
-                            }
-                          >
-                            {t("현재 단계로 설정")}
-                          </Button>
+                      </span>
+                      <article
+                        id={`phase-${p.id}`}
+                        tabIndex={-1}
+                        className={`phase-card ${current ? "is-current" : ""}`}
+                      >
+                        <div className="phase-card-heading">
+                          <h2>{p.title}</h2>
+                          {current ? (
+                            <span className="phase-state">{t("현재 단계")}</span>
+                          ) : (
+                            p.status !== "planned" && (
+                              <span className="phase-state">
+                                {done ? t("완료") : t("진행 중")}
+                              </span>
+                            )
+                          )}
+                          <span className="phase-actions">
+                            {!current && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={busy}
+                                onClick={() =>
+                                  void run(async () => {
+                                    await saveResearch({
+                                      ...research,
+                                      currentPhaseId: p.id,
+                                    });
+                                    toast.success(t("현재 단계를 바꿨어요"));
+                                  })
+                                }
+                              >
+                                {t("현재 단계로 설정")}
+                              </Button>
+                            )}
+                            <Button
+                              size="icon-sm"
+                              variant="ghost"
+                              aria-label={t("{title} 단계 편집", {
+                                title: p.title,
+                              })}
+                              disabled={busy}
+                              onClick={() => setPhase(p)}
+                            >
+                              <Icon name="edit" variant="fill" size={16} />
+                            </Button>
+                          </span>
+                          {!current && p.dueDate && (
+                            <span className="phase-when">{phaseDates(p)}</span>
+                          )}
+                        </div>
+                        {current && (
+                          <>
+                            {p.dueDate && (
+                              <div className="phase-progress">
+                                <span className="phase-progress-track">
+                                  <span
+                                    style={{
+                                      width: `${phaseShare(p, todayKey()) * 100}%`,
+                                    }}
+                                  />
+                                </span>
+                                <span className="phase-progress-text">
+                                  <span>{phaseDates(p)}</span>
+                                  {left !== null && (
+                                    <strong data-late={left < 0 || undefined}>
+                                      {left === 0
+                                        ? t("오늘까지")
+                                        : left > 0
+                                          ? t("{count}일 남음", { count: left })
+                                          : t("{count}일 지남", {
+                                              count: -left,
+                                            })}
+                                    </strong>
+                                  )}
+                                </span>
+                              </div>
+                            )}
+                            {(goals.length > 0 || tasks > 0) && (
+                              <div className="phase-milestones">
+                                {goals.map((m) => (
+                                  <Press
+                                    key={m.id}
+                                    onClick={() => setMilestone(m)}
+                                  >
+                                    <span
+                                      className="roadmap-diamond"
+                                      data-state={
+                                        m.status === "done" ? "done" : "planned"
+                                      }
+                                      aria-hidden="true"
+                                    />
+                                    <span>{m.title}</span>
+                                    {m.dueDate && (
+                                      <small>{formatDate(m.dueDate)}</small>
+                                    )}
+                                  </Press>
+                                ))}
+                                {tasks > 0 && (
+                                  <span className="phase-tasks">
+                                    <Icon name="tasks" variant="fill" size={15} />
+                                    {t("할 일 {count}개", { count: tasks })}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </>
                         )}
-                        <Button
-                          size="icon-sm"
-                          variant="ghost"
-                          aria-label={t("{title} 단계 편집", {
-                            title: p.title,
-                          })}
-                          disabled={busy}
-                          onClick={() => setPhase(p)}
-                        >
-                          <Icon name="edit" variant="fill" size={16} />
-                        </Button>
-                      </div>
-                      <p>
-                        {t("{date} · 할 일 {count}개", {
-                          date: formatDate(p.dueDate),
-                          count: data.tasks.filter(
-                            (task) => task.phaseId === p.id && !task.archivedAt,
-                          ).length,
-                        })}
-                      </p>
-                      <div className="phase-milestones">
-                        {milestones
-                          .filter((m) => m.phaseId === p.id)
-                          .map((m) => (
-                            <button key={m.id} onClick={() => setMilestone(m)}>
-                              <Icon
-                                name={m.status === "done" ? "check" : "goal"}
-                                size={15}
-                              />
-                              {m.title}
-                              <small>{formatDate(m.dueDate)}</small>
-                            </button>
-                          ))}
-                      </div>
+                      </article>
                     </div>
-                  </article>
-                )}
+                  );
+                }}
               />
             </div>
           )}
@@ -652,8 +692,8 @@ export function PlanningPage() {
               }}
               // 주 보기는 하루를 한 화면에 담지 않고 오전 8시부터 보여요. 새벽 일정은 위로 올려 볼 수 있어요.
               height={calendarView === "timeGridWeek" ? 640 : "auto"}
-              // 부분 시안 cal-grid 3: 날짜 칸 높이를 낮춰(가로세로 비 1.35 → 1.9) 한 화면에 다섯 주가 들어오게 합니다.
-              {...(calGridLook === 3 ? { aspectRatio: 1.9 } : {})}
+              // 날짜 칸 높이를 낮춰(가로세로 비 1.35 → 1.9) 한 화면에 다섯 주가 들어오게 합니다.
+              aspectRatio={1.9}
               scrollTime="08:00:00"
               // 시각은 '오후 2:00'처럼 분까지 적어요(토스 달력 목업과 같은 표기).
               eventTimeFormat={{ hour: "numeric", minute: "2-digit", meridiem: "short" }}
@@ -740,23 +780,23 @@ export function PlanningPage() {
               }
             />
           </div>
-          <section className="experience-panel">
-            <h2>{t("날짜 미정 미팅")}</h2>
-            {meetings
-              .filter((m) => !m.date)
-              .map((m) => (
-                <Link
-                  className="student-simple-row"
-                  key={m.id}
-                  to={`/r/${researchId}/meetings/${m.id}`}
-                >
-                  {m.title}
-                </Link>
-              ))}
-            {!meetings.some((m) => !m.date) && (
-              <p>{t("날짜 미정인 미팅이 없어요.")}</p>
-            )}
-          </section>
+          {/* 날짜 없는 미팅은 달력에 놓을 수 없어, 있을 때만 아래에 모아요. */}
+          {meetings.some((m) => !m.date) && (
+            <section className="experience-panel">
+              <h2>{t("날짜 미정 미팅")}</h2>
+              {meetings
+                .filter((m) => !m.date)
+                .map((m) => (
+                  <Link
+                    className="student-simple-row"
+                    key={m.id}
+                    to={`/r/${researchId}/meetings/${m.id}`}
+                  >
+                    {m.title}
+                  </Link>
+                ))}
+            </section>
+          )}
         </>
       ) : null}
       <Dialog
@@ -765,12 +805,12 @@ export function PlanningPage() {
           if (!busy && !v) setPhase(null);
         }}
       >
-        <DialogContent className="rms-dialog">
+        <DialogContent showCloseButton={false} className="rms-dialog">
           <DialogHeader>
             <DialogTitle>{t("연구 단계")}</DialogTitle>
             <DialogDescription>
               {t(
-                "순서는 ‘시간순’ 보기에서 바꿀 수 있어요. 현재 단계를 바꿔도 다른 단계의 상태는 바뀌지 않아요.",
+                "날짜를 바꿔도 할 일 기한은 바뀌지 않아요.",
               )}
             </DialogDescription>
           </DialogHeader>
@@ -804,6 +844,7 @@ export function PlanningPage() {
                     }
                   />
                 </label>
+                <div className="form-grid">
                 <label className="field">
                   {t("시작일")}
                   <DateField
@@ -822,6 +863,7 @@ export function PlanningPage() {
                     }
                   />
                 </label>
+                </div>
                 <label className="field">
                   <span>{t("진행 상태")}</span>
                   <Choice
@@ -888,7 +930,7 @@ export function PlanningPage() {
           if (!busy && !v) setMilestone(null);
         }}
       >
-        <DialogContent className="rms-dialog">
+        <DialogContent showCloseButton={false} className="rms-dialog">
           <DialogHeader>
             <DialogTitle>{t("주요 목표")}</DialogTitle>
             <DialogDescription>
@@ -1040,7 +1082,8 @@ export function PollPage() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     participantReasonId = useId(),
-    picksHeadingId = useId();
+    picksHeadingId = useId(),
+    othersHeadingId = useId();
   const sending = useRef(false);
   useEffect(() => {
     setSelected(null);
@@ -1058,7 +1101,7 @@ export function PollPage() {
         }
       />
     );
-  const recommendations = recommendPollOptions(p.options, p.participants);
+  const { recommended, others } = pollChoices(p);
   const mine = p.participants.find((m) => m.userId === user.id),
     available = selected ?? mine?.available ?? [],
     owner =
@@ -1067,6 +1110,7 @@ export function PollPage() {
     // 확정·취소는 머리의 상태 배지가 알려 주므로 참여자가 아닐 때만 이유를 보여요.
     participantReason =
       !mine &&
+      !canConfirm &&
       p.status === "open" &&
       t("참석자로 초대된 사람만 가능한 시간을 고를 수 있어요.");
   async function run(input: Record<string, unknown>) {
@@ -1091,31 +1135,102 @@ export function PollPage() {
       setBusy(false);
     }
   }
+  /** 후보 한 줄: 날짜와 시각 · 되는 사람 · 고르거나 확정하기. 같은 후보를 두 번 보여 주지 않아요. */
+  function row(choice: PollRecommendation, top: boolean) {
+    const { option } = choice;
+    const picked = p!.selectedOptionId === option.id;
+    const when = (
+      <span className="poll-pick-when">
+        <strong>{formatDate(option.start)}</strong>
+        <span>
+          {formatTime(option.start)} – {formatTime(option.end)}
+        </span>
+      </span>
+    );
+    return (
+      <li
+        key={option.id}
+        className={`poll-pick${top || picked ? " is-top" : ""}`}
+      >
+        {mine && p!.status === "open" ? (
+          <label className="poll-pick-check">
+            <Checkbox
+              disabled={busy}
+              checked={available.includes(option.id)}
+              onCheckedChange={(next) =>
+                setSelected(
+                  next
+                    ? [...available, option.id]
+                    : available.filter((id) => id !== option.id),
+                )
+              }
+            />
+            {when}
+          </label>
+        ) : (
+          when
+        )}
+        <div className="poll-pick-who">
+          {picked ? (
+            <StatusBadge tone="positive">{t("확정된 시간")}</StatusBadge>
+          ) : (
+            <StatusBadge tone={choice.everyone ? "positive" : "neutral"}>
+              {choice.everyone
+                ? t("모두 가능")
+                : t("{total}명 중 {count}명 가능", {
+                    total: choice.total,
+                    count: choice.count,
+                  })}
+            </StatusBadge>
+          )}
+          {!choice.everyone && choice.count > 0 && (
+            <span className="poll-pick-missing">
+              {t("{names}님은 고르지 않았어요", {
+                names: choice.missing.join(", "),
+              })}
+            </span>
+          )}
+        </div>
+        {canConfirm && p!.status === "open" && (
+          <Button
+            size="sm"
+            variant={top ? "default" : "outline"}
+            disabled={busy}
+            onClick={() => void run({ action: "confirm", optionId: option.id })}
+          >
+            {t("이 시간으로 확정")}
+          </Button>
+        )}
+      </li>
+    );
+  }
   return (
     <div className="experience-page poll-page">
-      <TextLink
-        to={
-          data.researches.some((r) => r.id === p.researchId)
-            ? `/r/${p.researchId}/meetings?type=poll`
-            : "/r"
-        }
-      >
-        <Icon name="arrow-left" size={16} />
-        {t("돌아가기")}
-      </TextLink>
       <PageHeader
+        back={
+          data.researches.some((r) => r.id === p.researchId) ? (
+            <BackLink to={`/r/${p.researchId}/meetings?type=poll`}>
+              {t("미팅")}
+            </BackLink>
+          ) : (
+            <BackLink to="/r">{t("내 연구")}</BackLink>
+          )
+        }
         title={p.title}
-        description={`${p.researchName} · ${
+        description={[
+          p.researchName,
           p.status === "confirmed"
             ? t("미팅 시간이 확정됐어요.")
             : p.status === "cancelled"
               ? t("시간 조율이 취소됐어요.")
-              : t("가능한 시간을 모두 선택해 주세요.")
-        }`}
+              : mine && t("가능한 시간을 모두 선택해 주세요."),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
         actions={
           <>
             <StatusBadge
-              tone={p.status === "confirmed" ? "positive" : "active"}
+              tone={p.status === "confirmed" ? "positive" : "neutral"}
             >
               {p.status === "confirmed"
                 ? t("확정")
@@ -1146,134 +1261,26 @@ export function PollPage() {
         }
       />
       {error && <p className="rms-error">{error}</p>}
-      {p.status === "open" && recommendations.length > 0 && (
+      <DisabledReason id={participantReasonId} reason={participantReason} />
+      {recommended.length > 0 && (
         // 토스 챌린지 합격작처럼, 모든 사람의 표를 훑지 않아도 되는 시간을 먼저 보여 줘요(D-DS-22).
         <section className="poll-picks" aria-labelledby={picksHeadingId}>
-          <div className="poll-picks-head">
-            <h2 id={picksHeadingId}>{t("추천 시간")}</h2>
-            <p>{t("가장 많은 사람이 되는 시간부터 보여 드려요.")}</p>
-          </div>
+          <h2 id={picksHeadingId}>{t("추천 시간")}</h2>
           <ol className="poll-picks-list">
-            {recommendations.map((pick, index) => (
-              <li
-                key={pick.option.id}
-                className={`poll-pick${index === 0 ? " is-top" : ""}`}
-              >
-                <div className="poll-pick-when">
-                  <strong>{formatDate(pick.option.start)}</strong>
-                  <span>
-                    {formatTime(pick.option.start)} – {formatTime(pick.option.end)}
-                  </span>
-                </div>
-                <div className="poll-pick-who">
-                  <StatusBadge tone={pick.everyone ? "positive" : "neutral"}>
-                    {pick.everyone
-                      ? t("모두 가능")
-                      : t("{total}명 중 {count}명 가능", {
-                          total: pick.total,
-                          count: pick.count,
-                        })}
-                  </StatusBadge>
-                  {!pick.everyone && (
-                    <span className="poll-pick-missing">
-                      {t("{names}님은 고르지 않았어요", {
-                        names: pick.missing.join(", "),
-                      })}
-                    </span>
-                  )}
-                </div>
-                {canConfirm && (
-                  <Button
-                    variant={index === 0 ? "default" : "outline"}
-                    disabled={busy}
-                    onClick={() =>
-                      void run({ action: "confirm", optionId: pick.option.id })
-                    }
-                  >
-                    {t("이 시간으로 확정")}
-                  </Button>
-                )}
-              </li>
-            ))}
+            {recommended.map((choice, index) => row(choice, index === 0))}
           </ol>
         </section>
       )}
-      <section className="experience-panel">
-        <DisabledReason id={participantReasonId} reason={participantReason} />
-        <AvailabilityGrid
-          poll={p}
-          available={available}
-          editable={!!mine && p.status === "open" && !busy}
-          describedBy={participantReason ? participantReasonId : undefined}
-          onToggle={(id, next) =>
-            setSelected(
-              next ? [...available, id] : available.filter((x) => x !== id),
-            )
-          }
-        />
-        <div className="poll-options">
-          {p.options.map((o) => (
-            <div
-              className={`poll-option ${p.selectedOptionId === o.id ? "selected" : ""}`}
-              key={o.id}
-            >
-              <label>
-                <Checkbox
-                  disabled={!mine || p.status !== "open" || busy}
-                  aria-describedby={
-                    participantReason ? participantReasonId : undefined
-                  }
-                  checked={available.includes(o.id)}
-                  onCheckedChange={(next) =>
-                    setSelected(
-                      next
-                        ? [...available, o.id]
-                        : available.filter((id) => id !== o.id),
-                    )
-                  }
-                />
-                <div>
-                  <strong>{formatDate(o.start)}</strong>
-                  <span>
-                    {formatTime(o.start)} – {formatTime(o.end)}
-                  </span>
-                </div>
-              </label>
-              {p.status === "confirmed" && p.selectedOptionId === o.id && (
-                <StatusBadge tone="positive">{t("확정된 시간")}</StatusBadge>
-              )}
-              <div className="poll-responses">
-                {p.participants.map((m) => (
-                  <StatusBadge
-                    key={m.userId}
-                    tone={m.available.includes(o.id) ? "positive" : "neutral"}
-                    icon={
-                      <Icon
-                        name={m.available.includes(o.id) ? "check" : "user"}
-                        variant="fill"
-                        size={13}
-                      />
-                    }
-                  >
-                    {m.name}
-                    {m.available.includes(o.id) ? ` · ${t("가능")}` : ""}
-                  </StatusBadge>
-                ))}
-              </div>
-              {canConfirm && p.status === "open" && (
-                <Button
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() =>
-                    void run({ action: "confirm", optionId: o.id })
-                  }
-                >
-                  {t("이 시간으로 확정")}
-                </Button>
-              )}
-            </div>
-          ))}
-        </div>
+      {others.length > 0 && (
+        <section className="poll-picks" aria-labelledby={othersHeadingId}>
+          <h2 id={othersHeadingId}>
+            {recommended.length > 0 ? t("다른 시간") : t("후보 시간")}
+          </h2>
+          <ol className="poll-picks-list">
+            {others.map((choice) => row(choice, false))}
+          </ol>
+        </section>
+      )}
         <div className="bottom-actions">
           {canConfirm && p.status === "open" && (
             <Button
@@ -1286,6 +1293,7 @@ export function PollPage() {
           )}
           {mine && p.status === "open" && (
             <Button
+              variant={canConfirm && recommended.length > 0 ? "outline" : "default"}
               disabled={busy}
               onClick={() => void run({ action: "respond", available })}
             >
@@ -1301,7 +1309,6 @@ export function PollPage() {
               </Button>
             )}
         </div>
-      </section>
     </div>
   );
 }

@@ -294,60 +294,6 @@
     margin-bottom: 20px;
   }
   /* Planning: ordered stages and a calendar without invented completion metrics. */
-  .roadmap-timeline {
-    display: grid;
-    gap: 18px;
-    margin: 16px 0 30px;
-  }
-  .roadmap-timeline > article {
-    display: flex;
-    gap: 18px;
-    position: relative;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-16);
-    background: var(--surface);
-    padding: 24px;
-  }
-  .roadmap-timeline > article[data-current="true"] {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--brand-soft);
-  }
-  .phase-card-body {
-    flex: 1;
-    min-width: 0;
-  }
-  .phase-card-body .section-heading {
-    margin: 0;
-  }
-  .phase-card-body h2 {
-    font-size: var(--typography-headline1-fontSize);
-    letter-spacing: var(--typography-headline1-letterSpacing);
-  }
-  .phase-card-body p {
-    font-size: var(--typography-body2-fontSize);
-    color: var(--text-secondary);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .phase-milestones {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 16px;
-  }
-  .phase-milestones a,
-  .phase-milestones button {
-    border: 1px solid var(--line);
-    background: var(--surface-muted);
-    color: var(--text);
-    border-radius: var(--radius-8);
-    padding: 8px 12px;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    text-decoration: none;
-    cursor: pointer;
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
   .connection-picker {
     max-height: 230px;
     overflow: auto;
@@ -398,14 +344,6 @@
     display: flex;
     justify-content: space-between;
     gap: 14px;
-  }
-  .schedule-option-input {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .schedule-option-input input {
-    min-width: 0;
   }
   /* 기록 한 줄과 빈 안내: 학생 화면 밖(글쓰기·계획의 여백 패널)에서도 쓰여 공용 시트에 둡니다. */
   .student-simple-row {
@@ -585,81 +523,10 @@
     line-height: var(--typography-body2-lineHeight);
     letter-spacing: var(--typography-body2-letterSpacing);
   }
-  .research-card-wrap {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow: hidden;
-    transition:
-      border-color var(--motion-duration-micro) ease,
-      box-shadow var(--motion-duration-micro) ease;
-  }
-  .floating-workspace .research-card-wrap:hover,
-  .floating-workspace .research-card-wrap:focus-within {
-    border-color: var(--hover-line);
-  }
-  .research-card-wrap > .research-card {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    min-height: calc(172px * var(--ui-scale));
-    padding: 24px;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .research-card-wrap > .research-card:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: -4px;
-    border-radius: inherit;
-  }
-  .research-card-wrap h2 {
-    margin: 0;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-  }
-  .research-card-wrap .research-card p {
-    margin: 10px 0 24px;
-    min-height: 0;
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    overflow-wrap: anywhere;
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .research-card-wrap .research-card .meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: auto;
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .research-card-wrap .research-card .meta svg {
-    flex: none;
-    margin-left: auto;
-  }
-  .research-card-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 12px 18px;
-  }
   @media (max-width: 767px) {
-    .phase-card-body .button-row {
-      margin-top: 14px;
-    }
-    .roadmap-timeline > article {
-      padding: 18px;
-      gap: 12px;
-    }
     .invitation-row {
       align-items: flex-start;
       flex-direction: column;
-    }
-    .schedule-option-input {
-      flex-wrap: wrap;
     }
   }
 

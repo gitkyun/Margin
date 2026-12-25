@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useRouteError } from "react-router-dom";
-import { Icon } from "@/components/icons";
+import { StatePage } from "@/components/StatePage";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 import { CONTACT_EMAIL } from "@/lib/contact";
@@ -18,19 +18,30 @@ export function AppCrash() {
     console.error(`[margin] screen crashed: ${name} ${message}`);
   }, [error]);
   return (
-    <div className="connection-error" role="alert">
-      <Icon name="warning" size={30} />
-      <h1>{t("화면을 표시하지 못했어요")}</h1>
+    <StatePage
+      alert
+      icon="warning"
+      title={t("화면을 표시하지 못했어요")}
+      actions={
+        <>
+          <Button
+            variant="outline"
+            onClick={() => window.location.assign("/r")}
+          >
+            {t("내 연구로 이동")}
+          </Button>
+          <Button onClick={() => window.location.reload()}>
+            {t("새로고침")}
+          </Button>
+        </>
+      }
+    >
       <p>
         {t(
           "저장한 기록은 그대로 있어요. 새로고침해도 같은 문제가 계속되면 {email}로 알려 주세요.",
           { email: CONTACT_EMAIL },
         )}
       </p>
-      <Button onClick={() => window.location.reload()}>{t("새로고침")}</Button>
-      <Button variant="outline" onClick={() => window.location.assign("/r")}>
-        {t("내 연구로 이동")}
-      </Button>
-    </div>
+    </StatePage>
   );
 }

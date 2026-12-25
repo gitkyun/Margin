@@ -91,7 +91,7 @@ export function SaveDraftDialog({
         if (!next && !busy) onClose();
       }}
     >
-      <DialogContent className="rms-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog">
         <DialogHeader>
           <DialogTitle>{t("글로 저장")}</DialogTitle>
           <DialogDescription>

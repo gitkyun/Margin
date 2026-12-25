@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { LabeledInput } from "@/pages/student/shared";
 import {
   Dialog,
   DialogBody,
@@ -15,7 +15,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Choice, VisibilityField } from "@/components/experience";
-import { useDisabledReason } from "@/components/common";
 import { useWorkspace } from "@/lib/workspace";
 import { recordBase, type DocumentRecord } from "@/lib/domain";
 import { folderPath } from "@/lib/docs-list";
@@ -50,16 +49,18 @@ export function NewDocDialog({
   const [busy, setBusy] = useState(false);
   // 실패 뒤 다시 누르면 같은 id로 저장해 글이 두 개 생기지 않게 합니다.
   const base = useRef<ReturnType<typeof recordBase> | null>(null);
-  const reason = useDisabledReason(
-    !title.trim() && t("글 제목을 입력해 주세요."),
-  );
+  const [missing, setMissing] = useState(false);
+  const titleInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!open) return;
+    setMissing(false);
     base.current = null;
     setTitle("");
     setType("manuscript");
     setVisibility("private");
     setFolder(folderId ?? NO_FOLDER);
+    const frame = requestAnimationFrame(() => titleInput.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [open]);
   const folders = data.folders.filter(
     (f) => f.researchId === researchId && !f.archivedAt,
@@ -68,7 +69,12 @@ export function NewDocDialog({
     .map((f) => ({ value: f.id, label: folderPath(folders, f.id) }))
     .sort((a, b) => a.label.localeCompare(b.label, "ko"));
   async function create() {
-    if (busy || !title.trim()) return;
+    if (busy) return;
+    if (!title.trim()) {
+      setMissing(true);
+      titleInput.current?.focus();
+      return;
+    }
     setBusy(true);
     base.current ??= recordBase(researchId);
     try {
@@ -99,7 +105,7 @@ export function NewDocDialog({
         if (!busy) onOpenChange(next);
       }}
     >
-      <DialogContent className="rms-dialog new-doc-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog new-doc-dialog">
         <DialogHeader>
           <DialogTitle>{t("새 글")}</DialogTitle>
           <DialogDescription>
@@ -107,48 +113,53 @@ export function NewDocDialog({
           </DialogDescription>
         </DialogHeader>
         <form
+          noValidate
+          data-own-validation
           onSubmit={(e) => {
             e.preventDefault();
             void create();
           }}
         >
           <DialogBody>
-            <label className="field">
-              <span>{t("제목 (필수)")}</span>
-              <Input
-                autoFocus
-                value={title}
-                maxLength={300}
-                placeholder={t("예: 연구 방법 초안")}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </label>
-            {reason.node}
-            <label className="field">
-              <span>{t("종류")}</span>
-              <Choice
-                label={t("종류")}
-                value={type}
-                onChange={(v) => setType(v as DocumentRecord["type"])}
-                options={(["manuscript", "plan", "note"] as const).map((v) => ({
-                  value: v,
-                  label: DOC_TYPE_LABEL[v],
-                }))}
-              />
-            </label>
+            <LabeledInput
+              label={t("제목")}
+              required
+              value={title}
+              maxLength={300}
+              placeholder={t("예: 연구 방법 초안")}
+              error={missing ? t("글 제목을 입력해 주세요.") : undefined}
+              inputRef={titleInput}
+              onChange={(value) => {
+                setMissing(false);
+                setTitle(value);
+              }}
+            />
+            <div className="form-grid">
+              <label className="field">
+                <span className="field-name">{t("종류")}</span>
+                <Choice
+                  label={t("종류")}
+                  value={type}
+                  onChange={(v) => setType(v as DocumentRecord["type"])}
+                  options={(["manuscript", "plan", "note"] as const).map(
+                    (v) => ({ value: v, label: DOC_TYPE_LABEL[v] }),
+                  )}
+                />
+              </label>
+              <label className="field">
+                <span className="field-name">{t("폴더")}</span>
+                <Choice
+                  label={t("폴더")}
+                  value={folder}
+                  onChange={setFolder}
+                  options={[
+                    { value: NO_FOLDER, label: t("폴더 없음") },
+                    ...folderOptions,
+                  ]}
+                />
+              </label>
+            </div>
             <VisibilityField value={visibility} onChange={setVisibility} />
-            <label className="field">
-              <span>{t("폴더")}</span>
-              <Choice
-                label={t("폴더")}
-                value={folder}
-                onChange={setFolder}
-                options={[
-                  { value: NO_FOLDER, label: t("폴더 없음") },
-                  ...folderOptions,
-                ]}
-              />
-            </label>
           </DialogBody>
           <DialogFooter>
             <Button
@@ -159,11 +170,7 @@ export function NewDocDialog({
             >
               {t("취소")}
             </Button>
-            <Button
-              type="submit"
-              disabled={busy || !title.trim()}
-              aria-describedby={reason.describedBy}
-            >
+            <Button type="submit" disabled={busy}>
               {busy ? t("만드는 중") : t("만들기")}
             </Button>
           </DialogFooter>
