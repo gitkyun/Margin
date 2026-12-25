@@ -708,7 +708,7 @@ function ManifestoAndPrinciples() {
               전·후를 비교해 보세요
             </h2>
             <p>
-              카드 아래 단추를 누르면 원칙을 적용하기 전과 뒤가 바로 바뀌어요.
+              카드의 [패딩 적용]을 누르면 원칙을 적용하기 전과 뒤가 바로 바뀌어요.
             </p>
           </div>
 
@@ -802,7 +802,7 @@ function ManifestoAndPrinciples() {
                 <div>
                   <span className="pd-principle-num">03</span>
                   <h3>의미 있는 색과 숫자</h3>
-                  <p>판단에 쓰는 숫자는 크게 두고, 색은 상태(오늘·지남·완료)에만 써요.</p>
+                  <p>판단에 쓰는 숫자는 크게 두고, 색은 상태(오늘·지남·추가 수정 필요)에만 써요.</p>
                 </div>
                 <button
                   type="button"
