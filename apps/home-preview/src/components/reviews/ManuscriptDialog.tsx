@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ListRow } from "@/components/ui/patterns";
 import { CopyAddress } from "@/components/ui/copy-address";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "@/components/icons";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { PdfViewer } from "@/components/PdfViewer";
@@ -291,9 +292,7 @@ export function ManuscriptDialog({
             )}
             {step === "confirm" && file && (
               <>
-                <span className="manuscript-tile is-large is-brand">
-                  <Icon name="file" size={28} />
-                </span>
+                <FileGlyph fileName={file.fileName} size="lg" />
                 <DialogTitle>{file.fileName}</DialogTitle>
                 <DialogDescription>
                   {t("교수님께 처음 검토를 요청해요")}

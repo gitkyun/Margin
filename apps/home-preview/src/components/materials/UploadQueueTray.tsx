@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { FileUploadRow, formatUploadSize } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "@/components/icons";
 import { Choice } from "@/components/experience";
 import { VisibilityControl } from "./VisibilityControl";
@@ -366,7 +367,7 @@ function MetadataReviewDialog({
             <ul className="staging-list">
               {drafts.map((draft) => (
                 <li key={draft.id} className="staging-row">
-                  <Icon name="file" size={16} />
+                  <FileGlyph fileName={draft.file.name} size="sm" />
                   <Input
                     required
                     maxLength={200}

@@ -180,10 +180,9 @@
     flex-direction: column;
     padding-top: var(--spacing-20);
   }
+  /* 묶음 사이는 선 없이 여백으로만 나눕니다. 선은 같은 묶음의 줄 사이에만 씁니다. */
   .tasks-home .tasks-group + .tasks-group {
-    margin-top: var(--spacing-20);
-    padding-top: var(--spacing-20);
-    border-top: 1px solid var(--line);
+    margin-top: var(--spacing-32);
   }
   .tasks-home .tasks-group h2 {
     display: flex;
@@ -373,6 +372,22 @@
   .task-line-feedback:hover,
   .task-line:is(:hover, :focus-within) {
     background: var(--hover-fill);
+  }
+  /* 전체 할 일 화면: ⋯는 자리를 비우지 않고 날짜 자리에 나옵니다(할 일 창과 같은 규칙). 그래서 날짜와 '다음에 할 일'이 한 끝선에 섭니다. */
+  @media (hover: hover) {
+    .tasks-home .task-line {
+      position: relative;
+    }
+    .tasks-home .task-line-more {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: var(--spacing-4);
+      display: flex;
+      align-items: center;
+    }
+    .tasks-home .task-line:is(:hover, :focus-within, :has([aria-expanded="true"])) .task-line-col-due {
+      opacity: 0;
+    }
   }
 
   .task-quick-add {

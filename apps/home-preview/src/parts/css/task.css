@@ -96,10 +96,6 @@
     white-space: nowrap;
   }
 
-  :root[data-p-task-row="1"] .tasks-home .task-line-badge {
-    margin-inline-end: calc(24px * var(--ui-scale) + var(--spacing-10));
-  }
-
   /* 3 촘촘하게: 표. 제목 · 미팅 · 기한 열을 맞추고 줄 높이 36 */
 
   /* ── due · 기한 표시(할 일 줄 어디서나) ───────────────────── */

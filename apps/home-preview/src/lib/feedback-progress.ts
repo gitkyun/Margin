@@ -164,3 +164,18 @@ export function remainingFeedback(
         (item.status === "recorded" && revise.has(item.id))),
   );
 }
+
+/**
+ * 전체 피드백 목록의 오른쪽 끝에 보여 주는 '다음에 할 일' 한 마디.
+ * 다섯 칸 가운데 아직 비어 있는 첫 칸을 말로 옮긴 것이라 새 상태를 만들지 않습니다.
+ */
+export function feedbackNext(input: FeedbackProgressInput): string {
+  const review = reviewStep(input).value;
+  if (review !== t("요청 전")) return review;
+  if (input.results.length) return t("검토 요청 만들기");
+  const open = input.tasks.filter((task) => task.status !== "done").length;
+  if (open) return t("남은 할 일 {count}개", { count: open });
+  if (input.tasks.length || input.feedback.status === "recorded")
+    return t("수정 결과 추가");
+  return t("할 일 추가");
+}

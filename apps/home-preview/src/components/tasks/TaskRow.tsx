@@ -37,6 +37,7 @@ import {
 } from "@/components/row-actions/RowActions";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
+import { feedbackNext } from "@/lib/feedback-progress";
 import { FeedbackStateIcon } from "./FeedbackStateIcon";
 import { TaskCreateDialog, type TaskCreateContext } from "./TaskCreateDialog";
 import "./tasks.css";
@@ -340,11 +341,14 @@ export function FeedbackRow({
   data,
   feedback,
   showMeeting = true,
+  wide = false,
 }: {
   data: WorkspaceData;
   feedback: Feedback;
   /** 이미 미팅 이름으로 묶인 목록에서는 미팅 이름을 중복 표기하지 않습니다. */
   showMeeting?: boolean;
+  /** 전체 할 일 화면. 오른쪽 끝에 다음에 할 일을 적고, 같은 뜻의 완료 수는 뺍니다. */
+  wide?: boolean;
 }) {
   const meetingTitle =
     showMeeting && feedback.meetingId
@@ -354,9 +358,10 @@ export function FeedbackRow({
     (task) => task.feedbackIds.includes(feedback.id) && !task.archivedAt,
   );
   const done = tasks.filter((task) => task.status === "done").length;
-  const results = data.results
-    .filter((result) => result.feedbackIds.includes(feedback.id))
-    .map((result) => result.id);
+  const linkedResults = data.results.filter((result) =>
+    result.feedbackIds.includes(feedback.id),
+  );
+  const results = linkedResults.map((result) => result.id);
   const items = data.reviewItems.filter(
     (item) => item.resultId !== null && results.includes(item.resultId),
   );
@@ -381,7 +386,7 @@ export function FeedbackRow({
         <strong title={feedback.title}>{feedback.title}</strong>
         <small className="task-line-meta">
           <span>{feedbackLabels[feedback.status]}</span>
-          {tasks.length > 0 && (
+          {tasks.length > 0 && !wide && (
             <span className="task-line-fact">
               <Icon name="tasks" size={14} />
               <span className="sr-only">{t("할 일")} </span>
@@ -396,13 +401,28 @@ export function FeedbackRow({
           )}
         </small>
       </span>
-      {response && (
+      {response ? (
         <span
           className="task-line-badge"
           data-result={response.result}
         >
           {responseLabels[response.result]}
         </span>
+      ) : (
+        wide &&
+        !feedback.archivedAt && (
+          <span className="task-line-badge">
+            {feedbackNext({
+              feedback,
+              plans: [],
+              tasks,
+              results: linkedResults.filter((result) => !result.archivedAt),
+              reviewItems: data.reviewItems,
+              rounds: data.rounds,
+              responses: data.responses,
+            })}
+          </span>
+        )
       )}
     </Link>
   );

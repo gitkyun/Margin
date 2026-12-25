@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feedbackProgress } from "../src/lib/feedback-progress";
+import { feedbackNext, feedbackProgress } from "../src/lib/feedback-progress";
 import type {
   Feedback,
   ReviewItem,
@@ -112,5 +112,40 @@ describe("feedbackProgress", () => {
       responses: [response("r1", "changes_requested")],
     });
     expect(steps[4]).toEqual(["review", "추가 수정 필요", true]);
+  });
+});
+
+describe("feedbackNext", () => {
+  const next = (extra: Partial<Parameters<typeof feedbackNext>[0]>) =>
+    feedbackNext({
+      feedback,
+      plans: [],
+      tasks: [],
+      results: [],
+      reviewItems: [],
+      rounds: [],
+      responses: [],
+      ...extra,
+    });
+
+  it("다섯 칸 가운데 아직 비어 있는 첫 일을 말한다", () => {
+    expect(next({})).toBe("할 일 추가");
+    expect(next({ tasks: [task("a", "todo"), task("b", "done")] })).toBe(
+      "남은 할 일 1개",
+    );
+    expect(next({ tasks: [task("a", "done")] })).toBe("수정 결과 추가");
+    expect(next({ results: [result] })).toBe("검토 요청 만들기");
+  });
+
+  it("검토를 보낸 뒤에는 교수님 쪽 상태를 그대로 말한다", () => {
+    const sent = {
+      results: [result],
+      reviewItems: [item],
+      rounds: [round("r1", 1)],
+    };
+    expect(next(sent)).toBe("검토 기다리는 중");
+    expect(
+      next({ ...sent, responses: [response("r1", "changes_requested")] }),
+    ).toBe("추가 수정 필요");
   });
 });

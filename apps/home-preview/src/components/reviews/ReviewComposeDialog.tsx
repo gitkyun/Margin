@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field } from "@/components/common";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "@/components/icons";
 import { PdfViewer } from "@/components/PdfViewer";
 import { useWorkspace } from "@/lib/workspace";
@@ -561,7 +562,7 @@ function RevisionDialog({
                             )
                           }
                         >
-                          <Icon name="file" size={19} />
+                          <FileGlyph fileName={version.fileName} size="sm" />
                           <span>
                             <strong>{version.fileName}</strong>
                             <small>

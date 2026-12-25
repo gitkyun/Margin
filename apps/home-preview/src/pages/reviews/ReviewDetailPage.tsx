@@ -2579,7 +2579,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   </p>
                   {privateVersion && (
                     <div className="review-file-chip">
-                      <Icon name="file" size={18} />
+                      <FileGlyph fileName={privateVersion.fileName} size="sm" />
                       <span>
                         <strong>{privateVersion.fileName}</strong>
                         <small>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { MaterialVersion } from "@/lib/domain";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { useWorkspace } from "@/lib/workspace";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "./icons";
 import "./material-library.css";
 
@@ -107,8 +108,7 @@ export function MaterialPreviewBadge({
       {!ready &&
         (failed ? (
           <span className="preview-fallback">
-            <Icon name="file" size={20} />
-            PDF
+            <FileGlyph fileName={version.fileName} size="sm" />
           </span>
         ) : (
           <span className="preview-shimmer" aria-hidden="true" />

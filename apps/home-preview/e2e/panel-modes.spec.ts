@@ -164,7 +164,9 @@ test("1100px에서는 넓게 창이 본문을 밀지 않고 화면 안에 겹친
 }) => {
   const base = await openResearch(page, 1100, 800);
   await page.goto(`${base}?panel=tasks`);
-  await expect(main(page)).toBeVisible();
+  // 화면 조각을 받는 동안 본문이 한 번 새로 그려지므로, 창이 뜨고 자리가 잡힌 뒤에 잽니다.
+  await expect(action(page, "넓게 보기")).toBeVisible();
+  await expect.poll(() => main(page).boundingBox()).not.toBeNull();
   const before = await main(page).boundingBox();
   await action(page, "넓게 보기").click();
   await expectPanelWidth(page, 440);

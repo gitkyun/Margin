@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Hint } from "@/components/ui/hint";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "./icons";
 import { ErrorNotice } from "./common";
 import { part } from "@/parts/store";
@@ -801,7 +802,7 @@ export function PdfViewer({
     <div className="pdf-viewer">
       <div className="pdf-toolbar">
         <span className="pdf-file-name" title={version.fileName}>
-          <Icon name="file" size={16} />
+          <FileGlyph fileName={version.fileName} size="sm" />
           {version.fileName}
         </span>
         {toolbarLook === 2 && pageGroup}

@@ -19,7 +19,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/experience";
-import { PageHeader } from "@/components/common";
+import { EmptyState, PageHeader } from "@/components/common";
 import { Icon } from "@/components/icons";
 import {
   DropdownMenu,
@@ -537,7 +537,13 @@ export function DocsPage() {
               onPick={() => fileInputRef.current?.click()}
             />
           )}
-          <div className="docs-filters">
+          {/* 아직 아무것도 없으면 찾을 것도 정렬할 것도 없어 이 줄을 감춰요. */}
+          <div
+            className="docs-filters"
+            hidden={
+              counts.all === 0 && !query && !type && !folder && !archivedView
+            }
+          >
             {searchLook === 3 && (
               <span className="docs-filters-count" role="status">
                 {t("{count}개", { count: rows.length })}
@@ -695,9 +701,15 @@ export function DocsPage() {
             })}
           </ul>
           {!rows.length && (
-            <div className="docs-empty">
-              <p>
-                {query || type
+            <EmptyState
+              icon={query || type ? "search" : archivedView ? "archive" : "file"}
+              character={
+                !query && !type && !archivedView && counts.all === 0
+                  ? "curious"
+                  : undefined
+              }
+              title={
+                query || type
                   ? t("검색 결과가 없어요.")
                   : archivedView
                     ? t("보관한 글이나 자료가 없어요.")
@@ -709,42 +721,35 @@ export function DocsPage() {
                           : t("아직 작성한 글이 없어요.")
                         : kind === "material"
                           ? t("아직 등록한 자료가 없어요.")
-                          : t("아직 글이나 자료가 없어요.")}
-              </p>
-              {query ||
-              type ||
-              (folder && !archivedView) ||
-              (kind !== "all" && counts.all > 0) ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    set({ q: null, type: null, folder: null, kind: null })
-                  }
-                >
-                  {t("전체 보기")}
-                </Button>
-              ) : (
-                !archivedView &&
-                (kind === "writing" && !phone ? (
+                          : t("아직 글이나 자료가 없어요.")
+              }
+              action={
+                query ||
+                type ||
+                (folder && !archivedView) ||
+                (kind !== "all" && counts.all > 0) ? (
                   <Button
                     variant="outline"
-                    size="sm"
-                    onClick={() => setCreating(true)}
+                    onClick={() =>
+                      set({ q: null, type: null, folder: null, kind: null })
+                    }
                   >
+                    {t("전체 보기")}
+                  </Button>
+                ) : archivedView ? undefined : kind === "writing" && !phone ? (
+                  <Button variant="outline" onClick={() => setCreating(true)}>
                     {t("새 글")}
                   </Button>
                 ) : (
                   <Button
                     variant="outline"
-                    size="sm"
                     onClick={() => fileInputRef.current?.click()}
                   >
                     {t("PDF 올리기")}
                   </Button>
-                ))
-              )}
-            </div>
+                )
+              }
+            />
           )}
         </section>
         {preview && (

@@ -52,6 +52,8 @@
     font-weight: 800;
     line-height: 1;
     letter-spacing: 0.01em;
+    /* 창 안의 좁은 칸에서도 'PDF'가 두 줄로 갈라지지 않게 합니다. */
+    white-space: nowrap;
     translate: -50% 0;
   }
   .file-glyph > b > svg {

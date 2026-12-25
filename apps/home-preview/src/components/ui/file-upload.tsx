@@ -1,5 +1,6 @@
 import { useId, type ComponentProps, type ReactNode, type Ref } from "react";
 import { ProgressIndicator } from "@montage-ui/core";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
@@ -119,7 +120,7 @@ export function FileUploadRow({
       {...attributes}
       className={`file-upload-row${className ? ` ${className}` : ""}`}
     >
-      <Icon name="file" size={18} aria-hidden="true" />
+      <FileGlyph fileName={name} size="sm" />
       <div className="file-upload-info">
         <span className="file-upload-name" title={name}>
           {name}
