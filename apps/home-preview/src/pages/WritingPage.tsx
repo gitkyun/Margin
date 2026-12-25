@@ -8,6 +8,7 @@ import {
   useNavigate,
   useParams,
   useSearchParams,
+  Link,
 } from "react-router-dom";
 import { toast } from "sonner";
 import { loadConnected, rpc, updatePreview, UploadConnectionError } from "@/lib/repository";
@@ -118,8 +119,8 @@ export function WritingPage() {
   if (archived) {
     return (
       <div className="experience-page">
-        <BackLink to={`/r/${researchId}/docs`}>{t("원고")}</BackLink>
         <EmptyState
+          icon="archive"
           title={t("보관한 글이에요")}
           description={t("복원하면 이어서 고칠 수 있어요.")}
           action={
@@ -147,12 +148,15 @@ export function WritingPage() {
   }
   return (
     <div className="experience-page">
-      <BackLink to={`/r/${researchId}/docs`}>{t("원고")}</BackLink>
       <EmptyState
+        icon="file"
         title={t("글을 열 수 없어요")}
-        description={t(
-          "보관했거나 볼 수 없는 글이에요. 원고 목록에서 다시 골라 주세요.",
-        )}
+        description={t("지웠거나 볼 수 없는 글이에요.")}
+        action={
+          <Button asChild variant="outline">
+            <Link to={`/r/${researchId}/docs`}>{t("원고 목록 보기")}</Link>
+          </Button>
+        }
       />
     </div>
   );
@@ -1043,7 +1047,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
         closeCompare();
         rememberRestore(null);
         await refresh();
-        toast.success(t("v{number}에서 복원해 새 버전으로 남겼어요.", { number: version.number }));
+        toast.success(t("버전 {number}에서 복원해 새 버전으로 남겼어요.", { number: version.number }));
       } finally {
         restoringRef.current = false;
       }

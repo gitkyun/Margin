@@ -62,6 +62,9 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Checkbox } from "@montage-ui/core";
+import { useConfirm } from "@/components/ConfirmDialog";
+import { undoToast } from "@/lib/undo-toast";
+import { timeParts } from "@/lib/time-format";
 import { DateField } from "@/components/ui/date-field";
 import { useAINotConfigured } from "@/lib/ai-availability";
 import { aiUnavailableReason } from "@/lib/ai-unavailable";
@@ -211,6 +214,12 @@ export function PlanningPage() {
     card?.focus({ preventScroll: true });
   }, [linkedPhase, tab, view, phases.length]);
 
+  // 창 제목(추가·편집)과 보관·삭제는 이미 저장된 것인지에 따라 달라져요.
+  const phaseSaved = data.phases.find((p) => p.id === phase?.id);
+  const milestoneSaved = data.milestones.find((m) => m.id === milestone?.id);
+  /** 현재 단계로 정한 것은 ‘예정’으로 남아 있어도 진행 중으로 보여요. */
+  const phaseStatus = (p: ResearchPhase): ResearchPhase["status"] =>
+    p.id === research.currentPhaseId && p.status === "planned" ? "active" : p.status;
   async function run(fn: () => Promise<void>) {
     setBusy(true);
     setError("");
@@ -218,7 +227,8 @@ export function PlanningPage() {
       await fn();
     } catch (e) {
       setError(friendlyError(e));
-      toast.error(friendlyError(e));
+      // 창 안에서 난 오류는 그 창의 칸 아래에 보여요. 같은 말을 알림으로 또 띄우지 않아요.
+      if (!phase && !milestone) toast.error(friendlyError(e));
     } finally {
       setBusy(false);
     }
@@ -333,7 +343,7 @@ export function PlanningPage() {
           ) : undefined
         }
       />
-      {error && <p className="rms-error">{error}</p>}
+      {error && !phase && !milestone && <p className="rms-error">{error}</p>}
       {tab === "roadmap" ? (
         <>
           {!phases.length ? (
@@ -695,8 +705,8 @@ export function PlanningPage() {
               // 날짜 칸 높이를 낮춰(가로세로 비 1.35 → 1.9) 한 화면에 다섯 주가 들어오게 합니다.
               aspectRatio={1.9}
               scrollTime="08:00:00"
-              // 시각은 '오후 2:00'처럼 분까지 적어요(토스 달력 목업과 같은 표기).
-              eventTimeFormat={{ hour: "numeric", minute: "2-digit", meridiem: "short" }}
+              // 시각은 앱 어디서나 같은 표기예요(고른 24시간제·12시간제).
+              eventTimeFormat={timeParts()}
               datesSet={(info) => setCalendarView(info.view.type)}
               events={[
                 ...(research.submissionDate
@@ -802,17 +812,22 @@ export function PlanningPage() {
       <Dialog
         open={!!phase}
         onOpenChange={(v) => {
-          if (!busy && !v) setPhase(null);
+          if (!busy && !v) {
+            setPhase(null);
+            setError("");
+          }
         }}
       >
         <DialogContent showCloseButton={false} className="rms-dialog">
           <DialogHeader>
-            <DialogTitle>{t("연구 단계")}</DialogTitle>
-            <DialogDescription>
-              {t(
-                "날짜를 바꿔도 할 일 기한은 바뀌지 않아요.",
-              )}
-            </DialogDescription>
+            <DialogTitle>
+              {phaseSaved ? t("연구 단계 편집") : t("연구 단계 추가")}
+            </DialogTitle>
+            {phaseSaved && (
+              <DialogDescription>
+                {t("날짜를 바꿔도 할 일 기한은 바뀌지 않아요.")}
+              </DialogDescription>
+            )}
           </DialogHeader>
           {phase && (
             <form
@@ -820,13 +835,19 @@ export function PlanningPage() {
               onSubmit={(e) => {
                 e.preventDefault();
                 void run(async () => {
+                  if (!phase.title.trim())
+                    throw new Error(t("단계 이름을 넣어 주세요."));
                   if (
                     phase.startDate &&
                     phase.dueDate &&
                     phase.startDate > phase.dueDate
                   )
                     throw new Error(t("시작일이 목표일보다 늦어요."));
-                  await save("phases", phase);
+                  await save("phases", {
+                    ...phase,
+                    title: phase.title.trim(),
+                    status: phaseStatus(phase),
+                  });
                   setPhase(null);
                 });
               }}
@@ -836,12 +857,13 @@ export function PlanningPage() {
                   {t("단계 이름")}
                   <Input
                     required
-
                     maxLength={200}
                     value={phase.title}
-                    onChange={(e) =>
-                      setPhase({ ...phase, title: e.target.value })
-                    }
+                    placeholder={t("예: 선행연구 정리")}
+                    onChange={(e) => {
+                      setPhase({ ...phase, title: e.target.value });
+                      setError("");
+                    }}
                   />
                 </label>
                 <div className="form-grid">
@@ -868,7 +890,7 @@ export function PlanningPage() {
                   <span>{t("진행 상태")}</span>
                   <Choice
                     label={t("진행 상태")}
-                    value={phase.status}
+                    value={phaseStatus(phase)}
                     onChange={(v) =>
                       setPhase({
                         ...phase,
@@ -882,20 +904,30 @@ export function PlanningPage() {
                     ]}
                   />
                 </label>
+                {error && (
+                  <p className="rms-error" role="alert">
+                    {error}
+                  </p>
+                )}
               </DialogBody>
               <DialogFooter>
-                {data.phases.some((p) => p.id === phase.id) && (
+                {phaseSaved && (
                   <Button
                     type="button"
                     variant="ghost"
+                    className="dialog-aside"
                     disabled={busy}
                     onClick={() =>
                       void run(async () => {
+                        const kept = phaseSaved;
                         await save("phases", {
-                          ...phase,
+                          ...kept,
                           archivedAt: new Date().toISOString(),
                         });
                         setPhase(null);
+                        undoToast(t("단계를 보관했어요."), () =>
+                          save("phases", kept),
+                        );
                       })
                     }
                   >
@@ -905,7 +937,10 @@ export function PlanningPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setPhase(null)}
+                  onClick={() => {
+                    setPhase(null);
+                    setError("");
+                  }}
                 >
                   {t("취소")}
                 </Button>
@@ -927,12 +962,17 @@ export function PlanningPage() {
       <Dialog
         open={!!milestone}
         onOpenChange={(v) => {
-          if (!busy && !v) setMilestone(null);
+          if (!busy && !v) {
+            setMilestone(null);
+            setError("");
+          }
         }}
       >
         <DialogContent showCloseButton={false} className="rms-dialog">
           <DialogHeader>
-            <DialogTitle>{t("주요 목표")}</DialogTitle>
+            <DialogTitle>
+              {milestoneSaved ? t("주요 목표 편집") : t("주요 목표 추가")}
+            </DialogTitle>
             <DialogDescription>
               {t("관련 할 일과 문서를 이 목표에 연결할 수 있어요.")}
             </DialogDescription>
@@ -943,7 +983,12 @@ export function PlanningPage() {
               onSubmit={(e) => {
                 e.preventDefault();
                 void run(async () => {
-                  await save("milestones", milestone);
+                  if (!milestone.title.trim())
+                    throw new Error(t("목표 이름을 넣어 주세요."));
+                  await save("milestones", {
+                    ...milestone,
+                    title: milestone.title.trim(),
+                  });
                   setMilestone(null);
                 });
               }}
@@ -955,9 +1000,11 @@ export function PlanningPage() {
                     required
                     maxLength={200}
                     value={milestone.title}
-                    onChange={(e) =>
-                      setMilestone({ ...milestone, title: e.target.value })
-                    }
+                    placeholder={t("예: 초고 완성")}
+                    onChange={(e) => {
+                      setMilestone({ ...milestone, title: e.target.value });
+                      setError("");
+                    }}
                   />
                 </label>
                 <label className="field">
@@ -1034,21 +1081,30 @@ export function PlanningPage() {
                       })}
                   </fieldset>
                 ))}
+                {error && (
+                  <p className="rms-error" role="alert">
+                    {error}
+                  </p>
+                )}
               </DialogBody>
               <DialogFooter>
-                {data.milestones.some((m) => m.id === milestone.id) && (
+                {milestoneSaved && (
                   <Button
                     type="button"
                     variant="ghost"
+                    className="dialog-aside"
                     disabled={busy}
                     onClick={() =>
                       void run(async () => {
+                        const kept = milestoneSaved;
                         await save("milestones", {
-                          ...milestone,
+                          ...kept,
                           archivedAt: new Date().toISOString(),
                         });
                         setMilestone(null);
-                        toast.success(t("목표를 삭제했어요"));
+                        undoToast(t("목표를 삭제했어요"), () =>
+                          save("milestones", kept),
+                        );
                       })
                     }
                   >
@@ -1058,7 +1114,10 @@ export function PlanningPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setMilestone(null)}
+                  onClick={() => {
+                    setMilestone(null);
+                    setError("");
+                  }}
                 >
                   {t("취소")}
                 </Button>
@@ -1085,6 +1144,7 @@ export function PollPage() {
     picksHeadingId = useId(),
     othersHeadingId = useId();
   const sending = useRef(false);
+  const [confirmDialog, askConfirm] = useConfirm();
   useEffect(() => {
     setSelected(null);
     setError("");
@@ -1174,7 +1234,7 @@ export function PollPage() {
           {picked ? (
             <StatusBadge tone="positive">{t("확정된 시간")}</StatusBadge>
           ) : (
-            <StatusBadge tone={choice.everyone ? "positive" : "neutral"}>
+            <StatusBadge tone="neutral">
               {choice.everyone
                 ? t("모두 가능")
                 : t("{total}명 중 {count}명 가능", {
@@ -1261,6 +1321,7 @@ export function PollPage() {
         }
       />
       {error && <p className="rms-error">{error}</p>}
+      {confirmDialog}
       <DisabledReason id={participantReasonId} reason={participantReason} />
       {recommended.length > 0 && (
         // 토스 챌린지 합격작처럼, 모든 사람의 표를 훑지 않아도 되는 시간을 먼저 보여 줘요(D-DS-22).
@@ -1286,7 +1347,20 @@ export function PollPage() {
             <Button
               variant="ghost"
               disabled={busy}
-              onClick={() => void run({ action: "cancel" })}
+              onClick={async () => {
+                if (
+                  await askConfirm({
+                    title: t("시간 조율을 취소할까요?"),
+                    description: t(
+                      "지금까지 받은 응답으로는 시간을 확정할 수 없어요.",
+                    ),
+                    confirmLabel: t("시간 조율 취소"),
+                    cancelLabel: t("계속 조율"),
+                    destructive: true,
+                  })
+                )
+                  void run({ action: "cancel" });
+              }}
             >
               {t("시간 조율 취소")}
             </Button>

@@ -146,7 +146,8 @@
   .settings-dialog-body {
     padding-block: var(--spacing-8) var(--spacing-24);
   }
-  .settings-dialog-back {
+  .settings-dialog-back,
+  .settings-dialog-item > .settings-dialog-item-go {
     display: none;
   }
 
@@ -161,6 +162,22 @@
     }
     .settings-dialog-nav {
       border-inline-end: 0;
+    }
+    .settings-dialog-item > .settings-dialog-item-go {
+      display: block;
+      margin-inline-start: auto;
+    }
+    /* 목록만 보이는 동안에는 골라 둔 칸이 없고, 자판이 없는 화면에는 단축키 칸도 없습니다. */
+    .settings-dialog-item[aria-current="page"] {
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+    .settings-dialog-item[aria-current="page"] > svg {
+      color: var(--text-tertiary);
+    }
+    .settings-dialog-item[data-section="shortcuts"] {
+      display: none;
     }
     .settings-dialog-frame[data-view="content"] .settings-dialog-nav,
     .settings-dialog-frame[data-view="list"] .settings-dialog-content {

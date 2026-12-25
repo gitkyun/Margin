@@ -23,6 +23,8 @@ interface OverflowActionsProps {
   primary?: OverflowActionItem[];
   /** 넓은 화면에서는 버튼으로, 모바일(< 768px)에서는 '더보기(···)' 메뉴로 접히는 보조 버튼 */
   secondary: OverflowActionItem[];
+  /** 화면 폭과 상관없이 늘 ⋯ 안에 두는 드문 행동 */
+  menu?: OverflowActionItem[];
   moreLabel?: string;
 }
 
@@ -33,9 +35,11 @@ interface OverflowActionsProps {
 export function OverflowActions({
   primary = [],
   secondary,
+  menu = [],
   moreLabel,
 }: OverflowActionsProps) {
   const compact = useMediaQuery("(max-width: 767px)");
+  const folded = compact ? [...secondary, ...menu] : menu;
   return (
     <>
       {!compact &&
@@ -63,7 +67,7 @@ export function OverflowActions({
           {item.label}
         </Button>
       ))}
-      {compact && secondary.length > 0 && (
+      {folded.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger>
             {/* 다른 머리의 ⋯와 같은 글자형이에요. 테두리형은 40px 칸이라 옆 32px 버튼보다 높았어요. */}
@@ -77,7 +81,7 @@ export function OverflowActions({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {secondary.map((item) => (
+            {folded.map((item) => (
               <DropdownMenuItem
                 key={item.id}
                 onSelect={() => {

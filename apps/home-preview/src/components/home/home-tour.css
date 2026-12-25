@@ -45,12 +45,9 @@
       top var(--motion-duration-page) var(--motion-ease-standard),
       left var(--motion-duration-page) var(--motion-ease-standard);
   }
+  /* 파란 고리는 가리키는 자리 하나에만 둡니다. 카드 안 단추에는 각자의 초점 표시가 있어요. */
   .tour-card:focus {
     outline: none;
-  }
-  .tour-card:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
   }
   .tour-copy {
     display: grid;

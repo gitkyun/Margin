@@ -703,11 +703,6 @@ export function DocsPage() {
           {!rows.length && (
             <EmptyState
               icon={query || type ? "search" : archivedView ? "archive" : "file"}
-              character={
-                !query && !type && !archivedView && counts.all === 0
-                  ? "curious"
-                  : undefined
-              }
               title={
                 query || type
                   ? t("검색 결과가 없어요.")
@@ -906,7 +901,7 @@ function RowBody({
         kindLabel={kindLabel}
         folderLabel={folderLabel}
         visibility={m.visibility}
-        version={row.latest ? `v${row.latest.number}` : "—"}
+        version={row.latest ? t("버전 {number}", { number: row.latest.number }) : "—"}
         date={date}
       />
     </>

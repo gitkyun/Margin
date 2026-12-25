@@ -54,7 +54,7 @@ export function StorageUsage() {
     <SettingsGroup
       title={t("저장 공간")}
       note={t(
-        "내가 소유한 연구에 올린 파일을 더했어요. 검토 요청에 붙인 PDF처럼 크기가 기록되지 않은 파일은 빠져요.",
+        "내가 소유한 연구에 올린 파일이에요. 검토 요청에 붙인 PDF는 빠져요.",
       )}
     >
       <div className="storage-usage">

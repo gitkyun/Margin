@@ -88,7 +88,7 @@ test.describe("초대받은 사람", () => {
     const server = await open(page, invitePreview());
     server.account(GUEST);
     await page.goto(JOIN);
-    await page.getByRole("button", { name: "처음이에요. 계정 만들기" }).click();
+    await page.getByRole("button", { name: "계정 만들고 수락" }).click();
     const email = page.getByLabel("이메일");
     await expect(email).toHaveValue(GUEST.email);
     await expect(email).not.toBeEditable();

@@ -93,6 +93,7 @@ export function LifecycleSection({ research }: { research: Research }) {
         }
       >
         <SettingsRow
+          stack
           icon="archive"
           label={research.archivedAt ? t("보관한 연구") : t("연구 보관")}
           hint={

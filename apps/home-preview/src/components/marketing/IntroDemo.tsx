@@ -310,8 +310,8 @@ function WritingScene() {
         className="lp-scene-compare"
         before={method.before}
         after={method.after}
-        beforeLabel={t("v1 · 직접 남긴 버전")}
-        afterLabel={t("v2 · 직접 남긴 버전")}
+        beforeLabel={t("버전 {number}", { number: 1 })}
+        afterLabel={t("버전 {number}", { number: 2 })}
         beforeTitle={t("기준 없이 나열한 문단")}
         afterTitle={method.name}
       />
@@ -509,8 +509,8 @@ export function EvidenceSection() {
         className="lp-evidence-compare"
         before={method.before}
         after={method.after}
-        beforeLabel={t("v1 · 직접 남긴 버전")}
-        afterLabel={t("v2 · 직접 남긴 버전")}
+        beforeLabel={t("버전 {number}", { number: 1 })}
+        afterLabel={t("버전 {number}", { number: 2 })}
         beforeTitle={t("기준 없이 나열한 문단")}
         afterTitle={method.name}
       />

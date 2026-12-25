@@ -147,9 +147,9 @@ export function TaskCreateDialog({
             )}
             {meetings.length > 0 && !documentQuote && (
               <label className="field">
-                <span>{t("출처 기록")}</span>
+                <span>{t("나온 미팅")}</span>
                 <Choice
-                  label={t("출처 기록")}
+                  label={t("나온 미팅")}
                   value={meeting}
                   onChange={setMeeting}
                   options={[

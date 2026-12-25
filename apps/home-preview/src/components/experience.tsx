@@ -60,7 +60,11 @@ export function Choice({
       placeholder={currentText || t("선택")}
       aria-label={currentText ? `${label}, ${currentText}` : label}
       // 목록 팝업 이름: Montage 원본의 영어 "Select menu" 대신 칸 이름(QA-46)
-      contentProps={{ "aria-label": label }}
+      contentProps={{
+        "aria-label": label,
+        // 단추가 글자 폭만큼 좁은 곳에서도 목록의 이름이 두 줄로 꺾이지 않게 해요.
+        ...(compact ? { style: { width: "max-content" } } : {}),
+      }}
       data-draft-value={value}
     >
       {options.map((o) => (

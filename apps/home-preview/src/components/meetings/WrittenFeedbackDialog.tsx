@@ -163,10 +163,10 @@ export function WrittenFeedbackDialog({
               }}
             />
             <label className="field">
-              <span className="field-name">{t("어디서 받았나요")}</span>
+              <span className="field-name">{t("받은 경로")}</span>
               <Choice
                 size="large"
-                label={t("어디서 받았나요")}
+                label={t("받은 경로")}
                 value={source}
                 onChange={(value) => setSource(value as Source)}
                 options={(imported ? [...SOURCES, "file" as const] : SOURCES).map(

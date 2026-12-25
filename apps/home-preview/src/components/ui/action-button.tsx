@@ -113,6 +113,7 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
         data-status={status}
         data-variant={variant}
         data-size={size}
+        data-icon-side={icon === "arrow-right" ? undefined : "start"}
         aria-busy={busy || undefined}
         disabled={disabled}
         onClick={() => void run()}

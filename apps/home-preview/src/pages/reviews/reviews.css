@@ -399,7 +399,7 @@
     color: var(--text);
   }
   .review-item-nav.selected .review-item-state {
-    background: var(--surface);
+    background: var(--segment-selected-fill);
   }
   .review-item-text {
     display: block;
@@ -1108,7 +1108,9 @@
     margin-bottom: 54px;
   }
   .review-access-page > .meta {
+    max-width: none;
     margin: var(--spacing-32) auto var(--spacing-20);
+    text-align: center;
   }
   .review-return {
     color: var(--brand);
@@ -1226,11 +1228,18 @@
       display: none;
     }
     .review-earlier-note {
-      flex-wrap: wrap;
-      gap: var(--spacing-6);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: var(--spacing-8);
+    }
+    .review-earlier-note > svg {
+      margin-top: var(--spacing-4);
     }
     .review-earlier-note > button {
-      margin-left: var(--spacing-24);
+      grid-column: 2;
+      justify-self: start;
+      margin-left: 0;
     }
     .review-document-column,
     .review-response-column {
@@ -1396,7 +1405,7 @@
       grid-template-columns:
         minmax(0, 1fr) var(--spacing-12)
         var(--review-response-width, calc(340px * var(--ui-scale)));
-      column-gap: var(--spacing-6);
+      column-gap: var(--spacing-12);
     }
   }
   @media (min-width: 1600px) {
@@ -1404,7 +1413,7 @@
       grid-template-columns:
         minmax(0, 1fr) var(--spacing-12)
         var(--review-response-width, calc(380px * var(--ui-scale)));
-      column-gap: var(--spacing-8);
+      column-gap: var(--spacing-16);
     }
   }
   .review-column-resizer {

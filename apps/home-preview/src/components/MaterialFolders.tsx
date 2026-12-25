@@ -318,11 +318,11 @@ export function MaterialFolders({
           {data.folders
             .filter((f) => f.researchId === researchId && f.archivedAt)
             .map((f) => (
-              <div className="folder-tree-row" key={f.id}>
+              <div className="folder-tree-row archived-folder-row" key={f.id}>
                 <span>{f.title}</span>
                 <Button
-                  variant="ghost"
-                  size="sm"
+                  variant="outline"
+                  size="xs"
                   aria-label={t("{title} 폴더 복원", { title: f.title })}
                   disabled={busy}
                   onClick={async () => {

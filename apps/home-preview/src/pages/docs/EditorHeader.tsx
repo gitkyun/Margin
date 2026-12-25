@@ -145,11 +145,7 @@ export function EditorHeader({
               )}
             </span>
           </span>
-          {save === "failed" && (
-            <Button size="sm" variant="ghost" onClick={onRetry}>
-              {t("다시 시도")}
-            </Button>
-          )}
+          {/* 다시 시도는 도구 줄 밑의 오류 상자가 맡아요. 좁은 폭에서도 늘 보이는 자리예요. */}
           {visibilityStatus?.state === "saving" && (
             <span className="editor-vis-status" role="status">
               {t("공개 범위 저장 중")}

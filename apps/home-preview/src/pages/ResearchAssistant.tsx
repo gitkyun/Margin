@@ -367,6 +367,8 @@ export function ResearchAssistant({
   );
   const working = running || !!activeRun;
   // 근거가 바뀌어 서버가 받지 않은 요청(06 §2.2, 09 A7). 안내 문구가 그대로일 때만 [다시 보내기]를 둡니다.
+  /** 질문을 보내다 난 오류의 문구. 이때만 [질문 다시 보내기]를 둡니다(파일 형식·글자 수 오류에는 소용이 없어요). */
+  const [resendError, setResendError] = useState("");
   const [staleSource, setStaleSource] = useState<{
     message: string;
     text: string;
@@ -587,7 +589,7 @@ export function ResearchAssistant({
     const deliver = async (result: StoredRunResult) => {
       if (result.status === "failed")
         setError(
-          localizeServerMessage(
+          friendlyError(
             result.error ?? t("AI 응답을 받지 못했어요. 다시 질문해 주세요."),
           ),
         );
@@ -1219,10 +1221,12 @@ export function ResearchAssistant({
             contexts: requestContexts,
           });
           setError(message);
-        } else
-          setError(
-            e instanceof AINotConfiguredError ? "" : friendlyError(e),
-          );
+        } else {
+          const message =
+            e instanceof AINotConfiguredError ? "" : friendlyError(e);
+          setError(message);
+          setResendError(message);
+        }
       }
     } finally {
       if (seq === sequence.current) {
@@ -1803,7 +1807,7 @@ export function ResearchAssistant({
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                  align="end"
+                  align="start"
                   className="assistant-history-menu"
                   nonModal
                 >
@@ -2117,7 +2121,8 @@ export function ResearchAssistant({
               </article>
             ))
           )}
-          {!running && messages.at(-1)?.role === "user" && (
+          {/* 오류 상자가 떠 있으면 되돌리는 길은 그쪽 하나만 둡니다. */}
+          {!running && !error && messages.at(-1)?.role === "user" && (
             <div className="ai-unanswered" role="status">
               <Icon name="info" size={17} />
               <span>
@@ -2393,22 +2398,37 @@ export function ResearchAssistant({
             </p>
           )}
           {voiceOpen && (
-            <AIVoice
-              demo={false}
-              stream={dictation.stream}
-              error={dictation.message}
-              listening={dictation.listening}
-              onListeningChange={(listening) =>
-                listening ? startVoiceInput() : stopVoiceInput()
-              }
-              onDiscard={() => {
-                setDraft(voiceBeforeRef.current);
-                setVoiceReview(null);
-              }}
-              onSend={() => {
-                if (draft.trim()) void send(draft, { fromComposer: true });
-              }}
-            />
+            <div className="assistant-voice">
+              <span className="assistant-voice-close">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("음성 입력 닫기")}
+                  onClick={() => {
+                    dictation.stop();
+                    setVoiceOpen(false);
+                  }}
+                >
+                  <Icon name="close" size={18} />
+                </Button>
+              </span>
+              <AIVoice
+                demo={false}
+                stream={dictation.stream}
+                error={dictation.message}
+                listening={dictation.listening}
+                onListeningChange={(listening) =>
+                  listening ? startVoiceInput() : stopVoiceInput()
+                }
+                onDiscard={() => {
+                  setDraft(voiceBeforeRef.current);
+                  setVoiceReview(null);
+                }}
+                onSend={() => {
+                  if (draft.trim()) void send(draft, { fromComposer: true });
+                }}
+              />
+            </div>
           )}
           {dictation.message && (
             <p className="rms-error" role="alert">
@@ -2455,17 +2475,22 @@ export function ResearchAssistant({
               >
                 {t("다시 보내기")}
               </Button>
+            ) : pendingFile.current ? (
+              <Button variant="ghost" size="sm" onClick={() => void attach()}>
+                {t("등록 다시 시도")}
+              </Button>
+            ) : resendError === error && !unavailable ? (
+              <Button variant="ghost" size="sm" onClick={() => void send()}>
+                {t("질문 다시 보내기")}
+              </Button>
             ) : (
               <Button
                 variant="ghost"
-                size="sm"
-                onClick={() =>
-                  pendingFile.current ? void attach() : void send()
-                }
+                size="icon-sm"
+                aria-label={t("안내 닫기")}
+                onClick={() => setError("")}
               >
-                {pendingFile.current
-                  ? t("등록 다시 시도")
-                  : t("질문 다시 보내기")}
+                <Icon name="close" size={16} />
               </Button>
             )}
           </div>

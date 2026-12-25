@@ -337,8 +337,8 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
                 <span className="dsf-a-ov-paper-meta">11월 28일 (토) 14:00 · 제7차 논문 지도 · 저장됨</span>
               </div>
               <div className="dsx-inline-row is-tight">
-                <Badge tone="cautionary">오늘</Badge>
-                <Badge tone="positive">수정 내용 확인</Badge>
+                <Badge tone="active">오늘</Badge>
+                <Badge>수정 내용 확인</Badge>
               </div>
             </div>
             <p className="dsf-a-ov-paper-body">
@@ -383,7 +383,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
           <li>
             <div>
               <strong>색은 뜻이 있을 때만</strong>
-              <span>파랑은 주 행동과 선택, 초록은 완료, 주황은 기한, 빨강은 지남·삭제에만 써요.</span>
+              <span>파랑은 주 행동과 오늘, 주황은 추가 수정 필요, 빨강은 지남·녹음·삭제에만 쓰고 나머지 상태는 회색으로 둬요.</span>
             </div>
           </li>
           <li>
@@ -467,8 +467,8 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
         <DoDont
           doContent={
             <div className="dsx-inline-row">
-              <Badge tone="cautionary">오늘 1건</Badge>
-              <Badge tone="positive">수정 결과 저장됨</Badge>
+              <Badge tone="active">오늘 1건</Badge>
+              <Badge>수정 결과 저장됨</Badge>
               <Badge>제7차 미팅</Badge>
             </div>
           }
@@ -869,17 +869,17 @@ export function ColorPage({ go }: { go?: (route: string) => void }) {
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-brand" />
               <strong>브랜드 파랑</strong>
-              <span>주 행동 · 고른 값</span>
+              <span>주 행동 · 오늘</span>
             </div>
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-positive" />
               <strong>긍정 초록</strong>
-              <span>완료 · 수정 내용 확인</span>
+              <span>잘 된 결과를 한 번 알릴 때</span>
             </div>
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-cautionary" />
               <strong>주의 주황</strong>
-              <span>오늘 · 마감 임박</span>
+              <span>추가 수정 필요</span>
             </div>
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-negative" />
@@ -908,7 +908,7 @@ export function ColorPage({ go }: { go?: (route: string) => void }) {
           <li>
             <div>
               <strong>색은 뜻이 있을 때만 써요</strong>
-              <span>파랑은 주 행동과 고른 값, 초록은 완료·수정 내용 확인, 주황은 오늘·임박 기한, 빨강은 지남·삭제에만 써요.</span>
+              <span>파랑은 주 행동과 오늘, 주황은 추가 수정 필요, 빨강은 지남·녹음·삭제에만 쓰고 나머지 상태는 회색으로 둬요.</span>
             </div>
           </li>
           <li>
@@ -1102,9 +1102,9 @@ background: var(--mark-fill-cite);  /* 인용할 곳 (보라) */`}
         <DoDont
           doContent={
             <div className="dsx-inline-row">
-              <Badge tone="cautionary">오늘</Badge>
+              <Badge tone="active">오늘</Badge>
               <Badge tone="negative">2일 지남</Badge>
-              <Badge tone="positive">수정 내용 확인</Badge>
+              <Badge>수정 내용 확인</Badge>
             </div>
           }
           doText="색은 상태의 뜻에만 써요. 같은 색이 화면마다 같은 뜻을 가져요."
@@ -1163,7 +1163,7 @@ background: var(--mark-fill-cite);  /* 인용할 곳 (보라) */`}
             [
               <code>brand-primary / background-primary</code>,
               "4.49:1 · 5.73:1",
-              "링크와 고른 글자에 써요. 주 버튼(파란 면 위 흰 글자)은 3.71:1이라, 굵은 글자와 아이콘·단추 모양을 함께 둬요.",
+              "본문 기준 4.5:1에 조금 모자란 값이에요. 토스와 같은 파랑을 쓰기로 정해, 링크와 고른 글자에만 써요. 주 버튼(파란 면 위 흰 글자)도 3.71:1이라 굵은 글자와 단추 모양을 함께 둬요.",
             ],
             [
               <code>neutral-tertiary · 라이트 상태 전경</code>,
@@ -2428,7 +2428,7 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
           <li>
             <div>
               <strong>요소가 클수록 모서리도 함께 키워요</strong>
-              <span>작은 배지는 4-8px, 버튼·입력칸은 10-12px, 카드·대화상자는 16-20px, 대형 시트는 24-32px, 알약·원형 버튼은 full을 써요.</span>
+              <span>작은 배지는 4·6px, 버튼·입력칸은 8px, 카드는 12px, 대화상자와 큰 면은 16px, 알약과 원형 버튼은 full을 써요.</span>
             </div>
           </li>
           <li>
@@ -2440,7 +2440,7 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
           <li>
             <div>
               <strong>모든 모서리는 --radius-* 토큰으로 적어요</strong>
-              <span>7px, 9px, 15px처럼 눈금 밖 숫자를 직접 적지 않고 Montage 12단계 안에서 골라 써요.</span>
+              <span>7px, 9px, 15px처럼 눈금 밖 숫자를 직접 적지 않고 여섯 단계 안에서 골라 써요.</span>
             </div>
           </li>
         </ol>

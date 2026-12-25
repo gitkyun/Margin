@@ -7,7 +7,7 @@
     width: calc(var(--_s, 32px) * var(--ui-scale));
     height: calc(var(--_s, 32px) * var(--ui-scale));
     border-radius: var(--radius-full);
-    background: var(--semantic-surface-neutral-tertiary);
+    background: var(--semantic-surface-neutral-secondary);
     color: var(--text-secondary);
     font-size: calc(var(--_s, 32px) * 0.42 * var(--ui-scale));
     font-weight: 600;

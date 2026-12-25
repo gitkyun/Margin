@@ -139,7 +139,6 @@ export function UsedInList({
 
 const MEETING_STEPS = [
   { key: "prep", label: "준비" },
-  { key: "meet", label: "미팅" },
   { key: "record", label: "기록" },
   { key: "wrap", label: "정리" },
 ] as const;
@@ -169,7 +168,7 @@ export function MeetingRecordPage() {
             onValueChange={(next) => {
               const mode = next as "live" | "saved";
               setView(mode);
-              setStepIndex(mode === "live" ? 1 : 2);
+              setStepIndex(1);
             }}
             options={[
               { value: "live", label: "녹음 중" },
@@ -193,7 +192,7 @@ export function MeetingRecordPage() {
                     진행 중
                   </Badge>
                 ) : (
-                  <Badge tone="positive">기록 저장됨</Badge>
+                  <Badge>기록 저장됨</Badge>
                 )}
               </div>
               <p className="wp-sheet-meta">
@@ -561,14 +560,14 @@ export function ReviewRequestPatternPage() {
                 <span className="wp-recap-text">
                   비교 기준을 방법·참여 맥락·자료의 세부 수준 셋으로 정리
                 </span>
-                <Badge tone="positive">반영</Badge>
+                <Badge>반영</Badge>
               </li>
               <li>
                 <span className="wp-mono-tag">6-2</span>
                 <span className="wp-recap-text">
                   표 2-1 선행연구 출처 연도 12건 보완
                 </span>
-                <Badge tone="positive">반영</Badge>
+                <Badge>반영</Badge>
               </li>
               <li>
                 <span className="wp-mono-tag">6-3</span>
@@ -628,7 +627,7 @@ export function ReviewRequestPatternPage() {
                     항목 1 · 2장 선행연구 비교 기준
                   </h3>
                   {savedDecision === "confirmed" ? (
-                    <Badge tone="positive" variant="outline">
+                    <Badge variant="outline">
                       수정 내용 확인
                     </Badge>
                   ) : savedDecision === "changes_requested" ? (
@@ -1922,13 +1921,13 @@ export function ProfessorSuggestionPage() {
             [
               t("학생"),
               <div className="dsx-inline-row">
-                <Badge tone="positive">{t("반영함")}</Badge>
+                <Badge>{t("반영함")}</Badge>
                 <Badge tone="neutral">{t("반영 안 함")}</Badge>
               </div>,
             ],
             [
               t("교수"),
-              <Badge tone="positive">{t("반영함(학생 표시)")}</Badge>,
+              <Badge>{t("반영함(학생 표시)")}</Badge>,
             ],
           ]}
         />
@@ -2177,9 +2176,9 @@ const ASSISTANT_MODELS: ModelOption[] = [
     name: "Gemini 4 Neon",
     description: "원고 점검과 피드백 정리에 알맞아요.",
     efforts: [
-      { id: "low", label: "간단히", hint: "핵심만 빠르게 답해요." },
-      { id: "medium", label: "보통", hint: "근거를 정리해 균형 있게 답해요." },
-      { id: "high", label: "자세히", hint: "긴 원고와 비교 근거를 깊게 살피고 답해요." },
+      { id: "low", label: "Low", hint: "핵심만 빠르게 답해요." },
+      { id: "medium", label: "Medium", hint: "근거를 정리해 균형 있게 답해요." },
+      { id: "high", label: "High", hint: "긴 원고와 비교 근거를 깊게 살피고 답해요." },
     ],
     defaultEffort: "medium",
   },
@@ -2337,7 +2336,7 @@ export function AssistantInputPage() {
             {
               title: "추가 파일 첨부와 답변 깊이 조절",
               detail:
-                "필요한 PDF를 더 붙이고, 모델 선택기에서 답변 깊이(간단히·보통·자세히)를 조절해요.",
+                "필요한 PDF를 더 붙이고, 모델 선택기에서 답변 깊이(Low·Medium·High·xHigh)를 조절해요.",
             },
             {
               title: "전송·중지와 대기 줄 관리",

@@ -57,7 +57,7 @@
   color: var(--text-secondary);
 }
 :root[data-p-cal-head="2"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn.is-selected {
-  background: var(--surface);
+  background: var(--segment-selected-fill);
   color: var(--text);
   font-weight: 700;
   box-shadow: var(--shadow-s1);

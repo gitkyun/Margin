@@ -20,6 +20,15 @@
   gap: var(--spacing-12);
 }
 
+/* 보관·삭제처럼 따로 두는 일은 [취소]·[저장]과 떨어뜨려 왼쪽 끝에 둡니다. */
+.margin-dialog-footer [data-role="action-area-wrapper"]:has(> .dialog-aside) {
+  align-self: stretch;
+  align-items: center;
+}
+.margin-dialog-footer [data-role="action-area-wrapper"] > .dialog-aside {
+  margin-inline-end: auto;
+}
+
 .margin-dialog-footer [data-role="action-area-caption"] {
   color: var(--text-secondary);
 }

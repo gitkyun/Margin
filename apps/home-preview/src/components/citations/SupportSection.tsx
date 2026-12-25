@@ -159,7 +159,7 @@ export function SupportSection({
       </div>
       {source ? (
         <p className="citation-meta">
-          {t("원문: {title} · PDF v{number}", {
+          {t("원문: {title} · PDF 버전 {number}", {
             title: source.material.title,
             number: source.version.number,
           })}

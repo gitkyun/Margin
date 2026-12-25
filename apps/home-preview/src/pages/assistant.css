@@ -655,6 +655,22 @@
   .candidate-overview-row .button-row {
     flex-shrink: 0;
   }
+  .candidate-overview-kind {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin-bottom: var(--spacing-8);
+  }
+  /* 음성 입력: 말하지 않고도 오른쪽 위에서 바로 닫습니다. */
+  .assistant-voice {
+    position: relative;
+  }
+  .assistant-voice-close {
+    position: absolute;
+    top: var(--spacing-8);
+    right: var(--spacing-8);
+    z-index: var(--z-raised);
+  }
   .experience-panel p.candidate-assumption {
     margin-top: 8px;
     font-size: var(--typography-body2-fontSize);

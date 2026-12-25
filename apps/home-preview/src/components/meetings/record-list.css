@@ -147,7 +147,7 @@
   .record-line-tag {
     padding: var(--spacing-2) var(--spacing-6);
     border-radius: var(--radius-6);
-    background: var(--canvas);
+    background: var(--surface-muted);
     color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
     line-height: var(--typography-caption1-lineHeight);
@@ -327,9 +327,9 @@
     max-height: none;
     padding: var(--spacing-8) var(--spacing-6) var(--spacing-16);
   }
-  /* 회색 바탕 위에서 지금 연 회차는 오른쪽 레일의 켜진 도구와 같은 흰 면이에요(그림자는 떠 있는 층에만). */
+  /* 회색 바탕 위에서 지금 연 회차는 오른쪽 레일의 켜진 칸과 같은 채움이에요. 흰 면(--surface)은 어두운 화면에서 바탕과 거의 같아 보이지 않아요. */
   .meetings-frame[data-canvas-flush] .meetings-layout > .record-list .record-line[aria-current="page"] {
-    background: var(--surface);
+    background: var(--semantic-surface-neutral-strong);
   }
   .meetings-frame[data-canvas-flush] .meetings-layout > .record-list .record-line:not([aria-current="page"]):is(:hover, :focus-visible) {
     background: var(--navigation-selected-fill);

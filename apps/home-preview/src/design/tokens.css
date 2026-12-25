@@ -297,6 +297,8 @@ html[data-theme="dark"] {
   --shadow-s1: 0 1px 4px 0 rgba(var(--semantic-static-black-rgb), 0.32);
   --shadow-s2: 0 2px 10px 0 rgba(var(--semantic-static-black-rgb), 0.4);
   --shadow-s3: 0 4px 16px 0 rgba(var(--semantic-static-black-rgb), 0.48);
+  /* 어두운 바탕에서는 검은 그림자가 보이지 않아, 종이와 바탕(1.06:1)을 옅은 테두리로 가릅니다. */
+  --shadow-paper: 0 0 0 1px var(--toss-line-neutral-tertiary);
 
   /* 토스 테마 다크 원시 색 값(D6): 새 다크 분기를 늘리지 않고 기존 블록에서 전환합니다. */
   --toss-sample-current-canvas: var(--toss-sample-dark-canvas);

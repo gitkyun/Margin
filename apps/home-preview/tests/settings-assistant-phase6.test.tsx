@@ -246,7 +246,7 @@ describe("AST-02: 제안 탭 일괄 정리 및 부분 실패 재시도", () => {
     expect(onShowAll).toHaveBeenCalledOnce();
   });
 
-  it("출처·대기 상태를 표시하고, 선택한 항목만 확인 후 일괄 채택하며 실패 항목만 재시도한다", async () => {
+  it("출처를 표시하고, 선택한 항목만 확인 후 일괄 채택하며 실패 항목만 재시도한다", async () => {
     const c1 = mkCandidate("c-1", "첫 번째 제안");
     const c2 = mkCandidate("c-2", "두 번째 제안");
     const onBatchAdopt = vi
@@ -270,7 +270,9 @@ describe("AST-02: 제안 탭 일괄 정리 및 부분 실패 재시도", () => {
       />,
     );
 
-    expect(screen.getAllByText("대기 중").length).toBe(2);
+    // 이 목록은 모두 아직 고르지 않은 제안이라, 줄마다 상태를 되풀이하지 않는다
+    expect(screen.queryByText("대기 중")).toBeNull();
+    expect(screen.getAllByText(/선택한 제안만 기록에 남아요/).length).toBe(1);
     expect(screen.getAllByText(/출처 · 11월 30일 미팅/).length).toBe(2);
 
     fireEvent.click(screen.getByLabelText("첫 번째 제안 선택"));

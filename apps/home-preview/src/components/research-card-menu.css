@@ -139,6 +139,10 @@
     font-size: inherit;
     font-weight: 500;
   }
+  .research-card-stage[data-none] {
+    color: var(--text-tertiary);
+    font-weight: 500;
+  }
   .research-card-facts {
     display: flex;
     flex-direction: column;

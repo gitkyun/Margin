@@ -99,7 +99,7 @@ export function QuickPdfUpload({
       );
       onUploaded(version);
       toast.success(
-        t("{fileName} v{number} 파일을 올리고 선택해 두었어요", {
+        t("{fileName} 파일을 올리고 골라 두었어요 · 버전 {number}", {
           fileName: version.fileName,
           number: version.number,
         }),

@@ -16,6 +16,7 @@ const experienceState = vi.hoisted(() => ({
 const toastMocks = vi.hoisted(() => ({
   success: vi.fn(),
   error: vi.fn(),
+  dismiss: vi.fn(),
 }));
 
 const invokeMock = vi.hoisted(() => vi.fn());

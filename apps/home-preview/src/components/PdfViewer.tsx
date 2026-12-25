@@ -364,6 +364,7 @@ export function PdfViewer({
   onDropPin,
   onSelectPin,
   onPageChange,
+  onLoadState,
   onTranslateSelection,
   onAskSelection,
   onSuggestSelection,
@@ -384,6 +385,8 @@ export function PdfViewer({
   onSelectPin?: (id: string) => void;
   /** 보는 페이지가 바뀔 때(자료 보기 주소의 `?page=`) */
   onPageChange?: (page: number) => void;
+  /** 파일을 열었는지(true) 열지 못했는지(false). 위치를 찍는 단추처럼 PDF가 있어야 하는 것을 함께 숨길 때 써요. */
+  onLoadState?: (ok: boolean) => void;
   /** PDF 본문에서 드래그한 문단을 번역 사이드바로 보낼 때 */
   onTranslateSelection?: (pick: { page: number; text: string }) => void;
   /** PDF 본문에서 드래그한 문단을 연구 도우미 근거로 보낼 때 */
@@ -416,6 +419,9 @@ export function PdfViewer({
   }, []);
   useEffect(() => onZoomChange?.(zoom), [onZoomChange, zoom]);
   const [error, setError] = useState("");
+  const loadListener = useRef(onLoadState);
+  loadListener.current = onLoadState;
+  useEffect(() => loadListener.current?.(!error), [error]);
   const [loading, setLoading] = useState(true);
   const [width, setWidth] = useState(640);
   const [retry, setRetry] = useState(0);
@@ -800,6 +806,8 @@ export function PdfViewer({
 
   return (
     <div className="pdf-viewer">
+      {/* 열지 못한 파일에는 넘길 쪽도 키울 화면도 없어요. */}
+      {!(error && !blob) && (
       <div className="pdf-toolbar">
         <span className="pdf-file-name" title={version.fileName}>
           <FileGlyph fileName={version.fileName} size="sm" />
@@ -894,6 +902,7 @@ export function PdfViewer({
           </span>
         </div>
       </div>
+      )}
 
       {passage && passageMatch?.passage === passage && !passageMatch.found && page === passage.page && (
         <p className="pdf-passage-notice" role="status">

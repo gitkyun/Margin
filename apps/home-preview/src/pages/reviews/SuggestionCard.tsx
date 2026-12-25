@@ -23,18 +23,21 @@ const ERROR_TEXT: Record<SuggestionError, () => string> = {
 export function SuggestionComposer({
   quote,
   page,
+  initial,
   busy,
   onCancel,
   onSubmit,
 }: {
   quote: string;
-  page: number;
+  page?: number;
+  /** 이미 남긴 제안을 고칠 때의 처음 값 */
+  initial?: { replacement: string; reason?: string };
   busy: boolean;
   onCancel(): void;
   onSubmit(value: { replacement: string; reason: string }): void;
 }) {
-  const [replacement, setReplacement] = useState(quote);
-  const [reason, setReason] = useState("");
+  const [replacement, setReplacement] = useState(initial?.replacement ?? quote);
+  const [reason, setReason] = useState(initial?.reason ?? "");
   const [error, setError] = useState<SuggestionError | null>(null);
   const errorId = useId();
   const fieldId = useId();
@@ -53,7 +56,7 @@ export function SuggestionComposer({
       <div className="suggestion-card-head">
         <Icon name="edit" size={16} />
         <strong>{t("수정 제안")}</strong>
-        <span className="suggestion-card-page">p.{page}</span>
+        {page ? <span className="suggestion-card-page">p.{page}</span> : null}
       </div>
       <blockquote className="suggestion-quote">{quote}</blockquote>
       <label htmlFor={fieldId} className="suggestion-label">
@@ -91,7 +94,7 @@ export function SuggestionComposer({
           {t("취소")}
         </Button>
         <Button type="submit" size="sm" disabled={busy}>
-          {t("제안 남기기")}
+          {initial ? t("저장") : t("제안 남기기")}
         </Button>
       </div>
     </form>
@@ -106,6 +109,7 @@ export function SuggestionComposer({
 export function SuggestionCard({
   suggestion,
   page,
+  pinNumber,
   status,
   statusReason,
   studentName,
@@ -119,6 +123,8 @@ export function SuggestionCard({
 }: {
   suggestion: Suggestion;
   page?: number;
+  /** PDF 위에 찍힌 번호. 카드와 핀이 같은 번호로 이어져요. */
+  pinNumber?: number;
   status: SuggestionStatus;
   statusReason?: string;
   studentName: string;
@@ -137,7 +143,16 @@ export function SuggestionCard({
   return (
     <div className="suggestion-card" data-status={status}>
       <div className="suggestion-card-head">
-        <Icon name="edit" size={16} />
+        {pinNumber ? (
+          <span
+            className="suggestion-pin"
+            aria-label={t("PDF 위치 핀 {number}", { number: pinNumber })}
+          >
+            {pinNumber}
+          </span>
+        ) : (
+          <Icon name="edit" size={16} />
+        )}
         <strong>{t("수정 제안")}</strong>
         {page ? <span className="suggestion-card-page">p.{page}</span> : null}
         {status !== "open" && (

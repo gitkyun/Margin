@@ -116,13 +116,13 @@ export function TasksHome() {
     setParams(next, { replace: true });
   }
 
+  // 온 길이 있으면 그 화면으로, 주소로 바로 열었으면 홈으로. 이름도 실제로 가는 곳을 말해요.
+  const historyState = window.history.state as { idx?: number } | null;
+  const cameFrom =
+    typeof historyState?.idx === "number" && historyState.idx > 0;
   function goBack() {
-    const state = window.history.state as { idx?: number } | null;
-    if (state && typeof state.idx === "number" && state.idx > 0) {
-      navigate(-1);
-    } else {
-      navigate(`/r/${researchId}`);
-    }
+    if (cameFrom) navigate(-1);
+    else navigate(`/r/${researchId}`);
   }
 
   async function addTask(title: string) {
@@ -196,7 +196,7 @@ export function TasksHome() {
     <div className="tasks-home">
       <Press className="student-back tasks-back" onClick={goBack}>
         <Icon name="arrow-left" size={16} />
-        {t("이전 화면")}
+        {cameFrom ? t("이전 화면") : t("홈")}
       </Press>
       <header className="tasks-head">
         <div className="tasks-head-title">
@@ -413,6 +413,8 @@ function TaskList({
     !!meetingIds.length ||
     !!scopes.length ||
     !!day;
+  const activeFilterCount =
+    priorities.length + meetingIds.length + scopes.length + (day ? 1 : 0);
   function clearFilters() {
     setPriorities([]);
     setMeetingIds([]);
@@ -664,7 +666,9 @@ function TaskList({
           }
           title={
             filtering
-              ? t("조건에 맞는 할 일이 없어요.")
+              ? query && activeFilterCount === 0
+                ? t("‘{query}’에 맞는 것이 없어요.", { query })
+                : t("조건에 맞는 할 일이 없어요.")
               : status === "archived"
                 ? t("보관한 할 일이 없어요.")
                 : first
@@ -678,7 +682,9 @@ function TaskList({
           action={
             filtering ? (
               <Button size="sm" variant="outline" onClick={clearFilters}>
-                {t("필터 해제")}
+                {query && activeFilterCount === 0
+                  ? t("검색어 지우기")
+                  : t("필터 해제")}
               </Button>
             ) : first && !adding ? (
               <Button onClick={onStartAdd}>
@@ -1032,6 +1038,17 @@ function FeedbackList({
                   <Icon name="plus" size={17} />
                   {t("피드백 추가")}
                 </Link>
+              </Button>
+            ) : query || meetingId !== "all" ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setParam("q", null);
+                  setMeetingId("all");
+                }}
+              >
+                {t("필터 해제")}
               </Button>
             ) : undefined
           }

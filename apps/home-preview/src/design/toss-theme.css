@@ -47,6 +47,9 @@ html:root {
   --semantic-foreground-neutral-tertiary-rgb: var(--toss-fg-neutral-tertiary-rgb);
   --semantic-foreground-neutral-quaternary: var(--toss-fg-neutral-quaternary);
   --semantic-foreground-neutral-quaternary-rgb: var(--toss-fg-neutral-quaternary-rgb);
+  /* 꺼진 단추의 글자: Montage 기본값(16%)은 밝은·어두운 화면 모두 1.3:1이라 이름을 읽을 수 없어 토스의 가장 옅은 글자색을 씁니다. */
+  --semantic-foreground-disable-primary: var(--toss-fg-neutral-quaternary);
+  --semantic-foreground-disable-primary-rgb: var(--toss-fg-neutral-quaternary-rgb);
 
   /* 선: 테두리 greyOpacity300, 기본 선 200, 구분선 100 */
   --semantic-line-neutral-primary: var(--toss-line-neutral-primary);

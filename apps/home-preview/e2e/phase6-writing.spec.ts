@@ -204,7 +204,7 @@ test("원고 복원 응답이 유실되면 새로고침 뒤 같은 요청 번호
     `/r/${RESEARCH_ID}/docs/w/${documentId}?compare=${version.id}`,
   );
   const restore = page.getByRole("button", { name: "이 버전 복원" });
-  await expect(page.getByText("이전 기록 없음 · 현재 나만 보기")).toBeVisible();
+  await expect(page.getByText("이전 제목 → 현재 제목")).toBeVisible();
   await restore.click();
   await expect(
     page.getByText("복원 결과를 확인하지 못했어요. 다시 시도해 주세요."),

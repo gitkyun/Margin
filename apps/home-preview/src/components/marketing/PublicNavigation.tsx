@@ -111,19 +111,12 @@ export function PublicNavigation({
       </NavigationMenu.List>
       <div className="lp-mobile-auth">
         <LanguageMenu className="language-segments-in-menu" />
+        {/* ‘시작하기’는 메뉴를 열어도 위 줄에 남아 있어 여기서 되풀이하지 않아요. */}
         {!signedIn && (
           <Link to={`/login${returnTo}`} onClick={onNavigate}>
             {t("로그인")}
           </Link>
         )}
-        <Link
-          className="lp-mobile-start"
-          to={signedIn ? "/r" : `/signup${returnTo}`}
-          onClick={onNavigate}
-        >
-          {signedIn ? t("내 연구 열기") : t("시작하기")}
-          <Icon name="arrow-right" variant="thick" size={16} />
-        </Link>
       </div>
     </NavigationMenu.Root>
   );

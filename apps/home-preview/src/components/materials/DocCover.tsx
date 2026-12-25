@@ -31,7 +31,7 @@ export function docCoverLabel(row: DocRow): string {
   const kind = docKind(row);
   return [
     { pdf: "PDF", writing: t("글"), reference: t("참고문헌"), link: t("링크"), file: t("자료") }[kind],
-    row.kind === "material" && row.latest && row.latest.number > 1 && `v${row.latest.number}`,
+    row.kind === "material" && row.latest && row.latest.number > 1 && t("버전 {number}", { number: row.latest.number }),
     isPrivateRow(row) && t("나만 보기"),
   ]
     .filter(Boolean)
@@ -80,7 +80,7 @@ export function DocCover({ row }: { row: DocRow }) {
       )}
       {/* 자물쇠와 버전은 제목 길이와 상관없이 늘 표지 오른쪽 아래에 모읍니다. */}
       <span className="doc-cover-marks">
-        {latest && latest.number > 1 && <span className="doc-cover-mark">v{latest.number}</span>}
+        {latest && latest.number > 1 && <span className="doc-cover-mark">{t("버전 {number}", { number: latest.number })}</span>}
         {isPrivateRow(row) && (
           <span className="doc-cover-mark" data-lock="">
             <Icon name="lock" variant="fill" size={14} />

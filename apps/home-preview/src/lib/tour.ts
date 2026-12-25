@@ -69,9 +69,9 @@ export const TOUR_STEPS: TourStep[] = [
   {
     key: "flow",
     selector: '[data-tour="flow"]',
-    title: t("지도 기록은 이 순서로 이어져요"),
+    title: t("연구 흐름에서 단계와 달력을 봐요"),
     text: t(
-      "미팅에서 받은 피드백을 할 일에 추가하고, 고친 내용을 검토 요청으로 교수님께 보내요.",
+      "지금 어느 단계인지, 투고일까지 무엇이 남았는지 한눈에 볼 수 있어요.",
     ),
   },
   {

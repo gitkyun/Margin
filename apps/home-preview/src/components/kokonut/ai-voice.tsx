@@ -588,7 +588,7 @@ export default function AI_Voice({
               "relative flex h-16 w-16 items-center justify-center rounded-(--radius-16) transition-colors duration-(--motion-duration-micro) ease-(--motion-ease-standard)",
               "outline-hidden focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_20%,transparent)] ",
               mode === "idle"
-                ? "hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] "
+                ? "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] hover:bg-[color-mix(in_srgb,var(--text)_9%,transparent)] "
                 : "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] ",
             )}
             onClick={handleMainClick}

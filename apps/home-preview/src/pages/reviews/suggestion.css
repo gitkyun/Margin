@@ -27,6 +27,20 @@
   .suggestion-card-head > svg {
     color: var(--semantic-foreground-brand-primary, var(--brand));
   }
+  /* PDF 위 핀과 같은 파란 동그라미 번호 */
+  .suggestion-pin {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--brand);
+    color: var(--semantic-static-white);
+    font-size: var(--typography-caption2-fontSize);
+    font-weight: var(--typography-caption2-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
   .suggestion-card-page {
     color: var(--text-tertiary);
     font-size: var(--typography-caption1-fontSize);

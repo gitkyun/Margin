@@ -31,6 +31,13 @@
       var(--semantic-static-black)
     );
   }
+  /* 되돌릴 수 없는 일은 밀기 전부터 빨간 글자와 옅은 빨간 길로 알려요. */
+  .slide-confirm[data-tone="danger"]:not([data-running]) {
+    background: color-mix(in srgb, var(--slide-accent) 8%, var(--surface));
+  }
+  .slide-confirm[data-tone="danger"]:not([data-running]) .slide-confirm-label {
+    color: var(--slide-accent);
+  }
   .slide-confirm[aria-disabled="true"]:not([data-running]) {
     opacity: 0.4;
   }

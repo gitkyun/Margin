@@ -700,9 +700,6 @@
     }
   }
 
-  .floating-workspace .home-next {
-    background-image: none;
-  }
 
   .archived-banner {
     display: flex;

@@ -557,7 +557,7 @@ test("검토 요청은 예전 화면으로 가지 않고 그 자리의 창에서
   // 예전 만들기 주소(피드백 상세의 '교수에게 보내기'와 같은 꼴)는 미팅 검토 보기 위의 창으로 엽니다.
   await page.goto(`${base}/reviews?new=1`);
   await expect(page).toHaveURL(new RegExp(`${base}/meetings\\?type=review$`));
-  await page.getByRole("button", {name: /수정 결과.*지난 의견/}).click();
+  await page.getByRole("button", {name: /수정 결과.*(지난 의견|요청에 담겼어요)/}).click();
   const dialog = page.getByRole("dialog", { name: "교수님께 보내기" });
   await expect(dialog).toBeVisible();
   await dialog
@@ -667,7 +667,7 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await expect(
     page.getByRole("dialog", { name: "무엇을 검토받을까요?" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: /수정 결과.*지난 의견/ }).click();
+  await page.getByRole("button", { name: /수정 결과.*(지난 의견|요청에 담겼어요)/ }).click();
   const send = page.getByRole("dialog", { name: "교수님께 보내기" });
   await send
     .getByRole("textbox", { name: "검토 요청 제목" })

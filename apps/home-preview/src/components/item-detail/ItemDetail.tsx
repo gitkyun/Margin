@@ -787,11 +787,11 @@ function SourcePdf({ researchId, task }: { researchId: string; task: Task }) {
           {material.title}
           <small>
             {reference.page
-              ? t("v{number} · {page}쪽", {
+              ? t("버전 {number} · {page}쪽", {
                   number: version.number,
                   page: reference.page,
                 })
-              : `v${version.number}`}
+              : t("버전 {number}", { number: version.number })}
           </small>
         </span>
         <Icon name="chevron-right" size={16} />
@@ -1445,7 +1445,6 @@ function ReviewSection({
         action={
           <Link className="item-detail-section-link" to={review.href}>
             {t("검토 열기")}
-            <Icon name="chevron-right" size={16} />
           </Link>
         }
       >
@@ -1488,7 +1487,6 @@ function ReviewSection({
         resultIds.length ? (
           <Link className="item-detail-section-link" to={`?new=review&result=${resultIds[0]}`}>
             {t("검토 요청 만들기")}
-            <Icon name="chevron-right" size={16} />
           </Link>
         ) : (
           // 지금은 누를 것이 없으니 꺼진 단추 대신 순서만 알려 줍니다.
@@ -1945,7 +1943,7 @@ function ResultBody({
             <span>
               {version.fileName}
               <small>
-                {t("파일 버전 v{number}", { number: version.number })} ·{" "}
+                {t("버전 {number}", { number: version.number })} ·{" "}
                 {result.location || t("볼 위치 없음")}
               </small>
             </span>

@@ -102,10 +102,6 @@ export function TasksPanel({
     }
   }
 
-  function startAdding() {
-    if (tab === "feedback") setTab("tasks");
-    setAdding(true);
-  }
 
   const row = (task: Task) => (
     <TaskRow
@@ -136,14 +132,23 @@ export function TasksPanel({
         head={
           <header className="tasks-panel-head panel-head">
             <h2 id="tasks-panel-heading">{t("할 일")}</h2>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t("할 일 추가")}
-              onClick={startAdding}
-            >
-              <Icon name="plus" size={18} />
-            </Button>
+            {/* 피드백을 보고 있을 때는 +도 피드백을 더해요. 탭이 저절로 바뀌지 않아요. */}
+            {tab === "feedback" ? (
+              <Button asChild variant="ghost" size="icon-sm">
+                <Link to={`?${feedbackQuery}`} aria-label={t("피드백 추가")}>
+                  <Icon name="plus" size={18} />
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("할 일 추가")}
+                onClick={() => setAdding(true)}
+              >
+                <Icon name="plus" size={18} />
+              </Button>
+            )}
             {part("panel-foot") === 2 && (
               <Link className="tasks-panel-head-all" to={`/r/${researchId}/tasks`}>
                 {t("전체")}
@@ -184,8 +189,8 @@ export function TasksPanel({
               <span>{local.length}</span>
             </h3>
             <Link className="item-detail-link" to={`?${feedbackQuery}`}>
-              {t("피드백 가져오기")}
-              <Icon name="chevron-right" size={14} />
+              <Icon name="plus" size={14} />
+              {t("피드백 추가")}
             </Link>
             {local.length ? (
               <AnimatePresence initial={false}>{local.map(row)}</AnimatePresence>

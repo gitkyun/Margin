@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { useDisabledReason } from "@/components/common";
@@ -83,6 +83,13 @@ function PasswordForm({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const missing = !current || !next || !confirmation;
+  const formRef = useRef<HTMLFormElement>(null);
+  const currentRef = useRef<HTMLInputElement>(null);
+  // 첫 칸에 초점을 두되 화면은 꼭 필요한 만큼만 움직여, 위의 프로필 머리가 잘리지 않게 합니다.
+  useEffect(() => {
+    currentRef.current?.focus({ preventScroll: true });
+    formRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, []);
   const reason = useDisabledReason(
     !busy && missing && t("세 칸을 모두 입력하면 비밀번호를 바꿀 수 있어요."),
   );
@@ -115,6 +122,7 @@ function PasswordForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form
+      ref={formRef}
       noValidate
       className="password-form"
       onSubmit={(event) => {
@@ -124,8 +132,8 @@ function PasswordForm({ onDone }: { onDone: () => void }) {
     >
       <FormField label={t("현재 비밀번호")}>
         <Input
+          ref={currentRef}
           type="password"
-          autoFocus
           autoComplete="current-password"
           value={current}
           onChange={(e) => setCurrent(e.target.value)}

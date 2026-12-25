@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/domain";
 import { t } from "@/lib/i18n";
-import { signupProblem } from "@/lib/invites";
+import { signupInputProblem,
+  signupProblem } from "@/lib/invites";
 import { MIN_PASSWORD_LENGTH, PASSWORD_HELP } from "@/lib/password-policy";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import {
@@ -146,6 +147,11 @@ export function JoinPage({ session, ready }: JoinPageProps) {
   async function signUp(event: FormEvent, email: string) {
     event.preventDefault();
     if (pending || !token) return;
+    const missing = signupInputProblem({ name, email, password });
+    if (missing) {
+      setProblem(missing);
+      return;
+    }
     setPending(true);
     setProblem("");
     try {
@@ -283,7 +289,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
 
   if (session && !matches)
     return (
-      <AuthLayout>
+      <AuthLayout signedIn>
         <h2>{t("다른 이메일로 로그인되어 있어요")}</h2>
         <InviteSummary invite={invite} />
         <p role="alert">
@@ -311,7 +317,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
 
   if (session)
     return (
-      <AuthLayout>
+      <AuthLayout signedIn>
         <h2>{heading}</h2>
         <InviteSummary invite={invite} />
         <p>{scope}</p>
@@ -435,7 +441,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
             setMode("signup");
           }}
         >
-          {t("처음이에요. 계정 만들기")}
+          {t("계정 만들고 수락")}
         </Button>
       </div>
     </AuthLayout>

@@ -129,9 +129,9 @@ export function SubscriptionPlans({ signedIn = false }: { signedIn?: boolean }) 
               <span className="subscription-icon">
                 <Icon name={plan.icon} size={22} />
               </span>
-              <StatusBadge>
-                {plan.id === "free" ? t("기본 플랜") : t("출시 예정")}
-              </StatusBadge>
+              {plan.id === "free" && (
+                <StatusBadge>{t("기본 플랜")}</StatusBadge>
+              )}
             </div>
             <h3>{plan.name}</h3>
             <p className="subscription-line">{plan.line}</p>
@@ -158,13 +158,11 @@ export function SubscriptionPlans({ signedIn = false }: { signedIn?: boolean }) 
                     : configured
                       ? t("가입하기")
                       : t("가입 과정 미리보기")}
-                  <Icon name="arrow-right" variant="thick" size={16} />
                 </Link>
               </Button>
             ) : (
               <Button variant="link" onClick={() => setDetail(plan)}>
                 {t("플랜 자세히 보기")}
-                <Icon name="chevron-right" size={16} />
               </Button>
             )}
             <ul>

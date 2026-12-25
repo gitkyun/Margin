@@ -753,13 +753,19 @@
     align-items: center;
     gap: var(--spacing-2);
     width: 100%;
-    padding: var(--spacing-4) 0;
-    border-radius: var(--radius-8);
     color: var(--text-tertiary);
   }
+  .ob-rail-item > svg {
+    box-sizing: content-box;
+    padding: var(--spacing-4);
+    border-radius: var(--radius-6);
+  }
   .ob-rail-item.is-active {
-    background: var(--surface);
     color: var(--text);
+  }
+  /* 실제 아이콘 줄처럼 켜진 도구는 아이콘 칸만 칠합니다. */
+  .ob-rail-item.is-active > svg {
+    background: var(--semantic-surface-neutral-strong);
   }
   .ob-rail-item small {
     font-size: var(--typography-caption2-fontSize);

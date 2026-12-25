@@ -114,7 +114,7 @@
   }
   .task-line-flag {
     display: inline-block;
-    margin-inline-end: var(--spacing-6);
+    margin-inline-start: var(--spacing-6);
     vertical-align: -0.125em;
     color: var(--text-secondary);
   }

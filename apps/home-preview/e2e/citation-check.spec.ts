@@ -479,7 +479,7 @@ for (const phone of [false, true]) {
         .locator(".citation-result")
         .filter({ hasText: "Reading study" });
       await expect(
-        reading.getByText("원문: 읽기 연구 원문 · PDF v1"),
+        reading.getByText("원문: 읽기 연구 원문 · PDF 버전 1"),
       ).toBeVisible();
       await expect(
         panel(page)

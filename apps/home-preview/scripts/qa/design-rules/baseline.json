@@ -103,7 +103,7 @@
   {"rule":"S-COMP-01","file":"src/design-system/App.tsx","value":"<button>","count":4},
   {"rule":"S-COMP-01","file":"src/design-system/App.tsx","value":"<input>","count":1},
   {"rule":"S-COMP-01","file":"src/design-system/doc.tsx","value":"<button>","count":5},
-  {"rule":"S-COMP-01","file":"src/design-system/home.tsx","value":"<button>","count":20},
+  {"rule":"S-COMP-01","file":"src/design-system/home.tsx","value":"<button>","count":19},
   {"rule":"S-COMP-01","file":"src/design-system/mockups/screens.tsx","value":"<button>","count":7},
   {"rule":"S-COMP-01","file":"src/design-system/mockups/shell.tsx","value":"<button>","count":8},
   {"rule":"S-COMP-01","file":"src/design-system/pages/foundations-rules.tsx","value":"<button>","count":10},

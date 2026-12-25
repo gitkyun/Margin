@@ -65,7 +65,7 @@ export const TOUR_FEATURES: TourFeature[] = [
   {
     id: "schedule",
     icon: "calendar",
-    label: t("일정"),
+    label: t("시간 조율"),
     title: t("모두 되는 미팅 시간을 찾아 줘요"),
     text: t(
       "후보 시간을 보내면 각자 되는 시간을 고르고, 가장 많은 사람이 되는 시간을 먼저 추천해요.",

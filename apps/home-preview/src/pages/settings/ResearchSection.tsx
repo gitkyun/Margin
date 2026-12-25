@@ -214,7 +214,7 @@ export function ResearchSection({ research }: { research: Research }) {
               <FormField
                 label={<Optional>{t("연구 키워드")}</Optional>}
                 hint={t(
-                  "Enter나 쉼표로 구분하세요. 최대 {count}개까지, 각 {length}자 이내로 입력해 주세요.",
+                  "Enter나 쉼표로 나눠요. 최대 {count}개, 하나에 {length}자까지예요.",
                   { count: MAX_KEYWORDS, length: KEYWORD_MAX_LENGTH },
                 )}
               >

@@ -359,19 +359,16 @@ export function RecordList({
                   <DropdownMenuItem
                     onSelect={() => set("cancelled", showCancelled ? null : "1")}
                   >
-                    <Icon name="eye" size={16} />
                     {showCancelled ? t("취소한 미팅 숨기기") : t("취소한 미팅 보기")}
                   </DropdownMenuItem>
                   {!showArchived && archived.length > 0 && (
                     <DropdownMenuItem onSelect={() => set("archived", "1")}>
-                      <Icon name="folder" size={16} />
                       {t("보관한 기록 {count}개", { count: archived.length })}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem
                     onSelect={() => navigate(`${base}/flow?tab=calendar`)}
                   >
-                    <Icon name="calendar" size={16} />
                     {t("연구 달력 보기")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -972,7 +969,7 @@ function meetingRowActions({
     },
     {
       id: "edit",
-      label: t("미팅 수정"),
+      label: t("편집"),
       icon: "edit",
       separated: true,
       onSelect: onEdit,

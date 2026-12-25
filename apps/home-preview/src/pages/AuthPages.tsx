@@ -292,17 +292,28 @@ function ResearchCardFacts({
 }) {
   return (
     <span className="research-card-body">
-      {current && (
-        <span className="research-card-stage">
-          <span>
-            <small>
-              {t("{number}단계", { number: phases.indexOf(current) + 1 })}
-            </small>{" "}
-            {current.title}
-          </span>
-          <StageSteps phases={phases} current={current} today={today} />
+      {/* 단계가 없는 연구도 같은 자리에 같은 모양을 둬서 카드끼리 줄이 맞아요. */}
+      <span className="research-card-stage" data-none={!current || undefined}>
+        <span>
+          {current ? (
+            <>
+              <small>
+                {t("{number}단계", { number: phases.indexOf(current) + 1 })}
+              </small>{" "}
+              {current.title}
+            </>
+          ) : (
+            t("단계 미지정")
+          )}
         </span>
-      )}
+        {current ? (
+          <StageSteps phases={phases} current={current} today={today} />
+        ) : (
+          <span className="stage-steps" aria-hidden="true">
+            <span />
+          </span>
+        )}
+      </span>
       <span className="research-card-facts">
         {facts.map((fact) => (
           <span key={fact.label}>
@@ -527,7 +538,7 @@ export function ResearchSelectPage() {
             : undefined
         }
         actions={
-          !incomingOnly && (
+          !incomingOnly && !trashView && (
             <Button onClick={() => navigate("/r/new")}>
               <Icon name="plus" size={17} />
               {t("연구 만들기")}
@@ -749,7 +760,7 @@ export function ResearchSelectPage() {
                   "휴지통으로 옮긴 연구는 여기에서 복원할 수 있어요. 자동으로 완전히 삭제되지 않아요.",
                 )
               : archivedView
-                ? t("연구 설정에서 보관한 연구가 여기에 표시돼요.")
+                ? t("연구 카드의 ⋯ 메뉴나 연구 설정에서 보관한 연구가 여기에 모여요.")
                 : completedView
                   ? t(
                       "진행 중인 연구의 ⋯ 메뉴에서 ‘완료로 표시’를 고르면 여기에 모여요.",
@@ -757,7 +768,7 @@ export function ResearchSelectPage() {
                   : t("연구를 만들거나 보관함의 연구를 복원하세요.")
           }
           action={
-            trashView ? (
+            trashView || archivedView || completedView ? (
               <Button variant="outline" onClick={() => setCreationParams({})}>
                 {t("내 연구로 돌아가기")}
               </Button>

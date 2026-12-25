@@ -163,7 +163,7 @@ function ProjectInvitesForTarget({
     <div className="project-invites">
       {confirmDialog}
       {roles.length > 0 && (
-        <SettingsGroup title={t("초대하기")}>
+        <SettingsGroup large title={t("초대하기")}>
           <form noValidate className="set-fields" onSubmit={submit}>
             {roles.length > 1 && (
               <Segments
@@ -262,7 +262,7 @@ function ProjectInvitesForTarget({
           )}
         </SettingsGroup>
       )}
-      <SettingsGroup title={t("보낸 초대")}>
+      <SettingsGroup large title={t("보낸 초대")}>
         {invites.isLoading ? (
           <p className="set-note" role="status">
             {t("초대 목록을 불러오고 있어요.")}

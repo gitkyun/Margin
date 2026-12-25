@@ -202,9 +202,12 @@ function SectionList({
           className="settings-dialog-item"
           aria-current={item.id === current ? "page" : undefined}
           onClick={() => onChoose(item.id)}
+          data-section={item.id}
         >
           <Icon name={item.icon} size={18} />
           {item.label}
+          {/* 휴대폰에서는 목록이 다음 화면으로 들어가는 메뉴예요. */}
+          <Icon className="settings-dialog-item-go" name="chevron-right" size={16} />
         </Press>
       ))}
     </div>

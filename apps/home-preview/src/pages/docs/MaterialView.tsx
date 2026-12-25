@@ -127,15 +127,18 @@ export function MaterialHeader({
         {versions[0] && <PdfBibliography material={material} version={versions[0]} />}
       </div>
       <div className="material-head-actions">
-        <Button
-          variant="outline"
-          size="sm"
-          className="material-head-upload"
-          onClick={onUpload}
-        >
-          <Icon name="upload" size={16} />
-          {t("새 버전 올리기")}
-        </Button>
+        {/* 올린 파일이 아직 없으면 본문의 [PDF 추가] 하나로 충분해요. */}
+        {versions.length > 0 && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="material-head-upload"
+            onClick={onUpload}
+          >
+            <Icon name="upload" size={16} />
+            {t("새 버전 올리기")}
+          </Button>
+        )}
         <Popover.Root open={infoOpen} onOpenChange={setInfoOpen}>
           <Popover.Anchor asChild>
             <span ref={popoverFocus.anchorRef} className="material-more">
@@ -242,7 +245,7 @@ export function MaterialInfo({
         {viewingOlder && latestVersion && (
           <div className="material-info-older" role="note">
             <p>
-              {t("이전 버전(v{number})을 보고 있어요.", {
+              {t("이전 파일을 보고 있어요 · 버전 {number}", {
                 number: selected.number,
               })}
             </p>
@@ -251,9 +254,7 @@ export function MaterialInfo({
               variant="outline"
               onClick={() => onVersion(latestVersion.id)}
             >
-              {t("최신 버전(v{number}) 보기", {
-                number: latestVersion.number,
-              })}
+              {t("최신 버전 보기")}
             </Button>
           </div>
         )}

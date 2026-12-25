@@ -191,8 +191,9 @@
     background: transparent;
   }
   .lp-hero {
-    padding: 62px 28px 0;
-    max-width: calc(1336px * var(--ui-scale));
+    /* 머리·아래 구역과 같은 양쪽 끝에 맞춥니다. */
+    padding: 62px 32px 0;
+    max-width: calc(1280px * var(--ui-scale));
     margin: auto;
   }
   .lp-hero-copy {
@@ -325,7 +326,7 @@
     background: var(--surface-muted);
   }
   .lp-demo-tabs button[aria-pressed="true"] {
-    background: var(--surface);
+    background: var(--segment-selected-fill);
     color: var(--brand);
     box-shadow: var(--semantic-elevation-shadow-normal-xsmall);
   }
@@ -1136,7 +1137,6 @@
   }
   .lp-pricing {
     padding-top: 70px;
-    border-top: 1px solid var(--line);
   }
   .lp-pricing .subscription-plans {
     margin-bottom: 0;
@@ -2403,7 +2403,8 @@
       margin: 0 auto;
       padding: var(--spacing-6);
       border-radius: var(--radius-full);
-      background: var(--glass-sheen), var(--glass-fill);
+      /* 큰 제목이 뒤로 지나가도 메뉴 글자가 읽히게, 유리 밑에 종이색을 넉넉히 깔아요. */
+      background: var(--glass-sheen), color-mix(in srgb, var(--surface) 88%, transparent);
       -webkit-backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
       backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate));
       box-shadow: var(--glass-rim), var(--glass-shadow-raised);
@@ -2447,3 +2448,109 @@
   }
 }
 
+@layer margin {
+  /* 사용 안내: 세 단계를 그림·이름·화면에 있는 단추 이름으로 보여요. */
+  .public-article > h1 {
+    font-weight: 700;
+  }
+  .guide-steps {
+    display: grid;
+    margin: var(--spacing-40) 0 var(--spacing-56);
+    padding: 0;
+    list-style: none;
+  }
+  .guide-steps > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--spacing-48) minmax(0, 1fr);
+    gap: var(--spacing-20);
+    padding-bottom: var(--spacing-40);
+  }
+  .guide-steps > li:last-child {
+    padding-bottom: 0;
+  }
+  .guide-steps > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--spacing-48) + var(--spacing-8));
+    bottom: var(--spacing-8);
+    left: calc(var(--spacing-48) / 2 - 1px);
+    width: 2px;
+    border-radius: var(--radius-full);
+    background: var(--line);
+  }
+  .guide-step-node {
+    display: grid;
+    place-items: center;
+    width: var(--spacing-48);
+    height: var(--spacing-48);
+    border-radius: var(--radius-16);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+  .guide-steps h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding-top: var(--spacing-10);
+    font-size: var(--typography-heading2-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    line-height: var(--typography-heading2-lineHeight);
+  }
+  .guide-steps h2 > small {
+    color: var(--brand);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .guide-steps ul {
+    display: grid;
+    gap: var(--spacing-12);
+    margin: var(--spacing-16) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .guide-steps ul > li {
+    display: grid;
+    grid-template-columns: calc(112px * var(--ui-scale, 1)) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--spacing-16);
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .guide-step-button {
+    justify-self: start;
+    padding: var(--spacing-4) var(--spacing-10);
+    border-radius: var(--radius-8);
+    background: var(--surface-muted);
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+    line-height: var(--typography-label1-lineHeight);
+    white-space: nowrap;
+  }
+  @media (max-width: 767px) {
+    .guide-steps > li {
+      grid-template-columns: var(--spacing-40) minmax(0, 1fr);
+      gap: var(--spacing-14);
+    }
+    .guide-steps > li:not(:last-child)::before {
+      top: calc(var(--spacing-40) + var(--spacing-8));
+      left: calc(var(--spacing-40) / 2 - 1px);
+    }
+    .guide-step-node {
+      width: var(--spacing-40);
+      height: var(--spacing-40);
+      border-radius: var(--radius-12);
+    }
+    .guide-steps h2 {
+      padding-top: var(--spacing-6);
+    }
+    .guide-steps ul > li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-6);
+    }
+  }
+}

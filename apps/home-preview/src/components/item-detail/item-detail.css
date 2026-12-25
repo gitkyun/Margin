@@ -191,6 +191,12 @@
     min-height: calc(32px * var(--ui-scale, 1));
     margin-bottom: var(--spacing-4);
   }
+  .item-detail-section-actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
   .item-detail-section h3 {
     flex: 1;
     min-width: 0;
@@ -444,10 +450,11 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--spacing-6);
     min-width: 0;
     color: var(--text-tertiary);
+    text-align: center;
     font-size: var(--typography-caption1-fontSize);
     letter-spacing: var(--typography-caption1-letterSpacing);
     line-height: var(--typography-caption1-lineHeight);
@@ -462,13 +469,13 @@
     content: "";
     position: absolute;
     top: calc(var(--dimension-20) / 2 - 1px);
-    right: calc(100% + var(--spacing-4));
-    left: calc(-100% + var(--dimension-20) + var(--spacing-4));
+    right: calc(50% + var(--dimension-20) / 2 + var(--spacing-4));
+    left: calc(-50% + var(--dimension-20) / 2 + var(--spacing-4));
     height: 2px;
     border-radius: var(--radius-full);
     background: var(--line);
   }
-  .item-detail-progress li[data-filled]::before {
+  .item-detail-progress li[data-filled] + li[data-filled]::before {
     background: var(--text-tertiary);
   }
   .item-detail-progress .feedback-state {

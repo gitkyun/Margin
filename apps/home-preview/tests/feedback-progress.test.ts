@@ -128,13 +128,13 @@ describe("feedbackNext", () => {
       ...extra,
     });
 
-  it("다섯 칸 가운데 아직 비어 있는 첫 일을 말한다", () => {
-    expect(next({})).toBe("할 일 추가");
+  it("다섯 칸 가운데 아직 비어 있는 자리를 상태로 말한다", () => {
+    expect(next({})).toBe("시작 전");
     expect(next({ tasks: [task("a", "todo"), task("b", "done")] })).toBe(
       "남은 할 일 1개",
     );
-    expect(next({ tasks: [task("a", "done")] })).toBe("수정 결과 추가");
-    expect(next({ results: [result] })).toBe("검토 요청 만들기");
+    expect(next({ tasks: [task("a", "done")] })).toBe("수정 결과 작성 전");
+    expect(next({ results: [result] })).toBe("검토 요청 전");
   });
 
   it("검토를 보낸 뒤에는 교수님 쪽 상태를 그대로 말한다", () => {

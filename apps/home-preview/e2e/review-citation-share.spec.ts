@@ -60,7 +60,7 @@ async function open(page: Page, width: number) {
     return { ...WORKSPACE.reviews[0], id: WORKSPACE.reviews[0].id };
   });
   await page.goto(`${base}/reviews?new=1`);
-  await page.getByRole("button", {name: /수정 결과.*지난 의견/}).click();
+  await page.getByRole("button", {name: /수정 결과.*(지난 의견|요청에 담겼어요)/}).click();
   const dialog = page.getByRole("dialog", { name: "교수님께 보내기" });
   await dialog.getByRole("textbox", { name: "검토 요청 제목" }).fill("비교표 검토");
   // 검토할 교수는 지난 요청의 교수로 미리 골라져 있어요.

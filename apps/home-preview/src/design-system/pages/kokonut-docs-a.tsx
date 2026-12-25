@@ -108,14 +108,14 @@ const PROMPT_MODELS: PromptModel[] = [
   {
     name: "Gemini 4 Neon",
     description: "긴 원고와 근거 비교에 균형 있게 답해요",
-    efforts: ["간단히", "보통", "자세히"],
-    defaultEffort: "보통",
+    efforts: ["Low", "Medium", "High"],
+    defaultEffort: "Medium",
   },
   {
     name: "Gemini 4 Hydrogen",
     description: "짧은 요약과 빠른 확인에 알맞아요",
-    efforts: ["간단히", "보통"],
-    defaultEffort: "간단히",
+    efforts: ["Low", "Medium"],
+    defaultEffort: "Low",
   },
   {
     name: "Gemini Fast",
@@ -209,11 +209,11 @@ const SELECTOR_MODELS: ModelOption[] = [
     name: "Gemini 4 Neon",
     description: "긴 원고와 근거 비교에 균형 있게 답해요",
     efforts: [
-      { id: "low", label: "간단히", hint: "핵심만 짧고 빠르게 답해요." },
-      { id: "medium", label: "보통", hint: "근거를 정리해 균형 있게 답해요." },
+      { id: "low", label: "Low", hint: "핵심만 짧고 빠르게 답해요." },
+      { id: "medium", label: "Medium", hint: "근거를 정리해 균형 있게 답해요." },
       {
         id: "high",
-        label: "자세히",
+        label: "High",
         hint: "긴 원고와 비교 기준을 깊게 살펴봐요.",
       },
     ],
@@ -224,8 +224,8 @@ const SELECTOR_MODELS: ModelOption[] = [
     name: "Gemini 4 Hydrogen",
     description: "짧은 요약과 빠른 확인에 알맞아요",
     efforts: [
-      { id: "low", label: "간단히", hint: "바로 확인하고 짧게 답해요." },
-      { id: "medium", label: "보통", hint: "주요 기록을 짚어 정리해요." },
+      { id: "low", label: "Low", hint: "바로 확인하고 짧게 답해요." },
+      { id: "medium", label: "Medium", hint: "주요 기록을 짚어 정리해요." },
     ],
     defaultEffort: "low",
   },
@@ -234,8 +234,8 @@ const SELECTOR_MODELS: ModelOption[] = [
     name: "Gemini 4 Carbon",
     description: "현재 계정에서 잠시 사용할 수 없어요",
     efforts: [
-      { id: "medium", label: "보통", hint: "심층 검토에 맞춰 답해요." },
-      { id: "high", label: "자세히", hint: "복잡한 연구 설계를 길게 검토해요." },
+      { id: "medium", label: "Medium", hint: "심층 검토에 맞춰 답해요." },
+      { id: "high", label: "High", hint: "복잡한 연구 설계를 길게 검토해요." },
     ],
     defaultEffort: "high",
     disabled: true,
@@ -263,7 +263,7 @@ function AIPromptDoc() {
   className="max-w-none py-0"
   headerText=""
   models={[
-    { name: "Gemini 4 Neon", efforts: ["간단히", "보통", "자세히"], defaultEffort: "보통" },
+    { name: "Gemini 4 Neon", efforts: ["Low", "Medium", "High"], defaultEffort: "Medium" },
   ]}
   commands={commands}
   placeholder="다음 미팅 전에 끝낼 일이 뭐가 있지? (/ 로 요청 종류 열기)"
@@ -609,7 +609,7 @@ function AIPromptDoc() {
               <span className="dsd-koa-dodont-title">지원하지 않는 깊이 표시</span>
               <div className="dsd-koa-dodont-chips">
                 <Badge>Gemini Fast</Badge>
-                <Badge tone="negative">자세히 (미지원)</Badge>
+                <Badge tone="negative">High (미지원)</Badge>
               </div>
               <p className="dsd-koa-dodont-meta">
                 모델이 지원하지 않는 단계나 미연결 가짜 모델을 선택지에 채우지 않아요.
@@ -695,7 +695,7 @@ function AIPromptDoc() {
 <AIPrompt
   className="max-w-none py-0"
   headerText=""
-  models={[{ name: "Gemini 4 Neon", efforts: ["간단히", "보통", "자세히"], defaultEffort: "보통" }]}
+  models={[{ name: "Gemini 4 Neon", efforts: ["Low", "Medium", "High"], defaultEffort: "Medium" }]}
   commands={commands}
   placeholder="질문을 적거나 / 로 요청 고르기"
   onSubmit={async (value, model, { effort, signal }) => {
@@ -2402,7 +2402,7 @@ function AIModelSelectorDoc() {
             minHeight={220}
             items={[
               {
-                label: "2단계 모델 (간단히 · 보통만 표시)",
+                label: "2단계 모델 (Low · Medium만 표시)",
                 node: (
                   <AIModelSelector
                     models={[SELECTOR_MODELS[1], SELECTOR_MODELS[0]]}
@@ -2593,8 +2593,8 @@ function AIModelSelectorDoc() {
       name: "Gemini 4 Neon",
       description: "긴 원고와 근거 비교에 균형 있게 답해요",
       efforts: [
-        { id: "low", label: "간단히", hint: "핵심만 빠르게 답해요." },
-        { id: "medium", label: "보통", hint: "근거를 정리해 답해요." },
+        { id: "low", label: "Low", hint: "핵심만 빠르게 답해요." },
+        { id: "medium", label: "Medium", hint: "근거를 정리해 답해요." },
       ],
       defaultEffort: "medium",
     },

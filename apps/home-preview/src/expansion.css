@@ -240,49 +240,6 @@
     border-top: 1px solid var(--line);
   }
   /* 문서 목록 격자(.document-grid)는 pages/writing.css에 있습니다. */
-  .diff-content {
-    padding: 24px;
-    line-height: 1.9;
-    white-space: pre-wrap;
-    word-break: break-word;
-    max-height: 50vh;
-    overflow: auto;
-    background: var(--surface-muted);
-    border-radius: var(--radius-12);
-  }
-  .diff-content ins {
-    background: var(--semantic-surface-positive-primary);
-    color: var(--success-text);
-    text-decoration: none;
-  }
-  .diff-content del {
-    background: var(--danger-soft);
-    color: var(--danger);
-  }
-  .diff-legend {
-    display: flex;
-    gap: 16px;
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    margin-bottom: 12px;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .diff-legend span {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-  .diff-legend i {
-    width: 10px;
-    height: 10px;
-    border-radius: var(--radius-4);
-  }
-  .diff-legend .removed {
-    background: var(--danger-line);
-  }
-  .diff-legend .added {
-    background: var(--semantic-line-positive-primary);
-  }
   .quiet-placeholder {
     padding: 28px 16px;
     color: var(--text-secondary);

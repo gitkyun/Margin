@@ -245,6 +245,10 @@
     --_fg: var(--semantic-foreground-negative-primary);
     --_border: var(--semantic-foreground-negative-primary);
   }
+  /* 다음을 뜻하는 화살표만 글자 뒤에 두고, 하는 일을 뜻하는 그림은 다른 단추처럼 글자 앞에 둡니다. */
+  .ds-action[data-icon-side="start"] > .ds-action-icon {
+    order: -1;
+  }
   .ds-action[data-size="sm"] {
     --_h: 32px;
     padding: 0 var(--spacing-12);

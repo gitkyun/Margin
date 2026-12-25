@@ -81,13 +81,12 @@ export function MeetingCadenceSection({ researchId }: { researchId?: string }) {
           {error}
         </p>
       )}
-      <SettingsGroup
-        note={
-          readOnlyNotice ||
-          t("‘다음 미팅 잡기’를 열 때 날짜를 미리 채워요. 미팅을 자동으로 만들지 않아요.")
-        }
-      >
-        <SettingsRow toggle label={t("정해진 미팅 요일이 있어요")}>
+      <SettingsGroup note={readOnlyNotice || undefined}>
+        <SettingsRow
+          toggle
+          label={t("정해진 미팅 요일이 있어요")}
+          hint={t("‘다음 미팅 잡기’를 열 때 날짜를 미리 채워요.")}
+        >
           <Switch
             checked={!!cadence}
             disabled={locked}

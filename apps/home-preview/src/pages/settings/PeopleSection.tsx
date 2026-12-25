@@ -137,7 +137,7 @@ function PreviewInvite({
     !busy && !email.trim() && t("이메일을 입력하면 초대할 수 있어요."),
   );
   return (
-    <SettingsGroup title={t("초대하기")}>
+    <SettingsGroup large title={t("초대하기")}>
       <form
         noValidate
         className="set-fields"

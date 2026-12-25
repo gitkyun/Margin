@@ -190,7 +190,7 @@ describe("주요 기능 둘러보기 화면", () => {
 
   it("이미 연구가 있는 사람이 다시 보면 마지막 단추가 새 연구 만들기다", () => {
     renderTour({ canLeave: true });
-    fireEvent.click(screen.getByRole("button", { name: "6 / 6. 일정" }));
+    fireEvent.click(screen.getByRole("button", { name: "6 / 6. 시간 조율" }));
     expect(screen.getByRole("button", { name: "새 연구 만들기" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "첫 연구 만들기" })).toBeNull();
   });

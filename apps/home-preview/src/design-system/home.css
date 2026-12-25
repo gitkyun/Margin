@@ -1179,25 +1179,6 @@
     text-underline-offset: 4px;
   }
 
-  .pd-footer-lang {
-    display: inline-flex;
-    gap: var(--spacing-6);
-    margin-top: var(--spacing-4);
-  }
-
-  .pd-footer-lang button {
-    padding: var(--spacing-4) var(--spacing-10);
-    border-radius: var(--radius-full);
-    background: rgba(var(--semantic-static-white-rgb), var(--opacity-16));
-    font-size: var(--typography-caption1-fontSize);
-  }
-
-  .pd-footer-lang button[aria-pressed="true"] {
-    background: var(--semantic-static-white);
-    color: var(--semantic-surface-brand-primary);
-    font-weight: var(--typography-caption1-weight-bold);
-  }
-
   .pd-footer-lockup {
     display: flex;
     align-items: center;
@@ -1402,7 +1383,7 @@
     }
 
     .pd-manifesto-word {
-      color: var(--semantic-static-white);
+      color: var(--text);
     }
   }
 }

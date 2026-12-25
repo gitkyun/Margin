@@ -348,8 +348,7 @@ export function LoadingState() {
     </div>
   );
 }
-const SKELETON_NAV_ROWS = 7;
-const SKELETON_TASK_ROWS = 3;
+const SKELETON_RAIL_ITEMS = 4;
 function SkeletonLines({
   count,
   height = 16,
@@ -374,69 +373,42 @@ function SkeletonLines({
 function SkeletonLabel() {
   return <Skeleton variant="text" width="40%" />;
 }
-// Mirrors the shell and the research home bento so the first screen after
-// signing in keeps its layout while the workspace loads. 회색 막대는 Montage Skeleton.
+// 로그인 뒤 처음 불러오는 동안의 홈. 실제 홈과 같은 자리(위 막대, 본문 카드, 옆 창, 아이콘 줄)에
+// 회색 막대만 두어, 다 불러왔을 때 화면이 튀지 않게 합니다. 회색 막대는 Montage Skeleton.
 export function HomeSkeleton() {
   return (
-    <div className="app-shell home-skeleton" role="status" aria-busy="true">
+    <div className="home-loading" role="status" aria-busy="true">
       <span className="sr-only">{t("연구 홈을 불러오는 중")}</span>
-      <aside className="sidebar" aria-hidden="true">
-        <Skeleton variant="rectangle" width={150} height={34} radius={8} />
-        <div className="skeleton-nav">
-          <SkeletonLines count={SKELETON_NAV_ROWS} height={36} />
-        </div>
-      </aside>
-      <div className="main-shell" aria-hidden="true">
-        <div className="topbar">
-          <Skeleton variant="text" width={180} />
-          <Skeleton variant="circle" width={30} height={30} />
-        </div>
-        <div className="workspace-content">
-          <div className="page-header">
-            <div className="page-heading">
-              <Skeleton
-                variant="rectangle"
-                width={210}
-                height={30}
-                radius={8}
-              />
+      <div className="home-loading-top" aria-hidden="true">
+        <Skeleton variant="rectangle" width={96} height={24} radius={8} />
+        <Skeleton variant="rectangle" width={132} height={20} radius={8} />
+        <Skeleton variant="circle" width={28} height={28} />
+      </div>
+      <div className="home-loading-body" aria-hidden="true">
+        <div className="home-loading-main">
+          <Skeleton variant="rectangle" width={220} height={36} radius={8} />
+          <div className="home-loading-card" data-large="">
+            <Skeleton variant="rectangle" width="40%" height={28} radius={8} />
+            <SkeletonLines count={5} height={20} />
+          </div>
+          <div className="home-loading-cards">
+            <div className="home-loading-card">
               <SkeletonLabel />
+              <SkeletonLines count={2} height={20} />
+            </div>
+            <div className="home-loading-card">
+              <SkeletonLabel />
+              <SkeletonLines count={2} height={20} />
             </div>
           </div>
-          <div className="home-bento">
-            <section className="surface home-next">
-              <SkeletonLabel />
-              <Skeleton
-                variant="rectangle"
-                width="60%"
-                height={28}
-                radius={8}
-              />
-              <Skeleton
-                variant="rectangle"
-                width="100%"
-                height={120}
-                radius={12}
-              />
-            </section>
-            <section className="surface home-responses">
-              <SkeletonLabel />
-              <Skeleton
-                variant="rectangle"
-                width="100%"
-                height={120}
-                radius={12}
-              />
-            </section>
-            <section className="surface home-work">
-              <SkeletonLabel />
-              <SkeletonLines count={SKELETON_TASK_ROWS} height={48} />
-            </section>
-            <section className="surface home-preparation">
-              <SkeletonLabel />
-              <SkeletonLines count={2} />
-            </section>
-          </div>
+        </div>
+        <div className="home-loading-panel">
+          <SkeletonLabel />
+        </div>
+        <div className="home-loading-rail">
+          {Array.from({ length: SKELETON_RAIL_ITEMS }, (_, index) => (
+            <Skeleton key={index} variant="rectangle" width={28} height={28} radius={8} />
+          ))}
         </div>
       </div>
     </div>
@@ -470,7 +442,7 @@ export function ErrorNotice({
       tone="danger"
       role="alert"
       action={retry && (
-        <Button variant="link" onClick={retry}>
+        <Button variant="outline" size="sm" onClick={retry}>
           {t("다시 불러오기")}
         </Button>
       )}

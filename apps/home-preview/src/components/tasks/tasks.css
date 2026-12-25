@@ -100,6 +100,11 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
+  /* 진한 단추 위에서는 숫자를 뒤집어 또렷하게 보여요. */
+  .tasks-tool-btn.is-active .tasks-filter-count {
+    background: var(--surface);
+    color: var(--text);
+  }
   .tasks-filter-popover {
     z-index: var(--z-control-popup);
     display: flex;
@@ -415,6 +420,20 @@
     font-size: var(--typography-label2-fontSize);
     line-height: var(--typography-label2-lineHeight);
     letter-spacing: var(--typography-label2-letterSpacing);
+  }
+  .task-quick-add-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    min-height: calc(32px * var(--ui-scale, 1));
+    padding-inline: var(--spacing-4);
+  }
+  .task-quick-add-foot [data-slot="button"] {
+    color: var(--text-secondary);
+  }
+  .task-quick-add-close {
+    margin-inline-start: auto;
   }
   .tasks-finished {
     margin-top: var(--spacing-16);

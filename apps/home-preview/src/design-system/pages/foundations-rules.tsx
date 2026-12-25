@@ -1597,7 +1597,7 @@ export function InclusiveDesignPage({ go }: { go?: (route: string) => void }) {
       >
         <div className="dsf-b-grid-2">
           <div className="dsf-b-a11y-tile">
-            <Badge tone="positive">명도 대비 AA · {isDark ? "다크" : "라이트"}</Badge>
+            <Badge>명도 대비 · {isDark ? "다크" : "라이트"}</Badge>
             <div className="dsf-b-contrast-pair">
               <span className="dsf-b-contrast-primary">본문 글자</span>
               <span className="dsf-b-mono">{isDark ? "13.50:1" : "11.79:1"}</span>

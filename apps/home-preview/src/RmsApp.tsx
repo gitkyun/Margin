@@ -110,7 +110,21 @@ function PollRoute() {
   const { pollId } = useParams(),
     { data } = useWorkspace(),
     p = data.polls.find((p) => p.id === pollId);
-  return p && data.researches.some((r) => r.id === p.researchId) ? (
+  if (!p)
+    return (
+      <StatePage
+        icon="clock"
+        title={t("시간 조율을 열 수 없어요")}
+        actions={
+          <Button asChild>
+            <Link to="/r">{t("내 연구로 이동")}</Link>
+          </Button>
+        }
+      >
+        <p>{t("초대받은 계정으로 로그인했는지 확인해 주세요.")}</p>
+      </StatePage>
+    );
+  return data.researches.some((r) => r.id === p.researchId) ? (
     <Shell researchOverride={p.researchId}>
       <PollPage />
     </Shell>

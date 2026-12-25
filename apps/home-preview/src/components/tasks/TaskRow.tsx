@@ -182,7 +182,7 @@ export function TaskRow({
         },
         {
           id: "open",
-          label: t("할 일 수정"),
+          label: t("편집"),
           icon: "edit",
           onSelect: () =>
             navigate(
@@ -282,10 +282,11 @@ export function TaskRow({
                 {high && priorityLook === 2 && (
                   <span className="task-line-bang" aria-hidden="true">!</span>
                 )}
+                {task.title}
+                {/* 깃발은 제목 뒤에 둬서 줄마다 제목 시작선이 같게 합니다(patterns.md §2-2). */}
                 {high && priorityLook === 3 && (
                   <Icon name="flag" variant="fill" size={14} className="task-line-flag" />
                 )}
-                {task.title}
                 {high && priorityLook > 0 && (
                   <span className="sr-only">, {t("우선순위 높음")}</span>
                 )}
@@ -373,6 +374,20 @@ export function FeedbackRow({
         .filter((item) => item.roundId === round.id)
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
     : undefined;
+  // 왼쪽 상태와 같은 말(예: 시작 전)이면 오른쪽에 되풀이하지 않아요.
+  const nextLabel =
+    wide && !response && !feedback.archivedAt
+      ? feedbackNext({
+          feedback,
+          plans: data.plans.filter((plan) => plan.feedbackId === feedback.id),
+          tasks,
+          results: linkedResults.filter((result) => !result.archivedAt),
+          reviewItems: data.reviewItems,
+          rounds: data.rounds,
+          responses: data.responses,
+        })
+      : "";
+  const next = nextLabel === feedbackLabels[feedback.status] ? "" : nextLabel;
   return (
     <Link
       className="task-line task-line-feedback"
@@ -409,20 +424,7 @@ export function FeedbackRow({
           {responseLabels[response.result]}
         </span>
       ) : (
-        wide &&
-        !feedback.archivedAt && (
-          <span className="task-line-badge">
-            {feedbackNext({
-              feedback,
-              plans: [],
-              tasks,
-              results: linkedResults.filter((result) => !result.archivedAt),
-              reviewItems: data.reviewItems,
-              rounds: data.rounds,
-              responses: data.responses,
-            })}
-          </span>
-        )
+        next && <span className="task-line-badge">{next}</span>
       )}
     </Link>
   );
@@ -514,11 +516,24 @@ export function QuickTaskInput({
         input
       )}
       {note && <small className="task-quick-add-note">{note}</small>}
-      {details && (
-        <Button variant="ghost" size="sm" type="button" disabled={busy} onClick={() => setShowDetails(true)}>
-          {t("할 일 세부 정보")}
+      <div className="task-quick-add-foot">
+        {details && (
+          <Button variant="ghost" size="sm" type="button" disabled={busy} onClick={() => setShowDetails(true)}>
+            <Icon name="edit" size={15} />
+            {t("할 일 세부 정보")}
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          size="sm"
+          type="button"
+          className="task-quick-add-close"
+          disabled={busy}
+          onClick={onClose}
+        >
+          {t("취소")}
         </Button>
-      )}
+      </div>
       {details && showDetails && (
         <TaskCreateDialog
           context={details}

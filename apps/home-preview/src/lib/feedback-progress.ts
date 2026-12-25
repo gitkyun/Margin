@@ -172,10 +172,11 @@ export function remainingFeedback(
 export function feedbackNext(input: FeedbackProgressInput): string {
   const review = reviewStep(input).value;
   if (review !== t("요청 전")) return review;
-  if (input.results.length) return t("검토 요청 만들기");
+  // 줄 끝의 회색 글자는 상태예요. 단추처럼 읽히는 ‘추가’·‘만들기’를 쓰지 않아요.
+  if (input.results.length) return t("검토 요청 전");
   const open = input.tasks.filter((task) => task.status !== "done").length;
   if (open) return t("남은 할 일 {count}개", { count: open });
   if (input.tasks.length || input.feedback.status === "recorded")
-    return t("수정 결과 추가");
-  return t("할 일 추가");
+    return t("수정 결과 작성 전");
+  return t("시작 전");
 }

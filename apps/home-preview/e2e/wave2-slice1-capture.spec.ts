@@ -131,7 +131,7 @@ test.describe("Wave 2 Slice 1 — 글·자료 다중 수집 경험", () => {
     });
     await expect(dupDialog).toBeVisible();
     await dupDialog
-      .getByRole("button", { name: "새 버전(v2)으로 올리기" })
+      .getByRole("button", { name: "새 버전으로 올리기" })
       .click();
     await expect(dupDialog).toBeHidden();
     await expect(

@@ -12,6 +12,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
+import { requestedResultItems } from "@/lib/results-section";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/experience";
 import { Checkbox } from "@montage-ui/core";
@@ -79,12 +80,15 @@ export function ReviewComposeDialog(props: ReviewComposeProps) {
   const results = data.results.filter(
     (r) => r.researchId === props.researchId && !r.archivedAt,
   );
+  // 목록의 '요청 전' 개수와 같은 기준으로 세요. 이미 요청에 담긴 결과까지 세면 한 화면에서 0개와 2개가 부딪혀요.
+  const sent = new Set(requestedResultItems(data).map((item) => item.resultId));
   const picked = results.some((r) => props.initialResultIds?.includes(r.id));
   if (revision || picked) return <RevisionDialog {...props} />;
   return (
     <ManuscriptDialog
       {...props}
       resultCount={results.length}
+      newResultCount={results.filter((r) => !sent.has(r.id)).length}
       onRevision={() => setRevision(true)}
     />
   );
@@ -365,7 +369,10 @@ function RevisionDialog({
                         | HTMLTextAreaElement
                         | HTMLSelectElement
                       >,
-                    ) => setTitle(e.target.value)}
+                    ) => {
+                      setTitle(e.target.value);
+                      setError("");
+                    }}
                     placeholder={t("예: 선행연구 표와 연구 질문 수정 결과")}
                   />
                 </Field>
@@ -384,7 +391,10 @@ function RevisionDialog({
                     <Choice
                       label={t("검토할 교수")}
                       value={email}
-                      onChange={setEmail}
+                      onChange={(value) => {
+                        setEmail(value);
+                        setError("");
+                      }}
                       options={professors.map((p) => ({ value: p, label: p }))}
                     />
                   )}
@@ -401,7 +411,10 @@ function RevisionDialog({
                           | HTMLTextAreaElement
                           | HTMLSelectElement
                         >,
-                      ) => setEmail(e.target.value)}
+                      ) => {
+                        setEmail(e.target.value);
+                        setError("");
+                      }}
                       placeholder="professor@example.com"
                     />
                   )}
@@ -438,13 +451,14 @@ function RevisionDialog({
                           <Checkbox
                             id={`${choiceId}-revision-${result.id}`}
                             checked={selected.includes(result.id)}
-                            onCheckedChange={(checked: boolean) =>
+                            onCheckedChange={(checked: boolean) => {
+                              setError("");
                               setSelected((current) =>
                                 checked
                                   ? [...current, result.id]
                                   : current.filter((id) => id !== result.id),
-                              )
-                            }
+                              );
+                            }}
                           />
                           <span>
                             <strong>{result.title}</strong>
@@ -566,7 +580,7 @@ function RevisionDialog({
                           <span>
                             <strong>{version.fileName}</strong>
                             <small>
-                              v{version.number} · {result.location}
+                              {t("버전 {number}", { number: version.number })} · {result.location}
                             </small>
                           </span>
                           <Icon name="chevron-down" size={16} />
@@ -685,11 +699,11 @@ function RevisionDialog({
                     setError("");
                   }}
                 >
-                  {t("돌아가서 수정")}
+                  {t("이전")}
                 </Button>
                 <Button disabled={busy} onClick={submit}>
-                  {busy ? t("링크 만드는 중") : t("검토 링크 만들기")}
                   <Icon name="link" size={16} />
+                  {busy ? t("링크 만드는 중") : t("검토 링크 만들기")}
                 </Button>
               </DialogFooter>
             </>
@@ -697,7 +711,7 @@ function RevisionDialog({
         </DialogContent>
       </Dialog>
       <Dialog open={discardOpen} onOpenChange={setDiscardOpen}>
-        <DialogContent className="student-dialog">
+        <DialogContent className="student-dialog" showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("검토 요청 작성을 닫을까요?")}</DialogTitle>
             <DialogDescription>

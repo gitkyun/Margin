@@ -312,7 +312,7 @@ export function MaterialsPanel({
                   <Icon name="plus" size={18} />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent align="start">
                 {canUpload && (
                   <>
                     <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
@@ -544,7 +544,7 @@ function rowMeta(row: DocRow): string {
   const { externalUrl, type, work } = row.material;
   if (type === "reference" && work) return referenceLine(work.cslJson);
   if (externalUrl) return domainOf(externalUrl);
-  return row.latest && row.latest.number > 1 ? `v${row.latest.number}` : "";
+  return row.latest && row.latest.number > 1 ? t("버전 {number}", { number: row.latest.number }) : "";
 }
 
 /** 훑어보기(06 §5): 글은 읽기 전용 본문, PDF는 작은 보기(쪽 넘기기), 링크는 주소. */
@@ -639,7 +639,7 @@ function Peek({
         ? [t("링크"), domainOf(link)]
         : [
             row.material.type === "reference" ? t("참고문헌") : materialTypeLabel(row.material.type),
-            latest ? `v${latest.number}` : t("파일 없음"),
+            latest ? t("버전 {number}", { number: latest.number }) : t("파일 없음"),
             sinceLabel(row.updatedAt),
           ];
 

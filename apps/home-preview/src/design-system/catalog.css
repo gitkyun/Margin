@@ -39,17 +39,18 @@
     color: var(--semantic-static-white);
   }
 
+  /* 이 구역의 바탕은 밝기를 따라 바뀌므로 글자도 밝기를 따르는 색을 씁니다. */
   .dsx-topbar[data-over-light] {
-    color: var(--atomic-coolNeutral-5);
+    color: var(--text);
   }
 
   .dsx-topbar[data-over-light] .dsx-tabs a[aria-current="page"] {
-    background: rgba(var(--semantic-static-black-rgb), var(--opacity-8));
+    background: var(--semantic-surface-neutral-strong);
   }
 
   .dsx-topbar[data-over-light] .dsx-tabs a:hover,
   .dsx-topbar[data-over-light] .dsx-icon-btn:hover {
-    background: rgba(var(--semantic-static-black-rgb), var(--opacity-8));
+    background: var(--hover-fill);
   }
 
   .dsx-topbar-track {

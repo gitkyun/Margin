@@ -75,6 +75,10 @@
     letter-spacing: var(--typography-label1-letterSpacing);
     line-height: var(--typography-label1-lineHeight);
   }
+  .hm-stage-name > svg {
+    flex: none;
+    align-self: center;
+  }
   .hm-stage-name > small {
     flex: none;
     color: var(--text-tertiary);

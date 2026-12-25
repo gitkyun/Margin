@@ -26,7 +26,7 @@ import { MockShell, PanelHead } from "./shell";
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const MEETING_DATE = new Date(2026, 10, 28);
-const FLOW = ["문헌 검토", "연구 설계", "자료 수집", "분석", "논문 작성"];
+const FLOW = ["주제 정의", "선행연구", "연구 설계", "자료 수집과 분석", "집필", "최종 수정과 제출"];
 
 function useChecks(initial: boolean[]) {
   const [checks, setChecks] = useState(initial);
@@ -88,7 +88,7 @@ export function HomeMock() {
     ["6-3", "왜 이 세 기준인지 한 문장으로 설명할 수 있어야 해요.", false],
   ];
   const taskRows: [string, string, ReactNode][] = [
-    ["비교 기준을 세 개로 줄인 이유 한 문장 쓰기", "카톡 피드백 · 6-3", <Badge key="a" tone="cautionary">오늘</Badge>],
+    ["비교 기준을 세 개로 줄인 이유 한 문장 쓰기", "카톡 피드백 · 6-3", <Badge key="a" tone="active">오늘</Badge>],
     ["2장 표에 빠진 출처 확인하기", "한글 파일 · 표 2-1", "미팅 전"],
     ["참여자 모집 문구 초안 쓰기", "제6차 미팅", "11월 30일"],
   ];
@@ -274,8 +274,7 @@ export function MeetingMock() {
           onSelect={() => {}}
           steps={[
             { key: "prep", label: "준비", state: "done" },
-            { key: "meet", label: "미팅", state: "current" },
-            { key: "record", label: "기록", state: "upcoming" },
+            { key: "record", label: "기록", state: "current" },
             { key: "wrap", label: "정리", state: "upcoming" },
           ]}
         />
@@ -604,7 +603,7 @@ export function ProfessorMock() {
           <Avatar me name="김학생" size={24} />
           김학생이 보낸 원고 · 11월 26일
         </span>
-        <span className="mk-prof-note">가입하지 않아도 읽고 답할 수 있어요</span>
+        <span className="mk-prof-note">로그인하면 바로 읽고 답할 수 있어요</span>
       </header>
       <main className="mk-prof-main">
         <p className="mk-overline">대학원생 연구 기록 경험 · 제7차 논문 지도 전</p>
@@ -618,7 +617,7 @@ export function ProfessorMock() {
                 <p>비교 기준이 너무 많아요. 셋으로 줄여 보세요.</p>
                 <small>→ 2.3에서 방법·참여 맥락·자료의 세부 수준 셋으로 줄였어요.</small>
               </div>
-              <Badge tone="positive">반영</Badge>
+              <Badge>반영</Badge>
             </li>
             <li data-done>
               <span className="mk-no">6-2</span>
@@ -626,7 +625,7 @@ export function ProfessorMock() {
                 <p>표 2-1에 출처를 다 달아 주세요.</p>
                 <small>→ 12개 행에 출처를 달았어요.</small>
               </div>
-              <Badge tone="positive">반영</Badge>
+              <Badge>반영</Badge>
             </li>
             <li>
               <span className="mk-no">6-3</span>

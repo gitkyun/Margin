@@ -10,7 +10,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SHELL_MENUS } from "@/components/shell/shell-menus";
 import { PageHeader } from "@/components/common";
 import { MaterialHeader } from "@/pages/docs/MaterialView";
@@ -28,7 +28,13 @@ import { Popover } from "radix-ui";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TASKS_WEEK_KEY, readWeekStripOpen } from "@/pages/tasks/TasksHome";
-import type { Material } from "@/lib/domain";
+import type { Material, MaterialVersion } from "@/lib/domain";
+
+// 머리 단추만 봅니다. 서지 찾기는 작업 공간이 있어야 그려져 비워 둡니다.
+vi.mock("@/components/materials/ReferenceLookup", async (original) => ({
+  ...(await original<object>()),
+  PdfBibliography: () => null,
+}));
 
 const read = (path: string) => readFileSync(resolve(__dirname, path), "utf8");
 
@@ -54,7 +60,7 @@ describe("QA-12 메뉴 이름 = 화면 제목", () => {
 });
 
 describe("QA-13 공개 문구에 상단 보내기 버튼이 없다", () => {
-  it("사용 안내·온보딩 미리보기·상단 바 설명이 지금 입구(미팅 목록 › 검토 요청 만들기)를 말한다", () => {
+  it("사용 안내·온보딩 미리보기·상단 바 설명이 지금 입구(미팅 목록 아래 › 검토 요청)를 말한다", () => {
     const sources = [
       read("PublicPages.tsx"),
       read("../components/onboarding/HomePreview.tsx"),
@@ -65,7 +71,13 @@ describe("QA-13 공개 문구에 상단 보내기 버튼이 없다", () => {
       expect(source).not.toMatch(/상단의? \[?교수님께 보내기/);
       expect(source).not.toContain("ob-topbar-review");
     }
-    expect(read("PublicPages.tsx")).toContain("[검토 요청 만들기]");
+    // 사용 안내는 단추 이름을 화면에 있는 그대로 적는다(미팅 목록 맨 아래의 [검토 요청]).
+    expect(read("PublicPages.tsx")).toContain(
+      'button: t("검토 요청"), text: t("미팅 목록 아래에서',
+    );
+    expect(read("../components/meetings/RecordList.tsx")).toContain(
+      '{t("검토 요청")}',
+    );
   });
 });
 
@@ -161,18 +173,26 @@ describe("QA-51 바닥 줄 제거", () => {
 });
 
 describe("QA-14 머리 동작 1+1, 나머지는 ⋯", () => {
-  it("자료 보기 머리는 [새 버전 올리기]와 ⋯만 두고, ⋯를 누르면 메뉴가 열린다", () => {
+  it("자료 보기 머리는 [새 버전 올리기]와 ⋯만 두고, ⋯를 누르면 메뉴가 열린다. 올린 파일이 없으면 ⋯만 둔다", () => {
     const material = {
       id: "m1",
       researchId: "r1",
       title: "비교표",
       type: "paper",
     } as unknown as Material;
-    render(
+    const version = {
+      id: "v1",
+      materialId: "m1",
+      number: 1,
+      fileName: "비교표.pdf",
+      createdAt: "2026-12-01T00:00:00Z",
+    } as unknown as MaterialVersion;
+    const head = (versions: MaterialVersion[]) => (
       <MaterialHeader
         material={material}
         typeLabel="논문"
-        versions={[]}
+        versions={versions}
+        selected={versions[0]}
         onVersion={() => {}}
         onUpload={() => {}}
         onDownload={() => {}}
@@ -181,13 +201,18 @@ describe("QA-14 머리 동작 1+1, 나머지는 ⋯", () => {
         archived={false}
         onArchive={() => {}}
         info={<p>정보 내용</p>}
-      />,
+      />
     );
-    const header = document.querySelector(".material-head-actions")!;
-    const buttons = [...header.querySelectorAll("button")].map(
-      (button) => button.getAttribute("aria-label") ?? button.textContent,
-    );
-    expect(buttons).toEqual(["새 버전 올리기", "자료 메뉴"]);
+    const buttons = () =>
+      [
+        ...document
+          .querySelector(".material-head-actions")!
+          .querySelectorAll("button"),
+      ].map((button) => button.getAttribute("aria-label") ?? button.textContent);
+    const view = render(head([]));
+    expect(buttons()).toEqual(["자료 메뉴"]);
+    view.rerender(head([version]));
+    expect(buttons()).toEqual(["새 버전 올리기", "자료 메뉴"]);
     const more = screen.getByRole("button", { name: "자료 메뉴" });
     fireEvent.pointerDown(more, { button: 0, pointerType: "mouse" });
     fireEvent.click(more);
