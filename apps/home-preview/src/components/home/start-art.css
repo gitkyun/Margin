@@ -1,0 +1,90 @@
+@layer margin {
+  /* 시작 카드 그림: 목소리 파형 · 받은 말풍선 · 보낼 원고. 흰 종이에 파랑 하나만 얹습니다. */
+  .start-art {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 8rem;
+    height: 5.5rem;
+  }
+  .start-art-voice {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 3.5rem;
+    padding: var(--spacing-12) var(--spacing-16) var(--spacing-12)
+      var(--spacing-12);
+    border-radius: var(--radius-16);
+    background: var(--segment-selected-fill);
+    box-shadow: var(--shadow-paper);
+  }
+  .start-art-voice > span {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--spacing-32);
+    height: var(--spacing-32);
+    margin-inline-end: var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .start-art-voice > i {
+    flex: none;
+    width: 3px;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--text) 18%, transparent);
+  }
+  .start-art-voice > i:nth-of-type(-n + 7) {
+    background: var(--brand);
+  }
+  .start-art-talk {
+    position: relative;
+    display: block;
+    width: 9rem;
+    height: 4.5rem;
+  }
+  .start-art-talk > span {
+    position: absolute;
+    display: grid;
+    align-content: center;
+    gap: var(--spacing-6);
+    padding-inline: var(--spacing-14);
+  }
+  .start-art-talk > span:first-child {
+    top: 0;
+    left: 0;
+    width: 6.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-4) var(--radius-16) var(--radius-16)
+      var(--radius-16);
+    background: var(--segment-selected-fill);
+    box-shadow: var(--shadow-paper);
+  }
+  .start-art-talk > span:last-child {
+    right: 0;
+    bottom: 0;
+    width: 4.75rem;
+    height: 2rem;
+    border: 2px solid var(--semantic-surface-neutral-secondary);
+    border-radius: var(--radius-16) var(--radius-4) var(--radius-16)
+      var(--radius-16);
+    background: var(--brand);
+  }
+  .start-art-talk i {
+    display: block;
+    height: var(--spacing-4);
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--text) 18%, transparent);
+  }
+  .start-art-talk > span:first-child > i:last-child {
+    width: 64%;
+  }
+  .start-art-talk > span:last-child > i {
+    background: color-mix(
+      in srgb,
+      var(--semantic-static-white) 80%,
+      transparent
+    );
+  }
+}

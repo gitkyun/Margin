@@ -222,7 +222,13 @@ export function TaskRow({
   if (source && !sourceAside)
     metaItems.push(
       <span key="source" className="task-line-source">
-        <Icon name={sourceIcon ?? (task.reviewRef ? "send" : "message")} size={14} />
+        <Icon
+          name={
+            sourceIcon ??
+            (task.reviewRef ? "send" : source === t("직접 추가") ? "edit" : "message")
+          }
+          size={14}
+        />
         <span>{source}</span>
       </span>,
     );

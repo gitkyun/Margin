@@ -247,7 +247,8 @@
     .margin-panel .panel-toolbar .panel-head[data-sub] > h2 + :not(.panel-head-add) {
       margin-inline-end: 0px;
     }
-    .margin-panel .assistant-panel-head-row > .assistant-panel-actions {
+    /* 도우미 창은 제목 바로 뒤가 창 조절이라, 위의 '제목 옆 동작' 여백을 여기서 되돌립니다. */
+    .margin-panel .assistant-panel-head-row.panel-head > .assistant-panel-actions {
       margin-inline: auto 0px;
     }
   }
@@ -351,7 +352,7 @@
   }
   .paper-fan-badge {
     position: absolute;
-    right: calc(28px * var(--ui-scale, 1));
+    right: calc(14px * var(--ui-scale, 1));
     bottom: calc(-6px * var(--ui-scale, 1));
     display: grid;
     place-items: center;

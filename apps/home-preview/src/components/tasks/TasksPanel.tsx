@@ -27,7 +27,7 @@ type PanelTab = "all" | "tasks" | "feedback";
 
 /**
  * 할 일 창(IA v2 P2, 시안 A). 머리 아래 밑줄 탭(모두·할 일·피드백, 숫자 없음),
- * 기한 묶음과 피드백, 하단 고정 '할 일 전체 보기 ↗'를 둡니다.
+ * 기한 묶음과 피드백, 하단 고정 '할 일 전체 보기'를 둡니다.
  */
 export function TasksPanel({
   researchId,
@@ -268,7 +268,6 @@ export function TasksPanel({
           ) : (
             <span>{t("할 일 전체 보기")}</span>
           )}
-          <Icon name="chevron-right" size={16} />
         </Link>
       </footer>
     </section>

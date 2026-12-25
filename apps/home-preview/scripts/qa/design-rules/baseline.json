@@ -209,7 +209,6 @@
   {"rule":"S-IMPORT-01","file":"src/design-system/pages/patterns.tsx","value":"@montage-ui/core › Checkbox","count":1},
   {"rule":"S-IMPORT-01","file":"src/lib/theme.tsx","value":"@montage-ui/core › ThemeProvider","count":1},
   {"rule":"S-IMPORT-01","file":"src/lib/theme.tsx","value":"@montage-ui/core › useThemeControl","count":1},
-  {"rule":"S-IMPORT-01","file":"src/pages/HomePage.tsx","value":"@montage-ui/core › Checkbox","count":1},
   {"rule":"S-IMPORT-01","file":"src/pages/PlanningPage.tsx","value":"@montage-ui/core › Checkbox","count":1},
   {"rule":"S-IMPORT-01","file":"src/pages/PublicPages.tsx","value":"@montage-ui/core › RadioGroup","count":1},
   {"rule":"S-IMPORT-01","file":"src/pages/PublicPages.tsx","value":"@montage-ui/core › RadioGroupItem","count":1},

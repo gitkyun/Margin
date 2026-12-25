@@ -13,6 +13,8 @@ export type SidePanelTab =
 
 const OPEN_KEY = "margin-panel-open";
 const TAB_KEY = "margin-panel-tab";
+/** 기억한 탭이 없을 때 여는 도구 */
+const FIRST_TAB: SidePanelTab = "assistant";
 const TABS: readonly PermanentSidePanelTab[] = [
   "assistant",
   "tasks",
@@ -78,7 +80,7 @@ function write(key: string, value: string): void {
 
 /**
  * 처음 열 탭. 1200px 미만이면 늘 닫힘. 그 이상이면 기억한 열림, 기억이 없으면 1440px 이상일 때 열림.
- * 탭은 마지막 탭, 없으면 할 일.
+ * 탭은 마지막 탭, 없으면 연구 도우미(할 일은 홈과 미팅 준비가 이미 보여 줘요).
  */
 export function initialPanelTab(width: number): SidePanelTab | null {
   if (width < PUSH_MIN_WIDTH) return null;
@@ -89,7 +91,7 @@ export function initialPanelTab(width: number): SidePanelTab | null {
   const tab = read(TAB_KEY);
   return (TABS as readonly string[]).includes(tab ?? "")
     ? (tab as SidePanelTab)
-    : "tasks";
+    : FIRST_TAB;
 }
 
 /** 1200px 이상에서만 열림과 마지막 상시 탭을 남깁니다(문맥형 translate 탭은 덮어쓰지 않음). */
@@ -136,12 +138,12 @@ export function withoutPanelRequest(search: string): string {
   return query ? `?${query}` : "";
 }
 
-/** 접었다 다시 펼 때 열 탭: 마지막으로 연 탭, 없으면 할 일 */
+/** 접었다 다시 펼 때 열 탭: 마지막으로 연 탭, 없으면 연구 도우미 */
 export function lastPanelTab(): SidePanelTab {
   const tab = read(TAB_KEY);
   return (TABS as readonly string[]).includes(tab ?? "")
     ? (tab as SidePanelTab)
-    : "tasks";
+    : FIRST_TAB;
 }
 
 /**

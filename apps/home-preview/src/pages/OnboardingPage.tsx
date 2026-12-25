@@ -628,6 +628,8 @@ export function OnboardingPage() {
             name={name}
             description={description}
             phaseTitle={phaseTitle}
+            phaseNumber={phaseIndex === null ? 0 : phaseIndex + 1}
+            phaseTotal={phaseTitles.length}
             meeting={previewMeeting}
             leadLabel={
               previewMeeting !== undefined

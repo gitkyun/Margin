@@ -145,7 +145,7 @@ describe("QA-10·17 홈 다음 미팅 카드", () => {
     const css = read("home/home.css");
     expect(css).not.toContain("color-mix");
     expect(css).toMatch(
-      /\.hm-date-tile \{[^}]*56px[^}]*64px[^}]*--line/s,
+      /\.hm-date-tile \{[^}]*3\.5rem[^}]*4rem[^}]*--line/s,
     );
     expect(css).toMatch(/\.hm-meeting-title \{[^}]*title3-fontSize/s);
   });

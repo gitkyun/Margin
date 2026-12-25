@@ -17,12 +17,11 @@
     flex-direction: column;
     justify-content: space-between;
     min-height: 0;
-    padding-block-end: var(--spacing-20);
+    padding: 0 var(--spacing-20) var(--spacing-20);
   }
   .assistant-side-loading > .assistant-side-loading-composer {
     flex: none;
     height: calc(148px * var(--ui-scale, 1));
-    margin-inline: var(--spacing-4);
   }
   /*
    * 창은 평면 흰색이고, 그림자는 입력창에만 있습니다(2026-12-24 사용자 지시).

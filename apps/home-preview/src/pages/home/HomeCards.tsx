@@ -2,7 +2,13 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
-import { formatDate, kstDateKey, recordBase, type Task } from "@/lib/domain";
+import {
+  formatDate,
+  kstDateKey,
+  recordBase,
+  responseLabelsFor,
+  type Task,
+} from "@/lib/domain";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
 import { useTaskCompletion } from "@/lib/use-task-completion";
@@ -13,13 +19,26 @@ import {
   myRemainingTasks,
   taskSource,
 } from "@/lib/task-groups";
-import { reviewNotifications, notificationHref, type ReviewNotification } from "@/lib/notifications";
+import {
+  reviewNotifications,
+  notificationHref,
+  type ReviewNotification,
+} from "@/lib/notifications";
 import { seoulToday } from "@/lib/home-meeting";
 import { Icon } from "@/components/icons";
-import { homeTasks, sentReviews, homeReply, type SentItem } from "@/lib/home-brief";
+import { FileGlyph } from "@/components/FileGlyph";
+import {
+  homeReply,
+  homeTasks,
+  sentAnswer,
+  sentReviews,
+  type SentAnswer,
+  type SentItem,
+} from "@/lib/home-brief";
 import { part } from "@/parts/store";
+import { Blank } from "./NextMeetingCard";
 
-/** 홈 아래 카드에 보이는 줄 수(프레임: 할 일 3 · 보낸 것 4) */
+/** 홈 아래 카드에 보이는 줄 수(휴대폰 할 일 3 · 보낸 것 4) */
 const TASK_MAX = 3;
 const SENT_MAX = 4;
 
@@ -67,26 +86,19 @@ export function HomeTasksCard({
   const today = seoulToday();
   const collaborative = isCollaborative(data.members, researchId);
   const remaining = myRemainingTasks(data, researchId, user.id);
-  const carrying = remaining.filter((task) =>
-    carryIds.includes(task.id),
-  ).length;
+  // 넓은 화면은 가져갈 일을 바로 위 '가져갈 것'에 이미 보여 줘 여기서는 뺍니다. 휴대폰 홈은 한 목록에 같이 둡니다.
+  const others = homeTasks(remaining, mobile ? [] : carryIds);
+  const carried = remaining.length - others.length;
   // 방금 끝낸 줄은 되돌리기 동안 그대로 둡니다. 숫자는 남은 것만 셉니다.
-  const pool = [
-    ...remaining,
-    ...data.tasks.filter(
-      (task) =>
-        task.researchId === researchId &&
-        !task.archivedAt &&
-        task.status === "done" &&
-        (completion.held.has(task.id) || completion.recent.has(task.id)),
-    ),
-  ];
-  // 넓은 화면은 가져갈 일을 '가져갈 것' 칸에 따로 보여 줘 여기서는 뺍니다. 휴대폰 홈은 한 목록에 같이 둡니다.
-  // 부분 시안 home-tasks(넓은 화면): 가져갈 일도 함께 보여 카드가 비지 않게 합니다. 3은 다섯 줄까지.
-  const look = mobile ? 0 : part("home-tasks");
-  const tasks = homeTasks(pool, mobile || look ? [] : carryIds);
-  const shown = look === 3 ? 5 : TASK_MAX;
-  const late = remaining.filter((task) => !!task.dueDate && task.dueDate < today).length;
+  const justDone = data.tasks.filter(
+    (task) =>
+      task.researchId === researchId &&
+      !task.archivedAt &&
+      task.status === "done" &&
+      (completion.held.has(task.id) || completion.recent.has(task.id)),
+  );
+  const tasks = homeTasks([...remaining, ...justDone], mobile ? [] : carryIds);
+  const shown = !mobile && part("home-tasks") === 3 ? 5 : TASK_MAX;
   const feedback = data.feedback.filter(
     (item) => item.researchId === researchId,
   );
@@ -124,52 +136,25 @@ export function HomeTasksCard({
     <section
       className="hm-card workspace-paper hm-mini"
       aria-labelledby="hm-tasks-heading"
-      data-look={look || undefined}
     >
-      <div className="hm-mini-top">
-        <div className="hm-mini-head">
-          {/* 휴대폰은 시안 M1대로 제목에 수를 붙이고, PC는 제목 아래 한 줄로 가져갈 일까지 나눠 셉니다. */}
-          <h2 id="hm-tasks-heading">
-            {mobile ? (
-              <>
-                {t("남은 할 일")}{" "}
-                <span className="hm-mini-count">{remaining.length}</span>
-              </>
-            ) : (
-              t("할 일")
-            )}
-          </h2>
-          <Link
-            className="hm-more"
-            to={`${base}/tasks${collaborative ? "?assignee=me" : ""}`}
-          >
-            {t("모두 보기")}
-            <Icon name="chevron-right" size={14} />
-          </Link>
-        </div>
-        {look === 2 ? (
-          <p className="hm-task-stats">
-            <span>
-              <strong>{remaining.length}</strong>
-              {t("남은 할 일")}
-            </span>
-            {late > 0 && (
-              <span data-tone="late">
-                <strong>{late}</strong>
-                {t("기한 지남")}
-              </span>
-            )}
-          </p>
-        ) : !mobile && look !== 1 && (
-          <p className="hm-mini-sub">
-            {carrying
-              ? t("남은 할 일 {count}개 중 {carry}개는 미팅에 포함돼요.", {
-                  count: remaining.length,
-                  carry: carrying,
-                })
-              : t("내 할 일 {count}개", { count: remaining.length })}
-          </p>
-        )}
+      <div className="hm-mini-head">
+        {/* 가져갈 것에 든 할 일이 있으면 겹치지 않는 나머지라는 뜻을 제목이 말해요. */}
+        <h2 id="hm-tasks-heading">
+          {mobile ? t("남은 할 일") : carried ? t("그 밖의 할 일") : t("할 일")}
+          {(mobile || others.length > 0) && (
+            <>
+              {" "}
+              <span className="hm-mini-count">{others.length}</span>
+            </>
+          )}
+        </h2>
+        <Link
+          className="hm-more"
+          to={`${base}/tasks${collaborative ? "?assignee=me" : ""}`}
+        >
+          {t("모두 보기")}
+          {mobile && <Icon name="chevron-right" size={14} />}
+        </Link>
       </div>
       {tasks.length ? (
         <div className="hm-mini-list">
@@ -184,9 +169,15 @@ export function HomeTasksCard({
             />
           ))}
         </div>
-      ) : remaining.length === 0 ? (
+      ) : mobile ? (
         <p className="hm-empty">{t("남은 할 일이 없어요.")}</p>
-      ) : null}
+      ) : (
+        <Blank icon="check-circle">
+          {carried
+            ? t("남은 할 일은 모두 가져갈 것에 있어요.")
+            : t("남은 할 일이 없어요.")}
+        </Blank>
+      )}
       {adding ? (
         <QuickTaskInput
           onAdd={addTask}
@@ -217,80 +208,119 @@ function HomeSentCard({ researchId }: { researchId: string }) {
   const { data, user } = useWorkspace();
   const base = `/r/${researchId}`;
   const events = reviewNotifications(data, user, researchId);
-  const unread = events.filter((event) => !event.readAt);
-  const all = sentReviews(data, researchId, user.id, unread);
-  // 부분 시안 home-sent: 1 답이 온 것만 · 2 상태를 앞에 · 3 날짜·차수·상태 열
-  const look = part("home-sent");
-  const sent = look === 1 ? all.filter((item) => item.state !== "waiting") : all;
+  const sent = sentReviews(
+    data,
+    researchId,
+    user.id,
+    events.filter((event) => !event.readAt),
+  );
 
   return (
     <section
       className="hm-card workspace-paper hm-mini"
       aria-labelledby="hm-sent-heading"
-      data-look={look || undefined}
     >
       <div className="hm-mini-head">
         <h2 id="hm-sent-heading">{t("교수님께 보낸 것")}</h2>
-        <Link className="hm-more" to={`${base}/meetings?type=review`}>
-          {t("모두 보기")}
-          <Icon name="chevron-right" size={14} />
-        </Link>
+        {sent.length > 0 && (
+          <Link className="hm-more" to={`${base}/meetings?type=review`}>
+            {t("모두 보기")}
+          </Link>
+        )}
       </div>
       {sent.length ? (
         <ul className="hm-sent">
           {sent.slice(0, SENT_MAX).map((item) => (
-            <SentRow key={item.request.id} item={item} reply={homeReply(item, events)} columns={look === 3} />
+            <SentRow
+              key={item.request.id}
+              item={item}
+              answer={sentAnswer(data, item.request)}
+              reply={homeReply(item, events)}
+              fileName={
+                data.rounds.find(
+                  (round) =>
+                    round.requestId === item.request.id && round.fileName,
+                )?.fileName
+              }
+            />
           ))}
         </ul>
       ) : (
-        <p className="hm-empty">
-          {look === 1 && all.length
-            ? t("보낸 것에 아직 답이 없어요.")
-            : t("아직 교수님께 보낸 검토 요청이 없어요.")}
-        </p>
+        <Blank icon="send">{t("아직 교수님께 보낸 검토 요청이 없어요.")}</Blank>
       )}
     </section>
   );
 }
 
-function SentRow({ item, reply, columns = false }: { item: SentItem; reply?: ReviewNotification; columns?: boolean }) {
-  const sentOn = formatDate(kstDateKey(item.sentAt), {
-    month: "long",
-    day: "numeric",
-  });
-  const meta = reply?.page
-    ? t("{number}차 검토 · {page}쪽", { number: item.round, page: reply.page })
-    : reply || item.state !== "waiting"
-      ? t("{number}차 검토", { number: item.round })
-      : t("{date} 보냄", { date: sentOn });
-  // 줄마다 같던 파일 그림과 그 위 점·체크는 걷었어요. 상태는 오른쪽 글자 하나가 알려요.
+/** 보낸 것 한 건: 파일 그림 · 제목 · 보낸 날 · 결과, 그 아래 교수님이 남긴 말을 말풍선으로 */
+function SentRow({
+  item,
+  answer,
+  reply,
+  fileName,
+}: {
+  item: SentItem;
+  answer?: SentAnswer;
+  reply?: ReviewNotification;
+  fileName?: string;
+}) {
   return (
-    <li data-state={item.state}>
-      <Link className="hm-sent-row" to={reply ? notificationHref(reply) : `/reviews/${item.request.id}`}>
-        {columns ? (
-          <>
-            <span className="hm-sent-copy">
-              <strong title={item.request.title}>{item.request.title}</strong>
+    <li data-state={item.result}>
+      <Link
+        className="hm-sent-row"
+        to={reply ? notificationHref(reply) : `/reviews/${item.request.id}`}
+      >
+        <span className="hm-sent-glyph">
+          <FileGlyph
+            fileName={fileName}
+            kind={fileName ? undefined : "writing"}
+          />
+          {item.replies > 0 && (
+            <span className="hm-sent-dot">
+              <span className="sr-only">
+                {t("읽지 않은 의견 {count}개", { count: item.replies })}
+              </span>
             </span>
-            <span className="hm-sent-col">{sentOn}</span>
-            <span className="hm-sent-col">{t("{number}차", { number: item.round })}</span>
-          </>
-        ) : (
-          <span className="hm-sent-copy">
-            <strong title={item.request.title}>{item.request.title}</strong>
-            <small>{meta}</small>
+          )}
+        </span>
+        <span className="hm-sent-copy">
+          <strong title={item.request.title}>{item.request.title}</strong>
+          <small>
+            {t("{date} 보냄", { date: shortDay(item.sentAt) })}
+            {item.round > 1 && ` · ${t("{number}차", { number: item.round })}`}
+          </small>
+        </span>
+        <span
+          className="hm-row-end"
+          data-tone={item.result === "changes" ? "again" : undefined}
+        >
+          {resultLabel(item)}
+        </span>
+        {answer && (
+          <span className="hm-sent-answer">
+            <span>{answer.text}</span>
+            <small>
+              {t("교수님")} · {shortDay(answer.at)}
+            </small>
           </span>
         )}
-        <SentBadge item={item} />
       </Link>
     </li>
   );
 }
 
-/**
- * 보낸 검토의 지금 상태를 짧게. 첫 원고의 1차 응답만 ‘원고 확인 / 수정 의견 있음’이고
- * 그 밖에는 ‘확인함 / 추가 수정’입니다(responseLabelsFor와 같은 기준).
- */
+const shortDay = (at: string) =>
+  formatDate(kstDateKey(at), { month: "long", day: "numeric" });
+
+/** 검토 결과 글자. 첫 원고의 1차만 ‘원고 확인 / 수정 의견 있음’입니다(responseLabelsFor와 같은 기준). */
+function resultLabel(item: SentItem): string {
+  const labels = responseLabelsFor(item.request, item.round);
+  if (item.result === "changes") return labels.changes_requested;
+  if (item.result === "confirmed") return labels.confirmed;
+  return item.result === "partial" ? t("일부 검토함") : t("검토 전");
+}
+
+/** 휴대폰 홈의 짧은 상태: 안 본 답장이 있으면 답장 수, 없으면 검토 결과 */
 export function sentStatusLabel(item: SentItem): string {
   const manuscript = !!item.request.firstManuscript && item.round === 1;
   switch (item.state) {
@@ -305,22 +335,4 @@ export function sentStatusLabel(item: SentItem): string {
     default:
       return t("검토 전");
   }
-}
-
-const SENT_TONE = {
-  reply: "brand",
-  changes: "warning",
-  confirmed: "success",
-} as const;
-
-/** 상태 글자. 답장·수정 의견·확인만 색 글자로, 나머지는 옅은 글자로 둬요(채운 알약 없이). */
-export function SentBadge({ item }: { item: SentItem }) {
-  return (
-    <span
-      className="hm-sent-state"
-      data-tone={SENT_TONE[item.state as keyof typeof SENT_TONE]}
-    >
-      {sentStatusLabel(item)}
-    </span>
-  );
 }

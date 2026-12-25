@@ -1,9 +1,16 @@
 import { t } from "@/lib/i18n";
 import { formatClock } from "@/lib/time-format";
 import { useRef } from "react";
-import { BrandMark, BrandWordmark } from "@/components/brand/Brand";
+import {
+  AssistantMascot,
+  BrandMark,
+  BrandWordmark,
+} from "@/components/brand/Brand";
+import { StartArt } from "@/components/home/StartArt";
+import { FileGlyph } from "@/components/FileGlyph";
 import { useZoomInto } from "@/lib/use-zoom-into";
 import { Icon } from "@/components/icons";
+import { formatInstant } from "@/lib/datetime";
 import { formatDate } from "@/lib/domain";
 import { daysUntil } from "@/lib/home-brief";
 import { seoulToday } from "@/lib/home-meeting";
@@ -11,10 +18,17 @@ import type { OnboardingMeeting } from "@/lib/onboarding";
 
 const MENUS = [t("홈"), t("미팅"), t("원고")];
 const RAIL_ITEMS = [
-  { icon: "sparkles", label: t("도우미") },
-  { icon: "check-circle", label: t("할 일"), active: true },
+  { icon: "sparkles", label: t("도우미"), active: true },
+  { icon: "tasks", label: t("할 일") },
   { icon: "decision", label: t("결정") },
   { icon: "folder", label: t("자료") },
+] as const;
+
+/** 첫 기록을 남기는 길 셋(실제 첫 홈의 시작 카드) */
+const START_WAYS = [
+  { kind: "record", label: t("녹음 시작") },
+  { kind: "written", label: t("서면 피드백 붙여넣기") },
+  { kind: "review", label: t("첫 원고 검토 요청하기") },
 ] as const;
 
 export interface HomePreviewProps {
@@ -22,6 +36,9 @@ export interface HomePreviewProps {
   description: string;
   /** 고른 단계 이름. 아직 답하지 않았으면 undefined, ‘나중에’면 null */
   phaseTitle?: string | null;
+  /** 고른 단계의 차례(1부터)와 전체 단계 수 */
+  phaseNumber?: number;
+  phaseTotal?: number;
   /** 세 번째 질문에 답했는지와 그 결과(건너뛰면 null) */
   meeting?: OnboardingMeeting | null;
   leadLabel?: string;
@@ -34,14 +51,16 @@ export interface HomePreviewProps {
 /**
  * 온보딩 오른쪽의 연구 홈 미리보기(실제 연구 홈과 같은 3영역 뼈대):
  * 상단 줄(로고·연구 이름·홈/미팅/원고·찾기) + 가운데 홈(머리·다음 미팅 카드·할 일/교수님께 보낸 것)
- * + 오른쪽 할 일 패널과 아이콘 줄.
- * 답하기 전에도 실제 홈의 빈 화면 구성을 그대로 두고, 입력할 때마다 해당 자리가 자연스럽게 채워져
- * ‘연구 시작하기’ 뒤 실제 연구 홈으로 끊김 없이 확대 전환됩니다.
+ * + 오른쪽 연구 도우미 창과 아이콘 줄.
+ * 미팅을 답하기 전에는 실제 첫 홈처럼 시작하는 길 셋을 그림으로, 답한 뒤에는 채워질 자리를 옅은 줄로 보여 줍니다.
+ * 입력할 때마다 해당 자리가 채워지고, ‘연구 시작하기’ 뒤 실제 연구 홈으로 끊김 없이 커집니다.
  */
 export function HomePreview({
   name,
   description,
   phaseTitle,
+  phaseNumber = 0,
+  phaseTotal = 0,
   meeting,
   leadLabel,
   focus,
@@ -52,7 +71,9 @@ export function HomePreview({
   const frame = useRef<HTMLDivElement>(null);
   const today = seoulToday();
   const days = meeting?.date ? daysUntil(meeting.date, today) : null;
-  const dateObj = meeting?.date ? new Date(`${meeting.date}T00:00:00+09:00`) : null;
+  const dateObj = meeting?.date
+    ? new Date(`${meeting.date}T00:00:00+09:00`)
+    : null;
   const monthLabel =
     dateObj && !Number.isNaN(dateObj.getTime())
       ? t("{month}월", { month: dateObj.getMonth() + 1 })
@@ -165,97 +186,126 @@ export function HomePreview({
                 <span
                   className={`ob-description ${whenLine || intro ? "ob-filled" : "is-placeholder"}`}
                 >
-                  {whenLine || intro || t("미팅 목표를 아직 정하지 않았어요.")}
+                  {whenLine || intro || t("오늘 {date}", { date: todayLine() })}
                 </span>
               </div>
               <span
                 className={`ob-stage-link ${phaseTitle ? "ob-filled" : "is-placeholder"}`}
                 data-part="phase"
               >
-                <span>{phaseTitle || t("단계와 주요 목표 정하기")}</span>
-                <Icon name="chevron-right" size={10} />
+                <span>
+                  {phaseTitle && phaseNumber > 0 && (
+                    <small>{t("{number}단계", { number: phaseNumber })}</small>
+                  )}
+                  {phaseTitle || t("단계와 주요 목표 정하기")}
+                </span>
+                {phaseTitle && (
+                  <span className="ob-steps">
+                    {Array.from({ length: phaseTotal }, (_, index) => (
+                      <i
+                        key={index}
+                        data-now={index + 1 === phaseNumber || undefined}
+                      />
+                    ))}
+                  </span>
+                )}
               </span>
             </div>
 
-            {/* 실제 다음 미팅 한 장 카드(NextMeetingCard)와 같은 2단 구성 */}
+            {/* 실제 다음 미팅 한 장 카드(NextMeetingCard)와 같은 구성 */}
             <div className="ob-card ob-card-meeting" data-part="meeting">
               <div className="ob-meeting-top">
-                <span
-                  className={`ob-date-tile ${dayNumber ? "ob-filled" : "is-placeholder"}`}
-                >
-                  <small>{monthLabel || "—"}</small>
-                  <b>{dayNumber ?? "—"}</b>
-                </span>
+                {dayNumber ? (
+                  <span className="ob-date-tile ob-filled">
+                    <small>{monthLabel}</small>
+                    <b>{dayNumber}</b>
+                  </span>
+                ) : (
+                  <span className="ob-date-tile" data-empty>
+                    <Icon name="calendar" variant="fill" size={14} />
+                  </span>
+                )}
                 <div className="ob-meeting-copy">
-                  <strong className={meeting ? "ob-filled" : "is-placeholder"}>
-                    {meeting?.title || t("지도 미팅")}
+                  <strong className={meeting ? "ob-filled" : undefined}>
+                    {meeting?.title ||
+                      t("미팅을 잡으면 준비할 것을 모아 드려요")}
                   </strong>
                   <small className="ob-empty">
-                    {t("미팅 목표를 아직 정하지 않았어요.")}
+                    {meeting
+                      ? t("미팅 목표를 아직 정하지 않았어요.")
+                      : t("날짜와 목표만 적으면 돼요.")}
                   </small>
                 </div>
-                <span
-                  className={`ob-lead ${leadLabel || meeting ? "ob-filled" : "is-placeholder"}`}
-                >
-                  {leadLabel || t("미팅 준비하기")}
+                <span className={`ob-lead ${leadLabel ? "ob-filled" : ""}`}>
+                  {leadLabel || t("다음 미팅 잡기")}
                 </span>
               </div>
-              <div className="ob-meeting-split">
-                <div className="ob-meeting-col">
-                  <span className="ob-card-label">{t("가져갈 것")}</span>
-                  <span className="ob-empty">
-                    {t("할 일이나 질문을 추가해 주세요.")}
-                  </span>
+              {meeting ? (
+                <div className="ob-meeting-split">
+                  <div className="ob-meeting-col">
+                    <span className="ob-card-label">{t("가져갈 것")}</span>
+                    <GhostRows widths={[62, 48, 70]} box />
+                  </div>
+                  <div className="ob-meeting-col ob-meeting-col-right">
+                    <span className="ob-card-label">
+                      {t("지난 미팅 피드백")}
+                    </span>
+                    <GhostRows widths={[54, 66, 44]} />
+                  </div>
                 </div>
-                <div className="ob-meeting-col ob-meeting-col-right">
-                  <span className="ob-card-label">{t("지난 미팅 피드백")}</span>
-                  <span className="ob-empty">
-                    {t("지난 미팅 기록이 아직 없어요.")}
-                  </span>
+              ) : (
+                <div className="ob-ways">
+                  {START_WAYS.map((way) => (
+                    <span key={way.kind}>
+                      <span className="ob-way-art">
+                        <StartArt kind={way.kind} />
+                      </span>
+                      <b>{way.label}</b>
+                    </span>
+                  ))}
                 </div>
-              </div>
+              )}
             </div>
 
-            {/* 실제 홈 아래 두 카드(HomeCards): 할 일 · 교수님께 보낸 것 */}
-            <div className="ob-below">
-              <div className="ob-card ob-card-sub">
-                <div className="ob-sub-head">
+            {/* 실제 홈 아래 두 카드(HomeCards): 할 일 · 교수님께 보낸 것. 미팅을 답한 뒤에 나옵니다. */}
+            {meeting && (
+              <div className="ob-below">
+                <div className="ob-card ob-card-sub">
                   <span className="ob-card-label">{t("할 일")}</span>
-                  <span className="ob-sub-more">{t("모두 보기")}</span>
+                  <GhostRows widths={[58, 46]} box />
+                  <span className="ob-quick-add">
+                    <span>{t("할 일 추가")}</span>
+                    <Icon name="plus" size={9} />
+                  </span>
                 </div>
-                <span className="ob-empty">{t("남은 할 일이 없어요.")}</span>
-                <span className="ob-quick-add">
-                  <span>{t("할 일 추가")}</span>
-                  <Icon name="plus" size={9} />
-                </span>
-              </div>
-              <div className="ob-card ob-card-sub">
-                <div className="ob-sub-head">
+                <div className="ob-card ob-card-sub">
                   <span className="ob-card-label">{t("교수님께 보낸 것")}</span>
-                  <span className="ob-sub-more">{t("모두 보기")}</span>
+                  <span className="ob-sent">
+                    <FileGlyph fileName="draft.pdf" size="sm" />
+                    <span className="ob-ghost">
+                      <i style={{ width: "72%" }} />
+                      <i style={{ width: "46%" }} />
+                    </span>
+                  </span>
                 </div>
-                <span className="ob-empty">
-                  {t("아직 교수님께 보낸 검토 요청이 없어요.")}
-                </span>
               </div>
-            </div>
+            )}
           </div>
 
-          {/* 오른쪽 할 일 패널(TasksPanel) 축소형 */}
+          {/* 오른쪽 연구 도우미 창(AssistantSidePanel) 축소형 */}
           <aside className="ob-side-panel">
-            <div className="ob-side-head">
-              <strong>{t("할 일")}</strong>
-              <Icon name="plus" size={10} />
-            </div>
-            <div className="ob-side-tabs">
-              <b>{t("모두")}</b>
-              <span>{t("할 일")}</span>
-              <span>{t("피드백")}</span>
-            </div>
-            <div className="ob-side-empty">
-              <Icon name="check-circle" size={11} />
-              <span>{t("남은 할 일이 없어요.")}</span>
-            </div>
+            <strong className="ob-side-head">{t("연구 도우미")}</strong>
+            <span className="ob-side-hero">
+              <AssistantMascot state="question" size={34} />
+              <b>{t("어떤 기록을 찾을까요?")}</b>
+            </span>
+            <span className="ob-side-composer">
+              <i />
+              <span>
+                <Icon name="sparkles" variant="fill" size={8} />
+                <i />
+              </span>
+            </span>
           </aside>
 
           {/* 오른쪽 아이콘 줄(SideRail) 축소형 */}
@@ -275,3 +325,20 @@ export function HomePreview({
     </div>
   );
 }
+
+/** 앞으로 채워질 줄. ‘없어요’라는 글 대신 옅은 줄로 자리만 보여 줍니다. */
+function GhostRows({ widths, box }: { widths: number[]; box?: boolean }) {
+  return (
+    <span className="ob-ghost-rows">
+      {widths.map((width, index) => (
+        <span key={index} data-box={box || undefined}>
+          <i />
+          <i style={{ width: `${width}%` }} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const todayLine = () =>
+  formatInstant(new Date(), { month: "long", day: "numeric", weekday: "long" });

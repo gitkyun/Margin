@@ -278,9 +278,8 @@ describe("onboardingLeadLabel", () => {
     expect(onboardingLeadLabel({ kind: "just_finished" }, TODAY)).toBe(
       "지난 미팅 기록 남기기",
     );
-    expect(onboardingLeadLabel({ kind: "undated" }, TODAY)).toBe(
-      "미팅 준비하기",
-    );
+    // 날짜가 없으면 홈 카드의 단추도 '날짜 정하기'입니다.
+    expect(onboardingLeadLabel({ kind: "undated" }, TODAY)).toBe("날짜 정하기");
     expect(onboardingLeadLabel({ kind: "skip" }, TODAY)).toBe("다음 미팅 잡기");
   });
 });
