@@ -1127,10 +1127,7 @@ test("보고 있던 기록이 바뀌면 [다시 보내기]가 최신 판으로 �
       model: (body as { model?: string }).model,
     };
   });
-  await page
-    .getByRole("toolbar", { name: "옆 창 열기" })
-    .getByRole("button", { name: "연구 도우미" })
-    .click();
+  // 넓은 화면에서 처음 여는 옆 창은 연구 도우미입니다.
   const panel = page.locator(".assistant-side-panel");
   const panelInput = panel
     .locator("[data-kokonut-composer]")

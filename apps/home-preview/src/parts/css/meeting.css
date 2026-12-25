@@ -121,13 +121,16 @@
   /* ── 준비 구역 머리(prep-section) ─────────────────────────── */
 
   /* ── 질문 줄(question-row) ────────────────────────────────── */
-  :root[data-p-question-row="2"] .preparation-questions .sortable-row + .sortable-row .sortable-content {
+  /* 같은 화면의 할 일 줄도 같은 크기와 간격으로 맞춥니다(한 화면에 두 가지 줄이 섞이지 않게). */
+  :root[data-p-question-row="2"] :is(.preparation-questions, .preparation-tasks) .sortable-row + .sortable-row .sortable-content {
     border-top: 1px solid var(--line);
   }
-  :root[data-p-question-row="2"] .preparation-questions .student-question-row {
+  :root[data-p-question-row="2"] .preparation-questions .student-question-row,
+  :root[data-p-question-row="2"] .preparation-tasks .student-simple-row {
     padding-block: var(--spacing-12);
   }
-  :root[data-p-question-row="2"] .preparation-questions .student-question-row p {
+  :root[data-p-question-row="2"] .preparation-questions .student-question-row p,
+  :root[data-p-question-row="2"] .preparation-tasks .student-simple-row strong {
     font-size: var(--typography-body1-fontSize);
     line-height: var(--typography-body1-lineHeight);
     font-weight: 500;

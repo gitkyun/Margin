@@ -36,7 +36,7 @@ import {
   type SentItem,
 } from "@/lib/home-brief";
 import { part } from "@/parts/store";
-import { Blank } from "./NextMeetingCard";
+import { BlankSlot } from "@/components/ui/blank-slot";
 
 /** 홈 아래 카드에 보이는 줄 수(휴대폰 할 일 3 · 보낸 것 4) */
 const TASK_MAX = 3;
@@ -172,11 +172,11 @@ export function HomeTasksCard({
       ) : mobile ? (
         <p className="hm-empty">{t("남은 할 일이 없어요.")}</p>
       ) : (
-        <Blank icon="check-circle">
+        <BlankSlot icon="check-circle">
           {carried
             ? t("남은 할 일은 모두 가져갈 것에 있어요.")
             : t("남은 할 일이 없어요.")}
-        </Blank>
+        </BlankSlot>
       )}
       {adding ? (
         <QuickTaskInput
@@ -246,7 +246,9 @@ function HomeSentCard({ researchId }: { researchId: string }) {
           ))}
         </ul>
       ) : (
-        <Blank icon="send">{t("아직 교수님께 보낸 검토 요청이 없어요.")}</Blank>
+        <BlankSlot icon="send">
+          {t("아직 교수님께 보낸 검토 요청이 없어요.")}
+        </BlankSlot>
       )}
     </section>
   );

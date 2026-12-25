@@ -5,6 +5,7 @@ import { useWorkspace } from "@/lib/workspace";
 import { useTaskCompletion } from "@/lib/use-task-completion";
 import { useTaskRowMotion } from "@/components/task-row-motion";
 import { QuickTaskInput, TaskRow } from "@/components/tasks/TaskRow";
+import { BlankSlot } from "@/components/ui/blank-slot";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
 import { SectionCount } from "@/components/common";
@@ -57,6 +58,12 @@ export function NextPlan({
   const today = seoulToday();
   const tasks = recordItems(meeting, data).tasks;
   const next = meetingAfter(meeting, data.meetings);
+  const canSuggest =
+    canRun &&
+    !organize.running &&
+    !organize.error &&
+    !organize.blocked &&
+    !organize.suggestions.length;
   const quote = (text?: string) =>
     text
       ? t("원문 “{quote}”", {
@@ -76,14 +83,26 @@ export function NextPlan({
             <span className="next-plan-date">{formatDate(next.date)}</span>
           )}
         </h2>
-        {!adding && (
-          <Button size="sm" variant="ghost" onClick={() => setAdding(true)}>
-            <Icon name="plus" size={16} />
-            {t("할 일 추가")}
-          </Button>
-        )}
+        <span className="section-heading-actions">
+          {canSuggest && tasks.length > 0 && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => void organize.run()}
+            >
+              <Icon name="sparkles" variant="fill" size={15} />
+              {t("기록에서 할 일 찾기")}
+            </Button>
+          )}
+          {!adding && (
+            <Button size="sm" variant="ghost" onClick={() => setAdding(true)}>
+              <Icon name="plus" size={16} />
+              {t("할 일 추가")}
+            </Button>
+          )}
+        </span>
       </div>
-      {tasks.length ? (
+      {tasks.length > 0 && (
         <div className="next-plan-list">
           {tasks.map((task) => (
             <TaskRow
@@ -97,10 +116,12 @@ export function NextPlan({
             />
           ))}
         </div>
-      ) : (
-        !adding && (
-          <p className="next-plan-empty">{t("아직 고른 할 일이 없어요.")}</p>
-        )
+      )}
+      {/* 고른 할 일이 없고 찾을 기록이 있으면, 빈 문장 대신 바로 찾는 칸을 둡니다. */}
+      {canSuggest && !tasks.length && !adding && (
+        <BlankSlot icon="sparkles" onClick={() => void organize.run()}>
+          {t("기록에서 할 일 찾기")}
+        </BlankSlot>
       )}
       {adding && (
         <QuickTaskInput
@@ -135,22 +156,7 @@ export function NextPlan({
             {t("다시 시도")}
           </Button>
         </div>
-      ) : (
-        !organize.suggestions.length &&
-        !organize.blocked &&
-        canRun && (
-          <div className="next-plan-ai">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => void organize.run()}
-            >
-              <Icon name="sparkles" variant="fill" size={15} />
-              {t("기록에서 할 일 찾기")}
-            </Button>
-          </div>
-        )
-      )}
+      ) : null}
       <SuggestionRows meeting={meeting} organize={organize} />
     </section>
   );

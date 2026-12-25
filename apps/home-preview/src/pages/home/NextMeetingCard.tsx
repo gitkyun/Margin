@@ -25,7 +25,9 @@ import { useWorkspace } from "@/lib/workspace";
 import { part } from "@/parts/store";
 import { Icon } from "@/components/icons";
 import { StartArt, type StartKind } from "@/components/home/StartArt";
+import { ReadyBar } from "@/components/meetings/ReadyBar";
 import { FeedbackStateIcon } from "@/components/tasks/FeedbackStateIcon";
+import { BlankSlot } from "@/components/ui/blank-slot";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -121,22 +123,7 @@ export function NextMeetingCard({
           <div className="hm-col-head">
             <h3 id="hm-carry-heading">{t("가져갈 것")}</h3>
             {carry.length > 0 && (
-              <span className="hm-progress">
-                <span
-                  className="hm-progress-bar"
-                  role="progressbar"
-                  aria-label={t("준비한 것")}
-                  aria-valuemin={0}
-                  aria-valuemax={carry.length}
-                  aria-valuenow={ready}
-                >
-                  <span style={{ width: `${(ready / carry.length) * 100}%` }} />
-                </span>
-                {t("{done} / {total} 준비함", {
-                  done: ready,
-                  total: carry.length,
-                })}
-              </span>
+              <ReadyBar ready={ready} total={carry.length} />
             )}
           </div>
           {carry.length ? (
@@ -147,9 +134,12 @@ export function NextMeetingCard({
               onToggle={toggle}
             />
           ) : (
-            <Blank icon="plus" to={`${base}/meetings/${next.id}?tab=prepare`}>
+            <BlankSlot
+              icon="plus"
+              to={`${base}/meetings/${next.id}?tab=prepare`}
+            >
               {t("할 일이나 질문 추가")}
-            </Blank>
+            </BlankSlot>
           )}
         </section>
         <SaidColumn base={base} previous={previous} meetings={meetings} />
@@ -390,11 +380,11 @@ function SaidColumn({
           )}
         </ol>
       ) : (
-        <Blank icon="feedback">
+        <BlankSlot icon="feedback">
           {previous
             ? t("지난 미팅에서 나온 피드백이 없어요.")
             : t("첫 미팅이 끝나면 여기에 모여요.")}
-        </Blank>
+        </BlankSlot>
       )}
     </section>
   );
@@ -454,31 +444,6 @@ function useBriefRows<T>(
   );
   const rows = items.filter((item) => picked.has(id(item)));
   return { rows, rest: items.length - rows.length };
-}
-
-/** 비어 있는 칸: 그림과 짧은 말. `to`가 있으면 그 자리에서 채울 수 있다는 뜻으로 점선 칸이 됩니다. */
-export function Blank({
-  icon,
-  to,
-  children,
-}: {
-  icon: string;
-  to?: string;
-  children: ReactNode;
-}) {
-  const body = (
-    <>
-      <Icon name={icon} size={20} />
-      <span>{children}</span>
-    </>
-  );
-  return to ? (
-    <Link className="hm-blank" to={to}>
-      {body}
-    </Link>
-  ) : (
-    <p className="hm-blank">{body}</p>
-  );
 }
 
 /** 주 행동 버튼. 화면의 유일한 파란 채움 버튼입니다(03 §3). */

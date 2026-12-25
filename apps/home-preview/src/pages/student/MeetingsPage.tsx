@@ -5,6 +5,8 @@ import { RecordListToggle } from "@/components/meetings/RecordListToggle";
 import { RecordHeader } from "@/components/meetings/RecordHeader";
 import { PrepareSide, RecordSide } from "@/components/meetings/RecordSide";
 import { NextPlan } from "@/components/meetings/NextPlan";
+import { OutcomeRow } from "@/components/meetings/OutcomeRow";
+import { ReadyBar } from "@/components/meetings/ReadyBar";
 import { organizePending, useOrganize } from "@/components/meetings/OrganizeParts";
 import { WrittenFeedbackDialog } from "@/components/meetings/WrittenFeedbackDialog";
 import {
@@ -152,11 +154,12 @@ function FoldableSide({
 }
 
 /** 탭 본문(tabpanel)의 이름 */
-/** 준비 화면 할 일의 기한. 할 일 줄과 같은 ‘2일 남음’·‘5일 지남’ 글자를 쓰고, 끝낸 할 일은 늦었다고 알리지 않습니다. */
+/** 준비 화면 할 일의 오른쪽 끝 글자. 홈의 가져갈 것과 같이 ‘2일 남음’·‘5일 지남’, 끝냈으면 ‘완료’입니다. */
 function PreparedTaskDue({ task }: { task: Pick<Task, "dueDate" | "status"> }) {
+  if (task.status === "done") return t("완료");
   const due = taskDueView(task.dueDate, seoulToday(), part("due"));
-  if (!due) return t("기한 미정");
-  const late = due.overdue && task.status !== "done";
+  if (!due) return null;
+  const late = due.overdue;
   return (
     <span className={late ? "task-line-overdue" : undefined}>
       {late && due.hidden && <span className="sr-only">{due.hidden} </span>}
@@ -1574,16 +1577,29 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                   <section className="surface preparation-goal">
                     <div className="section-heading">
                       <h2>{t("미팅 목표")}</h2>
-                      {!!meeting.goal && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={beginPreparation}
-                        >
-                          <Icon name="edit" size={16} />
-                          {t("준비 편집")}
-                        </Button>
-                      )}
+                      <span className="section-heading-actions">
+                        {/* 홈의 다음 미팅 카드와 같은 막대: 질문과 할 일 가운데 준비한 개수 */}
+                        {openPrepared.length + linkedTasks.length > 0 && (
+                          <ReadyBar
+                            ready={
+                              [...openPrepared, ...linkedTasks].filter((item) =>
+                                preparedSet.has(item.id),
+                              ).length
+                            }
+                            total={openPrepared.length + linkedTasks.length}
+                          />
+                        )}
+                        {!!meeting.goal && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={beginPreparation}
+                          >
+                            <Icon name="edit" size={16} />
+                            {t("준비 편집")}
+                          </Button>
+                        )}
+                      </span>
                     </div>
                     {/* 비어 있으면 상태 문장 대신 바로 적을 수 있는 단추를 둬요(MTG-13). */}
                     {meeting.goal ? (
@@ -1663,9 +1679,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                             </Button>
                           )}
                         />
-                      ) : (
-                        <InlineEmpty>{t("물어볼 질문이 없어요.")}</InlineEmpty>
-                      )}
+                      ) : null}
                     </section>
                     <section
                       className="surface preparation-materials"
@@ -1708,11 +1722,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                             <Icon name="arrow-up-right" size={15} />
                           </Link>
                         ))
-                      ) : (
-                        <InlineEmpty>
-                          {t("보여줄 자료가 없어요.")}
-                        </InlineEmpty>
-                      )}
+                      ) : null}
                     </section>
                     <section
                       className="surface preparation-tasks"
@@ -1756,14 +1766,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                               to={`/r/${researchId}/tasks/${task.id}`}
                               state={back(meeting.title)}
                             >
-                              <span className="grow">
-                                <strong>{task.title}</strong>
-                                <small>
-                                  <PreparedTaskDue task={task} />
-                                </small>
-                              </span>
-                              <span className="prepare-row-status">
-                                {taskLabels[task.status]}
+                              <strong className="grow">{task.title}</strong>
+                              <span className="prepare-row-end">
+                                <PreparedTaskDue task={task} />
                               </span>
                             </Link>
                             </div>
@@ -1783,11 +1788,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                             </Button>
                           )}
                         />
-                      ) : (
-                        <InlineEmpty>
-                          {t("이번 미팅에 고른 할 일이 없어요")}
-                        </InlineEmpty>
-                      )}
+                      ) : null}
                     </section>
                   </div>
                 </div>
@@ -2204,56 +2205,56 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 {t("질문 추가")}
               </Button>
             </div>
-            {linkedQuestions.length ? (
-              linkedQuestions.map((question) => (
-                <div
-                  className={`question-detail-row ${question.status === "resolved" ? "resolved" : ""}`}
-                  key={question.id}
-                >
-                  {/* 해결 표시는 결정·질문 창의 원과 같은 모양(말풍선 아이콘을 상태 단추로 쓰지 않음) */}
-                  <button
-                    type="button"
-                    className="question-status-button"
-                    aria-pressed={question.status === "resolved"}
-                    aria-label={
-                      question.status === "resolved"
-                        ? t("질문 다시 열기")
-                        : t("질문 해결로 표시")
-                    }
-                    onClick={() => void toggleQuestion(question)}
-                  >
-                    {question.status === "resolved" && (
-                      <Icon name="check" size={12} />
-                    )}
-                  </button>
-                  <div>
-                    <p>{question.text}</p>
-                    <span className="meta">
-                      {question.status === "resolved"
-                        ? t("해결됨")
-                        : t("미해결")}
-                      {question.origin && (
-                        <> · {originLabels[question.origin]}</>
-                      )}
-                    </span>
-                    {question.status === "open" && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setLinkQuestionId(question.id);
-                          setTargetMeetingId("");
-                          questionForm.setError(null);
-                        }}
-                      >
-                        {t("다른 미팅 준비에 추가")}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              ))
-            ) : (
-              <InlineEmpty>{t("아직 질문이 없어요.")}</InlineEmpty>
+            {linkedQuestions.length > 0 && (
+              <ol className="outcome-list">
+                {linkedQuestions.map((question) => {
+                  const resolved = question.status === "resolved";
+                  return (
+                    <OutcomeRow
+                      key={question.id}
+                      detail={{ kind: "question", id: question.id }}
+                      muted={resolved}
+                      lead={
+                        <button
+                          type="button"
+                          className="log-circle"
+                          aria-pressed={resolved}
+                          aria-label={
+                            resolved
+                              ? t("{text} 다시 열기", { text: question.text })
+                              : t("{text} 해결", { text: question.text })
+                          }
+                          onClick={() => void toggleQuestion(question)}
+                        >
+                          {resolved && <Icon name="check" size={12} />}
+                        </button>
+                      }
+                      notes={
+                        question.origin && (
+                          <small>{originLabels[question.origin]}</small>
+                        )
+                      }
+                      actions={
+                        resolved
+                          ? []
+                          : [
+                              {
+                                icon: "calendar",
+                                label: t("다른 미팅 준비에 추가"),
+                                onClick: () => {
+                                  setLinkQuestionId(question.id);
+                                  setTargetMeetingId("");
+                                  questionForm.setError(null);
+                                },
+                              },
+                            ]
+                      }
+                    >
+                      {question.text}
+                    </OutcomeRow>
+                  );
+                })}
+              </ol>
             )}
           </section>
           <section className="surface organize-decisions">
@@ -2271,58 +2272,53 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 {t("결정 추가")}
               </Button>
             </div>
-            {decisions.length ? (
-              decisions.map(({ decision, replaces, replacedBy }) => (
-                <div
-                  className={`student-decision ${replacedBy ? "is-replaced" : ""}`}
-                  key={decision.id}
-                >
-                  <div className="student-decision-copy">
-                    <p>
-                      {decision.text}
-                      {decision.origin && (
-                        <span className="meta">
-                          {" "}
-                          {originLabels[decision.origin]}
-                        </span>
-                      )}
-                    </p>
-                    {decision.reason && (
-                      <small>
-                        {t("이유: {reason}", { reason: decision.reason })}
-                      </small>
-                    )}
-                    {replaces && (
-                      <small>
-                        {t("이전 결정: {text}", { text: replaces.text })}
-                      </small>
-                    )}
-                    {replacedBy && (
-                      <small>
-                        {t("이후 바뀜: {text}", { text: replacedBy.text })}
-                      </small>
-                    )}
-                  </div>
-                  <span className="student-decision-actions">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => openEntry("decision", decision)}
-                    >
-                      {t("편집")}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => openTaskFrom(decision)}
-                    >
-                      {t("할 일에 추가")}
-                    </Button>
-                  </span>
-                </div>
-              ))
-            ) : (
-              <InlineEmpty>{t("기록한 결정 사항이 없어요")}</InlineEmpty>
+            {decisions.length > 0 && (
+              <ol className="outcome-list">
+                {decisions.map(({ decision, replaces, replacedBy }) => (
+                  <OutcomeRow
+                    key={decision.id}
+                    detail={{ kind: "decision", id: decision.id }}
+                    muted={!!replacedBy}
+                    lead={<Icon name="decision" size={20} />}
+                    notes={
+                      <>
+                        {decision.origin && (
+                          <small>{originLabels[decision.origin]}</small>
+                        )}
+                        {decision.reason && (
+                          <small>
+                            {t("이유: {reason}", { reason: decision.reason })}
+                          </small>
+                        )}
+                        {replaces && (
+                          <small>
+                            {t("이전 결정: {text}", { text: replaces.text })}
+                          </small>
+                        )}
+                        {replacedBy && (
+                          <small>
+                            {t("이후 바뀜: {text}", { text: replacedBy.text })}
+                          </small>
+                        )}
+                      </>
+                    }
+                    actions={[
+                      {
+                        icon: "edit",
+                        label: t("편집"),
+                        onClick: () => openEntry("decision", decision),
+                      },
+                      {
+                        icon: "tasks",
+                        label: t("할 일에 추가"),
+                        onClick: () => openTaskFrom(decision),
+                      },
+                    ]}
+                  >
+                    {decision.text}
+                  </OutcomeRow>
+                ))}
+              </ol>
             )}
           </section>
           </div>

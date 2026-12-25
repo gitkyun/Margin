@@ -665,13 +665,14 @@
   .meeting-preparation section > .student-simple-row:is(:hover, :focus-visible) {
     background: var(--hover-fill);
   }
-  /* 할 일 상태는 배지 대신 회색 글자(시작 전·진행 중·완료). 준비함 체크와 완료는 다른 상태예요. */
-  .prepare-row-status {
+  /* 줄 오른쪽 끝의 남은 날. 홈의 가져갈 것과 같은 글자이고, 지난 것만 빨강입니다. */
+  .prepare-row-end {
     flex: none;
     color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     white-space: nowrap;
   }
   /* 정리 탭 맨 위 '다음 미팅까지'(D14) */
@@ -703,20 +704,12 @@
   .next-plan-list .task-line:is(:hover, :focus-within) {
     background: var(--hover-fill);
   }
-  .next-plan-empty {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-  }
   .next-plan-ai {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-8);
     padding-top: var(--spacing-8);
-    border-top: 1px solid var(--line);
     color: var(--text-secondary);
     font-size: var(--typography-label1-fontSize);
     letter-spacing: var(--typography-label1-letterSpacing);
@@ -728,7 +721,6 @@
   }
   .next-plan .organize-suggestions {
     padding-top: var(--spacing-8);
-    border-top: 1px solid var(--line);
   }
   .meetings-placeholder {
     padding: var(--spacing-40) 0;

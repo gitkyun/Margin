@@ -400,8 +400,14 @@
   .meeting-tab-panel .section-heading {
     min-height: var(--spacing-32);
   }
-  .meeting-preparation .preparation-columns .section-heading {
+  .meeting-preparation .preparation-columns .section-heading:not(:last-child) {
     margin-bottom: var(--spacing-4);
+  }
+  .section-heading-actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-20);
   }
   .meeting-tab-panel .section-heading h2 {
     gap: var(--spacing-6);
