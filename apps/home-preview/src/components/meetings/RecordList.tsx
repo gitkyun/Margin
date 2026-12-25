@@ -544,21 +544,39 @@ export function RecordList({
           )}
           {filter === "review" && (
             <>
-              <ResultsSection researchId={researchId} />
-              <Segments
-                value={share}
-                onChange={(value) =>
-                  set("share", value === "all" ? null : value)
-                }
-                label={t("검토 요청 보기")}
-                size="small"
-                fill
-                options={[
-                  { value: "all", label: t("전체") },
-                  { value: "shared", label: t("공유 중") },
-                  { value: "stopped", label: t("공유 중지") },
-                ]}
-              />
+              {/* 요청이 하나도 없으면 본문 카드의 큰 단추가 그 일을 해요. */}
+              {!!groups.length && canEditResearch(research, user.id, data) && (
+                <div className="record-results-actions">
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to="?type=review&new=review">
+                      <Icon name="plus" size={15} />
+                      {t("검토 요청")}
+                    </Link>
+                  </Button>
+                </div>
+              )}
+              {/* 중지한 요청이 있을 때만 나눠 볼 것이 생겨요. */}
+              {(share !== "all" ||
+                data.reviews.some(
+                  (review) =>
+                    review.researchId === researchId &&
+                    review.status === "stopped",
+                )) && (
+                <Segments
+                  value={share}
+                  onChange={(value) =>
+                    set("share", value === "all" ? null : value)
+                  }
+                  label={t("검토 요청 보기")}
+                  size="small"
+                  fill
+                  options={[
+                    { value: "all", label: t("전체") },
+                    { value: "shared", label: t("공유 중") },
+                    { value: "stopped", label: t("공유 중지") },
+                  ]}
+                />
+              )}
             </>
           )}
           {groups.map((group) => {
@@ -645,7 +663,7 @@ export function RecordList({
             </section>
             );
           })}
-          {!groups.length && (
+          {!groups.length && (filter !== "review" || !!query || share !== "all") && (
             <div className="record-list-empty-box" data-blank={blank || undefined}>
               <p className="record-list-empty">
                 {query || filter !== "all"
@@ -664,10 +682,11 @@ export function RecordList({
               )}
             </div>
           )}
+          {filter === "review" && <ResultsSection researchId={researchId} />}
         </div>
       )}
       {/* 시안 A: 목록 맨 아래 구분선 뒤 검토 요청 입구. 보관한 연구·편집 권한이 없으면 두지 않아요. */}
-      {canEditResearch(research, user.id, data) && (
+      {filter !== "review" && canEditResearch(research, user.id, data) && (
         <div className="record-list-foot" hidden={folded}>
           <Button
             variant="ghost"
@@ -714,37 +733,47 @@ function RecordLine({
         .map((item) => item.number),
     );
     const manuscript = !!row.review.firstManuscript && round === 1;
+    // 좁은 줄이라 결과를 먼저, 보낸 날을 뒤에 적어요. '공유 중'은 늘 그런 상태라 적지 않아요.
     const state =
       row.review.status === "stopped"
         ? t("공유 중지")
         : row.review.status === "draft"
           ? t("초안")
-          : manuscript && progress.answered
-            ? progress.state === "changes"
+          : progress.state === "changes"
+            ? manuscript
               ? t("수정 의견 있음")
-              : t("원고 확인")
-            : progress.state === "changes"
-              ? t("공유 중 · 검토 {answered}/{total} · 추가 수정 필요", {
-                  answered: progress.answered,
-                  total: progress.total,
-                })
-              : t("공유 중 · 검토 {answered}/{total}", {
-                  answered: progress.answered,
-                  total: progress.total,
-                });
+              : t("추가 수정 필요")
+            : progress.state === "confirmed"
+              ? manuscript
+                ? t("원고 확인")
+                : t("수정 내용 확인")
+              : progress.state === "partial"
+                ? t("검토 {answered}/{total}", {
+                    answered: progress.answered,
+                    total: progress.total,
+                  })
+                : t("검토 전");
     return (
       <Link className="record-line" to={`/reviews/${row.review.id}`}>
-        {progress.state === "changes" ? (
-          <Icon name="warning" size={16} />
-        ) : progress.state === "confirmed" ? (
-          <Icon name="check-circle" variant="fill" size={16} />
-        ) : (
-          <Icon name="check-circle" size={16} />
-        )}
+        <Icon
+          name={
+            progress.state === "changes"
+              ? "edit"
+              : progress.state === "confirmed"
+                ? "check-circle"
+                : "clock"
+          }
+          variant="fill"
+          size={16}
+        />
         <span className="record-line-copy">
           <strong>{row.review.title}</strong>
           <small>
-            {formatDate(kstDateKey(row.review.createdAt))} · {state}
+            <span data-state={progress.state}>{state}</span> ·{" "}
+            {formatDate(kstDateKey(row.review.createdAt), {
+              month: "long",
+              day: "numeric",
+            })}
           </small>
         </span>
         {unread && (

@@ -201,7 +201,12 @@ describe("REV Phase 6: 공유 설정·중지·재확인·이력·핀·댓글", (
     renderDetail({ data, userId: "prof-1" });
     expect(screen.queryByRole("button", { name: "공유 설정" })).toBeNull();
     expect(screen.queryByRole("button", { name: "다시 확인 요청" })).toBeNull();
+    // 이미 남긴 의견은 한 번만 보이고, 바꿀 때만 고르는 칸이 열려요.
+    expect(screen.queryByRole("radio", { name: "추가 수정 필요" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "의견 바꾸기" }));
     expect(screen.getByRole("radio", { name: "추가 수정 필요" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(screen.queryByRole("radio", { name: "추가 수정 필요" })).toBeNull();
   });
 
   it("지정 교수가 아닌 활성 편집자는 공유를 관리하고 재확인을 요청할 수 있다", () => {

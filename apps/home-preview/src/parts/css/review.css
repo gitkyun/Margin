@@ -30,6 +30,15 @@
   font-weight: 700;
 }
 
+/* 항목 줄에서는 항목 이름이 먼저라 결과를 한 단계 옅게 적습니다. */
+:root[data-p-review-item="2"] .review-item-nav .ds-badge.response-status {
+  font-size: var(--typography-label2-fontSize);
+  font-weight: 500;
+}
+:root[data-p-review-item="2"] .review-item-nav .ds-badge.response-status.tone-positive {
+  color: var(--text-secondary);
+}
+
 /* ── 교수님 응답(review-reply) · 결과 표와 단추 ─────────────────── */
 
 @layer variants {
@@ -38,22 +47,6 @@
   /* ── 검토 요청 머리(review-head) ─────────────────────────── */
 
   /* ── 검토 항목(review-item) ─────────────────────────────── */
-  :root[data-p-review-item="2"] .review-item-nav {
-    gap: var(--spacing-4);
-    padding: var(--spacing-14) var(--spacing-16);
-  }
-  :root[data-p-review-item="2"] .review-item-nav .review-badge-fit {
-    order: -1;
-  }
-  :root[data-p-review-item="2"] .review-item-nav strong {
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-  }
-  :root[data-p-review-item="2"] .review-item-nav .review-item-version {
-    margin-top: var(--spacing-2);
-    color: var(--text-tertiary);
-  }
-
   /* ── 교수님 응답(review-reply) ─────────────────────────── */
   /* 1·2: 응답 열을 보낸 내용보다 먼저(한 열로 쌓였을 때만) */
   :root:is( [data-p-review-reply="2"]) .review-reading-grid.is-stacked > .review-response-column {
@@ -65,20 +58,13 @@
     }
   }
   :root[data-p-review-reply="2"] .review-saved-response {
-    padding: var(--spacing-16) var(--spacing-20);
     border-radius: var(--radius-4) var(--radius-16) var(--radius-16) var(--radius-16);
     background: var(--semantic-surface-neutral-secondary);
   }
   :root[data-p-review-reply="2"] .review-saved-response p {
-    margin-top: var(--spacing-8);
     color: var(--text);
     font-size: var(--typography-body1-fontSize);
     line-height: var(--typography-body1-lineHeight);
     font-weight: 500;
-  }
-  :root[data-p-review-reply="2"] .review-response-card h3 {
-    font-size: var(--typography-headline1-fontSize);
-    line-height: var(--typography-headline1-lineHeight);
-    font-weight: 700;
   }
 }

@@ -158,8 +158,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-8);
-    padding-bottom: var(--spacing-12);
-    border-bottom: 1px solid var(--line);
+    margin-top: var(--spacing-4);
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--line);
   }
   .record-results-toggle {
     display: inline-flex;
@@ -622,6 +623,20 @@
     margin-inline-start: auto;
     color: var(--text);
     font-weight: 600;
+  }
+  /* 검토 요청 보기의 같은 카드: 고칠 곳이 남은 항목만 주황 글자(D-DS-13). */
+  .meetings-next-prep li[data-state="changes_requested"] > :is(svg, strong),
+  .record-line-copy small > [data-state="changes"] {
+    color: var(--warning);
+  }
+  .meetings-next-prep li > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .meetings-next-prep li > :is(svg, strong) {
+    flex: none;
   }
   /* 미팅 탭 본문(D26): 고른 탭의 본문만 그립니다. */
   .meeting-tab-panel {

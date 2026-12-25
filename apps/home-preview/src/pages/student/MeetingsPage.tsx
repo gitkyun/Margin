@@ -1,6 +1,7 @@
 import { DialogBody } from "@/components/ui/dialog";
 import { RecordList } from "@/components/meetings/RecordList";
 import { NextMeetingPreview } from "@/components/meetings/NextMeetingPreview";
+import { ReviewPreview } from "@/components/meetings/ReviewPreview";
 import { RecordListToggle } from "@/components/meetings/RecordListToggle";
 import { RecordHeader } from "@/components/meetings/RecordHeader";
 import { PrepareSide, RecordSide } from "@/components/meetings/RecordSide";
@@ -420,6 +421,8 @@ export function MeetingsPage() {
                   replace
                   to={`/r/${researchId}/meetings/${openNext.id}`}
                 />
+              ) : pageParams.get("type") === "review" ? (
+                <ReviewPreview researchId={researchId} />
               ) : (
                 <NextMeetingPreview researchId={researchId} />
               )}
