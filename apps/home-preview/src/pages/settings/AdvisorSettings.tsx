@@ -1,10 +1,11 @@
-import { t } from "@/lib/i18n";
 import { useId, useState } from "react";
-import { Icon } from "@/components/icons";
-import { InlineEmpty } from "@/components/common";
 import { EmailChips } from "@/components/EmailChips";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
+import { InlineEmpty } from "@/components/common";
+import { SettingsGroup, SettingsRow } from "@/components/settings/settings-parts";
+import { Avatar } from "@/components/ui/avatar";
 import { MAX_ADVISORS } from "@/lib/advisors";
+import { t } from "@/lib/i18n";
 
 interface AdvisorSettingsProps {
   /** 이 연구에 등록된 지도교수 이메일 */
@@ -16,31 +17,19 @@ interface AdvisorSettingsProps {
 }
 
 /**
- * 연구 설정의 지도교수 구역. 여기서 등록해 두면 검토 요청을 만들 때 고르기만 합니다.
+ * 연구 설정의 지도교수 묶음. 여기서 등록해 두면 검토 요청을 만들 때 고르기만 합니다.
  * 등록만으로는 교수에게 아무것도 보내지 않고, 연구 기록도 공개되지 않습니다.
  */
-export function AdvisorSettings({
-  emails,
-  canEdit,
-  busy,
-  onSave,
-}: AdvisorSettingsProps) {
+export function AdvisorSettings({ emails, canEdit, busy, onSave }: AdvisorSettingsProps) {
   const [draft, setDraft] = useState("");
   const hintId = useId();
   const full = emails.length >= MAX_ADVISORS;
-
   return (
-    <section className="settings-section advisor-section">
-      <h2>{t("지도교수")}</h2>
-      <p>
-        {t(
-          "검토를 요청할 교수님을 미리 등록하세요. 등록만 하면 알림이 가지 않고 기록도 공유되지 않아요.",
-        )}
-      </p>
+    <SettingsGroup large title={t("지도교수")}>
       {canEdit ? (
         <>
           {/* 저장하는 동안에는 칩을 잠가 두 번 저장하거나 입력이 사라지지 않게 해요. */}
-          <fieldset disabled={busy} className="research-keyword-field">
+          <fieldset disabled={busy} className="set-plain set-fields">
             <EmailChips
               emails={emails}
               onChange={(next) => void onSave(next)}
@@ -51,38 +40,26 @@ export function AdvisorSettings({
               aria-describedby={hintId}
             />
           </fieldset>
-          <small id={hintId} className="settings-note">
+          <p id={hintId} className="set-note set-note-field">
             {full
-              ? t("지도교수는 {max}명까지 등록할 수 있어요.", {
-                  max: MAX_ADVISORS,
-                })
-              : t("이메일은 Enter나 쉼표로 구분하세요. 변경 사항은 바로 저장돼요.")}
-          </small>
+              ? t("지도교수는 {max}명까지 등록할 수 있어요.", { max: MAX_ADVISORS })
+              : t("검토 요청을 보낼 때 골라 써요. 바로 저장되고, 등록만으로는 알림이 가지 않아요.")}
+          </p>
         </>
       ) : emails.length > 0 ? (
-        <div className="member-list">
-          {emails.map((email) => (
-            <div key={email} className="member-row">
-              <span className="avatar" aria-hidden="true">
-                <Icon name="user" size={16} />
-              </span>
-              <div>
-                <strong>{email}</strong>
-              </div>
-            </div>
-          ))}
-        </div>
+        emails.map((email) => (
+          <SettingsRow key={email} lead={<Avatar name={email} size={36} />} label={email} />
+        ))
       ) : (
         <InlineEmpty>{t("아직 등록한 지도교수가 없어요.")}</InlineEmpty>
       )}
-      <div className="invite-hint">
+      <SettingsRow
+        stack
+        label={t("가입하지 않은 교수님")}
+        hint={t("링크를 직접 보내 주세요. 가입한 이메일로 검토 요청을 보낼 수 있어요.")}
+      >
         <InviteLinkButton />
-        <span>
-          {t(
-            "아직 마진에 가입하지 않은 교수님께는 초대 링크를 직접 보내 주세요. 가입한 이메일로만 검토 요청을 보낼 수 있어요.",
-          )}
-        </span>
-      </div>
-    </section>
+      </SettingsRow>
+    </SettingsGroup>
   );
 }

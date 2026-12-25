@@ -9,9 +9,10 @@
   }
   .settings-dialog-close {
     position: absolute;
-    inset-block-start: var(--spacing-12);
-    inset-inline-end: var(--spacing-12);
-    z-index: var(--z-raised);
+    /* 머리 줄(64)의 가운데 */
+    inset-block-start: calc(14px * var(--ui-scale));
+    inset-inline-end: var(--spacing-20);
+    z-index: var(--z-sticky);
     display: inline-grid;
     place-items: center;
     width: calc(36px * var(--ui-scale));
@@ -42,7 +43,7 @@
     flex-direction: column;
     gap: var(--spacing-24);
     min-height: 0;
-    padding: var(--spacing-24) var(--spacing-12) var(--spacing-16);
+    padding: var(--spacing-20) var(--spacing-12) var(--spacing-16);
     border-inline-end: 1px solid var(--line);
     background: var(--surface);
     overflow-y: auto;
@@ -74,7 +75,7 @@
   .settings-dialog-item {
     display: flex;
     align-items: center;
-    gap: var(--spacing-8);
+    gap: var(--spacing-10);
     min-height: var(--spacing-40);
     padding: 0 var(--spacing-12);
     border: 0;
@@ -85,6 +86,13 @@
     font-size: var(--typography-label1-fontSize);
     text-align: left;
     cursor: pointer;
+  }
+  .settings-dialog-item > svg {
+    flex: none;
+    color: var(--text-tertiary);
+  }
+  .settings-dialog-item[aria-current="page"] > svg {
+    color: var(--text);
   }
   .settings-dialog-item:hover {
     background: var(--hover-fill);
@@ -99,42 +107,47 @@
     outline: 2px solid var(--focus-ring, var(--brand));
     outline-offset: -2px;
   }
-  .settings-dialog-foot {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-4);
-    margin-top: auto;
-    padding: var(--spacing-12) var(--spacing-8) 0;
-    border-top: 1px solid var(--line);
-    color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
-  }
-  .settings-dialog-foot a {
-    /* 누름 영역 24px(A11Y-02, QA-26) */
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    color: inherit;
-  }
   .settings-dialog-content {
+    --settings-gutter: var(--spacing-32);
     min-width: 0;
     min-height: 0;
-    padding: var(--spacing-24) var(--spacing-32);
+    padding-inline: var(--settings-gutter);
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  .settings-dialog-content .settings-body {
-    max-width: calc(720px * var(--ui-scale));
+  /* 칸 이름은 닫기와 한 줄에 서고, 아래로 넘겨도 남습니다. */
+  .settings-dialog-head {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    height: calc(64px * var(--ui-scale));
+    padding-inline-end: calc(36px * var(--ui-scale));
+    background: var(--surface);
+  }
+  /* 글이 제목 줄 밑으로 지나갈 때 칼로 자른 듯 끊기지 않게 옅게 사라집니다. */
+  .settings-dialog-head::after {
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--spacing-12);
+    background: linear-gradient(var(--surface), transparent);
+    content: "";
+    pointer-events: none;
+  }
+  .settings-dialog-head > h2 {
+    margin: 0;
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    font-weight: 700;
+  }
+  .settings-dialog-body {
+    padding-block: var(--spacing-8) var(--spacing-24);
   }
   .settings-dialog-back {
     display: none;
-  }
-  /* 담긴 설정 화면: 쪽 머리·자체 목록은 숨기고 내용만 */
-  .settings-dialog .settings-page.settings-embedded,
-  .settings-dialog .settings-embedded .settings-layout {
-    display: block;
-    max-width: none;
-    margin: 0;
-    padding: 0;
   }
 
   @media (max-width: 767px) {
@@ -154,15 +167,16 @@
       display: none;
     }
     .settings-dialog-content {
-      padding: var(--spacing-12) var(--spacing-16) var(--spacing-24);
+      --settings-gutter: var(--spacing-20);
     }
     .settings-dialog-back {
       display: inline-flex;
+      flex: none;
       align-items: center;
-      gap: var(--spacing-4);
-      min-height: 36px;
-      margin-bottom: var(--spacing-12);
-      padding: var(--spacing-6) 0;
+      gap: var(--spacing-2);
+      min-height: 44px;
+      margin-inline-start: calc(-1 * var(--spacing-6));
+      padding: 0;
       border: 0;
       background: none;
       color: var(--text-secondary);

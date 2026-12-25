@@ -18,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { modShortcut } from "@/lib/mod-key";
 import { SHELL_MENUS, isMenuActive } from "./shell-menus";
 
 /** 메뉴 아이콘(부분 시안 nav 3 촘촘하게) */
@@ -141,8 +142,8 @@ export function TopBar({
         <MiniRecorder placement="top" />
       </div>
       <div className="ia-topbar-actions">
-        <Hint label={searchLabel} shortcut="⌘K" position="bottom-end">
-          {/* 피그마 프레임 993:316: 220px 찾기 칸 모양 버튼(눌러서 찾기 창을 엶) + ⌘K 표시 */}
+        <Hint label={searchLabel} shortcut={modShortcut("K")} position="bottom-end">
+          {/* 피그마 프레임 993:316: 220px 찾기 칸 모양 버튼(눌러서 찾기 창을 엶) + 단축키 표시 */}
           <button
             type="button"
             className="ia-search"
@@ -155,7 +156,7 @@ export function TopBar({
               {t("찾기")}
             </span>
             <kbd className="ia-search-kbd" aria-hidden="true">
-              ⌘K
+              {modShortcut("K")}
             </kbd>
           </button>
         </Hint>

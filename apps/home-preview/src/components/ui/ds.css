@@ -1192,25 +1192,6 @@
     font-weight: 500;
   }
 
-  /* 사람 표시(Avatar) */
-  .ds-avatar {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: var(--_s, 32px);
-    height: var(--_s, 32px);
-    border-radius: var(--radius-full);
-    background: var(--semantic-surface-brand-subtle, var(--brand-soft));
-    color: var(--brand);
-    font-size: calc(var(--_s, 32px) * 0.4);
-    font-weight: 700;
-    overflow: hidden;
-  }
-  .ds-avatar[data-tone="neutral"] {
-    background: var(--semantic-surface-neutral-tertiary);
-    color: var(--text-secondary);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .ds-action[data-status="done"],
     .ds-action-spin,

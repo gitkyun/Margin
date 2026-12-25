@@ -52,6 +52,8 @@ interface AIModelSelectorProps {
   className?: string;
   /** 마진 차이: 목록을 여는 방향. 원본은 위("top"). 창 위쪽에 놓일 때 "bottom"(kokonut-map.md). */
   placement?: "top" | "bottom";
+  /** 마진 차이: 목록을 맞출 쪽. 줄 오른쪽 끝에 놓일 때 "end" */
+  align?: "start" | "end";
 }
 
 
@@ -275,8 +277,10 @@ export default function AIModelSelector({
   disabled = false,
   className,
   placement = "top",
+  align = "start",
 }: AIModelSelectorProps) {
   const below = placement === "bottom";
+  const end = align === "end";
   const first = models[0];
   const [inner, setInner] = useState<ModelSelection>(
     defaultValue ?? {
@@ -359,8 +363,16 @@ export default function AIModelSelector({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn("w-full max-w-sm", className)} ref={rootRef}>
-        <div className="relative flex h-11 items-center rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-1.5 ">
+      <div className={cn(end ? "w-fit max-w-full" : "w-full max-w-sm", className)} ref={rootRef}>
+        <div
+          className={cn(
+            "relative flex items-center",
+            // 줄 오른쪽 끝에 설 때는 같은 줄의 작은 조작(높이 32)과 크기를 맞춰요.
+            end
+              ? "h-(--control-height-small) rounded-(--radius-control) bg-[var(--semantic-surface-neutral-secondary)]"
+              : "h-11 rounded-(--radius-16) bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-1.5",
+          )}
+        >
           <button
             disabled={disabled}
             aria-controls={panelId}
@@ -368,6 +380,7 @@ export default function AIModelSelector({
             aria-label={t("AI 모델 · {model}", { model: model.name })}
             className={cn(
               "flex h-8 items-center gap-2 rounded-(--radius-12) px-2 kn-caption1 text-[var(--text-secondary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text)_50%,transparent)]  ",
+              end && "rounded-(--radius-control) px-3",
               open && "bg-[color-mix(in_srgb,var(--text)_5%,transparent)] ",
             )}
             onClick={() => setOpen((current) => !current)}
@@ -393,7 +406,7 @@ export default function AIModelSelector({
             {open && (
               <motion.div
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                className={`absolute ${below ? "top-full mt-2 origin-top-left" : "bottom-full mb-2 origin-bottom-left"} left-0 z-10 w-72 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[var(--shadow-pop)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]`}
+                className={`absolute ${below ? "top-full mt-2" : "bottom-full mb-2"} ${end ? "right-0" : "left-0"} ${below ? (end ? "origin-top-right" : "origin-top-left") : end ? "origin-bottom-right" : "origin-bottom-left"} z-10 w-72 rounded-(--radius-16) bg-[var(--surface-raised)] p-1 shadow-[var(--shadow-pop)] ring-1 ring-[color-mix(in_srgb,var(--text)_10%,transparent)]`}
                 exit={{ opacity: 0, scale: 0.97, y: below ? -4 : 4 }}
                 id={panelId}
                 initial={{ opacity: 0, scale: 0.97, y: below ? -4 : 4 }}

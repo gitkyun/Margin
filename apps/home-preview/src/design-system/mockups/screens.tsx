@@ -17,8 +17,8 @@ import {
   Section,
   Stepper,
   TextAction,
-  Avatar,
 } from "@/components/ui/patterns";
+import { Avatar } from "@/components/ui/avatar";
 import { BrandMark, BrandWordmark } from "@/components/brand/Brand";
 import { Asset, AssetAccCheck, AssetAccDot } from "@/components/ui/asset";
 import { Icon } from "@/components/icons";
@@ -262,8 +262,8 @@ export function MeetingMock() {
               <Icon name="calendar" size={16} />
               11월 28일 토요일 오후 2시 · 연구실 302호
               <span className="mk-people">
-                <Avatar name="박교수" size={24} tone="neutral" />
-                <Avatar name="김학생" size={24} />
+                <Avatar name="박교수" size={24} />
+                <Avatar me name="김학생" size={24} />
               </span>
             </p>
           </div>
@@ -525,7 +525,7 @@ export function SendMock() {
               <div>
                 <h2>교수님께 보내기</h2>
                 <p>
-                  받는 사람 <Avatar name="박교수" size={24} tone="neutral" /> 박교수님 · 지도교수
+                  받는 사람 <Avatar name="박교수" size={24} /> 박교수님 · 지도교수
                 </p>
               </div>
               <Button variant="glass" size="icon-sm" aria-label="닫기">
@@ -601,7 +601,7 @@ export function ProfessorMock() {
           <BrandWordmark />
         </span>
         <span className="mk-prof-from">
-          <Avatar name="김학생" size={24} />
+          <Avatar me name="김학생" size={24} />
           김학생이 보낸 원고 · 11월 26일
         </span>
         <span className="mk-prof-note">가입하지 않아도 읽고 답할 수 있어요</span>

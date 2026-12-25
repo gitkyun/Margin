@@ -11,7 +11,6 @@ import { Chip, TagGroup } from "@/components/ui/chip";
 import { GlassSurface } from "@/components/ui/glass";
 import { FormField, Input, SearchField } from "@/components/ui/input";
 import {
-  Avatar,
   DateTile,
   Kbd,
   ListRow,
@@ -20,6 +19,7 @@ import {
   Stepper,
   TextAction,
 } from "@/components/ui/patterns";
+import { Avatar } from "@/components/ui/avatar";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { koreanScore } from "@/lib/hangul-search";
 import { t } from "@/lib/i18n";
@@ -671,8 +671,8 @@ export function SmallPatternsPage() {
             찾기 <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
           </span>
-          <Avatar name="김학생" />
-          <Avatar name="박교수" tone="neutral" size={40} />
+          <Avatar me name="김학생" />
+          <Avatar name="박교수" size={40} />
         </Preview>
       </DocSection>
     </DocPage>

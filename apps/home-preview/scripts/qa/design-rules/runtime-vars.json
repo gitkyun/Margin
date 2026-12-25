@@ -41,6 +41,8 @@
   "--ia-wide-spare": "components/WorkspaceShell.tsx (style)",
   "--majini-glow": "lib/majini-color.ts (문서 맨 위 style, 캐릭터 팔레트에서)",
   "--majini-mid": "lib/majini-color.ts (문서 맨 위 style, 캐릭터 팔레트에서)",
+  "--majini-photo": "lib/majini-color.ts (문서 맨 위 style, 캐릭터 팔레트에서)",
+  "--majini-photo-ink": "lib/majini-color.ts (문서 맨 위 style, 캐릭터 팔레트에서)",
   "--majini-size": "components/brand/Majini.tsx (style)",
   "--majini-toggle-index": "pages/settings/MajiniSetting.tsx (style)",
   "--margin-panel-user-width": "components/WorkspaceShell.tsx (style)",

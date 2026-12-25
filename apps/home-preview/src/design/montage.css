@@ -12,6 +12,15 @@
  * 색·크기·모서리는 Montage 토큰(--semantic-*, --typography-*, --radius-*)만 씁니다.
  */
 
+/* 입력 칸의 이름·안내·오류는 칸 왼쪽 끝과 한 줄에 섭니다(원본은 안쪽으로 2 들어가 묶음 제목과 어긋납니다). */
+.field > :is(
+    [data-component="form-control-label"],
+    [data-component="form-control-message"],
+    [data-component="form-control-negative-message"]
+  ) {
+  padding-inline: 0;
+}
+
 /* from expansion.css */
 /* 보기 전환(Segments) — Montage SegmentedControl 위에 너비·개수만 정합니다. */
 .rms-segments[data-component="segmented-control"] {
@@ -44,8 +53,7 @@
   }
 }
 @supports (animation-timeline: scroll()) {
-  .rms-segments[data-component="segmented-control"],
-  .settings-layout > nav {
+  .rms-segments[data-component="segmented-control"] {
     animation: margin-scroll-edge linear both;
     animation-timeline: scroll(self inline);
     -webkit-mask-image: linear-gradient(

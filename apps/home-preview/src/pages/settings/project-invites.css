@@ -1,0 +1,51 @@
+@layer margin {
+  .project-invites {
+    margin-top: var(--spacing-32);
+  }
+  /* 방금 만든 링크: 다음에 할 일(복사)이 바로 보이게 줄 하나로 둡니다. */
+  .project-invite-result {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    margin-top: var(--spacing-20);
+    padding: var(--spacing-14) var(--spacing-16);
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  .project-invite-result > .set-row-tile {
+    flex: none;
+    background: var(--surface);
+  }
+  .project-invite-result > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .project-invite-result strong {
+    display: block;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .project-invite-result p {
+    margin: var(--spacing-2) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+  }
+  .invite-manual-link {
+    display: grid;
+    gap: var(--spacing-6);
+    margin-top: var(--spacing-12);
+  }
+  @media (max-width: 767px) {
+    .project-invite-result {
+      flex-wrap: wrap;
+    }
+    .project-invite-result > div {
+      flex-basis: calc(100% - 36px - var(--spacing-12));
+    }
+  }
+}

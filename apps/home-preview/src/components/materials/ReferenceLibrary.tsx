@@ -7,7 +7,7 @@ import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "@/components/icons";
 import { CompactButton, CompactSelect } from "@/components/ui/compact-select";
 import { Button } from "@/components/ui/button";
-import { useOpenSettings } from "@/components/settings/SettingsDialog";
+import { useOpenSettings } from "@/components/settings/use-settings-nav";
 import {
   DropdownMenu,
   DropdownMenuContent,

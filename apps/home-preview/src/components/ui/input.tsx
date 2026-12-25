@@ -12,6 +12,7 @@ import {
   FormControlNegativeMessage,
   SearchField as MontageSearchField,
   TextField,
+  TextFieldButton,
 } from "@montage-ui/core";
 import { t } from "@/lib/i18n";
 import { chainHandlers, useInvalidMessage } from "@/lib/form-validation";
@@ -95,6 +96,9 @@ export function FormField({
   );
 }
 
+/** 입력 칸 안 오른쪽 단추. 꺼진 이유는 칸 아래 안내로 알립니다. */
+export const InputButton = TextFieldButton;
+
 function configureSearchReset(wrapper: HTMLDivElement | null) {
   // Montage 4.2.0 does not expose accessibility props for its reset button.
   const reset = wrapper?.querySelector<HTMLButtonElement>(
@@ -136,6 +140,8 @@ export function Input({
 }: ComponentProps<"input"> & {
   /** Montage 크기: large 48px(폼 기본), medium 40px(목록 위 도구 줄) */
   fieldSize?: "large" | "medium";
+  /** 칸 오른쪽에 붙는 단추(InputButton). 이 칸 하나만 보내는 짧은 폼에 씁니다. */
+  trailingButton?: ReactNode;
 }) {
   const invalid =
     props["aria-invalid"] === true || props["aria-invalid"] === "true";

@@ -24,6 +24,7 @@ export function AIModelSelector({
   failed = false,
   compact = false,
   placement,
+  align,
 }: {
   models: AIModelCapability[];
   model?: string;
@@ -35,6 +36,8 @@ export function AIModelSelector({
   compact?: boolean;
   /** 목록을 여는 방향(Kokonut 원본은 위). 설정 창처럼 위쪽에 놓이면 "bottom" */
   placement?: "top" | "bottom";
+  /** 목록을 맞출 쪽. 줄 오른쪽 끝에 놓이면 "end" */
+  align?: "start" | "end";
 }) {
   const status = loading
     ? t("모델 불러오는 중")
@@ -56,6 +59,7 @@ export function AIModelSelector({
   return (
     <KokonutModelSelector
       placement={placement}
+      align={align}
       className={compact ? "kokonut-model-selector-compact" : undefined}
       models={models.map((item) => ({
         id: item.id,

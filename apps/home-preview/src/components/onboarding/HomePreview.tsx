@@ -10,6 +10,7 @@ import { StartArt } from "@/components/home/StartArt";
 import { FileGlyph } from "@/components/FileGlyph";
 import { useZoomInto } from "@/lib/use-zoom-into";
 import { Icon } from "@/components/icons";
+import { Avatar } from "@/components/ui/avatar";
 import { formatInstant } from "@/lib/datetime";
 import { formatDate } from "@/lib/domain";
 import { daysUntil } from "@/lib/home-brief";
@@ -33,6 +34,8 @@ const START_WAYS = [
 
 export interface HomePreviewProps {
   name: string;
+  /** 오른쪽 위 프로필 사진의 주인 */
+  userName: string;
   description: string;
   /** 고른 단계 이름. 아직 답하지 않았으면 undefined, ‘나중에’면 null */
   phaseTitle?: string | null;
@@ -57,6 +60,7 @@ export interface HomePreviewProps {
  */
 export function HomePreview({
   name,
+  userName,
   description,
   phaseTitle,
   phaseNumber = 0,
@@ -144,7 +148,7 @@ export function HomePreview({
                 {t("지도교수 {count}명", { count: advisorCount })}
               </span>
             )}
-            <span className="ob-topbar-avatar" />
+            <Avatar me name={userName} size={16} />
           </span>
         </div>
 

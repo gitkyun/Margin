@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Switch } from "@montage-ui/core";
 import { Choice } from "@/components/experience";
+import { DateChip } from "@/components/log/DateChip";
+import { SettingsGroup, SettingsRow } from "@/components/settings/settings-parts";
 import { TimeField } from "@/components/ui/date-field";
+import { Switch } from "@/components/ui/switch";
 import { formatDate } from "@/lib/domain";
 import { t } from "@/lib/i18n";
 import {
@@ -71,79 +73,82 @@ export function MeetingCadenceSection({ researchId }: { researchId?: string }) {
       : !hasPermission
         ? t("이 연구의 소유자와 공동연구자만 미팅 주기를 바꿀 수 있어요.")
         : "";
+  const locked = busy || readOnly;
   return (
-    <section className="settings-section meeting-cadence">
-      <h2>{t("미팅 주기")}</h2>
-      <p>
-        {t(
-          "‘다음 미팅 잡기’를 열 때 날짜를 미리 채워요. 미팅을 자동으로 만들지 않아요.",
-        )}
-      </p>
+    <>
       {error && (
         <p className="rms-error" role="alert">
           {error}
         </p>
       )}
-      {readOnlyNotice && <p className="inline-notice">{readOnlyNotice}</p>}
-      <div className="preferences-list">
-        <label>
-          <span>{t("정해진 미팅 요일이 있어요")}</span>
+      <SettingsGroup
+        note={
+          readOnlyNotice ||
+          t("‘다음 미팅 잡기’를 열 때 날짜를 미리 채워요. 미팅을 자동으로 만들지 않아요.")
+        }
+      >
+        <SettingsRow toggle label={t("정해진 미팅 요일이 있어요")}>
           <Switch
             checked={!!cadence}
-            disabled={busy || readOnly}
-            onCheckedChange={(on: boolean) =>
-              void save(on ? DEFAULT_CADENCE : null)
-            }
+            disabled={locked}
+            onCheckedChange={(on: boolean) => void save(on ? DEFAULT_CADENCE : null)}
           />
-        </label>
-      </div>
-      {cadence && (
-        <div className="meeting-cadence-fields">
-          <div className="meeting-cadence-field">
-            <span aria-hidden>{t("요일")}</span>
-            <Choice
-              label={t("요일")}
-              value={String(cadence.weekday)}
-              disabled={busy || readOnly}
-              options={CADENCE_WEEKDAYS.map((day) => ({
-                value: String(day),
-                label: weekdayName(day),
-              }))}
-              onChange={(value) => change({ weekday: Number(value) })}
-            />
-          </div>
-          <div className="meeting-cadence-field">
-            <span aria-hidden>{t("시각")}</span>
-            <TimeField
-              aria-label={t("시각")}
-              value={cadence.time}
-              disabled={busy || readOnly}
-              onChange={(time) => time && change({ time })}
-            />
-          </div>
-          <div className="meeting-cadence-field">
-            <span aria-hidden>{t("간격")}</span>
-            <Choice
-              label={t("간격")}
-              value={String(cadence.every)}
-              disabled={busy || readOnly}
-              options={CADENCE_EVERY.map((every) => ({
-                value: String(every),
-                label: everyLabel(every),
-              }))}
-              onChange={(value) => change({ every: Number(value) })}
-            />
+        </SettingsRow>
+        {cadence && (
+          <>
+            <SettingsRow label={t("요일")}>
+              <Choice
+                compact
+                label={t("요일")}
+                value={String(cadence.weekday)}
+                disabled={locked}
+                options={CADENCE_WEEKDAYS.map((day) => ({
+                  value: String(day),
+                  label: weekdayName(day),
+                }))}
+                onChange={(value) => change({ weekday: Number(value) })}
+              />
+            </SettingsRow>
+            <SettingsRow label={t("시각")}>
+              <span className="meeting-cadence-time">
+                <TimeField
+                  aria-label={t("시각")}
+                  value={cadence.time}
+                  disabled={locked}
+                  onChange={(time) => time && change({ time })}
+                />
+              </span>
+            </SettingsRow>
+            <SettingsRow label={t("간격")}>
+              <Choice
+                compact
+                label={t("간격")}
+                value={String(cadence.every)}
+                disabled={locked}
+                options={CADENCE_EVERY.map((every) => ({
+                  value: String(every),
+                  label: everyLabel(every),
+                }))}
+                onChange={(value) => change({ every: Number(value) })}
+              />
+            </SettingsRow>
+          </>
+        )}
+      </SettingsGroup>
+      {cadence && next && (
+        <div className="meeting-cadence-next" aria-live="polite">
+          <DateChip date={next} />
+          <div>
+            <span>{t("다음 차례")}</span>
+            <strong>
+              {t("{date} {time}", {
+                date: formatDate(next),
+                time: formatClock(cadence.time),
+              })}
+            </strong>
           </div>
         </div>
       )}
-      {cadence && next && (
-        <p className="meeting-cadence-next" aria-live="polite">
-          {t("다음 차례: {date} {time}", {
-            date: formatDate(next),
-            time: formatClock(cadence.time),
-          })}
-        </p>
-      )}
-    </section>
+    </>
   );
 }

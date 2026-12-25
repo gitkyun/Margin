@@ -4,19 +4,6 @@
     margin-block: var(--spacing-40);
     min-width: 0;
   }
-  .subscription-heading h2 {
-    margin: 0 0 var(--spacing-8);
-    font-size: var(--typography-heading1-fontSize);
-    letter-spacing: var(--typography-heading1-letterSpacing);
-  }
-  .subscription-heading p {
-    color: var(--text-secondary);
-  }
-  .subscription-period {
-    display: flex;
-    justify-content: center;
-    margin: 0 0 var(--spacing-24);
-  }
   .subscription-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -126,22 +113,9 @@
     list-style: none;
     padding: 0;
   }
-  .settings-body .subscription-plans {
-    margin-block: 0;
-  }
-  /* 설정 안에서는 다른 구역 제목과 같은 크기, 제목 ↔ 내용 12 */
-  .settings-body .subscription-heading h2 {
-    margin: 0 0 var(--spacing-12);
-    font-size: var(--typography-headline1-fontSize);
-    line-height: var(--typography-headline1-lineHeight);
-    font-weight: 600;
-    letter-spacing: var(--typography-headline1-letterSpacing);
-  }
-  .settings-body .subscription-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .settings-body .subscription-card {
-    padding: var(--spacing-20) var(--spacing-16);
+  .subscription-detail-note {
+    margin: var(--spacing-20) 0 0;
+    color: var(--text-secondary);
   }
   .visibility-private {
     min-height: 42px;
@@ -155,32 +129,6 @@
     font-size: var(--typography-label1-fontSize);
     letter-spacing: var(--typography-label1-letterSpacing);
   }
-  @media (max-width: 1199px) {
-    .settings-body .subscription-grid {
-      grid-template-columns: 1fr;
-    }
-    .settings-body .subscription-card {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--spacing-8) var(--spacing-24);
-    }
-    .settings-body .subscription-card-top,
-    .settings-body .subscription-card h3,
-    .settings-body .subscription-line,
-    .settings-body .subscription-price,
-    .settings-body .subscription-button {
-      grid-column: 1;
-    }
-    .settings-body .subscription-card ul {
-      grid-column: 2;
-      grid-row: 2/6;
-      padding: 0;
-      align-self: center;
-    }
-    .settings-body .subscription-note {
-      grid-column: 1/-1;
-    }
-  }
   @media (max-width: 767px) {
     .subscription-grid {
       grid-template-columns: 1fr;
@@ -191,9 +139,6 @@
     }
     .subscription-card .subscription-line {
       min-height: 0;
-    }
-    .settings-body .subscription-card {
-      display: flex;
     }
     .subscription-price {
       min-height: 78px;

@@ -10,11 +10,6 @@
       > .workspace-content:has(> .mh) {
       padding: var(--spacing-12) var(--spacing-12) var(--spacing-24);
     }
-    /* 둘러보기(투어)처럼 휴대폰에서 PC 홈을 그릴 때 빈 미팅 카드의 버튼을 아래로 내립니다. */
-    .hm-meeting-top.hm-meeting-empty {
-      flex-direction: column;
-      align-items: stretch;
-    }
   }
 
   .mh {

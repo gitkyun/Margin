@@ -626,6 +626,7 @@ export function OnboardingPage() {
         <div className="ob-preview-side">
           <HomePreview
             name={name}
+            userName={user.name}
             description={description}
             phaseTitle={phaseTitle}
             phaseNumber={phaseIndex === null ? 0 : phaseIndex + 1}

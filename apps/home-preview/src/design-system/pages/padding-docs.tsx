@@ -2199,7 +2199,7 @@ function DateFieldDoc() {
             },
             {
               where: "연구 설정 (DateField)",
-              file: "src/pages/SettingsPage.tsx",
+              file: "src/pages/settings/ResearchSection.tsx",
             },
           ]}
         />
@@ -3816,7 +3816,7 @@ function TextareaDoc() {
             },
             {
               where: "연구 소개·에이전트 설정",
-              file: "src/pages/SettingsPage.tsx",
+              file: "src/pages/settings/AssistantSection.tsx",
             },
           ]}
         />

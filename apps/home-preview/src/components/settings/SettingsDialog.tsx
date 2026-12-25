@@ -1,30 +1,44 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { t } from "@/lib/i18n";
 import { isIncomingOnly } from "@/lib/command-items";
 import { useWorkspace } from "@/lib/workspace";
-import { AccountPage, ResearchSettingsPage } from "@/pages/SettingsPage";
-import { Icon } from "../icons";
-import { ShortcutList } from "../ShortcutHelp";
+import { AssistantSection } from "@/pages/settings/AssistantSection";
+import { DisplaySection } from "@/pages/settings/DisplaySection";
+import { LifecycleSection } from "@/pages/settings/LifecycleSection";
 import { MeetingCadenceSection } from "@/pages/settings/MeetingCadenceSection";
-import type { CSSProperties } from "react";
+import { NotificationSection } from "@/pages/settings/NotificationSection";
+import { PeopleSection } from "@/pages/settings/PeopleSection";
+import { ProfileSection } from "@/pages/settings/ProfileSection";
+import { ResearchSection } from "@/pages/settings/ResearchSection";
+import { ShortcutSection } from "@/pages/settings/ShortcutSection";
+import { UsageSection } from "@/pages/settings/UsageSection";
+import { InlineEmpty } from "../common";
+import { Icon } from "../icons";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
+import { Press } from "../ui/press";
 import {
   ACCOUNT_SECTIONS,
-  ACCOUNT_TAB,
   RESEARCH_SECTIONS,
-  RESEARCH_TAB,
   isResearchSection,
   resolveSettingsSection,
+  sectionLabel,
   withSettings,
+  type ResearchSection as ResearchSectionId,
   type SettingsSection,
   type SettingsSectionInfo,
 } from "./settings-sections";
 import "./settings-dialog.css";
 
-/** 틀 안에서 연 창이면 history state에 남겨, 닫을 때 뒤로 가기로 닫습니다. */
-const OPENED_STATE = { settingsOpened: true } as const;
 const CLOSE_DEBOUNCE_MS = 400;
+/** 받은 검토만 있는 사람(교수님)에게는 보이지 않는 칸 */
+const STUDENT_ONLY_SECTIONS = new Set<SettingsSection>(["assistant", "usage"]);
 
 // Montage 대화상자는 층(layer) 밖 규칙으로 크기를 정해, 크기만 인라인 변수로 넘깁니다.
 // 실제 값은 settings-dialog.css의 --settings-dialog-*(폭별)에 있습니다.
@@ -39,26 +53,10 @@ const FRAME_STYLE = {
   "--modal-content-default-padding-top": "0px",
 } as CSSProperties;
 
-/** 지금 주소의 다른 값은 두고 `?settings=`만 붙여 창을 엽니다. */
-export function useOpenSettings() {
-  const location = useLocation();
-  const navigate = useNavigate();
-  return (section: SettingsSection) =>
-    navigate(
-      {
-        pathname: location.pathname,
-        search: withSettings(location.search, section),
-      },
-      { state: OPENED_STATE },
-    );
-}
-
 /**
- * IA v2 설정 창(07 §1). 0단계는 지금 설정 화면을 그대로 담고(`embedded`),
- * 구획 파일 나누기와 미팅 주기(Q7)는 뒤 단계에서 합니다.
+ * IA v2 설정 창(07 §1). 왼쪽 목록과 오른쪽 머리(칸 이름, 닫기)는 여기서, 칸마다의 내용은
+ * `pages/settings/*Section.tsx`가 같은 줄 규격(settings-parts)으로 그립니다.
  */
-const STUDENT_ONLY_SECTIONS = new Set<SettingsSection>(["assistant", "usage"]);
-
 export function SettingsDialog({ researchId }: { researchId?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -140,25 +138,26 @@ export function SettingsDialog({ researchId }: { researchId?: string }) {
               incomingOnly={incomingOnly}
               onChoose={choose}
             />
-            <button
-              type="button"
-              className="settings-dialog-close"
-              aria-label={t("닫기")}
-              onClick={close}
-            >
-              <Icon name="close" size={20} />
-            </button>
             <div className="settings-dialog-content">
-              <button
-                type="button"
-                className="settings-dialog-back"
-                onClick={() => setMobileView("list")}
-              >
-                <Icon name="chevron-left" size={18} />
-                {t("설정")}
-              </button>
-              <SectionBody section={section} researchId={researchId} />
+              <header className="settings-dialog-head">
+                <Press
+                  className="settings-dialog-back"
+                  onClick={() => setMobileView("list")}
+                >
+                  <Icon name="chevron-left" size={18} />
+                  {t("설정")}
+                </Press>
+                <h2>{sectionLabel(section)}</h2>
+              </header>
+              {/* 칸을 바꾸면 맨 위에서 다시 시작합니다. */}
+              <div className="settings-dialog-body" key={section}>
+                <SectionBody section={section} researchId={researchId} />
+              </div>
             </div>
+            {/* 붙박이 머리 위에 그려지게 내용 뒤에 둡니다. */}
+            <Press className="settings-dialog-close" aria-label={t("닫기")} onClick={close}>
+              <Icon name="close" size={20} />
+            </Press>
           </div>
         )}
       </DialogContent>
@@ -197,15 +196,16 @@ function SectionList({
     <div className="settings-dialog-group" role="group" aria-label={title}>
       <p aria-hidden>{title}</p>
       {sections.map((item) => (
-        <button
+        <Press
           key={item.id}
-          type="button"
+          depth={0.98}
           className="settings-dialog-item"
           aria-current={item.id === current ? "page" : undefined}
           onClick={() => onChoose(item.id)}
         >
+          <Icon name={item.icon} size={18} />
           {item.label}
-        </button>
+        </Press>
       ))}
     </div>
   );
@@ -224,11 +224,6 @@ function SectionList({
           : ACCOUNT_SECTIONS,
       )}
       {inResearch && group(t("이 연구"), RESEARCH_SECTIONS)}
-      <div className="settings-dialog-foot">
-        <Link to="/guide">{t("사용 안내")}</Link>
-        <span aria-hidden>·</span>
-        <Link to="/privacy">{t("자료와 개인정보")}</Link>
-      </div>
     </nav>
   );
 }
@@ -240,30 +235,42 @@ function SectionBody({
   section: SettingsSection;
   researchId?: string;
 }) {
-  if (section === "shortcuts")
-    return (
-      <section className="settings-section">
-        <h2>{t("단축키")}</h2>
-        <ShortcutList />
-      </section>
-    );
-  if (section === "schedule")
-    return (
-      <div className="settings-page settings-embedded">
-        <div className="settings-layout">
-          <div className="settings-body">
-            <MeetingCadenceSection researchId={researchId} />
-          </div>
-        </div>
-      </div>
-    );
   if (isResearchSection(section))
-    return (
-      <ResearchSettingsPage
-        embedded
-        section={RESEARCH_TAB[section]}
-        researchIdOverride={researchId}
-      />
-    );
-  return <AccountPage embedded section={ACCOUNT_TAB[section]} />;
+    return <ResearchSectionBody section={section} researchId={researchId} />;
+  switch (section) {
+    case "profile":
+      return <ProfileSection />;
+    case "display":
+      return <DisplaySection />;
+    case "notifications":
+      return <NotificationSection />;
+    case "assistant":
+      return <AssistantSection />;
+    case "usage":
+      return <UsageSection />;
+    case "shortcuts":
+      return <ShortcutSection />;
+  }
+}
+
+function ResearchSectionBody({
+  section,
+  researchId,
+}: {
+  section: ResearchSectionId;
+  researchId?: string;
+}) {
+  const { data } = useWorkspace();
+  const research = data.researches.find((r) => r.id === researchId);
+  if (!research) return <InlineEmpty>{t("이 연구를 열 수 없어요.")}</InlineEmpty>;
+  switch (section) {
+    case "research":
+      return <ResearchSection research={research} />;
+    case "people":
+      return <PeopleSection research={research} />;
+    case "schedule":
+      return <MeetingCadenceSection researchId={research.id} />;
+    case "danger":
+      return <LifecycleSection research={research} />;
+  }
 }

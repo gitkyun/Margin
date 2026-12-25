@@ -387,13 +387,6 @@
     gap: var(--spacing-6);
     margin-left: auto;
   }
-  .ob-topbar-avatar {
-    width: 16px;
-    height: 16px;
-    border-radius: var(--radius-full);
-    background: var(--brand-soft);
-    flex: none;
-  }
 
   /* 실제 앱 본문 3열: 가운데 연구 홈 + 오른쪽 연구 도우미 창 + 오른쪽 아이콘 줄 */
   .ob-shell-body {

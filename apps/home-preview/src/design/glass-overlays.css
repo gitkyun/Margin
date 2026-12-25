@@ -97,7 +97,6 @@
 
 [data-slot="dialog-content"] [data-slot="dialog-description"],
 [data-slot="alert-content"] [data-component="alert-description"],
-.settings-dialog :is(.settings-dialog-group > p, .settings-dialog-foot),
 .material-info-popover :is(.material-info-row small, .material-info-note),
 .editor-feedback-popover small:not([data-handled]),
 .command-palette .command-palette-field input::placeholder {

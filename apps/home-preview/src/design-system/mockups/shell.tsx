@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { BrandMark, BrandWordmark } from "@/components/brand/Brand";
 import { Icon } from "@/components/icons";
-import { Kbd, Avatar } from "@/components/ui/patterns";
+import { Avatar } from "@/components/ui/avatar";
+import { Kbd } from "@/components/ui/patterns";
 import { Hint } from "@/components/ui/hint";
 import "./mockups.css";
 
@@ -72,7 +73,7 @@ export function MockShell({
               <span className="mk-icon-dot" />
             </button>
           </Hint>
-          <Avatar name="김학생" size={32} />
+          <Avatar me name="김학생" size={32} />
         </div>
       </header>
       <div className="mk-body" data-panel={panel ? true : undefined}>

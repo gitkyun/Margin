@@ -10,6 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/icons";
+import { Avatar } from "@/components/ui/avatar";
 import { t } from "@/lib/i18n";
 import type { ThemePreference } from "@/lib/theme";
 import "./account-menu.css";
@@ -59,7 +60,6 @@ export function AccountMenuPanel({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
-  const initial = name.trim().slice(0, 1) || "?";
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -167,9 +167,7 @@ export function AccountMenuPanel({
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="account-avatar" aria-hidden="true">
-          {initial}
-        </span>
+        <Avatar me name={name} />
       </button>
       {open && pos
         ? createPortal(
@@ -183,9 +181,7 @@ export function AccountMenuPanel({
               onKeyDown={onKeyDown}
             >
               <div className="account-menu-head">
-                <span className="account-avatar" data-size="lg" aria-hidden="true">
-                  {initial}
-                </span>
+                <Avatar me name={name} size={40} />
                 <span className="account-menu-who">
                   <span className="account-menu-name">{name}</span>
                   <span className="account-menu-email">{email}</span>

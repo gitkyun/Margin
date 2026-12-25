@@ -4,7 +4,7 @@
     display: grid;
     justify-items: center;
     gap: var(--spacing-8);
-    padding-block: var(--spacing-8) var(--spacing-4);
+    padding-block: var(--spacing-8) var(--spacing-32);
   }
 
   /* 알약 모양 토글. 흰 동그라미(thumb)가 고른 자리로 미끄러져요. 자리 번호는 --majini-toggle-index(MajiniSetting.tsx). */
@@ -46,15 +46,21 @@
     background: none;
     cursor: pointer;
   }
-  /* 캐릭터 안쪽 빛처럼 위 오른쪽은 밝고 아래 왼쪽은 진한 동그란 색 점. 고르지 않은 점은 조금 작고 옅어요. */
-  .majini-toggle-dot {
-    width: 60%;
-    height: 60%;
+  /* 캐릭터 안쪽 빛처럼 위 오른쪽은 밝고 아래 왼쪽은 진한 동그란 색 점 */
+  .majini-dot {
+    flex: none;
+    width: calc(16px * var(--ui-scale));
+    height: calc(16px * var(--ui-scale));
     border-radius: var(--radius-full);
     background:
       radial-gradient(circle at 70% 28%, var(--swatch-glow) 0 16%, transparent 56%),
       radial-gradient(circle at 34% 72%, var(--swatch-deep) 0 14%, transparent 62%),
       var(--swatch-mid);
+  }
+  /* 고르지 않은 점은 조금 작고 옅어요. */
+  .majini-toggle-dot {
+    width: 60%;
+    height: 60%;
     opacity: var(--opacity-74);
     transform: scale(0.86);
     transition:
@@ -90,24 +96,17 @@
     display: grid;
     justify-items: center;
     gap: var(--spacing-2);
-    margin: 0;
-    text-align: center;
+    max-width: 100%;
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  .majini-picker-name strong {
-    font-size: var(--typography-headline2-fontSize);
-    line-height: var(--typography-headline2-lineHeight);
-    letter-spacing: var(--typography-headline2-letterSpacing);
+  .majini-picker-name > strong {
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
     font-weight: 700;
   }
-  .majini-picker-name span {
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .majini-setting-hint {
+  .majini-picker-name > span {
     color: var(--text-secondary);
     font-size: var(--typography-label2-fontSize);
     line-height: var(--typography-label2-lineHeight);

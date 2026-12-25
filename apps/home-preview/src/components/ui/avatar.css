@@ -1,0 +1,33 @@
+@layer margin {
+  /* 사람 표시(Avatar). 나는 마진이와 같은 색, 다른 사람은 무채색입니다(D-DS-28). */
+  .ds-avatar {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: calc(var(--_s, 32px) * var(--ui-scale));
+    height: calc(var(--_s, 32px) * var(--ui-scale));
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-neutral-tertiary);
+    color: var(--text-secondary);
+    font-size: calc(var(--_s, 32px) * 0.42 * var(--ui-scale));
+    font-weight: 600;
+    line-height: 1;
+    overflow: hidden;
+    user-select: none;
+  }
+  /* 캐릭터 안쪽 빛처럼 오른쪽 위가 밝습니다. 색은 lib/majini-color.ts가 캐릭터와 함께 바꿔요. */
+  .ds-avatar[data-me] {
+    background:
+      radial-gradient(circle at 84% 8%, var(--majini-glow) 0, transparent 46%),
+      var(--majini-photo);
+    color: var(--majini-photo-ink);
+    transition:
+      background-color var(--motion-duration-page) var(--motion-ease-standard),
+      color var(--motion-duration-page) var(--motion-ease-standard);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-avatar[data-me] {
+      transition: none;
+    }
+  }
+}

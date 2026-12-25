@@ -156,14 +156,6 @@
     font-weight: 500;
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
-  .settings-form-actions {
-    margin-top: 28px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-  }
   /* 화면 루트는 본문 폭을 모두 씁니다(배치 규칙 2-1). 최대 폭을 두지 않습니다. */
   .experience-panel {
     padding: 24px;
@@ -548,105 +540,6 @@
     border-color: var(--hover-line);
     background: var(--hover-fill);
   }
-  /* Recording and settings: explicit consent, real time, no fabricated waveform. */
-  .preferences-list > label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .member-list {
-    margin: 24px 0;
-  }
-  /* 연구 초대: 링크 만들기 폼, 만든 링크, 초대 목록 */
-  .project-invites h3 {
-    margin: 28px 0 12px;
-    font-size: var(--typography-headline2-fontSize);
-  }
-  .project-invite-result {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    margin: 16px 0 0;
-    padding: 14px 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--brand-soft);
-  }
-  .project-invite-result > svg {
-    flex: none;
-    margin-top: 2px;
-  }
-  .project-invite-result > div {
-    flex: 1;
-    min-width: 0;
-  }
-  .invite-manual-link {
-    display: grid;
-    gap: var(--spacing-6);
-    margin-top: var(--spacing-12);
-  }
-  .project-invite-result strong {
-    display: block;
-    overflow-wrap: anywhere;
-  }
-  .project-invite-result p {
-    margin: 4px 0 0;
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-    color: var(--text-secondary);
-  }
-  .project-invite-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .project-invite-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    align-items: center;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .project-invite-main {
-    flex: 1 1 240px;
-    min-width: 0;
-  }
-  .project-invite-main strong,
-  .project-invite-main small {
-    display: block;
-    overflow-wrap: anywhere;
-  }
-  .project-invite-main small {
-    margin-top: 4px;
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
-    line-height: var(--typography-label2-lineHeight);
-    color: var(--text-secondary);
-  }
-  .project-invite-actions {
-    display: flex;
-    gap: 4px;
-  }
-  @media (max-width: 767px) {
-    .project-invite-result {
-      flex-wrap: wrap;
-    }
-    /* 휴대폰: 버튼은 글 아래 줄, 글 시작선(아이콘 19 + 사이 12)에 맞춥니다. */
-    .project-invite-result > div {
-      flex-basis: calc(100% - 31px);
-    }
-    .project-invite-result > button {
-      margin-left: 31px;
-    }
-    .project-invite-actions {
-      flex-basis: 100%;
-    }
-  }
   /* 초대 수락 화면의 초대 내용 요약 */
   .join-summary {
     margin: 20px 0;
@@ -680,48 +573,6 @@
     margin: 0;
     font-weight: 600;
     overflow-wrap: anywhere;
-  }
-  .member-row {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .member-row > div {
-    flex: 1;
-    min-width: 0;
-  }
-  .member-row strong,
-  .member-row small {
-    display: block;
-  }
-  .member-row small {
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    margin-top: 5px;
-    overflow-wrap: anywhere;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .lifecycle-block {
-    padding: 28px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .lifecycle-block h3 {
-    font-size: var(--typography-headline1-fontSize);
-    margin-bottom: 12px;
-    letter-spacing: var(--typography-headline1-letterSpacing);
-  }
-  .lifecycle-block p {
-    max-width: 640px;
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    margin-bottom: 20px;
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .danger-zone h3 {
-    color: var(--danger);
   }
 
   .notification-item {
@@ -832,9 +683,6 @@
       flex-direction: column;
     }
     .schedule-option-input {
-      flex-wrap: wrap;
-    }
-    .member-row {
       flex-wrap: wrap;
     }
     .pdf-export-preview {

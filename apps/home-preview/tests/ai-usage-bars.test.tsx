@@ -23,7 +23,7 @@ import {
   WEEKS_PER_MONTH_GUIDE,
   type AICredits,
 } from "@/lib/ai-usage";
-import { UsageDetails } from "@/pages/SettingsPage";
+import { UsageDetails } from "@/pages/settings/UsageSection";
 import { useWorkspace } from "@/lib/workspace";
 import { AIComposerUsage } from "@/components/ai/AIComposerUsage";
 
@@ -261,14 +261,16 @@ describe("설정 › 사용량: 이번 주·이번 달 막대", () => {
     const toggle = screen.getByRole("button", { name: "사용 기록" });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(toggle);
-    const table = screen.getByRole("table");
-    const rows = within(table).getAllByRole("row").slice(1);
+    // 표 대신 설정의 다른 칸과 같은 줄로 보여 줍니다(D-DS-28).
+    const history = toggle.closest<HTMLElement>(".usage-history")!;
+    const rows = [...history.querySelectorAll(".set-row")];
+    expect(within(history).getByText(/월 한도에서 차지한 비율/)).toBeTruthy();
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringMatching(/^AI 사용.*gemini-3-flash0\.3%$/),
       expect.stringMatching(/^차감 안 함.*0%$/),
       expect.stringMatching(/^추가 사용량 받음.*\+25%$/),
     ]);
-    expect(table.textContent).not.toContain("크레딧");
+    expect(history.textContent).not.toContain("크레딧");
   });
 
   it("미리보기·불러오지 못함·불러오는 중에는 값을 지어내지 않고 빈 막대와 안내를 둔다", () => {

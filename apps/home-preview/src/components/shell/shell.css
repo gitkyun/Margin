@@ -381,14 +381,6 @@
     outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
   }
-  .ia-shell .ia-topbar-actions .account-avatar {
-    width: var(--dimension-32);
-    height: var(--dimension-32);
-    background: var(--brand-soft);
-    color: var(--brand-on-selected);
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
-  }
   .ia-shell
     .ia-topbar-actions
     .kokonut-profile-trigger
@@ -963,7 +955,7 @@
       width: 32px;
       height: 32px;
     }
-    .ia-shell .ia-topbar-actions .account-avatar {
+    .ia-shell .ia-topbar-actions .ds-avatar {
       width: 30px;
       height: 30px;
     }

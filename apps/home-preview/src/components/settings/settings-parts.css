@@ -1,0 +1,272 @@
+@layer margin {
+  /* 설정 창 안쪽 규격(07 §1.4): 묶음 사이 32, 줄 높이 56 이상, 줄 사이 가는 선은 글자가 시작하는 곳부터,
+     이름 15/22/500, 설명 13/18, 값과 조작은 오른쪽 끝 한 줄에 맞춥니다. 상자는 두르지 않습니다. */
+  .set-group {
+    min-width: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .set-group + .set-group {
+    margin-top: var(--spacing-32);
+  }
+  .set-group-title {
+    margin: 0 0 var(--spacing-4);
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    font-weight: 600;
+  }
+  .set-group[data-large] > .set-group-title {
+    margin-bottom: var(--spacing-8);
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    line-height: var(--typography-headline2-lineHeight);
+    letter-spacing: var(--typography-headline2-letterSpacing);
+  }
+  .set-group[data-large] {
+    margin-top: var(--spacing-40);
+  }
+  .set-note {
+    margin: var(--spacing-12) 0 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+  }
+  .set-row {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: var(--spacing-12);
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+  }
+  .set-row-lead {
+    display: grid;
+    flex: none;
+    place-items: center;
+  }
+  .set-row-tile {
+    display: grid;
+    place-items: center;
+    width: calc(36px * var(--ui-scale));
+    height: calc(36px * var(--ui-scale));
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text-secondary);
+  }
+  .set-row-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-24);
+    min-width: 0;
+    min-height: calc(56px * var(--ui-scale));
+    padding-block: var(--spacing-10);
+    border-bottom: 1px solid var(--line);
+  }
+  .set-row:not(:has(+ .set-row)) > .set-row-main {
+    border-bottom: 0;
+  }
+  .set-row-text {
+    display: grid;
+    flex: 1 1 auto;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+  .set-row-label {
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 500;
+  }
+  .set-row-hint {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    font-variant-numeric: tabular-nums;
+  }
+  .set-row-end {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-8);
+    max-width: 100%;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-variant-numeric: tabular-nums;
+  }
+  .set-row-end > svg {
+    flex: none;
+    color: var(--text-tertiary);
+  }
+  label.set-row,
+  .set-row[data-press] {
+    cursor: pointer;
+  }
+  /* 누를 수 있는 줄은 올리면 좌우 12까지 옅게 깔립니다. */
+  label.set-row::before,
+  .set-row[data-press]::before {
+    position: absolute;
+    inset: 1px calc(-1 * var(--spacing-12)) 1px;
+    z-index: var(--z-behind);
+    border-radius: var(--radius-8);
+    background: transparent;
+    content: "";
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .set-row {
+    isolation: isolate;
+  }
+  label.set-row:hover::before,
+  .set-row[data-press]:hover::before {
+    background: var(--hover-fill);
+  }
+  .set-row[data-press]:focus-visible {
+    outline: 0;
+  }
+  .set-row[data-press]:focus-visible::before {
+    outline: 2px solid var(--focus-ring);
+  }
+
+  /* 칸이 여럿인 화면의 입력 묶음 */
+  .set-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-20);
+    margin: 0;
+    padding: var(--spacing-8) 0 0;
+  }
+  .set-fields-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-20) var(--spacing-16);
+    align-items: start;
+  }
+
+  /* 저장 줄: 내용 위에 떠 있어 그림자를 쓰는 유일한 곳 */
+  .set-save {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    margin-top: var(--spacing-24);
+    padding: var(--spacing-8) var(--spacing-8) var(--spacing-8) var(--spacing-20);
+    border-radius: var(--radius-16);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-s3);
+    animation: set-save-in var(--motion-duration-enter) var(--motion-ease-standard);
+  }
+  .set-save-text {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  @keyframes set-save-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--spacing-12));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .set-save {
+      animation: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .set-fields-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .set-row-main[data-stack] {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--spacing-10);
+    }
+    .set-row-main[data-stack] > .set-row-end {
+      justify-content: flex-start;
+    }
+    .set-row:has(> [data-stack]) > .set-row-lead {
+      align-self: flex-start;
+      padding-top: var(--spacing-10);
+    }
+  }
+
+  /* 이름을 그 자리에서 바꾸기 */
+  .set-name {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .set-name-value {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .set-name-form {
+    display: grid;
+    gap: var(--spacing-6);
+    min-width: 0;
+    margin: 0;
+  }
+  .set-name-line {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+  .set-name-line > .set-name-input {
+    flex: 0 1 calc(260px * var(--ui-scale));
+    min-width: 0;
+  }
+  .set-name[data-align="center"] {
+    justify-content: center;
+  }
+  /* 연필이 이름을 밀지 않게 오른쪽에 매달아 이름이 정확히 가운데 섭니다. */
+  .set-name[data-align="center"] > .set-name-edit {
+    margin-inline-end: calc(-1 * (32px * var(--ui-scale) + var(--spacing-4)));
+  }
+
+  /* 저장 중 잠그는 용도의 fieldset: 모양은 없앱니다. */
+  .set-plain {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .set-plain.set-fields {
+    padding-top: var(--spacing-8);
+  }
+  /* 입력 칸에 딸린 단추와 설명은 칸에 붙입니다. */
+  .set-field-action {
+    margin-top: calc(var(--spacing-8) - var(--spacing-20));
+  }
+  .set-note-field {
+    margin: var(--spacing-6) 0 var(--spacing-8);
+    color: var(--text-secondary);
+  }
+}

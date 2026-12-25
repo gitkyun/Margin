@@ -5,7 +5,7 @@ import "./usage-meter.css";
 export type UsageMeterTone = "normal" | "caution" | "full";
 
 
-/** 사용량 막대를 담는 묶음 카드. 막대 사이에는 가는 선 하나가 들어가요. */
+/** 사용량 막대 묶음. 막대 사이에는 가는 선 하나가 들어가요. */
 export function UsageCard({
   children,
   hidden,

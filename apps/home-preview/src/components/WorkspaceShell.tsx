@@ -96,8 +96,8 @@ import { Suspense, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Icon } from "./icons";
 import { CommandPalette } from "./CommandPalette";
-import { ShortcutHelp } from "./ShortcutHelp";
-import { SettingsDialog, useOpenSettings } from "./settings/SettingsDialog";
+import { SettingsDialog } from "./settings/SettingsDialog";
+import { useOpenSettings, useShortcutHelpKey } from "./settings/use-settings-nav";
 
 import { RESEARCH_NAVIGATION, isIncomingOnly } from "@/lib/command-items";
 import { useGoShortcuts } from "@/lib/use-go-shortcuts";
@@ -246,7 +246,6 @@ export function WorkspaceShell({
   const inResearch = !!research && !!researchId;
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [search, setSearch] = useState(false),
-    [shortcutsOpen, setShortcutsOpen] = useState(false),
     [notifications, setNotifications] = useState(false),
     [panelResizing, setPanelResizing] = useState(false);
   const overlayPanel = useMediaQuery(OVERLAY_PANEL_QUERY);
@@ -298,6 +297,7 @@ export function WorkspaceShell({
   const incomingOnly = isIncomingOnly(data, user.id);
   const homeLabel = incomingOnly ? t("받은 검토 요청") : t("내 연구");
   useGoShortcuts(research ? researchId : undefined);
+  useShortcutHelpKey();
   // ?detail= 항목 상세(06 §6)는 사이드 창 자리에 덮여 뜹니다. 창이 닫혀 있어도 엽니다.
   const detail = useDetailRef();
   const closeDetail = useCloseDetail();
@@ -1124,7 +1124,6 @@ export function WorkspaceShell({
         onOpenChange={setSearch}
         researchId={research ? researchId : undefined}
       />
-      <ShortcutHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <SettingsDialog researchId={research ? researchId : undefined} />
     </div>
     </ActivePdfProvider>

@@ -61,7 +61,7 @@ npm --prefix apps/home-preview run dev
 | `ListRow` (+ `ul.ds-list`) | 체크 · 제목/출처 · 기한 줄. 줄 사이 선 하나 |
 | `Stepper` | 연구 흐름 5단계, 미팅 준비 → 미팅 → 기록 → 정리 |
 | `DateTile`, `Meter` | 다음 미팅 날짜 칸, ‘2 / 3 준비’ |
-| `Kbd`, `Avatar` | 단축키, 사람 |
+| `Kbd`, `Avatar` | 단축키, 사람. 나는 마진이 색, 다른 사람은 무채색(D-DS-28). 크기 16·20·24·32·36·40·72 |
 
 ## 화면 시안 (페이즈 6)
 

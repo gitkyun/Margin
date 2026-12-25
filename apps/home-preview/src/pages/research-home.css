@@ -114,26 +114,6 @@
   .rh-people:hover {
     color: var(--brand);
   }
-  .rh-avatars {
-    display: flex;
-  }
-  .rh-avatars > span {
-    display: grid;
-    place-items: center;
-    width: 25px;
-    height: 25px;
-    margin-left: -6px;
-    border: 2px solid var(--surface);
-    border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--brand) 12%, var(--surface));
-    color: var(--brand);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .rh-avatars > span:first-child {
-    margin-left: 0;
-  }
   .rh-section-heading {
     display: flex;
     align-items: center;

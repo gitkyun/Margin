@@ -59,25 +59,6 @@
     font-weight: 600;
   }
 
-  .account-avatar {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-full);
-    background: var(--text);
-    color: var(--surface);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-    user-select: none;
-  }
-  .account-avatar[data-size="lg"] {
-    width: 40px;
-    height: 40px;
-    font-size: var(--typography-label1-fontSize);
-  }
-
   .account-menu-divider {
     height: 1px;
     margin: var(--spacing-4) var(--spacing-6);

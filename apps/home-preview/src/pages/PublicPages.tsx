@@ -585,7 +585,7 @@ export function PricingPage({ signedIn = false }: { signedIn?: boolean }) {
             {t("지금은 Free 플랜만 제공해요. Pro와 Team은 출시 예정이에요.")}
           </p>
         </div>
-        <SubscriptionPlans publicView signedIn={signedIn} />
+        <SubscriptionPlans signedIn={signedIn} />
         <div className="lp-plan-help">
           <Icon name="users" size={24} />
           <div>

@@ -21,7 +21,8 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { FileUploadRow } from "@/components/ui/file-upload";
 import { GlassSurface } from "@/components/ui/glass";
 import { Hint } from "@/components/ui/hint";
-import { Avatar, ListRow, Stepper } from "@/components/ui/patterns";
+import { Avatar } from "@/components/ui/avatar";
+import { ListRow, Stepper } from "@/components/ui/patterns";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Textarea } from "@/components/ui/textarea";
 import type { DocumentVersion } from "@/lib/domain";
@@ -199,8 +200,8 @@ export function MeetingRecordPage() {
                 <Icon name="calendar" size={14} />
                 <span>11월 28일 14:00 · 연구실 302호</span>
                 <span className="wp-people">
-                  <Avatar name="박교수" size={24} tone="neutral" />
-                  <Avatar name="김학생" size={24} />
+                  <Avatar name="박교수" size={24} />
+                  <Avatar me name="김학생" size={24} />
                 </span>
               </p>
             </div>
@@ -543,7 +544,7 @@ export function ReviewRequestPatternPage() {
                 </div>
                 <p className="wp-sheet-meta">
                   <span>받는 교수님</span>
-                  <Avatar name="박교수" size={24} tone="neutral" />
+                  <Avatar name="박교수" size={24} />
                   <span>박교수님 · professor@example.edu</span>
                 </p>
               </div>
@@ -639,7 +640,7 @@ export function ReviewRequestPatternPage() {
                   )}
                 </div>
                 <p className="wp-sheet-meta">
-                  <Avatar name="김학생" size={24} />
+                  <Avatar me name="김학생" size={24} />
                   <span>김학생 · 11월 26일 요청 · 1차 검토</span>
                 </p>
               </div>
@@ -1549,7 +1550,7 @@ export function ReviewCommentsPage() {
               data-resolved={resolved1 || undefined}
             >
               <div className="wp-thread-head">
-                <Avatar name="박교수" size={24} tone="neutral" />
+                <Avatar name="박교수" size={24} />
                 <strong>박교수님</strong>
                 <span>14:18</span>
                 <span className="wp-pin-badge" aria-label="PDF 위치 핀 1">
@@ -1576,7 +1577,7 @@ export function ReviewCommentsPage() {
               {replies.map((reply) => (
                 <div key={reply.id} className="wp-thread-reply">
                   <div className="wp-thread-head">
-                    <Avatar name={reply.author} size={24} />
+                    <Avatar me name={reply.author} size={24} />
                     <strong>{reply.author}</strong>
                     <span>{reply.time}</span>
                   </div>
@@ -1632,7 +1633,7 @@ export function ReviewCommentsPage() {
               data-resolved={resolved2 || undefined}
             >
               <div className="wp-thread-head">
-                <Avatar name="박교수" size={24} tone="neutral" />
+                <Avatar name="박교수" size={24} />
                 <strong>박교수님</strong>
                 <span>14:25</span>
                 <span className="wp-pin-badge" aria-label="PDF 위치 핀 2">

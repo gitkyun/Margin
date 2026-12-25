@@ -20,6 +20,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { BackLink, useBackState } from "@/pages/student/shared";
 import { useBusyKey } from "@/lib/use-busy-key";
@@ -63,10 +64,8 @@ import {
   useDisabledReason,
 } from "@/components/common";
 import { SectionBoundary } from "@/components/SectionBoundary";
-import {
-  SettingsDialog,
-  useOpenSettings,
-} from "@/components/settings/SettingsDialog";
+import { SettingsDialog } from "@/components/settings/SettingsDialog";
+import { useOpenSettings } from "@/components/settings/use-settings-nav";
 import { Icon } from "@/components/icons";
 import { OverflowActions } from "@/components/OverflowActions";
 import {
@@ -110,6 +109,7 @@ import {
   useResponseWidth,
   useStackedReading,
 } from "./column-width";
+import { MOD_KEY, modShortcut } from "@/lib/mod-key";
 import { currentUiScale } from "@/lib/ui-scale";
 import { firstLine, splitPageReferences } from "./review-text";
 import { reviewDecision } from "@/lib/home-inbox";
@@ -118,7 +118,6 @@ import { ResponseTasks } from "./ResponseTasks";
 import { unchangedSinceRound } from "@/lib/recheck-change";
 import { ManuscriptRecheckDialog } from "@/components/reviews/ManuscriptRecheckDialog";
 
-/** 맥에서는 ⌘, 그 밖에서는 Ctrl을 안내해요. */
 /** 댓글 id → PDF 핀 번호. 댓글 속 위치 표시를 PDF의 같은 번호 배지로 보여 줘요. */
 const PinNumberContext = createContext<Map<string, number>>(new Map());
 
@@ -137,9 +136,6 @@ const pinBadgeStyle: CSSProperties = {
   verticalAlign: "1px",
 };
 
-const IS_MAC =
-  typeof navigator !== "undefined" &&
-  /Mac|iPhone|iPad/.test(navigator.platform);
 
 /**
  * 글 속 페이지 표기(p.4, 4쪽, 4페이지)를 누르면 가운데 PDF가 그 페이지로 가요.
@@ -305,7 +301,7 @@ function CommentBody({
         autoFocus
         aria-describedby={hintId}
         aria-keyshortcuts={
-          IS_MAC ? "Meta+Enter Escape" : "Control+Enter Escape"
+          MOD_KEY === "⌘" ? "Meta+Enter Escape" : "Control+Enter Escape"
         }
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {
@@ -319,9 +315,7 @@ function CommentBody({
       />
       <div className="review-comment-edit-actions">
         <small id={hintId} className="review-comment-edit-hint">
-          {IS_MAC
-            ? t("⌘Enter로 저장 · Esc로 취소")
-            : t("Ctrl+Enter로 저장 · Esc로 취소")}
+          {t("{keys}로 저장 · Esc로 취소", { keys: modShortcut("Enter") })}
         </small>
         <Button type="button" variant="outline" size="sm" onClick={onCancel}>
           {t("취소")}
@@ -377,12 +371,11 @@ function CommentThread({
   // 작성자 · 시간 · (수정됨)을 한 줄에 맞춰요. 답글도 같은 줄 구조를 써요.
   const authorLine = (value: ReviewComment, reply = false) => (
     <div className="review-comment-author">
-      <span
-        className={`review-comment-avatar${reply ? " is-reply" : ""}`}
-        aria-hidden="true"
-      >
-        {value.authorName?.slice(0, 1) || t("검")}
-      </span>
+      <Avatar
+        me={value.userId === userId}
+        name={value.authorName || t("검")}
+        size={reply ? 20 : 24}
+      />
       <strong>{authorOf(value)}</strong>
       <span className="review-comment-meta">
         <time dateTime={value.createdAt} title={value.createdAt}>

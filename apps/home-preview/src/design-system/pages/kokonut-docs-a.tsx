@@ -2570,7 +2570,7 @@ function AIModelSelectorDoc() {
             },
             {
               where: "계정 설정 › AI 기본 모델",
-              file: "src/pages/SettingsPage.tsx",
+              file: "src/pages/settings/AssistantSection.tsx",
             },
             {
               where: "미팅 정리 · 피드백 수정 방법 작업대",

@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n";
+import { modShortcut } from "@/lib/mod-key";
 
 /**
  * 연구 홈 화면 안내. 처음 쓰는 사람의 안내는 연구 만들기와 시작 체크리스트 두 겹으로 줄여서
@@ -76,10 +77,8 @@ export const TOUR_STEPS: TourStep[] = [
   {
     key: "search",
     selector: ".ia-search",
-    title: t("기록은 ⌘K로 찾아요"),
-    text: t(
-      "제목이나 초성으로 미팅, 할 일, 화면을 바로 열 수 있어요. Windows에서는 Ctrl+K예요.",
-    ),
+    title: t("기록은 {keys}로 찾아요", { keys: modShortcut("K") }),
+    text: t("제목이나 초성으로 미팅, 할 일, 화면을 바로 열 수 있어요."),
   },
   {
     key: "start",
