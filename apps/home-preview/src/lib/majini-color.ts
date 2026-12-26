@@ -52,8 +52,12 @@ function applyToDocument(color: MajiniColor) {
   const root = document.documentElement;
   root.dataset.majini = color;
   // 내 프로필 사진(ui/avatar.css)은 마진이와 같은 색을 씁니다. 부드럽게 넘어가는 것은 CSS가 맡아요.
-  root.style.setProperty("--majini-photo", MAJINI_PALETTES[color].photo[0]);
-  root.style.setProperty("--majini-photo-ink", MAJINI_PALETTES[color].photo[1]);
+  // 밝은 화면과 어두운 화면 가운데 어느 값을 쓸지는 tokens.css가 고릅니다.
+  const { photo, photoDark } = MAJINI_PALETTES[color];
+  root.style.setProperty("--majini-photo-light", photo[0]);
+  root.style.setProperty("--majini-photo-ink-light", photo[1]);
+  root.style.setProperty("--majini-photo-dark", photoDark[0]);
+  root.style.setProperty("--majini-photo-ink-dark", photoDark[1]);
   const target = [hexRgb(MAJINI_PALETTES[color].mid), hexRgb(MAJINI_PALETTES[color].glow)];
   if (tween) cancelAnimationFrame(tween);
   tween = 0;

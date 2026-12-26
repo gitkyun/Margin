@@ -626,7 +626,7 @@
     flex: none;
     flex-direction: column;
     align-items: center;
-    gap: var(--spacing-8);
+    gap: var(--spacing-6);
     width: var(--ia-rail-width);
     height: 100%;
     margin-top: 0;
@@ -680,9 +680,7 @@
   .ia-layout-menu {
     min-width: 220px;
   }
-  /* 레일은 항목 전체를 누를 수 있지만, 올림·켜짐은 아이콘 칸(36)만 칠하고 이름은 밖에 둡니다.
-     토스증권 실측(2026-12-25): 줄 56에 칠한 칸 32, 양옆 12. 우리도 줄 60에 칸 36이라 양옆이 12이고,
-     위 밀기 단추·아래 보조 단추(36)와 한 세로줄에 섭니다. */
+  /* 레일은 항목 전체를 누를 수 있고, 올림·선택 면도 아이콘과 이름을 함께 감쌉니다. */
   .ia-shell .ia-rail-item {
     display: flex;
     flex-direction: column;
@@ -691,7 +689,7 @@
     flex: none;
     gap: var(--spacing-2);
     width: 100%;
-    padding: 0;
+    padding: var(--spacing-6) var(--spacing-2);
     border: 0;
     border-radius: var(--radius-12);
     background: transparent;
@@ -702,25 +700,20 @@
       background-color var(--motion-duration-micro) var(--motion-ease-standard),
       color var(--motion-duration-micro) var(--motion-ease-standard);
   }
-  .ia-shell .ia-rail-item:hover,
+  .ia-shell .ia-rail-item:hover {
+    background: var(--hover-fill);
+    color: var(--text);
+  }
   .ia-shell .ia-rail-item.on {
+    background: var(--rail-on-fill);
     color: var(--text);
   }
   .ia-shell .ia-rail-icon {
     display: grid;
     place-items: center;
     width: var(--dimension-36);
-    height: var(--dimension-36);
-    border-radius: var(--radius-8);
+    height: var(--dimension-24);
     color: inherit;
-    transition: background-color var(--motion-duration-micro)
-      var(--motion-ease-standard);
-  }
-  .ia-shell .ia-rail-item:hover .ia-rail-icon {
-    background: var(--hover-fill);
-  }
-  .ia-shell .ia-rail-item.on .ia-rail-icon {
-    background: var(--semantic-surface-neutral-strong);
   }
   .ia-shell .ia-rail-icon > svg {
     width: var(--dimension-20);
@@ -786,7 +779,7 @@
   }
   .ia-shell .ia-rail-item.ia-rail-square[aria-expanded="true"],
   .ia-shell .ia-rail-item.ia-rail-square.on {
-    background: var(--semantic-surface-neutral-strong);
+    background: var(--rail-on-fill);
     color: var(--text);
   }
   .ia-shell .ia-rail-square:focus-visible {

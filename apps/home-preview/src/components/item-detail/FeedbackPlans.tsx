@@ -120,6 +120,7 @@ export function FeedbackPlans({
     <Section
       title={t("수정 방법")}
       icon="edit"
+      step="plans"
       empty={!plans.length && !open}
       action={
         <span className="item-detail-section-actions">

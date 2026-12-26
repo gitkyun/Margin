@@ -112,6 +112,28 @@ export function feedbackProgress(input: FeedbackProgressInput): ProgressStep[] {
   ];
 }
 
+/** 칸을 얼마나 채울지(0~1). 할 일만 끝낸 만큼 차고, 나머지는 기록이 있으면 다 찹니다. */
+export function stepShare(step: ProgressStep, tasks: Pick<Task, "status">[]): number {
+  if (!step.filled) return 0;
+  return step.key === "tasks"
+    ? tasks.filter((task) => task.status === "done").length / tasks.length
+    : 1;
+}
+
+/**
+ * 지금 볼 칸. 교수님이 더 고쳐 달라고 했으면 그 칸, 아니면 마지막으로 채운 칸(할 일이 남았을 때)이나 그다음 칸.
+ * 수정 방법은 건너뛸 수 있어서, 비어 있는 첫 칸이 아니라 마지막으로 채운 칸을 기준으로 봅니다.
+ */
+export function currentStep(
+  steps: ProgressStep[],
+  tasks: Pick<Task, "status">[],
+): ProgressStep | undefined {
+  const revise = steps.find((step) => step.key === "review" && step.value === t("추가 수정 필요"));
+  if (revise) return revise;
+  const last = steps.map((step) => step.filled).lastIndexOf(true);
+  return steps[stepShare(steps[last], tasks) < 1 ? last : last + 1];
+}
+
 /** 교수 응답 계산에 쓰는 기록들 */
 export interface ReviewLinks {
   results: RevisionResult[];

@@ -13,6 +13,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Checkbox } from "@montage-ui/core";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
 import { Press } from "@/components/ui/press";
 import { CompactCombobox, CompactSelect } from "@/components/ui/compact-select";
 import { DateField } from "@/components/ui/date-field";
@@ -45,11 +46,17 @@ import {
   type Feedback,
   type Meeting,
   type Question,
+  type ReviewResponse,
   type RevisionResult,
   type Task,
   type WorkspaceData,
 } from "@/lib/domain";
-import { feedbackProgress, type ProgressStep } from "@/lib/feedback-progress";
+import {
+  currentStep,
+  feedbackProgress,
+  stepShare,
+  type ProgressStep,
+} from "@/lib/feedback-progress";
 import { documentOutline, materialPageHref } from "@/lib/docs-list";
 import {
   blockExcerpt,
@@ -71,10 +78,8 @@ import { ResultEditorDialog } from "@/pages/student/ResultEditorDialog";
 import { newResultDraft } from "@/pages/student/result-draft";
 import { FeedbackPlans } from "./FeedbackPlans";
 import {
-  ResponseStatus,
   latestResponse,
   latestRound,
-  timeText,
 } from "@/pages/reviews/helpers";
 import { inHiddenReview } from "@/lib/results-section";
 import { commentDisplayText } from "@/lib/comment-display";
@@ -381,10 +386,13 @@ export function Section({
   empty = false,
   children,
   className,
+  step,
 }: {
   title: string;
   /** 비어 있을 때 이름 앞에 서는 그림 */
   icon: string;
+  /** 피드백의 다섯 칸에서 이 구역으로 넘어올 때 쓰는 이름 */
+  step?: ProgressStep["key"];
   action?: ReactNode;
   empty?: boolean;
   children?: ReactNode;
@@ -394,6 +402,8 @@ export function Section({
     <section
       className={className ? `item-detail-section ${className}` : "item-detail-section"}
       data-empty={empty || undefined}
+      data-step={step}
+      tabIndex={step ? -1 : undefined}
     >
       <div className="item-detail-section-head">
         {empty && <Icon name={icon} size={20} />}
@@ -420,8 +430,8 @@ function Field({
   className,
   children,
 }: {
-  /** 아이콘 이름, 또는 지금 값을 그리는 그림(상태) */
-  icon: string | ReactElement;
+  /** 아이콘 이름, 또는 지금 값을 그리는 그림(상태). 줄이 하나뿐이면 비워 둡니다. */
+  icon?: string | ReactElement;
   label: string;
   className?: string;
   children: ReactNode;
@@ -1208,6 +1218,7 @@ function ResultsSection({
     <Section
       title={t("수정 결과")}
       icon="result"
+      step="results"
       empty={!results.length}
       action={<SectionAction label={t("추가")} name={t("수정 결과 추가")} onClick={onAdd} />}
     >
@@ -1426,6 +1437,25 @@ function latestReview(data: WorkspaceData, resultIds: string[]) {
   };
 }
 
+/** 교수님 → 말씀. 결과는 이름 줄 오른쪽에 한 번만 적습니다. */
+function ProfessorReply({ response }: { response?: ReviewResponse }) {
+  return (
+    <div className="item-detail-reply">
+      <Avatar name={t("교수님")} size={32} />
+      <div>
+        <p className="item-detail-reply-head">
+          <strong>{t("교수님")}</strong>
+          {response && <time>{formatDate(kstDateKey(response.updatedAt))}</time>}
+          <span data-result={response?.result}>
+            {response ? responseLabels[response.result] : t("검토 전")}
+          </span>
+        </p>
+        {response?.comment && <p className="item-detail-reply-text">{response.comment}</p>}
+      </div>
+    </div>
+  );
+}
+
 function ReviewSection({
   researchId,
   resultIds,
@@ -1442,35 +1472,29 @@ function ReviewSection({
       <Section
         title={t("교수님 의견")}
         icon="message"
+        step="review"
         action={
           <Link className="item-detail-section-link" to={review.href}>
             {t("검토 열기")}
           </Link>
         }
       >
-        <p className="item-detail-badge" data-result={review.response?.result}>
-          {review.response ? responseLabels[review.response.result] : t("검토 전")}
-        </p>
+        <ProfessorReply response={review.response} />
         {review.response?.comment && (
-          <>
-            <blockquote className="item-detail-quote">
-              {review.response.comment.slice(0, 160)}
-            </blockquote>
-            <div className="item-detail-actions">
-              <AddTaskButton
-                researchId={researchId}
-                title={review.response.comment}
-                feedbackIds={feedbackIds}
-              />
-            </div>
-          </>
+          <div className="item-detail-actions">
+            <AddTaskButton
+              researchId={researchId}
+              title={review.response.comment}
+              feedbackIds={feedbackIds}
+            />
+          </div>
         )}
       </Section>
     );
   if (inHiddenReview(data.hiddenReviewResults, resultIds))
     // 공유가 중지돼 볼 수 없는 요청에 담겨 있어요. '요청 전'으로 보이지 않게 해요(QA-32).
     return (
-      <Section title={t("교수님 의견")} icon="message">
+      <Section title={t("교수님 의견")} icon="message" step="review">
         <p className="item-detail-empty">
           {t(
             "공유가 중지된 검토 요청에 담긴 수정 결과예요. 지금은 이 계정에서 검토 내용을 볼 수 없어요.",
@@ -1482,6 +1506,7 @@ function ReviewSection({
     <Section
       title={t("교수님 의견")}
       icon="message"
+      step="review"
       empty
       action={
         resultIds.length ? (
@@ -1497,39 +1522,40 @@ function ReviewSection({
   );
 }
 
-/** 피드백 하나가 지나는 다섯 단계의 그림. 단계마다 자기 상태만 그리고 합치지 않습니다(DR-STATE-05). */
+/** 피드백 하나가 지나는 다섯 칸. 칸마다 자기 상태만 그리고 합치지 않습니다(DR-STATE-05). */
 const STEP_NAME: Record<ProgressStep["key"], string> = {
   feedback: t("피드백"),
-  plans: t("수정 방법"),
+  plans: t("방법"),
   tasks: t("할 일"),
-  results: t("수정 결과"),
-  review: t("교수 확인"),
+  results: t("결과"),
+  review: t("확인"),
 };
+/** 칸을 누르면 아래의 그 구역으로 넘어갑니다. 첫 칸은 맨 위입니다. */
+function goToStep(button: HTMLElement, key: ProgressStep["key"]) {
+  const detail = button.closest<HTMLElement>(".item-detail");
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const target = detail?.querySelector<HTMLElement>(`[data-step="${key}"]`) ?? detail;
+  target?.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  if (target !== detail) target?.focus({ preventScroll: true });
+}
 function ProgressLine({ steps, tasks }: { steps: ProgressStep[]; tasks: Task[] }) {
-  const done = tasks.filter((task) => task.status === "done").length;
+  const now = currentStep(steps, tasks);
   return (
     <ol className="item-detail-progress" aria-label={t("진행")}>
-      {steps.map((step) => {
-        const revise = step.key === "review" && step.value === t("추가 수정 필요");
-        const part = step.key === "tasks" && step.filled && done < tasks.length;
-        return (
-          <li
-            key={step.key}
-            data-filled={step.filled || undefined}
-            data-revise={revise || undefined}
+      {steps.map((step) => (
+        <li key={step.key}>
+          <Press
             aria-label={`${step.label}: ${step.value}`}
+            aria-current={step === now ? "step" : undefined}
+            onClick={(event) => goToStep(event.currentTarget, step.key)}
           >
-            <FeedbackStateIcon
-              status={
-                !step.filled ? "unprocessed" : revise ? "revise" : part ? "in_progress" : "recorded"
-              }
-              done={part ? done : 1}
-              total={part ? tasks.length : 1}
-            />
-            <span aria-hidden="true">{STEP_NAME[step.key]}</span>
-          </li>
-        );
-      })}
+            <span className="item-detail-progress-bar">
+              <span style={{ width: `${stepShare(step, tasks) * 100}%` }} />
+            </span>
+            <span>{STEP_NAME[step.key]}</span>
+          </Press>
+        </li>
+      ))}
     </ol>
   );
 }
@@ -1553,8 +1579,8 @@ function NextStep({
     if (review.response && !revise) return null;
     return (
       <Link className="item-detail-next" to={review.href}>
-        <Icon name={revise ? "message" : "clock"} size={20} />
-        <span>{revise ? t("교수님이 더 고쳐 달라고 했어요") : t("교수님 답을 기다리고 있어요")}</span>
+        <Avatar name={t("교수님")} size={24} />
+        <span>{revise ? t("추가 수정이 필요해요") : t("교수님 답을 기다려요")}</span>
         <Icon name="chevron-right" size={16} />
       </Link>
     );
@@ -1562,7 +1588,6 @@ function NextStep({
   if (resultIds.length && !inHiddenReview(data.hiddenReviewResults, resultIds))
     return (
       <Link className="item-detail-next" to={`?new=review&result=${resultIds[0]}`}>
-        <Icon name="send" size={20} />
         <span>{t("이제 교수님께 검토를 요청해요")}</span>
         <Icon name="chevron-right" size={16} />
       </Link>
@@ -1570,7 +1595,6 @@ function NextStep({
   if (!resultIds.length && allDone)
     return (
       <Press className="item-detail-next" onClick={onAddResult}>
-        <Icon name="edit" size={20} />
         <span>{t("이제 고친 내용을 남겨요")}</span>
         <Icon name="chevron-right" size={16} />
       </Press>
@@ -1632,16 +1656,7 @@ function FeedbackBody({
         onAddResult={() => setResultDraft(newResultDraft(researchId, { feedback }))}
       />
       <div className="item-detail-fields">
-        <Field
-          icon={
-            <FeedbackStateIcon
-              status={feedback.status}
-              done={tasks.filter((task) => task.status === "done").length}
-              total={tasks.length}
-            />
-          }
-          label={t("상태")}
-        >
+        <Field label={t("상태")}>
           <CompactSelect
             label={t("상태")}
             value={feedback.status}
@@ -1727,6 +1742,7 @@ function FeedbackBody({
             key="tasks"
             title={t("할 일")}
             icon="tasks"
+            step="tasks"
             empty={!tasks.length}
             action={
               <AddTaskButton
@@ -1998,19 +2014,11 @@ function ResultBody({
               <article key={item.id} className="item-detail-review">
                 <div className="item-detail-review-head">
                   <strong>{request?.title ?? item.title}</strong>
-                  <ResponseStatus response={response} />
+                  <small>
+                    {round ? t("{number}차", { number: round.number }) : t("차수 없음")}
+                  </small>
                 </div>
-                <small className="item-detail-note">
-                  {round
-                    ? t("{number}차", { number: round.number })
-                    : t("차수 없음")}
-                  {response ? ` · ${timeText(response.createdAt)}` : ""}
-                </small>
-                {response?.comment && (
-                  <blockquote className="item-detail-quote">
-                    {response.comment}
-                  </blockquote>
-                )}
+                <ProfessorReply response={response} />
                 {comments.length > 0 && (
                   <ul className="item-detail-comments">
                     {comments.map((comment) => (

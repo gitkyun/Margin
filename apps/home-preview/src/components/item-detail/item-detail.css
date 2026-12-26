@@ -438,53 +438,52 @@
     flex: none;
   }
 
-  /* ── 피드백의 다섯 단계 ─────────────────────────────────── */
+  /* ── 피드백의 다섯 칸: 끝난 칸은 파랑, 지금 칸은 이름도 파랑 ── */
   .item-detail-progress {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--spacing-4);
     margin: 0;
-    padding: 0px 0px var(--spacing-20);
+    padding: 0 0 var(--spacing-16);
     list-style: none;
   }
-  .item-detail-progress li {
-    position: relative;
+  .item-detail-progress button {
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--spacing-6);
-    min-width: 0;
-    color: var(--text-tertiary);
+    width: 100%;
+    padding: var(--spacing-8) 0 var(--spacing-6);
+    border: 0;
+    border-radius: var(--radius-8);
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
     text-align: center;
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-    line-height: var(--typography-caption1-lineHeight);
     white-space: nowrap;
+    cursor: pointer;
   }
-  .item-detail-progress li[data-filled] {
+  .item-detail-progress button:hover {
     color: var(--text);
-    font-weight: 600;
   }
-  /* 단계 사이의 선: 앞 단계의 그림 끝에서 이 단계의 그림 앞까지 */
-  .item-detail-progress li + li::before {
-    content: "";
-    position: absolute;
-    top: calc(var(--dimension-20) / 2 - 1px);
-    right: calc(50% + var(--dimension-20) / 2 + var(--spacing-4));
-    left: calc(-50% + var(--dimension-20) / 2 + var(--spacing-4));
-    height: 2px;
+  .item-detail-progress button[aria-current] {
+    color: var(--state-revise);
+    font-weight: 700;
+  }
+  .item-detail-progress-bar {
+    display: block;
+    height: var(--spacing-6);
     border-radius: var(--radius-full);
-    background: var(--line);
+    background: var(--semantic-surface-neutral-strong);
+    overflow: hidden;
   }
-  .item-detail-progress li[data-filled] + li[data-filled]::before {
-    background: var(--text-tertiary);
-  }
-  .item-detail-progress .feedback-state {
-    width: var(--dimension-20);
-    height: var(--dimension-20);
-  }
-  .item-detail-progress li[data-revise],
-  .item-detail-progress li[data-revise] .feedback-state {
-    color: var(--warning);
+  .item-detail-progress-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--brand);
   }
   /* 다음에 할 일 한 줄 */
   .item-detail-next {
@@ -516,7 +515,7 @@
     flex: none;
     color: var(--text-secondary);
   }
-  .item-detail-next > span {
+  .item-detail-next > span:not(.ds-avatar) {
     flex: 1;
     min-width: 0;
   }
@@ -641,24 +640,48 @@
   }
 
   /* ── 수정 결과가 담긴 검토 요청과 교수님 답(06 §6.6) ─────── */
-  .item-detail-badge {
-    align-self: flex-start;
+  .item-detail-reply {
+    display: flex;
+    gap: var(--spacing-12);
+  }
+  .item-detail-reply > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .item-detail-reply p {
     margin: 0;
-    padding: var(--spacing-4) var(--spacing-10);
-    border-radius: var(--radius-full);
-    background: var(--control-fill);
+  }
+  .item-detail-reply-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-6);
+    min-height: var(--dimension-20);
     color: var(--text-secondary);
     font-size: var(--typography-label2-fontSize);
     letter-spacing: var(--typography-label2-letterSpacing);
     line-height: var(--typography-label2-lineHeight);
+    white-space: nowrap;
+  }
+  .item-detail-reply-head > strong {
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
     font-weight: 600;
   }
-  .item-detail-badge[data-result="changes_requested"] {
-    background: color-mix(in srgb, var(--warning) 12%, transparent);
-    color: var(--warning);
+  .item-detail-reply-head > span {
+    margin-inline-start: auto;
+    font-weight: 600;
   }
-  .item-detail-badge + .item-detail-quote {
-    margin-top: var(--spacing-12);
+  .item-detail-reply-head > [data-result="changes_requested"] {
+    color: var(--state-revise);
+  }
+  .item-detail-reply-text {
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2Reading-lineHeight);
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
   .item-detail-review {
     display: flex;
@@ -670,9 +693,14 @@
     padding-top: var(--spacing-16);
     border-top: 1px solid var(--line);
   }
+  .item-detail-review-head > small {
+    flex: none;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+  }
   .item-detail-review-head {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--spacing-8);
     min-width: 0;
@@ -748,11 +776,6 @@
     }
     .item-detail-headline > :first-child:not(.item-detail-title) {
       margin-top: calc((var(--typography-heading2-lineHeight) - var(--dimension-20)) / 2);
-    }
-    .item-detail-progress li {
-      font-size: var(--typography-label2-fontSize);
-      letter-spacing: var(--typography-label2-letterSpacing);
-      line-height: var(--typography-label2-lineHeight);
     }
   }
 }
