@@ -338,7 +338,11 @@ export function ResearchSelectPage() {
       (request) =>
         request.professorId === user.id && request.status === "shared",
     )
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    .map((request) => ({ request, summary: incomingSummary(data, request.id) }))
+    .sort((a, b) =>
+      Number(b.summary.pending > 0) - Number(a.summary.pending > 0) ||
+      b.request.updatedAt.localeCompare(a.request.updatedAt),
+    );
   const incomingOnly =
     sharedRequests.length > 0 && data.researches.length === 0;
   const newEvents = unreadReviewNotifications(data, user);
@@ -553,27 +557,16 @@ export function ResearchSelectPage() {
         >
           {!incomingOnly && <h2>{t("받은 검토 요청")}</h2>}
           <div className="shared-review-list">
-            {sharedRequests.map((request) => {
+            {sharedRequests.map(({ request, summary }) => {
               const events = newEvents.filter(
                 (event) => event.requestId === request.id,
               );
-              const summary = incomingSummary(data, request.id);
               return (
                 <Link
                   key={request.id}
                   to={`/reviews/${request.id}`}
                   className="shared-review-row"
                 >
-                  <span
-                    className="shared-review-mark"
-                    data-done={summary.pending === 0 || undefined}
-                    aria-hidden
-                  >
-                    <Icon
-                      name={summary.pending ? "clock" : "check"}
-                      size={18}
-                    />
-                  </span>
                   <span className="shared-review-copy">
                     <strong>
                       {request.title}

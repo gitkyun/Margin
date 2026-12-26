@@ -275,13 +275,11 @@
     flex: 1;
     min-width: 0;
   }
-  .record-side-badge {
+  .record-side-feedback > .response-status {
     flex: none;
-    padding: 0 var(--spacing-6);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-8);
-    color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   /* 형광펜 줄(6단계): 견본 + 종류 이름, 아래에 칠한 글 두 줄 */
   .record-side-mark {

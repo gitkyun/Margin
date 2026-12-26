@@ -312,7 +312,7 @@ function CarryEnd({ item, today }: { item: CarryItem; today: string }) {
     return <span className="hm-row-end">{t("완료")}</span>;
   const due = taskDueView(item.task.dueDate, today, part("due"));
   return due ? (
-    <span className="hm-row-end" data-tone={due.overdue ? "late" : undefined}>
+    <span className="hm-row-end" data-tone={due.overdue ? "late" : due.soon ? "soon" : undefined}>
       {due.text}
     </span>
   ) : null;

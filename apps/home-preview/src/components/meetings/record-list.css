@@ -131,6 +131,7 @@
     background: var(--text-tertiary);
   }
   .record-line-dot {
+    margin-top: var(--spacing-6);
     background: var(--brand);
   }
   /* '할 일 n'은 채움 없는 회색 보조 글자, '다음'은 시안 A처럼 바탕색 작은 칩(중립색). 색 배지는 행동이 필요한 표시에만 씁니다. */
@@ -624,10 +625,48 @@
     color: var(--text);
     font-weight: 600;
   }
-  /* 검토 요청 보기의 같은 카드: 고칠 곳이 남은 항목만 주황 글자(D-DS-13). */
-  .meetings-next-prep li[data-state="changes_requested"] > :is(svg, strong),
-  .record-line-copy small > [data-state="changes"] {
-    color: var(--warning);
+  /* 전체 목록에서는 미팅 제목과 시작선을 맞춥니다. */
+  .record-review[data-state="changes"] strong {
+    font-weight: 700;
+  }
+  .record-review[data-state="changes"] small > span {
+    color: var(--state-revise);
+    font-weight: 600;
+  }
+  .record-review[data-state="confirmed"] strong {
+    color: var(--text-secondary);
+  }
+  .meetings-next:has(> .review-preview-list) {
+    width: min(100%, 24rem);
+  }
+  .review-preview-list {
+    width: 100%;
+    margin: var(--spacing-16) 0 0;
+    padding: var(--spacing-4) var(--spacing-20);
+    border-radius: var(--radius-16);
+    background: var(--surface-muted);
+    list-style: none;
+    text-align: start;
+  }
+  .review-preview-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-20);
+    padding-block: var(--spacing-16);
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .review-preview-list li + li {
+    border-top: 1px solid var(--line);
+  }
+  .review-preview-list li[data-result="changes_requested"] {
+    color: var(--text);
+    font-weight: 600;
   }
   .meetings-next-prep li > span {
     min-width: 0;

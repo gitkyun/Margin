@@ -1,10 +1,9 @@
 import { Link } from "react-router-dom";
 import { t } from "@/lib/i18n";
-import { formatDate, kstDateKey } from "@/lib/domain";
+import { formatDate, kstDateKey, responseLabelsFor } from "@/lib/domain";
 import { useWorkspace } from "@/lib/workspace";
 import { reviewListProgress } from "@/lib/review-progress";
-import { latestResponse, latestRound } from "@/pages/reviews/helpers";
-import { responseLabelsFor } from "@/lib/domain";
+import { latestResponse, latestRound, ResponseStatus } from "@/pages/reviews/helpers";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
 
@@ -49,8 +48,17 @@ export function ReviewPreview({ researchId }: { researchId: string }) {
         </div>
       </section>
     );
-  const items = data.reviewItems.filter((i) => i.requestId === request.id);
-  const answered = reviewListProgress(data, request.id).answered;
+  // 다섯 개만 보여도 고칠 항목이 아래로 밀리지 않게 합니다.
+  const items = data.reviewItems
+    .filter((item) => item.requestId === request.id)
+    .map((item) => {
+      const round = latestRound(data, item.id);
+      const response = latestResponse(data, round?.id);
+      const order = response?.result === "changes_requested" ? 0 : response ? 2 : 1;
+      return { item, round, response, order };
+    })
+    .sort((a, b) => a.order - b.order);
+  const answered = items.some(({ response }) => !!response);
   return (
     <section
       className="meetings-next"
@@ -64,34 +72,16 @@ export function ReviewPreview({ researchId }: { researchId: string }) {
         })}
       </p>
       <p className="meetings-next-title">{request.title}</p>
-      <ul className="meetings-next-prep">
-        {items.slice(0, 5).map((item) => {
-          const round = latestRound(data, item.id);
-          const response = latestResponse(data, round?.id);
-          return (
-            <li key={item.id} data-state={response?.result}>
-              <Icon
-                name={
-                  response?.result === "changes_requested"
-                    ? "edit"
-                    : response?.result === "confirmed"
-                      ? "check-circle"
-                      : "clock"
-                }
-                variant="fill"
-                size={18}
-              />
-              <span>{round?.title ?? item.title}</span>
-              <strong>
-                {response
-                  ? responseLabelsFor(request, round?.number ?? 1)[
-                      response.result
-                    ]
-                  : t("검토 전")}
-              </strong>
-            </li>
-          );
-        })}
+      <ul className="review-preview-list">
+        {items.slice(0, 5).map(({ item, round, response }) => (
+          <li key={item.id} data-result={response?.result}>
+            <span>{round?.title ?? item.title}</span>
+            <ResponseStatus
+              labels={responseLabelsFor(request, round?.number ?? 1)}
+              response={response}
+            />
+          </li>
+        ))}
       </ul>
       <div className="meetings-next-actions">
         <Button asChild>

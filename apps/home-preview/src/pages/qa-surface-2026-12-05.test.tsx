@@ -127,9 +127,11 @@ describe("QA-15 검토 화면 읽기 열", () => {
   it("카드 안 카드를 만들지 않는다(PDF 칸 안 보기·저장된 응답에 테두리 없음)", () => {
     const css = read("reviews/reviews.css");
     expect(css).toMatch(/\.review-pdf-section \.pdf-viewer \{\s*border: 0;/);
-    expect(css).toMatch(
-      /\.review-saved-response \{\s*padding: var\(--spacing-16\);\s*border-radius/,
-    );
+    const reply = css.match(/\.review-saved-response \{([^}]+)\}/)?.[1];
+    expect(reply).toContain("display: flex;");
+    expect(reply).toContain("gap: var(--spacing-12);");
+    expect(reply).not.toMatch(/background|border|box-shadow|padding/);
+    expect(read("../parts/css/review.css")).not.toContain(".review-saved-response");
     expect(css).not.toMatch(/radius-16/);
   });
 });

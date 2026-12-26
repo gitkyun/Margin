@@ -176,6 +176,29 @@ function renderDetail({
 }
 
 describe("REV Phase 6: 공유 설정·중지·재확인·이력·핀·댓글", () => {
+  it("파일 머리에서 쪽을 열고 의견 옆에는 결과를 한 번만 적는다", () => {
+    const data = makeData();
+    data.rounds[0].feedbackExcerpt = "표 2의 범례를 확인해 주세요.";
+    const { container } = renderDetail({ data });
+    const file = container.querySelector<HTMLElement>(".review-file-heading")!;
+    expect(within(file).getByRole("button", { name: "p.3, PDF 3쪽으로 이동" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "받은 피드백" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "이렇게 고쳤어요" })).toBeTruthy();
+    const reply = container.querySelector<HTMLElement>(".review-response-card")!;
+    expect(within(reply).getAllByText("추가 수정 필요")).toHaveLength(1);
+    expect(within(reply).getByText("교수님")).toBeTruthy();
+    expect(within(reply).getByText(data.responses[0].comment)).toBeTruthy();
+  });
+
+  it("첨부가 없으면 위치를 일반 글자로 남긴다", () => {
+    const data = makeData();
+    delete data.rounds[0].versionId;
+    renderDetail({ data });
+    expect(screen.getByText("먼저 볼 위치")).toBeTruthy();
+    expect(screen.getByText("p.3").closest("button")).toBeNull();
+    expect(screen.queryByTestId("pdf-viewer")).toBeNull();
+  });
+
   it("REV-04/REV-05: 공유 설정은 보낸 자료 범위를 보여 주고, 공유 중지는 대상 이메일을 알린 일반 확인 버튼으로 중지한다", async () => {
     const data = makeData();
     const { setSharing } = renderDetail({ data, userId: "student-1" });

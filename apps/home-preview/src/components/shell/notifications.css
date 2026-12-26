@@ -85,7 +85,7 @@
     color: var(--text-secondary);
   }
   .notice-icon[data-tone="caution"] {
-    color: var(--warning);
+    color: var(--state-revise);
   }
   .notice-row[data-unread] > .notice-icon::after {
     position: absolute;

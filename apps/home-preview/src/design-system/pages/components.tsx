@@ -1396,7 +1396,7 @@ export function BadgePage() {
     neutral: { text: "카톡 피드백", detail: "출처 · 시작 전" },
     active: { text: "오늘", detail: "오늘 · 다음 · 새 소식" },
     positive: { text: "연결됨", detail: "잘 된 결과 한 번" },
-    cautionary: { text: "추가 수정 필요", detail: "교수님이 더 고쳐 달라고 한 것" },
+    cautionary: { text: "미확정", detail: "다시 확인해야 하는 전사" },
     negative: { text: "2일 지남", detail: "지남 · 오류" },
   };
 
@@ -1404,7 +1404,7 @@ export function BadgePage() {
     <DocPage
       eyebrow="컴포넌트 · 표시"
       title="Badge"
-      description="기한, 반영 여부, 교수님 검토 의견 같은 상태를 짧게 알리는 표시예요. 색은 역할마다 뜻이 정해져 있고, 흐르는 빛(live)은 지금 실행 중인 단 하나에만 써요."
+      description="기한, 반영 여부, 전사 결과 같은 상태를 짧게 알리는 표시예요. 색은 역할마다 뜻이 정해져 있고, 흐르는 빛(live)은 지금 실행 중인 단 하나에만 써요."
     >
       <Preview
         scale={1.25}
@@ -1412,14 +1412,14 @@ export function BadgePage() {
         code={`<Badge tone="negative" live size="md">녹음 중 12:04</Badge>
 <Badge tone="active" size="md">오늘 마감</Badge>
 <Badge variant="outline" size="md" icon={<Icon name="check" size={14} />}>
-  수정 내용 확인
+  연결됨
 </Badge>`}
       >
         <div className="dsx-inline-row is-md is-center">
           <Badge tone="negative" live size="md">녹음 중 12:04</Badge>
           <Badge tone="active" size="md">오늘 마감</Badge>
           <Badge variant="outline" size="md" icon={<Icon name="check" size={14} />}>
-            수정 내용 확인
+            연결됨
           </Badge>
         </div>
       </Preview>
@@ -1433,15 +1433,15 @@ export function BadgePage() {
             <div className="dsx-anatomy-diagram">
               <PinRail pins={[1, 2]} align="around" />
               <Badge variant="outline" size="md" icon={<Icon name="check" size={14} />}>
-                수정 내용 확인
+                연결됨
               </Badge>
               <PinRail pins={[3]} position="bottom" align="center" />
             </div>
           }
           parts={[
-            "앞 표시(dot 또는 icon — 진행 중 점이나 교수 확인 체크처럼 뜻을 보탤 때 넣어요)",
-            "상태 이름(children — ‘오늘 마감’, ‘수정 내용 확인’처럼 짧은 상태 문구)",
-            "바탕·테두리(variant와 tone에 따라 학생 상태와 교수 결과를 모양으로 구분해요)",
+            "앞 표시(dot 또는 icon — 진행 중 점이나 연결 확인 체크처럼 뜻을 보탤 때 넣어요)",
+            "상태 이름(children — ‘오늘 마감’, ‘연결됨’처럼 짧은 상태 문구)",
+            "바탕·테두리(variant와 tone에 따라 강조하는 정도가 달라져요)",
           ]}
         />
       </DocSection>
@@ -1462,20 +1462,20 @@ export function BadgePage() {
 
         <PropertyBlock
           title="변형 (variant) · 실시간 (live)"
-          description="학생 작업 상태는 soft, 교수 결과는 outline + 아이콘, 숫자 강조는 solid, 실시간 진행 하나만 live를 써요."
+          description="학생 작업 상태는 soft, 테두리 표시는 outline, 숫자 강조는 solid, 실시간 진행 하나만 live를 써요."
           code={`<Badge tone="active">진행 중</Badge>
 <Badge tone="active" variant="solid">3</Badge>
-<Badge variant="outline" icon={<Icon name="check" size={14} />}>수정 내용 확인</Badge>
+<Badge variant="outline" icon={<Icon name="check" size={14} />}>연결됨</Badge>
 <Badge tone="active" live>정리하는 중</Badge>`}
           items={[
             { label: "soft (기본)", detail: "학생 상태", node: <Badge tone="active">진행 중</Badge> },
             { label: "solid", detail: "개수 · 강한 강조", node: <Badge tone="active" variant="solid">3</Badge> },
             {
               label: "outline",
-              detail: "교수님 검토 의견",
+              detail: "연결 상태",
               node: (
                 <Badge variant="outline" icon={<Icon name="check" size={14} />}>
-                  수정 내용 확인
+                  연결됨
                 </Badge>
               ),
             },
@@ -1506,7 +1506,7 @@ export function BadgePage() {
               label: "icon",
               node: (
                 <Badge tone="negative" variant="outline" icon={<Icon name="warning" size={14} />}>
-                  추가 수정 필요
+                  업로드 실패
                 </Badge>
               ),
             },
@@ -1539,13 +1539,9 @@ export function BadgePage() {
             },
             {
               level: "중간 (교수 결과)",
-              variant: (
-                <>
-                  <code>variant="outline"</code> + <code>icon</code>
-                </>
-              ),
+              variant: <code>.response-status</code>,
               count: "항목당 1개",
-              usage: "‘수정 내용 확인’·‘추가 수정 필요’처럼 학생 상태와 구분할 때",
+              usage: "교수 결과는 글자로만 적고 ‘추가 수정 필요’는 브랜드 파랑(--state-revise)으로 알려요.",
             },
             {
               level: "기본 (판단 상태)",
@@ -1612,7 +1608,7 @@ export function BadgePage() {
           head={["항목", "처리"]}
           rows={[
             ["읽기 전용", "배지는 누르는 부품이 아니에요. 켜고 끄는 필터는 Chip을, 실행 동작은 Button을 써요."],
-            ["색 외 보조 신호", "앞 점은 aria-hidden으로 숨기고, ‘오늘 마감’·‘추가 수정 필요’처럼 글자로 뜻을 함께 적어요."],
+            ["색 외 보조 신호", "앞 점은 aria-hidden으로 숨기고, ‘오늘 마감’·‘미확정’처럼 글자로 뜻을 함께 적어요."],
             ["숫자·움직임", "tabular-nums로 녹음 시간 폭이 흔들리지 않게 유지하고, 동작 줄이기에서는 live 애니메이션을 멈춰요."],
           ]}
         />
@@ -4887,7 +4883,7 @@ export function AssetPage() {
     ["neutral", "기본 · 목록 앞"],
     ["brand", "지금 · 다음"],
     ["green", "끝남 · 확인"],
-    ["amber", "기한 · 주의"],
+    ["amber", "주의"],
     ["red", "지남 · 오류"],
     ["violet", "AI · 도우미"],
   ] as const;
@@ -4970,7 +4966,7 @@ export function AssetPage() {
 
         <PropertyBlock
           title="톤 (tone)"
-          description="기본은 회색(neutral)이에요. 색은 뜻이 있을 때만 써요: 파랑은 지금·다음, 초록은 끝남, 주황은 기한, 빨강은 지남, 보라는 AI."
+          description="기본은 회색(neutral)이에요. 색은 뜻이 있을 때만 써요: 파랑은 지금·다음, 초록은 끝남, 주황은 주의, 빨강은 지남, 보라는 AI."
           items={toneMeta.map(([tone, detail]) => ({
             label: tone,
             detail,

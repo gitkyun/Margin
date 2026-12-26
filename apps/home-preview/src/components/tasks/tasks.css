@@ -333,7 +333,7 @@
     font-weight: 500;
   }
   .task-line-priority {
-    color: var(--warning);
+    color: var(--text);
     font-weight: 600;
   }
   /* 기한이 지난 줄은 빨강 하나만 두고 우선순위는 글자 굵기로만 남깁니다. */
@@ -352,7 +352,7 @@
     white-space: nowrap;
   }
   .task-line-badge[data-result="changes_requested"] {
-    color: var(--warning);
+    color: var(--state-revise);
     font-weight: 600;
   }
   .task-line-badge[data-result="confirmed"] {

@@ -186,7 +186,7 @@
     padding: 0 var(--spacing-20) var(--spacing-20);
   }
 
-  /* 받은 검토 요청: 한 장 안의 줄. 상태 그림 | 제목과 보낸 사람 | 남은 수 */
+  /* 받은 검토 요청: 제목과 보낸 사람 | 남은 수 */
   .shared-review-section {
     margin-bottom: var(--spacing-32);
   }
@@ -222,20 +222,6 @@
     flex: none;
     color: var(--text-tertiary);
   }
-  .shared-review-mark {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: var(--spacing-40);
-    height: var(--spacing-40);
-    border-radius: var(--radius-full);
-    background: var(--brand-soft);
-    color: var(--brand);
-  }
-  .shared-review-mark[data-done] {
-    background: var(--control-fill);
-    color: var(--text-secondary);
-  }
   .shared-review-copy {
     display: flex;
     flex: 1;
@@ -254,6 +240,7 @@
     line-height: var(--typography-body2-lineHeight);
   }
   .shared-review-copy > small {
+    overflow-wrap: anywhere;
     color: var(--text-secondary);
     font-size: var(--typography-label2-fontSize);
     letter-spacing: var(--typography-label2-letterSpacing);

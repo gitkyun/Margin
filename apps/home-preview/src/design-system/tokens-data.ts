@@ -197,7 +197,7 @@ export const ATOMIC_HUE_LABEL: Record<string, string> = {
   cyan: "Cyan (다시 확인 형광펜)",
   green: "Green (긍정·완료)",
   lime: "Lime (기본 형광펜)",
-  orange: "Orange (주의·기한)",
+  orange: "Orange (주의)",
   redOrange: "Red Orange",
   red: "Red (위험·삭제)",
   pink: "Pink",

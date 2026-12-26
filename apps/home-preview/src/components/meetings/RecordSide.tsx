@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { QuickTaskInput } from "@/components/tasks/TaskRow";
+import { ResponseStatus } from "@/pages/reviews/helpers";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
 import { carriedTasks, recordItems } from "@/lib/record-view";
@@ -18,7 +19,6 @@ import {
   feedbackLabels,
   formatDate,
   recordBase,
-  responseLabels,
   type Feedback,
   type Meeting,
   type Task,
@@ -477,11 +477,7 @@ function FeedbackGroup({
               ` · ${t("할 일 {count}개", { count: taskCount })}`}
           </small>
         </Link>
-        {response && (
-          <span className="record-side-badge">
-            {responseLabels[response.result]}
-          </span>
-        )}
+        {response && <ResponseStatus response={response} />}
         <Button
           size="icon-xs"
           variant="ghost"

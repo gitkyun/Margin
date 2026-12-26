@@ -155,18 +155,27 @@ export function RecordList({
     showCancelled,
     matches: (text, q) => koreanScore(text, q) > 0,
   });
-  const groups =
-    filter === "review" && share !== "all"
-      ? allGroups
-          .map((group) => ({
-            ...group,
-            rows: group.rows.filter(
-              (row) =>
-                row.kind !== "review" || reviewMatchesShare(row.review, share),
-            ),
-          }))
-          .filter((group) => group.rows.length > 0)
-      : allGroups;
+  // 검토 요청만 볼 때는 같은 달 안에서 고칠 요청을 먼저 둡니다.
+  const progressById = new Map<string, ReturnType<typeof reviewListProgress>>();
+  const groups = filter === "review"
+    ? allGroups
+        .map((group) => {
+          const changes: RecordRow[] = [];
+          const rest: RecordRow[] = [];
+          for (const row of group.rows) {
+            if (row.kind !== "review" || !reviewMatchesShare(row.review, share)) continue;
+            const progress = reviewListProgress(data, row.id);
+            progressById.set(row.id, progress);
+            if (row.review.status === "shared" && progress.state === "changes") {
+              changes.push(row);
+            } else {
+              rest.push(row);
+            }
+          }
+          return { ...group, rows: [...changes, ...rest] };
+        })
+        .filter((group) => group.rows.length > 0)
+    : allGroups;
 
   // 기록이 하나도 없는 연구. 오른쪽 칸이 첫 할 일을 안내하므로 목록은 같은 말과 거르기를 되풀이하지 않아요.
   const blank =
@@ -249,6 +258,7 @@ export function RecordList({
     <nav
       className="record-list"
       data-compact={folded || undefined}
+      data-filter={filter}
       aria-label={t("기록 목록")}
       onKeyDown={handleListKeys}
     >
@@ -399,7 +409,7 @@ export function RecordList({
                 <Link key={row.id} className="record-line" to={`/reviews/${row.id}`}
                   title={t("검토 요청 · {title}", { title: row.review.title })}
                   aria-label={t("검토 요청 · {title}", { title: row.review.title })}>
-                  <Icon name="check-circle" size={18} />
+                  <Icon name="send" size={18} />
                 </Link>
               );
             if (row.kind !== "meeting") return null;
@@ -642,6 +652,7 @@ export function RecordList({
                           }
                           isNext={row.kind === "meeting" && row.id === next?.id}
                           unread={row.kind === "review" && unread.has(row.id)}
+                          reviewProgress={progressById.get(row.id)}
                           data={data}
                         />
                         {row.kind === "meeting" && (
@@ -706,6 +717,7 @@ function RecordLine({
   selected,
   isNext,
   unread,
+  reviewProgress,
   data,
 }: {
   row: RecordRow;
@@ -713,6 +725,7 @@ function RecordLine({
   selected: boolean;
   isNext: boolean;
   unread: boolean;
+  reviewProgress?: ReturnType<typeof reviewListProgress>;
   data: ReturnType<typeof useWorkspace>["data"];
 }) {
   const captureState = useOptionalRecorder()?.state;
@@ -720,8 +733,8 @@ function RecordLine({
   const unsaved = captureState === "review" || captureState === "uploading";
   const paused = captureState === "paused" || unsaved;
   if (row.kind === "review") {
-    // 항목마다 최근 차수의 응답만 셉니다. 아이콘도 결과마다 달라요(QA-42).
-    const progress = reviewListProgress(data, row.review.id);
+    // 항목마다 최근 차수의 응답만 셉니다(QA-42).
+    const progress = reviewProgress ?? reviewListProgress(data, row.review.id);
     // 첫 원고의 1차 응답만 결과 이름(원고 확인 / 수정 의견 있음)으로 보여요. 2차부터는 수정본 말을 써요.
     const round = Math.max(
       1,
@@ -751,22 +764,17 @@ function RecordLine({
                   })
                 : t("검토 전");
     return (
-      <Link className="record-line" to={`/reviews/${row.review.id}`}>
-        <Icon
-          name={
-            progress.state === "changes"
-              ? "edit"
-              : progress.state === "confirmed"
-                ? "check-circle"
-                : "clock"
-          }
-          variant="fill"
-          size={16}
-        />
+      <Link
+        className="record-line record-review"
+        data-state={row.review.status === "shared" ? progress.state : undefined}
+        to={`/reviews/${row.review.id}`}
+      >
+        {/* 미팅과 섞인 목록에서만 종류를 알리는 그림(보내기)을 둡니다. */}
+        {!reviewProgress && <Icon name="send" size={16} />}
         <span className="record-line-copy">
           <strong>{row.review.title}</strong>
           <small>
-            <span data-state={progress.state}>{state}</span> ·{" "}
+            <span>{state}</span> ·{" "}
             {formatDate(kstDateKey(row.review.createdAt), {
               month: "long",
               day: "numeric",

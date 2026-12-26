@@ -698,9 +698,8 @@ export function PdfViewer({
         bestPage = num;
       }
     });
-    if (bestRatio > 0 && bestPage !== pageRef.current) {
-      setPage(bestPage);
-    }
+    // 여러 쪽이 한꺼번에 보이면 마지막 관측값이 앞선 쪽수 갱신도 바로잡아야 해요.
+    if (bestRatio > 0) setPage(bestPage);
   }, []);
 
   const handleTextExtracted = useCallback(

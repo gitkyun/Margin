@@ -647,13 +647,13 @@
     font-size: var(--typography-label1-fontSize);
   }
 
-  /* 교수 결과 이름은 앱과 같게: '수정 내용 확인'은 진한 글자, '추가 수정 필요'만 주황(patterns). */
+  /* 교수 결과 이름은 앱과 같게: '수정 내용 확인'은 진한 글자, '추가 수정 필요'는 브랜드 파랑. */
   .ft-ok {
     color: var(--text);
     font-weight: 700;
   }
   .ft-more {
-    color: var(--warning);
+    color: var(--state-revise);
     font-weight: 700;
   }
   .ft-follow {

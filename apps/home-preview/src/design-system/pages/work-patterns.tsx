@@ -626,16 +626,10 @@ export function ReviewRequestPatternPage() {
                   <h3 className="wp-sheet-title">
                     항목 1 · 2장 선행연구 비교 기준
                   </h3>
-                  {savedDecision === "confirmed" ? (
-                    <Badge variant="outline">
-                      수정 내용 확인
-                    </Badge>
-                  ) : savedDecision === "changes_requested" ? (
-                    <Badge tone="cautionary" variant="outline">
-                      추가 수정 필요
-                    </Badge>
+                  {savedDecision === "changes_requested" ? (
+                    <strong style={{ color: "var(--state-revise)" }}>추가 수정 필요</strong>
                   ) : (
-                    <Badge tone="neutral">검토 전</Badge>
+                    <span>{savedDecision === "confirmed" ? "수정 내용 확인" : "검토 전"}</span>
                   )}
                 </div>
                 <p className="wp-sheet-meta">
@@ -768,7 +762,7 @@ export function ReviewRequestPatternPage() {
             {
               route: "components/badge",
               title: "Badge",
-              description: "수정 내용 확인·추가 수정 필요 outline 배지",
+              description: "교수 결과와 학생 상태의 색 구분",
             },
             {
               route: "patterns/review-comments",

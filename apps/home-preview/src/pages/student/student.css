@@ -803,7 +803,7 @@
   .priority-dot {
     width: 5px;
     height: 5px;
-    background: var(--warning);
+    background: var(--text);
     border-radius: var(--radius-full);
     flex-shrink: 0;
   }

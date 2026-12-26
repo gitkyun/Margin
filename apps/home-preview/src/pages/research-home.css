@@ -927,7 +927,7 @@
     border-radius: var(--radius-12);
   }
   .rh-deadline > svg:first-child {
-    color: var(--warning);
+    color: var(--text);
   }
   .rh-deadline > span {
     display: flex;
@@ -1384,11 +1384,11 @@
     gap: var(--spacing-8);
     margin-top: var(--spacing-12);
   }
-  /* ‘추가 수정 필요’는 경고색 아이콘으로 구분해요. */
+  /* ‘추가 수정 필요’는 브랜드 파랑으로 구분해요. */
   .rh-inbox-item.tone-amber .rh-attention-icon {
     border-color: var(--line);
     background: var(--surface-muted);
-    color: var(--warning);
+    color: var(--state-revise);
   }
   .rh-inbox-item.tone-green .rh-attention-icon {
     border-color: var(--line);

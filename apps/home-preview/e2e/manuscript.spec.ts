@@ -375,9 +375,10 @@ test("학생은 고친 PDF와 바뀐 곳으로 2차 검토를 만들고 같은 �
       requestKey: expect.any(String),
     },
   });
-  await expect(page.locator(".review-round-line")).toHaveText(
-    "2차 검토 · 4쪽 표 2",
-  );
+  await expect(page.getByLabel("검토, 2차 검토 · 최신")).toBeVisible();
+  const position = page.locator(".review-file-heading .review-location");
+  await expect(position.locator("span")).toHaveText(["먼저 볼 위치", "4쪽 표 2"]);
+  await expect(position.getByRole("button", { name: "4쪽, PDF 4쪽으로 이동" })).toBeVisible();
   await expect(page.getByText(secondRound.description)).toBeVisible();
 });
 
@@ -395,9 +396,10 @@ test("교수님은 같은 링크에서 2차를 보고 ‘수정 내용 확인 / 
     versions: [file, fixed],
   }));
   await page.goto(path);
-  await expect(page.locator(".review-round-line")).toHaveText(
-    "2차 검토 · 4쪽 표 2",
-  );
+  await expect(page.getByLabel("검토, 2차 검토 · 최신")).toBeVisible();
+  const position = page.locator(".review-file-heading .review-location");
+  await expect(position.locator("span")).toHaveText(["먼저 볼 위치", "4쪽 표 2"]);
+  await expect(position.getByRole("button", { name: "4쪽, PDF 4쪽으로 이동" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "바뀐 곳" })).toBeVisible();
   const form = page.locator(".review-response-form");
   await expect(form.getByText("수정 내용 확인", { exact: true })).toBeVisible();

@@ -383,7 +383,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
           <li>
             <div>
               <strong>색은 뜻이 있을 때만</strong>
-              <span>파랑은 주 행동과 오늘, 주황은 추가 수정 필요, 빨강은 지남·녹음·삭제에만 쓰고 나머지 상태는 회색으로 둬요.</span>
+              <span>주 행동과 오늘, 추가 수정 필요는 파랑으로 보여요. 주황은 주의가 필요할 때, 빨강은 기한 지남·녹음·삭제·오류에 써요.</span>
             </div>
           </li>
           <li>
@@ -869,7 +869,7 @@ export function ColorPage({ go }: { go?: (route: string) => void }) {
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-brand" />
               <strong>브랜드 파랑</strong>
-              <span>주 행동 · 오늘</span>
+              <span>주 행동 · 오늘 · 추가 수정 필요</span>
             </div>
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-positive" />
@@ -879,7 +879,7 @@ export function ColorPage({ go }: { go?: (route: string) => void }) {
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-cautionary" />
               <strong>주의 주황</strong>
-              <span>추가 수정 필요</span>
+              <span>파일 문제 · 미확정 전사</span>
             </div>
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-negative" />
@@ -908,7 +908,7 @@ export function ColorPage({ go }: { go?: (route: string) => void }) {
           <li>
             <div>
               <strong>색은 뜻이 있을 때만 써요</strong>
-              <span>파랑은 주 행동과 오늘, 주황은 추가 수정 필요, 빨강은 지남·녹음·삭제에만 쓰고 나머지 상태는 회색으로 둬요.</span>
+              <span>주 행동과 오늘, 추가 수정 필요는 파랑으로 보여요. 주황은 주의가 필요할 때, 빨강은 기한 지남·녹음·삭제·오류에 써요.</span>
             </div>
           </li>
           <li>

@@ -328,12 +328,15 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  .hm-row-end[data-tone="soon"] {
+    color: var(--text);
+  }
   .hm-row-end[data-tone="late"] {
     color: var(--danger);
     font-weight: 600;
   }
   .hm-row-end[data-tone="again"] {
-    color: var(--warning);
+    color: var(--state-revise);
     font-weight: 600;
   }
   /* 여섯 줄이 넘을 때의 마지막 줄. 이름 시작선(그림 20 + 간격 12)에 맞춥니다. */

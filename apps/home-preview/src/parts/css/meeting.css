@@ -225,6 +225,11 @@
     padding-block: var(--spacing-48);
     text-align: center;
   }
+  @container meeting-frame (width < 48rem) {
+    .meetings-next[data-look="1"]:has(> .review-preview-list) {
+      padding-block: var(--spacing-16);
+    }
+  }
   .meetings-next[data-look="1"] .meetings-next-title {
     font-size: var(--typography-title2-fontSize);
     line-height: var(--typography-title2-lineHeight);

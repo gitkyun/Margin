@@ -134,7 +134,7 @@
 .pd .m3-recap .mk-recap-state { display: inline-grid; padding: 0; border: 0; background: none; font: inherit; font-size: var(--typography-caption1-fontSize); font-weight: 600; cursor: default; }
 .pd .m3-recap button.mk-recap-state { cursor: pointer; }
 .pd .m3-recap .mk-recap-state > span { grid-area: 1 / 1; text-align: right; }
-.pd .m3-left { color: var(--warning); opacity: 0; }
+.pd .m3-left { color: var(--text); opacity: 0; }
 .pd .m3-right { color: var(--success); }
 .pd .m3-open .m3-left { opacity: 1; } .pd .m3-open .m3-right { opacity: 0; }
 .pd .m3-n { font-weight: 700; color: var(--text); }
@@ -341,7 +341,7 @@
 .pd .a3-tip small { display: block; color: var(--text-tertiary); font-weight: 600; }
 .pd .a3-tip b { display: block; margin-top: var(--spacing-2); font-size: var(--typography-label1-fontSize); font-weight: 700; }
 .pd .a3-tip span { display: block; margin-top: var(--spacing-4); color: var(--success); font-weight: 600; }
-.pd .a3-tip span.is-open { color: var(--warning); }
+.pd .a3-tip span.is-open { color: var(--text); }
 @container (width < 420px) {
   .pd .a3-sum { left: 16px; top: 14px; gap: var(--spacing-16); }
   .pd .a3-sum b { font-size: var(--typography-heading1-fontSize); }

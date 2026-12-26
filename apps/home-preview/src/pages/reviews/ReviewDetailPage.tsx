@@ -159,7 +159,7 @@ function WithPageLinks({
   if (!onPage) return text;
   return splitPageReferences(text).map((segment, index) =>
     segment.kind === "page" ? (
-      <button
+      <Press
         key={index}
         type="button"
         className="review-page-link"
@@ -170,7 +170,7 @@ function WithPageLinks({
         onClick={() => onPage(segment.page)}
       >
         {segment.text}
-      </button>
+      </Press>
     ) : (
       <Fragment key={index}>{segment.text}</Fragment>
     ),
@@ -454,21 +454,21 @@ function CommentThread({
         {canWrite && !comment.deletedAt && editingId !== comment.id && (
           <>
             {canReply && (
-              <button
+              <Press
                 type="button"
                 disabled={busy}
                 onClick={() => onReply(comment)}
               >
                 {t("답글")}
-              </button>
+              </Press>
             )}
-            <button
+            <Press
               type="button"
               disabled={busy}
               onClick={() => onResolve(comment.id, !comment.resolved)}
             >
               {comment.resolved ? t("다시 열기") : t("해결로 표시")}
-            </button>
+            </Press>
           </>
         )}
       </div>
@@ -500,14 +500,9 @@ function ProfessorProgress({
 }) {
   if (!pending.length)
     return (
-      <div className="review-progress is-done" role="status">
-        <Icon name="check-circle" variant="fill" size={16} />
-        <p>
-          {t(
-            "이 요청의 모든 항목에 의견을 남겼어요. 학생에게 알림으로 보여요.",
-          )}
-        </p>
-      </div>
+      <p className="review-progress-done" role="status">
+        {t("의견을 모두 남겼어요. 학생에게 알림으로 보여요.")}
+      </p>
     );
   return (
     <div className="review-progress" role="status">
@@ -639,6 +634,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     return () => observer.disconnect();
   }, [item?.id, items.length]);
   const [pinMode, setPinMode] = useState(false);
+  const mobileTabs = useMediaQuery("(max-width: 767px)");
   // 1200px 이상에서만 문서 열과 응답 열 사이 경계를 끌어 너비를 바꿔요.
   const resizable = useMediaQuery("(min-width: 1200px)");
   const [responseWidth, setResponseWidth] = useResponseWidth();
@@ -1450,6 +1446,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     setEmailError("");
     setSharingOpen(true);
   };
+  const roundLabel = round && t("{number}차 검토", { number: round.number });
   const sharedLine = (
     <>
       {canManageSending
@@ -1457,8 +1454,12 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           ? request.professorEmail
           : t("{email}에게 공유", { email: request.professorEmail })
         : incomingSummary(data, request.id).studentName ||
-          t("학생이 보낸 수정 내용")}{" "}
-      · {timeText(request.createdAt)}
+          t("학생이 보낸 수정 내용")}
+      {mobileTabs ? <br /> : " · "}
+      <span className="review-sent">
+        <time dateTime={request.createdAt}>{timeText(request.createdAt)}</time>
+        {rounds.length === 1 && !recheckButton && ` · ${roundLabel}`}
+      </span>
     </>
   );
   const sharingBadge = request.status !== "shared" && (
@@ -1466,7 +1467,19 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       {sharingLabels[request.status]}
     </StatusBadge>
   );
-  // 항목이 둘 이상일 때만 위에 한 줄로. 옆에 두면 PDF와 의견이 나란히 설 자리가 없어져요.
+  const locationNode = round?.location && (
+    <p className="review-location">
+      <span>{t("먼저 볼 위치")}</span>
+      <span>
+        <WithPageLinks
+          text={round.location}
+          onPage={version ? jumpToPage : undefined}
+        />
+      </span>
+    </p>
+  );
+  const author = ownResponse ? user.name || t("나") : t("교수님");
+  // 항목 줄은 최신 차수, 의견 칸은 지금 읽는 차수를 보여 줍니다.
   const itemStripNode = items.length > 1 && (
     <nav
       ref={itemStrip}
@@ -1474,44 +1487,32 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       aria-label={t("검토 항목")}
     >
       {items.map((record) => {
-        const latest = latestRound(data, record.id),
-          result = latestResponse(data, latest?.id);
+        const latest = latestRound(data, record.id);
+        const result = latestResponse(data, latest?.id);
+        // 같은 결과가 의견 옆에 보이면 항목에서는 읽어 주기만 합니다.
+        const current = record.id === item?.id;
+        const inResponse =
+          current &&
+          latest?.id === round?.id &&
+          (!mobileTabs || mobilePanel === "response") &&
+          (!!result || !canRespond);
         return (
-          <button
-            type="button"
-            className={`review-item-nav ${record.id === item?.id ? "selected" : ""}`}
+          <Press
+            className="review-item-nav"
             key={record.id}
-            aria-current={record.id === item?.id ? "true" : undefined}
+            aria-current={current || undefined}
             onClick={() => selectItem(record)}
           >
-            <span
-              className="review-item-state"
-              data-state={result?.result ?? "waiting"}
-              aria-hidden="true"
-            >
-              <Icon
-                name={
-                  result?.result === "changes_requested"
-                    ? "edit"
-                    : result?.result === "confirmed"
-                      ? "check"
-                      : "clock"
-                }
-                size={14}
+            <strong>{latest?.title ?? record.title}</strong>
+            <span className={inResponse ? "sr-only" : "review-item-version"}>
+              <ResponseStatus
+                labels={responseLabelsFor(request, latest?.number ?? 1)}
+                response={result}
               />
+              {latest && latest.number > 1 &&
+                ` · ${t("{number}차 검토", { number: latest.number })}`}
             </span>
-            <span className="review-item-text">
-              <strong>{latest?.title ?? record.title}</strong>
-              <span className="review-item-version">
-                <ResponseStatus
-                  labels={responseLabelsFor(request, latest?.number ?? 1)}
-                  response={result}
-                />
-                {(latest?.number ?? 1) > 1 &&
-                  ` · ${t("{number}차 검토", { number: latest!.number })}`}
-              </span>
-            </span>
-          </button>
+          </Press>
         );
       })}
     </nav>
@@ -1605,12 +1606,12 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             />
             <DropdownMenu>
               <DropdownMenuTrigger>
-                <button
+                <Press
                   className="review-account-button"
                   aria-label={t("{name} 계정 메뉴", { name: user.name })}
                 >
                   {user.name.slice(0, 1) || t("나")}
-                </button>
+                </Press>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="review-account-menu">
                 <DropdownMenuLabel>
@@ -1669,69 +1670,47 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         ) : (
           <div className="review-selected-workspace">
             <div className="review-item-heading">
-              <div className="review-item-lead">
-                {/* 위 줄이나 화면 제목이 이미 같은 이름을 보여 주면 읽어 주기만 해요. */}
-                <h2
-                  className={
-                    items.length > 1 || round.title === request.title
-                      ? "sr-only"
-                      : undefined
-                  }
-                >
-                  {round.title}
-                </h2>
-                {itemStripNode}
-                <div className="review-round-actions">
-                  {allSuggestionsHandled && recheckButton}
+              {/* 위 줄이나 화면 제목이 이미 같은 이름을 보여 주면 읽어 주기만 해요. */}
+              <h2
+                className={
+                  items.length > 1 || round.title === request.title
+                    ? "sr-only"
+                    : undefined
+                }
+              >
+                {round.title}
+              </h2>
+              {itemStripNode}
+              <div className="review-round-actions">
+                {allSuggestionsHandled && recheckButton}
+                {rounds.length > 1 ? (
                   <div className="review-round-picker">
-                    {rounds.length > 1 ? (
-                      <Choice
-                        compact
-                        label={t("검토")}
-                        value={round.id}
-                        onChange={selectRound}
-                        options={rounds.map((r, index) => ({
-                          value: r.id,
-                          label:
-                            index === 0
-                              ? t("{number}차 검토 · 최신", {
-                                  number: r.number,
-                                })
-                              : t("{number}차 검토 · 이전", {
-                                  number: r.number,
-                                }),
-                        }))}
-                      />
-                    ) : (
-                      <span>
-                        {t("{number}차 검토", { number: round.number })}
-                      </span>
-                    )}
-                    {/* 차수가 하나면 보낸 때가 화면 제목 아래와 같아 다시 적지 않아요. */}
-                    {rounds.length > 1 && (
-                      <time className="review-round-sent">
-                        {timeText(round.createdAt)}
-                      </time>
-                    )}
+                    <Choice
+                      compact
+                      label={t("검토")}
+                      value={round.id}
+                      onChange={selectRound}
+                      options={rounds.map((r, index) => ({
+                        value: r.id,
+                        label:
+                          index === 0
+                            ? t("{number}차 검토 · 최신", {
+                                number: r.number,
+                              })
+                            : t("{number}차 검토 · 이전", {
+                                number: r.number,
+                              }),
+                      }))}
+                    />
+                    <time dateTime={round.createdAt}>
+                      {timeText(round.createdAt)}
+                    </time>
                   </div>
-                  {!allSuggestionsHandled && recheckButton}
-                </div>
+                ) : recheckButton && (
+                  <span className="review-round-picker">{roundLabel}</span>
+                )}
+                {!allSuggestionsHandled && recheckButton}
               </div>
-              {/* 다음 차수부터는 지금 보는 차수와 바뀐 곳을 양쪽 화면에서 같은 말로 먼저 보여 줘요(07 3-2). */}
-              {round.number > 1 && (
-                <p className="review-round-line">
-                  {t("{number}차 검토", { number: round.number })}
-                  {round.location && (
-                    <>
-                      {" · "}
-                      <WithPageLinks
-                        text={round.location}
-                        onPage={version ? jumpToPage : undefined}
-                      />
-                    </>
-                  )}
-                </p>
-              )}
             </div>
             {round.id !== rounds[0]?.id && (
               <div className="review-earlier-note">
@@ -1783,43 +1762,34 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               >
                 <article className="review-brief">
                   {round.feedbackExcerpt && (
-                    <div className="review-brief-row">
-                      <span>{t("연결된 피드백")}</span>
-                      <p className="is-quote">{round.feedbackExcerpt}</p>
+                    <div>
+                      <h3>{t("받은 피드백")}</h3>
+                      <p>{round.feedbackExcerpt}</p>
                     </div>
                   )}
                   {!manuscriptRound && (
-                    <div className="review-brief-row">
-                      {/* 첫 원고의 다음 차수는 학생이 적은 칸 이름(바뀐 곳)을 그대로 써요. */}
+                    <div>
                       <h3>
                         {request.firstManuscript
                           ? t("바뀐 곳")
-                          : t("수정한 내용")}
+                          : t("이렇게 고쳤어요")}
                       </h3>
                       <p>{round.description}</p>
                     </div>
                   )}
-                  {/* 다음 차수의 볼 위치는 위 줄이 이미 보여 줘요. */}
-                  {round.location && round.number === 1 && (
-                    <div className="review-brief-row">
-                      <span>{t("먼저 볼 위치")}</span>
-                      <p>
-                        <WithPageLinks
-                          text={round.location}
-                          onPage={version ? jumpToPage : undefined}
-                        />
-                      </p>
-                    </div>
-                  )}
                 </article>
+                {!version && locationNode}
                 {version ? (
                   <section
                     className="review-pdf-section"
                     aria-label={t("보낸 당시 파일")}
                   >
                     <div className="review-file-heading">
-                      <FileGlyph fileName={version.fileName} size="sm" />
-                      <strong>{version.fileName}</strong>
+                      <div className="review-file-name">
+                        <FileGlyph fileName={version.fileName} size="sm" />
+                        <strong>{version.fileName}</strong>
+                      </div>
+                      {locationNode}
                     </div>
                     {pinMode && canAddComment && (
                       <div className="review-pin-bar" role="status">
@@ -1928,11 +1898,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 <section className="review-response-card">
                   <div className="section-heading">
                     <h3>{t("검토 의견")}</h3>
-                    {!editingResponse && (response || !canRespond) && (
-                      <span className="review-badge-fit">
-                        <ResponseStatus labels={labels} response={response} />
-                      </span>
-                    )}
+                    {!response && !canRespond && <ResponseStatus />}
                   </div>
                   {suggestionCount > 0 && (
                     <p className="review-suggestion-count">
@@ -1942,15 +1908,16 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   {/* 남긴 의견은 한 번만 보여요. 바꾸는 동안에는 아래 칸이 그 자리를 대신해요. */}
                   {response && !editingResponse && (
                     <div className="review-saved-response">
-                      {response.comment && <p>{response.comment}</p>}
-                      <div className="review-saved-meta">
-                        <span>
-                          {isProfessor && response.userId !== user.id
-                            ? `${t("교수님이 남긴 의견")} · `
-                            : ""}
-                          {timeText(response.updatedAt)}
-                        </span>
-                        {/* 학생은 교수님이 의견을 남긴 쪽을 바로 열어요(07 3-1의 10). */}
+                      <Avatar name={author} me={!!ownResponse} size={32} />
+                      <div>
+                        <div className="review-saved-meta">
+                          <strong>{author}</strong>
+                          <time dateTime={response.updatedAt}>
+                            {timeText(response.updatedAt)}
+                          </time>
+                          <ResponseStatus labels={labels} response={response} />
+                        </div>
+                        {response.comment && <p>{response.comment}</p>}
                         {response.page && version && (
                           <Press
                             className="review-page-link"
@@ -1977,7 +1944,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   {canManageSending &&
                     response?.result === "changes_requested" &&
                     (privateResult || item) && (
-                      <span className="review-fit-button review-response-actions">
+                      <div className="review-response-actions">
                         {privateResult && (
                           <Button
                             asChild
@@ -2019,7 +1986,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             feedbackIds={reviewFeedbackIds(data, item.id)}
                           />
                         )}
-                      </span>
+                      </div>
                     )}
                   {canRespond &&
                   ownResponse &&
@@ -2030,7 +1997,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       onSubmit={submitResponse}
                     >
                       <fieldset>
-                        <legend>
+                        <legend className="sr-only">
                           {ownResponse
                             ? t("의견 바꾸기")
                             : t("이 항목은 어떤가요?")}
@@ -2206,7 +2173,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   )}
                   {/* 이력은 의견을 바꾼 적이 있을 때만 있어요. */}
                   {response && response.createdAt !== response.updatedAt && (
-                    <button
+                    <Press
                       type="button"
                       className="review-history-button"
                       disabled={!!busy}
@@ -2220,7 +2187,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           : historyError
                             ? t("이력 다시 불러오기")
                             : t("의견 변경 이력 보기")}
-                    </button>
+                    </Press>
                   )}
                   {historyError && (
                     <p className="review-form-error" role="alert">
@@ -2273,7 +2240,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   </div>
                   {openThreads.map((record) => renderThread(record))}
                   {!!resolvedThreads.length && (
-                    <button
+                    <Press
                       type="button"
                       className="review-resolved-toggle"
                       aria-expanded={resolvedOpen}
@@ -2299,7 +2266,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             })
                           : t("{number}차 검토", { number: round.number })}
                       </span>
-                    </button>
+                    </Press>
                   )}
                   <AnimatePresence initial={false}>
                     {resolvedOpen && (

@@ -233,7 +233,10 @@
     overflow-wrap: anywhere;
     letter-spacing: var(--typography-heading2-letterSpacing);
   }
-  /* 학생이 셸 안에서 열 때는 머리를 공통 PageHeader가 그립니다. 그 아래 작업 영역은 위쪽 선으로 구분합니다. */
+  .review-sent,
+  .review-saved-meta time {
+    white-space: nowrap;
+  }
   .review-embedded {
     min-width: 0;
   }
@@ -303,7 +306,7 @@
     letter-spacing: var(--typography-body2-letterSpacing);
   }
   .review-stopped-banner {
-    color: var(--warning);
+    color: var(--text);
   }
   .review-direction-popover-wrap {
     position: relative;
@@ -374,113 +377,86 @@
     font-size: var(--typography-headline1-fontSize);
     font-weight: 500;
   }
-  /* 검토 항목: 둘 이상일 때 위에 한 줄. 그림으로 의견 상태를 먼저 알아봐요. */
+  /* 선택한 항목 한 칸만 띄우고, 긴 목록은 옆으로 넘깁니다. */
   .review-item-strip {
     display: flex;
     gap: var(--spacing-4);
     min-width: 0;
+    padding: var(--spacing-4);
+    border-radius: var(--radius-12);
+    background: var(--control-fill);
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .review-item-state {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: calc(28px * var(--ui-scale));
-    height: calc(28px * var(--ui-scale));
-    border-radius: var(--radius-full);
-    background: var(--control-fill);
-    color: var(--text-secondary);
-  }
-  .review-item-state[data-state="changes_requested"] {
-    color: var(--warning);
-  }
-  .review-item-state[data-state="confirmed"] {
-    color: var(--text);
-  }
-  .review-item-nav.selected .review-item-state {
-    background: var(--segment-selected-fill);
-  }
-  .review-item-text {
-    display: block;
-    min-width: 0;
-  }
   .review-item-nav {
+    flex: none;
     display: flex;
-    flex: 0 1 auto;
     align-items: center;
+    justify-content: center;
     gap: var(--spacing-10);
-    min-width: 0;
-    max-width: calc(320px * var(--ui-scale));
-    padding: var(--spacing-10) var(--spacing-16) var(--spacing-10) var(--spacing-12);
+    min-height: var(--dimension-40);
+    max-width: min(24rem, 100%);
+    padding: var(--spacing-8) var(--spacing-16);
     border: 0;
-    border-radius: var(--radius-12);
+    border-radius: var(--radius-8);
     background: transparent;
     color: var(--text-secondary);
-    text-align: left;
+    text-align: start;
+    cursor: pointer;
+  }
+  .review-item-nav:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
   }
   .review-item-nav:hover {
     background: var(--hover-fill);
   }
-  /* 지금 항목은 중립 면 하나로(테두리와 면을 함께 쓰지 않음, D-DS-10) */
-  .review-item-nav.selected {
-    background: var(--navigation-selected-fill);
-  }
-  /* 긴 배지는 칸 안에서 잘리고 옆 칸으로 넘치지 않습니다(배지 부품은 그대로, 감싸는 칸에서 처리). */
-  .review-badge-fit {
-    display: inline-flex;
-    max-width: 100%;
-    min-width: 0;
-    overflow: hidden;
-    border-radius: var(--radius-8);
+  .review-item-nav[aria-current] {
+    background: var(--segment-selected-fill);
+    box-shadow: var(--shadow-s1);
   }
   .review-item-nav strong {
     display: block;
-    overflow: hidden;
+    color: inherit;
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 500;
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    overflow-wrap: anywhere;
+  }
+  .review-item-nav[aria-current] strong {
     color: var(--text);
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-weight: 700;
   }
   .review-item-version {
-    display: block;
-    overflow: hidden;
+    flex: none;
+    white-space: nowrap;
     font-size: var(--typography-label2-fontSize);
     line-height: var(--typography-label2-lineHeight);
     letter-spacing: var(--typography-label2-letterSpacing);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .review-selected-workspace {
     min-width: 0;
   }
-  /* 항목 제목 | 차수 선택·다시 확인 요청. 제목 칸이 찌그러지지 않게 좁으면 행동 묶음이 아래 줄로 감깁니다. */
+  /* 좁으면 차수와 다시 요청만 다음 줄로 내립니다. */
   .review-item-heading {
-    display: grid;
-    gap: var(--spacing-12);
-    margin-bottom: var(--spacing-24);
-  }
-  /* 항목 고르기(또는 항목 제목)와 차수·다시 요청이 한 줄. 좁으면 차수 묶음이 아래로 내려가요. */
-  .review-item-lead {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--spacing-12) var(--spacing-20);
     min-width: 0;
+    margin-bottom: var(--spacing-24);
   }
-  .review-item-lead > h2:not(.sr-only) {
-    flex: 1 1 280px;
-    min-width: 0;
+  .review-item-heading:has(h2.sr-only + .review-round-actions:empty) {
+    margin-bottom: 0;
   }
-  .review-item-lead > .review-round-actions {
-    margin-inline-start: auto;
+  .review-round-actions:empty {
+    display: none;
   }
   /* 항목 제목은 화면 제목(h1 20)보다 작게(결정 C5): headline1 18 */
   .review-item-heading h2:not(.sr-only) {
+    flex: 1 1 280px;
+    min-width: 0;
     overflow-wrap: anywhere;
     margin: 0;
     font-size: var(--typography-headline1-fontSize);
@@ -488,19 +464,10 @@
     letter-spacing: var(--typography-headline1-letterSpacing);
     line-height: var(--typography-headline1-lineHeight);
   }
-  /* "2차 검토 · 4쪽 표 2": 제목 바로 아래, 브랜드 색 글자로 지금 보는 차수와 볼 곳을 먼저 알려요. */
-  .review-round-line {
-    margin: 0;
-    color: var(--brand);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    font-weight: 600;
-    letter-spacing: var(--typography-body2-letterSpacing);
-    overflow-wrap: anywhere;
-  }
   /* 몇 차 검토를 언제 누가 보냈는지 왼쪽, 다시 요청은 오른쪽. */
   .review-round-actions {
     display: flex;
+    margin-inline-start: auto;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
@@ -553,38 +520,51 @@
     flex-direction: column;
     gap: var(--spacing-20);
   }
-  /* 보낸 내용: 상자 없이 이름 | 내용. 세 줄의 내용이 한 세로줄에서 시작해요. */
+  /* 창을 늘이거나 옆 열을 끌어도 실제 원고 폭에 맞춰 비교합니다. */
+  .review-document-column {
+    container: review-document / inline-size;
+  }
   .review-brief {
     display: grid;
-    gap: var(--spacing-12);
+    gap: var(--spacing-16);
   }
   .review-brief:empty {
     display: none;
   }
-  .review-brief-row {
-    display: grid;
-    grid-template-columns: calc(84px * var(--ui-scale)) minmax(0, 1fr);
-    gap: var(--spacing-12);
-    align-items: baseline;
+  @container review-document (width >= 33rem) {
+    .review-brief:has(> div + div) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-40);
+    }
+    .review-brief > div + div {
+      position: relative;
+    }
+    .review-brief > div + div::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(-1 * var(--spacing-20));
+      border-inline-start: 1px solid var(--line);
+    }
   }
-  .review-brief-row > :is(span, h3) {
-    margin: 0;
+  .review-brief h3 {
+    margin: 0 0 var(--spacing-6);
     color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    font-weight: 400;
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: 600;
   }
-  .review-brief-row > p {
+  .review-brief p,
+  .review-saved-response p {
     margin: 0;
+    color: var(--text);
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1Reading-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
     overflow-wrap: anywhere;
-    white-space: break-spaces;
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2Reading-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .review-brief-row > p.is-quote {
-    color: var(--text-secondary);
+    word-break: keep-all;
+    white-space: pre-wrap;
   }
   .review-response-card,
   .review-comments-card {
@@ -601,7 +581,7 @@
     overscroll-behavior: contain;
   }
   .review-comments-card {
-    padding-top: var(--spacing-24);
+    padding-top: var(--spacing-20);
     border-top: 1px solid var(--line);
   }
   .review-scope-note {
@@ -633,23 +613,43 @@
     border: 0;
     border-radius: 0;
   }
-  .review-file-heading {
+  .review-file-heading,
+  .review-file-name {
     display: flex;
     align-items: center;
-    gap: var(--spacing-12);
+    gap: var(--spacing-8) var(--spacing-12);
+  }
+  .review-file-heading {
+    flex-wrap: wrap;
+    justify-content: space-between;
     padding: var(--spacing-10) var(--spacing-16);
     border-bottom: 1px solid var(--line);
   }
-  .review-file-heading strong {
+  .review-file-name {
+    min-width: 0;
+    flex: 1 1 14rem;
+  }
+  .review-file-heading strong,
+  .review-location {
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
     color: var(--text);
     font-weight: 500;
-    flex: 1;
-    min-width: 0;
-    /* 파일명은 끝부분(_v2·_v3)으로 구분하므로 자르지 않고 줄을 바꿉니다(검수 F-1). */
     overflow-wrap: anywhere;
-    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  .review-location {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-8);
+    margin: 0;
+    word-break: keep-all;
+  }
+  .review-location > span:first-child {
+    flex: none;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 400;
   }
   .review-missing-file,
   .review-nondocument {
@@ -690,29 +690,38 @@
     letter-spacing: var(--typography-headline1-letterSpacing);
   }
   .review-saved-response {
-    padding: var(--spacing-16);
-    border-radius: var(--radius-12);
-    display: grid;
-    gap: var(--spacing-8);
-    margin-bottom: var(--spacing-12);
-    background: var(--surface-muted);
+    display: flex;
+    gap: var(--spacing-12);
+    margin-bottom: var(--spacing-16);
+  }
+  .review-saved-response > div {
+    flex: 1;
+    min-width: 0;
   }
   .review-saved-meta {
     display: flex;
+    align-items: baseline;
     flex-wrap: wrap;
-    gap: var(--spacing-4) var(--spacing-12);
+    gap: var(--spacing-4) var(--spacing-8);
     color: var(--text-secondary);
     font-size: var(--typography-label2-fontSize);
     line-height: var(--typography-label2-lineHeight);
     letter-spacing: var(--typography-label2-letterSpacing);
   }
+  .review-saved-meta strong,
+  .review-saved-meta .response-status {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 600;
+  }
+  .review-saved-meta strong {
+    color: var(--text);
+  }
+  .review-saved-meta .response-status {
+    margin-inline-start: auto;
+  }
   .review-saved-response p {
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    margin: 0;
-    white-space: break-spaces;
-    overflow-wrap: anywhere;
-    letter-spacing: var(--typography-body2-letterSpacing);
+    margin-top: var(--spacing-4);
   }
   .review-response-form {
     display: grid;
@@ -723,13 +732,6 @@
     padding: 0;
     margin: 0;
     min-width: 0;
-  }
-  .review-response-form legend {
-    margin-bottom: var(--spacing-8);
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
   }
   /* 두 단추는 같은 줄에서 오른쪽 끝에 맞추고, 왼쪽 것(위치 핀)은 글줄 시작에 맞춰요. */
   .review-form-actions {
@@ -749,15 +751,15 @@
   /* 두 답은 같은 크기의 칸 둘. 좁으면 아래로 쌓여요. */
   .review-response-form [role="radiogroup"] {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(8.75rem, 100%), 1fr));
     gap: var(--spacing-8);
   }
   .review-response-option {
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
-    min-height: 44px;
-    border-radius: var(--radius-8);
+    min-height: var(--control-height);
+    border-radius: var(--radius-control-small);
     padding: var(--spacing-8) var(--spacing-12);
     background: var(--control-fill);
     font-size: var(--typography-label1-fontSize);
@@ -774,6 +776,7 @@
     outline-offset: 2px;
   }
   .review-response-option.selected {
+    color: var(--brand-on-selected);
     font-weight: 600;
     background: var(--selected-fill);
   }
@@ -802,20 +805,13 @@
     line-height: var(--typography-body2-lineHeight);
     letter-spacing: var(--typography-body2-letterSpacing);
   }
-  .review-progress.is-done {
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 0;
-    background: none;
+  .review-progress-done {
+    margin: var(--spacing-12) 0 0;
     color: var(--text-secondary);
-  }
-  .review-progress.is-done > svg {
-    flex: none;
-    margin-top: var(--spacing-4);
-  }
-  .review-progress.is-done > p {
-    color: inherit;
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    word-break: keep-all;
   }
   .review-history-button {
     display: flex;
@@ -977,9 +973,21 @@
   }
   /* 의견 아래 [수정 결과에서 고치기]·[새 할 일]·[기존 할 일에 연결] 한 줄(QA-30, 07 3-1의 10) */
   .review-response-actions {
+    display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-8);
-    margin-block: var(--spacing-12);
+  }
+  .review-response-actions > [data-slot="button"] {
+    flex-grow: 1;
+  }
+  /* 단추 셋이 한 줄에 안 들어가면 할 일 두 가지를 함께 내립니다. */
+  .review-response-card {
+    container: review-response / inline-size;
+  }
+  @container review-response (width < 21rem) {
+    .review-response-actions > a:first-child:nth-last-child(3) {
+      flex-basis: 100%;
+    }
   }
   /* 이 의견을 이미 할 일로 옮겼을 때: 확인 표시와 그 할 일 링크 */
   .review-task-linked {
@@ -1005,6 +1013,7 @@
   /* 의견을 고르면 보이는 '읽던 쪽 4쪽을 함께 남겨요 [빼기]' */
   .review-reading-page {
     display: flex;
+    padding-inline-end: var(--spacing-8);
     align-items: center;
     gap: var(--spacing-8);
     margin-top: calc(var(--spacing-8) * -1);
@@ -1214,11 +1223,20 @@
       gap: var(--spacing-16);
       padding: var(--spacing-16) var(--spacing-16) var(--spacing-32);
     }
+    .review-item-heading {
+      margin-bottom: var(--spacing-12);
+    }
+    .review-item-strip {
+      width: 100%;
+    }
     .review-item-nav {
-      flex: 0 0 min(78%, 14rem);
+      flex: 1 0 auto;
       min-width: 0;
-      width: auto;
-      padding: var(--spacing-12);
+      max-width: 78%;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      padding-inline: var(--spacing-12);
     }
     .review-reading-grid {
       display: block;
@@ -1321,7 +1339,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--brand);
+    color: var(--brand-on-selected);
     font: inherit;
     letter-spacing: inherit;
     text-decoration: underline;
