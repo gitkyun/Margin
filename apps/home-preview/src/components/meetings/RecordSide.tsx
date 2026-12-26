@@ -1,9 +1,14 @@
 import { t } from "@/lib/i18n";
 import { useId, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useTaskCompletion } from "@/lib/use-task-completion";
+import { FeedbackStory, StoryTask } from "@/components/feedback/FeedbackStory";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
+import { usePaper } from "@/components/margin/Paper";
+import { RecordSource } from "@/components/margin/RecordSource";
+import "@/components/margin/prepare-paper.css";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +29,7 @@ import {
   type Task,
   type WorkspaceData,
 } from "@/lib/domain";
-import type { DetailHistoryState } from "@/lib/item-detail";
+import { DETAIL_STATE, detailSearch } from "@/lib/item-detail";
 import "@/components/log/log.css";
 import "./record-side.css";
 import { markKindLabel, type MarkKind } from "@/lib/mark-kinds";
@@ -39,15 +44,9 @@ export interface SideMark {
 }
 import { SummaryBody, type Organize } from "./OrganizeParts";
 import { undoToast } from "@/lib/undo-toast";
+import { Avatar } from "@/components/ui/avatar";
 
-const DETAIL_STATE: DetailHistoryState = { layer: "detail", depth: 1 };
 const FOLD_KEY = "margin-record-side-folded";
-
-function detailSearch(value: string): string {
-  const params = new URLSearchParams(window.location.search);
-  params.set("detail", value);
-  return `?${params.toString()}`;
-}
 
 /** 저장된 접힘 값을 읽어요. 깨진 값(null·숫자·배열·잘못된 JSON)이면 빈 값으로 시작해요. */
 export function parseFolded(raw: string | null): Record<string, boolean> {
@@ -173,8 +172,10 @@ export async function createTask(
  */
 export function RecordSide({
   meeting,
+  paper,
   numbers,
   onPoint,
+  pointed,
   memoText,
   onAddFeedback,
   onAddDecision,
@@ -187,10 +188,12 @@ export function RecordSide({
   preparedOnly = false,
 }: {
   meeting: Meeting;
+  paper?: boolean;
   /** 원문 표시 번호(04 §5.3). 원문 위치를 찾은 항목만 */
   numbers?: ReadonlyMap<string, number>;
   /** 줄에 올리거나 초점이 가면 원문의 그 곳을 짚습니다. */
   onPoint?(id: string | null): void;
+  pointed?: string | null;
   /** 지금 메모 칸의 글(저장 전 포함) */
   memoText: string;
   onAddFeedback(): void;
@@ -209,6 +212,8 @@ export function RecordSide({
   preparedOnly?: boolean;
 }) {
   const { data, save, remove } = useWorkspace();
+  const navigate = useNavigate();
+  const completion = useTaskCompletion(save);
   const items = recordItems(meeting, data);
   const [addingFor, setAddingFor] = useState<string | null>(null);
   const quickBox = useRef<HTMLElement>(null);
@@ -219,6 +224,10 @@ export function RecordSide({
     feedback,
     tasks: items.tasks.filter((task) => task.feedbackIds.includes(feedback.id)),
   }));
+  if (paper) {
+    const order = (item: Feedback) => numbers?.get(item.id) ?? Infinity;
+    byFeedback.sort((a, b) => order(a.feedback) - order(b.feedback));
+  }
   const askQuestions = data.questions.filter(
     (question) =>
       meeting.questionIds.includes(question.id) &&
@@ -278,7 +287,29 @@ export function RecordSide({
               </>
             }
           >
-            {byFeedback.map(({ feedback, tasks }) => (
+            {byFeedback.map(({ feedback, tasks }) => paper ? (
+              <div key={feedback.id} className="record-side-group story-group"
+                data-note-id={numbers?.has(feedback.id) ? feedback.id : undefined}
+                data-pointed={pointed === feedback.id || undefined}
+                {...point(feedback.id)}>
+                <FeedbackStory feedback={feedback} number={numbers?.get(feedback.id)}
+                  onOpen={() => navigate({ search: detailSearch(`feedback:${feedback.id}`) }, { state: DETAIL_STATE })}
+                  onAdd={() => setAddingFor(feedback.id)}>
+                  {tasks.some((task) => task.status !== "done") &&
+                    tasks.filter((task) => task.status !== "done").map((task) => (
+                      <StoryTask key={task.id} task={task} busy={completion.busy.has(task.id)}
+                        toggle={() => void completion.toggle(task)}
+                        open={() => navigate({ search: detailSearch(`task:${task.id}`) }, { state: DETAIL_STATE })} />
+                    ))}
+                </FeedbackStory>
+                {addingFor === feedback.id && (
+                  <div className="record-side-tasks">
+                    <QuickTaskInput onClose={() => setAddingFor(null)}
+                      onAdd={(title) => createTask(save, remove, researchId, title, { feedbackIds: [feedback.id] })} />
+                  </div>
+                )}
+              </div>
+            ) : (
               <FeedbackGroup
                 key={feedback.id}
                 number={num(feedback.id)}
@@ -507,7 +538,19 @@ function FeedbackGroup({
  * 준비 모드의 오른쪽 열 "지난 기록에서"(IA v2 04 §4.2): 넘어온 할 일·열린 질문·직전 기록.
  * 가져가기는 복사하지 않고 이 미팅의 `taskIds`·`questionIds`에 id를 넣습니다(08 §4.5).
  */
-export function PrepareSide({ meeting }: { meeting: Meeting }) {
+function firstSentences(text: string) {
+  const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
+  let result = "";
+  let count = 0;
+  for (const { segment } of segmenter.segment(text)) {
+    result += segment;
+    if (segment.trim() && ++count === 2) break;
+  }
+  return result.trim();
+}
+
+export function PrepareSide({ meeting, notes }: { meeting: Meeting; notes?: ReactNode }) {
+  const paper = usePaper();
   const { data, save } = useWorkspace();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -563,7 +606,7 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
     }
   }
 
-  if (!carried.length && !openQuestions.length && !previous) return null;
+  if (!carried.length && !openQuestions.length && !previous && !notes) return null;
 
   // 접힌 줄에는 직전 기록의 첫 문장을 보여 줘요(시안 A). 메모가 없으면 회차 이름, 기록이 없으면 넘어온 개수.
   const memoFirst = previous?.memo
@@ -581,7 +624,27 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
   const history = (
     <aside className="record-side" aria-label={t("지난 기록에서")}>
       <h2 className="record-side-title">{t("지난 기록에서")}</h2>
-      {previous && (
+      {paper === "open" && notes}
+      {previous && paper === "open" && (
+        <Link className="past-note" to={`/r/${previous.researchId}/meetings/${previous.id}`}>
+          <span className="note-reply">
+            {previous.recordType === "written" && <Avatar name={t("교수님")} size={32} />}
+            <span className="note-body">
+              <span className="note-who">
+                <b>{previous.recordType === "written" ? t("교수님") : previous.title}</b>
+                <span className="note-date">
+                  {previous.date && formatDate(previous.date, { month: "long", day: "numeric" })}
+                </span>
+              </span>
+              {previous.memo && <span className="note-said">{firstSentences(previous.memo)}</span>}
+              {previous.recordType === "written" && (
+                <span className="past-note-title">{previous.title}</span>
+              )}
+            </span>
+          </span>
+        </Link>
+      )}
+      {previous && paper !== "open" && (
         <section className="record-side-section">
           <h3>{t("직전 기록")}</h3>
           <p className="record-side-line">
@@ -589,7 +652,9 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
             <small>{formatDate(previous.date)}</small>
           </p>
           {previous.memo && (
-            <p className="record-side-clamp previous-memo">{previous.memo}</p>
+            <p className="record-side-clamp previous-memo">
+              {previous.memo}
+            </p>
           )}
           <Button size="xs" variant="outline" asChild>
             <Link to={`/r/${previous.researchId}/meetings/${previous.id}`}>
@@ -671,6 +736,7 @@ export function PrepareSide({ meeting }: { meeting: Meeting }) {
           ))}
         </section>
       )}
+      {paper !== "open" && notes}
     </aside>
   );
 

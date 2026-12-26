@@ -81,6 +81,8 @@ import { MobileLayerHead, type AssistantView } from "./shell/MobileLayerHead";
 import { pendingSuggestions } from "@/lib/assistant-runs";
 import { BottomDock } from "./shell/BottomDock";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { queryUp } from "@/design/responsive";
+import { isPaperPage, PaperContext } from "./margin/Paper";
 import { usePanelSide } from "@/lib/panel-side";
 import { MAJINI_COLOR_KEY, useAdoptAccountMajiniColor } from "@/lib/majini-color";
 import "./shell/shell.css";
@@ -225,6 +227,7 @@ export function WorkspaceShell({
     [panelResizing, setPanelResizing] = useState(false);
   const overlayPanel = useMediaQuery(OVERLAY_PANEL_QUERY);
   const phone = useMediaQuery(PHONE_QUERY);
+  const paperPage = useMediaQuery(queryUp("lg")) && isPaperPage(location.pathname);
   const width = useSyncExternalStore(subscribeViewportWidth, viewportWidth);
   const mainShell = useRef<HTMLDivElement>(null);
   const panelViewport = useRef<HTMLDivElement>(null);
@@ -309,8 +312,12 @@ export function WorkspaceShell({
     closing: SidePanelTab | null;
     mode: PanelMode;
     beforeCitations: SidePanelTab | null;
+    /** 화면을 옮기면서 저절로 여닫은 것. 본문이 바뀌는 순간에 끝내고 미끄러지지 않습니다. */
+    still?: boolean;
+    /** 사람이 직접 여닫은 화면의 주소. 다음 화면을 불러오는 동안 누른 것은 이미 다음 화면의 주소입니다. */
+    chosenOn?: string;
   }>(() => ({
-    active: initialPanelTab(window.innerWidth),
+    active: paperPage ? null : initialPanelTab(window.innerWidth),
     closing: null,
     mode: "default",
     beforeCitations: null,
@@ -346,7 +353,7 @@ export function WorkspaceShell({
     (visitedPanels.researchId === researchId &&
       visitedPanels.tabs.includes(tab));
   // 사람이 여닫은 것만 기억합니다(화면 이동으로 닫힌 것은 남기지 않음, 02 §4.5).
-  const setRailTab = (tab: SidePanelTab | null, remember = false) => {
+  const setRailTab = (tab: SidePanelTab | null, remember = false, still = false) => {
     setRailSelection((previous) =>
       previous.active === tab
         ? previous
@@ -357,10 +364,29 @@ export function WorkspaceShell({
               ? (previous.active && previous.active !== "translate" ? previous.active : lastPanelTab())
               : previous.beforeCitations,
             mode: tab && previous.mode === "wide" ? "wide" : "default",
+            still,
+            chosenOn: remember ? window.location.pathname : undefined,
           },
     );
     if (remember) rememberPanel(window.innerWidth, tab);
   };
+  // 여백을 쓰는 화면(미팅 하나, 글 하나)으로 옮겨 가면 접고, 거기서 나오면 사람이 마지막에 고른 대로 되돌립니다.
+  // 상세를 닫거나 ?panel을 지울 때는 주소가 같으므로 지금 연 도구를 그대로 둡니다.
+  // 그리는 중에 바로 정해, 새 화면이 접히기 전 모양으로 한 번 그려졌다가 바뀌지 않게 합니다.
+  // 새 화면을 불러오는 사이에 사람이 도구를 눌렀다면 그 선택이 먼저입니다.
+  const [lastPage, setLastPage] = useState({ path: location.pathname, paper: paperPage });
+  if (lastPage.path !== location.pathname || lastPage.paper !== paperPage) {
+    setLastPage({ path: location.pathname, paper: paperPage });
+    if (
+      lastPage.path !== location.pathname &&
+      !panelRequest(location.search) &&
+      railSelection.chosenOn !== location.pathname
+    ) {
+      setRailSelection((previous) => ({ ...previous, chosenOn: undefined }));
+      if (paperPage) setRailTab(null, false, true);
+      else if (lastPage.paper && !railTab) setRailTab(initialPanelTab(window.innerWidth), false, true);
+    }
+  }
   const setPanelMode = (mode: PanelMode) =>
     setRailSelection((previous) => ({ ...previous, mode }));
   const panelMode = phone || detail || !railTab || !inResearch ? "default" : railSelection.mode;
@@ -729,6 +755,7 @@ export function WorkspaceShell({
       data-panel-overlay={wideMode && overlapsMain ? "" : undefined}
       data-panel-side={panelSide}
       data-panel-form={sheet ? "sheet" : undefined}
+      data-panel-still={railSelection.still ? "" : undefined}
       className={`app-shell floating-workspace ia-shell ${inResearch ? "" : "ia-shell-outside"} ${widePanel ? "ia-panel-wide" : ""} ${panelShown ? "margin-panel-open" : ""}`}
     >
       <a className="skip-link" href="#main-content">
@@ -773,7 +800,9 @@ export function WorkspaceShell({
           <main id="main-content" className="workspace-content">
             <Suspense fallback={<LoadingState />}>
               <CitationEditorContext.Provider value={setCitationEditor}>
-                {children ?? <Outlet />}
+                <PaperContext.Provider value={!paperPage ? "off" : panelShown ? "folded" : "open"}>
+                  {children ?? <Outlet />}
+                </PaperContext.Provider>
               </CitationEditorContext.Provider>
             </Suspense>
           </main>

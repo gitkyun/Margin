@@ -48,6 +48,7 @@ export type RecordView = MeetingTab;
  * [기록 완료로 바꾸기]는 메모를 적거나 녹음을 저장한 뒤에만 회색 단추로 나옵니다(REC-01).
  */
 export function RecordHeader({
+  paper,
   meeting,
   mode,
   view,
@@ -58,6 +59,7 @@ export function RecordHeader({
   meeting: Meeting;
   mode: RecordMode;
   view: RecordView;
+  paper?: boolean;
   onView(view: RecordView): void;
   onEditInfo(): void;
   onStartRecording(): void;
@@ -134,14 +136,14 @@ export function RecordHeader({
       : null;
   const phone = useMediaQuery(queryDown("sm"));
   // 부분 시안 1: 날짜 칸·상태 표 없이 회색 한 줄(날짜 · n일 뒤 · 상태)
-  const look = part("meeting-head");
+  const look = paper ? 1 : part("meeting-head");
   // PC는 주 행동 하나(녹음 시작)만 밖에 두고 '기록 남기기'는 ⋯ 메뉴로 옮겨요. 휴대폰 B안은 보조 단추로 보여요.
   const offerMemo =
     mode === "prepare" && view === "prepare" && meeting.status !== "cancelled";
   // 날짜 칸이 월과 일을 보여 주므로 옆 줄은 요일과 시각만 적어요(N174). 휴대폰과 다른 해에는 날짜 칸이 없거나 모자라 온전히 적습니다.
   const tileDate = written ? null : meeting.date;
   const shortWhen =
-    tileDate && !phone && tileDate.slice(0, 4) === seoulToday().slice(0, 4)
+    tileDate && !phone && !paper && tileDate.slice(0, 4) === seoulToday().slice(0, 4)
       ? [
           formatDate(tileDate, { weekday: "long" }),
           meeting.time ? formatClock(meeting.time) : "",

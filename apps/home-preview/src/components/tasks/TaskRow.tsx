@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n";
+import { NoteMark } from "@/components/feedback/TaskNotes";
 import {
   Fragment,
   useId,
@@ -59,6 +60,7 @@ export function TaskRow({
   rowMotion,
   swipeable = false,
   wide = false,
+  marked = false,
 }: {
   task: Task;
   today: string;
@@ -71,6 +73,8 @@ export function TaskRow({
   swipeable?: boolean;
   /** 전체 할 일 화면의 넓은 목록. 부분 시안 `task-row`가 기한·미팅을 오른쪽 열로 옮길 수 있어요. */
   wide?: boolean;
+  /** 여백에 이 할 일의 의견 카드가 있어 이름에 형광펜을 긋습니다. */
+  marked?: boolean;
 }) {
   const done = task.status === "done";
   const due = taskDueView(task.dueDate, today, part("due"));
@@ -282,7 +286,7 @@ export function TaskRow({
                 {high && priorityLook === 2 && (
                   <span className="task-line-bang" aria-hidden="true">!</span>
                 )}
-                {task.title}
+                {marked ? <NoteMark id={task.id}>{task.title}</NoteMark> : task.title}
                 {/* 깃발은 제목 뒤에 둬서 줄마다 제목 시작선이 같게 합니다(patterns.md §2-2). */}
                 {high && priorityLook === 3 && (
                   <Icon name="flag" variant="fill" size={14} className="task-line-flag" />

@@ -1,0 +1,311 @@
+/*
+ * 여백에 달린 의견. 사람, 한 말, 붙인 파일 순서로 읽고 색은 형광펜과 파일 그림에만 씁니다.
+ * 아직 고칠 것이 남은 의견만 종이 위로 떠오르고, 끝난 의견은 바탕에 가라앉습니다.
+ */
+@layer variants {
+  .story {
+    --note-edge: var(--spacing-20);
+    --note-face: var(--spacing-32);
+    --note-gap: var(--spacing-12);
+    padding: var(--spacing-12) var(--note-edge);
+    border-radius: var(--radius-16);
+    transition:
+      box-shadow var(--motion-duration-micro) var(--motion-ease-standard),
+      background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .story:not([data-quiet], [data-settled]) {
+    padding-block: var(--spacing-20);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-s2);
+  }
+  .story:not([data-quiet], [data-settled]):is(:hover, :focus-within),
+  [data-pointed] .story:not([data-quiet], [data-settled]) {
+    box-shadow: var(--shadow-s3);
+  }
+  .story:is([data-quiet], [data-settled]):is(:hover, :focus-within),
+  [data-pointed] .story:is([data-quiet], [data-settled]) {
+    background: var(--control-fill);
+  }
+  .story:has(.story-open:focus-visible) {
+    outline: var(--spacing-2) solid var(--selected-line);
+  }
+
+  /* 각주처럼 카드 바깥 여백에 번호만 답니다. */
+  .note-index {
+    position: absolute;
+    inset-inline-end: calc(100% + var(--spacing-10));
+    top: calc(var(--spacing-20) + var(--spacing-2) / 2);
+    color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 600;
+    line-height: var(--spacing-20);
+    font-variant-numeric: tabular-nums;
+  }
+  .story[data-settled] > .note-index {
+    top: var(--spacing-12);
+    color: var(--text-tertiary);
+  }
+
+  .note-reply {
+    display: grid;
+    grid-template-columns: var(--note-face) minmax(0, 1fr);
+    column-gap: var(--note-gap);
+  }
+  .note-reply > .note-body:only-child {
+    grid-column: 1 / -1;
+  }
+  .note-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .note-who {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-6);
+    min-width: 0;
+    line-height: var(--spacing-20);
+  }
+  /* 기준선 표시는 자리를 차지하지 않습니다. */
+  .note-who > .paper-baseline {
+    margin-inline-end: calc(-1 * var(--spacing-6));
+  }
+  .note-who > b {
+    overflow: hidden;
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .note-date,
+  .note-state {
+    flex: none;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--spacing-20);
+  }
+  .note-state {
+    margin-inline-start: auto;
+  }
+  .story[data-state="changes_requested"] .note-state {
+    color: var(--state-revise);
+    font-weight: 600;
+  }
+  .note-said {
+    margin-top: var(--spacing-2);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    text-wrap: pretty;
+  }
+  .note-file {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+    margin-top: var(--spacing-12);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--spacing-20);
+  }
+  .note-file > span:not(.file-glyph) {
+    flex: none;
+    max-width: calc(100% - var(--spacing-32));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .note-file > small {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+  }
+
+  /* 글쓰기에서는 미팅에서 형광펜을 그은 문장을 그대로 데려옵니다. */
+  .note-origin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+  .note-origin-name {
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--spacing-20);
+  }
+  .note-origin-name .record-source > svg {
+    display: none;
+  }
+  .note-quote {
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .note-quote > mark {
+    padding-block: var(--spacing-2);
+    border-radius: var(--radius-4);
+    color: inherit;
+    background: var(--mark-fill);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* 할 일: 카드의 마지막 줄. 완료 칸은 얼굴과 같은 세로줄에 섭니다. */
+  .story .story-task {
+    display: grid;
+    grid-template-columns: var(--note-face) minmax(0, 1fr) auto;
+    gap: var(--note-gap);
+    min-height: var(--spacing-48);
+    margin: var(--spacing-20) calc(-1 * var(--note-edge)) 0;
+    padding-inline: var(--note-edge);
+    border-top: calc(var(--spacing-2) / 2) solid var(--line);
+  }
+  .story:not([data-quiet], [data-settled]):has(.story-task) {
+    padding-bottom: 0;
+  }
+  .story .story-task + .story-task {
+    margin-top: 0;
+  }
+  .story .story-task > [role="checkbox"] {
+    justify-self: center;
+    margin: 0;
+  }
+  /* 떠오른 카드 위에서도 빈 칸의 테두리가 보이게 합니다. */
+  .story .story-task [role="checkbox"][aria-checked="false"] [data-role="checkbox-icon-wrapper"] {
+    outline: calc(var(--spacing-2) * 0.75) solid var(--line-strong);
+    outline-offset: calc(var(--spacing-2) * -0.75);
+  }
+  .story .story-task > button:not([role="checkbox"]) {
+    justify-content: flex-start;
+    width: 100%;
+    margin: 0;
+    padding-inline: 0;
+    text-align: start;
+  }
+
+  /* 끝난 의견과 그 밖의 의견 */
+  .story[data-settled] :is(.note-said, .note-who > b, .note-file) {
+    color: var(--text-secondary);
+  }
+  .story[data-settled] .note-file {
+    display: none;
+  }
+  .note-line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-16);
+    min-width: 0;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--spacing-20);
+  }
+  .note-line > :first-child {
+    overflow: hidden;
+    color: var(--text-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .story[data-quiet] {
+    padding-block: var(--spacing-8);
+  }
+  /* 할 일 추가는 상태가 있던 자리에 잠깐 나옵니다. */
+  .story:has(.story-add):is(:hover, :focus-within) .note-state {
+    visibility: hidden;
+  }
+
+  /* 메모: 줄 간격을 되돌리고 번호는 논문 각주처럼 글자 어깨에 붙여 둡니다. */
+  [data-story][data-notes] .memo-body .memo-marked :is(.memo-backdrop, .meeting-memo) {
+    padding-block-start: var(--spacing-32);
+    line-height: var(--spacing-32);
+  }
+  .record-with-side[data-story][data-notes] .memo-body .memo-backdrop:not(.memo-overlay) span.memo-anchor[data-story-ids] {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .record-with-side[data-story][data-notes] .memo-body .memo-backdrop:not(.memo-overlay) span.memo-anchor[data-story-ids][data-settled]:not(.is-pointed) {
+    background: none;
+  }
+  /* 짚으면 같은 형광펜이 진해집니다. 끝난 문장은 잠깐만 비칩니다. */
+  .record-with-side.record-with-side[data-story][data-notes] .memo-body .memo-backdrop:not(.memo-overlay) .memo-anchor[data-story-ids].is-pointed {
+    text-decoration: none;
+    background: color-mix(in srgb, var(--mark-fill) 72%, rgb(var(--mark-ink-rgb)));
+  }
+  .record-with-side.record-with-side[data-story][data-notes] .memo-body .memo-backdrop:not(.memo-overlay) .memo-anchor[data-story-ids][data-settled].is-pointed {
+    background: color-mix(in srgb, var(--mark-fill) 60%, transparent);
+  }
+  /* 읽기 상태에서는 각주 숫자를 형광펜 안쪽 끝(마침표 오른쪽 어깨)에 이어 붙이고 뒤에 한 칸을 남깁니다. */
+  .record-with-side[data-story][data-notes] .memo-body .memo-marked:not(:has(.meeting-memo:focus)) .meeting-memo {
+    color: transparent;
+    caret-color: var(--text);
+  }
+  .record-with-side[data-story][data-notes] .memo-body .memo-marked:not(:has(.meeting-memo:focus)) .memo-backdrop:not(.memo-overlay) {
+    color: var(--text);
+  }
+  .record-with-side[data-story][data-notes] .memo-body .memo-marked:not(:has(.meeting-memo:focus)) .memo-backdrop .memo-anchor-num {
+    position: static;
+    display: inline;
+    width: auto;
+    padding-inline: var(--spacing-2);
+    vertical-align: baseline;
+  }
+  .record-with-side[data-story][data-notes] .memo-body .memo-marked:not(:has(.meeting-memo:focus)) .memo-backdrop .memo-anchor-num-group {
+    position: relative;
+    top: calc(-1 * var(--spacing-6));
+    right: auto;
+    bottom: auto;
+    left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    line-height: 1;
+  }
+  .record-with-side[data-story][data-notes] .memo-body .memo-backdrop:not(.memo-overlay) .memo-anchor-num-group > span {
+    display: inline-flex;
+    align-items: center;
+    height: var(--spacing-12);
+    font-size: var(--typography-caption2-fontSize);
+    line-height: 1;
+    font-weight: 600;
+    visibility: hidden;
+  }
+  /* 메모를 직접 고칠 때는 글 칸과 뒤 그림의 글자 폭을 1:1로 맞춥니다. */
+  .record-with-side[data-story][data-notes] .memo-body .memo-marked:has(.meeting-memo:focus) .memo-backdrop:not(.memo-overlay) .memo-anchor-num {
+    display: none;
+  }
+  .record-with-side[data-story][data-notes] .memo-body .memo-marked:has(.meeting-memo:focus) .memo-overlay .memo-anchor-num-group {
+    right: auto;
+    bottom: calc(var(--spacing-6) + var(--spacing-2) / 2);
+    left: calc(var(--spacing-2) / 2);
+  }
+  .record-with-side[data-story][data-notes] .memo-body .memo-overlay .memo-anchor-num button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: auto;
+    min-width: 0;
+    height: var(--spacing-12);
+    padding: 0;
+    color: var(--text);
+    background: none;
+    font-size: var(--typography-caption2-fontSize);
+    line-height: 1;
+    font-weight: 600;
+  }
+  .record-with-side[data-story][data-notes] .memo-body .memo-overlay .memo-anchor-num[data-settled] button {
+    color: var(--text-tertiary);
+  }
+}
+.story .story-add {
+  inset-block-start: var(--spacing-12);
+  inset-inline-end: var(--spacing-20);
+  height: var(--spacing-20);
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+.story:not([data-quiet], [data-settled]) .story-add {
+  inset-block-start: var(--spacing-20);
+}
+.story[data-quiet] .story-add {
+  inset-block-start: var(--spacing-8);
+}

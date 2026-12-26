@@ -1,6 +1,9 @@
 import { t } from "@/lib/i18n";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
+import { createPortal } from "react-dom";
+import { HeaderSlot, TitleSlot, ToolbarSlot, usePaper } from "@/components/margin/Paper";
+import "@/components/margin/manuscript.css";
 import StarterKit from "@tiptap/starter-kit";
 import { TableKit } from "@tiptap/extension-table";
 import {
@@ -277,6 +280,11 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
   } | null>(null);
   // 제목 칸 높이를 글 줄 수에 맞춥니다(폭이 바뀌어도 다시 잽니다).
   const titleField = useRef<HTMLTextAreaElement>(null);
+  const titleSlot = useContext(TitleSlot);
+  const headerSlot = useContext(HeaderSlot);
+  const toolbarSlot = useContext(ToolbarSlot);
+  const [metaSlot, setMetaSlot] = useState<HTMLDivElement | null>(null);
+  const paperMode = usePaper();
   useLayoutEffect(() => {
     const field = titleField.current;
     if (!field) return;
@@ -288,7 +296,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
     const observer = new ResizeObserver(fit);
     observer.observe(field.parentElement ?? field);
     return () => observer.disconnect();
-  }, [title]);
+  }, [title, titleSlot]);
   const registering = useRef(false);
   const canRequestPDF = canEditResearch(
     data.researches.find((r) => r.id === initial.researchId), user.id, data,
@@ -941,6 +949,8 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
   }
   // 정보 보기(05 §3.8, WRT-02): 여백 자리에 300px 정보 열(`?side=info`), 좁은 화면 목차(`?side=outline`).
   const sideInfo = searchParams.get("side") === "info";
+  const showNotes = paperMode === "open" && !sideInfo && !compareVersion &&
+    (marginTasks.length > 0 || suggestions.count > 0);
   function setSideInfo(on: boolean) {
     const next = new URLSearchParams(searchParams);
     if (on) next.set("side", "info");
@@ -1207,74 +1217,93 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
       );
     });
   }
+  // 이름 칸은 하나입니다. 탭이 있는 큰 종이에서만 활성 탭 안에 놓습니다.
+  const nameField = (
+    <textarea
+      ref={titleField}
+      rows={1}
+      wrap={titleSlot ? "off" : undefined}
+      title={titleSlot ? title : undefined}
+      aria-label={t("문서 제목")}
+      className="document-title-input"
+      value={title}
+      maxLength={300}
+      readOnly={!!compareVersion || phone}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !e.nativeEvent.isComposing)
+          e.preventDefault();
+      }}
+      onChange={(e) => {
+        setTitle(e.target.value.replace(/\r\n|\r|\n/g, " "));
+        setDirty(true);
+        setEditTick((value) => value + 1);
+      }}
+    />
+  );
+  const compactTop = !!toolbarSlot && !compareVersion && !phone;
+  const feedbackControl = (
+    <FeedbackHandled
+      items={marginFeedback}
+      onOpen={(id) => openDetail({ kind: "feedback", id })}
+    />
+  );
+  const documentHead = (
+    <EditorHeader
+      readOnly={phone || !!compareVersion}
+      titleField={
+        <>
+          {/* 제목 칸은 고칠 수 있는 textarea라 화면 낭독기의 제목 이동으로 찾을 수 없어요.
+              같은 제목을 화면 낭독기에만 읽히는 h1로 하나 더 둡니다(2026-12-05 배포본 확인). */}
+          <h1 className="sr-only">{title.trim() || t("제목 없음")}</h1>
+          {titleSlot ? createPortal(nameField, titleSlot) : nameField}
+        </>
+      }
+      metaSlot={compactTop ? metaSlot : null}
+      type={base.type}
+      save={saveState}
+      savedAt={savedTime(base.updatedAt)}
+      onRetry={saveNow}
+      visibility={visibility}
+      onVisibility={(v) => {
+        void saveVisibility(v);
+      }}
+      visibilityStatus={{
+        state: visibilityState,
+        saved: base.visibility ?? "private",
+        onRetry: () => void saveVisibility(visibilityRef.current),
+      }}
+      outline={outline}
+      onOutline={scrollToHeading}
+      outlineOpen={outlineOpen}
+      onOutlineOpenChange={handleOutlineOpenChange}
+      versions={versionList}
+      versionAuthors={versionAuthors}
+      onKeepVersion={() =>
+        void action("version", async () => {
+          await keepVersion();
+          toast.success(t("지금 내용을 저장하고 새 버전으로 남겼어요."));
+        })
+      }
+      onOpenVersion={openCompare}
+      count={editor?.getText().length ?? 0}
+      onEditInfo={() => setInfoEdit(true)}
+      onShowInfo={() => setSideInfo(true)}
+      onPdf={makePDF}
+      onArchive={archive}
+      busy={!!busy}
+    />
+  );
   return (
-    <div className="writing-page editor-page">
+    <div
+      className="writing-page editor-page"
+      data-manuscript={paperMode !== "off" ? paperMode : undefined}
+      data-writing-notes={showNotes || undefined}
+    >
       {/* 휴대폰 폭에서는 열어 둔 탭 줄이 없어 뒤로 가기로 목록에 갑니다(05 §3.1). */}
       <span className="editor-back">
         <BackLink to={docsListHref(initial.researchId, user.id)}>{t("원고")}</BackLink>
       </span>
-      <EditorHeader
-        readOnly={phone || !!compareVersion}
-        titleField={
-          <>
-            {/* 제목 칸은 고칠 수 있는 textarea라 화면 낭독기의 제목 이동으로 찾을 수 없어요.
-                같은 제목을 화면 낭독기에만 읽히는 h1로 하나 더 둡니다(2026-12-05 배포본 확인). */}
-            <h1 className="sr-only">{title.trim() || t("제목 없음")}</h1>
-            {/* 긴 제목은 줄을 바꿔 다 보이게 자동 높이 textarea로 둡니다.
-                제목은 한 줄 값이라 Enter는 줄바꿈을 넣지 않고, 붙여넣은 줄바꿈은 공백으로 바꿔요. */}
-            <textarea
-              ref={titleField}
-              rows={1}
-              aria-label={t("문서 제목")}
-              className="document-title-input"
-              value={title}
-              maxLength={300}
-              readOnly={!!compareVersion || phone}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.nativeEvent.isComposing)
-                  e.preventDefault();
-              }}
-              onChange={(e) => {
-                setTitle(e.target.value.replace(/\r\n|\r|\n/g, " "));
-                setDirty(true);
-                setEditTick((value) => value + 1);
-              }}
-            />
-          </>
-        }
-        type={base.type}
-        save={saveState}
-        savedAt={savedTime(base.updatedAt)}
-        onRetry={saveNow}
-        visibility={visibility}
-        onVisibility={(v) => {
-          void saveVisibility(v);
-        }}
-        visibilityStatus={{
-          state: visibilityState,
-          saved: base.visibility ?? "private",
-          onRetry: () => void saveVisibility(visibilityRef.current),
-        }}
-        outline={outline}
-        onOutline={scrollToHeading}
-        outlineOpen={outlineOpen}
-        onOutlineOpenChange={handleOutlineOpenChange}
-        versions={versionList}
-        versionAuthors={versionAuthors}
-        onKeepVersion={() =>
-          void action("version", async () => {
-            await keepVersion();
-            toast.success(t("지금 내용을 저장하고 새 버전으로 남겼어요."));
-          })
-        }
-        onOpenVersion={openCompare}
-        count={editor?.getText().length ?? 0}
-        onEditInfo={() => setInfoEdit(true)}
-        onShowInfo={() => setSideInfo(true)}
-        onPdf={makePDF}
-        onArchive={archive}
-        busy={!!busy}
-      />
+      {headerSlot ? createPortal(documentHead, headerSlot) : documentHead}
       {phone && !compareVersion && (
         <div className="editor-phone-bar" role="note">
           <p>
@@ -1315,29 +1344,29 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
               )}
             </div>
           )}
-          <EditorToolbar
-            editor={editor}
-            feedback={
-              <FeedbackHandled
-                items={marginFeedback}
-                onOpen={(id) => openDetail({ kind: "feedback", id })}
+          {(() => {
+            const bar = (
+              <EditorToolbar
+                editor={editor}
+                feedback={compactTop && showNotes ? undefined : feedbackControl}
+                review={{
+                  disabled:
+                    phone ||
+                    !!aiUnavailable ||
+                    !!busy ||
+                    suggesting ||
+                    !editor?.getText().trim(),
+                  hint:
+                    aiUnavailable ??
+                    t("고른 부분이나 글 전체에서 고칠 곳을 찾아 본문 안에 제안받아요."),
+                  selection: editor?.state.selection.empty === false,
+                  // 본문 안 수정 제안(05 §3.6): 보낼 범위와 지시·근거를 확인하는 창을 엽니다.
+                  onStart: () => setSuggestOpen(true),
+                }}
               />
-            }
-            review={{
-              disabled:
-                phone ||
-                !!aiUnavailable ||
-                !!busy ||
-                suggesting ||
-                !editor?.getText().trim(),
-              hint:
-                aiUnavailable ??
-                t("고른 부분이나 글 전체에서 고칠 곳을 찾아 본문 안에 제안받아요."),
-              selection: editor?.state.selection.empty === false,
-              // 본문 안 수정 제안(05 §3.6): 보낼 범위와 지시·근거를 확인하는 창을 엽니다.
-              onStart: () => setSuggestOpen(true),
-            }}
-          />
+            );
+            return compactTop && toolbarSlot ? createPortal(bar, toolbarSlot) : bar;
+          })()}
           {suggestions.count > 0 && (
             <div className="editor-toolbar-2">
               <SuggestionBar
@@ -1390,7 +1419,7 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
             <SuggestionCard
               editor={editor}
               paper={paper}
-              target={suggestions.active}
+              target={showNotes ? null : suggestions.active}
               onApply={() => suggestions.apply()}
               onDismiss={() => suggestions.dismiss()}
             />
@@ -1398,34 +1427,37 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
             <SectionBoundary>
               <EditorContent editor={editor} />
             </SectionBoundary>
-            <WritingAutocomplete
-              editor={editor}
-              researchId={initial.researchId}
-              documentId={initial.id}
-              title={base.title}
-              revision={base.revision}
-              dirty={dirty}
-              saveFirst={async () => {
-                // 자동 저장과 겹치지 않게 저장하는 동안 busy로 표시해요.
-                setBusy("save");
-                try {
-                  return await persist();
-                } catch (e) {
-                  setError(friendlyError(e));
-                  throw e;
-                } finally {
-                  setBusy("");
+            <div className="manuscript-foot">
+              <div ref={setMetaSlot} className="manuscript-meta" />
+              <WritingAutocomplete
+                editor={editor}
+                researchId={initial.researchId}
+                documentId={initial.id}
+                title={base.title}
+                revision={base.revision}
+                dirty={dirty}
+                saveFirst={async () => {
+                  // 자동 저장과 겹치지 않게 저장하는 동안 busy로 표시해요.
+                  setBusy("save");
+                  try {
+                    return await persist();
+                  } catch (e) {
+                    setError(friendlyError(e));
+                    throw e;
+                  } finally {
+                    setBusy("");
+                  }
+                }}
+                disabled={
+                  phone ||
+                  mode === "preview" ||
+                  !!busy ||
+                  !editor?.getText().trim()
                 }
-              }}
-              disabled={
-                phone ||
-                mode === "preview" ||
-                !!busy ||
-                !editor?.getText().trim()
-              }
-              preview={mode === "preview"}
-              runAI={runAI}
-            />
+                preview={mode === "preview"}
+                runAI={runAI}
+              />
+            </div>
           </div>
           {sideInfo ? (
             <EditorInfo
@@ -1449,6 +1481,12 @@ function DocumentEditor({ initial }: { initial: DocumentRecord }) {
           ) : (
             <EditorGutter
               paper={paper}
+              header={compactTop && showNotes && marginFeedback.length > 0 ? feedbackControl : undefined}
+              suggestions={showNotes ? suggestions : undefined}
+              notes={showNotes ? marginFeedback.map((entry) => ({
+                ...entry,
+                meeting: data.meetings.find((m) => m.id === entry.feedback.meetingId && !m.archivedAt),
+              })) : undefined}
               tasks={marginTasks}
               blocks={blocks}
               numbers={feedbackNumbers}

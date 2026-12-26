@@ -1,0 +1,27 @@
+@layer variants {
+  .record-source {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-width: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .record-source > svg {
+    flex: none;
+  }
+  .paper-metric {
+    position: fixed;
+    inset: 0 auto auto 0;
+    visibility: hidden;
+    white-space: pre;
+    pointer-events: none;
+  }
+  .paper-baseline {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    vertical-align: baseline;
+    pointer-events: none;
+  }
+}

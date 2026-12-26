@@ -1,0 +1,141 @@
+@import "./card.css";
+
+@layer variants {
+  [data-story] {
+    --story-tint: var(--mark-fill);
+  }
+  .record-with-side[data-story][data-notes]
+    [data-part="work"]
+    .record-side-body {
+    padding-top: 0;
+    gap: var(--spacing-8);
+  }
+  .record-with-side[data-story][data-notes]
+    .record-side-slot[data-all-feedback]
+    .record-side-quick {
+    padding-top: var(--spacing-8);
+  }
+  .record-with-side[data-story][data-notes]
+    .memo-body
+    .memo-backdrop:not(.memo-overlay)
+    span.memo-anchor[data-story-ids] {
+    background-color: var(--story-tint);
+    border-radius: var(--radius-4);
+    text-decoration: none;
+    padding-block: var(--spacing-2);
+  }
+  [data-story] .manuscript-underline {
+    background: var(--story-tint);
+    border-radius: var(--radius-4);
+  }
+  [data-story].editor-gutter-group:is(:hover, :focus-within, [data-pointed])
+    .manuscript-underline {
+    border-bottom: var(--spacing-2) solid var(--brand);
+    background: var(--selected-fill);
+  }
+  .manuscript-stories,
+  .manuscript-stories .story {
+    width: 100%;
+  }
+  .story {
+    position: relative;
+    min-width: 0;
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    border-radius: var(--radius-16);
+    --story-state: var(--text-secondary);
+  }
+  .story[data-state="changes_requested"] {
+    --story-state: var(--state-revise);
+  }
+  .story[data-state="confirmed"] {
+    --story-state: var(--success-text);
+  }
+  .story-main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+    min-width: 0;
+  }
+  .story-main .story-open {
+    z-index: var(--z-raised);
+    opacity: 0;
+  }
+  .story-task {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-width: 0;
+    min-height: var(--spacing-32);
+    margin-top: var(--spacing-8);
+  }
+  .story-task > button[aria-label] {
+    min-width: 0;
+  }
+  .story-task-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 500;
+    color: var(--text);
+  }
+  .story-task[data-done] .story-task-label {
+    text-decoration: line-through;
+    color: var(--text-secondary);
+  }
+  .story-task > span:last-child {
+    margin-inline-start: auto;
+    flex: none;
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+  .story .story-add {
+    z-index: var(--z-sticky);
+    opacity: 0;
+  }
+  .story:is(:hover, :focus-within) .story-add {
+    opacity: 1;
+  }
+  .story[data-quiet] {
+    border-radius: var(--radius-6);
+  }
+}
+
+/* Montage의 단추 기본 위치가 내용의 높이를 차지하지 않게 합니다. */
+.story .story-main .story-open {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  padding: 0;
+}
+.story .story-add {
+  position: absolute;
+  font-size: var(--typography-label2-fontSize);
+}
+.story-group[data-note-id] + .story-group:not([data-note-id]) {
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-12);
+  border-top: calc(var(--spacing-2) / 2) solid var(--line);
+}
+@layer variants {
+  .story-group:not([data-note-id]) .story-main .story-open {
+    min-height: 0;
+  }
+  [data-writing-notes]:has(.manuscript-stories) .rms-document-editor {
+    position: relative;
+    z-index: var(--z-raised);
+  }
+  .story-task:has(button:hover) .story-task-label {
+    color: var(--brand-on-selected);
+  }
+}

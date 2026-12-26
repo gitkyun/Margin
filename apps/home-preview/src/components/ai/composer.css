@@ -5,7 +5,12 @@
  * 흰 칸의 글은 16, 동그란 단추는 네 변에서 10 떨어집니다. 나누는 선은 쓰지 않습니다.
  */
 @layer margin {
+  /*
+   * 양옆 여백은 두 줄뿐입니다. 글과 그림(기록 이름표의 그림, 질문 글, 오른쪽 위 사용량 고리)은 흰 칸에서 14,
+   * 둥근 단추(+, 보내기)는 10 안쪽입니다. 왼쪽과 오른쪽이 같은 값을 써서 가운데가 맞습니다.
+   */
   .assistant-composer-wrap {
+    --composer-text-inset: var(--spacing-14);
     container: composer / inline-size;
   }
   .assistant-composer-wrap [data-slot="ai-prompt-tray"] {
@@ -24,7 +29,7 @@
     outline-color: var(--line-strong);
   }
   .assistant-composer-wrap [data-slot="ai-prompt-box"] textarea {
-    padding: var(--spacing-14) var(--spacing-16) var(--spacing-4);
+    padding: var(--spacing-14) var(--composer-text-inset) var(--spacing-4);
   }
   .assistant-composer-wrap [data-slot="ai-prompt-tools"] {
     position: relative;
@@ -83,7 +88,7 @@
     line-height: var(--typography-label2-lineHeight);
   }
   .composer-chip {
-    padding-inline: var(--spacing-10) var(--spacing-4);
+    padding-inline: var(--composer-text-inset) var(--spacing-4);
     border-radius: var(--radius-12);
     outline: 1px solid var(--line);
     outline-offset: -1px;
@@ -139,7 +144,7 @@
   }
   .composer-scope {
     flex: 0 1 auto;
-    padding-inline: var(--spacing-12) var(--spacing-4);
+    padding-inline: var(--composer-text-inset) var(--spacing-4);
     color: var(--text-secondary);
   }
   .composer-chip[data-command] + .composer-scope {
@@ -184,7 +189,7 @@
     align-items: center;
     gap: var(--spacing-6);
     height: calc(32px * var(--ui-scale, 1));
-    padding-inline: var(--spacing-8) var(--spacing-10);
+    padding-inline: var(--spacing-8) var(--composer-text-inset);
     border-radius: var(--radius-full);
     color: var(--text-secondary);
     font-size: var(--typography-label2-fontSize);

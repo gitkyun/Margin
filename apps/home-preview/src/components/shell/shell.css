@@ -576,6 +576,10 @@
   .ia-shell .ia-panel-frame.is-resizing {
     transition: none;
   }
+  /* 화면을 옮기며 저절로 접히거나 다시 열릴 때는 새 화면과 함께 한 번에 자리를 잡습니다. 사람이 누를 때만 미끄러집니다. */
+  .ia-shell[data-panel-still] :is(.ia-panel-frame, .ia-panel-viewport) {
+    transition: none;
+  }
   .ia-shell.ia-shell-outside .ia-panel-frame.is-closed {
     display: none;
   }

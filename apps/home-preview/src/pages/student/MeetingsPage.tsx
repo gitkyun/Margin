@@ -5,6 +5,12 @@ import { ReviewPreview } from "@/components/meetings/ReviewPreview";
 import { RecordListToggle } from "@/components/meetings/RecordListToggle";
 import { RecordHeader } from "@/components/meetings/RecordHeader";
 import { PrepareSide, RecordSide } from "@/components/meetings/RecordSide";
+import { Baseline, usePaper } from "@/components/margin/Paper";
+import { feedbackHistory } from "@/components/feedback/history";
+import { RecordSource } from "@/components/margin/RecordSource";
+import { useNoteAlignment } from "@/components/margin/useNoteAlignment";
+import { NoteMark, TaskNotes, taskNotes } from "@/components/feedback/TaskNotes";
+import "@/components/margin/meeting-paper.css";
 import { NextPlan } from "@/components/meetings/NextPlan";
 import { OutcomeRow } from "@/components/meetings/OutcomeRow";
 import { ReadyBar } from "@/components/meetings/ReadyBar";
@@ -123,23 +129,32 @@ import { part } from "@/parts/store";
 function FoldableSide({
   parts,
   children,
+  paper = false,
+  showAll = false,
 }: {
-  parts: { id: string; label: string; count?: number }[];
+  parts: { id: string; label: string; count?: number; left?: number }[];
   children: ReactNode;
+  paper?: boolean;
+  showAll?: boolean;
 }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [allFeedback, setAllFeedback] = useState(showAll);
+  const work = paper && parts.find((item) => item.id === "work");
+  const toggle = (id: string) => setOpen((value) => (value === id ? null : id));
   return (
-    <div className="record-side-slot" data-open={open ?? undefined}>
+    <div
+      className="record-side-slot"
+      data-open={open ?? undefined}
+      data-all-feedback={(paper && allFeedback) || undefined}
+    >
       <div className="record-side-folds" role="group" aria-label={t("요약과 피드백")}>
-        {parts.map((item) => (
+        {parts.filter((item) => item !== work).map((item) => (
           <button
             key={item.id}
             type="button"
             className="record-side-fold"
             aria-expanded={open === item.id}
-            onClick={() =>
-              setOpen((value) => (value === item.id ? null : item.id))
-            }
+            onClick={() => toggle(item.id)}
           >
             {item.label}
             {!!item.count && (
@@ -149,6 +164,24 @@ function FoldableSide({
           </button>
         ))}
       </div>
+      {work && (
+        <div className="paper-feedback-head">
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-expanded={allFeedback}
+            onClick={() => setAllFeedback(!allFeedback)}
+          >
+            <span>{work.label}</span>
+            <span className="paper-count">
+              {allFeedback && work.left !== undefined
+                ? t("남은 {left} / 전체 {total}", { left: work.left, total: work.count ?? 0 })
+                : work.count}
+            </span>
+            <Icon name={allFeedback ? "chevron-up" : "chevron-down"} size={16} />
+          </Button>
+        </div>
+      )}
       <div className="record-side-slot-body">{children}</div>
     </div>
   );
@@ -366,6 +399,9 @@ export function MeetingsPage() {
           data.researches.find((item) => item.id === researchId)?.nextMeetingId,
         )
       : null;
+  // 옮겨 가는 동안 펼친 목록이 잠깐 보였다가 접히지 않게, 여기서는 아무것도 그리지 않아요.
+  if (openNext)
+    return <Navigate replace to={`/r/${researchId}/meetings/${openNext.id}`} />;
   return (
     <div
       className="meetings-frame"
@@ -416,12 +452,7 @@ export function MeetingsPage() {
               <div className="meetings-record-head">
                 <PageHeader title={t("미팅")} />
               </div>
-              {openNext ? (
-                <Navigate
-                  replace
-                  to={`/r/${researchId}/meetings/${openNext.id}`}
-                />
-              ) : pageParams.get("type") === "review" ? (
+              {pageParams.get("type") === "review" ? (
                 <ReviewPreview researchId={researchId} />
               ) : (
                 <NextMeetingPreview researchId={researchId} />
@@ -735,6 +766,17 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
   const anchorNumbers = new Map(
     anchors.map((anchor) => [anchor.id, anchor.number]),
   );
+  const paper = usePaper();
+  const past = !written && meeting.status === "recorded" && !recordingHere;
+  const paperRecord = paper !== "off" && past && tab === "record";
+  const paperPrepare = paper !== "off" && !written && tab === "prepare";
+  const paperMeeting = paperPrepare || paperRecord || (paper !== "off" && past && tab === "organize");
+  const showNotes = paperRecord && paper === "open" && sourceItems.feedback.length > 0;
+  /** 한 문장에 걸린 피드백이 모두 교수님 확인을 받았는지 */
+  const isSettled = (piece: MemoPiece) => {
+    const linked = sourceItems.feedback.filter((item) => piece.anchors.includes(item.id));
+    return showNotes && linked.length > 0 && linked.every((item) => feedbackHistory(data, item).state === "confirmed");
+  };
   function openAnchor(kind: string, id: string) {
     const next = new URLSearchParams(window.location.search);
     next.set("detail", `${kind}:${id}`);
@@ -792,6 +834,27 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
     ),
     meeting.taskIds,
   );
+  // 준비와 정리에서는 할 일에 연결된 의견을 여백에 답니다. 준비는 위에서부터 자연스럽게 쌓고, 정리만 할 일 높이에 맞춥니다.
+  const noteTasks =
+    paper === "off"
+      ? []
+      : tab === "prepare"
+        ? paper === "open"
+          ? linkedTasks
+          : []
+        : tab === "organize"
+          ? sourceItems.tasks
+          : [];
+  const besideTasks = paperMeeting && !paperRecord ? taskNotes(noteTasks, data) : [];
+  if (tab === "prepare" && besideTasks.length > 1) {
+    besideTasks.sort((a, b) => {
+      const aRevise = feedbackHistory(data, a.feedback).state === "changes_requested" ? 0 : 1;
+      const bRevise = feedbackHistory(data, b.feedback).state === "changes_requested" ? 0 : 1;
+      return aRevise - bRevise;
+    });
+  }
+  const marked = new Set(besideTasks.map((note) => note.taskId));
+  const paperRef = useNoteAlignment(showNotes || (paper === "open" && tab === "organize" && besideTasks.length > 0));
   const linkedVersions = data.versions.filter(
     (item) => meeting.versionIds.includes(item.id) && !item.archivedAt,
   );
@@ -1527,8 +1590,13 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
     ...draftQuestions,
   ];
   return (
-    <div className="student-page">
+    <div
+      className="student-page"
+      data-paper-head={paper !== "off" || undefined}
+      data-meeting-paper={paperMeeting ? paper : undefined}
+    >
       <RecordHeader
+        paper={paper !== "off"}
         meeting={meeting}
         mode={viewMode}
         view={tab}
@@ -1577,7 +1645,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
         {tab === "prepare" && !written && (
           <div id="meeting-prepare" className="record-columns">
               <div className="record-with-side">
-                <div className="meeting-preparation">
+                <div className="meeting-preparation" data-beside={besideTasks.length > 0 || undefined}>
                   {/* 목표 → 질문 → 자료 → 할 일(D-PRD-17). 홈의 다음 미팅 지정은 머리의 ⋯ 메뉴 한 곳에 둡니다. */}
                   <section className="surface preparation-goal">
                     <div className="section-heading">
@@ -1620,7 +1688,19 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                       </Button>
                     )}
                   </section>
-                  <PrepareSide meeting={meeting} />
+                  <PrepareSide
+                    meeting={meeting}
+                    notes={
+                      besideTasks.length > 0 && (
+                        <TaskNotes
+                          notes={besideTasks}
+                          meetingId={meeting.id}
+                          pointed={pointed}
+                          onPoint={setPointed}
+                        />
+                      )
+                    }
+                  />
                   <div className="preparation-columns">
                     <section
                       className="surface preparation-questions"
@@ -1651,7 +1731,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                             reorderPrepared("questionIds", ids)
                           }
                           renderItem={(question) => (
-                            <div className="prepare-row">
+                            <div
+                              className="prepare-row"
+                            >
                               <Checkbox
                                 checked={preparedSet.has(question.id)}
                                 aria-label={t("{title} 준비함", {
@@ -1756,7 +1838,13 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                           itemName={(task) => task.title}
                           onCommit={(ids) => reorderPrepared("taskIds", ids)}
                           renderItem={(task) => (
-                            <div className="prepare-row">
+                            <div
+                              className="prepare-row"
+                              onPointerEnter={marked.has(task.id) ? () => setPointed(task.id) : undefined}
+                              onPointerLeave={marked.has(task.id) ? () => setPointed((cur) => (cur === task.id ? null : cur)) : undefined}
+                              onFocus={marked.has(task.id) ? () => setPointed(task.id) : undefined}
+                              onBlur={marked.has(task.id) ? () => setPointed((cur) => (cur === task.id ? null : cur)) : undefined}
+                            >
                             <Checkbox
                               checked={preparedSet.has(task.id)}
                               aria-label={t("{title} 준비함", {
@@ -1771,7 +1859,15 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                               to={`/r/${researchId}/tasks/${task.id}`}
                               state={back(meeting.title)}
                             >
-                              <strong className="grow">{task.title}</strong>
+                              <strong className="grow">
+                                {marked.has(task.id) ? (
+                                  <NoteMark id={task.id} pointed={pointed === task.id}>
+                                    {task.title}
+                                  </NoteMark>
+                                ) : (
+                                  task.title
+                                )}
+                              </strong>
                               <span className="prepare-row-end">
                                 <PreparedTaskDue task={task} />
                               </span>
@@ -1802,7 +1898,13 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
         )}
         {tab === "record" && (
         <div className="record-columns">
-          <div className="record-with-side">
+          <div
+            ref={paperRef}
+            className="record-with-side"
+            data-paper-record={paperRecord || undefined}
+            data-notes={showNotes || undefined}
+            data-story={showNotes ? "" : undefined}
+          >
             <section
               id={written ? "meeting-recording" : undefined}
               className="surface memo-surface"
@@ -1887,7 +1989,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               {/* 좁은 폭에서는 녹음 칸과 이 메모 칸 사이에 요약·피드백 단추 줄이 들어가 한 덩어리로 묶어 둡니다. */}
               <div className="memo-body">
               <div className="section-heading">
-                <h2>{written ? t("받은 서면 피드백") : t("미팅 메모")}</h2>
+                <h2>{paperRecord ? <RecordSource kind="memo" /> : written ? t("받은 서면 피드백") : t("미팅 메모")}</h2>
                 {/* 고를 문장이 생긴 뒤에만 알려 줘요. 빈 칸 위에 설명을 먼저 쌓지 않습니다. */}
                 {!!memo.trim() && (
                   <p className="memo-hint">
@@ -1927,6 +2029,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                       key={piece.start}
                       piece={piece}
                       pointed={pointed}
+                      paper={showNotes && sourceItems.feedback.some((item) => piece.anchors.includes(item.id))}
+                      inlineNum={showNotes}
+                      settled={isSettled(piece)}
                     />
                   ))}
                   {"\n"}
@@ -1938,6 +2043,8 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                       <MemoPieceView
                         key={piece.start}
                         piece={piece}
+                        inlineNum={showNotes}
+                        settled={isSettled(piece)}
                         onOpen={(number) => {
                           const anchor = anchors.find(
                             (item) => item.number === number,
@@ -1951,6 +2058,15 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                 )}
                 <textarea
                   ref={memoField}
+                  onPointerMove={showNotes ? (event) => {
+                    const marks = memoBackdrop.current?.querySelectorAll<HTMLElement>("[data-story-ids]");
+                    const match = marks && Array.from(marks).find((mark) =>
+                      Array.from(mark.getClientRects()).some((rect) =>
+                        event.clientX >= rect.left && event.clientX <= rect.right &&
+                        event.clientY >= rect.top && event.clientY <= rect.bottom));
+                    setPointed(match?.dataset.storyIds?.split(" ")[0] ?? null);
+                  } : undefined}
+                  onPointerLeave={showNotes ? () => setPointed(null) : undefined}
                   onScroll={(event) => {
                     if (memoBackdrop.current)
                       memoBackdrop.current.scrollTop =
@@ -2127,6 +2243,8 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
             {/* 아직 적은 것도 녹음도 없으면 요약과 피드백도 없으므로 칸을 만들지 않아요(N21). */}
             {(hasRecord || hasPrepared) && (
             <FoldableSide
+              paper={showNotes}
+              showAll={!anchors.some((anchor) => anchor.kind === "feedback")}
               parts={[
                 ...(hasRecord
                   ? [
@@ -2135,6 +2253,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
                         id: "work",
                         label: t("피드백"),
                         count: sourceItems.feedback.length,
+                        left: sourceItems.openFeedback,
                       },
                       ...(memoMarks.length
                         ? [
@@ -2153,10 +2272,12 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
               ]}
             >
               <RecordSide
+                paper={showNotes}
                 preparedOnly={!hasRecord}
                 meeting={meeting}
                 numbers={anchorNumbers}
                 onPoint={setPointed}
+                pointed={pointed}
                 organize={organize}
                 memoText={memo}
                 onAddFeedback={() => openEntry("feedback")}
@@ -2185,7 +2306,9 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
         </div>
         )}
         {tab === "organize" && (
-        <div id="meeting-decisions" className="meeting-organize">
+        <div id="meeting-decisions" className="meeting-organize" ref={besideTasks.length ? paperRef : undefined}
+          data-beside={(besideTasks.length > 0 && !organize.suggestions.length) || undefined}>
+          <div className="organize-main">
           {/* 서면 피드백은 정리 탭이 먼저 열려요. 받은 글을 위에 두어 읽으면서 정리합니다. */}
           {written && memo.trim() && (
             <section className="written-source" aria-label={t("받은 글")}>
@@ -2202,6 +2325,7 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
           <NextPlan
             meeting={meeting}
             organize={organize}
+            marked={organize.suggestions.length ? undefined : marked}
             canRun={!!memo.trim() || organize.hasMyRecording}
           />
           <div className="meeting-outcomes">
@@ -2342,6 +2466,12 @@ function MeetingDetail({ meeting }: { meeting: Meeting }) {
             )}
           </section>
           </div>
+          </div>
+          {besideTasks.length > 0 && !organize.suggestions.length && (
+            <aside className="organize-notes" aria-label={t("할 일에 연결된 의견")}>
+              <TaskNotes notes={besideTasks} meetingId={meeting.id} />
+            </aside>
+          )}
         </div>
         )}
       </div>
@@ -2848,8 +2978,16 @@ function MemoPieceView({
   piece,
   pointed,
   onOpen,
+  paper,
+  inlineNum,
+  settled,
 }: {
   piece: MemoPiece;
+  paper?: boolean;
+  /** 여백 보기에서는 각주 숫자를 형광펜 안쪽 끝(마침표 오른쪽 어깨)에 연속으로 붙입니다. */
+  inlineNum?: boolean;
+  /** 이 문장의 피드백이 모두 확인을 받았으면 형광을 걷습니다. */
+  settled?: boolean;
   pointed?: string | null;
   onOpen?(number: number): void;
 }) {
@@ -2859,32 +2997,50 @@ function MemoPieceView({
   ]
     .filter(Boolean)
     .join(" ");
+  const numNode =
+    piece.numbers.length > 0 && (onOpen || inlineNum) ? (
+      <span
+        className="memo-anchor-num"
+        data-settled={settled || undefined}
+        data-punct={/[.?!,。]$/.test(piece.text) ? "" : undefined}
+        aria-hidden={!onOpen || undefined}
+      >
+        <span className="memo-anchor-num-group">
+          {onOpen
+            ? piece.numbers.map((number) => (
+                <button
+                  key={number}
+                  type="button"
+                  aria-label={t("원문 {number}번 항목 열기", { number })}
+                  onClick={() => onOpen(number)}
+                >
+                  {number}
+                </button>
+              ))
+            : piece.numbers.map((number) => <span key={number}>{number}</span>)}
+        </span>
+      </span>
+    ) : null;
   const body = piece.marked ? (
-    <mark className={className || undefined} data-kind={piece.kind}>
+    <mark className={className || undefined} data-kind={piece.kind}
+      data-settled={(paper && settled) || undefined}
+      data-story-ids={paper && piece.anchors.length ? piece.anchors.join(" ") : undefined}>
       {piece.text}
+      {inlineNum && numNode}
     </mark>
   ) : (
-    <span className={className || undefined}>{piece.text}</span>
+    <span className={className || undefined}
+      data-settled={(paper && settled) || undefined}
+      data-story-ids={paper && piece.anchors.length ? piece.anchors.join(" ") : undefined}>
+      {piece.text}
+      {inlineNum && numNode}
+    </span>
   );
   return (
     <>
+      {paper && !!piece.anchors.length && <Baseline source={piece.anchors.join(" ")} />}
       {body}
-      {onOpen && piece.numbers.length > 0 ? (
-        <span className="memo-anchor-num">
-          <span className="memo-anchor-num-group">
-            {piece.numbers.map((number) => (
-              <button
-                key={number}
-                type="button"
-                aria-label={t("원문 {number}번 항목 열기", { number })}
-                onClick={() => onOpen(number)}
-              >
-                {number}
-              </button>
-            ))}
-          </span>
-        </span>
-      ) : null}
+      {!inlineNum && numNode}
     </>
   );
 }

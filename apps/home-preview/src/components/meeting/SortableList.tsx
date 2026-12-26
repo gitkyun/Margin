@@ -32,6 +32,8 @@ interface RowProps<T> {
   onMove(from: number, to: number): void;
   onDragEnd(): void;
   showMoveButtons: boolean;
+  /** 이 목록의 순서를 한 번이라도 바꿨는지 */
+  moved: boolean;
   actions?: ReactNode;
 }
 
@@ -45,6 +47,7 @@ function SortableRow<T>({
   onMove,
   onDragEnd,
   showMoveButtons,
+  moved,
   actions,
 }: RowProps<T>) {
   const controls = useDragControls();
@@ -53,6 +56,9 @@ function SortableRow<T>({
       value={item}
       as="li"
       className="sortable-row"
+      /* 폭이 바뀔 때 글자가 늘어나 보이지 않게 자리만 옮깁니다. 순서를 바꾼 적이 없으면 그마저 미끄러지지 않습니다. */
+      layout="position"
+      transition={moved ? undefined : { layout: { duration: 0 } }}
       dragListener={false}
       dragControls={controls}
       onDragEnd={onDragEnd}
@@ -134,6 +140,7 @@ export function SortableList<T>({
   const [order, setOrder] = useState<T[]>(() => [...items]);
   const [busy, setBusy] = useState(false);
   const [announce, setAnnounce] = useState("");
+  const [moved, setMoved] = useState(false);
   const dragging = useRef(false);
   const listId = useId();
   const latest = useRef(order);
@@ -161,6 +168,7 @@ export function SortableList<T>({
   }
   function move(from: number, to: number) {
     const next = moveItem(latest.current, from, to);
+    setMoved(true);
     setOrder(next);
     void commit(
       next,
@@ -185,6 +193,7 @@ export function SortableList<T>({
         values={order}
         onReorder={(next) => {
           dragging.current = true;
+          setMoved(true);
           setOrder(next);
         }}
         className="sortable-list"
@@ -200,6 +209,7 @@ export function SortableList<T>({
             name={itemName(item)}
             disabled={disabled || busy}
             showMoveButtons={showMoveButtons}
+            moved={moved}
             actions={renderActions?.(
               items.find((current) => getKey(current) === getKey(item)) ?? item,
             )}

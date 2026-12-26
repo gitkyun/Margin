@@ -61,11 +61,13 @@ test("원고 탭을 바꿨다가 돌아오면 본문을 읽던 위치로 복원�
     element.scrollTop = 650;
   });
   await expect.poll(scrollTop).toBe(650);
-  const tabBounds = await tabs.boundingBox();
+  const tabBounds = await tabs.locator(".doc-tabs-row").boundingBox();
   const toolbarBounds = await page.locator(".editor-toolbar").boundingBox();
-  expect(toolbarBounds!.y).toBeGreaterThanOrEqual(
-    tabBounds!.y + tabBounds!.height,
-  );
+  // 넓은 화면은 탭과 서식이 한 줄이라(D-DS-33) 옆에, 좁은 화면은 아래에 있어요. 어느 쪽이든 겹치지 않습니다.
+  expect(
+    toolbarBounds!.x >= tabBounds!.x + tabBounds!.width ||
+      toolbarBounds!.y >= tabBounds!.y + tabBounds!.height,
+  ).toBe(true);
   await tabs.getByRole("link", { name: second.title }).click();
   await expect(page.getByRole("textbox", { name: "문서 제목" })).toHaveValue(
     second.title,

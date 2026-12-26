@@ -704,7 +704,8 @@ test("미팅 머리의 녹음 시작은 바로 동의 창을 열고, 기록 탭�
     .first()
     .getByRole("link", { name: /^미팅/ })
     .click();
-  await page.getByText("제6차 논문 지도").first().click();
+  // 미팅을 누르면 다음 미팅이 바로 열려요(D-DS-33).
+  await expect(page.getByRole("heading", { name: /제6차 논문 지도/ })).toBeVisible();
   await page.getByRole("button", { name: "녹음 시작" }).first().click();
   const consent = page.getByRole("dialog", { name: "녹음을 시작할까요?" });
   await expect(consent).toBeVisible();

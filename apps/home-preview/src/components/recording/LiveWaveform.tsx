@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import "./recording.css";
 
 /** Kokonut AIVoice 기준 기본 막대 수(48개 + 오른쪽 대기 1개). */
@@ -159,5 +159,18 @@ export function LiveWaveform({
         ))}
       </div>
     </div>
+  );
+}
+
+/** 소리가 들어오기 전의 막대. 움직이는 파형이 쉴 때(REST_LEVEL)와 모양과 간격이 같고, 그림이라 계속 그리지 않아요. */
+export function RestingWave() {
+  const id = useId();
+  return (
+    <svg className="resting-wave" height="7" aria-hidden="true">
+      <pattern id={id} width="5" height="7" patternUnits="userSpaceOnUse">
+        <rect width="3" height="7" rx="1.5" fill="currentColor" />
+      </pattern>
+      <rect width="100%" height="7" fill={`url(#${id})`} />
+    </svg>
   );
 }

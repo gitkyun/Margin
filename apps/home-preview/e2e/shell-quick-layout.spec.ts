@@ -77,6 +77,9 @@ test("목록 위 찾기·고르기 칸은 화면마다 높이 44다(D-DS-20)", a
   for (const path of ["/meetings", "/docs", "/tasks"]) {
     const base = new URL(page.url()).pathname.match(/^\/r\/[^/]+/)![0];
     await page.goto(base + path);
+    // 미팅은 회차 목록을 접은 채 여므로(D-DS-33) 펼쳐서 봅니다.
+    if (path === "/meetings")
+      await page.getByRole("button", { name: "회차 목록 펼치기" }).click();
     // 시안 A: 전체 할 일의 찾기 칸은 도구 줄의 돋보기 단추로 열어요.
     if (path === "/tasks")
       await page.getByRole("button", { name: "할 일에서 찾기" }).click();

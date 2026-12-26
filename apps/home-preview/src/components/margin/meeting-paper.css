@@ -1,0 +1,364 @@
+@layer variants {
+  /*
+   * 미팅의 종이. 바깥 여백과 제목은 준비 · 기록 · 정리가 모두 같습니다. 탭을 옮겨도 제목과 탭 줄이 움직이지 않습니다.
+   * 메모와 주석은 같은 종이 위에서 함께 스크롤합니다.
+   */
+  .meetings-frame[data-canvas-flush] .meetings-record:has([data-paper-head]) {
+    padding: var(--spacing-32) clamp(var(--spacing-24), 14cqi - var(--spacing-80), var(--spacing-64)) var(--spacing-48);
+  }
+  .student-page[data-paper-head] {
+    max-width: calc(var(--workspace-max-width) + var(--spacing-80));
+    margin-inline: auto;
+  }
+  [data-paper-head] .record-head-titleline .record-head-title,
+  [data-paper-head] .record-head-title-input {
+    font-size: var(--typography-title1-fontSize);
+    line-height: var(--typography-title1-lineHeight);
+    letter-spacing: var(--typography-title1-letterSpacing);
+  }
+  [data-paper-head] .meeting-stage-tabs {
+    margin-bottom: var(--spacing-16);
+  }
+  .record-with-side[data-paper-record] {
+    --note-width: clamp(calc(var(--spacing-80) * 4), 35%, calc(var(--spacing-80) * 5));
+    display: grid;
+    grid-template-columns: [text] max-content [tools] minmax(0, 1fr) [gutter] min(var(--spacing-80), 9cqi) [notes] var(--note-width);
+    grid-template-rows: [audio] auto [actions] auto [transcript] auto [extra] auto [memo] min-content [feedback] min-content [quick] 1fr;
+    column-gap: 0;
+    row-gap: 0;
+    align-items: start;
+    padding: 0;
+  }
+  .record-with-side[data-paper-record] > :is(.memo-surface, .record-side-slot),
+  .record-with-side[data-paper-record] .record-side-slot > .record-side-slot-body,
+  .record-with-side[data-paper-record] .record-side {
+    display: contents;
+  }
+  .record-with-side[data-paper-record] .memo-surface > .recording-panel {
+    grid-area: audio / text / actions / -1;
+    margin: 0;
+  }
+  .record-with-side[data-paper-record] .record-side-folds {
+    display: flex;
+    grid-area: actions / text / transcript / -1;
+    padding-block: var(--spacing-6) var(--spacing-32);
+    gap: var(--spacing-20);
+  }
+  .record-with-side[data-paper-record] .record-side-fold {
+    min-height: var(--dimension-36);
+    background: transparent;
+    padding: 0;
+    border: none;
+    color: var(--text-secondary);
+  }
+  .record-with-side[data-paper-record] .record-side-fold:is(:hover, [aria-expanded="true"]) {
+    color: var(--brand-on-selected);
+    background: transparent;
+  }
+  .record-with-side[data-paper-record] .record-side .record-side-head,
+  .record-with-side[data-paper-record] .record-side > [data-part] {
+    display: none;
+  }
+  .record-with-side[data-paper-record] .record-side-slot[data-open="summary"] [data-part="summary"],
+  .record-with-side[data-paper-record] .record-side-slot[data-open="prepared"] [data-part="prepared"],
+  .record-with-side[data-paper-record] .record-side-slot[data-open="marks"] [data-part="marks"] {
+    display: flex;
+    grid-area: extra / text / memo / -1;
+    padding: 0 0 var(--spacing-24);
+    border: none;
+  }
+  .record-with-side[data-paper-record] .record-side-section > .record-side-body {
+    display: flex;
+  }
+  .record-with-side[data-paper-record] > .memo-surface > .memo-body {
+    grid-area: memo / text / -1 / gutter;
+    min-width: 0;
+  }
+  .record-with-side[data-paper-record]:not([data-notes]) {
+    grid-template-columns: [text] max-content [tools] minmax(0, 1fr) [gutter] auto [notes] 0;
+  }
+  .record-with-side[data-paper-record]:not([data-notes]) .memo-body {
+    grid-column-end: -1;
+    max-width: calc(var(--spacing-80) * 9);
+    width: 100%;
+  }
+  .record-with-side[data-paper-record]:not([data-notes]) .record-side-slot[data-open="work"] .record-side {
+    display: flex;
+    grid-area: extra / text / memo / -1;
+    padding-bottom: var(--spacing-24);
+  }
+  .record-with-side[data-paper-record]:not([data-notes]) .record-side-slot[data-open="work"] [data-part="work"] {
+    display: flex;
+    padding: 0;
+    border: none;
+  }
+  .record-with-side[data-notes] .paper-feedback-head {
+    grid-area: memo / notes;
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-8);
+    min-height: var(--spacing-32);
+  }
+  .paper-feedback-head {
+    margin-block-start: calc(-1 * var(--spacing-4));
+  }
+  .paper-feedback-head button > span[id] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+  .paper-feedback-head button span[id] > span:not(.paper-count) {
+    font-weight: 700;
+    color: var(--text);
+  }
+  .paper-feedback-head .paper-count {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .record-with-side[data-notes] .record-side .record-side-section[data-part="work"] {
+    display: flex;
+    grid-area: feedback / notes;
+    padding: 0;
+    border: none;
+  }
+  .record-with-side[data-notes] .record-side-slot[data-all-feedback] .record-side-quick {
+    display: flex;
+    grid-area: quick / notes;
+    padding: var(--spacing-16) 0 0;
+    border: none;
+  }
+  .record-with-side[data-notes] .record-side-slot:not([data-all-feedback]) :is(.record-side-group:not([data-note-id]),.record-side-empty) {
+    display: none;
+  }
+  .record-with-side[data-notes] [data-part="work"] .record-side-body {
+    gap: var(--spacing-20);
+    padding-top: var(--spacing-4);
+  }
+  .record-with-side[data-notes] .record-side-feedback {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--spacing-8);
+    position: relative;
+  }
+  .record-with-side[data-notes] .record-side-line {
+    gap: var(--spacing-4);
+    padding: 0;
+  }
+  .record-with-side[data-notes] .record-side-line strong {
+    display: block;
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .record-with-side[data-notes] [data-note-id] .record-side-line strong {
+    font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    line-height: var(--typography-heading2-lineHeight);
+  }
+  .record-with-side[data-notes] .record-side-feedback:hover strong {
+    color: var(--brand-on-selected);
+  }
+  .record-with-side[data-notes] .record-side-line small {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .record-with-side[data-notes] [data-response="changes_requested"] {
+    color: var(--state-revise);
+  }
+  .record-with-side[data-notes] .record-side-feedback > button {
+    grid-area: 1 / 2;
+  }
+  /* 할 일을 바로 적을 때도 다음 주석의 기준선을 지킬 수 있게 한 줄을 씁니다. */
+  .record-with-side[data-notes] .record-side-body:has(.record-side-tasks) {
+    gap: var(--spacing-8);
+  }
+  .record-with-side[data-notes] .record-side-tasks {
+    padding: var(--spacing-2) 0 0;
+  }
+  .record-with-side[data-notes] .record-side-tasks .task-quick-add {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin: 0;
+  }
+  .record-with-side[data-notes] .record-side-tasks .task-quick-add-field {
+    flex: 1;
+    min-width: 0;
+  }
+  .record-with-side[data-notes] .record-side-tasks .task-quick-add-foot {
+    margin: 0;
+    padding: 0;
+    flex: none;
+  }
+  /* 편집 칸, 형광펜, 클릭 가능한 원문 번호가 항상 똑같이 줄을 바꿉니다. */
+  [data-meeting-paper] .memo-body > .section-heading h2,
+  .paper-feedback-head button span[id] > span:not(.paper-count) {
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+  }
+  [data-meeting-paper] .memo-body > .section-heading {
+    min-height: var(--spacing-32);
+    margin: 0;
+  }
+  .student-page[data-meeting-paper] .memo-surface .memo-body > .memo-marked {
+    background: transparent;
+    border-radius: var(--radius-0);
+    margin-bottom: var(--spacing-8);
+  }
+  [data-meeting-paper] .memo-body .memo-marked :is(.memo-backdrop, .meeting-memo) {
+    padding: var(--spacing-16) 0;
+    inset-block-start: 0;
+    margin: 0;
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--dimension-36);
+    letter-spacing: var(--typography-headline1-letterSpacing);
+  }
+  [data-meeting-paper] .memo-marked .meeting-memo {
+    min-height: calc(var(--spacing-80) * 4);
+    field-sizing: content;
+  }
+  @supports (field-sizing: content) {
+    [data-meeting-paper] .memo-marked .meeting-memo {
+      resize: none;
+    }
+  }
+  [data-meeting-paper] .memo-body .memo-backdrop:not(.memo-overlay) .memo-anchor {
+    text-decoration-color: var(--brand-on-selected);
+    text-decoration-thickness: calc(var(--spacing-2) / 2);
+    text-underline-offset: var(--spacing-6);
+    transition: text-decoration-thickness var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  [data-meeting-paper] .memo-body .memo-backdrop:not(.memo-overlay) .memo-anchor.is-pointed {
+    text-decoration-thickness: var(--spacing-2);
+    background: transparent;
+  }
+  [data-meeting-paper] .memo-overlay .memo-anchor-num-group {
+    bottom: calc(var(--spacing-6) + var(--spacing-2) / 2);
+    left: calc(var(--spacing-2) / 2);
+    right: auto;
+  }
+  [data-meeting-paper] .memo-overlay .memo-anchor-num[data-punct] .memo-anchor-num-group {
+    left: calc(-1 * (var(--spacing-4) + var(--spacing-2) / 2));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-meeting-paper] .memo-body .memo-backdrop:not(.memo-overlay) .memo-anchor {
+      transition: none;
+    }
+  }
+  [data-meeting-paper] .memo-overlay .memo-anchor-num button {
+    background: transparent;
+    font-size: var(--typography-label2-fontSize);
+    color: var(--brand-on-selected);
+  }
+  [data-meeting-paper] .memo-overlay .memo-anchor-num button:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: var(--spacing-2);
+  }
+
+  /* 저장된 녹음. 재생·받아쓰기·공개 상태와 메뉴를 본문 위에서 한 번에 읽습니다. */
+  [data-meeting-paper] .recording-panel[data-view="list"] {
+    gap: var(--spacing-8) var(--spacing-32);
+  }
+  /* 녹음이 한 개일 때만 이름으로 머리를 대신합니다. 받아쓴 글과 다른 펼침 단추를
+     같은 행에 놓고, 열어도 단추와 원문 자리 사이에 끊김이 없도록 합니다. */
+  .record-with-side[data-paper-record] .memo-surface > [data-single-recording] {
+    grid-row: audio / extra;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    gap: 0;
+  }
+  .record-with-side[data-paper-record] [data-single-recording] > .section-heading {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 0;
+    height: 0;
+  }
+  .record-with-side[data-paper-record] [data-single-recording] > .recording-entry,
+  .record-with-side[data-paper-record] [data-single-recording] .disclosure-root.saved-transcript {
+    display: contents;
+  }
+  .record-with-side[data-paper-record] [data-single-recording] .saved-recording {
+    grid-area: audio / text / actions / gutter;
+  }
+  .record-with-side[data-paper-record] [data-single-recording] .recording-start {
+    grid-area: audio / gutter / actions / -1;
+    justify-self: end;
+    padding-inline-start: var(--spacing-16);
+  }
+  .record-with-side[data-paper-record] [data-single-recording] .saved-transcript > .disclosure-trigger {
+    grid-area: actions / text / transcript / tools;
+    align-self: start;
+    min-height: var(--dimension-36);
+    margin-block-start: var(--spacing-6);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+  }
+  .record-with-side[data-paper-record] [data-single-recording] .saved-transcript > .disclosure-panel,
+  .record-with-side[data-paper-record] [data-single-recording] .saved-transcript:has(.saved-transcript-empty) {
+    grid-area: transcript / text / extra / -1;
+    padding-bottom: var(--spacing-24);
+  }
+  .record-with-side[data-paper-record]:has([data-single-recording] .saved-transcript .disclosure-trigger) .record-side-folds {
+    grid-column-start: tools;
+    padding-inline-start: var(--spacing-24);
+  }
+  [data-meeting-paper] .recording-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--spacing-24);
+    padding: 0;
+    border-radius: var(--radius-0);
+    background: transparent;
+  }
+  [data-meeting-paper] .saved-recording {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-20);
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  [data-meeting-paper] .saved-recording-head {
+    gap: var(--spacing-6);
+    min-width: 0;
+  }
+  [data-meeting-paper] .saved-recording .recording-player-wrap {
+    flex: 1 1 calc(var(--spacing-80) * 3 + var(--spacing-48));
+    min-width: 0;
+  }
+  [data-meeting-paper] .saved-transcript {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+  [data-meeting-paper] .saved-transcript:has([aria-expanded="true"]),
+  [data-meeting-paper] .saved-transcript:has(.saved-transcript-empty) {
+    grid-column: 1 / -1;
+  }
+  [data-meeting-paper] .memo-actions .meta {
+    font-size: var(--typography-label2-fontSize);
+    color: var(--text-secondary);
+  }
+  [data-meeting-paper] .recording-entry .recording-player-speed {
+    background: var(--control-fill);
+  }
+  [data-meeting-paper] .recording-entry .recording-player-toggle {
+    box-shadow: none;
+    background: var(--surface-muted);
+    color: var(--text);
+  }
+}
+
+@layer variants {
+  .record-date-index .record-review-date {
+    gap: 0;
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .record-date-index .record-review-date small:last-child {
+    color: var(--text-secondary);
+    line-height: var(--typography-label2-lineHeight);
+  }
+}

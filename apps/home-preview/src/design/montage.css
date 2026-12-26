@@ -97,6 +97,14 @@
 .margin-hint-anchor.is-block {
   display: block;
 }
+/* 말풍선은 읽기만 하는 글이라, 겹친 자리의 단추를 가로막지 않습니다. 자리를 잡는 바깥 틀은 보이는 것이 없어 숨겨 둡니다(숨긴 틀은 누름을 받지 않아요). */
+[data-placement]:has(> .margin-hint) {
+  visibility: hidden;
+}
+.margin-hint {
+  visibility: visible;
+  pointer-events: none;
+}
 .margin-hint-body {
   display: grid;
   gap: 2px;

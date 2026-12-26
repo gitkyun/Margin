@@ -181,10 +181,9 @@ test("아이콘 줄의 연구 도우미는 사이드 창 안에서 묻고 답한
     .locator("[data-kokonut-composer]")
     .getByRole("textbox", { name: "연구 도우미에게 질문" });
   await expect(panelInput).toBeVisible();
-  // 빈 대화의 첫 화면은 지금 화면(홈, 남은 할 일 있음)에 맞춰 권합니다(06 §2.6).
-  await expect(
-    panel.getByRole("button", { name: "이번 주 할 일 정리하기" }),
-  ).toBeVisible();
+  // 빈 대화의 첫 화면은 안내 한 줄만 두고 질문을 먼저 권하지 않습니다(사용자 결정, 06 §2.6).
+  await expect(panel.getByText("어떤 기록을 찾을까요?")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "이번 주 할 일 정리하기" })).toHaveCount(0);
   await shot(page, "rail-assistant-panel");
 
   await panelInput.fill("이 연구의 핵심만 알려 줘");
@@ -1131,7 +1130,11 @@ test("보고 있던 기록이 바뀌면 [다시 보내기]가 최신 판으로 �
       model: (body as { model?: string }).model,
     };
   });
-  // 넓은 화면에서 처음 여는 옆 창은 연구 도우미입니다.
+  // 미팅은 여백에 의견을 다느라 옆 창을 접고 여므로(D-DS-33) 연구 도우미를 직접 엽니다.
+  await page
+    .getByRole("toolbar", { name: "옆 창 열기" })
+    .getByRole("button", { name: "연구 도우미" })
+    .click();
   const panel = page.locator(".assistant-side-panel");
   const panelInput = panel
     .locator("[data-kokonut-composer]")

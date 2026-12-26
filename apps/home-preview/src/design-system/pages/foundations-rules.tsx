@@ -385,11 +385,11 @@ export function WritingPage({ go }: { go?: (route: string) => void }) {
           <div className="dsf-b-diff-row">
             <div className="dsf-b-diff-col">
               <Badge tone="neutral">미팅 기록 · 이전</Badge>
-              <span className="dsf-b-diff-old">음성 파일 업로드 · 전사문 AI 보정 (3~5분)</span>
+              <span className="dsf-b-diff-old">전사문 AI 보정 (3~5분)</span>
             </div>
             <div className="dsf-b-diff-col">
               <Badge tone="positive">확정 표현</Badge>
-              <span className="dsf-b-diff-new">음성 파일 올리기 · 받아쓴 글 AI 다듬기 (3-5분)</span>
+              <span className="dsf-b-diff-new">받아쓴 글 AI 다듬기 (3-5분)</span>
             </div>
           </div>
 

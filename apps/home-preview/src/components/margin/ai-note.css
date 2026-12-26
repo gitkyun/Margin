@@ -1,0 +1,119 @@
+/*
+ * AI 제안. 사람의 의견과 같은 카드에 같은 순서로 적고, 얼굴 자리의 표시로만 구분합니다.
+ * 근거가 된 문장은 사람의 의견과 똑같이 형광펜으로 짚습니다.
+ */
+@layer variants {
+  .paper-ai {
+    --note-face: var(--spacing-32);
+    --note-gap: var(--spacing-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    padding: var(--spacing-20);
+    border-radius: var(--radius-16);
+    color: var(--text);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-s2);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    transition: box-shadow var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .paper-ai:is([data-active], :hover, :focus-within) {
+    box-shadow: var(--shadow-s3);
+  }
+  .paper-ai-face {
+    display: grid;
+    place-items: center;
+    width: var(--note-face);
+    height: var(--note-face);
+    border-radius: var(--radius-full);
+    color: var(--text);
+    background: var(--control-fill);
+  }
+  .paper-ai .note-body > :is(strong, .writing-change) {
+    margin: var(--spacing-2) 0 0;
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 500;
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .paper-ai .organize-quote {
+    margin-top: var(--spacing-4);
+    -webkit-line-clamp: 3;
+  }
+  .paper-ai-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8) var(--spacing-16);
+    margin-top: var(--spacing-12);
+  }
+
+  /* 정리: 메모 옆에 제안을 문장과 같은 높이로 답니다. */
+  .organize-suggestions[data-paper] {
+    margin-top: var(--spacing-16);
+  }
+  .organize-suggestions[data-paper] > .record-side-row-head > button:first-child,
+  .organize-suggestions[data-paper] > .record-side-row-head > button:first-child > * {
+    color: var(--text);
+    font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-headline1-letterSpacing);
+  }
+  .proposal-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: var(--spacing-80);
+    padding-block: var(--spacing-8) var(--spacing-16);
+  }
+  .proposal-sheet h3 {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 500;
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .proposal-memo {
+    margin-top: var(--spacing-8);
+    font-size: var(--typography-body1-fontSize);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    line-height: var(--typography-body1Reading-lineHeight);
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .proposal-memo mark {
+    padding-block: var(--spacing-2);
+    border-radius: var(--radius-4);
+    color: inherit;
+    background: var(--mark-fill);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .proposal-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+  .proposal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--spacing-80) * 4)), 1fr));
+    align-items: start;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-8) var(--spacing-16);
+  }
+
+  /* 글쓰기: 교수님 의견 카드와 같은 폭으로 좌우 끝을 맞춥니다. */
+  .writing-ai .paper-ai {
+    width: 100%;
+  }
+  .writing-change del {
+    color: var(--text-tertiary);
+  }
+  .writing-change ins {
+    margin-inline-start: var(--spacing-8);
+    font-weight: 600;
+    text-decoration: none;
+  }
+}

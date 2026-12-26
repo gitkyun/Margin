@@ -30,7 +30,7 @@ import {
   useRecordingConsent,
 } from "@/lib/recording-consent";
 import "./recording/recording-panel.css";
-import { LiveWaveform } from "./recording/LiveWaveform";
+import { LiveWaveform, RestingWave } from "./recording/LiveWaveform";
 import { RecordingAudioPlayer } from "./recording/RecordingAudioPlayer";
 import { RecordingAlert } from "./recording/RecordingAlert";
 import {
@@ -577,13 +577,19 @@ function RecordingPanelView({
       id="meeting-recording"
       className="recording-panel"
       data-view={view}
+      data-single-recording={view === "list" && saved.length === 1 && !recorder.error ? "" : undefined}
       ref={panel}
     >
       {view === "start" ? (
         <div className="recording-hero">
-          <span className="recording-hero-icon" aria-hidden="true">
-            <Icon name="mic" variant="fill" size={28} />
-          </span>
+          {/* 녹음 중과 같은 자리에 시간과 소리 막대를 둡니다. [녹음 시작]을 누르면 이 줄이 그대로 움직이기 시작해요. */}
+          <div className="recording-live-top" aria-hidden="true">
+            <span className="recording-live-clock">
+              <span className="recording-live-dot" />
+              <strong>{durationText(0)}</strong>
+            </span>
+            <RestingWave />
+          </div>
           <div className="recording-hero-copy">
             <h3>{t("녹음하면 글로 옮겨 적어요")}</h3>
             <p>
@@ -687,13 +693,14 @@ function RecordingPanelView({
                 onFiles={(files) => void handleAudioUpload(files[0])}
               />
               <Button
-                variant="ghost"
+                variant="outline"
                 size={hero ? "default" : "sm"}
                 disabled={uploadingAudio || failedUpload?.uploaded}
+                aria-label={uploadingAudio ? undefined : t("음성 파일 업로드")}
+                title={t("음성 파일 업로드")}
                 onClick={() => audioFileInput.current?.click()}
               >
-                <Icon name="upload" size={16} />
-                {uploadingAudio ? t("올리는 중") : t("음성 파일 올리기")}
+                {uploadingAudio ? t("올리는 중") : t("업로드")}
               </Button>
               <Button
                 variant={hero ? "default" : "outline"}

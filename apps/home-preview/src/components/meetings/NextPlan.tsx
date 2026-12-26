@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePaper } from "@/components/margin/Paper";
 import { t } from "@/lib/i18n";
 import { formatDate, type Meeting } from "@/lib/domain";
 import { useWorkspace } from "@/lib/workspace";
@@ -44,13 +45,17 @@ export function meetingAfter(
 export function NextPlan({
   meeting,
   organize,
+  marked,
   canRun,
 }: {
   meeting: Meeting;
   organize: Organize;
+  /** 여백에 의견이 달린 할 일. 이름에 형광펜을 긋습니다. */
+  marked?: ReadonlySet<string>;
   /** 메모나 내 녹음이 있는지 */
   canRun: boolean;
 }) {
+  const paper = usePaper();
   const { data, save, remove } = useWorkspace();
   const completion = useTaskCompletion(save);
   const rowMotion = useTaskRowMotion();
@@ -103,11 +108,12 @@ export function NextPlan({
         </span>
       </div>
       {tasks.length > 0 && (
-        <div className="next-plan-list">
+        <div className={paper === "off" ? "next-plan-list" : "next-plan-list task-rows-plain"}>
           {tasks.map((task) => (
             <TaskRow
               key={task.id}
               task={task}
+              marked={marked?.has(task.id)}
               today={today}
               source={quote(task.sourceQuote)}
               sourceIcon="quote"

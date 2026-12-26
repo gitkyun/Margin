@@ -1,6 +1,6 @@
 /*
  * 미팅 기록 탭의 녹음 칸. 상태마다 모양이 하나씩입니다(data-view).
- *   start: 아직 녹음이 없을 때. 큰 마이크와 파란 '녹음 시작'
+ *   start: 아직 녹음이 없을 때. 녹음 중과 같은 자리에 00:00과 멈춘 소리 막대, 파란 '녹음 시작'
  *   live: 녹음 중. 큰 시간 + 폭을 채운 소리 물결
  *   review: 저장 전 확인. '녹음 저장'은 아래에 붙어 늘 보임
  *   list: 저장한 녹음이 있거나 끝난 미팅
@@ -37,7 +37,8 @@
   .recording-panel[data-view="start"] {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    padding: var(--spacing-20);
+    gap: var(--spacing-20);
+    padding: var(--spacing-20) var(--spacing-20) var(--spacing-16);
     border-radius: var(--radius-16);
     background: var(--semantic-surface-neutral-secondary);
   }
@@ -46,23 +47,44 @@
     order: 1;
   }
   .recording-hero {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-16);
-    min-width: 0;
+    display: contents;
   }
-  .recording-hero-icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: calc(56px * var(--ui-scale, 1));
+  .recording-hero > .recording-live-top {
+    grid-column: 1 / -1;
     height: calc(56px * var(--ui-scale, 1));
-    border-radius: var(--radius-full);
-    background: var(--brand-soft);
-    color: var(--brand);
+  }
+  .recording-hero .recording-live-clock strong {
+    color: var(--text-tertiary);
+  }
+  .resting-wave {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    color: color-mix(in srgb, var(--text) 15%, transparent);
   }
   .recording-hero-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--spacing-8);
     min-width: 0;
+  }
+  .student-page .recording-hero-copy h3 {
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .recording-panel .recording-hero-copy p {
+    margin: 0;
+  }
+  /* 한 번 동의한 뒤에는 이 자리에 '실시간 받아쓰기' 선택이 오므로, 처음 안내는 읽어 주기만 합니다. */
+  .recording-panel[data-view="start"]:has(.recording-start > .student-choice-row) .recording-hero-copy {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
   }
   .recording-start {
     display: flex;

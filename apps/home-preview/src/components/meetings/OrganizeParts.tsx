@@ -3,6 +3,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
+import { MeetingSuggestions } from "@/components/margin/MeetingSuggestions";
+import { AINote } from "@/components/margin/AINote";
+import { usePaper } from "@/components/margin/Paper";
 import { Textarea } from "@/components/ui/textarea";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { WorkbenchLoading } from "@/pages/assistant/AssistantThinking";
@@ -439,10 +442,12 @@ export function SuggestionRows({
 }) {
   const w = useExperience();
   const [busy, setBusy] = useState<string | null>(null);
-  const [open, setOpen] = useState(defaultOpen);
+  const [override, setOpen] = useState<boolean | null>(defaultOpen ? true : null);
   const [expandedFor, setExpandedFor] = useState<string | null>(null);
   const regionId = useId();
   const groups = mergeSuggestions(organize.suggestions);
+  const paper = usePaper();
+  const open = override ?? (paper === "open");
   if (!groups.length) return null;
   const merged = organize.suggestions.length - groups.length;
   const expanded = expandedFor === meeting.id;
@@ -566,14 +571,14 @@ export function SuggestionRows({
   }
 
   return (
-    <div className="organize-suggestions" aria-label={t("AI 제안")}>
+    <div className="organize-suggestions" data-paper={paper === "open" || undefined} aria-label={t("AI 제안")}>
       <div className="record-side-row-head">
         <Button
           size="sm"
           variant="ghost"
           aria-expanded={open}
           aria-controls={regionId}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => setOpen(!open)}
         >
           <Icon name={open ? "chevron-down" : "chevron-right"} size={14} />
           {t("AI 제안 {count}개", { count: groups.length })}
@@ -597,55 +602,75 @@ export function SuggestionRows({
         </p>
       )}
       <div id={regionId} hidden={!open}>
-        {visible.map((group) => {
+        <MeetingSuggestions memo={meeting.recordType === "written" ? "" : meeting.memo} groups={visible}>
+        {(group, placed) => {
           const c = group.lead;
           const category = (c.candidate.category ??
             "feedback") as keyof typeof KIND_LABEL;
-          return (
+          const kind = (KIND_LABEL[category]?.() ?? t("피드백")) +
+            (c.candidate.needsConfirmation ? " · " + t("확인 필요") : "");
+          const transcript = c.candidate.sourceKind === "transcript";
+          const source = transcript
+            ? t("내가 받아쓴 글")
+            : paper === "open" && meeting.recordType === "written"
+              ? t("서면 피드백")
+              : t("메모");
+          const title = <strong>{c.candidate.title}</strong>;
+          const check = c.candidate.needsConfirmation && (
+            // 원문만으로 종류·주체가 애매한 제안(QA-35): 선택하기 전에 무엇을 확인할지 보여 줍니다.
+            <small className="organize-quote" data-needs-confirmation="">
+              {c.candidate.confirmNote ||
+                t(
+                  "원문만으로는 종류를 정하기 어려워요. 선택하기 전에 확인해 주세요.",
+                )}
+            </small>
+          );
+          const actions = (
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy === c.id}
+                onClick={() => void adopt(group)}
+              >
+                {ADOPT_LABEL[category]?.() ?? t("선택")}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy === c.id}
+                onClick={() => void dismiss(group)}
+              >
+                {t("제안 닫기")}
+              </Button>
+            </>
+          );
+          return paper === "open" ? (
+            <AINote
+              key={c.id}
+              kind={kind}
+              quote={placed ? undefined : c.candidate.sourceQuote}
+              source={source}
+              actions={actions}
+            >
+              {title}
+              {check}
+            </AINote>
+          ) : (
             <div key={c.id} className="organize-suggestion">
-              <span className="organize-tag">
-                {KIND_LABEL[category]?.() ?? t("피드백")}
-                {c.candidate.needsConfirmation && <> · {t("확인 필요")}</>}
-              </span>
-              <strong>{c.candidate.title}</strong>
-              {c.candidate.needsConfirmation && (
-                // 원문만으로 종류·주체가 애매한 제안(QA-35): 선택하기 전에 무엇을 확인할지 보여 줍니다.
-                <small className="organize-quote" data-needs-confirmation="">
-                  {c.candidate.confirmNote ||
-                    t(
-                      "원문만으로는 종류를 정하기 어려워요. 선택하기 전에 확인해 주세요.",
-                    )}
-                </small>
-              )}
+              <span className="organize-tag">{kind}</span>
+              {title}
+              {check}
               {c.candidate.sourceQuote && (
                 <small className="organize-quote">
-                  {c.candidate.sourceKind === "transcript"
-                    ? t("내가 받아쓴 글")
-                    : t("메모")}
-                  {": "}“{c.candidate.sourceQuote}”
+                  {source}: “{c.candidate.sourceQuote}”
                 </small>
               )}
-              <div className="record-side-actions">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={busy === c.id}
-                  onClick={() => void adopt(group)}
-                >
-                  {ADOPT_LABEL[category]?.() ?? t("선택")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={busy === c.id}
-                  onClick={() => void dismiss(group)}
-                >
-                  {t("제안 닫기")}
-                </Button>
-              </div>
+              <div className="record-side-actions">{actions}</div>
             </div>
           );
-        })}
+        }}
+        </MeetingSuggestions>
         {hiddenCount > 0 && (
           <Button
             type="button"

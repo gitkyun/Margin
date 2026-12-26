@@ -1,4 +1,5 @@
 import { SearchField } from "@/components/ui/input";
+import { usePaper } from "@/components/margin/Paper";
 import { t } from "@/lib/i18n";
 import {
   RowContextMenu,
@@ -97,7 +98,8 @@ export function RecordList({
   const fileInput = useRef<HTMLInputElement>(null);
   const searchBox = useRef<HTMLDivElement>(null);
   const { researchId = "", meetingId } = useParams();
-  const [compact, setCompact] = useState(false);
+  const paper = usePaper();
+  const [compact, setCompact] = useState<boolean>();
   // 부분 시안: 목록 머리(1 찾기를 돋보기로 접음 · 2 글자 단추) · 묶음 머리(2 개수 · 3 접기)
   const headLook = part("meeting-list-head");
   const groupLook = part("meeting-group");
@@ -186,7 +188,7 @@ export function RecordList({
     filter === "all" && groups.some((group) =>
       group.rows.some((row) => row.kind === "meeting" && row.id === meetingId),
     );
-  const folded = canFold && compact;
+  const folded = canFold && (compact ?? paper !== "off");
   // 1번 머리: 찾기 칸은 돋보기를 누르거나 찾는 말·보기 조건이 있을 때만 펼쳐요.
   const nothingYet = !allGroups.length && !query && filter === "all" && !showCancelled;
   const searchShown =
@@ -394,7 +396,7 @@ export function RecordList({
               aria-expanded={!folded}
               aria-label={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
               title={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
-              onClick={() => setCompact(!compact)}
+              onClick={() => setCompact(!folded)}
             >
               <Icon name={folded ? "chevrons-right" : "chevrons-left"} size={18} />
             </Button>
@@ -404,6 +406,18 @@ export function RecordList({
       {folded && (
         <div className="record-date-index">
           {groups.flatMap((group) => group.rows.map((row) => {
+            if (row.kind === "review" && paper !== "off") {
+              const date = kstDateKey(row.review.createdAt);
+              const label = [formatDate(date), t("검토 요청"), row.review.title].join(" · ");
+              return (
+                <Link key={row.id} className="record-line record-review-date"
+                  to={`/reviews/${row.id}`} title={label} aria-label={label}>
+                  <small>{formatDate(date, { month: "short" })}</small>
+                  <strong>{Number(date.slice(8, 10))}</strong>
+                  <small>{t("검토")}</small>
+                </Link>
+              );
+            }
             if (row.kind === "review")
               return (
                 <Link key={row.id} className="record-line" to={`/reviews/${row.id}`}

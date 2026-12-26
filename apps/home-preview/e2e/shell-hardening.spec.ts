@@ -385,8 +385,9 @@ test("휴대폰 옆 창 층을 연 채 창을 데스크톱 폭으로 넓히면, 
   const pressed = page.getByRole("toolbar", { name: "옆 창 열기" }).getByRole("button", { pressed: true });
   await expect(pressed).toHaveCount(1);
   const tab = (await pressed.textContent())?.trim() || (await pressed.getAttribute("aria-label"));
-  await page.locator(".ia-topbar").getByRole("link", { name: /^미팅/ }).click();
-  await expect(page).toHaveURL(/\/meetings$/);
+  // 미팅은 여백에 의견을 다느라 옆 창을 접고 여므로(D-DS-33), 옆 창을 그대로 두는 원고 목록으로 갑니다.
+  await page.locator(".ia-topbar").getByRole("link", { name: /^원고/ }).click();
+  await expect(page).toHaveURL(/\/docs\?kind=writing$/);
   // 닫히는 동안에도 창이 잠깐 보이므로(240ms), 전환이 끝난 뒤에 열림을 확인해요.
   await page.waitForTimeout(500);
   await expect(page.locator(".ia-panel-frame")).not.toHaveClass(/is-closed/);
