@@ -74,45 +74,6 @@
     letter-spacing: var(--typography-label1-letterSpacing);
     word-break: var(--text-word-break, keep-all);
   }
-  .assistant-prompts {
-    display: grid;
-    flex: none;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-6);
-    padding-bottom: var(--spacing-12);
-  }
-  .assistant-prompts button {
-    min-height: calc(44px * var(--ui-scale, 1));
-    /* 아래 입력창의 글과 같은 시작선(받침 4 + 흰 칸 16) */
-    padding: 0 var(--spacing-20);
-    border: 0;
-    border-radius: var(--radius-12);
-    background: var(--control-fill);
-    color: var(--text);
-    cursor: pointer;
-    font: inherit;
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    font-weight: 600;
-    text-align: start;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
-  }
-  .assistant-prompts button:is(:hover, :focus-visible) {
-    background: var(--hover-fill);
-  }
-  .assistant-prompts button:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: -2px;
-  }
-  @media (pointer: coarse) {
-    .assistant-prompts button {
-      min-height: calc(44px * var(--ui-scale, 1));
-    }
-  }
 
   /* 답 아래 [할 일 추가]로 펼친 제안 줄(06 §2.4) */
   .assistant-answer-tasks {

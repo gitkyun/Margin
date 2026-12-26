@@ -58,7 +58,6 @@ import {
   nextSteps,
   taskLink,
 } from "@/lib/assistant-next";
-import { assistantStarters, type Starter } from "@/lib/assistant-starters";
 import {
   assistantMessage,
   claimRun,
@@ -163,15 +162,6 @@ import { part } from "@/parts/store";
 
 const clockLabel = (sec: number) =>
   `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-
-/** 지금 화면에 맞춰 권할 것이 없을 때 쓰는 예시 질문 */
-const GENERIC_STARTERS = [
-  t("다음 미팅 전에 끝낼 일이 뭐가 있지?"),
-  t("이 피드백은 어떻게 고치면 좋을까?"),
-  t("이 문단에서 더 구체적으로 쓸 곳을 찾아 줘"),
-];
-
-/** 사이드 창에서는 화면 주소 대신 쓰는 빈 값(바뀌지 않게 하나만 둡니다) */
 
 /** 답이 없고 후보만 온 요청은 후보를 글로 이어 붙여 대화에 남깁니다. */
 const candidateText = (x: AICandidate) =>
@@ -1591,10 +1581,6 @@ export function ResearchAssistant({
     });
   }, [viewingKeyNow]);
   // 빈 대화의 첫 화면에서 권할 것(06 §2.6). 사이드 창이면 그 아래 화면 기준입니다.
-  const starters = assistantStarters(location.pathname, data, researchId);
-  const shownStarters: Starter[] = starters.length
-    ? starters
-    : GENERIC_STARTERS.map((prompt) => ({ id: prompt, label: prompt, icon: "sparkles", prompt }));
   const startLook = part("assistant-start");
   /** 받침 윗줄의 칩 빼기. 이어진 기록이면 대화에서 풀고, 새로 붙인 기록이면 목록에서 뺍니다. */
   const removeContextAt = (index: number) => {
@@ -1861,7 +1847,7 @@ export function ResearchAssistant({
         >
           {running && !messages.length ? null : !messages.length ? (
             <div className="assistant-welcome">
-              {/* 12-14 시안 A(D-DS-17): 물음표 마스코트 · 인사 · 한 줄 안내. 예시 질문은 입력창 바로 위에 글만 둡니다.
+              {/* 12-14 시안 A(D-DS-17): 물음표 마스코트 · 인사 · 한 줄 안내. 예시 질문은 두지 않아요(D-DS-31).
                   안내 문장은 도우미가 볼 수 있는 기록을 전부 읽는다는 약속(D-PRD-02)을 그대로 말합니다. */}
               <div className="assistant-hero">
                 {!startLook && (
@@ -1879,7 +1865,7 @@ export function ResearchAssistant({
                 </h2>
                 <p>{t("연구 기록과 자료를 참고해 답해요.")}</p>
               </div>
-              {/* 부분 시안 assistant-start 2: 하던 대화를 먼저 잇고, 예시 질문은 그 아래에 둡니다. */}
+              {/* 부분 시안 assistant-start 2: 하던 대화를 먼저 이어요. */}
               {startLook === 2 && recentConversations.length > 0 && (
                 <section className="assistant-recent" aria-label={t("최근 대화")}>
                   <h3>{t("최근 대화")}</h3>
@@ -1898,32 +1884,6 @@ export function ResearchAssistant({
                     ))}
                   </ul>
                 </section>
-              )}
-              {!!startLook && startLook !== 1 && !unavailable && (
-                <h3 className="assistant-prompts-title">{t("이렇게 물어볼 수 있어요")}</h3>
-              )}
-              {!unavailable && (
-                <div
-                  className="assistant-prompts"
-                  role="list"
-                  aria-label={t("이렇게 물어볼 수 있어요")}
-                >
-                  {/* 지금 화면과 기록에 맞춰 해 볼 만한 것(06 §2.6). 없으면 늘 쓰는 예시 질문. */}
-                  {shownStarters.map((starter) => (
-                    <div key={starter.id} role="listitem" className="contents">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          selectComposerCommand(starter.mode);
-                          setDraft(starter.prompt);
-                          composerRef.current?.focus();
-                        }}
-                      >
-                        {starter.label}
-                      </button>
-                    </div>
-                  ))}
-                </div>
               )}
             </div>
           ) : (

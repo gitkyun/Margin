@@ -27,7 +27,6 @@ const dictionary: Record<string, string> = {
   "나온 기록을 골라 주세요.": "出てきた記録を選んでください。",
   // 12-03 옆 창 재디자인
   "자료 추가": "資料を追加",
-  "이렇게 물어볼 수 있어요": "こんなふうに聞けます",
 };
 
 export default dictionary;
