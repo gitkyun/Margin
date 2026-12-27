@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Popover, Select } from "radix-ui";
 import { Command } from "cmdk";
 import { t } from "@/lib/i18n";
 import { commandFilter } from "@/lib/hangul-search";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/icons";
+import { Press } from "./press";
 import "./compact-select.css";
 
 const EMPTY_VALUE = "__margin_empty__";
@@ -107,6 +108,25 @@ export function CompactSelect({
         </Select.Content>
       </Select.Portal>
     </Select.Root>
+  );
+}
+
+/**
+ * 선택 상자와 나란히 서는 같은 모양의 단추. 목록을 열지 않고 아래를 펼치거나(aria-expanded) 다른 화면으로 갈 때 씁니다.
+ */
+export function CompactButton({
+  icon = "chevron-down",
+  className,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof Press>, "children"> & { icon?: string; children: ReactNode }) {
+  return (
+    <Press {...props} className={cn("compact-select-trigger", className)}>
+      <span className="compact-select-value">{children}</span>
+      <span className="compact-select-chevron" aria-hidden="true">
+        <Icon name={icon} size={14} />
+      </span>
+    </Press>
   );
 }
 

@@ -4,6 +4,7 @@ import { WebGroundedText, type WebGroundingData } from "./WebGroundedText";
 import AICitations from "@/components/kokonut/ai-citations";
 import { Icon } from "@/components/icons";
 import { t } from "@/lib/i18n";
+import { sourcePageLabel } from "@/lib/assistant-source";
 import type { AIContext } from "@/lib/domain";
 import {
   sourceIcon,
@@ -34,8 +35,10 @@ const ALLOWED_ELEMENTS = [
   "blockquote",
   "a",
 ];
+/** 근거 표식 뒤에 온 문장 부호를 앞으로 옮깁니다. '이어져요 [칩].'처럼 마침표가 칩 뒤에 홀로 남지 않게 합니다. */
+const CITATION_BEFORE_PUNCTUATION = /[ \t]*((?:\[근거\s*\d+\][ \t]*)+)([.!?。！？]+)/g;
 export function citationsToLinks(text: string): string {
-  return text.replace(
+  return text.replace(CITATION_BEFORE_PUNCTUATION, "$2 $1").replace(
     CITATION_PATTERN,
     (_, n: string) => `[근거 ${n}](#cite-${n})`, // i18n-ignore: protocol
   ); // i18n-ignore: 모델과 맞춘 표식
@@ -62,6 +65,7 @@ export function AssistantMessageText({
     <div className="ai-message-content">
       <div className="ai-message-body">
         <AICitations
+          className="max-w-none"
           parts={cited.map((index) => ({ text: "", cite: [String(index)] }))}
           sources={cited.map((index) => {
             const context = contexts[index];
@@ -72,8 +76,8 @@ export function AssistantMessageText({
               // 앱 안 기록 주소. 갈 곳이 없으면 빈 주소로 두고 누르면 보낸 근거를 보여 줍니다.
               url: sourceHref?.(context) ?? "",
               site: kind,
-              meta: context.page
-                ? `${kind} · ${t("{page}쪽", { page: context.page })}`
+              meta: sourcePageLabel(context)
+                ? `${kind} · ${sourcePageLabel(context)}`
                 : kind,
               icon: <Icon name={sourceIcon(context.kind)} size={12} />,
               snippet: context.text?.trim(),

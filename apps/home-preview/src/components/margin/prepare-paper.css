@@ -1,0 +1,155 @@
+/*
+ * 여백이 있는 준비와 정리. 왼쪽은 이번 미팅에 쓸 것, 오른쪽 여백은 그 일이 어디서 왔는지입니다.
+ * 구획은 간격으로만 나누고, 질문과 할 일은 같은 크기로 읽습니다.
+ */
+@layer variants {
+  [data-meeting-paper="open"] .record-with-side > .meeting-preparation:has(.prepare-history),
+  [data-meeting-paper="open"] .meeting-organize[data-beside] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    column-gap: var(--spacing-80);
+  }
+  .organize-main {
+    display: contents;
+  }
+  [data-meeting-paper="open"] .meeting-organize[data-beside] > .organize-main {
+    display: block;
+    min-width: 0;
+  }
+  [data-meeting-paper] .meeting-preparation .preparation-goal .section-heading h2,
+  [data-meeting-paper] .prepare-history .record-side-title {
+    color: var(--text);
+    font-size: var(--typography-headline1-fontSize);
+    font-weight: 700;
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    line-height: var(--spacing-32);
+  }
+  [data-meeting-paper] .meeting-preparation .preparation-goal-text:not(.is-empty) {
+    margin-top: var(--spacing-8);
+    font-size: var(--typography-body1-fontSize);
+    font-weight: 400;
+    letter-spacing: var(--typography-body1-letterSpacing);
+    line-height: var(--typography-body1-lineHeight);
+  }
+  [data-meeting-paper] .record-with-side .meeting-preparation .surface {
+    padding-block: var(--spacing-16);
+  }
+  [data-meeting-paper] .record-with-side .meeting-preparation > .surface:first-child {
+    padding-top: var(--spacing-8);
+  }
+  [data-meeting-paper] .record-with-side .meeting-preparation .preparation-columns > section,
+  [data-meeting-paper] .meeting-organize .meeting-outcomes > .surface,
+  .student-page[data-meeting-paper] .meeting-preparation .preparation-columns .sortable-row + .sortable-row .sortable-content {
+    border-top: 0;
+  }
+  [data-meeting-paper] .outcome-row + .outcome-row::before {
+    display: none;
+  }
+  [data-meeting-paper] .meeting-preparation .preparation-columns .section-heading:not(:last-child) {
+    margin-bottom: var(--spacing-4);
+  }
+  [data-meeting-paper] .meeting-preparation :is(.student-simple-row strong, .student-question-row p) {
+    font-size: var(--typography-body1-fontSize);
+    font-weight: 500;
+    letter-spacing: var(--typography-body1-letterSpacing);
+    line-height: var(--typography-body1-lineHeight);
+  }
+  .student-page[data-meeting-paper] .meeting-preparation .preparation-columns .prepare-row > :is(.student-simple-row, .student-question-row) {
+    padding-block: var(--spacing-10);
+  }
+  /* 자료는 파일 그림이 곧 표지라 바탕과 단추를 더하지 않습니다. */
+  [data-meeting-paper] .meeting-preparation section > .student-simple-row.prepare-material {
+    margin: var(--spacing-4) calc(-1 * var(--spacing-8)) 0;
+    padding: var(--spacing-8);
+    background: transparent;
+  }
+  [data-meeting-paper] .meeting-preparation section > .student-simple-row.prepare-material:is(:hover, :focus-visible) {
+    background: var(--hover-fill);
+  }
+  .student-page[data-meeting-paper] .meeting-preparation section > .prepare-material > svg:last-child {
+    padding: 0;
+    color: var(--text-tertiary);
+    background: none;
+  }
+
+  /* 여백: 지난 기록은 가라앉은 글로, 아직 고칠 의견은 떠오른 카드로 */
+  [data-meeting-paper="open"] .meeting-preparation .prepare-history {
+    padding: var(--spacing-8) 0 0;
+    border: 0;
+  }
+  [data-meeting-paper="open"] .prepare-history .record-side-title {
+    margin-bottom: var(--spacing-12);
+  }
+  [data-meeting-paper="open"] .prepare-history .record-side-section {
+    padding-inline: 0;
+  }
+  .past-note {
+    --note-face: var(--spacing-32);
+    --note-gap: var(--spacing-12);
+    display: block;
+    padding: var(--spacing-12) var(--spacing-20);
+    border-radius: var(--radius-16);
+    color: var(--text);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .past-note:is(:hover, :focus-visible) {
+    background: var(--control-fill);
+  }
+  .past-note-title {
+    margin-top: var(--spacing-6);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--spacing-20);
+  }
+  [data-meeting-paper="open"] .prepare-history .task-note + .past-note {
+    margin-block-start: var(--spacing-16);
+  }
+  .organize-notes {
+    min-width: 0;
+    padding-top: var(--spacing-8);
+  }
+  [data-meeting-paper="folded"] .organize-notes {
+    margin-top: var(--spacing-16);
+    padding-top: 0;
+  }
+
+  /* 정리: 준비와 같은 줄. 기한은 오른쪽 끝에 글자만 둡니다. */
+  [data-meeting-paper] .meeting-organize :is(.surface.next-plan, .meeting-outcomes > .surface) {
+    padding-block: var(--spacing-16);
+  }
+  [data-meeting-paper] .meeting-organize .surface.next-plan {
+    padding-top: var(--spacing-8);
+    gap: var(--spacing-4);
+  }
+  [data-meeting-paper] .outcome-list {
+    margin-top: 0;
+  }
+  [data-meeting-paper] .outcome-list .outcome-row {
+    padding-block: var(--spacing-10);
+  }
+  [data-meeting-paper] .outcome-lead {
+    height: var(--typography-body1-lineHeight);
+  }
+  [data-meeting-paper] .outcome-copy > a {
+    font-size: var(--typography-body1-fontSize);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    line-height: var(--typography-body1-lineHeight);
+  }
+
+  [data-meeting-paper="folded"] .record-with-side > .meeting-preparation:has(.prepare-history) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-meeting-paper="folded"] .meeting-preparation .prepare-history {
+    grid-area: auto;
+    margin-bottom: var(--spacing-16);
+    padding: 0;
+    border: 0;
+  }
+  [data-meeting-paper="folded"] .prepare-history .record-side-fold {
+    display: flex;
+  }
+  [data-meeting-paper="folded"] .prepare-history:not([data-open]) .record-side-slot-body {
+    display: none;
+  }
+}

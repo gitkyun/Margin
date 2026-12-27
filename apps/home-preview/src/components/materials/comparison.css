@@ -43,7 +43,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* 목록 행: 토스식 32px 앞 칸 + 두 줄 글자 */
+  /* 목록 행: 자료 줄과 같은 규격. 앞 그림 36, 간격 12, 이름 14/600, 아래 줄 13 */
   .compare-list {
     display: grid;
     margin: 0;
@@ -54,11 +54,11 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-12);
-    width: 100%;
-    min-height: 52px;
-    padding: var(--spacing-8) var(--spacing-12);
+    width: calc(100% + 2 * var(--spacing-8));
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding: var(--spacing-10) var(--spacing-8);
     border: 0;
-    border-radius: var(--radius-8);
+    border-radius: var(--radius-12);
     background: transparent;
     color: var(--text);
     text-align: start;
@@ -77,25 +77,84 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
     font-weight: 600;
   }
   .compare-list small {
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-  }
-  .compare-list > li svg:last-child {
     color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    font-variant-numeric: tabular-nums;
   }
-  .compare-list-icon {
+  .compare-list button > span:nth-child(2) {
+    gap: var(--spacing-2);
+  }
+  .compare-tile {
     display: grid;
     flex: none;
-    place-items: center;
-    width: 32px;
-    height: 32px;
+    gap: var(--spacing-2);
+    width: calc(36px * var(--ui-scale, 1));
+    height: calc(36px * var(--ui-scale, 1));
+    padding: var(--spacing-8);
     border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    color: var(--text-secondary);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  .compare-tile > i {
+    border-radius: var(--radius-4);
+    background: var(--line-strong);
+  }
+  .compare-tile > i[data-filled] {
+    background: var(--text-tertiary);
+  }
+  /* 크게: 표 그림을 앞세운 카드로 나란히 놓습니다. */
+  @container side (min-width: 42rem) {
+    .compare-list {
+      grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+      gap: var(--spacing-16);
+    }
+    .compare-list button {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--spacing-12);
+      width: 100%;
+      margin: 0;
+      padding: 0 0 var(--spacing-16);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-16);
+    }
+    .compare-list button > span:nth-child(2) {
+      padding-inline: var(--spacing-16);
+    }
+    .compare-tile {
+      width: 100%;
+      height: calc(112px * var(--ui-scale, 1));
+      gap: var(--spacing-6);
+      padding: var(--spacing-20) var(--spacing-24);
+      border-radius: var(--radius-0);
+    }
+    /* 채운 칸은 글 줄이 있는 흰 칸, 빈 칸은 점선 칸 */
+    .compare-tile > i,
+    .compare-tile > i[data-filled] {
+      display: grid;
+      align-items: center;
+      padding-inline: var(--spacing-8);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-4);
+      background: none;
+    }
+    .compare-tile > i[data-filled] {
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .compare-tile > i[data-filled]::before {
+      content: "";
+      width: 70%;
+      height: 3px;
+      border-radius: var(--radius-full);
+      background: var(--line-strong);
+    }
   }
 
   .compare-pick {
@@ -244,7 +303,7 @@
     outline-offset: -2px;
   }
   .compare-table td[aria-selected="true"] {
-    background: var(--selected-fill);
+    background: var(--navigation-selected-fill);
   }
   .compare-table td:is([data-state="pending"], [data-state="absent"], [data-state="no-source"]) button {
     color: var(--text-tertiary);

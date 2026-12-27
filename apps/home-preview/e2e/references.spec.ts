@@ -211,8 +211,9 @@ test("DOI 서지를 미리 보고 저장한 다음 APA7 목록과 BibTeX 파일�
   await expect(
     panel.getByRole("listitem").filter({ hasText: /Smith, J\. \(2024\)/ }),
   ).toBeVisible();
+  await panel.getByRole("button", { name: "내려받기", exact: true }).click();
   const ready = page.waitForEvent("download");
-  await panel.getByRole("button", { name: "BibTeX 내려받기" }).click();
+  await page.getByRole("menuitem", { name: "BibTeX 내려받기" }).click();
   const download = await ready;
   expect(download.suggestedFilename()).toBe("references.bib");
   expect(await readFile((await download.path())!, "utf8")).toContain(doi);
@@ -308,7 +309,7 @@ test("390px에서 세그먼트와 긴 제목의 결과 카드가 자료 창 안�
     expect(box.x + box.width).toBeLessThanOrEqual(391);
   }
   const heading = card.getByRole("button", { name: longTitle });
-  await expect(heading).toHaveCSS("-webkit-line-clamp", "2");
+  await expect(heading).toHaveCSS("-webkit-line-clamp", "3");
 });
 
 test("참고문헌 PDF의 첫 쪽에서 DOI를 찾지 못하면 제목을 확인하고 후보를 선택해 붙인다", async ({
@@ -582,18 +583,22 @@ for (const { width, height, theme } of [
       name: "공개 원문 가져오기",
       exact: true,
     });
+    // 원문 가져오기는 목록이 아니라 한 편을 연 곳(논문 정보, 저장한 자료의 훑어보기)에 있습니다.
+    if (existing.length) {
+      await panel.getByRole("button", { name: "자료에서 보기" }).click();
+      await expect(
+        panel.locator(".materials-peek").getByRole("heading", { name: title }),
+      ).toBeVisible();
+    } else {
+      await panel.getByRole("article").getByRole("button", { name: title }).click();
+      await expect(panel.getByRole("heading", { name: "논문 정보" })).toBeVisible();
+    }
     await expect(fetchButton).toBeVisible();
     await mkdir("test-results/w-shots", { recursive: true });
     await page.screenshot({
       path: `test-results/w-shots/w3-oa-${width}-${theme}.png`,
       animations: "disabled",
     });
-    if (existing.length) {
-      await panel.getByRole("button", { name: "자료에서 보기" }).click();
-      await expect(
-        panel.locator(".materials-peek").getByRole("heading", { name: title }),
-      ).toBeVisible();
-    }
     await fetchButton.click();
     await expect.poll(() => versions.length).toBe(2);
     const acquired = materials.find((item) => item.title === title)!;
@@ -614,8 +619,9 @@ for (const { width, height, theme } of [
       "/upload/complete",
     ]);
     await expect(fetchButton).toBeHidden();
-    if (existing.length)
-      await panel.getByRole("button", { name: "목록", exact: true }).click();
+    await panel
+      .getByRole("button", { name: existing.length ? "목록" : "뒤로", exact: true })
+      .click();
 
     await panel.getByRole("tab", { name: "자료 목록", exact: true }).click();
     await addMenu(page, panel, "참고문헌 가져오기");

@@ -14,6 +14,7 @@ import {
   INVITE_PARAM,
   inviteCodeFrom,
   inviteLink,
+  signupInputProblem,
   signupProblem,
 } from "@/lib/invites";
 import { KakaoLoginButton } from "@/components/KakaoLoginButton";
@@ -23,14 +24,22 @@ import { MIN_PASSWORD_LENGTH, PASSWORD_HELP } from "@/lib/password-policy";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { assertConnected, friendlyError } from "@/lib/supabase";
 import { useManuscriptHint } from "@/lib/manuscript-hint";
-import { AuthStory, PublicFrame } from "./PublicPages";
+import { AuthPrivacy, AuthStory, PublicFrame } from "./PublicPages";
 
 const NAME_MAX = 40;
 
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({
+  children,
+  signedIn = false,
+}: {
+  children: ReactNode;
+  /** 이미 로그인했으면 머리에 ‘로그인·시작하기’ 대신 ‘내 연구 열기’를 보여요. */
+  signedIn?: boolean;
+}) {
   return (
-    <PublicFrame compact>
-      <section className="signup-layout">
+    <PublicFrame compact signedIn={signedIn}>
+      {/* 로그인과 같은 한 열: 제목과 칸만 두고 상자는 없어요. */}
+      <section className="signup-layout login-layout">
         <AuthStory />
         <div className="auth-panel">{children}</div>
       </section>
@@ -82,7 +91,6 @@ function InviteLinkForm({
       )}
       <Button fullWidth size="lg" type="submit">
         {submitLabel}
-        <Icon name="arrow-right" variant="thick" size={18} />
       </Button>
     </form>
   );
@@ -133,9 +141,9 @@ export function InviteSignupPage() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (pending) return;
-    // 입력 부품이 minLength를 넘기지 않아 3자도 통과했어요(감사 B1). 여기서 직접 확인합니다.
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setProblem(PASSWORD_HELP);
+    const missing = signupInputProblem({ name, email, password });
+    if (missing) {
+      setProblem(missing);
       return;
     }
     setPending(true);
@@ -172,14 +180,16 @@ export function InviteSignupPage() {
     return (
       <AuthLayout>
         <div className="signup-finish" role="status">
-          <Icon name="arrow-right" size={38} />
-          <h2>{t("로그인이 필요해요")}</h2>
-          <p>{email.trim()}</p>
-          <p>{t("가입한 이메일로 로그인해 주세요.")}</p>
-          <Link className="rms-action primary full" to={login}>
-            {t("로그인")}
-            <Icon name="arrow-right" variant="thick" size={18} />
-          </Link>
+          <Icon name="check-circle" size={38} />
+          <h2>{t("가입했어요")}</h2>
+          <p>
+            {t("{email}로 로그인하면 바로 시작할 수 있어요.", {
+              email: email.trim(),
+            })}
+          </p>
+          <Button fullWidth size="lg" asChild>
+            <Link to={login}>{t("로그인")}</Link>
+          </Button>
         </div>
       </AuthLayout>
     );
@@ -228,7 +238,7 @@ export function InviteSignupPage() {
       <h2>{reviewing ? t("검토할 계정 만들기") : t("마진 시작하기")}</h2>
       <p>
         {reviewing
-          ? t("학생이 적은 이메일로 가입하면 원고가 열려요.")
+          ? t("가입하면 학생이 보낸 원고가 열려요.")
           : code
             ? t("초대받은 링크로 들어왔어요. 계정을 만들면 바로 쓸 수 있어요.")
             : t("계정을 만들면 바로 쓸 수 있어요.")}
@@ -293,7 +303,6 @@ export function InviteSignupPage() {
         )}
         <Button fullWidth size="lg" type="submit" disabled={pending}>
           {pending ? t("가입하는 중") : t("가입하기")}
-          <Icon name="arrow-right" variant="thick" size={18} />
         </Button>
       </form>
       <KakaoLoginButton
@@ -311,6 +320,8 @@ export function InviteSignupPage() {
       <p className="auth-switch">
         {t("이미 가입했나요?")} <Link to={login}>{t("로그인")}</Link>
       </p>
+      {/* 검토하러 온 교수님께는 학생 기록의 공개 범위 안내가 맞지 않아요. */}
+      {!reviewing && <AuthPrivacy />}
     </AuthLayout>
   );
 }
@@ -357,14 +368,14 @@ export function InviteGate({
 
   if (!problem)
     return (
-      <AuthLayout>
+      <AuthLayout signedIn>
         <h2>{t("초대를 확인하고 있어요")}</h2>
         <p role="status">{t("잠시만 기다려 주세요.")}</p>
       </AuthLayout>
     );
 
   return (
-    <AuthLayout>
+    <AuthLayout signedIn>
       <h2>{t("초대를 확인하지 못했어요")}</h2>
       <p className="rms-error" role="alert">
         {problem}

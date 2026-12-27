@@ -81,6 +81,10 @@ export function claimRun(runId: string): boolean {
   claimed.add(runId);
   return true;
 }
+/** 다 받기 전에 화면을 떠난 실행을 다른 화면이 이어 받을 수 있게 놓아줍니다. */
+export function releaseRun(runId: string): void {
+  claimed.delete(runId);
+}
 
 /** 받은 결과를 대화의 답 메시지로 바꿉니다. 바로 받은 답과 이어 받은 답이 같은 모양이 되게 씁니다. */
 export function assistantMessage(

@@ -73,7 +73,6 @@ export function FeedbackCreateHost({ researchId }: { researchId: string }) {
       open={open}
       onOpenChange={setOpen}
       title={t("피드백 직접 추가")}
-      description={t("직접 작성한 피드백으로 저장돼요.")}
     >
       <form
         noValidate
@@ -116,8 +115,8 @@ export function FeedbackCreateHost({ researchId }: { researchId: string }) {
           />
           {meetings.length > 0 && (
             <label className="field">
-              <span>{t("출처 기록")}</span>
-              <Choice label={t("출처 기록")} value={meetingId} onChange={setMeetingId}
+              <span>{t("나온 미팅")}</span>
+              <Choice label={t("나온 미팅")} value={meetingId} onChange={setMeetingId}
                 options={[
                   { value: "", label: t("고르지 않음") },
                   ...meetings.map((m) => ({ value: m.id, label: m.title })),

@@ -1,5 +1,5 @@
 import {
-  monthRemainingLabel,
+  monthUsageLabel,
   requestShareLabel,
   runCreditUsage,
   useAIUsage,
@@ -7,7 +7,7 @@ import {
 import { t } from "@/lib/i18n";
 import "./ai-controls.css";
 
-/** 작업 화면의 AI 사용량 한 줄: 이번 달 남은 비율, 또는 방금 실행한 요청의 크기(월 한도 대비 %, D-PRD-29). */
+/** 작업 화면의 AI 사용량 한 줄: 이번 달에 쓴 비율, 또는 방금 실행한 요청의 크기(월 한도 대비 %, D-PRD-29). */
 export function AICreditStatus({ runId }: { runId?: string }) {
   const usage = useAIUsage();
   const credits = usage.isError ? undefined : usage.data?.credits;
@@ -19,7 +19,7 @@ export function AICreditStatus({ runId }: { runId?: string }) {
       {runId
         ? (request ?? t("이번 요청의 실제 사용량은 정산 후 표시돼요."))
         : credits
-          ? monthRemainingLabel(credits)
+          ? monthUsageLabel(credits)
           : usage.isError
             ? t("사용량을 불러오지 못했어요.")
             : t("사용량은 서버 연결 후 표시돼요.")}

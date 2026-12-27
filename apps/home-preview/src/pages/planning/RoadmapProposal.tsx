@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Checkbox } from "@montage-ui/core";
@@ -220,7 +221,7 @@ export function RoadmapProposalDialog({
       setError(
         e instanceof AINotConfiguredError
           ? t("연구 도우미가 아직 연결되지 않아 계획을 제안받을 수 없어요.")
-          : (e as Error).message,
+          : friendlyError(e),
       );
     } finally {
       if (runId.current === id) {
@@ -296,7 +297,7 @@ export function RoadmapProposalDialog({
       setError(
         t(
           "계획을 모두 적용하지 못했어요. 일부 단계만 바뀌었을 수 있으니 로드맵을 확인해 주세요. ({message})",
-          { message: (e as Error).message },
+          { message: friendlyError(e) },
         ),
       );
     } finally {
@@ -312,7 +313,7 @@ export function RoadmapProposalDialog({
         if (!next && !applying) onClose();
       }}
     >
-      <DialogContent className="rms-dialog wide-dialog roadmap-proposal">
+      <DialogContent showCloseButton={false} className="rms-dialog wide-dialog roadmap-proposal">
         <DialogHeader>
           <DialogTitle>
             {even ? t("기간 똑같이 나누기") : t("투고일로 계획 제안받기")}

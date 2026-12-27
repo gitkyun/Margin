@@ -18,7 +18,7 @@ import {
   type PanelSide,
 } from "@/lib/panel-side";
 import { Icon } from "../icons";
-import { useOpenSettings } from "../settings/SettingsDialog";
+import { useOpenSettings } from "../settings/use-settings-nav";
 import { Hint } from "../ui/hint";
 import { part } from "@/parts/store";
 import {

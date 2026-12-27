@@ -79,7 +79,7 @@ it("opens a feature destination and closes mobile navigation after selection", a
   expect(onNavigate).toHaveBeenCalledOnce();
 });
 
-it("mobile entry links respect the existing signed-in session", () => {
+it("mobile menu does not repeat the start button that stays in the header", () => {
   const close = vi.fn();
   render(
     <MemoryRouter>
@@ -87,9 +87,15 @@ it("mobile entry links respect the existing signed-in session", () => {
     </MemoryRouter>,
   );
   expect(screen.queryByRole("link", { name: "로그인" })).toBeNull();
-  const entry = screen.getByRole("link", { name: "내 연구 열기" });
-  expect(entry.getAttribute("href")).toBe("/r");
-  fireEvent.click(entry);
+  expect(screen.queryByRole("link", { name: "내 연구 열기" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "시작하기" })).toBeNull();
+  cleanup();
+  render(
+    <MemoryRouter>
+      <PublicNavigation open signedIn={false} onNavigate={close} />
+    </MemoryRouter>,
+  );
+  fireEvent.click(screen.getByRole("link", { name: "로그인" }));
   expect(close).toHaveBeenCalledOnce();
 });
 

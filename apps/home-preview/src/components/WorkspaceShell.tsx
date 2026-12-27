@@ -4,7 +4,6 @@ import { t } from "@/lib/i18n";
 import { MiniRecorder } from "@/components/recording/MiniRecorder";
 import { AccountMenuPanel } from "@/components/AccountMenuPanel";
 import { useTheme } from "@/lib/theme";
-import { formatDateTime } from "@/lib/domain";
 import {
   useEffect,
   useId,
@@ -17,6 +16,8 @@ import {
 import {
   DOCS_PANEL_WIDTH_KEY,
   PANEL_WIDTH_KEY,
+  PANEL_MAX_WIDTH,
+  PANEL_MIN_WIDTH,
   PanelResizer,
   usePanelWidth,
 } from "./margin-panel/PanelResizer";
@@ -30,8 +31,10 @@ import {
   WIDE_DEFAULT_WIDTH,
   WIDE_MIN_WIDTH,
   WIDE_PANEL_WIDTH_KEY,
+  wideWidth,
   type PanelMode,
 } from "@/lib/panel-mode";
+import { useUiScale } from "@/lib/ui-scale";
 import type { PanelLayerState } from "@/lib/use-panel-nav";
 import { TopBar } from "./shell/TopBar";
 import { SideRail } from "./shell/SideRail";
@@ -78,6 +81,8 @@ import { MobileLayerHead, type AssistantView } from "./shell/MobileLayerHead";
 import { pendingSuggestions } from "@/lib/assistant-runs";
 import { BottomDock } from "./shell/BottomDock";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { queryUp } from "@/design/responsive";
+import { isPaperPage, PaperContext } from "./margin/Paper";
 import { usePanelSide } from "@/lib/panel-side";
 import { MAJINI_COLOR_KEY, useAdoptAccountMajiniColor } from "@/lib/majini-color";
 import "./shell/shell.css";
@@ -90,15 +95,16 @@ import {
 } from "react-router-dom";
 import { Suspense, useSyncExternalStore } from "react";
 import { toast } from "sonner";
+import { StatePage } from "@/components/StatePage";
 import { Icon } from "./icons";
 import { CommandPalette } from "./CommandPalette";
-import { ShortcutHelp } from "./ShortcutHelp";
-import { SettingsDialog, useOpenSettings } from "./settings/SettingsDialog";
+import { SettingsDialog } from "./settings/SettingsDialog";
+import { useOpenSettings, useShortcutHelpKey } from "./settings/use-settings-nav";
 
 import { RESEARCH_NAVIGATION, isIncomingOnly } from "@/lib/command-items";
 import { useGoShortcuts } from "@/lib/use-go-shortcuts";
 import { Button } from "./ui/button";
-import { EmptyState, LoadingState } from "./common";
+import { LoadingState } from "./common";
 import { useWorkspace } from "@/lib/workspace";
 import { canEditResearch } from "@/lib/review-permissions";
 import { useAnnounceShell } from "@/lib/shell-presence";
@@ -106,37 +112,12 @@ import { friendlyError } from "@/lib/supabase";
 import { offlineBannerText } from "@/lib/offline-copy";
 import { useExperience } from "@/lib/experience";
 import { queryDown } from "@/design/responsive";
-import { AnimatedList, Segments } from "./experience";
 import {
   reviewNotifications,
-  notificationHref,
   activityEnabled,
 } from "@/lib/notifications";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "./ui/sheet";
-import { DialogBody } from "./ui/dialog";
+import { NotificationsSheet } from "./shell/NotificationsSheet";
 const navigation = RESEARCH_NAVIGATION;
-const activityTitles: Record<string, string> = {
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "새 기록이 추가되었습니다": t("새 기록을 추가했어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "연구 기록이 변경되었습니다": t("기록을 수정했어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "공동연구에 참여했습니다": t("공동연구에 참여했어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "수정 결과를 검토에 공개했습니다": t("검토 요청에 수정 결과를 넣었어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "새 차수의 재확인을 요청했습니다": t("다시 확인을 요청했어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "미팅 시간이 확정되었습니다": t("미팅 시간을 정했어요"),
-  // i18n-ignore: 서버에 저장된 알림 제목(자료)
-  "시간 조율이 취소되었습니다": t("시간 조율을 취소했어요"),
-};
 function AccountMenu({ incomingOnly, researchId, phone, onFeedback }: { incomingOnly: boolean; researchId?: string; phone: boolean; onFeedback(): void }) {
   const { user } = useWorkspace();
   const navigate = useNavigate();
@@ -230,7 +211,7 @@ export function WorkspaceShell({
 }: { children?: ReactNode; researchOverride?: string } = {}) {
   const params = useParams();
   const researchId = researchOverride ?? params.researchId;
-  const { data, user, mode, markEvent } = useExperience(),
+  const { data, user, mode } = useExperience(),
     location = useLocation();
   const navigate = useNavigate();
   const [citationEditor, setCitationEditor] = useState<CitationEditor | null>(null);
@@ -242,11 +223,11 @@ export function WorkspaceShell({
   const inResearch = !!research && !!researchId;
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [search, setSearch] = useState(false),
-    [shortcutsOpen, setShortcutsOpen] = useState(false),
     [notifications, setNotifications] = useState(false),
     [panelResizing, setPanelResizing] = useState(false);
   const overlayPanel = useMediaQuery(OVERLAY_PANEL_QUERY);
   const phone = useMediaQuery(PHONE_QUERY);
+  const paperPage = useMediaQuery(queryUp("lg")) && isPaperPage(location.pathname);
   const width = useSyncExternalStore(subscribeViewportWidth, viewportWidth);
   const mainShell = useRef<HTMLDivElement>(null);
   const panelViewport = useRef<HTMLDivElement>(null);
@@ -262,10 +243,18 @@ export function WorkspaceShell({
     widePanel ? DOCS_PANEL_WIDTH_KEY : PANEL_WIDTH_KEY,
   );
   const [storedWideWidth, setWideWidth] = usePanelWidth(WIDE_PANEL_WIDTH_KEY, clampStoredWideWidth);
-  const wideLimit = widePanelWidthLimit(width);
-  const effectiveWideWidth = clampWideWidth(storedWideWidth ?? WIDE_DEFAULT_WIDTH, wideLimit);
-  const [notificationFilter, setNotificationFilter] = useState("unread");
-  const visibleReviewEvents = notificationFilter === "all" ? reviewEvents : updates;
+  // 옆 창 폭은 배율 1 기준으로 기억하고 계산한 뒤, 화면에 적을 때만 배율을 곱합니다(D-DS-15).
+  // 그래야 노트북에서 정한 폭이 큰 모니터에서도 글자 크기에 맞는 폭으로 보입니다.
+  const scale = useUiScale();
+  const designWidth = width / scale;
+  const px = (value: number) => Math.round(value * scale);
+  const basePanelWidth = Math.min(
+    panelWidth ?? (scale > 1 || widePanel ? WIDE_DEFAULT_WIDTH : PANEL_MIN_WIDTH),
+    designWidth / 2,
+  );
+  const wideLimit = widePanelWidthLimit(designWidth);
+  const nextWideWidth = wideWidth(basePanelWidth, storedWideWidth, wideLimit);
+  const effectiveWideWidth = nextWideWidth ?? Math.round(basePanelWidth);
   useEffect(() => {
     const query = new URLSearchParams(location.search);
     if (query.get("notifications") !== "1") return;
@@ -284,6 +273,7 @@ export function WorkspaceShell({
   const incomingOnly = isIncomingOnly(data, user.id);
   const homeLabel = incomingOnly ? t("받은 검토 요청") : t("내 연구");
   useGoShortcuts(research ? researchId : undefined);
+  useShortcutHelpKey();
   // ?detail= 항목 상세(06 §6)는 사이드 창 자리에 덮여 뜹니다. 창이 닫혀 있어도 엽니다.
   const detail = useDetailRef();
   const closeDetail = useCloseDetail();
@@ -322,8 +312,12 @@ export function WorkspaceShell({
     closing: SidePanelTab | null;
     mode: PanelMode;
     beforeCitations: SidePanelTab | null;
+    /** 화면을 옮기면서 저절로 여닫은 것. 본문이 바뀌는 순간에 끝내고 미끄러지지 않습니다. */
+    still?: boolean;
+    /** 사람이 직접 여닫은 화면의 주소. 다음 화면을 불러오는 동안 누른 것은 이미 다음 화면의 주소입니다. */
+    chosenOn?: string;
   }>(() => ({
-    active: initialPanelTab(window.innerWidth),
+    active: paperPage ? null : initialPanelTab(window.innerWidth),
     closing: null,
     mode: "default",
     beforeCitations: null,
@@ -359,7 +353,7 @@ export function WorkspaceShell({
     (visitedPanels.researchId === researchId &&
       visitedPanels.tabs.includes(tab));
   // 사람이 여닫은 것만 기억합니다(화면 이동으로 닫힌 것은 남기지 않음, 02 §4.5).
-  const setRailTab = (tab: SidePanelTab | null, remember = false) => {
+  const setRailTab = (tab: SidePanelTab | null, remember = false, still = false) => {
     setRailSelection((previous) =>
       previous.active === tab
         ? previous
@@ -370,17 +364,45 @@ export function WorkspaceShell({
               ? (previous.active && previous.active !== "translate" ? previous.active : lastPanelTab())
               : previous.beforeCitations,
             mode: tab && previous.mode === "wide" ? "wide" : "default",
+            still,
+            chosenOn: remember ? window.location.pathname : undefined,
           },
     );
     if (remember) rememberPanel(window.innerWidth, tab);
   };
+  // 여백을 쓰는 화면(미팅 하나, 글 하나)으로 옮겨 가면 접고, 거기서 나오면 사람이 마지막에 고른 대로 되돌립니다.
+  // 상세를 닫거나 ?panel을 지울 때는 주소가 같으므로 지금 연 도구를 그대로 둡니다.
+  // 그리는 중에 바로 정해, 새 화면이 접히기 전 모양으로 한 번 그려졌다가 바뀌지 않게 합니다.
+  // 새 화면을 불러오는 사이에 사람이 도구를 눌렀다면 그 선택이 먼저입니다.
+  const [lastPage, setLastPage] = useState({ path: location.pathname, paper: paperPage });
+  if (lastPage.path !== location.pathname || lastPage.paper !== paperPage) {
+    setLastPage({ path: location.pathname, paper: paperPage });
+    if (
+      lastPage.path !== location.pathname &&
+      !panelRequest(location.search) &&
+      railSelection.chosenOn !== location.pathname
+    ) {
+      setRailSelection((previous) => ({ ...previous, chosenOn: undefined }));
+      if (paperPage) setRailTab(null, false, true);
+      else if (lastPage.paper && !railTab) setRailTab(initialPanelTab(window.innerWidth), false, true);
+    }
+  }
   const setPanelMode = (mode: PanelMode) =>
     setRailSelection((previous) => ({ ...previous, mode }));
   const panelMode = phone || detail || !railTab || !inResearch ? "default" : railSelection.mode;
   const focusPanel = panelMode === "focus";
   const baseMode = focusPanel ? focusReturnMode.current : panelMode;
   const wideMode = baseMode === "wide";
-  const overlapsMain = wideMode ? !canPushWidePanel(width) : overlayPanel;
+  const overlapsMain = wideMode ? !canPushWidePanel(designWidth) : overlayPanel;
+  // 결과 목록이 나와 자리가 더 필요할 때 한 번 넓힙니다. 직접 정한 폭과 이미 넓은 창은 그대로 둡니다.
+  const widenForResults = (tab: SidePanelTab) => {
+    if (phone || panelWidth !== null || basePanelWidth >= WIDE_DEFAULT_WIDTH) return;
+    setRailSelection((previous) =>
+      previous.active === tab && previous.mode === "default"
+        ? { ...previous, mode: "wide" }
+        : previous,
+    );
+  };
 
   function toggleFocus() {
     if (focusPanel) {
@@ -664,14 +686,17 @@ export function WorkspaceShell({
   }, [sheet, panelVisible]);
   if (researchId && (!research || research.deletedAt))
     return (
-      <div className="not-found">
-        <Icon name="lock" size={32} />
-        <h1>{t("이 연구를 열 수 없어요")}</h1>
+      <StatePage
+        icon="lock"
+        title={t("이 연구를 열 수 없어요")}
+        actions={
+          <Button asChild>
+            <Link to="/r">{t("내 연구로 돌아가기")}</Link>
+          </Button>
+        }
+      >
         <p>{t("휴지통에 있거나 접근 권한이 없는 연구예요.")}</p>
-        <Button asChild>
-          <Link to="/r">{t("내 연구로 돌아가기")}</Link>
-        </Button>
-      </div>
+      </StatePage>
     );
   const canComposeReview = canEditResearch(research, user.id, data);
   railRef.current = { railTab, inResearch };
@@ -721,15 +746,16 @@ export function WorkspaceShell({
     <ActivePdfProvider value={pdfContext}>
     <div
       style={{
-        "--margin-panel-user-width": panelWidth ? `${panelWidth}px` : undefined,
-        "--ia-wide-panel-width": wideMode ? `${effectiveWideWidth}px` : undefined,
-        "--ia-wide-spare": wideMode ? `${maxWideWidth(width) - effectiveWideWidth}px` : undefined,
+        "--margin-panel-user-width": panelWidth ? `${px(panelWidth)}px` : undefined,
+        "--ia-wide-panel-width": wideMode ? `${px(effectiveWideWidth)}px` : undefined,
+        "--ia-wide-spare": wideMode ? `${px(maxWideWidth(designWidth) - effectiveWideWidth)}px` : undefined,
       } as CSSProperties}
       data-panel-mode={panelMode}
       data-panel-base={baseMode}
       data-panel-overlay={wideMode && overlapsMain ? "" : undefined}
       data-panel-side={panelSide}
       data-panel-form={sheet ? "sheet" : undefined}
+      data-panel-still={railSelection.still ? "" : undefined}
       className={`app-shell floating-workspace ia-shell ${inResearch ? "" : "ia-shell-outside"} ${widePanel ? "ia-panel-wide" : ""} ${panelShown ? "margin-panel-open" : ""}`}
     >
       <a className="skip-link" href="#main-content">
@@ -774,7 +800,9 @@ export function WorkspaceShell({
           <main id="main-content" className="workspace-content">
             <Suspense fallback={<LoadingState />}>
               <CitationEditorContext.Provider value={setCitationEditor}>
-                {children ?? <Outlet />}
+                <PaperContext.Provider value={!paperPage ? "off" : panelShown ? "folded" : "open"}>
+                  {children ?? <Outlet />}
+                </PaperContext.Provider>
               </CitationEditorContext.Provider>
             </Suspense>
           </main>
@@ -792,12 +820,14 @@ export function WorkspaceShell({
             <PanelResizer
               panelId="margin-panel"
               side={panelSide}
-              width={wideMode ? effectiveWideWidth : panelWidth}
-              minWidth={wideMode ? WIDE_MIN_WIDTH : undefined}
-              maxWidth={wideMode ? wideLimit : undefined}
-              onChange={wideMode
-                ? (next) => setWideWidth(next === null ? null : clampWideWidth(next, wideLimit))
-                : setPanelWidth}
+              width={wideMode ? px(effectiveWideWidth) : panelWidth === null ? null : px(panelWidth)}
+              minWidth={px(wideMode ? Math.max(WIDE_MIN_WIDTH, basePanelWidth + 1) : PANEL_MIN_WIDTH)}
+              maxWidth={px(wideMode ? wideLimit : PANEL_MAX_WIDTH)}
+              onChange={(next) => {
+                const value = next === null ? null : next / scale;
+                if (!wideMode) setPanelWidth(value);
+                else setWideWidth(value === null ? null : clampWideWidth(Math.max(value, basePanelWidth + 1), wideLimit));
+              }}
               onDraggingChange={setPanelResizing}
               currentWidth={() =>
                 document.querySelector<HTMLElement>(".margin-panel")
@@ -818,6 +848,8 @@ export function WorkspaceShell({
                 mode: panelMode,
                 toggleFocus,
                 toggleWide: () => setPanelMode(wideMode ? "default" : "wide"),
+                canWiden: nextWideWidth !== null,
+                widenForResults: () => visibleRailTab && widenForResults(visibleRailTab),
               }}>
                 {layerSegment && !detailOpen && (
                   <MobileLayerHead
@@ -857,14 +889,7 @@ export function WorkspaceShell({
                         else if (overlapsMain) setRailTab(null);
                         else if (focusPanel) setPanelMode(focusReturnMode.current);
                       }}
-                      onResults={() => {
-                        if (phone || panelWidth !== null) return;
-                        setRailSelection((previous) =>
-                          previous.active === "citations" && previous.mode === "default"
-                            ? { ...previous, mode: "wide" }
-                            : previous,
-                        );
-                      }}
+                      onResults={() => widenForResults("citations")}
                     />
                   </div>
                 ))}
@@ -875,6 +900,7 @@ export function WorkspaceShell({
                     hidden={detailOpen || visibleRailTab !== "translate"}
                   >
                     <PaperTranslateSidePanel
+                      researchId={researchId}
                       onClose={() => setRailTab(null, true)}
                     />
                   </div>
@@ -939,7 +965,11 @@ export function WorkspaceShell({
               </PanelModeContext.Provider>
               </PanelLayerContext.Provider>
               {detailOpen && detail && researchId && (
-                <ItemDetail researchId={researchId} detail={detail} />
+                <ItemDetail
+                  researchId={researchId}
+                  detail={detail}
+                  behind={visibleRailTab !== null || !!layerSegment}
+                />
               )}
             </aside>
           </div>
@@ -978,128 +1008,17 @@ export function WorkspaceShell({
       )}
       {/* `?new=poll`로 미팅 시간 조율 창을 그 자리에서 엽니다(01 §3.3). */}
       {inResearch && researchId && <PollCreateHost researchId={researchId} />}
-      <Sheet open={notifications} onOpenChange={setNotifications}>
-        <SheetContent className="notifications-sheet">
-          <SheetHeader>
-            <SheetTitle>{t("알림")}</SheetTitle>
-            <SheetDescription>
-              {data.researches.length === 0
-                ? t("검토 요청과 댓글, 미팅 시간 조율 알림을 확인하세요.")
-                : t(
-                    "검토 의견과 댓글, 담당 할 일, 미팅 일정, 공동연구 알림을 확인하세요.",
-                  )}
-            </SheetDescription>
-          </SheetHeader>
-          <DialogBody className="notification-content">
-            <div className="button-row">
-              <Segments
-                value={notificationFilter}
-                onChange={setNotificationFilter}
-                label={t("알림 필터")}
-                options={[
-                  {
-                    value: "unread",
-                    label: t("읽지 않음"),
-                    count: totalUnread,
-                  },
-                  { value: "all", label: t("전체") },
-                ]}
-              />
-              <Button
-                variant="ghost"
-                onClick={() =>
-                  void markEvent().catch((e) => toast.error(friendlyError(e)))
-                }
-              >
-                {t("검토 알림 빼고 모두 읽음")}
-              </Button>
-            </div>
-            <AnimatedList>
-              {events
-                .filter((e) => notificationFilter === "all" || !e.readAt)
-                .map((e) => (
-                  <Link
-                    key={e.id}
-                    to={e.href}
-                    className="notification-item"
-                    onClick={() => {
-                      setNotifications(false);
-                      void markEvent(e.id).catch((e) =>
-                        toast.error(friendlyError(e)),
-                      );
-                    }}
-                  >
-                    <span className="notification-event blue">
-                      <Icon
-                        name={
-                          e.kind === "schedule"
-                            ? "calendar"
-                            : e.kind === "invite"
-                              ? "users"
-                              : "file"
-                        }
-                        size={18}
-                      />
-                    </span>
-                    <div>
-                      <strong>
-                        {e.actorName} · {activityTitles[e.title] ?? e.title}
-                      </strong>
-                      <p>{e.message}</p>
-                      <small>
-                        {formatDateTime(e.createdAt)}
-                        {e.readAt ? ` · ${t("읽음")}` : ""}
-                      </small>
-                    </div>
-                  </Link>
-                ))}
-            </AnimatedList>
-            {visibleReviewEvents.length ? (
-              visibleReviewEvents.map((event) => (
-                <Link
-                  key={event.id}
-                  to={notificationHref(event)}
-                  onClick={() => setNotifications(false)}
-                  className="notification-item"
-                >
-                  <span className={`notification-event ${event.tone}`}>
-                    <Icon
-                      name={
-                        event.kind === "round"
-                          ? "send"
-                          : event.tone === "green"
-                            ? "check"
-                            : "message"
-                      }
-                      size={18}
-                    />
-                  </span>
-                  <div>
-                    <strong>{event.title}</strong>
-                    <p>{event.message}</p>
-                    {event.excerpt && <blockquote>{event.excerpt}</blockquote>}
-                    <small>
-                      {t("{round}차 검토", { round: event.roundNumber })} ·{" "}
-                      {formatDateTime(event.createdAt)}
-                      {event.readAt ? ` · ${t("읽음")}` : ""}
-                    </small>
-                  </div>
-                </Link>
-              ))
-            ) : !(notificationFilter === "all"
-                ? events.length
-                : newEvents.length) ? (
-              <EmptyState icon="bell" title={t("확인할 새 알림이 없어요.")} />
-            ) : null}
-          </DialogBody>
-        </SheetContent>
-      </Sheet>
+      <NotificationsSheet
+        open={notifications}
+        onOpenChange={setNotifications}
+        events={events}
+        reviews={reviewEvents}
+      />
       <CommandPalette
         open={search}
         onOpenChange={setSearch}
         researchId={research ? researchId : undefined}
       />
-      <ShortcutHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <SettingsDialog researchId={research ? researchId : undefined} />
     </div>
     </ActivePdfProvider>

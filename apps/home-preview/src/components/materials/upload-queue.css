@@ -98,13 +98,20 @@
   .staging-dialog {
     max-width: min(640px, calc(100vw - 32px));
   }
+  /* 세 가지를 한 줄에 같은 폭으로. 공개 범위 설명은 그 아래 한 줄로 이어집니다. */
   .staging-apply {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--spacing-8);
-    padding-bottom: var(--spacing-12);
+    padding-bottom: var(--spacing-16);
     border-bottom: 1px solid var(--line);
+  }
+  .staging-apply > .visibility-control {
+    display: contents;
+  }
+  .staging-apply .visibility-control-hint {
+    grid-column: 1 / -1;
+    margin: 0;
   }
   .staging-list {
     display: flex;
@@ -117,14 +124,11 @@
   }
   .staging-row {
     display: grid;
-    grid-template-columns: 16px minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     gap: var(--spacing-8);
     padding: var(--spacing-8) 0;
     border-bottom: 1px solid var(--line);
-  }
-  .staging-row > svg {
-    color: var(--text-tertiary);
   }
   .staging-row-size {
     min-width: 48px;
@@ -167,10 +171,15 @@
       max-width: none;
     }
     .staging-row {
-      grid-template-columns: 16px minmax(0, 1fr) auto;
+      grid-template-columns: auto minmax(0, 1fr) auto;
     }
     .staging-row > .rms-choice {
-      grid-column: 2 / -1;
+      grid-column: 2 / 3;
+      grid-row: 2;
+    }
+    .staging-row > .staging-row-size {
+      grid-column: 3;
+      grid-row: 1 / 3;
     }
   }
 

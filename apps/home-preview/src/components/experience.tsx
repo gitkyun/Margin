@@ -60,7 +60,11 @@ export function Choice({
       placeholder={currentText || t("선택")}
       aria-label={currentText ? `${label}, ${currentText}` : label}
       // 목록 팝업 이름: Montage 원본의 영어 "Select menu" 대신 칸 이름(QA-46)
-      contentProps={{ "aria-label": label }}
+      contentProps={{
+        "aria-label": label,
+        // 단추가 글자 폭만큼 좁은 곳에서도 목록의 이름이 두 줄로 꺾이지 않게 해요.
+        ...(compact ? { style: { width: "max-content" } } : {}),
+      }}
       data-draft-value={value}
     >
       {options.map((o) => (
@@ -204,25 +208,6 @@ export function MagicCard({
     </div>
   );
 }
-// Keyed, non-looping arrival animations: no invented events or staggered artificial waits.
-export function AnimatedList({ children }: { children: ReactNode }) {
-  const reduced = useReducedMotion();
-  return (
-    <div className="rms-animated-list">
-      {Children.toArray(children).map((child, i) => (
-        <motion.div
-          key={isValidElement(child) ? (child.key ?? i) : i}
-          layout
-          initial={reduced ? false : { opacity: 0, y: 7 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduced ? 0 : 0.16 }}
-        >
-          {child}
-        </motion.div>
-      ))}
-    </div>
-  );
-}
 export function VisibilityField({
   value,
   onChange,
@@ -260,7 +245,19 @@ export function VisibilityField({
         label={t("공개 범위")}
         value={value ?? "private"}
         onChange={(v) => onChange(v as "private" | "shared")}
-        options={options}
+        options={options.map((option) => ({
+          value: option.value,
+          search: option.label,
+          label: (
+            <span className="visibility-option">
+              <Icon
+                name={option.value === "shared" ? "users" : "lock"}
+                size={14}
+              />
+              {option.label}
+            </span>
+          ),
+        }))}
       />
     ) : (
       // 누를 수 없는 표시라 테두리·바탕 없이 보조 글자로 둡니다(버튼처럼 보이지 않게).

@@ -21,7 +21,8 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { FileUploadRow } from "@/components/ui/file-upload";
 import { GlassSurface } from "@/components/ui/glass";
 import { Hint } from "@/components/ui/hint";
-import { Avatar, ListRow, Stepper } from "@/components/ui/patterns";
+import { Avatar } from "@/components/ui/avatar";
+import { ListRow, Stepper } from "@/components/ui/patterns";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Textarea } from "@/components/ui/textarea";
 import type { DocumentVersion } from "@/lib/domain";
@@ -138,7 +139,6 @@ export function UsedInList({
 
 const MEETING_STEPS = [
   { key: "prep", label: "준비" },
-  { key: "meet", label: "미팅" },
   { key: "record", label: "기록" },
   { key: "wrap", label: "정리" },
 ] as const;
@@ -168,7 +168,7 @@ export function MeetingRecordPage() {
             onValueChange={(next) => {
               const mode = next as "live" | "saved";
               setView(mode);
-              setStepIndex(mode === "live" ? 1 : 2);
+              setStepIndex(1);
             }}
             options={[
               { value: "live", label: "녹음 중" },
@@ -192,15 +192,15 @@ export function MeetingRecordPage() {
                     진행 중
                   </Badge>
                 ) : (
-                  <Badge tone="positive">기록 저장됨</Badge>
+                  <Badge>기록 저장됨</Badge>
                 )}
               </div>
               <p className="wp-sheet-meta">
                 <Icon name="calendar" size={14} />
                 <span>11월 28일 14:00 · 연구실 302호</span>
                 <span className="wp-people">
-                  <Avatar name="박교수" size={24} tone="neutral" />
-                  <Avatar name="김학생" size={24} />
+                  <Avatar name="박교수" size={24} />
+                  <Avatar me name="김학생" size={24} />
                 </span>
               </p>
             </div>
@@ -543,7 +543,7 @@ export function ReviewRequestPatternPage() {
                 </div>
                 <p className="wp-sheet-meta">
                   <span>받는 교수님</span>
-                  <Avatar name="박교수" size={24} tone="neutral" />
+                  <Avatar name="박교수" size={24} />
                   <span>박교수님 · professor@example.edu</span>
                 </p>
               </div>
@@ -560,14 +560,14 @@ export function ReviewRequestPatternPage() {
                 <span className="wp-recap-text">
                   비교 기준을 방법·참여 맥락·자료의 세부 수준 셋으로 정리
                 </span>
-                <Badge tone="positive">반영</Badge>
+                <Badge>반영</Badge>
               </li>
               <li>
                 <span className="wp-mono-tag">6-2</span>
                 <span className="wp-recap-text">
                   표 2-1 선행연구 출처 연도 12건 보완
                 </span>
-                <Badge tone="positive">반영</Badge>
+                <Badge>반영</Badge>
               </li>
               <li>
                 <span className="wp-mono-tag">6-3</span>
@@ -626,20 +626,14 @@ export function ReviewRequestPatternPage() {
                   <h3 className="wp-sheet-title">
                     항목 1 · 2장 선행연구 비교 기준
                   </h3>
-                  {savedDecision === "confirmed" ? (
-                    <Badge tone="positive" variant="outline">
-                      수정 내용 확인
-                    </Badge>
-                  ) : savedDecision === "changes_requested" ? (
-                    <Badge tone="cautionary" variant="outline">
-                      추가 수정 필요
-                    </Badge>
+                  {savedDecision === "changes_requested" ? (
+                    <strong style={{ color: "var(--state-revise)" }}>추가 수정 필요</strong>
                   ) : (
-                    <Badge tone="neutral">검토 전</Badge>
+                    <span>{savedDecision === "confirmed" ? "수정 내용 확인" : "검토 전"}</span>
                   )}
                 </div>
                 <p className="wp-sheet-meta">
-                  <Avatar name="김학생" size={24} />
+                  <Avatar me name="김학생" size={24} />
                   <span>김학생 · 11월 26일 요청 · 1차 검토</span>
                 </p>
               </div>
@@ -768,7 +762,7 @@ export function ReviewRequestPatternPage() {
             {
               route: "components/badge",
               title: "Badge",
-              description: "수정 내용 확인·추가 수정 필요 outline 배지",
+              description: "교수 결과와 학생 상태의 색 구분",
             },
             {
               route: "patterns/review-comments",
@@ -1549,7 +1543,7 @@ export function ReviewCommentsPage() {
               data-resolved={resolved1 || undefined}
             >
               <div className="wp-thread-head">
-                <Avatar name="박교수" size={24} tone="neutral" />
+                <Avatar name="박교수" size={24} />
                 <strong>박교수님</strong>
                 <span>14:18</span>
                 <span className="wp-pin-badge" aria-label="PDF 위치 핀 1">
@@ -1576,7 +1570,7 @@ export function ReviewCommentsPage() {
               {replies.map((reply) => (
                 <div key={reply.id} className="wp-thread-reply">
                   <div className="wp-thread-head">
-                    <Avatar name={reply.author} size={24} />
+                    <Avatar me name={reply.author} size={24} />
                     <strong>{reply.author}</strong>
                     <span>{reply.time}</span>
                   </div>
@@ -1632,7 +1626,7 @@ export function ReviewCommentsPage() {
               data-resolved={resolved2 || undefined}
             >
               <div className="wp-thread-head">
-                <Avatar name="박교수" size={24} tone="neutral" />
+                <Avatar name="박교수" size={24} />
                 <strong>박교수님</strong>
                 <span>14:25</span>
                 <span className="wp-pin-badge" aria-label="PDF 위치 핀 2">
@@ -1921,13 +1915,13 @@ export function ProfessorSuggestionPage() {
             [
               t("학생"),
               <div className="dsx-inline-row">
-                <Badge tone="positive">{t("반영함")}</Badge>
+                <Badge>{t("반영함")}</Badge>
                 <Badge tone="neutral">{t("반영 안 함")}</Badge>
               </div>,
             ],
             [
               t("교수"),
-              <Badge tone="positive">{t("반영함(학생 표시)")}</Badge>,
+              <Badge>{t("반영함(학생 표시)")}</Badge>,
             ],
           ]}
         />
@@ -2176,9 +2170,9 @@ const ASSISTANT_MODELS: ModelOption[] = [
     name: "Gemini 4 Neon",
     description: "원고 점검과 피드백 정리에 알맞아요.",
     efforts: [
-      { id: "low", label: "간단히", hint: "핵심만 빠르게 답해요." },
-      { id: "medium", label: "보통", hint: "근거를 정리해 균형 있게 답해요." },
-      { id: "high", label: "자세히", hint: "긴 원고와 비교 근거를 깊게 살피고 답해요." },
+      { id: "low", label: "Low", hint: "핵심만 빠르게 답해요." },
+      { id: "medium", label: "Medium", hint: "근거를 정리해 균형 있게 답해요." },
+      { id: "high", label: "High", hint: "긴 원고와 비교 근거를 깊게 살피고 답해요." },
     ],
     defaultEffort: "medium",
   },
@@ -2336,7 +2330,7 @@ export function AssistantInputPage() {
             {
               title: "추가 파일 첨부와 답변 깊이 조절",
               detail:
-                "필요한 PDF를 더 붙이고, 모델 선택기에서 답변 깊이(간단히·보통·자세히)를 조절해요.",
+                "필요한 PDF를 더 붙이고, 모델 선택기에서 답변 깊이(Low·Medium·High·xHigh)를 조절해요.",
             },
             {
               title: "전송·중지와 대기 줄 관리",

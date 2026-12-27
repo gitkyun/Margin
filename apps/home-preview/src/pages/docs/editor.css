@@ -1,30 +1,11 @@
 @layer margin {
   /* 글 편집(W2) 틀(IA v2 05 §3.1, §3.3) */
-  /* 종이는 본문 열 가운데에 둡니다(QA-50, patterns §2-2). 오른쪽 피드백 칸(48 + 8)만큼 왼쪽에도 같은 자리를
-     비워 두고, 서식 도구 줄은 종이와 같은 가로 자리에 맞춥니다. 아래 값은 판 폭에 따라 바뀝니다. */
+  /* 흰 판 자체가 종이입니다. 종이 안에 테두리 두른 종이를 또 두지 않아, 제목·도구 줄·본문의 왼쪽 끝이 한 줄에 섭니다.
+     글줄은 704(16px 글자로 44자)를 넘지 않고, 옆 창을 여닫아도 그 폭이 그대로입니다. 오른쪽 48은 할 일 표시 자리입니다. */
   .editor-page {
     container-type: inline-size;
-    --editor-aside: calc(200px + var(--spacing-32));
+    --editor-measure: calc(704px * var(--ui-scale, 1));
     --editor-gutter: calc(48px + var(--spacing-8));
-    --editor-gutter-start: var(--editor-gutter);
-  }
-  /* 정보 열을 펴 둔 동안은 오른쪽 칸이 넓어 왼쪽을 비우지 않습니다(예전 배치). */
-  .editor-page:has(.editor-info) {
-    --editor-gutter-start: 0px;
-  }
-  .editor-page > .editor-toolbar,
-  .editor-page > .editor-toolbar-2 {
-    --editor-side-space: max(
-      0px,
-      (
-          100% - var(--editor-aside) - 760px - var(--editor-gutter-start) -
-            var(--editor-gutter)
-        ) / 2
-    );
-    margin-inline-start: calc(
-      var(--editor-aside) + var(--editor-side-space) + var(--editor-gutter-start)
-    );
-    margin-inline-end: calc(var(--editor-side-space) + var(--editor-gutter));
   }
   /* 휴대폰 폭에서만: 열어 둔 탭 줄이 숨으므로 목록으로 돌아가는 줄을 둡니다. */
   .editor-back {
@@ -34,35 +15,33 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--spacing-16);
-    padding: var(--spacing-16) 0;
-    border-bottom: 1px solid var(--line);
+    gap: var(--spacing-24);
+    padding-block: var(--spacing-16) var(--spacing-8);
   }
   .editor-head-main {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--spacing-8);
+    gap: var(--spacing-4);
     min-width: 0;
   }
+  /* 종류 · 글자 수 · 저장 상태. 읽기만 하는 한 줄이라 누를 것을 섞지 않습니다. */
   .editor-head-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-8);
-    min-height: 32px;
+    column-gap: var(--spacing-6);
+    min-height: var(--typography-label2-lineHeight);
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    font-variant-numeric: tabular-nums;
   }
-  .editor-type-badge {
-    padding-inline-end: var(--spacing-8);
-    border-inline-end: 1px solid var(--line-strong);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 600;
-    white-space: nowrap;
+  .editor-head-meta > span + span::before {
+    content: "·";
+    margin-inline-end: var(--spacing-6);
+    color: var(--text-tertiary);
   }
   .editor-save {
     display: inline-flex;
@@ -84,6 +63,10 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-8);
+  }
+  /* ⋯의 점이 본문 오른쪽 끝선에 서도록 단추의 빈 여백만큼 밖으로 냅니다(미팅 기록 머리와 같음). */
+  .editor-head-actions > :last-child {
+    margin-inline-end: calc(-1 * var(--spacing-6));
   }
   /* ⋯ 버튼과 목차 팝오버의 기준 자리. 안의 .editor-outline-trigger는 크기 없는 표시예요. */
   .editor-more {
@@ -110,27 +93,30 @@
   /* 목차 + 본문·여백(05 §3.1) */
   .editor-body {
     display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-columns: calc(184px * var(--ui-scale, 1)) minmax(0, 1fr);
     align-items: start;
-    gap: var(--spacing-32);
-    padding-top: var(--spacing-16);
+    gap: var(--spacing-24);
   }
   .editor-outline {
     position: sticky;
     top: 76px;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-6);
+    gap: var(--spacing-4);
     min-width: 0;
     max-height: calc(100dvh - 96px);
+    /* 목차 글자가 제목·도구 줄과 같은 왼쪽 끝에서 시작하도록 줄 안쪽 여백만큼 당깁니다. */
+    margin-inline-start: calc(-1 * var(--spacing-8));
+    padding-top: var(--spacing-24);
     overflow-y: auto;
   }
   .editor-outline h2 {
-    margin: 0 0 0 var(--spacing-8);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
+    margin: 0 0 var(--spacing-4) var(--spacing-8);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
     font-weight: 600;
-    letter-spacing: var(--typography-caption1-letterSpacing);
+    letter-spacing: var(--typography-label2-letterSpacing);
   }
   .editor-outline-list {
     display: flex;
@@ -198,14 +184,9 @@
     align-items: flex-start;
     gap: var(--spacing-8);
     width: 100%;
-    max-width: calc(760px + var(--editor-gutter-start) + var(--editor-gutter));
+    max-width: calc(var(--editor-measure) + var(--editor-gutter));
     min-width: 0;
     margin: 0 auto;
-    padding-inline-start: var(--editor-gutter-start);
-  }
-  .editor-sheet .writing-paper {
-    flex: 1;
-    margin: 0;
   }
   .editor-gutter {
     position: relative;
@@ -221,21 +202,26 @@
     gap: var(--spacing-6);
     width: 48px;
   }
+  /* 할 일과 피드백 번호를 옅은 쪽지 하나로 묶어, 그 문단에 붙은 것임을 보여 줍니다. */
   .editor-gutter-task {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--spacing-2);
+    gap: var(--spacing-4);
+    width: 100%;
+    padding: var(--spacing-4) 0 var(--spacing-4) var(--spacing-6);
+    border-radius: var(--radius-8);
+    background: var(--semantic-surface-neutral-secondary);
   }
   .editor-gutter-row {
     display: inline-flex;
     align-items: center;
-    gap: var(--spacing-4);
+    gap: 0px;
   }
   .editor-gutter-open {
     display: grid;
     place-items: center;
-    width: 24px;
+    width: 22px;
     height: 24px;
     padding: 0;
     border: 0;
@@ -274,13 +260,30 @@
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
-  /* 도구 줄 2(05 §3.5·§3.6): 있을 때만 */
+  /* 도구 줄 2(05 §3.6): 수정 제안이 있을 때만 */
   .editor-toolbar-2 {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-8);
-    margin-top: var(--spacing-6);
+    padding-top: var(--spacing-8);
+  }
+  .editor-feedback-ring {
+    display: inline-flex;
+  }
+  /* 버전 메뉴 줄: 버전 번호가 먼저, 날짜와 만든 사람은 옅게 */
+  .editor-version-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-12);
+  }
+  .editor-version-row > strong {
+    flex: none;
+    font-weight: 600;
+  }
+  .editor-version-row > span {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
   }
   .editor-feedback-popover {
     z-index: calc(var(--z-sheet) + 1);
@@ -339,15 +342,6 @@
   .editor-feedback-popover small[data-handled] {
     color: var(--text-secondary);
   }
-  .editor-feedback-note {
-    margin: 0 0 var(--spacing-6);
-    padding: var(--spacing-4) var(--spacing-8);
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-    word-break: keep-all;
-  }
   @container (max-width: 799px) {
     .editor-head {
       flex-direction: column;
@@ -364,10 +358,9 @@
     }
   }
   .editor-body .writing-paper {
-    border-radius: var(--radius-4);
     width: 100%;
     min-width: 0;
-    padding: 40px clamp(24px, 4vw, 64px) 72px;
+    padding: var(--spacing-32) 0 var(--spacing-80);
   }
   /* 비교 보기(05 §3.7): 본문 자리를 대신하고, 숨긴 편집기는 그대로 둡니다. */
   .editor-sheet[hidden] {
@@ -376,20 +369,31 @@
   .compare-view {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-12);
+    gap: var(--spacing-20);
     width: 100%;
-    max-width: calc(760px + 56px);
     min-width: 0;
-    margin: 0 auto;
+    padding-block: var(--spacing-16) var(--spacing-40);
+  }
+  /* 머리는 위의 글 머리와 같은 폭으로 놓아 [비교 닫기]가 ⋯와 같은 오른쪽 끝에 섭니다. 글은 편집할 때와 같은 글줄에 둡니다. */
+  .compare-view > :not(.compare-view-head) {
+    width: 100%;
+    max-width: calc(var(--editor-measure) + var(--editor-gutter));
+    margin-inline: auto;
   }
   .compare-view-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-12);
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-12) var(--spacing-24);
+  }
+  .compare-view-title {
+    display: grid;
+    flex: 1 1 18rem;
+    gap: var(--spacing-4);
+    min-width: 0;
   }
   .compare-view-head h2 {
-    flex: 1 1 auto;
     margin: 0;
     color: var(--text);
     font-size: var(--typography-headline2-fontSize);
@@ -398,19 +402,42 @@
   }
   .compare-view-actions {
     display: flex;
+    flex: none;
+    align-items: center;
     gap: var(--spacing-8);
+  }
+  /* X 그림의 오른쪽 끝을 위의 ⋯, 탭 줄의 끝과 맞춥니다. */
+  .compare-view-actions > :last-child {
+    margin-inline-end: calc(-1 * var(--spacing-6));
+  }
+  /* 고친 글도 편집 화면처럼 종이 위에 바로 놓습니다. 상자를 두르거나 안에서 따로 넘기지 않습니다. */
+  .compare-view .text-comparison {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .compare-view .diff-legend {
+    padding: 0 0 var(--spacing-12);
+    border-bottom: 0;
+    background: none;
+  }
+  .compare-view .diff-content {
+    max-width: var(--editor-measure);
+    max-height: none;
+    padding: 0;
+    overflow: visible;
   }
   .compare-view-note {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
     word-break: keep-all;
   }
   /* 정보 보기(05 §3.8): 여백 자리의 300px 열 */
   .editor-sheet:has(.editor-info) {
-    max-width: calc(760px + 316px);
+    max-width: calc(var(--editor-measure) + 316px);
   }
   .editor-info {
     position: sticky;
@@ -672,14 +699,13 @@
   .compare-view-meta {
     display: grid;
     gap: var(--spacing-8);
-    margin: 0 0 var(--spacing-16);
+    margin: 0;
     padding: var(--spacing-12) var(--spacing-16);
-    border: 1px solid var(--line);
     border-radius: var(--radius-12);
     background: var(--surface-muted);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-    line-height: var(--typography-caption1-lineHeight);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
   }
   .compare-view-meta > div {
     display: flex;
@@ -698,18 +724,9 @@
     color: var(--text);
     word-break: keep-all;
   }
-  .editor-status {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-6);
-    margin: var(--spacing-12) 0 0;
-    color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
   @media (max-width: 767px) {
     .editor-body .writing-paper {
-      padding: var(--spacing-24) var(--spacing-16) 64px;
+      padding: var(--spacing-16) 0 var(--spacing-64);
     }
   }
   @media (max-width: 639px) {
@@ -718,15 +735,15 @@
     }
   }
   /*
-   * 옆 창을 열어도 종이(760) 폭을 지켜 글줄과 커서가 다시 나뉘지 않게 합니다(12-13, W1).
-   * 판이 목차 232 + 왼쪽 맞춤 56 + 종이 760 + 오른쪽 칸 56 = 1104보다 좁아질 때 종이를 줄이기 전에 목차 열을 먼저
-   * 머리의 [목차] 팝오버로 접습니다(05 §3.1, 예전 경곗값 864). 1440 화면에서 옆 창 304를 열면 판은 약 1000이에요.
+   * 옆 창을 열어도 글줄 폭(704)을 지켜 줄과 커서가 다시 나뉘지 않게 합니다(12-13, W1).
+   * 판이 목차 184 + 24 + 글줄 704 + 오른쪽 칸 56 = 968보다 좁아지면 글줄을 줄이기 전에 목차 열을 먼저
+   * ⋯의 [목차] 팝오버로 접고, 본문을 제목과 같은 왼쪽 끝에 붙입니다. 1440 화면에서 옆 창 304를 열면 판은 약 978이라 목차가 남습니다.
    * 같은 특이도 규칙보다 뒤에 둡니다.
    */
-  @container (width < 1104px) {
-    .editor-page > .editor-toolbar,
-    .editor-page > .editor-toolbar-2 {
-      --editor-aside: 0px;
+  @container (width < 968px) {
+    .editor-sheet,
+    .compare-view > :not(.compare-view-head) {
+      margin-inline: 0;
     }
     .editor-sheet:has(.editor-info) {
       flex-direction: column;
@@ -747,30 +764,19 @@
       display: inline-flex;
     }
   }
-  /* 그래도 좁으면(종이 760 + 양쪽 칸 112 미만) 왼쪽 맞춤 여백을 먼저 걷어 종이 폭을 지킵니다. */
-  @container (width < 872px) {
-    .editor-sheet,
-    .editor-page > .editor-toolbar,
-    .editor-page > .editor-toolbar-2 {
-      --editor-gutter-start: 0px;
-    }
-  }
   @container (max-width: 639px) {
-    /* 서식 도구 줄은 가로로 넘겨 보므로 휴대폰 폭에서는 본문 폭을 다 씁니다(예전 배치). */
-    .editor-page > .editor-toolbar,
-    .editor-page > .editor-toolbar-2 {
-      --editor-gutter: 0px;
-    }
     .editor-head {
       flex-wrap: wrap;
     }
   }
   /* 휴대폰(768px 미만)에서는 글이 읽기 전용이라 머리 도구가 ⋯(버전이 있으면 버전까지)뿐이에요.
-     ⋯가 혼자 한 줄을 차지하지 않게 제목 줄 오른쪽에 두고, 고칠 할 일 표시가 없으면
+     ⋯는 제목 줄 오른쪽 끝에, 공개 범위와 버전은 저장 시각 아래 한 줄에 두고, 고칠 할 일 표시가 없으면
      여백 칸(48 + 8)을 걷어 종이가 폭을 다 써요(시안 A 휴대폰 편집기). */
   @media (max-width: 767px) {
     .editor-head {
-      flex-flow: row nowrap;
+      position: relative;
+      flex-flow: column nowrap;
+      align-items: stretch;
       gap: var(--spacing-8);
       padding-block: var(--spacing-12);
     }
@@ -780,11 +786,18 @@
     }
     .editor-head-main {
       width: auto;
-      flex: 1;
+      flex: none;
+      padding-inline-end: var(--spacing-40);
     }
     .editor-head-actions {
       flex: none;
-      justify-content: flex-end;
+      justify-content: flex-start;
+      margin-inline-start: calc(-1 * var(--spacing-8));
+    }
+    .editor-head-actions > .editor-more {
+      position: absolute;
+      inset-block-start: var(--spacing-12);
+      inset-inline-end: calc(-1 * var(--spacing-8));
     }
     .editor-gutter:empty {
       display: none;

@@ -10,6 +10,12 @@
     line-height: var(--typography-label2-lineHeight);
     white-space: nowrap;
   }
+  .visibility-option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    white-space: nowrap;
+  }
   /* RMS: floating navigation, quiet reading surfaces, restrained glass. */
   :root {
     scroll-behavior: smooth;
@@ -107,7 +113,10 @@
   .auth-panel h2 {
     font-size: var(--typography-title2-fontSize);
     letter-spacing: var(--typography-title2-letterSpacing);
+    line-height: var(--typography-title2-lineHeight);
+    font-weight: 700;
     margin-bottom: 10px;
+    word-break: keep-all;
   }
   .auth-panel > p {
     font-size: var(--typography-body2-fontSize);
@@ -300,9 +309,35 @@
     font-weight: 600;
     margin-left: 5px;
   }
+  /* 가입을 마친 뒤: 체크 · 제목 · 한 줄 · 단추를 가운데 한 줄로 */
+  .signup-finish {
+    text-align: center;
+  }
   .signup-finish > svg {
+    display: block;
     color: var(--success-text);
-    margin: 10px 0 25px;
+    margin: 10px auto var(--spacing-16);
+  }
+  .auth-privacy {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--spacing-8);
+    margin: var(--spacing-24) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .auth-privacy > svg {
+    flex: none;
+    margin-top: 1px;
+  }
+  @media (max-width: 767px) {
+    .auth-privacy {
+      justify-content: flex-start;
+      text-align: start;
+    }
   }
   .signup-finish > p {
     font-size: var(--typography-body2-fontSize);
@@ -409,10 +444,6 @@
     background: color-mix(in srgb, var(--surface) 65%, transparent);
     color: var(--text);
   }
-  .avatar {
-    background: var(--surface-muted);
-    color: var(--text-secondary);
-  }
   .sidebar-usage progress {
     width: 100%;
     height: 4px;
@@ -466,115 +497,6 @@
     box-shadow: none;
     border-radius: var(--radius-12);
   }
-  /* 설정·계정 설정
-     틀: 화면 루트는 main 안쪽 폭을 그대로 쓰고(최대 폭·가운데 정렬 없음), 머리는 PageHeader.
-     992 이상은 왼쪽 메뉴 200 + 내용, 991 이하는 메뉴가 위(한 줄 가로 스크롤).
-     읽는 열(.settings-body)만 최대 720px 왼쪽 정렬입니다.
-     다른 CSS 파일의 같은 이름 규칙보다 우선하도록 .settings-page를 앞에 붙여 씁니다. */
-  .settings-layout {
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
-    align-items: start;
-    gap: var(--spacing-40);
-  }
-  .settings-layout > nav {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
-    min-width: 0;
-  }
-  .settings-layout > nav button {
-    display: flex;
-    flex: none;
-    gap: var(--spacing-8);
-    align-items: center;
-    text-align: left;
-    border: 0;
-    border-radius: var(--radius-8);
-    background: none;
-    min-height: 40px;
-    padding: var(--spacing-8) var(--spacing-12);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    overflow-wrap: anywhere;
-  }
-  .settings-layout > nav button > svg {
-    flex: none;
-  }
-  .settings-layout > nav button[aria-current] {
-    background: var(--selected-fill);
-    color: var(--semantic-foreground-brand-primary);
-  }
-  .settings-body {
-    max-width: 720px;
-    min-width: 0;
-  }
-  /* 구역 ↔ 구역 24 */
-  .settings-page .settings-body > * + * {
-    margin-top: var(--spacing-24);
-  }
-  /* 구역 안: 제목 ↔ 설명 8, 제목 ↔ 내용 12, 그 밖의 묶음 사이 16 */
-  .settings-page .settings-section > * {
-    margin-block: 0;
-  }
-  .settings-page .settings-section > * + * {
-    margin-top: var(--spacing-16);
-  }
-  .settings-page .settings-section > h2 + * {
-    margin-top: var(--spacing-12);
-  }
-  .settings-page .settings-section > h2 + p {
-    margin-top: var(--spacing-8);
-  }
-  .settings-section h2 {
-    font-size: var(--typography-headline1-fontSize);
-    line-height: var(--typography-headline1-lineHeight);
-    font-weight: 600;
-    letter-spacing: var(--typography-headline1-letterSpacing);
-  }
-  .settings-section > p {
-    font-size: var(--typography-body2-fontSize);
-    color: var(--text-secondary);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  /* 입력 묶음 ↔ 입력 묶음 20. 폼 안 자식의 위아래 여백은 간격 하나로만 정합니다. */
-  .settings-section form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-20);
-  }
-  .settings-page .settings-section form > * {
-    margin-block: 0;
-  }
-  /* 입력 ↔ 그 아래 도움말 6 (묶음 간격 20에서 줄입니다) */
-  .settings-page .settings-section form > .field + .settings-note {
-    margin-top: calc(var(--spacing-6) - var(--spacing-20));
-  }
-  /* 저장 버튼 줄: 마지막 입력 아래 24(간격 20 + 4), 왼쪽 정렬, 선 없음 */
-  .settings-page .settings-section form > .bottom-actions,
-  .settings-page .settings-section form > .settings-form-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: var(--spacing-8);
-    margin-top: var(--spacing-4);
-    padding-top: 0;
-    border-top: 0;
-  }
-  .settings-page .settings-section > .bottom-actions {
-    justify-content: flex-start;
-    gap: var(--spacing-8);
-    margin-top: var(--spacing-24);
-    padding-top: 0;
-    border-top: 0;
-  }
-  /* 꺼진 버튼의 이유 한 줄은 버튼 줄 바로 아래(8)에 붙입니다. */
-  .settings-page .settings-section form > .disabled-reason {
-    margin-top: calc(var(--spacing-8) - var(--spacing-20));
-  }
   /* 초대 링크 복사 버튼과 그 옆 안내 한 줄. 좁으면 안내가 아래로 내려갑니다. */
   .invite-hint {
     display: flex;
@@ -593,137 +515,6 @@
   .invite-hint > span {
     flex: 1 1 240px;
     min-width: 0;
-  }
-  .settings-form-actions {
-    display: flex;
-    justify-content: flex-start;
-    gap: var(--spacing-8);
-  }
-  .profile-heading {
-    display: flex;
-    gap: var(--spacing-16);
-    align-items: center;
-  }
-  .profile-heading > div {
-    min-width: 0;
-  }
-  .profile-avatar {
-    flex: none;
-    height: calc(58px * var(--ui-scale));
-    width: calc(58px * var(--ui-scale));
-    font-size: var(--typography-heading1-fontSize);
-    letter-spacing: var(--typography-heading1-letterSpacing);
-  }
-  .profile-heading p {
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    overflow-wrap: anywhere;
-  }
-  /* 프로필 아래 작은 구역(비밀번호 변경, 안내): 선 위아래 24 */
-  .settings-page .settings-section > .password-settings,
-  .settings-page .settings-section > .settings-security {
-    margin-top: var(--spacing-24);
-    padding-top: var(--spacing-24);
-    border-top: 1px solid var(--line);
-  }
-  .settings-page .password-settings > p {
-    margin: 0 0 var(--spacing-16);
-  }
-  .settings-page .password-settings form {
-    gap: var(--spacing-20);
-    max-width: none;
-  }
-  .settings-security {
-    display: flex;
-    gap: var(--spacing-12);
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .settings-security svg {
-    flex-shrink: 0;
-    margin-top: var(--spacing-2);
-  }
-  .settings-security strong {
-    color: var(--text);
-    font-weight: 600;
-  }
-  .settings-security p {
-    margin: 0;
-    min-width: 0;
-  }
-  .settings-list > div {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--spacing-20);
-    font-size: var(--typography-label2-fontSize);
-    letter-spacing: var(--typography-label2-letterSpacing);
-  }
-  .settings-list span {
-    color: var(--text-secondary);
-  }
-  .settings-list strong {
-    font-weight: 500;
-  }
-  /* 묶음 행(요약 목록·스위치 목록·구성원): 목록 행 위아래 16 */
-  .settings-page .settings-list > div,
-  .settings-page .preferences-list > label,
-  .settings-page .member-row {
-    gap: var(--spacing-12);
-    padding: var(--spacing-16);
-  }
-  .settings-page .settings-list > div > span,
-  .settings-page .preferences-list > label > span {
-    min-width: 0;
-  }
-  .settings-page .settings-list > div > strong {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  /* 구성원 행: 이름·이메일은 줄바꿈, 배지·버튼은 줄어들지 않습니다. */
-  .settings-page .member-row strong,
-  .settings-page .member-row small {
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-  .settings-page .member-row small {
-    margin-top: var(--spacing-4);
-  }
-  .settings-page .member-row > :not(div) {
-    flex: none;
-  }
-  /* 앞 아바타는 위 정렬(이름이 여러 줄이 되어도 첫 줄 옆에 둡니다). */
-  .settings-page .member-row > .avatar {
-    align-self: flex-start;
-  }
-  /* 보관·삭제 카드: 카드 ↔ 카드 24 */
-  .settings-page .lifecycle-block + .lifecycle-block {
-    margin-top: var(--spacing-24);
-  }
-  .settings-page .project-invite-row {
-    padding: var(--spacing-16) 0;
-  }
-  .settings-page .project-invite-actions {
-    flex: none;
-    gap: var(--spacing-8);
-  }
-  .settings-note {
-    margin-top: var(--spacing-16);
-    font-size: var(--typography-body2-fontSize);
-    color: var(--text-secondary);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  /* 도움말 안에 뜨는 오류는 한 줄을 차지하고 도움말과 8 띄웁니다. */
-  .settings-page .settings-note > .form-error {
-    display: block;
-    margin: 0 0 var(--spacing-8);
-  }
-  .settings-page .inline-notice {
-    padding: var(--spacing-12) var(--spacing-16);
   }
   .conversation {
     border: 1px solid var(--line);
@@ -766,26 +557,6 @@
     .auth-story h1 {
       font-size: var(--typography-title1-fontSize);
       letter-spacing: var(--typography-title1-letterSpacing);
-    }
-    /* 설정 메뉴가 내용 위로 올라갑니다: 한 줄, 넘치면 그 줄만 가로 스크롤.
-       위아래 안쪽 여백은 초점 테두리가 잘리지 않게 두고 같은 만큼 바깥에서 뺍니다. */
-    .settings-layout {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--spacing-24);
-    }
-    .settings-page .settings-layout > nav {
-      flex-direction: row;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin: calc(var(--spacing-6) * -1) calc(var(--spacing-4) * -1);
-      padding: var(--spacing-6) var(--spacing-4);
-      scroll-padding-inline: var(--spacing-4);
-    }
-    .settings-page .settings-layout > nav button {
-      white-space: nowrap;
-    }
-    .settings-page .settings-layout > nav::-webkit-scrollbar {
-      display: none;
     }
   }
   @media (max-width: 767px) {
@@ -871,20 +642,6 @@
       line-height: var(--typography-label2-lineHeight);
       letter-spacing: var(--typography-label2-letterSpacing);
     }
-    /* 구성원 행: 버튼은 이름 아랫줄로 내려갑니다. */
-    .settings-page .member-row {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      align-items: center;
-    }
-    .settings-page .member-row > [data-slot="button"] {
-      grid-column: 2 / -1;
-      justify-self: start;
-    }
-    /* 설명 아래로 내려간 버튼: 글과 16(줄 간격 8 + 8) 띄웁니다. */
-    .settings-page .lifecycle-block > [data-slot="button"] {
-      margin-top: var(--spacing-8);
-    }
     .public-article {
       margin: 45px auto 70px;
     }
@@ -943,9 +700,6 @@
     }
   }
 
-  .floating-workspace .home-next {
-    background-image: none;
-  }
 
   .archived-banner {
     display: flex;

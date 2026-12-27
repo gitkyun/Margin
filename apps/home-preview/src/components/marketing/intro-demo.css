@@ -27,7 +27,7 @@
     scroll-margin-top: 104px;
   }
   .lp-demo-tabs button[aria-selected="true"] {
-    background: var(--surface);
+    background: var(--segment-selected-fill);
     color: var(--brand);
     box-shadow: var(--semantic-elevation-shadow-normal-xsmall);
   }

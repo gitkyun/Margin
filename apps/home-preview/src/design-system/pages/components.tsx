@@ -1091,8 +1091,7 @@ export function TabsPage() {
   size="medium"
   options={[
     { value: "prep", label: "준비" },
-    { value: "meet", label: "미팅" },
-    { value: "record", label: "기록", count: 2 },
+    { value: "record", label: "기록" },
     { value: "wrap", label: "정리" },
   ]}
 />`}
@@ -1105,8 +1104,7 @@ export function TabsPage() {
             size="medium"
             options={[
               { value: "prep", label: "준비" },
-              { value: "meet", label: "미팅" },
-              { value: "record", label: "기록", count: 2 },
+              { value: "record", label: "기록" },
               { value: "wrap", label: "정리" },
             ]}
           />
@@ -1128,8 +1126,7 @@ export function TabsPage() {
                 size="medium"
                 options={[
                   { value: "prep", label: "준비" },
-                  { value: "meet", label: "미팅" },
-                  { value: "record", label: "기록", count: 2 },
+                  { value: "record", label: "기록" },
                   { value: "wrap", label: "정리" },
                 ]}
               />
@@ -1209,8 +1206,7 @@ export function TabsPage() {
                   onChange={setSizeTab}
                   options={[
                     { value: "prep", label: "준비" },
-                    { value: "meet", label: "미팅" },
-                    { value: "record", label: "기록", count: 2 },
+                    { value: "record", label: "기록" },
                   ]}
                 />
               ),
@@ -1225,8 +1221,7 @@ export function TabsPage() {
                   onChange={setSizeTab}
                   options={[
                     { value: "prep", label: "준비" },
-                    { value: "meet", label: "미팅" },
-                    { value: "record", label: "기록", count: 2 },
+                    { value: "record", label: "기록" },
                   ]}
                 />
               ),
@@ -1312,12 +1307,11 @@ export function TabsPage() {
             <div className="dsx-full-w">
               <Tabs
                 label="미팅 구역"
-                value="meet"
+                value="record"
                 onChange={() => {}}
                 options={[
                   { value: "prep", label: "준비" },
-                  { value: "meet", label: "미팅" },
-                  { value: "record", label: "기록", count: 2 },
+                  { value: "record", label: "기록" },
                   { value: "wrap", label: "정리" },
                 ]}
               />
@@ -1400,9 +1394,9 @@ export function BadgePage() {
   const tones = ["neutral", "active", "positive", "cautionary", "negative"] as const;
   const toneLabels: Record<(typeof tones)[number], { text: string; detail: string }> = {
     neutral: { text: "카톡 피드백", detail: "출처 · 시작 전" },
-    active: { text: "진행 중", detail: "지금 · 새 소식" },
-    positive: { text: "반영 완료", detail: "완료 · 확정" },
-    cautionary: { text: "오늘 마감", detail: "기한 · 보류" },
+    active: { text: "오늘", detail: "오늘 · 다음 · 새 소식" },
+    positive: { text: "연결됨", detail: "잘 된 결과 한 번" },
+    cautionary: { text: "미확정", detail: "다시 확인해야 하는 전사" },
     negative: { text: "2일 지남", detail: "지남 · 오류" },
   };
 
@@ -1410,22 +1404,22 @@ export function BadgePage() {
     <DocPage
       eyebrow="컴포넌트 · 표시"
       title="Badge"
-      description="기한, 반영 여부, 교수님 검토 의견 같은 상태를 짧게 알리는 표시예요. 색은 역할마다 뜻이 정해져 있고, 흐르는 빛(live)은 지금 실행 중인 단 하나에만 써요."
+      description="기한, 반영 여부, 전사 결과 같은 상태를 짧게 알리는 표시예요. 색은 역할마다 뜻이 정해져 있고, 흐르는 빛(live)은 지금 실행 중인 단 하나에만 써요."
     >
       <Preview
         scale={1.25}
         minHeight={280}
         code={`<Badge tone="negative" live size="md">녹음 중 12:04</Badge>
-<Badge tone="cautionary" size="md">오늘 마감</Badge>
-<Badge tone="positive" variant="outline" size="md" icon={<Icon name="check" size={14} />}>
-  수정 내용 확인
+<Badge tone="active" size="md">오늘 마감</Badge>
+<Badge variant="outline" size="md" icon={<Icon name="check" size={14} />}>
+  연결됨
 </Badge>`}
       >
         <div className="dsx-inline-row is-md is-center">
           <Badge tone="negative" live size="md">녹음 중 12:04</Badge>
-          <Badge tone="cautionary" size="md">오늘 마감</Badge>
-          <Badge tone="positive" variant="outline" size="md" icon={<Icon name="check" size={14} />}>
-            수정 내용 확인
+          <Badge tone="active" size="md">오늘 마감</Badge>
+          <Badge variant="outline" size="md" icon={<Icon name="check" size={14} />}>
+            연결됨
           </Badge>
         </div>
       </Preview>
@@ -1438,16 +1432,16 @@ export function BadgePage() {
           figure={
             <div className="dsx-anatomy-diagram">
               <PinRail pins={[1, 2]} align="around" />
-              <Badge tone="positive" variant="outline" size="md" icon={<Icon name="check" size={14} />}>
-                수정 내용 확인
+              <Badge variant="outline" size="md" icon={<Icon name="check" size={14} />}>
+                연결됨
               </Badge>
               <PinRail pins={[3]} position="bottom" align="center" />
             </div>
           }
           parts={[
-            "앞 표시(dot 또는 icon — 진행 중 점이나 교수 확인 체크처럼 뜻을 보탤 때 넣어요)",
-            "상태 이름(children — ‘오늘 마감’, ‘수정 내용 확인’처럼 짧은 상태 문구)",
-            "바탕·테두리(variant와 tone에 따라 학생 상태와 교수 결과를 모양으로 구분해요)",
+            "앞 표시(dot 또는 icon — 진행 중 점이나 연결 확인 체크처럼 뜻을 보탤 때 넣어요)",
+            "상태 이름(children — ‘오늘 마감’, ‘연결됨’처럼 짧은 상태 문구)",
+            "바탕·테두리(variant와 tone에 따라 강조하는 정도가 달라져요)",
           ]}
         />
       </DocSection>
@@ -1468,20 +1462,20 @@ export function BadgePage() {
 
         <PropertyBlock
           title="변형 (variant) · 실시간 (live)"
-          description="학생 작업 상태는 soft, 교수 결과는 outline + 아이콘, 숫자 강조는 solid, 실시간 진행 하나만 live를 써요."
+          description="학생 작업 상태는 soft, 테두리 표시는 outline, 숫자 강조는 solid, 실시간 진행 하나만 live를 써요."
           code={`<Badge tone="active">진행 중</Badge>
 <Badge tone="active" variant="solid">3</Badge>
-<Badge tone="positive" variant="outline" icon={<Icon name="check" size={14} />}>수정 내용 확인</Badge>
+<Badge variant="outline" icon={<Icon name="check" size={14} />}>연결됨</Badge>
 <Badge tone="active" live>정리하는 중</Badge>`}
           items={[
             { label: "soft (기본)", detail: "학생 상태", node: <Badge tone="active">진행 중</Badge> },
             { label: "solid", detail: "개수 · 강한 강조", node: <Badge tone="active" variant="solid">3</Badge> },
             {
               label: "outline",
-              detail: "교수님 검토 의견",
+              detail: "연결 상태",
               node: (
-                <Badge tone="positive" variant="outline" icon={<Icon name="check" size={14} />}>
-                  수정 내용 확인
+                <Badge variant="outline" icon={<Icon name="check" size={14} />}>
+                  연결됨
                 </Badge>
               ),
             },
@@ -1505,14 +1499,14 @@ export function BadgePage() {
           title="크기 (size) · 앞 표시 (dot · icon)"
           description="목록 행 안은 sm(기본), 제목 옆이나 요약 머리에는 md를 써요. dot과 icon을 함께 넣을 수도 있어요."
           items={[
-            { label: "sm (기본)", node: <Badge tone="cautionary" size="sm">오늘</Badge> },
-            { label: "md", node: <Badge tone="cautionary" size="md">오늘</Badge> },
+            { label: "sm (기본)", node: <Badge tone="active" size="sm">오늘</Badge> },
+            { label: "md", node: <Badge tone="active" size="md">오늘</Badge> },
             { label: "dot", node: <Badge tone="active" dot>미팅 진행 중</Badge> },
             {
               label: "icon",
               node: (
                 <Badge tone="negative" variant="outline" icon={<Icon name="warning" size={14} />}>
-                  추가 수정 필요
+                  업로드 실패
                 </Badge>
               ),
             },
@@ -1545,13 +1539,9 @@ export function BadgePage() {
             },
             {
               level: "중간 (교수 결과)",
-              variant: (
-                <>
-                  <code>variant="outline"</code> + <code>icon</code>
-                </>
-              ),
+              variant: <code>.response-status</code>,
               count: "항목당 1개",
-              usage: "‘수정 내용 확인’·‘추가 수정 필요’처럼 학생 상태와 구분할 때",
+              usage: "교수 결과는 글자로만 적고 ‘추가 수정 필요’는 브랜드 파랑(--state-revise)으로 알려요.",
             },
             {
               level: "기본 (판단 상태)",
@@ -1581,7 +1571,7 @@ export function BadgePage() {
           doContent={
             <span className="dsx-inline-row is-tight">
               <Badge>카톡 피드백</Badge>
-              <Badge tone="cautionary">오늘 마감</Badge>
+              <Badge tone="active">오늘 마감</Badge>
             </span>
           }
           doText="출처는 중립(neutral)으로 두고, 판단이 필요한 기한에만 색을 써요."
@@ -1598,7 +1588,7 @@ export function BadgePage() {
           doContent={
             <span className="dsx-inline-row is-tight">
               <Badge tone="negative" live>녹음 중 12:04</Badge>
-              <Badge tone="cautionary">오늘</Badge>
+              <Badge tone="active">오늘</Badge>
             </span>
           }
           doText="흐르는 빛(live)은 지금 진행 중인 작업 하나에만 남겨요."
@@ -1618,7 +1608,7 @@ export function BadgePage() {
           head={["항목", "처리"]}
           rows={[
             ["읽기 전용", "배지는 누르는 부품이 아니에요. 켜고 끄는 필터는 Chip을, 실행 동작은 Button을 써요."],
-            ["색 외 보조 신호", "앞 점은 aria-hidden으로 숨기고, ‘오늘 마감’·‘추가 수정 필요’처럼 글자로 뜻을 함께 적어요."],
+            ["색 외 보조 신호", "앞 점은 aria-hidden으로 숨기고, ‘오늘 마감’·‘미확정’처럼 글자로 뜻을 함께 적어요."],
             ["숫자·움직임", "tabular-nums로 녹음 시간 폭이 흔들리지 않게 유지하고, 동작 줄이기에서는 live 애니메이션을 멈춰요."],
           ]}
         />
@@ -2457,7 +2447,7 @@ export function AccordionPage() {
     {
       value: "a",
       title: "교수님도 가입해야 하나요?",
-      content: "아니요. 학생이 보낸 링크로 원고와 지난번 말씀 되짚기를 바로 읽고 답할 수 있어요.",
+      content: "네. 학생이 보낸 링크를 열고 가입하거나 로그인하면, 원고와 지난번 말씀을 바로 읽고 답할 수 있어요.",
     },
     {
       value: "b",
@@ -2717,7 +2707,7 @@ export function DialogPage() {
       <Preview
         minHeight={360}
         code={`<Dialog open={open} onOpenChange={setOpen}>
-  <DialogContent>
+  <DialogContent showCloseButton={false}>
     <DialogHeader>
       <DialogTitle>교수님께 보내기</DialogTitle>
       <DialogDescription>2장 초안과 질문 하나를 검토 요청으로 보내요.</DialogDescription>
@@ -2729,7 +2719,7 @@ export function DialogPage() {
     </DialogBody>
     <DialogFooter caption="보낸 설명과 원고 버전이 함께 저장돼요.">
       <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>
-      <Button>메일로 보내기</Button>
+      <Button>링크 만들기</Button>
     </DialogFooter>
   </DialogContent>
 </Dialog>`}
@@ -2741,9 +2731,6 @@ export function DialogPage() {
                 <h3>교수님께 보내기</h3>
                 <p>2장 초안과 질문 하나를 검토 요청으로 보내요.</p>
               </div>
-              <Button variant="ghost" size="icon-sm" aria-label="예시 닫기" onClick={() => setOpenSend(true)}>
-                <Icon name="close" size={16} />
-              </Button>
             </div>
             <Field label="한마디">
               <Textarea
@@ -2756,7 +2743,7 @@ export function DialogPage() {
                 취소
               </Button>
               <Button size="sm" onClick={() => setOpenSend(true)}>
-                메일로 보내기
+                링크 만들기
               </Button>
             </DialogFooter>
           </GlassSurface>
@@ -2767,7 +2754,7 @@ export function DialogPage() {
       </Preview>
 
       <Dialog open={openSend} onOpenChange={setOpenSend}>
-        <DialogContent>
+        <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>교수님께 보내기</DialogTitle>
             <DialogDescription>2장 초안과 질문 하나를 검토 요청으로 보내요.</DialogDescription>
@@ -2791,7 +2778,7 @@ export function DialogPage() {
               doneLabel="보냈어요"
               icon="send"
             >
-              메일로 보내기
+              링크 만들기
             </ActionButton>
           </DialogFooter>
         </DialogContent>
@@ -2830,9 +2817,6 @@ export function DialogPage() {
                     <h3>새 미팅 잡기</h3>
                     <p>다음 지도 일정과 가져갈 것을 적어요.</p>
                   </div>
-                  <Button variant="ghost" size="icon-sm" aria-label="닫기 표시">
-                    <Icon name="close" size={16} />
-                  </Button>
                 </div>
                 <p className="dsx-dialog-stage-note">DialogBody · 입력 묶음 사이 20px, 길면 이 구역만 스크롤</p>
                 <DialogFooter caption="연구 구성원에게 바로 보여요.">
@@ -2844,7 +2828,7 @@ export function DialogPage() {
             </div>
           }
           parts={[
-            "머리(DialogHeader — 행동 이름 DialogTitle과 한 줄 DialogDescription, 오른쪽 위 닫기 버튼)",
+            "머리(DialogHeader — 행동 이름 DialogTitle과 한 줄 DialogDescription. 아래에 [취소]가 있으면 X는 두지 않고, 보기만 하는 창에만 X를 둬요)",
             "본문(DialogBody — 입력 묶음 사이 20px, 내용이 길면 이 영역만 스크롤돼요)",
             "하단 설명(DialogFooter caption — 저장 위치나 공개 범위처럼 결정 전 알릴 짧은 안내)",
             "버튼 줄(DialogFooter — [취소][주 행동] 순서로 오른쪽 정렬, 600px 이하에서는 가로 균등 배치)",
@@ -3452,8 +3436,7 @@ export function SelectPage() {
 
   const scopeOptions = [
     { value: "me", label: "나만 보기" },
-    { value: "professor", label: "지도교수와 공유" },
-    { value: "lab", label: "연구실 전체" },
+    { value: "shared", label: "공동연구자와 공유" },
   ];
 
   const recordOptions = [
@@ -3483,8 +3466,7 @@ export function SelectPage() {
   onChange={setScope}
   options={[
     { value: "me", label: "나만 보기" },
-    { value: "professor", label: "지도교수와 공유" },
-    { value: "lab", label: "연구실 전체" },
+    { value: "shared", label: "공동연구자와 공유" },
   ]}
 />`}
       >
@@ -4901,7 +4883,7 @@ export function AssetPage() {
     ["neutral", "기본 · 목록 앞"],
     ["brand", "지금 · 다음"],
     ["green", "끝남 · 확인"],
-    ["amber", "기한 · 주의"],
+    ["amber", "주의"],
     ["red", "지남 · 오류"],
     ["violet", "AI · 도우미"],
   ] as const;
@@ -4984,7 +4966,7 @@ export function AssetPage() {
 
         <PropertyBlock
           title="톤 (tone)"
-          description="기본은 회색(neutral)이에요. 색은 뜻이 있을 때만 써요: 파랑은 지금·다음, 초록은 끝남, 주황은 기한, 빨강은 지남, 보라는 AI."
+          description="기본은 회색(neutral)이에요. 색은 뜻이 있을 때만 써요: 파랑은 지금·다음, 초록은 끝남, 주황은 주의, 빨강은 지남, 보라는 AI."
           items={toneMeta.map(([tone, detail]) => ({
             label: tone,
             detail,
@@ -6309,7 +6291,7 @@ export function NotificationBadgePage() {
           doContent={
             <span className="dsx-inline-row is-tight">
               <span>2장 이론적 배경 초안</span>
-              <Badge tone="cautionary">오늘 마감</Badge>
+              <Badge tone="active">오늘 마감</Badge>
             </span>
           }
           doText="목록 항목의 기한·반영 상태는 본문 옆 Badge로 표시해요."

@@ -55,7 +55,7 @@
     color: var(--text-tertiary);
     transition: transform var(--motion-duration-micro) ease-out;
   }
-  .compact-select-trigger[data-state="open"] .compact-select-chevron {
+  .compact-select-trigger:is([data-state="open"], [aria-expanded="true"]) .compact-select-chevron {
     transform: rotate(180deg);
   }
 

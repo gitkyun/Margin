@@ -1,10 +1,10 @@
 import { t } from "@/lib/i18n";
 import { useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Popover } from "radix-ui";
 import { useMenuPopoverFocus } from "./menu-popover";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Hint } from "@/components/ui/hint";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,7 +61,7 @@ export function Outline({
   );
 }
 
-/** 저장·공개 범위는 제목 아래, 버전과 PDF는 편집 동작 옆에 둡니다. */
+/** 제목 아래에는 종류·글자 수·저장 상태만 적고, 글 전체에 하는 일(공개 범위·버전·PDF)은 오른쪽에 둡니다. 문장에 하는 일은 도구 줄이 맡아요. */
 export function EditorHeader({
   readOnly = false,
   titleField,
@@ -80,12 +80,13 @@ export function EditorHeader({
   versionAuthors,
   onKeepVersion,
   onOpenVersion,
-  review,
+  count,
   onEditInfo,
   onShowInfo,
   onPdf,
   onArchive,
   busy,
+  metaSlot,
 }: {
   readOnly?: boolean;
   titleField: ReactNode;
@@ -108,17 +109,15 @@ export function EditorHeader({
   versionAuthors?: Record<string, string>;
   onKeepVersion: () => void;
   onOpenVersion: (id: string) => void;
-  review: {
-    disabled: boolean;
-    hint: string;
-    selection: boolean;
-    onStart: () => void;
-  };
+  /** 본문 글자 수 */
+  count: number;
   onEditInfo: () => void;
   onShowInfo: () => void;
   onPdf: () => void;
   onArchive: () => void;
   busy: boolean;
+  /** 넓은 원고 화면에서는 종류·글자 수·저장 시각을 글 바닥으로 옮깁니다. */
+  metaSlot?: HTMLElement | null;
 }) {
   const outlineProbe = useRef<HTMLSpanElement>(null);
   const [outlineInMenu, setOutlineInMenu] = useState(true);
@@ -126,58 +125,59 @@ export function EditorHeader({
   const popoverFocus = useMenuPopoverFocus(!!outlineOpen);
   const savedVisibilityLabel =
     visibilityStatus?.saved === "shared" ? t("함께 보기") : t("나만 보기");
+  const meta = (
+    <div className="editor-head-meta">
+      <span className="editor-type">{DOC_TYPE_LABEL[type]}</span>
+      <span className="editor-count">{t("{count}자", { count: count.toLocaleString() })}</span>
+      <span className="editor-save" role="status">
+        {/* 상태가 바뀔 때마다 key가 바뀌어 흐림→선명 전환이 한 번 재생돼요 */}
+        <span key={save} className="text-swap">
+          {save === "saving" ? (
+            t("저장 중")
+          ) : save === "failed" ? (
+            <>
+              <Icon name="warning" size={14} />
+              {t("저장 실패")}
+            </>
+          ) : save === "dirty" ? (
+            t("저장하지 않은 내용")
+          ) : (
+            t("저장됨 {time}", { time: savedAt })
+          )}
+        </span>
+      </span>
+      {/* 다시 시도는 도구 줄 밑의 오류 상자가 맡아요. 좁은 폭에서도 늘 보이는 자리예요. */}
+      {visibilityStatus?.state === "saving" && (
+        <span className="editor-vis-status" role="status">
+          {t("공개 범위 저장 중")}
+        </span>
+      )}
+      {visibilityStatus?.state === "failed" && (
+        <span className="editor-vis-status is-failed" role="alert">
+          <Icon name="warning" size={14} />
+          {t("공개 범위 저장 실패 · 현재 {saved}", {
+            saved: savedVisibilityLabel,
+          })}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={visibilityStatus.onRetry}
+          >
+            {t("다시 시도")}
+          </Button>
+        </span>
+      )}
+    </div>
+  );
   return (
     <header className="editor-head">
       <div className="editor-head-main">
         {titleField}
-        <div className="editor-head-meta">
-          <span className="editor-type-badge">{DOC_TYPE_LABEL[type]}</span>
-          <span className="editor-save" role="status">
-            {/* 상태가 바뀔 때마다 key가 바뀌어 흐림→선명 전환이 한 번 재생돼요 */}
-            <span key={save} className="text-swap">
-              {save === "saving" ? (
-                t("저장 중")
-              ) : save === "failed" ? (
-                <>
-                  <Icon name="warning" size={14} />
-                  {t("저장 실패")}
-                </>
-              ) : save === "dirty" ? (
-                t("저장하지 않은 내용")
-              ) : (
-                t("저장됨 · {time}", { time: savedAt })
-              )}
-            </span>
-          </span>
-          {save === "failed" && (
-            <Button size="sm" variant="ghost" onClick={onRetry}>
-              {t("다시 시도")}
-            </Button>
-          )}
-          <VisibilityField compact value={visibility} onChange={onVisibility} />
-          {visibilityStatus?.state === "saving" && (
-            <span className="editor-vis-status" role="status">
-              {t("공개 범위 저장 중")}
-            </span>
-          )}
-          {visibilityStatus?.state === "failed" && (
-            <span className="editor-vis-status is-failed" role="alert">
-              <Icon name="warning" size={14} />
-              {t("공개 범위 저장 실패 · 현재 {saved}", {
-                saved: savedVisibilityLabel,
-              })}
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={visibilityStatus.onRetry}
-              >
-                {t("다시 시도")}
-              </Button>
-            </span>
-          )}
-        </div>
+        {metaSlot ? createPortal(meta, metaSlot) : meta}
       </div>
       <div className="editor-head-actions">
+        {/* 공개 범위는 미팅 기록 머리와 같은 자리(오른쪽 끝 ⋯ 앞)에 같은 모양으로 둡니다. */}
+        <VisibilityField compact value={visibility} onChange={onVisibility} />
         {(!readOnly || versions.length > 0) && (
           <DropdownMenu>
             <DropdownMenuTrigger>
@@ -210,16 +210,15 @@ export function EditorHeader({
                           key={v.id}
                           onSelect={() => onOpenVersion(v.id)}
                         >
-                          {author
-                            ? t("v{number} · {date} · {author}", {
-                                number: v.number,
-                                date: formatDateTime(v.createdAt),
-                                author,
-                              })
-                            : t("v{number} · {date}", {
-                                number: v.number,
-                                date: formatDateTime(v.createdAt),
-                              })}
+                          <span className="editor-version-row">
+                            <strong>
+                              {t("버전 {number}", { number: v.number })}
+                            </strong>
+                            <span>
+                              {formatDateTime(v.createdAt)}
+                              {author && ` · ${author}`}
+                            </span>
+                          </span>
                         </DropdownMenuItem>
                       );
                     })}
@@ -227,21 +226,6 @@ export function EditorHeader({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
-        )}
-        {!readOnly && (
-          <Hint label={review.hint} position="bottom-center">
-            <span>
-              <Button
-                variant="ghost" size="sm"
-                disabled={review.disabled}
-                // 누를 때 본문의 선택 영역이 풀리지 않게 합니다(고른 부분만 점검).
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={review.onStart}
-              >
-                {review.selection ? t("선택 문장 점검") : t("문장 점검")}
-              </Button>
-            </span>
-          </Hint>
         )}
         {!readOnly && (
           <Button variant="outline" size="sm" disabled={busy} onClick={onPdf}

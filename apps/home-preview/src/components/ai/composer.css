@@ -1,0 +1,252 @@
+/*
+ * 연구 도우미 입력창. 뼈대와 비율은 Kokonut AI Prompt·AI Input Search 원본을 그대로 따릅니다(D-DS-29).
+ * 회색 받침 한 장 위에 흰 칸 한 장: 받침 윗줄은 'AI가 무엇을 보고 답하는지'와 이번 달 사용량, 흰 칸은 질문과 단추 한 줄입니다.
+ * 받침 안쪽 여백이 4라서 받침 모서리(16)와 흰 칸·칩 모서리(12)가 나란한 곡선이 됩니다.
+ * 흰 칸의 글은 16, 동그란 단추는 네 변에서 10 떨어집니다. 나누는 선은 쓰지 않습니다.
+ */
+@layer margin {
+  /*
+   * 양옆 여백은 두 줄뿐입니다. 글과 그림(기록 이름표의 그림, 질문 글, 오른쪽 위 사용량 고리)은 흰 칸에서 14,
+   * 둥근 단추(+, 보내기)는 10 안쪽입니다. 왼쪽과 오른쪽이 같은 값을 써서 가운데가 맞습니다.
+   */
+  .assistant-composer-wrap {
+    --composer-text-inset: var(--spacing-14);
+    container: composer / inline-size;
+  }
+  .assistant-composer-wrap [data-slot="ai-prompt-tray"] {
+    padding: var(--spacing-4);
+    border-radius: var(--radius-16);
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+  .assistant-composer-wrap [data-slot="ai-prompt-box"] {
+    border-radius: var(--radius-12);
+    outline: 1px solid var(--line);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-s1);
+    transition: outline-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .assistant-composer-wrap [data-slot="ai-prompt-box"]:has(textarea:focus-visible) {
+    outline-color: var(--line-strong);
+  }
+  .assistant-composer-wrap [data-slot="ai-prompt-box"] textarea {
+    padding: var(--spacing-14) var(--composer-text-inset) var(--spacing-4);
+  }
+  .assistant-composer-wrap [data-slot="ai-prompt-tools"] {
+    position: relative;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4) var(--spacing-10) var(--spacing-10);
+  }
+
+  /* '/' 로 여는 요청 목록. 열두 가지가 한 번에 보이게 합니다. 창이 넓으면 두 열로 나누고, 아래 방향키는 왼쪽 열을 다 내려간 뒤 오른쪽 열로 갑니다. */
+  .ai-command-list {
+    max-height: min(30rem, 56dvh);
+    overflow-y: auto;
+  }
+  @container composer (min-width: 22rem) {
+    .ai-command-list[data-many] {
+      display: grid;
+      grid-template-rows: repeat(6, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: var(--spacing-4);
+    }
+  }
+
+  /* 받침 윗줄: 왼쪽에 고른 요청과 함께 보는 기록, 오른쪽 끝에 이번 달 사용량 */
+  .composer-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 0 var(--spacing-4);
+    padding-block-end: var(--spacing-4);
+  }
+  .composer-chips {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4);
+    min-width: 0;
+    /* 네 줄 반까지 보이고 그 뒤는 안에서 넘깁니다. 질문 칸이 화면 밖으로 밀리지 않게 합니다. */
+    max-height: calc(158px * var(--ui-scale, 1));
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+  .composer-chip,
+  .composer-scope {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-width: 0;
+    max-width: 100%;
+    height: calc(32px * var(--ui-scale, 1));
+    color: var(--text);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .composer-chip {
+    padding-inline: var(--composer-text-inset) var(--spacing-4);
+    border-radius: var(--radius-12);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    background: var(--surface-raised);
+    font-weight: 500;
+  }
+  .composer-chip[data-uploading] {
+    padding-inline-end: var(--spacing-10);
+  }
+  .composer-chip > svg,
+  .composer-scope > svg {
+    flex: none;
+    color: var(--text-secondary);
+  }
+  .composer-chip[data-command] > svg {
+    color: var(--brand);
+  }
+  .composer-chip .file-glyph {
+    zoom: 0.8;
+  }
+  .composer-chip-name,
+  .composer-scope > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .composer-chip-page {
+    flex: none;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .composer-chip-remove {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: calc(24px * var(--ui-scale, 1));
+    block-size: calc(24px * var(--ui-scale, 1));
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .composer-chip-remove:hover:not(:disabled) {
+    background: var(--hover-fill);
+    color: var(--text);
+  }
+  .composer-chip-remove:focus-visible {
+    outline: 2px solid var(--focus-ring);
+  }
+  .composer-scope {
+    flex: 0 1 auto;
+    padding-inline: var(--composer-text-inset) var(--spacing-4);
+    color: var(--text-secondary);
+  }
+  .composer-chip[data-command] + .composer-scope {
+    padding-inline-start: var(--spacing-4);
+  }
+
+  /* + : 붙일 것 고르기 */
+  .composer-plus {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: calc(32px * var(--ui-scale, 1));
+    block-size: calc(32px * var(--ui-scale, 1));
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .composer-plus:is(:hover, [aria-expanded="true"]):not(:disabled) {
+    background: var(--hover-fill);
+    color: var(--text);
+  }
+  .composer-plus:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .composer-plus:disabled {
+    color: var(--text-tertiary);
+    cursor: default;
+  }
+
+  /* 이번 달 사용량: 숫자와 고리. 창이 넓으면 '사용'까지 적습니다(이름은 늘 낭독·말풍선으로). */
+  .composer-strip > :has(> .composer-usage) {
+    flex: none;
+    margin-inline-start: auto;
+  }
+  .composer-usage {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    height: calc(32px * var(--ui-scale, 1));
+    padding-inline: var(--spacing-8) var(--composer-text-inset);
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .composer-usage:hover {
+    background: var(--hover-fill);
+    color: var(--text);
+  }
+  .composer-usage:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  .composer-usage-ring {
+    inline-size: calc(16px * var(--ui-scale, 1));
+    block-size: calc(16px * var(--ui-scale, 1));
+    stroke: var(--line-strong);
+    stroke-width: 2.5;
+  }
+  .composer-usage-ring > circle + circle {
+    stroke: var(--brand);
+  }
+  .composer-usage:is([data-tone="caution"], [data-tone="full"]) {
+    color: var(--text);
+    font-weight: 600;
+  }
+  @container composer (max-width: 22rem) {
+    .composer-chips:has(.composer-chip[data-command] + .composer-scope) ~ * > .composer-usage[data-tone="normal"] .composer-usage-percent {
+      display: none;
+    }
+  }
+  /* 80%를 넘거나 막혔을 때만 나오는 한 줄(D-PRD-29·30). 빨강·주황은 쓰지 않습니다. */
+  .composer-usage-note {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-2) var(--spacing-6);
+    margin: 0;
+    padding: var(--spacing-4) var(--spacing-8) var(--spacing-8);
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .composer-usage-note:empty {
+    display: none;
+  }
+  .composer-usage-note:is([data-tone="caution"], [data-tone="full"]) {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .composer-usage-mascot {
+    flex: none;
+  }
+}

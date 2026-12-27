@@ -1,10 +1,11 @@
-import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { PanelClose, PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { PanelToolbar } from "@/components/margin-panel/PanelToolbar";
 import { t } from "@/lib/i18n";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Press } from "@/components/ui/press";
 import { CompactCombobox } from "@/components/ui/compact-select";
 import { Icon } from "@/components/icons";
 import { Tabs } from "@/components/ui/tabs";
@@ -26,6 +27,7 @@ import {
   type Question,
 } from "@/lib/domain";
 import type { DetailHistoryState } from "@/lib/item-detail";
+import { DateChip } from "./DateChip";
 import "@/components/tasks/tasks.css";
 import { part } from "@/parts/store";
 import "./log.css";
@@ -75,15 +77,7 @@ export function LogPanel({
               <Icon name="plus" size={18} />
             </Button>
             <PanelModeActions />
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="ia-panel-close"
-              aria-label={t("결정 창 닫기")}
-              onClick={onClose}
-            >
-              <Icon name="close" size={18} />
-            </Button>
+            <PanelClose label={t("결정 창 닫기")} onClose={onClose} />
           </header>
         }
         tabs={
@@ -289,18 +283,23 @@ function Decisions({
               )}
             </strong>
             {decision.reason && (
-              <small>
+              <small className="log-reason">
                 {t("이유: {reason}", { reason: decision.reason })}
               </small>
             )}
+            {/* 바뀐 결정은 앞뒤를 줄 안에서 화살표로 잇습니다. 말은 낭독에만 남깁니다. */}
             {replaces && (
-              <small>
-                {t("이전 결정: {text}", { text: replaces.text })}
+              <small className="log-change" data-from="">
+                <Icon name="undo" size={14} />
+                <span className="sr-only">{t("이전 결정: {text}", { text: replaces.text })}</span>
+                <s aria-hidden="true">{replaces.text}</s>
               </small>
             )}
             {replacedBy && (
-              <small>
-                {t("이후 바뀜: {text}", { text: replacedBy.text })}
+              <small className="log-change">
+                <Icon name="arrow-right" size={14} />
+                <span className="sr-only">{t("이후 바뀜: {text}", { text: replacedBy.text })}</span>
+                <span aria-hidden="true">{replacedBy.text}</span>
               </small>
             )}
             {look !== 2 && look !== 3 && (
@@ -377,11 +376,14 @@ function Decisions({
           <div className="log-groups">
             {groups.map((group) => (
               <section key={group.key} className="log-group">
-                <h3 className="log-group-head">
-                  {group.title || formatDate(group.date)}
-                  {group.title && <span>{formatDate(group.date)}</span>}
-                </h3>
-                {list(group.entries, group.title || formatDate(group.date))}
+                <DateChip date={group.date} />
+                <div className="log-group-body">
+                  <h3>
+                    {group.title || formatDate(group.date)}
+                    {group.title && <span className="sr-only">, {formatDate(group.date)}</span>}
+                  </h3>
+                  {list(group.entries, group.title || formatDate(group.date))}
+                </div>
               </section>
             ))}
           </div>
@@ -579,18 +581,14 @@ function Questions({
       )}
       {resolved.length > 0 && (
         <section>
-          <button
-            type="button"
-            className="tasks-finished-toggle"
+          <Press
+            className="tasks-panel-group tasks-panel-fold"
             aria-expanded={showResolved}
             onClick={() => setShowResolved(!showResolved)}
           >
-            <Icon
-              name={showResolved ? "chevron-down" : "chevron-right"}
-              size={16}
-            />
             {t("해결한 질문 {count}개", { count: resolved.length })}
-          </button>
+            <Icon name={showResolved ? "chevron-up" : "chevron-down"} size={16} />
+          </Press>
           {showResolved && (
             <ul className="log-list" aria-label={t("해결한 질문")}>
               {resolved.map(row)}
@@ -626,15 +624,14 @@ function ArchivedList({
   if (!items.length) return null;
   return (
     <section>
-      <button
-        type="button"
-        className="tasks-finished-toggle"
+      <Press
+        className="tasks-panel-group tasks-panel-fold"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <Icon name={open ? "chevron-down" : "chevron-right"} size={16} />
         {label}
-      </button>
+        <Icon name={open ? "chevron-up" : "chevron-down"} size={16} />
+      </Press>
       {open && (
         <ul className="log-list">
           {items.map((item) => (

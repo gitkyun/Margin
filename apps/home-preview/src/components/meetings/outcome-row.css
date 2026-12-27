@@ -1,0 +1,80 @@
+@layer margin {
+  .outcome-list {
+    display: flex;
+    flex-direction: column;
+    margin: var(--spacing-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .outcome-row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+    min-width: 0;
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding: var(--spacing-12) var(--spacing-8);
+    border-radius: var(--radius-8);
+  }
+  .outcome-row:is(:hover, :focus-within) {
+    background: var(--hover-fill);
+  }
+  /* 줄 사이 선은 문장이 시작하는 자리부터(옆 창 규격) */
+  .outcome-row + .outcome-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: calc(var(--spacing-8) + var(--spacing-20) + var(--spacing-12)) var(--spacing-8);
+    border-top: 1px solid var(--line);
+  }
+  .outcome-lead {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--spacing-20);
+    height: var(--typography-body2-lineHeight);
+    color: var(--text-tertiary);
+  }
+  .outcome-lead > .log-circle {
+    margin-top: 0;
+  }
+  .outcome-copy {
+    display: grid;
+    flex: 1;
+    gap: var(--spacing-4);
+    min-width: 0;
+  }
+  .outcome-copy > a {
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 500;
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+    text-decoration: none;
+    text-wrap: pretty;
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+  }
+  .outcome-copy > small {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .outcome-row[data-muted] .outcome-copy > a {
+    color: var(--text-tertiary);
+    text-decoration: line-through;
+  }
+  .outcome-actions {
+    display: inline-flex;
+    flex: none;
+    gap: var(--spacing-2);
+    margin-block: calc(-1 * var(--spacing-2));
+    color: var(--text-secondary);
+  }
+  @media (hover: hover) and (min-width: 768px) {
+    .outcome-row:not(:hover, :focus-within) .outcome-actions {
+      opacity: 0;
+    }
+  }
+}

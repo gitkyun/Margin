@@ -7,7 +7,7 @@
   }
   /* 머리와 탭은 할 일·결정 창처럼 붙여 두고, 탭 아래 내용부터 띄웁니다. */
   .materials-panel > .panel-toolbar ~ * {
-    margin-top: var(--spacing-12);
+    margin: var(--spacing-12) var(--spacing-4) 0;
   }
   /* 창 머리는 옆 창 공통 규격(.panel-head, margin-panel.css)을 씁니다. */
   .materials-panel-list {
@@ -15,9 +15,10 @@
     flex-direction: column;
     gap: var(--spacing-8);
   }
-  .materials-panel-list[hidden] {
+  .materials-panel-list:is([hidden], [data-behind]) {
     display: none;
   }
+  /* 줄마다 종이 모양 종류 표(FileGlyph)와 이름, 아래 한 줄. 미팅의 '보여줄 자료' 줄과 같은 모양입니다. */
   .materials-panel-rows {
     display: flex;
     flex-direction: column;
@@ -25,73 +26,232 @@
     padding: 0;
     list-style: none;
   }
-  /* 긴 파일명과 버전 번호를 함께 읽을 수 있게 제목을 감쌉니다. */
   .materials-panel-row {
     display: flex;
     align-items: center;
-    gap: var(--spacing-8);
-    width: 100%;
-    min-height: 44px;
-    padding: var(--spacing-8);
+    gap: var(--spacing-12);
+    width: calc(100% + 2 * var(--spacing-8));
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding: var(--spacing-10) var(--spacing-8);
     border: 0;
-    border-radius: var(--radius-8);
+    border-radius: var(--radius-12);
     background: none;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
     text-align: start;
     cursor: pointer;
   }
   .materials-panel-row:is(:hover, :focus-visible) {
     background: var(--hover-fill);
   }
-  .materials-panel-row > svg {
-    flex: none;
-    color: var(--text-secondary);
+  .materials-panel-row[aria-current] {
+    background: var(--navigation-selected-fill);
+  }
+  .materials-panel-row-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
   }
   .materials-panel-row-title {
-    flex: 1;
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    font-weight: 600;
     word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
   .materials-panel-row small {
-    flex: none;
+    display: flex;
+    min-width: 0;
     color: var(--text-tertiary);
     font-size: var(--typography-label2-fontSize);
     letter-spacing: var(--typography-label2-letterSpacing);
     line-height: var(--typography-label2-lineHeight);
-  }
-  .material-row-meta {
-    display: grid;
-    justify-items: end;
-    gap: var(--spacing-2);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
-  .material-row-meta span:first-child:not(:only-child) {
-    color: var(--text-secondary);
+  .materials-panel-row small > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .materials-panel-row small > time {
+    flex: none;
+  }
+  .materials-panel-row small > span + time::before {
+    content: "·";
+    margin-inline: var(--spacing-4);
+  }
+  /* 기본 폭의 참고문헌과 링크: 누가 언제 썼는지만 온전히 보이고, 담은 날은 창을 넓히면 나옵니다. */
+  .materials-panel-row small[data-source] > span + time {
+    display: none;
+  }
+  /* 폭 단계(tasks.css와 같음). 기본은 이름과 아래 한 줄, 넓게는 고친 날을 오른쪽 끝 칸으로 */
+  @container side (min-width: 23.75rem) {
+    .materials-panel-row-copy {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--spacing-16);
+      align-items: center;
+    }
+    .materials-panel-row small {
+      display: contents;
+    }
+    .materials-panel-row small > time {
+      grid-row: 1;
+      grid-column: 2;
+    }
+    .materials-panel-row small > span + time {
+      grid-row: 1 / span 2;
+    }
+    .materials-panel-row small > span {
+      grid-column: 1;
+    }
+    .materials-panel-row small > span + time::before {
+      content: none;
+    }
+    .materials-panel-row small[data-source] > span + time {
+      display: block;
+    }
+  }
+  /* 크게: 고르기 전에는 이름 · 저자나 버전 · 고친 날을 열로 맞추고, 고르면 왼쪽 목록과 오른쪽 훑어보기로 나눕니다. */
+  @container side (min-width: 42rem) {
+    .materials-panel-main:not([data-split]) .materials-panel-row-copy {
+      grid-template-columns: minmax(0, 1fr) 20rem 6rem;
+    }
+    .materials-panel-main:not([data-split]) .materials-panel-row small > span {
+      grid-row: 1;
+      grid-column: 2;
+    }
+    .materials-panel-main:not([data-split]) .materials-panel-row small > time {
+      grid-row: 1;
+      grid-column: 3;
+      justify-self: end;
+    }
+    .materials-panel-main[data-split] {
+      display: grid;
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+      column-gap: var(--spacing-32);
+      align-items: start;
+    }
+    .materials-panel-main[data-split] > .materials-panel-list {
+      display: flex;
+      position: sticky;
+      top: calc(112px * var(--ui-scale, 1));
+    }
+    .materials-panel-main[data-split] .materials-panel-row small > time {
+      display: none;
+    }
+    .materials-panel-main[data-split] .materials-panel-row-copy {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .materials-panel-main[data-split] .materials-peek-back {
+      display: none;
+    }
+  }
+  /* 폴더 관리: 창 안에서는 상자 없이 줄만 둡니다. 폴더 그림 20, 이름은 52 선, 개수와 메뉴는 오른쪽 끝 */
+  .materials-panel .folder-tree {
+    --folder-indent: calc(24px * var(--ui-scale, 1));
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .materials-panel .folder-tree-row {
+    margin-inline: calc(-1 * var(--spacing-8));
+    gap: 0px;
+  }
+  .materials-panel .folder-tree-row > [data-slot="button"]:last-child {
+    margin-inline-end: var(--spacing-4);
+  }
+  /* 보관한 폴더: 이름은 왼쪽, [복원]은 오른쪽 끝에 떨어뜨립니다. */
+  .archived-folder-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    min-height: calc(40px * var(--ui-scale, 1));
+    padding-inline: var(--spacing-8);
+  }
+  .archived-folder-row > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .materials-panel .folder-tree-row:is(:hover, :focus-within) {
+    background: var(--hover-fill);
+  }
+  .materials-panel .folder-tree:not(:has(.folder-toggle)) .folder-toggle-space {
+    display: none;
+  }
+  .materials-panel .folder-tree-row .folder-select {
+    gap: var(--spacing-12);
+    min-height: calc(48px * var(--ui-scale, 1));
+    padding: var(--spacing-10) var(--spacing-8);
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
     font-weight: 600;
   }
-  .materials-panel-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-8);
+  .materials-panel .folder-tree-row .folder-select > svg {
+    flex: none;
+    width: var(--dimension-20);
+    height: var(--dimension-20);
+    color: var(--text-tertiary);
+  }
+  .materials-panel .folder-tree-row .folder-select:is(:hover, [aria-pressed="true"]) {
+    background: none;
+  }
+  .materials-panel .folder-tree-row small {
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .materials-panel .folder-drop-hint {
+    margin-top: var(--spacing-16);
+    padding: 0;
   }
 
-  /* 훑어보기 */
+  /* 훑어보기: 목록으로 가는 단추는 카드 위에, 종류 표와 이름·그림 단추·본문은 카드 하나에 둡니다. */
+  .materials-peek-frame {
+    container: materials-peek / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    min-width: 0;
+  }
   .materials-peek {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-8);
+    gap: var(--spacing-16);
     min-width: 0;
+  }
+  /* 하나를 훑어보는 동안에는 [목록]이 돌아가는 길이라 위 탭을 접습니다. 목록이 옆에 함께 보이는 넓은 창에서만 탭을 둡니다. */
+  @container side (max-width: 41.99rem) {
+    .materials-panel:has(.materials-peek) .tasks-panel-tabs {
+      display: none;
+    }
   }
   .materials-peek-back {
     align-self: flex-start;
-    margin-inline-start: calc(-1 * var(--spacing-8));
+    margin-inline-start: calc(-1 * var(--spacing-4));
+  }
+  .materials-peek-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+  .materials-peek-head > div {
+    display: grid;
+    gap: var(--spacing-2);
+    min-width: 0;
   }
   .materials-peek h3 {
     margin: 0;
@@ -104,13 +264,8 @@
   .materials-peek-meta {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-  }
-  .materials-peek-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-6);
-    margin-bottom: var(--spacing-4);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
   }
   .materials-peek-url {
     margin: 0;
@@ -122,6 +277,38 @@
   }
   .materials-peek-pdf {
     min-width: 0;
+  }
+  .materials-peek-pdf .pdf-canvas-host {
+    padding: var(--spacing-12);
+  }
+  /* 기본 폭에서는 쪽 넘기기만 둡니다. 배율·보기 전환·내려받기는 넓게 보거나 열었을 때 나옵니다. */
+  @container materials-peek (max-width: 23.74rem) {
+    .materials-peek-pdf .pdf-more-tools {
+      display: none;
+    }
+    .materials-peek-pdf .pdf-canvas-host {
+      padding: var(--spacing-8);
+    }
+  }
+  /* 크게 볼 때는 그림 단추를 이름 오른쪽으로 올려, 본문이 바로 시작하게 합니다. */
+  @container materials-peek (min-width: 32rem) {
+    .materials-peek {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--spacing-24);
+    }
+    .materials-peek > * {
+      grid-column: 1 / -1;
+    }
+    .materials-peek > .materials-peek-head {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .materials-peek > .icon-actions {
+      grid-column: 2;
+      grid-row: 1;
+      grid-auto-columns: 4.5rem;
+    }
   }
 
   /* 글 훑어보기의 읽기 전용 본문 */

@@ -1,0 +1,59 @@
+@layer margin {
+  /* 낱말 비교: 글쓰기 버전 비교와 검토 화면의 수정 제안이 함께 씁니다. */
+  .text-comparison {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    overflow: hidden;
+  }
+  .diff-legend {
+    display: flex;
+    gap: var(--spacing-16);
+    padding: var(--spacing-8) var(--spacing-16);
+    font-size: var(--typography-caption1-fontSize);
+    color: var(--text-secondary);
+    background: var(--surface-muted);
+    border-bottom: 1px solid var(--line);
+    letter-spacing: var(--typography-caption1-letterSpacing);
+  }
+  .diff-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+  .diff-legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-4);
+  }
+  .diff-legend i.removed {
+    background: color-mix(in srgb, var(--danger) 30%, var(--surface));
+  }
+  .diff-legend i.added {
+    background: color-mix(in srgb, var(--success) 30%, var(--surface));
+  }
+  .diff-content {
+    max-height: min(56dvh, 520px);
+    overflow: auto;
+    padding: var(--spacing-16) var(--spacing-20);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2Reading-lineHeight);
+    white-space: pre-wrap;
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .diff-content ins {
+    text-decoration: none;
+    background: color-mix(in srgb, var(--success) 18%, transparent);
+    color: var(--text);
+    border-radius: var(--radius-4);
+    padding: 0 1px;
+  }
+  .diff-content del {
+    background: color-mix(in srgb, var(--danger) 16%, transparent);
+    color: var(--text-secondary);
+    text-decoration-color: var(--danger);
+    border-radius: var(--radius-4);
+    padding: 0 1px;
+  }
+}

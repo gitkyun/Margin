@@ -33,6 +33,7 @@ import { StartGlow } from "@/components/marketing/MarketingEffects";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@montage-ui/core";
 import { configured } from "@/lib/supabase";
+import { signupInputProblem } from "@/lib/invites";
 import { GuideReplay } from "@/components/GuideReplay";
 import { PRIVATE_BY_DEFAULT, PROFESSOR_VISIBILITY } from "@/lib/sharing-copy";
 import { TextLink } from "@/components/common";
@@ -187,17 +188,20 @@ export function PublicFrame({
             onNavigate={() => setMenu(false)}
           />
           <div className="lp-nav-actions">
-            {!signedIn && (
+            {/* 지금 보고 있는 화면으로 가는 단추는 두지 않아요. 로그인 화면의 파란 단추는 양식 안에 하나뿐이에요. */}
+            {!signedIn && location.pathname !== "/login" && (
               <Link className="lp-login" to={`/login${returnTo}`}>
                 {t("로그인")}
               </Link>
             )}
-            <Button asChild>
-              <Link to={signedIn ? "/r" : `/signup${returnTo}`}>
-                {signedIn ? t("내 연구 열기") : t("시작하기")}
-                <Icon name="arrow-right" variant="thick" size={16} />
-              </Link>
-            </Button>
+            {/* 첫 화면에는 파란 단추가 하나(히어로)뿐이에요. 스크롤해 머리가 떠오르면 그때 파랗게 바뀌어요. */}
+            {(signedIn || location.pathname !== "/signup") && (
+              <Button asChild variant={compact || !floating ? "outline" : "default"}>
+                <Link to={signedIn ? "/r" : `/signup${returnTo}`}>
+                  {signedIn ? t("내 연구 열기") : t("시작하기")}
+                </Link>
+              </Button>
+            )}
             <button
               ref={menuButton}
               type="button"
@@ -228,7 +232,6 @@ export function PublicFrame({
             </p>
             <Link className="lp-footer-start" to={signedIn ? "/r" : "/signup"}>
               {signedIn ? t("내 연구 열기") : t("시작하기")}
-              <Icon name="arrow-right" variant="thick" size={18} />
             </Link>
           </div>
           <div className="lp-footer-columns">
@@ -308,18 +311,16 @@ function Landing({ signedIn }: { signedIn: boolean }) {
           </h1>
           <p>{t("교수님이 남긴 피드백을 할 일로 정리하고, 원고를 어디서 왜 고쳤는지 남겨요.")}</p>
           <div className="lp-hero-actions">
-            <Button size="lg" onClick={showDemo}>
-              {t("예시로 둘러보기")}
-              <Icon name="chevron-down" variant="thick" size={18} />
-            </Button>
             <StartGlow delay={HERO_SETTLE_MS}>
-              <Button asChild variant="outline" size="lg">
+              <Button asChild size="lg">
                 <Link to={signedIn ? "/r" : "/signup"}>
                   {signedIn ? t("내 연구 열기") : t("시작하기")}
-                  <Icon name="arrow-right" size={17} />
                 </Link>
               </Button>
             </StartGlow>
+            <Button size="lg" variant="outline" onClick={showDemo}>
+              {t("예시로 둘러보기")}
+            </Button>
           </div>
         </div>
         <div className="lp-hero-stage">
@@ -347,7 +348,7 @@ function Landing({ signedIn }: { signedIn: boolean }) {
         </div>
         <EvidenceSection />
         <Link className="lp-section-link" to="/features?view=writing">
-          {t("원고 작성 자세히 보기")} <Icon name="arrow-right" size={15} />
+          {t("원고 작성 자세히 보기")}
         </Link>
       </section>
       <section className="lp-section lp-roles-section" id="review">
@@ -361,7 +362,7 @@ function Landing({ signedIn }: { signedIn: boolean }) {
         </div>
         <ReviewRoles />
         <Link className="lp-section-link" to="/features?view=review">
-          {t("교수 검토 자세히 보기")} <Icon name="arrow-right" size={15} />
+          {t("교수 검토 자세히 보기")}
         </Link>
       </section>
       <section className="lp-section lp-trust" id="privacy-ai">
@@ -372,7 +373,7 @@ function Landing({ signedIn }: { signedIn: boolean }) {
             {t("이렇게 다뤄요")}
           </h2>
           <Link className="lp-section-link" to="/privacy">
-            {t("자료와 개인정보 보기")} <Icon name="arrow-right" size={15} />
+            {t("자료와 개인정보 보기")}
           </Link>
         </div>
         <dl className="lp-trust-list">
@@ -409,8 +410,8 @@ function Landing({ signedIn }: { signedIn: boolean }) {
             {t("자주 묻는 질문")}
           </h2>
           <div className="lp-faq-links">
-            <Link to="/guide">{t("사용 안내 보기")} <Icon name="arrow-right" size={16} /></Link>
-            <Link to="/pricing" id="plans">{t("플랜 보기")} <Icon name="arrow-right" size={16} /></Link>
+            <Link to="/guide">{t("사용 안내 보기")}</Link>
+            <Link to="/pricing" id="plans">{t("플랜 보기")}</Link>
           </div>
         </div>
         <FaqList items={INTRO_FAQ} />
@@ -421,7 +422,6 @@ function Landing({ signedIn }: { signedIn: boolean }) {
           <Button asChild size="lg">
             <Link to={signedIn ? "/r" : "/signup"}>
               {signedIn ? t("내 연구 열기") : t("시작하기")}
-              <Icon name="arrow-right" variant="thick" size={18} />
             </Link>
           </Button>
         </div>
@@ -525,12 +525,10 @@ export function FeatureTourPage({ signedIn = false }: { signedIn?: boolean }) {
               >
                 <Icon name={item.icon} size={21} />
                 <span>{item.label}</span>
-                <Icon name="arrow-right" size={17} />
               </button>
             ))}
             <Link className="lp-tour-guide" to="/guide">
-              {t("처음이라면 사용 안내 보기")}{" "}
-              <Icon name="arrow-right" size={16} />
+              {t("처음이라면 사용 안내 보기")}
             </Link>
           </div>
           <div className="lp-tour-main">
@@ -566,7 +564,6 @@ export function FeatureTourPage({ signedIn = false }: { signedIn?: boolean }) {
           <Button asChild size="lg">
             <Link to={signedIn ? "/r" : "/signup"}>
               {signedIn ? t("내 연구 열기") : t("시작하기")}
-              <Icon name="arrow-right" variant="thick" size={18} />
             </Link>
           </Button>
         </div>
@@ -585,7 +582,7 @@ export function PricingPage({ signedIn = false }: { signedIn?: boolean }) {
             {t("지금은 Free 플랜만 제공해요. Pro와 Team은 출시 예정이에요.")}
           </p>
         </div>
-        <SubscriptionPlans publicView signedIn={signedIn} />
+        <SubscriptionPlans signedIn={signedIn} />
         <div className="lp-plan-help">
           <Icon name="users" size={24} />
           <div>
@@ -596,7 +593,7 @@ export function PricingPage({ signedIn = false }: { signedIn?: boolean }) {
               )}
             </p>
             <Link to="/#faq">
-              {t("자주 묻는 질문 보기")} <Icon name="arrow-right" size={16} />
+              {t("자주 묻는 질문 보기")}
             </Link>
           </div>
         </div>
@@ -631,6 +628,20 @@ export function AuthStory() {
   );
 }
 
+/** 가입 칸 아래의 공개 범위 두 줄. 왼쪽 소개 글은 화면 읽기 프로그램에만 남아 있어 여기서 보여 줘요. */
+export function AuthPrivacy() {
+  return (
+    <p className="auth-privacy" aria-hidden="true">
+      <Icon name="lock" variant="fill" size={16} />
+      <span>
+        {PRIVATE_BY_DEFAULT}
+        <br />
+        {PROFESSOR_VISIBILITY}
+      </span>
+    </p>
+  );
+}
+
 export function SignupPage() {
   const [step, setStep] = useState(0),
     [name, setName] = useState(""),
@@ -640,7 +651,7 @@ export function SignupPage() {
     [role, setRole] = useState("student");
   return (
     <PublicFrame compact>
-      <section className="signup-layout">
+      <section className="signup-layout login-layout">
         <AuthStory />
         <div className="auth-panel">
           <span className="demo-label">{t("가입 과정 미리보기")}</span>
@@ -656,9 +667,9 @@ export function SignupPage() {
                 noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
-                  // 입력 부품이 minLength를 넘기지 않아 3자도 통과했어요(감사 B1).
-                  if (password.length < MIN_PASSWORD_LENGTH) {
-                    setPasswordProblem(PASSWORD_HELP);
+                  const problem = signupInputProblem({ name, email, password });
+                  if (problem) {
+                    setPasswordProblem(problem);
                     return;
                   }
                   setPasswordProblem("");
@@ -742,7 +753,6 @@ export function SignupPage() {
                 </fieldset>
                 <Button fullWidth size="lg" type="submit">
                   {t("가입 미리보기 마치기")}
-                  <Icon name="arrow-right" variant="thick" size={18} />
                 </Button>
               </form>
               <p className="auth-switch">
@@ -770,10 +780,9 @@ export function SignupPage() {
                 <br />
                 {t("인증 메일도 보내지 않았어요.")}
               </p>
-              <Link className="rms-action primary full" to="/login">
-                {t("발급받은 계정으로 로그인")}
-                <Icon name="arrow-right" variant="thick" size={18} />
-              </Link>
+              <Button fullWidth size="lg" asChild>
+                <Link to="/login">{t("발급받은 계정으로 로그인")}</Link>
+              </Button>
               <Button
                 variant="outline"
                 fullWidth
@@ -789,6 +798,67 @@ export function SignupPage() {
     </PublicFrame>
   );
 }
+/** 사용 순서 한 단계: 그림, 이름, 짧은 문장. 문장 안의 단추 이름은 화면에 있는 그대로 적어요. */
+const GUIDE_STEPS: readonly {
+  icon: string;
+  title: string;
+  lines: readonly { text: string; button?: string }[];
+}[] = [
+  {
+    icon: "calendar",
+    title: t("미팅 기록하기"),
+    lines: [
+      { button: t("기록 추가"), text: t("미팅 목록 위에서 다음 미팅을 잡아요. 날짜는 나중에 정해도 돼요.") },
+      { button: t("녹음 시작"), text: t("미팅 중에는 녹음하거나 메모해요. 메모는 저절로 저장돼요.") },
+    ],
+  },
+  {
+    icon: "edit",
+    title: t("수정 방법 고르기"),
+    lines: [
+      { button: t("정리하기"), text: t("미팅에서 나온 말을 피드백과 할 일로 나눠요.") },
+      { button: t("제안받기"), text: t("피드백을 열고 고칠 방법을 연구 도우미에게 받아요. 직접 적어도 돼요.") },
+      { button: t("할 일 추가"), text: t("고른 방법을 할 일로 옮기고, 고친 뒤에는 수정 결과로 남겨요.") },
+    ],
+  },
+  {
+    icon: "send",
+    title: t("교수님께 검토 요청하기"),
+    lines: [
+      { button: t("검토 요청"), text: t("미팅 목록 아래에서 보낼 원고나 수정 결과를 골라요.") },
+      { button: t("링크 복사"), text: t("만든 링크를 교수님께 직접 전해요. 메일은 보내지 않아요.") },
+      { button: t("다시 확인 요청"), text: t("‘추가 수정 필요’를 받으면 고친 뒤 다시 보내요.") },
+    ],
+  },
+];
+
+function GuideSteps() {
+  return (
+    <ol className="guide-steps">
+      {GUIDE_STEPS.map((step, index) => (
+        <li key={step.title}>
+          <span className="guide-step-node" aria-hidden="true">
+            <Icon name={step.icon} variant="fill" size={20} />
+          </span>
+          <div>
+            <h2>
+              <small>{index + 1}</small> {step.title}
+            </h2>
+            <ul>
+              {step.lines.map((line) => (
+                <li key={line.text}>
+                  <span className="guide-step-button">{line.button}</span>
+                  <span>{line.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function InfoPage({
   privacy = false,
   signedIn = false,
@@ -812,8 +882,8 @@ export function InfoPage({
             : t("미팅 기록부터 교수 검토 요청까지, 기본 사용 순서를 안내해요.")}
         </p>
         {!privacy && signedIn && <GuideReplay />}
-        {(privacy
-          ? [
+        {privacy &&
+          [
               [
                 t("개인 기록과 공유"),
                 t(
@@ -862,43 +932,24 @@ export function InfoPage({
                   ? t("초대 없이 이메일이나 카카오로 가입할 수 있어요.")
                   : t("현재는 가입 과정을 미리 볼 수 있어요."),
               ],
-            ]
-          : [
-              [
-                t("미팅 기록하기"),
-                t(
-                  "연구를 만들고 위 메뉴의 ‘미팅’에서 [기록 추가]로 다음 미팅을 잡거나 녹음을 시작하세요. 날짜가 정해지지 않았어도 등록할 수 있어요. 메모는 자동으로 저장돼요.",
-                ),
-              ],
-              [
-                t("수정 방법 고르기"),
-                t(
-                  "미팅 기록에서 [정리하기]를 누르거나 피드백을 직접 추가하세요. 피드백을 누르면 오른쪽 창에서 수정 방법을 직접 쓰거나 연구 도우미에게 제안받을 수 있어요. 고른 방법은 할 일로 만들고, 고친 뒤에는 수정 결과로 남기세요.",
-                ),
-              ],
-              [
-                t("교수님께 검토 요청하기"),
-                t(
-                  "미팅 목록에서 보기를 ‘검토 요청’으로 바꾼 뒤 [검토 요청 만들기]에서 수정 결과를 고르고, 검토 링크를 만들어 교수님께 직접 전달하세요. 교수님은 링크를 열어 항목마다 ‘수정 내용 확인’이나 ‘추가 수정 필요’를 남겨요. ‘추가 수정 필요’를 받으면 원고를 고친 뒤 다시 확인을 요청할 수 있어요.",
-                ),
-              ],
-            ]
-        ).map(([title, body]) => (
+          ].map(([title, body]) => (
           <section key={title}>
             <h2>{title}</h2>
             <p>{body}</p>
           </section>
         ))}
+        {!privacy && <GuideSteps />}
         {!privacy && (
           <section className="lp-guide-questions" id="questions">
             <h2>{t("자주 묻는 질문")}</h2>
             <FaqList items={GUIDE_FAQ} />
           </section>
         )}
-        <Link className="rms-action primary" to={signedIn ? "/r" : "/signup"}>
-          {signedIn ? t("내 연구 열기") : t("시작하기")}
-          <Icon name="arrow-right" variant="thick" size={17} />
-        </Link>
+        <Button size="lg" asChild>
+          <Link to={signedIn ? "/r" : "/signup"}>
+            {signedIn ? t("내 연구 열기") : t("시작하기")}
+          </Link>
+        </Button>
       </article>
     </PublicFrame>
   );

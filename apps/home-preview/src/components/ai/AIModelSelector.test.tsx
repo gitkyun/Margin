@@ -98,17 +98,25 @@ describe("model selector", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  it("hides the quick pick in compact mode", () => {
+  it("답변 깊이를 방향키로 한 단계씩 바꾸고, 단계 이름을 단추에도 보여 준다", async () => {
+    const onChange = vi.fn();
     render(
       <AIModelSelector
-        models={models}
-        model="review"
-        onChange={vi.fn()}
-        compact
+        models={[{ ...models[0], thinking: ["low", "medium", "high", "xhigh"] }]}
+        model="flash"
+        thinking="high"
+        onChange={onChange}
+        plain
       />,
     );
-    expect(
-      screen.queryByRole("button", { name: /추천 모델로 선택/ }),
-    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "AI 모델 · Flash 3.8 · High" }),
+    );
+    const depth = await screen.findByRole("slider", { name: "답변 깊이" });
+    expect(depth.getAttribute("aria-valuetext")).toContain("High");
+    fireEvent.keyDown(depth, { key: "ArrowRight" });
+    expect(onChange).toHaveBeenLastCalledWith({ model: "flash", thinking: "xhigh" });
+    fireEvent.keyDown(depth, { key: "Home" });
+    expect(onChange).toHaveBeenLastCalledWith({ model: "flash", thinking: "low" });
   });
 });

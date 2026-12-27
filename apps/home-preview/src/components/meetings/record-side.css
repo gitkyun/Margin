@@ -11,12 +11,20 @@
     align-items: start;
     gap: var(--spacing-24);
   }
-  /* 접기 버튼은 컨테이너가 좁을 때만 본문 위에 보입니다. */
+  /* 구역 단추는 컨테이너가 좁을 때만 녹음 칸과 메모 사이에 보입니다. */
   .record-side-slot {
     min-width: 0;
   }
-  .record-side-fold {
+  .record-side-folds {
     display: none;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+  .record-side-section[data-folded] > .record-side-body {
+    display: none;
+  }
+  .record-side-fold {
+    display: inline-flex;
     align-items: center;
     gap: var(--spacing-6);
     min-height: 36px;
@@ -35,6 +43,13 @@
   .record-side-fold:hover {
     background: var(--hover-fill);
   }
+  .record-side-folds > .record-side-fold[aria-expanded="true"] {
+    border-color: transparent;
+    background: var(--selected-fill);
+  }
+  .record-side-folds > .record-side-fold[aria-expanded="true"] > svg {
+    rotate: 180deg;
+  }
   .record-side-fold:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
@@ -48,17 +63,49 @@
       grid-template-columns: minmax(0, 1fr);
       gap: var(--spacing-12);
     }
-    .record-side-slot {
-      grid-row: 1;
+    /* 녹음 → 요약·피드백 단추 → 메모 순서로 읽습니다(D-PRD-17: 녹음 한 줄과 메모 먼저).
+       메모 상자를 펼쳐 안의 두 부분 사이에 단추 줄을 놓아요. */
+    .record-with-side:has(> .record-side-slot) > .memo-surface {
+      display: contents;
+    }
+    .record-with-side:has(> .record-side-slot) {
+      padding-block: var(--spacing-8) var(--spacing-20);
+    }
+    .record-with-side > .record-side-slot {
+      order: 1;
       display: grid;
-      gap: var(--spacing-12);
+      gap: var(--spacing-16);
+      margin-block: var(--spacing-4) var(--spacing-20);
     }
-    .record-side-fold {
-      display: inline-flex;
-      justify-self: start;
+    .record-with-side > .memo-surface > :not(.recording-panel) {
+      order: 2;
     }
-    .record-side-slot:not([data-open]) .record-side-slot-body {
+    .record-with-side:has(> .record-side-slot) > .memo-surface > .recording-panel {
+      margin-bottom: 0;
+    }
+    .record-side-folds {
+      display: flex;
+    }
+    .record-side-slot:not([data-open]) > .record-side-slot-body {
       display: none;
+    }
+    /* 누른 구역만 보여요. 구역 이름은 단추에 이미 있으므로 안쪽 머리는 숨깁니다. */
+    .record-side-slot .record-side > [data-part] {
+      display: none;
+      border: 0;
+      padding: 0;
+    }
+    .record-side-slot[data-open="summary"] .record-side > [data-part="summary"],
+    .record-side-slot[data-open="work"] .record-side > [data-part="work"],
+    .record-side-slot[data-open="marks"] .record-side > [data-part="marks"],
+    .record-side-slot[data-open="prepared"] .record-side > [data-part="prepared"] {
+      display: flex;
+    }
+    .record-side-slot .record-side-section > .record-side-head {
+      display: none;
+    }
+    .record-side-slot .record-side-section[data-folded] > .record-side-body {
+      display: flex;
     }
   }
   .record-side {
@@ -228,13 +275,11 @@
     flex: 1;
     min-width: 0;
   }
-  .record-side-badge {
+  .record-side-feedback > .response-status {
     flex: none;
-    padding: 0 var(--spacing-6);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-8);
-    color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    letter-spacing: var(--typography-caption1-letterSpacing);
   }
   /* 형광펜 줄(6단계): 견본 + 종류 이름, 아래에 칠한 글 두 줄 */
   .record-side-mark {
@@ -264,7 +309,8 @@
   .record-side-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-4);
+    align-items: center;
+    gap: var(--spacing-4) var(--spacing-14);
   }
   .record-side-row-head {
     display: flex;
@@ -279,8 +325,11 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-8);
-    padding: var(--spacing-12) 0;
-    border-top: 1px solid var(--line);
+    padding: var(--spacing-12) var(--spacing-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .record-side > :last-child {
+    border-bottom: 0;
   }
   .record-side-asks {
     margin: 0;
@@ -346,8 +395,14 @@
   .meeting-tab-panel .section-heading {
     min-height: var(--spacing-32);
   }
-  .meeting-preparation .preparation-columns .section-heading {
+  .meeting-preparation .preparation-columns .section-heading:not(:last-child) {
     margin-bottom: var(--spacing-4);
+  }
+  .section-heading-actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-20);
   }
   .meeting-tab-panel .section-heading h2 {
     gap: var(--spacing-6);
@@ -442,9 +497,10 @@
     min-width: 0;
     font-size: var(--typography-label1-fontSize);
     letter-spacing: var(--typography-label1-letterSpacing);
-    padding-inline-start: var(--spacing-8);
-    margin-inline-start: var(--spacing-4);
+    padding-inline-start: var(--spacing-10);
+    margin-inline-start: var(--spacing-10);
     border-inline-start: 1px solid var(--line-strong);
+    color: var(--text-secondary);
     font-weight: 400;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -520,6 +576,32 @@
   .meeting-organize .surface.next-plan {
     padding-top: var(--spacing-8);
   }
+  /* 서면 피드백의 받은 글: 정리하는 동안 위에서 바로 읽어요. 길면 여섯 줄까지만 보이고 기록 탭에서 다 읽습니다. */
+  .written-source {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+    margin-block: var(--spacing-24);
+    padding: var(--spacing-20);
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+  }
+  .written-source > p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    max-width: 72ch;
+    margin: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--typography-body1-fontSize);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    line-height: var(--typography-body1Reading-lineHeight);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
   .meeting-outcomes {
     display: flex;
     flex-direction: column;
@@ -534,6 +616,28 @@
     }
   }
   /* 메모 형광펜(04 §5.3): 글 칸 뒤에 같은 글을 같은 글꼴·간격으로 그려 칠합니다. */
+  /* 메모 머리: 제목 · 쓰는 법 한 줄 · 저장 상태. 안내가 따로 한 줄을 차지하지 않습니다. */
+  .memo-body > .section-heading {
+    justify-content: flex-start;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--spacing-2) var(--spacing-12);
+    margin-bottom: var(--spacing-8);
+  }
+  .memo-body > .section-heading > .save-state {
+    margin-inline-start: auto;
+  }
+  .memo-hint {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
+  .preparation-goal-add {
+    justify-self: start;
+    margin-top: var(--spacing-4);
+  }
   .memo-marked {
     position: relative;
     /* 글 칸의 위 여백(12px)이 바깥으로 빠지지 않게 해서 뒤 그림과 자리를 맞춥니다. */
@@ -597,7 +701,7 @@
   }
   .memo-anchor-num-group {
     position: absolute;
-    bottom: 1.18em;
+    bottom: 0.65em;
     left: 0;
     display: inline-flex;
     align-items: center;
@@ -639,7 +743,7 @@
   }
   .organize-tag {
     align-self: flex-start;
-    color: var(--brand);
+    color: var(--text-secondary);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
   }
@@ -741,6 +845,25 @@
       border: 0;
       background: var(--surface);
       border-radius: var(--radius-16);
+    }
+    /* 받은 글도 다른 칸과 같은 흰 판에 둡니다. */
+    .written-source {
+      margin-block: 0;
+      padding: var(--spacing-16);
+      background: var(--surface);
+      border-radius: var(--radius-16);
+    }
+    /* 단추 줄을 사이에 두느라 메모 상자를 펼쳤으므로, 흰 칸은 녹음과 메모가 하나씩 갖습니다. */
+    .record-with-side:has(> .record-side-slot) > .memo-surface > :is(.recording-panel, .memo-body) {
+      padding: var(--spacing-16);
+      background: var(--surface);
+      border-radius: var(--radius-16);
+    }
+    .record-with-side:has(> .record-side-slot) {
+      padding-block: 0 var(--spacing-20);
+    }
+    .record-with-side > .record-side-slot {
+      margin-block: 0;
     }
     .meeting-preparation .prepare-history {
       margin: calc(-1 * var(--spacing-12)) 0 0;

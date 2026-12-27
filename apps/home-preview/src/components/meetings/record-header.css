@@ -68,16 +68,23 @@
   .record-head-title button:hover {
     background: var(--hover-fill);
   }
+  /* 고치는 동안에도 제목과 같은 높이·폭이라 배지와 아래 줄이 움직이지 않아요(N20). 밑줄은 자리를 차지하지 않게 바탕에 그립니다. */
   .record-head-title-input {
-    width: 100%;
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 8ch;
+    max-width: 100%;
     padding: 0;
     border: 0;
-    border-bottom: 2px solid var(--brand);
-    background: transparent;
+    background: linear-gradient(var(--brand), var(--brand)) 0 100% / 100% 2px
+      no-repeat;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-heading2-fontSize, 24px);
+    font-size: var(--typography-heading2-fontSize);
     font-weight: 700;
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
+    field-sizing: content;
   }
   .record-head-title-input:focus {
     outline: none;
@@ -130,6 +137,10 @@
     align-items: center;
     gap: var(--spacing-8);
   }
+  /* ⋯의 점이 아래 내용의 오른쪽 끝선에 서도록 단추의 빈 여백만큼 밖으로 냅니다. */
+  .record-head-actions > :last-child {
+    margin-inline-end: calc(-1 * var(--spacing-6));
+  }
   .record-banner {
     display: flex;
     flex-wrap: wrap;
@@ -166,7 +177,7 @@
   .record-date-tile span {
     padding: var(--spacing-2) 0;
     background: var(--brand-soft);
-    color: var(--brand);
+    color: var(--brand-on-selected);
     font-size: var(--typography-caption1-fontSize);
     line-height: var(--typography-caption1-lineHeight);
     font-weight: 700;
@@ -180,6 +191,18 @@
     line-height: 1;
     font-weight: 800;
     letter-spacing: var(--typography-title3-letterSpacing);
+  }
+  .record-date-tile[data-empty] {
+    grid-template-rows: 1fr;
+    place-items: center;
+    border-style: dashed;
+    border-color: var(--line-strong);
+    box-shadow: none;
+    color: var(--text-tertiary);
+  }
+  .record-head-when[data-empty] {
+    color: var(--brand);
+    font-weight: 600;
   }
   @media (min-width: 768px) {
     .record-head .record-head-title,

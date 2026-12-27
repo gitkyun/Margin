@@ -29,7 +29,7 @@ export function PanelSideSetting() {
     if (!(await persist({ [PANEL_SIDE_KEY]: next }))) setPanelSide(previous);
   };
   return (
-    <div>
+    <div className="display-side">
       <DisplayOptions
         label={t("사이드 창 위치")}
         value={side}

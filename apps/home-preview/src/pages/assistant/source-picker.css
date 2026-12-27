@@ -1,0 +1,65 @@
+/* 연구 자료 첨부 창(연구 도우미 '+' › 연구 자료 첨부). 줄은 옆 창 목록과 같은 규격: 그림 40 · 간격 12 · 이름 14/20 · 곁말 13/18. */
+@layer margin {
+  /* 창 본문이 묶음 사이를 20 띄우므로 여기서는 묶음끼리만 4를 더해 24로 맞춥니다. */
+  .source-picker-group + .source-picker-group {
+    margin-block-start: var(--spacing-4);
+  }
+  .source-picker-group h3 {
+    margin: 0 0 var(--spacing-4);
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 600;
+  }
+  .source-picker-group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .source-picker-group li + li {
+    border-block-start: 1px solid var(--line);
+  }
+  .source-picker-row {
+    display: grid;
+    grid-template-columns: calc(40px * var(--ui-scale, 1)) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-12);
+    min-height: calc(64px * var(--ui-scale, 1));
+    padding-block: var(--spacing-8);
+    cursor: pointer;
+  }
+  .source-picker-row[data-disabled] {
+    cursor: default;
+  }
+  .source-picker-picture {
+    display: grid;
+    justify-items: center;
+  }
+  .source-picker-copy {
+    display: grid;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+  .source-picker-copy strong {
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .source-picker-copy small,
+  .source-picker-empty,
+  .source-picker-status {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .source-picker-status {
+    flex: 1;
+    align-self: center;
+    text-align: start;
+  }
+}

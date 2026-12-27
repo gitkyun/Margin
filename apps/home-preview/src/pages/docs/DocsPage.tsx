@@ -1,3 +1,4 @@
+import { DocCover, docCoverLabel } from "@/components/materials/DocCover";
 import { MaterialBibliography } from "@/components/materials/WorkCard";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
@@ -18,7 +19,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/experience";
-import { PageHeader } from "@/components/common";
+import { EmptyState, PageHeader } from "@/components/common";
 import { Icon } from "@/components/icons";
 import {
   DropdownMenu,
@@ -37,6 +38,7 @@ import {
 import { MaterialFolders } from "@/components/MaterialFolders";
 import { MaterialPreviewBadge } from "@/components/MaterialPreviewBadge";
 import { readDocsList, rememberDocsList } from "@/lib/open-tabs";
+import { undoToast } from "@/lib/undo-toast";
 import { useWorkspace } from "@/lib/workspace";
 import { useUploadQueue } from "@/lib/upload-queue";
 import { koreanScore } from "@/lib/hangul-search";
@@ -239,14 +241,8 @@ export function DocsPage() {
 
   async function archive(row: DocRow) {
     try {
-      await remove(row.kind === "writing" ? "documents" : "materials", row.id);
-      toast.success(t("보관했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => void restore(row),
-        },
-      });
+      const kind = row.kind === "writing" ? "documents" : "materials";
+      undoToast(t("보관했어요."), await remove(kind, row.id), t("복원했어요."));
     } catch (error) {
       toast.error(friendlyError(error));
     }
@@ -541,7 +537,13 @@ export function DocsPage() {
               onPick={() => fileInputRef.current?.click()}
             />
           )}
-          <div className="docs-filters">
+          {/* 아직 아무것도 없으면 찾을 것도 정렬할 것도 없어 이 줄을 감춰요. */}
+          <div
+            className="docs-filters"
+            hidden={
+              counts.all === 0 && !query && !type && !folder && !archivedView
+            }
+          >
             {searchLook === 3 && (
               <span className="docs-filters-count" role="status">
                 {t("{count}개", { count: rows.length })}
@@ -699,9 +701,10 @@ export function DocsPage() {
             })}
           </ul>
           {!rows.length && (
-            <div className="docs-empty">
-              <p>
-                {query || type
+            <EmptyState
+              icon={query || type ? "search" : archivedView ? "archive" : "file"}
+              title={
+                query || type
                   ? t("검색 결과가 없어요.")
                   : archivedView
                     ? t("보관한 글이나 자료가 없어요.")
@@ -713,42 +716,35 @@ export function DocsPage() {
                           : t("아직 작성한 글이 없어요.")
                         : kind === "material"
                           ? t("아직 등록한 자료가 없어요.")
-                          : t("아직 글이나 자료가 없어요.")}
-              </p>
-              {query ||
-              type ||
-              (folder && !archivedView) ||
-              (kind !== "all" && counts.all > 0) ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    set({ q: null, type: null, folder: null, kind: null })
-                  }
-                >
-                  {t("전체 보기")}
-                </Button>
-              ) : (
-                !archivedView &&
-                (kind === "writing" && !phone ? (
+                          : t("아직 글이나 자료가 없어요.")
+              }
+              action={
+                query ||
+                type ||
+                (folder && !archivedView) ||
+                (kind !== "all" && counts.all > 0) ? (
                   <Button
                     variant="outline"
-                    size="sm"
-                    onClick={() => setCreating(true)}
+                    onClick={() =>
+                      set({ q: null, type: null, folder: null, kind: null })
+                    }
                   >
+                    {t("전체 보기")}
+                  </Button>
+                ) : archivedView ? undefined : kind === "writing" && !phone ? (
+                  <Button variant="outline" onClick={() => setCreating(true)}>
                     {t("새 글")}
                   </Button>
                 ) : (
                   <Button
                     variant="outline"
-                    size="sm"
                     onClick={() => fileInputRef.current?.click()}
                   >
                     {t("PDF 올리기")}
                   </Button>
-                ))
-              )}
-            </div>
+                )
+              }
+            />
           )}
         </section>
         {preview && (
@@ -858,17 +854,12 @@ function RowBody({
     return (
       <>
         <span className="docs-row-icon">
-          <Icon name="edit" size={18} />
+          <DocCover row={row} />
         </span>
         <span className="docs-row-copy">
           <strong>
             <span className="docs-row-title">{d.title}</span>
-            {d.visibility === "private" && (
-              <span className="docs-row-lock">
-                <Icon name="lock" size={13} />
-                <span className="sr-only">{t("나만 보기")}</span>
-              </span>
-            )}
+            <span className="sr-only">, {docCoverLabel(row)}</span>
           </strong>
           <small>
             {[documentTypeLabel(d.type), sinceLabel(d.updatedAt)].join(" · ")}
@@ -890,42 +881,19 @@ function RowBody({
   return (
     <>
       <span className="docs-row-icon">
-        {m.externalUrl ? (
-          <Icon name="link" size={18} />
-        ) : row.latest ? (
-          // 카드 격자(doc-row 2)는 그림이 커서 첫 쪽을 크게 그립니다.
-          <MaterialPreviewBadge
-            version={row.latest}
-            size={part("doc-row") === 2 ? "large" : "badge"}
-          />
-        ) : (
-          <Icon name="file" size={18} />
-        )}
+        <DocCover row={row} />
       </span>
       <span className="docs-row-copy">
         <strong>
           <span className="docs-row-title">{m.title}</span>
-          {m.visibility === "private" && (
-            <span className="docs-row-lock">
-              <Icon name="lock" size={13} />
-              <span className="sr-only">{t("나만 보기")}</span>
-            </span>
-          )}
+          <span className="sr-only">, {docCoverLabel(row)}</span>
         </strong>
+        {/* 버전은 표지 모서리에 있습니다. 좁은 카드에서 말줄임되지 않게 둘까지만 적어요. */}
         <small>
-          {m.externalUrl
-            ? [
-                kindLabel,
-                formatDate(kstDateKey(m.createdAt)),
-                domainOf(m.externalUrl),
-              ]
-                .filter(Boolean)
-                .join(" · ")
-            : [
-                kindLabel,
-                date,
-                row.latest ? `v${row.latest.number}` : t("파일 없음"),
-              ].join(" · ")}
+          {[
+            m.externalUrl ? domainOf(m.externalUrl) || kindLabel : kindLabel,
+            m.externalUrl || row.latest ? date : t("파일 없음"),
+          ].join(" · ")}
         </small>
         <MaterialBibliography material={m} />
       </span>
@@ -933,7 +901,7 @@ function RowBody({
         kindLabel={kindLabel}
         folderLabel={folderLabel}
         visibility={m.visibility}
-        version={row.latest ? `v${row.latest.number}` : "—"}
+        version={row.latest ? t("버전 {number}", { number: row.latest.number }) : "—"}
         date={date}
       />
     </>

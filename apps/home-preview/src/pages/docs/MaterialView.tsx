@@ -105,7 +105,7 @@ export function MaterialHeader({
             onValueChange={onVersion}
             options={[...versions].reverse().map((v) => ({
               value: v.id,
-              label: `v${v.number}`,
+              label: t("버전 {number}", { number: v.number }),
             }))}
           />
         ) : selected && versions.length > 1 && (
@@ -116,26 +116,29 @@ export function MaterialHeader({
             onChange={onVersion}
             options={versions.map((v) => ({
               value: v.id,
-              label: `v${v.number}`,
+              label: t("버전 {number}", { number: v.number }),
             }))}
           />
         )}
         {selected && versions.length === 1 && (
-          <span className="material-head-version">v{selected.number}</span>
+          <span className="material-head-version">{t("버전 {number}", { number: selected.number })}</span>
         )}
         <MaterialBibliography material={material} />
         {versions[0] && <PdfBibliography material={material} version={versions[0]} />}
       </div>
       <div className="material-head-actions">
-        <Button
-          variant={titleLook === 2 ? "default" : titleLook === 1 ? "ghost" : "outline"}
-          size={titleLook === 3 ? "sm" : "default"}
-          className="material-head-upload"
-          onClick={onUpload}
-        >
-          <Icon name="upload" size={16} />
-          {t("새 버전 올리기")}
-        </Button>
+        {/* 올린 파일이 아직 없으면 본문의 [PDF 추가] 하나로 충분해요. */}
+        {versions.length > 0 && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="material-head-upload"
+            onClick={onUpload}
+          >
+            <Icon name="upload" size={16} />
+            {t("새 버전 올리기")}
+          </Button>
+        )}
         <Popover.Root open={infoOpen} onOpenChange={setInfoOpen}>
           <Popover.Anchor asChild>
             <span ref={popoverFocus.anchorRef} className="material-more">
@@ -242,7 +245,7 @@ export function MaterialInfo({
         {viewingOlder && latestVersion && (
           <div className="material-info-older" role="note">
             <p>
-              {t("이전 버전(v{number})을 보고 있어요.", {
+              {t("이전 파일을 보고 있어요 · 버전 {number}", {
                 number: selected.number,
               })}
             </p>
@@ -251,9 +254,7 @@ export function MaterialInfo({
               variant="outline"
               onClick={() => onVersion(latestVersion.id)}
             >
-              {t("최신 버전(v{number}) 보기", {
-                number: latestVersion.number,
-              })}
+              {t("최신 버전 보기")}
             </Button>
           </div>
         )}
@@ -266,7 +267,7 @@ export function MaterialInfo({
                   aria-current={selected?.id === version.id || undefined}
                   onClick={() => onVersion(version.id)}
                 >
-                  <strong>v{version.number}</strong>
+                  <strong>{t("버전 {number}", { number: version.number })}</strong>
                   <span>
                     {formatDate(version.createdAt, { month: "long", day: "numeric" })} ·{" "}
                     {byteSize(version.size)}
@@ -384,7 +385,7 @@ export function MoveFolderDialog({
         if (!busy) onOpenChange(next);
       }}
     >
-      <DialogContent className="rms-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog">
         <DialogHeader>
           <DialogTitle>{t("폴더로 옮기기")}</DialogTitle>
           <DialogDescription>
@@ -477,7 +478,7 @@ export function MaterialInfoDialog({
         if (!busy) onOpenChange(next);
       }}
     >
-      <DialogContent className="rms-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog">
         <DialogHeader>
           <DialogTitle>{t("자료 정보 편집")}</DialogTitle>
           <DialogDescription>

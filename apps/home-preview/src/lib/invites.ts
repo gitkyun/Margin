@@ -1,4 +1,6 @@
+import { isEmail } from "@/lib/advisors";
 import { t } from "@/lib/i18n";
+import { MIN_PASSWORD_LENGTH, PASSWORD_HELP } from "@/lib/password-policy";
 
 /** 가입 주소에 초대 코드를 싣는 쿼리 이름: /signup?invite=<코드> */
 export const INVITE_PARAM = "invite";
@@ -21,6 +23,23 @@ export function inviteCodeFrom(text: string | null | undefined): string | null {
 
 export function inviteLink(origin: string, code: string): string {
   return `${origin}/signup?${INVITE_PARAM}=${code}`;
+}
+
+/** 가입 칸을 채웠는지. 처음 걸리는 것 하나만 말하고, 다 됐으면 빈 글자를 돌려줍니다. */
+export function signupInputProblem({
+  name,
+  email,
+  password,
+}: {
+  name: string;
+  email: string;
+  password: string;
+}): string {
+  if (!name.trim()) return t("이름을 입력해 주세요.");
+  if (!isEmail(email)) return t("이메일 주소를 확인해 주세요.");
+  // 입력 부품이 minLength를 넘기지 않아 3자도 통과했어요(감사 B1). 여기서 직접 확인합니다.
+  if (password.length < MIN_PASSWORD_LENGTH) return PASSWORD_HELP;
+  return "";
 }
 
 /** 가입 요청이 실패했을 때 보여 줄 말. 인증 서버의 영어 메시지를 그대로 보여 주지 않습니다. */

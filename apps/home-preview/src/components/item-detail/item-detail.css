@@ -1,28 +1,46 @@
 @layer margin {
-  /* 항목 상세(IA v2 06 §6). 사이드 창 폭 그대로 덮여 뜹니다. */
+  /*
+   * 항목 상세(IA v2 06 §6). 옆 창 자리에 옆 창 폭 그대로 덮여 뜹니다.
+   * 규격은 옆 창의 네 도구와 같습니다: 가장자리 20, 앞 그림 20 + 간격 12 → 이름은 52 선에서 시작.
+   * 목록에서 누른 줄이 그 자리에서 펼쳐진 것처럼 보이게, 체크·상태 그림과 제목을 같은 선에 세웁니다.
+   */
   .item-detail {
+    --detail-gutter: var(--spacing-20);
+    --detail-lead: calc(var(--dimension-20) + var(--spacing-12));
+    container: item-detail / inline-size;
     display: flex;
     flex-direction: column;
     min-height: 100%;
+    background: var(--surface);
   }
   .item-detail-head {
     position: sticky;
     top: 0;
     z-index: var(--z-raised);
     display: flex;
+    flex: none;
     align-items: center;
-    gap: var(--spacing-4);
-    padding: var(--spacing-8) var(--spacing-12);
-    border-bottom: 1px solid var(--line);
+    gap: var(--spacing-2);
+    min-height: calc(52px * var(--ui-scale, 1));
+    padding: var(--spacing-8) var(--spacing-12) var(--spacing-8) var(--detail-gutter);
     background: var(--surface);
+  }
+  /* 32 단추 안의 20 화살표가 다른 내용과 같은 20 선에서 시작합니다. */
+  .item-detail-head[data-behind] {
+    padding-inline-start: var(--spacing-14);
   }
   .item-detail-head h2 {
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
     color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: 600;
+  }
+  .item-detail-head[data-behind] h2 {
+    margin-inline-start: var(--spacing-2);
   }
   /* 화면 읽기 프로그램을 위해 초점만 옮기는 제목이라 테두리를 그리지 않습니다. */
   .item-detail-head h2:focus {
@@ -30,104 +48,310 @@
   }
   .item-detail-body {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: var(--spacing-16);
-    padding: var(--spacing-16);
+    min-width: 0;
+    padding: var(--spacing-4) var(--detail-gutter) var(--spacing-32);
   }
-  .item-detail-title {
-    width: 100%;
-    padding: var(--spacing-4) 0;
-    border: 0;
-    border-bottom: 1px solid transparent;
-    background: transparent;
-    color: var(--text);
-    font: inherit;
-    font-size: var(--typography-headline2-fontSize);
-    font-weight: 700;
-    line-height: var(--typography-headline2-lineHeight);
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-    overflow: hidden;
-    resize: none;
-  }
-  .item-detail-title:hover,
-  .item-detail-title:focus {
-    border-bottom-color: var(--line);
-    outline: none;
-  }
+
+  /* ── 제목 줄: 그림 20 · 제목 18 ─────────────────────────── */
   .item-detail-headline {
     display: flex;
     align-items: flex-start;
-    gap: var(--spacing-8);
+    gap: var(--spacing-12);
+    padding-bottom: var(--spacing-12);
   }
+  /* 그림(20)을 제목 첫 줄(26)의 가운데에 */
   .item-detail-headline > :first-child:not(.item-detail-title) {
-    margin-top: var(--spacing-6);
+    flex: none;
+    width: var(--dimension-20);
+    height: var(--dimension-20);
+    margin-top: calc((var(--typography-headline1-lineHeight) - var(--dimension-20)) / 2);
   }
+  .item-detail-headline .log-circle {
+    margin-top: 0px;
+  }
+  .item-detail-title,
+  .item-detail-lead {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    font-weight: 700;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .item-detail-lead {
+    white-space: pre-wrap;
+  }
+  .item-detail-lead.is-title {
+    padding-bottom: var(--spacing-12);
+  }
+  /* 제목은 글처럼 보이다가 올리면 고칠 수 있다는 면이 나타납니다. */
+  .item-detail-title {
+    display: block;
+    width: calc(100% + var(--spacing-16));
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding: 0px var(--spacing-8);
+    border: 0;
+    border-radius: var(--radius-8);
+    background: transparent;
+    font-family: inherit;
+    overflow: hidden;
+    resize: none;
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .item-detail-headline > .item-detail-title {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .item-detail-body > .item-detail-title {
+    margin-bottom: var(--spacing-16);
+  }
+  .item-detail-title:hover {
+    background: var(--hover-fill);
+  }
+  .item-detail-title:focus {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    background: transparent;
+  }
+  .item-detail-title.is-done:not(:focus) {
+    color: var(--text-tertiary);
+    text-decoration: line-through;
+  }
+
+  /* ── 값 줄: 그림 · 이름 · 값. 이름과 값은 한 줄, 사이는 이름 선에서 시작하는 가는 줄 ── */
   .item-detail-fields {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+  }
+  .item-detail-field {
+    position: relative;
+    display: flex;
+    align-items: center;
     gap: var(--spacing-12);
-  }
-  .item-detail-fields label {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-  }
-  /* 고칠 글처럼 긴 글 제목도 판 밖으로 나가지 않게 합니다. */
-  .item-detail-fields label {
     min-width: 0;
-    max-width: 100%;
+    min-height: calc(48px * var(--ui-scale, 1));
+    color: var(--text-secondary);
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: var(--type-list-weight);
   }
-  .item-detail-fields .item-detail-date {
-    flex: 1 0 100%;
+  .item-detail-field + .item-detail-field::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: var(--detail-lead);
+    border-top: 1px solid var(--line);
   }
-  .item-detail-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-  }
-  .item-detail-section h3 {
-    margin: 0;
+  .item-detail-field > svg {
+    flex: none;
+    width: var(--dimension-20);
+    height: var(--dimension-20);
     color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+  }
+  .item-detail-field > span {
+    flex: none;
+  }
+  .item-detail-field > :last-child {
+    min-width: 0;
+    margin-inline-start: auto;
+  }
+  /* 값의 글자 끝이 오른쪽 20 선에 섭니다(칸 안쪽 여백만큼 밖으로). */
+  .item-detail :is(.item-detail-field, .item-detail-section-head) .compact-select-trigger {
+    max-width: 100%;
+    gap: var(--spacing-4);
+    padding-inline: var(--spacing-8);
+    margin-inline-end: calc(-1 * var(--spacing-8));
     font-weight: 600;
   }
+  .item-detail-field .compact-select-value.is-placeholder {
+    color: var(--text-tertiary);
+    font-weight: 500;
+  }
+
+  /* ── 구역: 채워진 구역 사이는 굵은 띠, 빈 구역은 한 줄 ───── */
+  .item-detail-section {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin-inline: calc(-1 * var(--detail-gutter));
+    padding: var(--spacing-16) var(--detail-gutter) var(--spacing-20);
+    border-top: var(--spacing-8) solid var(--surface-muted);
+  }
+  .item-detail-section-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    min-height: calc(32px * var(--ui-scale, 1));
+    margin-bottom: var(--spacing-4);
+  }
+  .item-detail-section-actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+  .item-detail-section h3 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 700;
+  }
+  /* 빈 구역: 그림과 이름과 행동만 남은 한 줄. '없어요' 문장을 쓰지 않습니다. */
+  .item-detail-section[data-empty] {
+    padding-block: var(--spacing-4);
+  }
+  .item-detail-section[data-empty] + .item-detail-section[data-empty] {
+    padding-top: 0px;
+    border-top: 0;
+  }
+  .item-detail-section[data-empty]:has(+ .item-detail-section[data-empty]) {
+    padding-bottom: 0px;
+  }
+  .item-detail-section[data-empty] + .item-detail-section[data-empty]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: var(--detail-gutter);
+    left: calc(var(--detail-gutter) + var(--detail-lead));
+    border-top: 1px solid var(--line);
+  }
+  .item-detail-section[data-empty] .item-detail-section-head {
+    min-height: calc(48px * var(--ui-scale, 1));
+    margin-bottom: 0px;
+  }
+  .item-detail-section[data-empty] .item-detail-section-head > svg {
+    flex: none;
+    color: var(--text-tertiary);
+  }
+  .item-detail-section[data-empty] h3 {
+    color: var(--text-secondary);
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: var(--type-list-weight);
+  }
+  .item-detail-section[data-empty] > :not(.item-detail-section-head) {
+    margin-inline-start: var(--detail-lead);
+  }
+  /* 줄로 끝나는 구역은 줄 안쪽 여백만큼 아래를 줄여, 글로 끝나는 구역과 보이는 여백이 같습니다. */
+  .item-detail-section:has(> :is(.item-detail-row, .item-detail-task, .item-detail-fields):last-child) {
+    padding-bottom: var(--spacing-12);
+  }
+  /* 이 글이 상세의 제목인 때(질문): 띠 없이 동그라미 옆에 서고, 이름은 낭독에만 남깁니다. */
+  .item-detail-section.is-lead {
+    flex: 1;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    min-width: 0;
+    margin: 0;
+    padding: 0px;
+    border-top: 0;
+  }
+  .item-detail-section.is-lead .item-detail-section-head {
+    flex: none;
+    margin-block: -3px 0px;
+  }
+  .item-detail-section.is-lead h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .item-detail-section.is-lead > .item-detail-lead,
+  .item-detail-section.is-lead > .item-detail-edit {
+    flex: 1;
+    min-width: 0;
+  }
+  .item-detail-section-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+  .item-detail-section-link {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: calc(32px * var(--ui-scale, 1));
+    margin-inline-end: calc(-1 * var(--spacing-4));
+    color: var(--brand);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .item-detail-section-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ── 글 ─────────────────────────────────────────────── */
   .item-detail-text,
-  .item-detail-lead,
-  .item-detail-empty,
-  .item-detail-badge {
+  .item-detail-empty {
     margin: 0;
     color: var(--text);
     font-size: var(--typography-body2-fontSize);
     letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
+    line-height: var(--typography-body2Reading-lineHeight);
     white-space: pre-wrap;
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  .item-detail-badge {
-    font-size: var(--typography-caption1-fontSize);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-    line-height: var(--typography-caption1-lineHeight);
-  }
-  .item-detail-lead {
-    font-size: var(--typography-body2-fontSize);
-    font-weight: 600;
-  }
   .item-detail-empty,
   .item-detail-muted {
     color: var(--text-tertiary);
+  }
+  .item-detail-section-head > .item-detail-muted {
+    flex: none;
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .item-detail-note {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  /* 원문·교수님 말씀: 옅은 면 위의 인용. 왼쪽 줄 대신 면으로 묶어 다른 글과 나눕니다. */
+  .item-detail-quote {
+    margin: 0;
+    padding: var(--spacing-12) var(--spacing-16);
+    border-radius: var(--radius-12);
+    background: var(--surface-muted);
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2Reading-lineHeight);
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .item-detail-quote + * {
+    margin-top: var(--spacing-8);
   }
   /* 고칠 글의 위치를 잃었을 때(04 결정안 3절): 여백의 경고 단추와 같은 색으로 다시 지정을 권해요. */
   .item-detail-relink {
     display: flex;
     align-items: flex-start;
     gap: var(--spacing-6);
-    margin: 0;
+    margin: var(--spacing-8) 0 0;
     color: var(--warning);
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
@@ -137,78 +361,166 @@
     flex: none;
     margin-top: var(--spacing-2);
   }
-  .item-detail-badge {
-    font-weight: 600;
-  }
-  .item-detail-quote {
-    margin: 0;
-    padding-left: var(--spacing-12);
-    border-left: 2px solid var(--line);
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-  }
+
+  /* ── 이어진 것 한 줄: 그림(20 · 파일 36 · 날짜 40) · 이름 · › ── */
   .item-detail-row {
     display: flex;
     align-items: center;
-    gap: var(--spacing-8);
-    width: 100%;
-    min-height: 40px;
-    padding: var(--spacing-4) var(--spacing-8);
+    gap: var(--spacing-12);
+    width: calc(100% + var(--spacing-16));
+    min-height: calc(44px * var(--ui-scale, 1));
+    margin-inline: calc(-1 * var(--spacing-8));
+    padding: var(--spacing-6) var(--spacing-8);
     border: 0;
     border-radius: var(--radius-8);
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--type-list-size);
     letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
+    line-height: var(--type-list-line);
+    font-weight: 600;
     text-align: left;
     text-decoration: none;
     cursor: pointer;
   }
   .item-detail-row:hover {
-    background: var(--surface-muted);
+    background: var(--hover-fill);
   }
-  .item-detail-row span {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .item-detail-row small {
+  .item-detail-row > svg {
     flex: none;
     color: var(--text-tertiary);
+  }
+  .item-detail-row > .feedback-state {
+    width: var(--dimension-20);
+    height: var(--dimension-20);
+    color: var(--text-secondary);
+  }
+  .item-detail-row > span:not(.file-glyph, .log-date) {
+    flex: 1;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .item-detail-row small {
+    display: block;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    font-weight: 400;
   }
   .item-detail-row .is-done {
     color: var(--text-tertiary);
     text-decoration: line-through;
   }
+  /* 체크 칸이나 떼어 내기 단추가 따로 붙는 줄 */
   .item-detail-task {
     display: flex;
     align-items: center;
-    gap: var(--spacing-4);
+    gap: var(--spacing-12);
     min-width: 0;
+  }
+  /* 떼어 내기(×)의 그림 끝이 오른쪽 20 선에 섭니다. */
+  .item-detail-task > .item-detail-row + * {
+    margin-inline: calc(-1 * var(--spacing-8)) calc(-1 * var(--spacing-4));
   }
   .item-detail-task > .item-detail-row {
     flex: 1;
     width: auto;
     min-width: 0;
   }
-  .item-detail-task > .item-detail-row > svg,
   .item-detail-task > :not(.item-detail-row) {
     flex: none;
   }
-  .item-detail-task > .item-detail-row span {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: normal;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
+
+  /* ── 피드백의 다섯 칸: 끝난 칸은 파랑, 지금 칸은 이름도 파랑 ── */
+  .item-detail-progress {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: 0 0 var(--spacing-16);
+    list-style: none;
   }
+  .item-detail-progress button {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    width: 100%;
+    padding: var(--spacing-8) 0 var(--spacing-6);
+    border: 0;
+    border-radius: var(--radius-8);
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .item-detail-progress button:hover {
+    color: var(--text);
+  }
+  .item-detail-progress button[aria-current] {
+    color: var(--state-revise);
+    font-weight: 700;
+  }
+  .item-detail-progress-bar {
+    display: block;
+    height: var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-neutral-strong);
+    overflow: hidden;
+  }
+  .item-detail-progress-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--brand);
+  }
+  /* 다음에 할 일 한 줄 */
+  .item-detail-next {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    width: 100%;
+    min-height: calc(48px * var(--ui-scale, 1));
+    margin: 0 0 var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-12) var(--spacing-8) var(--spacing-16);
+    border: 0;
+    border-radius: var(--radius-12);
+    background: var(--control-fill);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--type-list-size);
+    line-height: var(--type-list-line);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    word-break: keep-all;
+    cursor: pointer;
+  }
+  .item-detail-next:hover {
+    background: var(--hover-fill);
+  }
+  .item-detail-next > svg {
+    flex: none;
+    color: var(--text-secondary);
+  }
+  .item-detail-next > span:not(.ds-avatar) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* ── 단추 묶음과 링크(옆 창의 다른 도구도 씁니다) ─────────── */
   .item-detail-link {
     display: inline-flex;
     align-items: center;
@@ -224,21 +536,14 @@
     flex-wrap: wrap;
     gap: var(--spacing-8);
   }
-  .item-detail-plan p {
-    margin: var(--spacing-4) 0 0;
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
+  .item-detail-actions.is-end {
+    justify-content: flex-end;
   }
-  /* 긴 글 칸(06 §6.1)과 수정 방법(06 §6.2) */
-  .item-detail-section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-8);
-    min-height: 28px;
+  .item-detail-section > .item-detail-actions {
+    margin-top: var(--spacing-12);
   }
+
+  /* ── 긴 글 칸(06 §6.1) ─────────────────────────────────── */
   .item-detail-edit {
     display: flex;
     flex-direction: column;
@@ -247,49 +552,85 @@
   .item-detail-edit textarea {
     width: 100%;
     min-height: 120px;
-    padding: var(--spacing-8) var(--spacing-12);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-8);
-    background: var(--surface);
+    padding: var(--spacing-12) var(--spacing-16);
+    border: 1px solid transparent;
+    border-radius: var(--radius-12);
+    background: var(--control-fill);
     color: var(--text);
     font: inherit;
     font-size: var(--typography-body2-fontSize);
     letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
+    line-height: var(--typography-body2Reading-lineHeight);
     resize: vertical;
   }
-  .item-detail-note {
-    margin: 0;
+  .item-detail-edit textarea:focus {
+    border-color: var(--brand);
+    outline: none;
+    background: var(--surface);
+  }
+
+  /* ── 수정 방법(06 §6.2) ─────────────────────────────────── */
+  .item-detail-plan {
+    display: flex;
+    flex-direction: column;
+  }
+  .item-detail-plan + .item-detail-plan {
+    margin-top: var(--spacing-16);
+    padding-top: var(--spacing-12);
+    border-top: 1px solid var(--line);
+  }
+  .item-detail-plan-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+  .item-detail-plan-head > :last-child {
+    margin-inline-end: calc(-1 * var(--spacing-4));
+  }
+  .item-detail-plan-index {
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+  }
+  .item-detail-plan > strong {
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 600;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .item-detail-plan p {
+    margin: var(--spacing-4) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2Reading-lineHeight);
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  /* 이름은 내용 위에 작게 두어, 한 문장처럼 붙어 읽히지 않게 합니다. */
+  .item-detail-plan .item-detail-plan-extra span {
+    display: block;
     color: var(--text-tertiary);
     font-size: var(--typography-label2-fontSize);
     letter-spacing: var(--typography-label2-letterSpacing);
     line-height: var(--typography-label2-lineHeight);
   }
-  .item-detail-plan {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
-    padding: var(--spacing-8) 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .item-detail-plan-index {
-    color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
-  }
-  .item-detail-plan .item-detail-plan-extra span {
-    color: var(--text-tertiary);
-  }
   .item-detail-plan-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-4);
-    margin-top: var(--spacing-4);
+    gap: var(--spacing-12);
+    margin-top: var(--spacing-12);
   }
   .item-detail-plan-actions > small {
-    flex: 1;
-    color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
   }
   .item-detail-plan.is-cancelled {
     opacity: 0.8;
@@ -297,24 +638,69 @@
   .item-detail-suggestions {
     min-width: 0;
   }
-  /* 수정 결과의 담긴 검토 요청과 교수 응답(06 §6.6) */
-  .item-detail-row > span > small {
-    display: block;
-    color: var(--text-tertiary);
+
+  /* ── 수정 결과가 담긴 검토 요청과 교수님 답(06 §6.6) ─────── */
+  .item-detail-reply {
+    display: flex;
+    gap: var(--spacing-12);
+  }
+  .item-detail-reply > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .item-detail-reply p {
+    margin: 0;
+  }
+  .item-detail-reply-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-6);
+    min-height: var(--dimension-20);
+    color: var(--text-secondary);
     font-size: var(--typography-label2-fontSize);
     letter-spacing: var(--typography-label2-letterSpacing);
     line-height: var(--typography-label2-lineHeight);
+    white-space: nowrap;
+  }
+  .item-detail-reply-head > strong {
+    color: var(--text);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 600;
+  }
+  .item-detail-reply-head > span {
+    margin-inline-start: auto;
+    font-weight: 600;
+  }
+  .item-detail-reply-head > [data-result="changes_requested"] {
+    color: var(--state-revise);
+  }
+  .item-detail-reply-text {
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2Reading-lineHeight);
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
   .item-detail-review {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-4);
-    padding: var(--spacing-8) 0;
-    border-bottom: 1px solid var(--line);
+    gap: var(--spacing-8);
+  }
+  .item-detail-review + .item-detail-review {
+    margin-top: var(--spacing-16);
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--line);
+  }
+  .item-detail-review-head > small {
+    flex: none;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
   }
   .item-detail-review-head {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--spacing-8);
     min-width: 0;
@@ -322,14 +708,15 @@
   .item-detail-review-head strong {
     min-width: 0;
     overflow-wrap: anywhere;
-    font-size: var(--typography-label1-fontSize);
+    font-size: var(--type-list-size);
     letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
+    line-height: var(--type-list-line);
+    font-weight: 600;
   }
   .item-detail-comments {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-6);
+    gap: var(--spacing-8);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -344,14 +731,8 @@
     letter-spacing: var(--typography-label2-letterSpacing);
     line-height: var(--typography-label2-lineHeight);
   }
-  .item-detail-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-  }
+
+  /* ── 보관한 것 · 찾지 못한 것 · 불러오는 중 ──────────────── */
   .item-detail-archived,
   .item-detail-missing {
     display: flex;
@@ -359,7 +740,8 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-8);
-    padding: var(--spacing-12);
+    margin-bottom: var(--spacing-16);
+    padding: var(--spacing-12) var(--spacing-12) var(--spacing-12) var(--spacing-16);
     border-radius: var(--radius-12);
     background: var(--surface-muted);
     font-size: var(--typography-body2-fontSize);
@@ -369,55 +751,61 @@
   .item-detail-missing p {
     margin: 0;
   }
-  /* 진행 다섯 칸: 280px에서는 점과 지금 칸 글자만, 400px 이상이면 이름을 모두 보입니다(06 §6.2). */
-  .item-detail {
-    container-type: inline-size;
-  }
-  .item-detail-progress {
-    display: flex;
-    gap: var(--spacing-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .item-detail-progress li {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--spacing-4);
-    min-width: 0;
-  }
-  .item-detail-dot {
-    width: 10px;
-    height: 10px;
-    border: 2px solid var(--line);
-    border-radius: var(--radius-full);
-  }
-  .item-detail-progress li[data-filled] .item-detail-dot {
-    border-color: var(--brand);
-    background: var(--brand);
-  }
-  .item-detail-step {
-    display: none;
-    flex-direction: column;
-    font-size: var(--typography-caption1-fontSize);
-  }
-  .item-detail-step small {
-    color: var(--text-tertiary);
-  }
-  @container (min-width: 25rem) {
-    .item-detail-step {
-      display: flex;
-    }
-  }
   .item-detail-skeleton {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-8);
+    gap: var(--spacing-12);
   }
   .item-detail-skeleton span {
     height: 16px;
     border-radius: var(--radius-8);
     background: var(--line);
   }
+  .item-detail-skeleton span:first-child {
+    width: 70%;
+    height: 24px;
+  }
+
+  /* ── 넓은 폭(넓게 440 · 끌어서 넓힌 폭) ──────────────────── */
+  @container item-detail (min-width: 23.75rem) {
+    .item-detail-title,
+    .item-detail-lead {
+      font-size: var(--typography-heading2-fontSize);
+      line-height: var(--typography-heading2-lineHeight);
+      letter-spacing: var(--typography-heading2-letterSpacing);
+    }
+    .item-detail-headline > :first-child:not(.item-detail-title) {
+      margin-top: calc((var(--typography-heading2-lineHeight) - var(--dimension-20)) / 2);
+    }
+  }
+}
+
+/*
+ * 레이어 밖: 고르는 칸(입력 칸 시안)과 기한 칸(Montage)의 면이 레이어보다 앞서므로 여기서 비웁니다.
+ * 값은 모두 같은 글자로 보이다가 올리거나 고칠 때만 칸이 나타납니다(부분 시안 task-detail 2를 모든 상세로 넓힌 것).
+ */
+.item-detail :is(.item-detail-field, .item-detail-section-head) .compact-select-trigger:not(:hover, [data-state="open"]) {
+  border-color: transparent;
+  background: transparent;
+}
+.item-detail .item-detail-date > div {
+  width: auto;
+  height: var(--control-height-small);
+  min-height: var(--control-height-small);
+  padding-inline: var(--spacing-8);
+  margin-inline-end: calc(-1 * var(--spacing-8));
+}
+.item-detail .item-detail-date > div:not(:focus-within) {
+  background: transparent;
+}
+.item-detail .item-detail-date > div:not(:focus-within):hover {
+  background: var(--hover-fill);
+}
+.item-detail .item-detail-date input {
+  font-size: var(--type-list-size);
+  font-weight: 600;
+  text-align: end;
+}
+.item-detail .item-detail-date.is-late input {
+  color: var(--danger);
 }

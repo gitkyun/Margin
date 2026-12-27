@@ -17,9 +17,9 @@ describe("research review controls respect model capabilities", () => {
     expect(resolveReviewDepth(allowed, "minimal")).toBe("high");
     expect(resolveReviewDepth(allowed, "low")).toBe("low");
     expect(reviewDepthOptions(allowed).map((o) => o.label)).toEqual([
-      "자세히",
-      "보통",
-      "간단히",
+      "High",
+      "Medium",
+      "Low",
     ]);
   });
   it("does not invent a thinking option for a model without those controls", () => {

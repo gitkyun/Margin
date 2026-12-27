@@ -43,6 +43,7 @@ export function onboardingLeadLabel(
   const meeting = onboardingMeeting(answer, today);
   if (!meeting) return t("다음 미팅 잡기");
   if (answer?.kind === "just_finished") return t("지난 미팅 기록 남기기");
+  if (!meeting.date) return t("날짜 정하기");
   return meeting.date === today ? t("녹음 시작") : t("미팅 준비하기");
 }
 

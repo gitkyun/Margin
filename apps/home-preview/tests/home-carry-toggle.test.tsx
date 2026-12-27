@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { ThemeProvider } from "@montage-ui/core";
 import { emptyWorkspace, type Meeting, type Task } from "@/lib/domain";
 import type { HomeAction } from "@/lib/home-action";
-import { NextMeetingCard } from "@/pages/HomePage";
+import { NextMeetingCard } from "@/pages/home/NextMeetingCard";
 
 const workspace = vi.hoisted(() => ({ current: {} as unknown }));
 vi.mock("@/lib/workspace", () => ({ useWorkspace: () => workspace.current }));

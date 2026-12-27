@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { t } from "@/lib/i18n";
 import type { AssistantOpen } from "@/lib/side-panel";
 import "./assistant-side-panel.css";
@@ -38,9 +39,18 @@ export function AssistantSidePanel({
     >
       <Suspense
         fallback={
-          <p className="assistant-side-loading" role="status">
-            {t("연구 도우미를 불러오고 있어요.")}
-          </p>
+          // 창 이름과 입력창 자리를 미리 잡아 두어, 불러온 뒤에 화면이 밀리지 않게 합니다.
+          <div className="assistant-side-loading">
+            <header className="panel-head">
+              <h2>{t("연구 도우미")}</h2>
+            </header>
+            <p className="sr-only" role="status">
+              {t("연구 도우미를 불러오고 있어요.")}
+            </p>
+            <div className="assistant-side-loading-composer">
+              <Skeleton height="100%" radius="var(--radius-16)" />
+            </div>
+          </div>
         }
       >
         <ResearchAssistant

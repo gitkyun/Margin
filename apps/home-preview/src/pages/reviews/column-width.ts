@@ -63,7 +63,7 @@ export function useResponseWidth(): [
 /** 수정 내용(읽기 열)의 최소 글줄 폭. 이보다 좁아지면 응답 열을 아래로 내려요(QA-15). */
 export const READING_MIN_WIDTH = 560;
 /** 설명 카드 안쪽 여백(좌우 합)과 두 열 사이(경계선 포함) 폭 */
-const CARD_PADDING_X = 24 * 2;
+const CARD_PADDING_X = 0;
 const COLUMN_GAP = 24;
 const RESIZER_GAP = 12 + 8 * 2;
 /** 1200px 미만(경계선 없음)에서 reviews.css가 고정하는 응답 열 폭 */

@@ -6,16 +6,16 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { Checkbox } from "@montage-ui/core";
 import { toast } from "sonner";
-import { DrawnCheck } from "@/components/DrawnCheck";
 import { Choice } from "@/components/experience";
+import { Icon } from "@/components/icons";
+import { PanelIntro, PaperFan } from "@/components/margin-panel/PanelIntro";
 import { PanelModeContext } from "@/components/margin-panel/PanelModeActions";
 import { Button } from "@/components/ui/button";
-import { FormField, Input, SearchField } from "@/components/ui/input";
-import { CompactSelect } from "@/components/ui/compact-select";
-import { Icon } from "@/components/icons";
-import { SkeletonText } from "@/components/ui/skeleton";
+import { CompactButton, CompactSelect } from "@/components/ui/compact-select";
+import { Input, SearchField } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import type { Material } from "@/lib/domain";
 import { t } from "@/lib/i18n";
 import { containsHangul } from "@/lib/scholar";
@@ -26,7 +26,7 @@ import {
   quotaMinutes,
 } from "./reference-data";
 import type { FetchOpenPdf } from "./OpenPdfAction";
-import { asReferenceWork, WorkCard, type ReferenceWork } from "./WorkCard";
+import { asReferenceWork, sourceLabel, WorkCard, type ReferenceWork } from "./WorkCard";
 
 type WorkType = "all" | "article" | "dissertation" | "preprint";
 
@@ -46,12 +46,33 @@ function QuotaNotice() {
     return () => window.clearInterval(timer);
   }, []);
   return (
-    <p role="alert">
-      {t("오늘의 논문 검색 30회를 모두 사용했어요.")}{" "}
-      {t("한국 시간 자정에 다시 검색할 수 있어요. {minutes}분 남았어요.", {
-        minutes,
-      })}
-    </p>
+    <div className="scholar-notice" role="alert">
+      <Icon name="clock" size={20} />
+      <p>
+        <strong>{t("오늘의 논문 검색 30회를 모두 사용했어요.")}</strong>{" "}
+        {t("한국 시간 자정에 다시 검색할 수 있어요. {minutes}분 남았어요.", {
+          minutes,
+        })}
+      </p>
+    </div>
+  );
+}
+
+/** 찾는 동안 결과와 같은 모양의 빈 줄 세 개 */
+function WorkSkeleton() {
+  return (
+    <div className="scholar-results" role="status" aria-label={t("논문을 찾는 중")}>
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="reference-work">
+          <Skeleton width={36} height={42} radius="var(--radius-6)" />
+          <div className="reference-work-copy">
+            <Skeleton width="100%" height={14} />
+            <Skeleton width="72%" height={14} />
+            <Skeleton width="48%" height={12} />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -214,11 +235,9 @@ export function ScholarSearch({
       if (
         works.length &&
         channel === "scholar" &&
-        !list.current?.closest("[hidden]") &&
-        panelRef.current?.mode === "default"
-      ) {
-        panelRef.current.toggleWide();
-      }
+        !list.current?.closest("[hidden]")
+      )
+        panelRef.current?.widenForResults?.();
     } catch (cause) {
       if (controller.signal.aborted) return;
       if (
@@ -295,30 +314,22 @@ export function ScholarSearch({
 
   const unavailable = mode === "preview" || !online;
   const detail = selected === undefined ? undefined : results?.[selected];
+  const scholar = channel === "scholar";
+  const idle =
+    scholar && !unavailable && !error && !invalidLanguage && !limited && !loading && results === null;
   return (
     <>
       <div
         ref={list}
-        className="reference-stack"
+        className="scholar"
         hidden={selected !== undefined}
         aria-busy={loading}
       >
-        <div className="reference-actions">
-          <CompactSelect
-            label={t("검색 방식")}
-            value={channel}
-            onChange={setChannel}
-            options={[
-              { value: "scholar", label: t("학술") },
-              { value: "web", label: t("웹") },
-            ]}
-          />
-        </div>
         <form
-          className="reference-stack"
+          className="scholar-form"
           noValidate
           onSubmit={
-            channel === "scholar"
+            scholar
               ? search
               : (event) => {
                   event.preventDefault();
@@ -326,21 +337,16 @@ export function ScholarSearch({
                 }
           }
         >
-          <div className="reference-search-row">
+          <div className="field-submit" data-submit={scholar || undefined}>
             <SearchField
+              size="large"
               width="100%"
-              aria-label={
-                channel === "scholar" ? t("논문 검색어") : t("웹 검색어")
-              }
+              aria-label={scholar ? t("논문 검색어") : t("웹 검색어")}
               aria-describedby={
-                channel === "scholar" && invalidLanguage
-                  ? languageNoticeId
-                  : undefined
+                scholar && invalidLanguage ? languageNoticeId : undefined
               }
               placeholder={
-                channel === "scholar"
-                  ? t("제목, 검색어, DOI 또는 arXiv ID")
-                  : t("웹 검색어")
+                scholar ? t("영어 제목, 키워드, DOI") : t("웹에서 찾을 말")
               }
               value={query}
               maxLength={512}
@@ -349,143 +355,156 @@ export function ScholarSearch({
                 setInvalidLanguage(false);
               }}
             />
-            {channel === "scholar" && (
-              <Button
-                type="submit"
-                disabled={unavailable || loading || !query.trim()}
-              >
-                {t("검색")}
-              </Button>
+            {scholar && (
+              <span className="field-submit-action">
+                <Button
+                  type="submit"
+                  size="icon-xs"
+                  aria-label={t("검색")}
+                  disabled={unavailable || loading || !query.trim()}
+                >
+                  <Icon name="arrow-right" size={16} variant="thick" />
+                </Button>
+              </span>
             )}
           </div>
-          {channel === "web" ? (
-            <div className="reference-actions">
-              <Button type="submit" size="sm" disabled={!query.trim()}>
-                {t("연구 도우미에게 웹 검색으로 묻기")}
-              </Button>
-            </div>
-          ) : (
-            <>
-              {invalidLanguage && (
-                <p id={languageNoticeId} className="reference-metadata" role="alert">
-                  {t(
-                    "논문은 영어 제목이나 키워드, DOI로 검색해 주세요.",
-                  )}
-                </p>
-              )}
-              <div className="reference-actions">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-expanded={filtersOpen}
-                  aria-controls={filtersId}
-                  onClick={() => setFiltersOpen(!filtersOpen)}
-                >
-                  {filterCount
-                    ? t("필터 {count}개", { count: filterCount })
-                    : t("필터")}
-                  <Icon
-                    name="chevron-down"
-                    size={14}
-                    style={{ rotate: filtersOpen ? "180deg" : undefined }}
-                  />
-                </Button>
-              </div>
-              <div
-                id={filtersId}
-                className="reference-stack"
-                hidden={!filtersOpen}
+          <div className="scholar-tools">
+            <CompactSelect
+              label={t("검색 방식")}
+              value={channel}
+              onChange={setChannel}
+              options={[
+                { value: "scholar", label: t("학술") },
+                { value: "web", label: t("웹") },
+              ]}
+            />
+            {scholar && (
+              <CompactButton
+                aria-expanded={filtersOpen}
+                aria-controls={filtersId}
+                onClick={() => setFiltersOpen(!filtersOpen)}
               >
-                <div className="reference-years">
-                  <FormField label={t("시작 연도")}>
-                    <Input
-                      fieldSize="medium"
-                      type="number"
-                      min={1000}
-                      max={2200}
-                      value={from}
-                      onChange={(event) => setFrom(event.target.value)}
-                    />
-                  </FormField>
-                  <FormField label={t("끝 연도")}>
-                    <Input
-                      fieldSize="medium"
-                      type="number"
-                      min={1000}
-                      max={2200}
-                      value={to}
-                      onChange={(event) => setTo(event.target.value)}
-                    />
-                  </FormField>
-                </div>
-                <div className="reference-actions">
-                  <Choice
-                    label={t("논문 유형")}
-                    compact
-                    value={type}
-                    onChange={(value) => setType(value as WorkType)}
-                    options={[
-                      { value: "all", label: t("모든 유형") },
-                      { value: "article", label: t("논문") },
-                      { value: "dissertation", label: t("학위논문") },
-                      { value: "preprint", label: t("프리프린트") },
-                    ]}
+                {filterCount
+                  ? t("필터 {count}개", { count: filterCount })
+                  : t("필터")}
+              </CompactButton>
+            )}
+            {scholar && !!results?.length && (
+              <span className="scholar-count">
+                {t("논문 {count}편", { count: results.length })}
+              </span>
+            )}
+          </div>
+          {scholar && (
+            <div id={filtersId} className="scholar-filters" hidden={!filtersOpen}>
+              <div className="scholar-filter">
+                <span>{t("연도")}</span>
+                <span className="scholar-years">
+                  <Input
+                    fieldSize="medium"
+                    type="number"
+                    min={1000}
+                    max={2200}
+                    aria-label={t("시작 연도")}
+                    placeholder={t("처음")}
+                    value={from}
+                    onChange={(event) => setFrom(event.target.value)}
                   />
-                  <label
-                    className="reference-actions reference-metadata"
-                    htmlFor={oaId}
-                  >
-                    <Checkbox
-                      id={oaId}
-                      size="small"
-                      aria-label={t("공개 원문만")}
-                      checked={oa}
-                      onCheckedChange={setOa}
-                      icon={<DrawnCheck />}
-                    />
-                    <span>{t("공개 원문만")}</span>
-                  </label>
-                </div>
+                  <i aria-hidden="true">–</i>
+                  <Input
+                    fieldSize="medium"
+                    type="number"
+                    min={1000}
+                    max={2200}
+                    aria-label={t("끝 연도")}
+                    placeholder={t("지금")}
+                    value={to}
+                    onChange={(event) => setTo(event.target.value)}
+                  />
+                </span>
               </div>
-            </>
+              <div className="scholar-filter">
+                <span>{t("유형")}</span>
+                <Choice
+                  label={t("논문 유형")}
+                  compact
+                  value={type}
+                  onChange={(value) => setType(value as WorkType)}
+                  options={[
+                    { value: "all", label: t("모든 유형") },
+                    { value: "article", label: t("논문") },
+                    { value: "dissertation", label: t("학위논문") },
+                    { value: "preprint", label: t("프리프린트") },
+                  ]}
+                />
+              </div>
+              <label className="scholar-filter" htmlFor={oaId}>
+                <span>{t("공개 원문만")}</span>
+                <Switch id={oaId} size="small" checked={oa} onCheckedChange={setOa} />
+              </label>
+            </div>
+          )}
+          {!scholar && (
+            <Button type="submit" variant="secondary" disabled={!query.trim()} fullWidth>
+              <Icon name="sparkles" variant="fill" size={16} />
+              {t("연구 도우미에게 웹 검색으로 묻기")}
+            </Button>
           )}
         </form>
-        {channel === "scholar" && (
+        {scholar && (
           <>
-            {unavailable && (
-              <p role="status" className="reference-metadata">
-                {mode === "preview"
-                  ? t("미리보기에서는 논문 검색을 지원하지 않아요.")
-                  : t("인터넷에 연결한 후 다시 검색해 주세요.")}
-              </p>
+            {invalidLanguage && (
+              <div className="scholar-notice" role="alert">
+                <Icon name="info" size={20} />
+                <p id={languageNoticeId}>
+                  {t("논문은 영어 제목이나 키워드, DOI로 검색해 주세요.")}
+                </p>
+              </div>
             )}
-            {loading && (
-              <div role="status" aria-label={t("논문을 찾는 중")}>
-                <SkeletonText />
+            {unavailable && (
+              <div className="scholar-notice" role="status">
+                <Icon name="info" size={20} />
+                <p>
+                  {mode === "preview"
+                    ? t("미리보기에서는 논문 검색을 지원하지 않아요.")
+                    : t("인터넷에 연결한 후 다시 검색해 주세요.")}
+                </p>
               </div>
             )}
             {limited && <QuotaNotice />}
-            {error && <p role="alert">{error}</p>}
-            {!unavailable &&
-              !error &&
-              !invalidLanguage &&
-              !limited &&
-              !loading &&
-              results === null && (
-                <p className="reference-metadata">
-                  {t("영어 제목이나 키워드, DOI를 입력하세요.")}
-                </p>
-              )}
-            {results?.length === 0 && (
-              <p role="status">{t("검색 결과가 없어요.")}</p>
+            {error && (
+              <div className="scholar-notice" role="alert">
+                <Icon name="info" size={20} />
+                <p>{error}</p>
+              </div>
             )}
-            {results?.map((work, index) => card(work, index))}
+            {loading && <WorkSkeleton />}
+            {idle && (
+              <PanelIntro
+                art={<PaperFan icon="search" />}
+                title={t("읽을 논문을 찾아요")}
+                text={t("찾은 논문은 자료에 바로 담을 수 있어요.")}
+              />
+            )}
+            {results?.length === 0 && (
+              <div className="panel-empty" role="status">
+                <Icon name="search" size={20} />
+                <p>{t("검색 결과가 없어요.")}</p>
+              </div>
+            )}
+            {!!results?.length && (
+              <>
+                <div className="scholar-results">
+                  {results.map((work, index) => card(work, index))}
+                </div>
+                <p className="scholar-source">{sourceLabel(results[0])}</p>
+              </>
+            )}
           </>
         )}
       </div>
       {detail && selected !== undefined && (
-        <div ref={heading} tabIndex={-1}>
+        <div ref={heading} tabIndex={-1} className="scholar-detail">
           {card(detail, selected, true)}
         </div>
       )}

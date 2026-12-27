@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { feedbackProgress } from "../src/lib/feedback-progress";
+import {
+  currentStep,
+  feedbackNext,
+  feedbackProgress,
+  stepShare,
+} from "../src/lib/feedback-progress";
 import type {
   Feedback,
   ReviewItem,
@@ -43,6 +48,49 @@ function values(input: Partial<Parameters<typeof feedbackProgress>[0]>) {
     ...input,
   }).map((step) => [step.key, step.value, step.filled]);
 }
+
+describe("다섯 칸에서 지금 볼 칸", () => {
+  const now = (input: Partial<Parameters<typeof feedbackProgress>[0]>) => {
+    const steps = feedbackProgress({
+      feedback,
+      plans: [],
+      tasks: [],
+      results: [],
+      reviewItems: [],
+      rounds: [],
+      responses: [],
+      ...input,
+    });
+    return currentStep(steps, input.tasks ?? [])?.key;
+  };
+  const sent = { results: [result], reviewItems: [item], rounds: [round("r1", 1)] };
+
+  it("수정 방법을 건너뛰어도 남은 할 일을 가리킨다", () => {
+    expect(now({})).toBe("plans");
+    expect(now({ tasks: [task("t1", "done"), task("t2", "todo")] })).toBe("tasks");
+    expect(now({ tasks: [task("t1", "done")] })).toBe("results");
+  });
+
+  it("보낸 뒤에는 교수 확인을 가리키고, 확인을 받으면 아무 칸도 가리키지 않는다", () => {
+    expect(now(sent)).toBe("review");
+    expect(now({ ...sent, responses: [response("r1", "changes_requested")] })).toBe("review");
+    expect(now({ ...sent, responses: [response("r1", "confirmed")] })).toBeUndefined();
+  });
+
+  it("할 일 칸은 끝낸 만큼만 찬다", () => {
+    const tasks = [task("t1", "done"), task("t2", "todo")];
+    const steps = feedbackProgress({
+      feedback,
+      plans: [],
+      tasks,
+      results: [],
+      reviewItems: [],
+      rounds: [],
+      responses: [],
+    });
+    expect(steps.map((step) => stepShare(step, tasks))).toEqual([1, 0, 0.5, 0, 0]);
+  });
+});
 
 describe("feedbackProgress", () => {
   it("shows five steps with nothing filled except the feedback itself", () => {
@@ -112,5 +160,40 @@ describe("feedbackProgress", () => {
       responses: [response("r1", "changes_requested")],
     });
     expect(steps[4]).toEqual(["review", "추가 수정 필요", true]);
+  });
+});
+
+describe("feedbackNext", () => {
+  const next = (extra: Partial<Parameters<typeof feedbackNext>[0]>) =>
+    feedbackNext({
+      feedback,
+      plans: [],
+      tasks: [],
+      results: [],
+      reviewItems: [],
+      rounds: [],
+      responses: [],
+      ...extra,
+    });
+
+  it("다섯 칸 가운데 아직 비어 있는 자리를 상태로 말한다", () => {
+    expect(next({})).toBe("시작 전");
+    expect(next({ tasks: [task("a", "todo"), task("b", "done")] })).toBe(
+      "남은 할 일 1개",
+    );
+    expect(next({ tasks: [task("a", "done")] })).toBe("수정 결과 작성 전");
+    expect(next({ results: [result] })).toBe("검토 요청 전");
+  });
+
+  it("검토를 보낸 뒤에는 교수님 쪽 상태를 그대로 말한다", () => {
+    const sent = {
+      results: [result],
+      reviewItems: [item],
+      rounds: [round("r1", 1)],
+    };
+    expect(next(sent)).toBe("검토 기다리는 중");
+    expect(
+      next({ ...sent, responses: [response("r1", "changes_requested")] }),
+    ).toBe("추가 수정 필요");
   });
 });

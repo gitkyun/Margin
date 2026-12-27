@@ -21,14 +21,16 @@ test("예전 월별 보기 주소에서 날짜가 없는 단계를 편집하고 
     page.getByRole("heading", { name: "날짜를 확인할 단계" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "연구 설계", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "연구 단계" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "연구 단계 편집" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "날짜를 확인할 단계" }),
   ).toBeVisible();
   await page.goto(base + "/meetings");
-  // 시안 A: 연구 달력은 회차 목록 머리의 보기 메뉴(거르기 단추) 안에 있어요.
+  // 다음 미팅이 바로 열리고 회차 목록은 접혀 있어요(D-DS-33). 펼치면 목록 머리의 보기 메뉴에 연구 달력이 있어요.
+  await expect(page).toHaveURL(/\/meetings\/[0-9a-f-]{36}/);
+  await page.getByRole("button", { name: "회차 목록 펼치기" }).click();
   await page.getByRole("button", { name: "기록 보기 방식" }).click();
   await page.getByRole("menuitem", { name: "연구 달력 보기" }).click();
   await expect(page).toHaveURL(/\/flow\?tab=calendar$/);
@@ -45,7 +47,8 @@ test("전체 할 일에서 기록 출처로 거르고, 빈 검색을 해제한 �
   await page
     .getByPlaceholder("할 일에서 찾기")
     .fill("일치하지 않는 검색어 4283");
-  await page.getByRole("button", { name: "필터 해제" }).click();
+  // 칸 안의 X와 빈 화면의 단추가 같은 일을 해요. 여기서는 글자가 보이는 빈 화면의 단추를 눌러요.
+  await page.getByText("검색어 지우기", { exact: true }).click();
   await expect(page.getByPlaceholder("할 일에서 찾기")).toHaveValue("");
   await page
     .getByRole("button", { name: "할 일 추가", exact: true })
@@ -59,7 +62,7 @@ test("전체 할 일에서 기록 출처로 거르고, 빈 검색을 해제한 �
   await expect(dialog.getByRole("textbox", { name: /제목/ })).toHaveValue(
     "대응표 출처 확인",
   );
-  await dialog.getByRole("combobox", { name: /^출처 기록/ }).click();
+  await dialog.getByRole("combobox", { name: /^나온 미팅/ }).click();
   await page.getByRole("option", { name: "제6차 논문 지도" }).click();
   await dialog.getByRole("button", { name: "저장", exact: true }).click();
   await expect(dialog).toBeHidden();
@@ -78,7 +81,7 @@ test("전체 할 일에서 기록 출처로 거르고, 빈 검색을 해제한 �
   await expect(task.getByRole("link")).toBeInViewport();
 
   await task.getByRole("button", { name: "대응표 출처 확인 메뉴" }).click();
-  await page.getByRole("menuitem", { name: "할 일 수정" }).click();
+  await page.getByRole("menuitem", { name: "편집" }).click();
   await page.getByRole("button", { name: "할 일 닫기" }).click();
   await expect(task.getByRole("link")).toBeFocused();
   await expect(task.getByRole("link")).toBeInViewport();

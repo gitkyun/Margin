@@ -12,31 +12,53 @@
 
   /* ── decision-row · 결정 창 줄 ─────────────────────────── */
 
-  /* 2 또렷하게: 미팅 이름 아래로 묶기 */
+  /*
+   * 2 또렷하게: 미팅 이름 아래로 묶기. 일정표처럼 왼쪽 날짜 칸이 묶음을 열고, 결정 문장이 가장 크게 섭니다.
+   * 미팅 이름은 출처라서 작게 위에 둡니다. 글은 모두 날짜 칸 옆 한 시작선(72)에 맞춥니다.
+   * 폭 단계(tasks.css와 같음): 기본은 결정만, 넓게는 이유까지, 크게는 미팅 이름을 따로 한 열로 뺍니다.
+   */
   :root[data-p-decision-row="2"] .log-groups {
-    padding-top: var(--spacing-8);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-20);
+    display: grid;
+    gap: var(--spacing-24);
+    padding-top: var(--spacing-16);
   }
-  :root[data-p-decision-row="2"] .log-group-head {
-    display: flex;
-    align-items: baseline;
-    gap: var(--spacing-6);
-    margin: 0 0 var(--spacing-4);
-    color: var(--text);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    font-weight: 700;
+  :root[data-p-decision-row="2"] .log-group {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--spacing-12);
+    align-items: start;
   }
-  :root[data-p-decision-row="2"] .log-group-head > span {
+  :root[data-p-decision-row="2"] .log-group h3 {
+    margin: 0;
     color: var(--text-tertiary);
     font-size: var(--typography-label2-fontSize);
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-  }
-  :root[data-p-decision-row="2"] .margin-panel .log-groups .log-row strong {
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
     font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  :root[data-p-decision-row="2"] .log-group .log-list {
+    gap: var(--spacing-4);
+  }
+  :root[data-p-decision-row="2"] .log-group .log-row {
+    padding-block: var(--spacing-4);
+  }
+  @container task-panel (min-width: 42rem) {
+    :root[data-p-decision-row="2"] .log-group {
+      grid-template-columns: auto 13rem minmax(0, 1fr);
+    }
+    :root[data-p-decision-row="2"] .log-group + .log-group {
+      padding-top: var(--spacing-24);
+      border-top: 1px solid var(--line);
+    }
+    :root[data-p-decision-row="2"] .log-group-body {
+      display: contents;
+    }
+    :root[data-p-decision-row="2"] .log-group h3 {
+      padding-block: var(--spacing-4);
+      color: var(--text-secondary);
+      font-size: var(--typography-label1-fontSize);
+      line-height: var(--typography-body2-lineHeight);
+    }
   }
 }

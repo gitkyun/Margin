@@ -4,6 +4,14 @@
   background: var(--semantic-surface-neutral-inverse);
   color: var(--semantic-foreground-neutral-inverse);
 }
+/* 기록 탭의 녹음 상자: 회색 면 위 흰 동그라미. 검은 단추는 이 화면에서 가장 진해져 정작 할 일보다 눈에 띄었어요. */
+.recording-panel .recording-player .recording-player-toggle {
+  width: calc(40px * var(--ui-scale, 1));
+  height: calc(40px * var(--ui-scale, 1));
+  background: var(--segment-selected-fill);
+  color: var(--text);
+  box-shadow: var(--shadow-paper);
+}
 
 .recording-player-seek.ds-glass-slider {
   width: auto;

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { darkOriginTheme, lightOriginTheme, theme } from "@montage-ui/core";
+import appThemeCss from "../design/toss-theme.css?raw";
+import appTokensCss from "../design/tokens.css?raw";
 
 export interface SemanticColorToken {
   group: string;
@@ -99,7 +101,35 @@ export const SEMANTIC_GROUP_LABEL: Record<string, { title: string; note: string 
   },
 };
 
+/** 앱이 Montage 값 위에 덮어 쓴 색을 두 CSS 파일에서 읽어, 문서의 색 표가 실제 화면과 같은 값을 보이게 합니다. */
+function collectAppColors(): Map<string, { light: string; dark: string }> {
+  const light = new Map<string, string>();
+  const dark = new Map<string, string>();
+  for (const css of [appTokensCss, appThemeCss]) {
+    const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, selector, body] of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const target = selector.trim();
+      const into = /^(html)?:root$/.test(target) ? light : target.includes('[data-theme="dark"]') ? dark : null;
+      if (!into) continue;
+      for (const [, name, value] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) into.set(name, value.trim());
+    }
+  }
+  const resolve = (name: string, isDark: boolean, depth = 0): string => {
+    const value = (isDark ? dark.get(name) : undefined) ?? light.get(name) ?? "";
+    const reference = value.match(/^var\((--[\w-]+)\)$/);
+    return reference && depth < 6 ? resolve(reference[1], isDark, depth + 1) : value;
+  };
+  const out = new Map<string, { light: string; dark: string }>();
+  for (const name of light.keys()) {
+    if (!name.startsWith("--semantic-") || name.endsWith("-rgb")) continue;
+    const value = { light: resolve(name, false), dark: resolve(name, true) };
+    if (/^(#|rgb)/.test(value.light) && /^(#|rgb)/.test(value.dark)) out.set(name, value);
+  }
+  return out;
+}
+
 function collectSemanticColors(): SemanticColorToken[] {
+  const app = collectAppColors();
   const out: SemanticColorToken[] = [];
   const varTree = asRecord(theme.light.semantic);
   const lightTree = asRecord(lightOriginTheme.semantic);
@@ -121,8 +151,8 @@ function collectSemanticColors(): SemanticColorToken[] {
         name: path.join("."),
         cssVar,
         rgbVar: `${cssVar}-rgb`,
-        light: typeof lNode === "string" ? lNode : "",
-        dark: typeof dNode === "string" ? dNode : "",
+        light: app.get(cssVar)?.light ?? (typeof lNode === "string" ? lNode : ""),
+        dark: app.get(cssVar)?.dark ?? (typeof dNode === "string" ? dNode : ""),
       });
       return;
     }
@@ -167,7 +197,7 @@ export const ATOMIC_HUE_LABEL: Record<string, string> = {
   cyan: "Cyan (다시 확인 형광펜)",
   green: "Green (긍정·완료)",
   lime: "Lime (기본 형광펜)",
-  orange: "Orange (주의·기한)",
+  orange: "Orange (주의)",
   redOrange: "Red Orange",
   red: "Red (위험·삭제)",
   pink: "Pink",

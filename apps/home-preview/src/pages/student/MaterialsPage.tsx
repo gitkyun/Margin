@@ -19,6 +19,8 @@ import {
   useMaterialUpload,
 } from "@/pages/docs/MaterialUpload";
 import { useActivePdf } from "@/lib/active-pdf";
+import { friendlyError } from "@/lib/supabase";
+import { undoToast } from "@/lib/undo-toast";
 import { useWorkspace } from "@/lib/workspace";
 import { safeUrl, type Material } from "@/lib/domain";
 import { BackLink } from "./shared";
@@ -145,27 +147,21 @@ export function MaterialsPage() {
         await save("materials", { ...material, archivedAt: undefined });
         toast.success(t("복원했어요."));
       } catch (e) {
-        toast.error((e as Error).message);
+        toast.error(friendlyError(e));
       }
       return;
     }
     navigate(docsListHref(researchId, user.id));
     try {
-      await remove("materials", material.id);
+      const undo = await remove("materials", material.id);
+      undoToast(
+        t("보관했어요. 검토에 쓴 파일은 그대로 남아요."),
+        undo,
+        t("복원했어요."),
+      );
     } catch (e) {
-      toast.error((e as Error).message);
-      return;
+      toast.error(friendlyError(e));
     }
-    toast.success(t("보관했어요. 검토에 쓴 파일은 그대로 남아요."), {
-      duration: 6000,
-      action: {
-        label: t("되돌리기"),
-        onClick: () =>
-          void save("materials", { ...material, archivedAt: undefined })
-            .then(() => toast.success(t("복원했어요.")))
-            .catch((e: Error) => toast.error(e.message)),
-      },
-    });
   }
   const info = (
     <MaterialInfo

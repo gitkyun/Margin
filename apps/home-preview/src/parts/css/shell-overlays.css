@@ -134,12 +134,5 @@
     font-size: var(--typography-caption1-fontSize);
   }
 
-  /* ── 알림 창 안쪽 ── */
-  /* 1·2: 안내 문장은 줄이고 목록을 먼저 */
-  :is([data-p-notifications="1"]) .notifications-sheet .notification-item {
-    padding-block: var(--spacing-12);
-    border-radius: var(--radius-10);
-  }
-
   /* ── 계정 메뉴(account-menu) ── */
 }

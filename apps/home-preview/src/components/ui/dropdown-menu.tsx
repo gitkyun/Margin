@@ -63,6 +63,7 @@ export function DropdownMenuContent({
   contentSx,
   nonModal = false,
   label = t("메뉴"),
+  onCloseAutoFocus,
   children,
 }: {
   side?: Side;
@@ -72,6 +73,8 @@ export function DropdownMenuContent({
   nonModal?: boolean;
   /** 메뉴 팝업의 접근성 이름(Montage 원본은 영어 "Select menu") */
   label?: string;
+  /** 닫힌 뒤 초점을 다른 곳(예: 새로 열린 입력 칸)에 둘 때 `event.preventDefault()` 하고 직접 옮깁니다. */
+  onCloseAutoFocus?: (event: Event) => void;
   children?: ReactNode;
 }) {
   return (
@@ -82,6 +85,7 @@ export function DropdownMenuContent({
       sx={contentSx}
       trapped={nonModal ? false : undefined}
       disableOutsidePointerEvents={nonModal ? false : undefined}
+      onUnmountAutoFocus={onCloseAutoFocus}
     >
       <MenuList className={className}>{children}</MenuList>
     </MenuContent>

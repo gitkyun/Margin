@@ -1,4 +1,4 @@
-import { FoldHorizontal, Minimize, UnfoldHorizontal } from "lucide-react";
+import { FoldHorizontal, Keyboard, Minimize, UnfoldHorizontal } from "lucide-react";
 import type { ComponentType, CSSProperties, SVGProps } from "react";
 import {
   IconApps,
@@ -13,6 +13,8 @@ import {
   IconArrowUpThick,
   IconAttachment,
   IconBell,
+  IconGlobeFill,
+  IconGlobe,
   IconBellFill,
   IconBold,
   IconBook,
@@ -185,6 +187,7 @@ const icons: Record<string, IconVariants> = {
   copy: { line: IconCopy },
   eye: { line: IconEye, fill: IconEyeFill },
   layers: { line: Layers },
+  keyboard: { line: Keyboard },
   panel: { line: IconRightSide },
   full: { line: IconFull },
   minimize: { line: Minimize },
@@ -211,6 +214,7 @@ const icons: Record<string, IconVariants> = {
   mark: { line: IconBookmark, fill: IconBookmarkFill },
   pin: { line: IconLocation, fill: IconLocationFill },
   goal: { line: IconCircleDot },
+  globe: { line: IconGlobe, fill: IconGlobeFill },
   archive: { line: IconInbox },
   history: { line: IconHistory },
   mic: { line: IconMicrophone, fill: IconMicrophoneFill },

@@ -260,26 +260,3 @@ export function Meter({
 export function Kbd({ children }: { children: ReactNode }) {
   return <kbd className="ds-kbd">{children}</kbd>;
 }
-
-/** 사람 표시. 사진이 없으면 이름 첫 글자 */
-export function Avatar({
-  name,
-  size = 32,
-  tone = "brand",
-}: {
-  name: string;
-  size?: 24 | 32 | 40;
-  tone?: "brand" | "neutral";
-}) {
-  return (
-    <span
-      className="ds-avatar"
-      data-tone={tone}
-      role="img"
-      aria-label={name}
-      style={{ "--_s": `${size}px` } as CSSProperties}
-    >
-      {name.trim().slice(0, 1)}
-    </span>
-  );
-}

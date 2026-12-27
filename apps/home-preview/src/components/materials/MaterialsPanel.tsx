@@ -1,7 +1,8 @@
 import { Tabs } from "@/components/ui/tabs";
 import "@/components/tasks/tasks.css";
 import { usePanelNav } from "@/lib/use-panel-nav";
-import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { PanelIntro, PaperFan } from "@/components/margin-panel/PanelIntro";
+import { PanelBack, PanelClose, PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { PanelToolbar } from "@/components/margin-panel/PanelToolbar";
 import { SearchField } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
@@ -10,6 +11,7 @@ import type { MaterialsOpen } from "@/lib/side-panel";
 import { Link, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "@/components/icons";
 import { PdfViewer } from "@/components/PdfViewer";
 import { useWorkspace } from "@/lib/workspace";
@@ -40,12 +42,14 @@ import { ReferenceImport, ReferenceList } from "./ReferenceLibrary";
 import { PdfBibliography, ReferenceLookup } from "./ReferenceLookup";
 import { ScholarSearch } from "./ScholarSearch";
 import { fetchOpenPdf, openPdfInput, OpenPdfAction, type FetchOpenPdf } from "./OpenPdfAction";
+import { docCoverLabel } from "./DocCover";
 import { MaterialBibliography } from "./WorkCard";
-import { findReference, newReference } from "./reference-data";
+import { findReference, newReference, referenceLine } from "./reference-data";
 import { DocReadOnly } from "./DocReadOnly";
-import { part } from "@/parts/store";
 import { ComparisonCreate, ComparisonList, ComparisonView } from "./ComparisonView";
 import { HiddenFileInput } from "@/components/ui/file-upload";
+import { Hint } from "@/components/ui/hint";
+import { IconAction, IconActions } from "@/components/ui/icon-action";
 import "./materials-panel.css";
 
 /**
@@ -88,6 +92,22 @@ export function MaterialsPanel({
   const selectedWork = nav.view?.startsWith("work:") ? Number(nav.view.slice(5)) : undefined;
   const isSearch = selectedWork !== undefined || (!nav.view && tab === "search");
   const selectedMaterial = nav.view?.startsWith("material:") ? nav.view.slice(9) : undefined;
+  // 하위 보기(DOI로 추가·참고문헌·비교표·폴더·논문 정보)는 창 이름 자리에 자기 이름과 ←를 두고 탭을 걷습니다.
+  const subTitle = !nav.view || selectedMaterial
+    ? undefined
+    : nav.view.startsWith("work:")
+      ? t("논문 정보")
+      : nav.view.startsWith("comparison:")
+        ? t("비교표")
+        : {
+            doi: t("DOI로 추가"),
+            import: t("참고문헌 가져오기"),
+            bibliography: t("참고문헌 목록"),
+            comparisons: t("선행연구 비교표"),
+            "compare-new": t("비교표 만들기"),
+            folders: t("폴더 관리"),
+          }[nav.view as "doi" | "import" | "bibliography" | "comparisons" | "compare-new" | "folders"];
+  const [folderRequest, setFolderRequest] = useState(0);
   const materials = data.materials.filter((item) => item.researchId === researchId && !item.archivedAt);
   const currentMaterials = useRef(materials);
   currentMaterials.current = materials;
@@ -244,12 +264,20 @@ export function MaterialsPanel({
     returnPosition.current = null;
   }, [openKey, !!open, nav.view, isSearch]);
 
+  // 하위 보기를 여닫으면 누른 단추가 사라지므로 초점을 창 이름으로 옮깁니다(논문 정보는 ScholarSearch가 맡음).
+  const viewed = useRef(subTitle);
+  useEffect(() => {
+    if (viewed.current === subTitle) return;
+    viewed.current = subTitle;
+    if (!isSearch) heading.current?.focus({ preventScroll: true });
+  }, [subTitle, isSearch]);
+
   return (
     <section
       {...drop.getRootProps({ className: "materials-panel" })}
       data-dragging={drop.isDragActive || undefined}
       aria-disabled={undefined}
-      aria-labelledby="materials-panel-heading"
+      aria-label={t("자료")}
     >
       <input {...drop.getInputProps()} />
       {canUpload && (
@@ -261,7 +289,20 @@ export function MaterialsPanel({
         />
       )}
       <PanelToolbar
-        head={
+        head={subTitle ? (
+          <header className="materials-panel-head panel-head" data-sub>
+            <PanelBack onBack={nav.back} />
+            <h2 ref={heading} tabIndex={-1}>{subTitle}</h2>
+            {nav.view === "comparisons" && canUpload && data.comparisons.some((item) => item.researchId === researchId && !item.archivedAt) && (
+              <HeadAdd label={t("새 비교표")} onClick={() => nav.push("compare-new")} />
+            )}
+            {nav.view === "folders" && canUpload && folders.length > 0 && (
+              <HeadAdd label={t("폴더 만들기")} onClick={() => setFolderRequest((count) => count + 1)} />
+            )}
+            <PanelModeActions />
+            <PanelClose label={t("자료 창 닫기")} onClose={onClose} />
+          </header>
+        ) : (
           <header className="materials-panel-head panel-head">
             <h2 ref={heading} id="materials-panel-heading" tabIndex={-1}>{t("자료")}</h2>
             {/* 12-03 토스증권식: 추가·가져오기 기능은 머리 줄 + 메뉴 하나에 모아요. */}
@@ -271,7 +312,7 @@ export function MaterialsPanel({
                   <Icon name="plus" size={18} />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent align="start">
                 {canUpload && (
                   <>
                     <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
@@ -307,19 +348,11 @@ export function MaterialsPanel({
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-            <PanelModeActions onBack={nav.canGoBack ? nav.back : undefined} />
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="ia-panel-close"
-              aria-label={t("자료 창 닫기")}
-              onClick={onClose}
-            >
-              <Icon name="close" size={18} />
-            </Button>
+            <PanelModeActions />
+            <PanelClose label={t("자료 창 닫기")} onClose={onClose} />
           </header>
-        }
-        tabs={
+        )}
+        tabs={subTitle ? null : (
           // 시안 A: 옆 창 세 곳(할 일·결정·질문·자료)이 같은 밑줄 탭을 씁니다.
           <div className="tasks-panel-tabs">
             <Tabs
@@ -335,9 +368,9 @@ export function MaterialsPanel({
               ]}
             />
           </div>
-        }
+        )}
       />
-      <div className="reference-stack" hidden={!isSearch}>
+      <div hidden={!isSearch}>
         <ScholarSearch
           active={isSearch}
           mode={mode}
@@ -353,10 +386,7 @@ export function MaterialsPanel({
         />
       </div>
       {nav.view === "doi" && (
-        <div className="reference-stack">
-          <h3>{t("DOI로 추가")}</h3>
-          <ReferenceLookup materials={materials} onSave={saveReference} onFetchPdf={openPdfAction} onViewSaved={(id) => nav.push(`material:${id}`)} />
-        </div>
+        <ReferenceLookup materials={materials} onSave={saveReference} onFetchPdf={openPdfAction} onViewSaved={(id) => nav.push(`material:${id}`)} />
       )}
       {nav.view === "bibliography" && <ReferenceList researchId={researchId} />}
       {nav.view === "import" && canUpload && <ReferenceImport materials={materials} versions={data.versions} onSave={saveReference} />}
@@ -377,13 +407,23 @@ export function MaterialsPanel({
         <ComparisonView comparisonId={nav.view.slice(11)} />
       )}
       {nav.view === "folders" && canUpload && (
-        <div className="reference-stack">
-          <h3>{t("폴더 관리")}</h3>
-          {/* 폴더를 고르면 그 폴더로 거른 목록으로 돌아갑니다. */}
-          <MaterialFolders researchId={researchId} value={activeFolder} onChange={(id) => { setFolder(id); nav.back(); }} embedded />
-        </div>
+        // 폴더를 고르면 그 폴더로 거른 목록으로 돌아갑니다. 이름과 +는 창 머리에 있습니다.
+        <MaterialFolders
+          researchId={researchId}
+          value={activeFolder}
+          onChange={(id) => { setFolder(id); nav.back(); }}
+          embedded
+          createRequest={folderRequest}
+        />
       )}
-      <div ref={list} className="materials-panel-list" hidden={!!open || !!nav.view || isSearch}>
+      {/* 훑어보는 동안 목록은 뒤로 물러납니다. 창을 크게 보면 목록과 훑어보기를 나란히 둡니다(materials-panel.css). */}
+      <div className="materials-panel-main" data-split={(!!open && !nav.view) || undefined}>
+      <div
+        ref={list}
+        className="materials-panel-list"
+        hidden={!!nav.view || isSearch}
+        data-behind={!!open || undefined}
+      >
         {folders.length > 0 && (
           <Choice
             label={t("폴더")}
@@ -414,6 +454,7 @@ export function MaterialsPanel({
                 <button
                   type="button"
                   className="materials-panel-row"
+                  aria-current={`${row.kind}:${row.id}` === activeKey ? "true" : undefined}
                   onClick={(event) => {
                     const scroll = list.current?.closest<HTMLElement>(".ia-panel-tab, .margin-panel") ?? null;
                     returnPosition.current = { scroll, top: scroll?.scrollTop ?? 0, trigger: event.currentTarget };
@@ -421,29 +462,15 @@ export function MaterialsPanel({
                     setOpenKey(`${row.kind}:${row.id}`);
                   }}
                 >
-                  {/* 부분 시안 panel-materials 2: 아이콘 대신 종류 글자 칸(낭독은 줄 끝 숨은 글자가 맡음) */}
-                  {part("panel-materials") === 2 ? (
-                    <span className="materials-panel-kind" aria-hidden="true">
-                      {rowKind(row)}
-                    </span>
-                  ) : (
-                    <Icon name={rowIcon(row)} size={16} />
-                  )}
-                  {row.kind === "material" && row.material.type === "reference" && row.material.work ? (
-                    <span className="reference-panel-row-copy">
-                      <span className="materials-panel-row-title">{row.title}</span>
-                      <MaterialBibliography material={row.material} />
-                    </span>
-                  ) : <span className="materials-panel-row-title">{row.title}</span>}
-                  <small className="material-row-meta">
-                    {row.kind === "material" && row.latest && (
-                      <span>v{row.latest.number}</span>
-                    )}
-                    <span>{sinceLabel(row.updatedAt)}</span>
-                  </small>
-                  <span className="sr-only">
-                    {row.kind === "writing" ? t("글") : t("자료")}
+                  <RowGlyph row={row} />
+                  <span className="materials-panel-row-copy">
+                    <span className="materials-panel-row-title">{row.title}</span>
+                    <small data-source={row.kind === "material" && !row.latest ? "" : undefined}>
+                      {rowMeta(row) && <span>{rowMeta(row)}</span>}
+                      <time dateTime={row.updatedAt}>{sinceLabel(row.updatedAt)}</time>
+                    </small>
                   </span>
+                  <span className="sr-only">{docCoverLabel(row)}</span>
                 </button>
               </li>
             ))}
@@ -455,14 +482,22 @@ export function MaterialsPanel({
           </p>
         )}
         {!all.length && (
-          <div className="materials-panel-empty">
-            <p className="item-detail-empty">
-              {t("아직 글이나 자료가 없어요.")}
-            </p>
-            <Button variant="outline" size="sm" asChild>
-              <Link to={docsHref}>{t("원고로 가기")}</Link>
-            </Button>
-          </div>
+          <PanelIntro
+            art={<PaperFan icon={canUpload ? "plus" : undefined} />}
+            title={t("아직 글이나 자료가 없어요.")}
+            text={canUpload ? t("PDF를 이 창에 끌어 놓아도 돼요.") : undefined}
+          >
+            {canUpload ? (
+              <Button onClick={() => fileInput.current?.click()}>
+                <Icon name="upload" size={16} />
+                {t("PDF 올리기")}
+              </Button>
+            ) : (
+              <Button variant="secondary" asChild>
+                <Link to={docsHref}>{t("원고로 가기")}</Link>
+              </Button>
+            )}
+          </PanelIntro>
         )}
       </div>
       {open && (
@@ -478,19 +513,38 @@ export function MaterialsPanel({
             : undefined}
         />
       )}
+      </div>
     </section>
   );
 }
 
-function rowIcon(row: DocRow): string {
-  if (row.kind === "writing") return "edit";
-  return row.material.externalUrl ? "link" : "file";
+/** 하위 보기 이름 오른쪽의 추가(+). '자료 +'와 같은 자리입니다. */
+function HeadAdd({ label, onClick }: { label: string; onClick(): void }) {
+  return (
+    <span className="panel-head-add">
+      <Hint label={label}>
+        <Button variant="ghost" size="icon-sm" aria-label={label} onClick={onClick}>
+          <Icon name="plus" size={18} />
+        </Button>
+      </Hint>
+    </span>
+  );
 }
 
-function rowKind(row: DocRow): string {
-  if (row.kind === "writing") return t("글");
-  if (row.material.externalUrl) return t("링크");
-  return row.latest?.mimeType === "application/pdf" ? "PDF" : t("자료");
+/** 종류는 글자 대신 종이 모양 표로 보여 줍니다. PDF는 빨간 띠, 글은 파란 띠입니다. */
+function RowGlyph({ row, size }: { row: DocRow; size?: "lg" }) {
+  if (row.kind === "writing") return <FileGlyph kind="writing" size={size} />;
+  if (row.latest) return <FileGlyph fileName={row.latest.fileName} size={size} />;
+  return <FileGlyph kind={row.material.externalUrl ? "link" : "reference"} size={size} />;
+}
+
+/** 이름 아래 한 줄: 참고문헌은 저자와 해, 링크는 주소, 파일은 버전. 고친 날은 따로 둡니다(창이 넓으면 오른쪽 끝 칸). */
+function rowMeta(row: DocRow): string {
+  if (row.kind === "writing") return "";
+  const { externalUrl, type, work } = row.material;
+  if (type === "reference" && work) return referenceLine(work.cslJson);
+  if (externalUrl) return domainOf(externalUrl);
+  return row.latest && row.latest.number > 1 ? t("버전 {number}", { number: row.latest.number }) : "";
 }
 
 /** 훑어보기(06 §5): 글은 읽기 전용 본문, PDF는 작은 보기(쪽 넘기기), 링크는 주소. */
@@ -585,75 +639,63 @@ function Peek({
         ? [t("링크"), domainOf(link)]
         : [
             row.material.type === "reference" ? t("참고문헌") : materialTypeLabel(row.material.type),
-            latest ? `v${latest.number}` : t("파일 없음"),
+            latest ? t("버전 {number}", { number: latest.number }) : t("파일 없음"),
             sinceLabel(row.updatedAt),
           ];
 
   return (
-    <article className="materials-peek" aria-labelledby="materials-peek-title">
-      <Button
-        variant="ghost"
-        size="sm"
-        className="materials-peek-back"
-        ref={back}
-        onClick={onBack}
-      >
-        <Icon name="arrow-left" size={16} />
-        {t("목록")}
-      </Button>
-      <h3 id="materials-peek-title">{row.title}</h3>
-      <p className="materials-peek-meta">{meta.filter(Boolean).join(" · ")}</p>
+    <div className="materials-peek-frame">
+      <div className="materials-peek-back">
+        <Button variant="ghost" size="sm" ref={back} onClick={onBack}>
+          <Icon name="arrow-left" size={16} />
+          {t("목록")}
+        </Button>
+      </div>
+      <article className="materials-peek" aria-labelledby="materials-peek-title">
+      <header className="materials-peek-head">
+        <RowGlyph row={row} size="lg" />
+        <div>
+          <h3 id="materials-peek-title">{row.title}</h3>
+          <p className="materials-peek-meta">{meta.filter(Boolean).join(" · ")}</p>
+        </div>
+      </header>
       {row.kind === "material" && <MaterialBibliography material={row.material} />}
       {row.kind === "material" && latest && (
         <PdfBibliography material={row.material} version={latest} onViewSaved={onViewSaved} />
       )}
-      <div className="materials-peek-actions">
-        {row.kind === "material" && row.material.work && !latest && onFetchPdf &&
-          (row.material.work.oa?.url || row.material.work.doi?.startsWith("10.48550/arxiv.")) &&
-          openPdfInput(row.material.work) && (
-            <OpenPdfAction work={row.material.work} fetchPdf={onFetchPdf} />
-          )}
+      {row.kind === "material" && row.material.work && !latest && onFetchPdf &&
+        (row.material.work.oa?.url || row.material.work.doi?.startsWith("10.48550/arxiv.")) &&
+        openPdfInput(row.material.work) && (
+          <OpenPdfAction work={row.material.work} fetchPdf={onFetchPdf} />
+        )}
+      <IconActions>
         {link ? (
-          <Button variant="outline" size="sm" asChild>
-            <a href={link} target="_blank" rel="noopener noreferrer">
-              {t("링크 열기")}
-            </a>
-          </Button>
+          <IconAction icon="external" label={t("열기")} name={t("링크 열기")} href={link} />
         ) : (
-          <Button variant="outline" size="sm" asChild>
-            <Link to={href}>{t("열기")}</Link>
-          </Button>
+          <IconAction icon="arrow-up-right" label={t("열기")} to={href} />
         )}
         {row.kind === "material" && latest && (
-          <Button variant="outline" size="sm" asChild>
-            <Link to={`${href}?panel=translate`}>
-              <Icon name="book" variant="fill" size={15} />
-              {t("번역과 요약")}
-            </Link>
-          </Button>
+          <IconAction icon="book" label={t("번역")} name={t("번역과 요약")} to={`${href}?panel=translate`} />
         )}
         {(row.kind === "writing" || latest) && (
-          <Button
-            variant="outline"
-            size="sm"
+          <IconAction
+            icon="sparkles"
+            label={asking ? t("읽는 중") : t("도우미")}
+            name={asking ? undefined : t("연구 도우미에게 묻기")}
             disabled={asking}
             onClick={() => void ask()}
-          >
-            <Icon name="sparkles" variant="fill" size={16} />
-            {asking ? t("읽는 중") : t("연구 도우미에게 묻기")}
-          </Button>
+          />
         )}
         {meeting && latest && (
-          <Button
-            variant="outline"
-            size="sm"
+          <IconAction
+            icon={taken ? "check" : "calendar"}
+            label={taken ? t("가져갔어요") : t("가져가기")}
+            name={taken ? t("이 미팅에 가져갔어요") : t("이 미팅에 가져가기")}
             disabled={taken || taking}
             onClick={() => void takeAlong()}
-          >
-            {taken ? t("이 미팅에 가져갔어요") : t("이 미팅에 가져가기")}
-          </Button>
+          />
         )}
-      </div>
+      </IconActions>
       {row.kind === "writing" ? (
         row.document.text.trim() ? (
           <DocReadOnly content={row.document.content} />
@@ -669,6 +711,7 @@ function Peek({
       ) : (
         <p className="item-detail-empty">{t("올린 파일이 없어요.")}</p>
       )}
-    </article>
+      </article>
+    </div>
   );
 }

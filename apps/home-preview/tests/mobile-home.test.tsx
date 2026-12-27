@@ -123,14 +123,14 @@ it("미팅도 보낸 검토도 없으면 맨 위 카드가 미팅 없이 검토 
   ).toBe("/r/research/meetings?new=review");
   // 같은 버튼을 아래 묶음 머리에 한 번 더 두지 않아요.
   expect(screen.getAllByRole("link", { name: "검토 요청" })).toHaveLength(1);
-  expect(screen.getByText("아직 미팅과 검토 요청이 없어요.")).toBeTruthy();
-  // 아래 세 묶음 순서는 늘 같아요.
+  // 막 만든 연구에는 빈 묶음을 늘어놓지 않고, 바로 적을 수 있는 할 일만 남겨요.
+  expect(screen.queryByText("아직 미팅과 검토 요청이 없어요.")).toBeNull();
   expect(
     screen
       .getAllByRole("heading", { level: 2 })
       .slice(1)
       .map((heading) => heading.textContent?.replace(/\s*\d+$/, "")),
-  ).toEqual(["미팅과 검토 요청", "남은 할 일", "원고"]);
+  ).toEqual(["남은 할 일"]);
 });
 
 it("다음 미팅이 있으면 가져갈 것과 진행 수, 준비·녹음 버튼을 보여 준다", () => {
@@ -189,7 +189,7 @@ it("안 본 교수님 응답이 있으면 미팅보다 먼저 보여 주고 그 
   const card = lead();
   expect(
     within(card).getByRole("heading", {
-      name: "교수님이 4쪽에 의견을 남겼어요.",
+      name: "교수님이 4쪽에 의견을 남겼어요",
     }),
   ).toBeTruthy();
   expect(
@@ -298,7 +298,7 @@ it.each([true, false])(
     expect(!!screen.queryByText("남은 할 일이 없어요.")).toBe(!hasTask);
     if (hasTask)
       expect(
-        screen.getByText("남은 할 일 1개 중 1개는 미팅에 포함돼요."),
+        screen.getByText("남은 할 일은 모두 가져갈 것에 있어요."),
       ).toBeTruthy();
   },
 );

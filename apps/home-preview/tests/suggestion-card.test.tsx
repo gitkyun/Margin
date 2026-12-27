@@ -67,4 +67,22 @@ describe("교수 수정 제안 카드", () => {
     fireEvent.click(screen.getByRole("button", { name: "제안 남기기" }));
     expect(onSubmit).toHaveBeenCalledWith({ replacement: "연구 참여자는", reason: "" });
   });
+
+  it("이미 남긴 제안을 고칠 때는 적어 둔 내용에서 시작하고 [저장]으로 남겨요", () => {
+    const onSubmit = vi.fn();
+    render(
+      <SuggestionComposer
+        quote="참여자들은"
+        initial={{ replacement: "연구 참여자는", reason: "용어 통일" }}
+        busy={false}
+        onCancel={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    );
+    expect((screen.getByLabelText("고친 문장") as HTMLTextAreaElement).value).toBe("연구 참여자는");
+    expect(screen.queryByRole("button", { name: "제안 남기기" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("고친 문장"), { target: { value: "연구 참여자들은" } });
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    expect(onSubmit).toHaveBeenCalledWith({ replacement: "연구 참여자들은", reason: "용어 통일" });
+  });
 });

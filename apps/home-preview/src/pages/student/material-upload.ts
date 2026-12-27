@@ -10,7 +10,7 @@ export interface PdfUploadDeps {
     onProgress?: (value: number) => void,
     signal?: AbortSignal,
   ): Promise<MaterialVersion>;
-  remove(kind: "materials", id: string): Promise<void>;
+  remove(kind: "materials", id: string): Promise<unknown>;
 }
 
 export class OrphanMaterialError extends Error {

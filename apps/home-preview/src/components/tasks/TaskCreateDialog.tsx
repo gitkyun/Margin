@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import { recordBase, priorityLabels, type Task } from "@/lib/domain";
 import { friendlyError } from "@/lib/supabase";
 import { useWorkspace } from "@/lib/workspace";
+import { undoToast } from "@/lib/undo-toast";
 
 export interface TaskCreateContext {
   researchId: string;
@@ -84,16 +85,7 @@ export function TaskCreateDialog({
           ? meeting
           : undefined,
       });
-      toast.success(t("할 일을 추가했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () =>
-            void remove("tasks", task.id).catch((cause) =>
-              toast.error(friendlyError(cause)),
-            ),
-        },
-      });
+      undoToast(t("할 일을 추가했어요."), () => remove("tasks", task.id));
       onSaved();
     } catch (cause) {
       setError(friendlyError(cause));
@@ -155,9 +147,9 @@ export function TaskCreateDialog({
             )}
             {meetings.length > 0 && !documentQuote && (
               <label className="field">
-                <span>{t("출처 기록")}</span>
+                <span>{t("나온 미팅")}</span>
                 <Choice
-                  label={t("출처 기록")}
+                  label={t("나온 미팅")}
                   value={meeting}
                   onChange={setMeeting}
                   options={[

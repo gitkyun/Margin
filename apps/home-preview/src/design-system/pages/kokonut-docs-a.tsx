@@ -108,14 +108,14 @@ const PROMPT_MODELS: PromptModel[] = [
   {
     name: "Gemini 4 Neon",
     description: "긴 원고와 근거 비교에 균형 있게 답해요",
-    efforts: ["간단히", "보통", "자세히"],
-    defaultEffort: "보통",
+    efforts: ["Low", "Medium", "High"],
+    defaultEffort: "Medium",
   },
   {
     name: "Gemini 4 Hydrogen",
     description: "짧은 요약과 빠른 확인에 알맞아요",
-    efforts: ["간단히", "보통"],
-    defaultEffort: "간단히",
+    efforts: ["Low", "Medium"],
+    defaultEffort: "Low",
   },
   {
     name: "Gemini Fast",
@@ -209,11 +209,11 @@ const SELECTOR_MODELS: ModelOption[] = [
     name: "Gemini 4 Neon",
     description: "긴 원고와 근거 비교에 균형 있게 답해요",
     efforts: [
-      { id: "low", label: "간단히", hint: "핵심만 짧고 빠르게 답해요." },
-      { id: "medium", label: "보통", hint: "근거를 정리해 균형 있게 답해요." },
+      { id: "low", label: "Low", hint: "핵심만 짧고 빠르게 답해요." },
+      { id: "medium", label: "Medium", hint: "근거를 정리해 균형 있게 답해요." },
       {
         id: "high",
-        label: "자세히",
+        label: "High",
         hint: "긴 원고와 비교 기준을 깊게 살펴봐요.",
       },
     ],
@@ -224,8 +224,8 @@ const SELECTOR_MODELS: ModelOption[] = [
     name: "Gemini 4 Hydrogen",
     description: "짧은 요약과 빠른 확인에 알맞아요",
     efforts: [
-      { id: "low", label: "간단히", hint: "바로 확인하고 짧게 답해요." },
-      { id: "medium", label: "보통", hint: "주요 기록을 짚어 정리해요." },
+      { id: "low", label: "Low", hint: "바로 확인하고 짧게 답해요." },
+      { id: "medium", label: "Medium", hint: "주요 기록을 짚어 정리해요." },
     ],
     defaultEffort: "low",
   },
@@ -234,8 +234,8 @@ const SELECTOR_MODELS: ModelOption[] = [
     name: "Gemini 4 Carbon",
     description: "현재 계정에서 잠시 사용할 수 없어요",
     efforts: [
-      { id: "medium", label: "보통", hint: "심층 검토에 맞춰 답해요." },
-      { id: "high", label: "자세히", hint: "복잡한 연구 설계를 길게 검토해요." },
+      { id: "medium", label: "Medium", hint: "심층 검토에 맞춰 답해요." },
+      { id: "high", label: "High", hint: "복잡한 연구 설계를 길게 검토해요." },
     ],
     defaultEffort: "high",
     disabled: true,
@@ -263,7 +263,7 @@ function AIPromptDoc() {
   className="max-w-none py-0"
   headerText=""
   models={[
-    { name: "Gemini 4 Neon", efforts: ["간단히", "보통", "자세히"], defaultEffort: "보통" },
+    { name: "Gemini 4 Neon", efforts: ["Low", "Medium", "High"], defaultEffort: "Medium" },
   ]}
   commands={commands}
   placeholder="다음 미팅 전에 끝낼 일이 뭐가 있지? (/ 로 요청 종류 열기)"
@@ -500,12 +500,12 @@ function AIPromptDoc() {
             [
               "모델 · 깊이 선택",
               "내장 ModelMenu · EffortMenu",
-              "modelControls 슬롯으로 마진의 두 선택 칩(ComposerModelSettings)을 연결해 모델·깊이 칩을 유지해요.",
+              "modelControls 슬롯에 AIModelSelector를 연결해 모델과 답변 깊이를 단추 하나에서 골라요.",
             ],
             [
               "첨부 · 음성 연결",
               "단일 + 파일 <input>",
-              "attachControl 슬롯에 ComposerGooMenu를 꽂아 파일 첨부·음성 입력·자료 붙이기를 한곳에서 열어요.",
+              "attachControl 슬롯에 ComposerAttachMenu를 꽂아 파일 첨부·음성 입력·자료 붙이기를 한곳에서 열어요.",
             ],
             [
               "슬래시 검색 · 바로가기",
@@ -523,7 +523,7 @@ function AIPromptDoc() {
 
       <DocSection
         title="가이드라인"
-        description="기본 질문을 쓸 때 사용해요. 마진은 모델·깊이 칩을 유지하고 첨부와 음성 동작을 연결해요."
+        description="기본 질문을 쓸 때 사용해요. 마진은 모델과 깊이를 단추 하나로 모으고 첨부와 음성 동작을 연결해요."
       >
         <SubHead>입력 모드 위계</SubHead>
         <HierarchyTable
@@ -609,7 +609,7 @@ function AIPromptDoc() {
               <span className="dsd-koa-dodont-title">지원하지 않는 깊이 표시</span>
               <div className="dsd-koa-dodont-chips">
                 <Badge>Gemini Fast</Badge>
-                <Badge tone="negative">자세히 (미지원)</Badge>
+                <Badge tone="negative">High (미지원)</Badge>
               </div>
               <p className="dsd-koa-dodont-meta">
                 모델이 지원하지 않는 단계나 미연결 가짜 모델을 선택지에 채우지 않아요.
@@ -680,12 +680,12 @@ function AIPromptDoc() {
               file: "src/components/ai/AIComposerBanner.tsx",
             },
             {
-              where: "트레이 첨부·기록 칩(tray)",
+              where: "받침 윗줄의 요청·기록 칩(strip)",
               file: "src/components/ai/ComposerCommands.tsx",
             },
             {
-              where: "모델·깊이 두 칩(modelControls) · 첨부 메뉴(attachControl)",
-              file: "src/components/ai/ComposerModelSettings.tsx · ComposerGooMenu.tsx",
+              where: "모델·깊이 단추(modelControls) · 첨부 메뉴(attachControl)",
+              file: "src/components/ai/AIModelSelector.tsx · ComposerAttachMenu.tsx",
             },
           ]}
         />
@@ -695,7 +695,7 @@ function AIPromptDoc() {
 <AIPrompt
   className="max-w-none py-0"
   headerText=""
-  models={[{ name: "Gemini 4 Neon", efforts: ["간단히", "보통", "자세히"], defaultEffort: "보통" }]}
+  models={[{ name: "Gemini 4 Neon", efforts: ["Low", "Medium", "High"], defaultEffort: "Medium" }]}
   commands={commands}
   placeholder="질문을 적거나 / 로 요청 고르기"
   onSubmit={async (value, model, { effort, signal }) => {
@@ -2402,7 +2402,7 @@ function AIModelSelectorDoc() {
             minHeight={220}
             items={[
               {
-                label: "2단계 모델 (간단히 · 보통만 표시)",
+                label: "2단계 모델 (Low · Medium만 표시)",
                 node: (
                   <AIModelSelector
                     models={[SELECTOR_MODELS[1], SELECTOR_MODELS[0]]}
@@ -2448,7 +2448,7 @@ function AIModelSelectorDoc() {
             [
               "쓰는 자리 구분",
               "단일 모델 선택기",
-              "설정 창·AI 작업대에서는 이 부품을 쓰고, 연구 도우미 입력창에서는 모델·깊이 두 칩(ComposerModelSettings)을 유지해요.",
+              "설정 창, AI 작업대, 연구 도우미 입력창이 모두 이 부품을 써요. 입력창에서는 바탕 없는 모양(plain)이에요.",
             ],
           ]}
         />
@@ -2543,7 +2543,7 @@ function AIModelSelectorDoc() {
             {
               route: "components/ai-prompt",
               title: "AI Prompt",
-              description: "연구 도우미 입력창에서 모델·깊이 칩과 함께 쓰는 입력창",
+              description: "연구 도우미 입력창에서 모델·깊이 단추와 함께 쓰는 입력창",
             },
             {
               route: "components/select",
@@ -2570,7 +2570,7 @@ function AIModelSelectorDoc() {
             },
             {
               where: "계정 설정 › AI 기본 모델",
-              file: "src/pages/SettingsPage.tsx",
+              file: "src/pages/settings/AssistantSection.tsx",
             },
             {
               where: "미팅 정리 · 피드백 수정 방법 작업대",
@@ -2593,8 +2593,8 @@ function AIModelSelectorDoc() {
       name: "Gemini 4 Neon",
       description: "긴 원고와 근거 비교에 균형 있게 답해요",
       efforts: [
-        { id: "low", label: "간단히", hint: "핵심만 빠르게 답해요." },
-        { id: "medium", label: "보통", hint: "근거를 정리해 답해요." },
+        { id: "low", label: "Low", hint: "핵심만 빠르게 답해요." },
+        { id: "medium", label: "Medium", hint: "근거를 정리해 답해요." },
       ],
       defaultEffort: "medium",
     },

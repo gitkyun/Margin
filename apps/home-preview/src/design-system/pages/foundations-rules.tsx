@@ -385,11 +385,11 @@ export function WritingPage({ go }: { go?: (route: string) => void }) {
           <div className="dsf-b-diff-row">
             <div className="dsf-b-diff-col">
               <Badge tone="neutral">미팅 기록 · 이전</Badge>
-              <span className="dsf-b-diff-old">음성 파일 업로드 · 전사문 AI 보정 (3~5분)</span>
+              <span className="dsf-b-diff-old">전사문 AI 보정 (3~5분)</span>
             </div>
             <div className="dsf-b-diff-col">
               <Badge tone="positive">확정 표현</Badge>
-              <span className="dsf-b-diff-new">음성 파일 올리기 · 받아쓴 글 AI 다듬기 (3-5분)</span>
+              <span className="dsf-b-diff-new">받아쓴 글 AI 다듬기 (3-5분)</span>
             </div>
           </div>
 
@@ -1597,17 +1597,17 @@ export function InclusiveDesignPage({ go }: { go?: (route: string) => void }) {
       >
         <div className="dsf-b-grid-2">
           <div className="dsf-b-a11y-tile">
-            <Badge tone="positive">명도 대비 AA · {isDark ? "다크" : "라이트"}</Badge>
+            <Badge>명도 대비 · {isDark ? "다크" : "라이트"}</Badge>
             <div className="dsf-b-contrast-pair">
               <span className="dsf-b-contrast-primary">본문 글자</span>
-              <span className="dsf-b-mono">{isDark ? "15.93:1" : "17.90:1"}</span>
+              <span className="dsf-b-mono">{isDark ? "13.50:1" : "11.79:1"}</span>
             </div>
             <div className="dsf-b-contrast-pair">
               <span className="dsf-b-contrast-brand">브랜드 강조</span>
-              <span className="dsf-b-mono">{isDark ? "4.82:1" : "4.83:1"}</span>
+              <span className="dsf-b-mono">{isDark ? "5.73:1" : "4.49:1"}</span>
             </div>
             <span className="dsf-b-meta">
-              {isDark ? "라이트 기준 17.90:1 / 4.83:1" : "다크 기준 15.93:1 / 4.82:1"}
+              {isDark ? "라이트 기준 11.79:1 / 4.49:1" : "다크 기준 13.50:1 / 5.73:1"}
             </span>
           </div>
 
@@ -1709,7 +1709,7 @@ export function InclusiveDesignPage({ go }: { go?: (route: string) => void }) {
                 <CopyToken key="a-fg1" token="--semantic-foreground-neutral-primary" />,
                 <span key="a-fg1-v">
                   <code>{semanticLightDark("--semantic-foreground-neutral-primary")}</code> · 라이트{" "}
-                  <strong>17.90:1</strong> · 다크 <strong>15.93:1</strong>
+                  <strong>11.79:1</strong> · 다크 <strong>13.50:1</strong>
                 </span>,
                 "기본 배경 위 본문·제목 글자 (WCAG 2.2 AA 4.5:1 이상)",
               ],
@@ -1717,7 +1717,7 @@ export function InclusiveDesignPage({ go }: { go?: (route: string) => void }) {
                 <CopyToken key="a-fg2" token="--semantic-foreground-neutral-secondary" />,
                 <span key="a-fg2-v">
                   <code>{semanticLightDark("--semantic-foreground-neutral-secondary")}</code> · 라이트{" "}
-                  <strong>9.09:1</strong> · 다크 <strong>7.81:1</strong>
+                  <strong>7.76:1</strong> · 다크 <strong>8.81:1</strong>
                 </span>,
                 "보조 설명 글자 (알파 합성 기준 4.5:1 이상)",
               ],
@@ -1725,9 +1725,9 @@ export function InclusiveDesignPage({ go }: { go?: (route: string) => void }) {
                 <CopyToken key="a-brand" token="--semantic-foreground-brand-primary" />,
                 <span key="a-brand-v">
                   <code>{semanticLightDark("--semantic-foreground-brand-primary")}</code> · 라이트{" "}
-                  <strong>4.83:1</strong> · 다크 <strong>4.82:1</strong>
+                  <strong>4.49:1</strong> · 다크 <strong>5.73:1</strong>
                 </span>,
-                "링크·선택 글자, 주 버튼(--glass-brand-solid 위 흰 글자 4.83:1)",
+                "링크·선택 글자, 주 버튼(--glass-brand-solid 위 흰 글자 3.71:1)",
               ],
               [
                 <CopyToken key="a-dim32" token="--dimension-32" />,

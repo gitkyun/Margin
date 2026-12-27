@@ -61,11 +61,13 @@ test("원고 탭을 바꿨다가 돌아오면 본문을 읽던 위치로 복원�
     element.scrollTop = 650;
   });
   await expect.poll(scrollTop).toBe(650);
-  const tabBounds = await tabs.boundingBox();
+  const tabBounds = await tabs.locator(".doc-tabs-row").boundingBox();
   const toolbarBounds = await page.locator(".editor-toolbar").boundingBox();
-  expect(toolbarBounds!.y).toBeGreaterThanOrEqual(
-    tabBounds!.y + tabBounds!.height,
-  );
+  // 넓은 화면은 탭과 서식이 한 줄이라(D-DS-33) 옆에, 좁은 화면은 아래에 있어요. 어느 쪽이든 겹치지 않습니다.
+  expect(
+    toolbarBounds!.x >= tabBounds!.x + tabBounds!.width ||
+      toolbarBounds!.y >= tabBounds!.y + tabBounds!.height,
+  ).toBe(true);
   await tabs.getByRole("link", { name: second.title }).click();
   await expect(page.getByRole("textbox", { name: "문서 제목" })).toHaveValue(
     second.title,
@@ -204,7 +206,7 @@ test("원고 복원 응답이 유실되면 새로고침 뒤 같은 요청 번호
     `/r/${RESEARCH_ID}/docs/w/${documentId}?compare=${version.id}`,
   );
   const restore = page.getByRole("button", { name: "이 버전 복원" });
-  await expect(page.getByText("이전 기록 없음 · 현재 나만 보기")).toBeVisible();
+  await expect(page.getByText("이전 제목 → 현재 제목")).toBeVisible();
   await restore.click();
   await expect(
     page.getByText("복원 결과를 확인하지 못했어요. 다시 시도해 주세요."),
@@ -374,12 +376,12 @@ test("PDF 탭으로 돌아오면 고른 버전과 쪽을 다시 연다", async (
   const pageInput = page.getByRole("textbox", { name: "이동할 쪽" });
   await expect(pageInput).toHaveValue("2");
   // PDF 도구 줄에는 파일 이름이 없고, 제목 줄의 버전 칸에서 지금 버전을 보여요(D-DS-20).
-  await expect(page.getByRole("radio", { name: "v1" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "버전 1" })).toBeChecked();
   await tabs.getByRole("link", { name: document.title }).click();
   await expect(
     tabs.getByRole("link", { name: material.title }),
   ).toHaveAttribute("href", /ver=pdf-v1&page=2$/);
   await tabs.getByRole("link", { name: material.title }).click();
   await expect(pageInput).toHaveValue("2");
-  await expect(page.getByRole("radio", { name: "v1" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "버전 1" })).toBeChecked();
 });

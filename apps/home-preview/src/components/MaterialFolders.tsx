@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { RowContextMenu } from "@/components/row-actions/RowActions";
-import { useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useWorkspace } from "@/lib/workspace";
@@ -12,6 +13,7 @@ import {
 } from "@/lib/material-folders";
 import "./material-library.css";
 import { Icon } from "./icons";
+import { PanelIntro } from "./margin-panel/PanelIntro";
 import { Button } from "./ui/button";
 import { Choice } from "./experience";
 import { useDisabledReason } from "./common";
@@ -46,7 +48,7 @@ export function useMoveMaterial() {
           : t("‘{title}’을 폴더에서 뺐어요.", { title: material.title }),
       );
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     }
   };
 }
@@ -56,12 +58,15 @@ export function MaterialFolders({
   value,
   onChange,
   embedded = false,
+  createRequest,
 }: {
   researchId: string;
   value: string;
   onChange: (v: string) => void;
   /** 글·자료 목록(IA v2 05 §2.2)의 분류 열 안: '모든 자료'·'보관한 자료'는 그 열이 맡아요. */
   embedded?: boolean;
+  /** 자료 창처럼 이름과 +를 창 머리가 맡으면, 누를 때마다 커지는 수를 넘겨요. 여기서는 머리를 그리지 않아요. */
+  createRequest?: number;
 }) {
   const move = useMoveMaterial();
   // 접은 폴더(처음에는 모두 펼쳐 둬요)와 지금 자료를 끌어 올려 둔 폴더
@@ -158,7 +163,7 @@ export function MaterialFolders({
         >
           <div
             className="folder-tree-row"
-            style={{ paddingLeft: depth * 14 }}
+            style={{ "--depth": depth } as CSSProperties}
             {...dropProps(f.id, f.id)}
           >
             {children.length > 0 ? (
@@ -208,7 +213,7 @@ export function MaterialFolders({
                 setError("");
               }}
             >
-              <Icon name="more" size={16} />
+              <Icon name="edit" size={16} />
             </Button>
           </div>
         </RowContextMenu>
@@ -220,26 +225,53 @@ export function MaterialFolders({
       </li>
     );
   }
+  function create() {
+    setDraft({
+      ...recordBase(researchId),
+      title: "",
+      parentId: value && value !== "archived" ? value : undefined,
+    });
+    setError("");
+  }
+  const headless = createRequest !== undefined;
+  const filled = [...data.materials, ...data.documents].some(
+    (item) => !item.archivedAt && folders.some((f) => f.id === item.folderId),
+  );
+  const handled = useRef(createRequest);
+  useEffect(() => {
+    if (createRequest === handled.current) return;
+    handled.current = createRequest;
+    create();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createRequest]);
   return (
-    <aside className="folder-tree">
-      <div className="section-heading">
-        <h2>{t("폴더")}</h2>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("폴더 만들기")}
-          onClick={() => {
-            setDraft({
-              ...recordBase(researchId),
-              title: "",
-              parentId: value && value !== "archived" ? value : undefined,
-            });
-            setError("");
-          }}
+    <aside className="folder-tree" data-headless={headless || undefined}>
+      {!headless && (
+        <div className="section-heading">
+          <h2>{t("폴더")}</h2>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("폴더 만들기")}
+            onClick={create}
+          >
+            <Icon name="plus" size={17} />
+          </Button>
+        </div>
+      )}
+      {headless && !folders.length && (
+        <PanelIntro
+          art={
+            <span className="panel-intro-tile">
+              <Icon name="folder" variant="fill" size={28} />
+            </span>
+          }
+          title={t("자료를 폴더로 나눠요")}
+          text={t("주제나 장별로 모아 두면 찾기 쉬워요.")}
         >
-          <Icon name="plus" size={17} />
-        </Button>
-      </div>
+          <Button onClick={create}>{t("폴더 만들기")}</Button>
+        </PanelIntro>
+      )}
       {!embedded && (
         <button
           className="folder-all"
@@ -256,11 +288,17 @@ export function MaterialFolders({
           {rootFolders(folders).map((f) => node(f))}
         </ul>
       )}
-      {folders.length > 0 && (
+      {folders.length > 0 && !headless && (
         <p className="folder-drop-hint">
           {t(
             "글이나 자료를 폴더로 끌어 놓거나, 메뉴의 ‘폴더로 옮기기’로 옮길 수 있어요.",
           )}
+        </p>
+      )}
+      {/* 자료 창에서는 아직 아무것도 담지 않았을 때만 넣는 법을 알려 줍니다. */}
+      {folders.length > 0 && headless && !filled && (
+        <p className="folder-drop-hint">
+          {t("원고의 자료 줄에서 ⋯를 누르면 폴더로 옮길 수 있어요.")}
         </p>
       )}
       {!embedded && (
@@ -280,11 +318,11 @@ export function MaterialFolders({
           {data.folders
             .filter((f) => f.researchId === researchId && f.archivedAt)
             .map((f) => (
-              <div className="folder-tree-row" key={f.id}>
+              <div className="folder-tree-row archived-folder-row" key={f.id}>
                 <span>{f.title}</span>
                 <Button
-                  variant="ghost"
-                  size="sm"
+                  variant="outline"
+                  size="xs"
                   aria-label={t("{title} 폴더 복원", { title: f.title })}
                   disabled={busy}
                   onClick={async () => {
@@ -299,7 +337,7 @@ export function MaterialFolders({
                       });
                       toast.success(t("폴더를 복원했어요"));
                     } catch (e) {
-                      toast.error((e as Error).message);
+                      toast.error(friendlyError(e));
                     } finally {
                       setBusy(false);
                     }
@@ -315,7 +353,7 @@ export function MaterialFolders({
         open={!!draft}
         onOpenChange={(v) => !v && !busy && setDraft(null)}
       >
-        <DialogContent className="rms-dialog">
+        <DialogContent showCloseButton={false} className="rms-dialog">
           <DialogHeader>
             <DialogTitle>
               {folders.some((f) => f.id === draft?.id)
@@ -342,7 +380,7 @@ export function MaterialFolders({
                   });
                   setDraft(null);
                 } catch (e) {
-                  setError((e as Error).message);
+                  setError(friendlyError(e));
                 } finally {
                   setBusy(false);
                 }
@@ -401,7 +439,7 @@ export function MaterialFolders({
                         if (value === draft.id) onChange("");
                         setDraft(null);
                       } catch (e) {
-                        toast.error((e as Error).message);
+                        toast.error(friendlyError(e));
                       } finally {
                         setBusy(false);
                       }

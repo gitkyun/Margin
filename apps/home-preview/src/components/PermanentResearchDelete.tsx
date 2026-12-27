@@ -85,6 +85,8 @@ export function PermanentResearchDelete({
       <Button
         variant="ghost"
         onClick={() => {
+          // 떠 있던 알림이 휴대폰 시트의 [취소]를 덮지 않게 먼저 치워요.
+          toast.dismiss();
           setOpen(true);
           setError("");
         }}
@@ -100,7 +102,7 @@ export function PermanentResearchDelete({
       >
         <DialogContent
           className="rms-dialog"
-          showCloseButton={!busy}
+          showCloseButton={false}
           disableEscapeKeyDownClose={busy}
           disableOutsideClickClose={busy}
         >

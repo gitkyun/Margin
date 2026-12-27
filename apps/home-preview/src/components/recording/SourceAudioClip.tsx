@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useInRouterContext } from "react-router-dom";
 import { useWorkspace } from "@/lib/workspace";
@@ -112,7 +113,7 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
       if (e instanceof DOMException && e.name === "AbortError") {
         return null;
       }
-      setError((e as Error).message);
+      setError(friendlyError(e));
       return null;
     } finally {
       setLoading(false);
@@ -134,7 +135,7 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
       anchor.download = recording.fileName || `${recording.title || "recording"}.webm`;
       anchor.click();
     } catch (e) {
-      setError((e as Error).message || t("녹음 파일을 내려받지 못했어요. 잠시 뒤 다시 시도해 주세요."));
+      setError(friendlyError(e));
     } finally {
       setLoading(false);
     }
@@ -158,7 +159,7 @@ export function SourceAudioClip({ source, label }: SourceAudioClipProps) {
         return;
       }
       setPlaying(false);
-      setError((e as Error).message || t("음성을 재생하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
+      setError(friendlyError(e));
     }
   }
 

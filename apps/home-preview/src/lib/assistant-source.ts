@@ -1,7 +1,19 @@
+import { t } from "@/lib/i18n";
 import type { AIContext, WorkspaceData } from "@/lib/domain";
 
 /** 서버(ai-assist)가 근거의 판·고른 글이 바뀌었을 때 돌려주는 오류 코드(IA v2 06 §2.2, 09 A7) */
 export const SOURCE_CHANGED = "SOURCE_CHANGED";
+
+/**
+ * 근거의 쪽 이름. PDF 전체를 붙였으면 서버 형식 때문에 1쪽을 적어 보내지만, 화면에는 한 쪽만 붙인 것처럼 보이지 않게 합니다.
+ * 전체 본문은 쪽마다 `[2쪽]` 같은 표가 들어 있어요(`readPDFText`).
+ */
+export function sourcePageLabel(context: AIContext): string {
+  if (!context.page) return "";
+  const whole =
+    context.kind === "versions" && /(^|\n)\[\d+쪽\]\n/.test(context.text ?? "");
+  return whole ? "" : t("{page}쪽", { page: context.page });
+}
 
 /** 연구 도우미 서버 오류. 화면이 오류 종류에 따라 다르게 안내하도록 코드를 함께 둡니다. */
 export class AIRequestError extends Error {

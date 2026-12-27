@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { FileUploadRow, formatUploadSize } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "@/components/icons";
 import { Choice } from "@/components/experience";
 import { VisibilityControl } from "./VisibilityControl";
@@ -305,7 +306,7 @@ function MetadataReviewDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="rms-dialog staging-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog staging-dialog">
         <DialogHeader>
           <DialogTitle>
             {drafts.length === 1
@@ -313,7 +314,7 @@ function MetadataReviewDialog({
               : t("파일 {count}개 추가", { count: drafts.length })}
           </DialogTitle>
           <DialogDescription>
-            {t("이름과 정보를 확인하고 추가하세요. 나중에 바꿀 수도 있어요.")}
+            {t("이름과 정보는 나중에도 바꿀 수 있어요.")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -366,7 +367,7 @@ function MetadataReviewDialog({
             <ul className="staging-list">
               {drafts.map((draft) => (
                 <li key={draft.id} className="staging-row">
-                  <Icon name="file" size={16} />
+                  <FileGlyph fileName={draft.file.name} size="sm" />
                   <Input
                     required
                     maxLength={200}
@@ -439,11 +440,10 @@ function DuplicateDialog({
           </DialogTitle>
           <DialogDescription>
             {t(
-              "‘{fileName}’ 파일은 기존 자료 ‘{title}’(v{number})과 이름과 크기가 같아요. 어떻게 저장할까요?",
+              "‘{fileName}’ 파일이 기존 자료 ‘{title}’에 이미 있어요. 어떻게 저장할까요?",
               {
                 fileName: candidate.file.name,
                 title: candidate.existingMaterial.title,
-                number: candidate.existingVersion.number,
               },
             )}
           </DialogDescription>
@@ -464,9 +464,7 @@ function DuplicateDialog({
             {t("별도 자료로 추가")}
           </Button>
           <Button type="button" onClick={() => onResolve("new_version")}>
-            {t("새 버전(v{next})으로 올리기", {
-              next: candidate.existingVersion.number + 1,
-            })}
+            {t("새 버전으로 올리기")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -78,7 +79,7 @@ export function SaveDraftDialog({
         },
       });
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     } finally {
       setBusy(false);
     }
@@ -90,7 +91,7 @@ export function SaveDraftDialog({
         if (!next && !busy) onClose();
       }}
     >
-      <DialogContent className="rms-dialog">
+      <DialogContent showCloseButton={false} className="rms-dialog">
         <DialogHeader>
           <DialogTitle>{t("글로 저장")}</DialogTitle>
           <DialogDescription>

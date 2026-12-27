@@ -1,7 +1,7 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Checkbox } from "@montage-ui/core";
-import { Choice } from "@/components/experience";
+import { Segments } from "@/components/experience";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,8 +24,6 @@ export function ProductFeedbackDialog({ onClose }: { onClose(): void }) {
   const [category, setCategory] = useState("");
   const [message, setMessage] = useState("");
   const [includeContext, setIncludeContext] = useState(false);
-  const ratingId = useId();
-  const categoryId = useId();
   const categories = [t("불편해요"), t("제안해요"), t("오류예요")];
   const body = [
     rating && t("평점 {rating}/5", { rating }),
@@ -51,6 +49,7 @@ export function ProductFeedbackDialog({ onClose }: { onClose(): void }) {
     >
       <DialogContent
         className="product-feedback-dialog"
+        showCloseButton={false}
         disableOutsideClickClose
       >
         <DialogHeader>
@@ -60,10 +59,10 @@ export function ProductFeedbackDialog({ onClose }: { onClose(): void }) {
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
-          <label className="field" htmlFor={ratingId}>
+          <div className="field">
             <span className="field-label">{t("평점")}</span>
-            <Choice
-              id={ratingId}
+            <Segments
+              fill
               label={t("평점")}
               value={rating}
               onChange={setRating}
@@ -72,11 +71,15 @@ export function ProductFeedbackDialog({ onClose }: { onClose(): void }) {
                 label: value,
               }))}
             />
-          </label>
-          <label className="field" htmlFor={categoryId}>
+            <span className="product-feedback-scale" aria-hidden>
+              <span>{t("아쉬워요")}</span>
+              <span>{t("좋아요")}</span>
+            </span>
+          </div>
+          <div className="field">
             <span className="field-label">{t("의견 유형")}</span>
-            <Choice
-              id={categoryId}
+            <Segments
+              fill
               label={t("의견 유형")}
               value={category}
               onChange={setCategory}
@@ -85,7 +88,7 @@ export function ProductFeedbackDialog({ onClose }: { onClose(): void }) {
                 label,
               }))}
             />
-          </label>
+          </div>
           <label className="field">
             <span className="field-label">{t("의견")}</span>
             <Textarea
@@ -105,7 +108,7 @@ export function ProductFeedbackDialog({ onClose }: { onClose(): void }) {
         </DialogBody>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            {t("닫기")}
+            {t("취소")}
           </Button>
           {message.trim() ? (
             <Button asChild>

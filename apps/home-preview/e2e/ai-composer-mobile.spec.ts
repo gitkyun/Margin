@@ -126,12 +126,12 @@ for (const [w, h] of [[390, 844], [320, 700], [390, 500]]) {
       )
       .toBeLessThanOrEqual(0);
     const attach = "[data-kokonut-composer] button[aria-label='첨부와 입력 도구 열기']";
-    const model = "[data-kokonut-composer] [role='combobox'][aria-label^='AI 모델']";
+    const model = "[data-kokonut-composer] button[aria-label^='AI 모델']";
     const send = "[data-kokonut-composer] button[aria-label='질문 보내기']";
     expect(await reachable(page, attach)).toBe("ok");
     expect(await reachable(page, send)).toBe("ok");
-    await comp.getByRole("combobox", { name: /AI 모델/ }).click();
-    await expect(page.getByRole("option").first()).toBeVisible();
+    await comp.getByRole("button", { name: /^AI 모델/ }).click();
+    await expect(page.getByRole("radio", { name: /Gemini/ }).first()).toBeVisible();
     await page.keyboard.press("Escape");
     expect(await reachable(page, model)).toBe("ok");
   });

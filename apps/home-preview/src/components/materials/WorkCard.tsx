@@ -1,5 +1,9 @@
+import { FileGlyph } from "@/components/FileGlyph";
+import { Icon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Hint } from "@/components/ui/hint";
+import { IconSquare } from "@/components/ui/icon-action";
 import { safeUrl, type Material } from "@/lib/domain";
 import { t } from "@/lib/i18n";
 import {
@@ -9,7 +13,7 @@ import {
   type SearchWork,
   type WorkMeta,
 } from "@/lib/scholar";
-import { doiHref, referenceDoi } from "./reference-data";
+import { doiHref, referenceDoi, referenceLine } from "./reference-data";
 import { openPdfInput, OpenPdfAction, type FetchOpenPdf } from "./OpenPdfAction";
 import "./references.css";
 
@@ -35,16 +39,6 @@ export function asReferenceWork(
 
 const sentences = new Intl.Segmenter(undefined, { granularity: "sentence" });
 
-function referenceLine(item: CslItem) {
-  return [
-    item.author?.map(displayName).filter(Boolean).join(", "),
-    citationYear(item),
-    item["container-title"],
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
 export function MaterialBibliography({ material }: { material: Material }) {
   if (material.type !== "reference" || !material.work) return null;
   const line = referenceLine(material.work.cslJson);
@@ -60,6 +54,17 @@ export function MaterialBibliography({ material }: { material: Material }) {
   );
 }
 
+/** 서지 정보의 출처. 결과 목록에서는 목록 아래 한 번만 적습니다. */
+export function sourceLabel(work: ReferenceWork) {
+  if (work.source === "crossref") return t("Crossref 기준");
+  if (work.source === "doi") return t("DOI 등록기관 기준");
+  return t("OpenAlex 기준");
+}
+
+/**
+ * 논문 한 편. 목록에서는 자료 창의 줄처럼 종류 표 · 제목 · 아래 줄만 두고, `detail`이면 할 일을 모두 폅니다.
+ * 공개 원문이 있으면 종류 표가 빨간 PDF가 됩니다.
+ */
 export function WorkCard({
   work,
   detail,
@@ -90,13 +95,16 @@ export function WorkCard({
           count: authors.length - 3,
         })
       : byline;
-  const meta = [authorLabel, work.year, work.journal]
-    .filter(Boolean)
-    .join(" · ");
   const doi = referenceDoi(work);
   const openUrl = safeUrl(work.oa?.url ?? "");
+  const isOpen = !!openUrl || !!work.isOpenAccess;
   const pdfInput = onFetchPdf && openPdfInput(work);
-  const source = work.source ?? "openalex";
+  const canFetch =
+    pdfInput && (isOpen || pdfInput.arxivId || doi?.startsWith("10.48550/arxiv."));
+  const cited =
+    work.citationCount === undefined
+      ? undefined
+      : t("피인용 {count}회", { count: work.citationCount.toLocaleString() });
   const excerpt =
     work.abstractExcerpt &&
     sentences
@@ -104,84 +112,171 @@ export function WorkCard({
       [Symbol.iterator]()
       .next()
       .value?.segment.trim();
-  return (
-    <article className="reference-work" data-detail={detail || undefined}>
-      <h3 className="reference-work-title">
-        {onDetail ? (
-          <button type="button" onClick={onDetail}>
-            {work.title}
-          </button>
-        ) : (
-          work.title
-        )}
-      </h3>
-      {meta && <p className="reference-metadata">{meta}</p>}
-      <div className="reference-actions reference-metadata">
-        {doi && (
-          <a href={doiHref(doi)} target="_blank" rel="noopener noreferrer">
-            DOI {doi}
-          </a>
-        )}
-        <span>
-          {openUrl || work.isOpenAccess
-            ? work.oa?.license
-              ? t("공개 원문 있음 · {license}", { license: work.oa.license })
-              : t("공개 원문 있음")
-            : t("공개 원문 없음")}
-        </span>
-        {work.citationCount !== undefined && (
-          <span>{t("피인용 {count}회", { count: work.citationCount })}</span>
-        )}
-        <Badge variant="outline">
-          {source === "crossref"
-            ? t("Crossref 기준")
-            : source === "doi"
-              ? t("DOI 등록기관 기준")
-              : t("OpenAlex 기준")}
-        </Badge>
-      </div>
-      {excerpt && (
-        <p className="reference-metadata">
-          <strong>{t("초록")}</strong> {excerpt}
-        </p>
-      )}
-      <div className="reference-actions">
-        {openUrl && (
-          <Button size="sm" variant="outline" asChild>
-            <a href={openUrl} target="_blank" rel="noopener noreferrer">
-              {t("원문 열기")}
-            </a>
-          </Button>
-        )}
-        {onFetchPdf && pdfInput && (openUrl || work.isOpenAccess || pdfInput.arxivId || doi?.startsWith("10.48550/arxiv.")) && (
-          <OpenPdfAction work={work} fetchPdf={onFetchPdf} disabled={busy} />
-        )}
-        {saved ? (
-          <>
-            <Badge>{t("저장됨")}</Badge>
-            {onViewSaved && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => onViewSaved(saved.id)}
-              >
+  const glyph = isOpen ? { fileName: "paper.pdf" } : { kind: "reference" as const };
+
+  if (detail)
+    return (
+      <article className="reference-work" data-detail>
+        <header className="reference-work-head">
+          <FileGlyph {...glyph} size="lg" />
+          <div>
+            <h3 className="reference-work-title">{work.title}</h3>
+            {(authorLabel || work.year) && (
+              <p className="reference-metadata">
+                {[authorLabel, work.year].filter(Boolean).join(" · ")}
+              </p>
+            )}
+          </div>
+        </header>
+        <div className="reference-work-actions">
+          {saved ? (
+            onViewSaved && (
+              <Button size="lg" variant="secondary" onClick={() => onViewSaved(saved.id)}>
                 {t("자료에서 보기")}
               </Button>
-            )}
-          </>
-        ) : (
-          onSave && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={busy}
-              onClick={onSave}
-            >
-              {saveLabel ?? t("자료에 저장")}
-            </Button>
-          )
+            )
+          ) : (
+            onSave && (
+              <Button size="lg" disabled={busy} onClick={onSave}>
+                {saveLabel ?? t("자료에 저장")}
+              </Button>
+            )
+          )}
+          {openUrl && (
+            <IconSquare icon="external" label={t("원문 열기")} href={openUrl} />
+          )}
+          {onFetchPdf && canFetch && (
+            <OpenPdfAction work={work} fetchPdf={onFetchPdf} disabled={busy} compact />
+          )}
+        </div>
+        <dl className="reference-facts">
+          {saved && (
+            <div>
+              <dt>{t("자료")}</dt>
+              <dd>
+                <Icon name="check" size={16} />
+                {t("저장됨")}
+              </dd>
+            </div>
+          )}
+          {work.journal && (
+            <div>
+              <dt>{t("학술지")}</dt>
+              <dd>{work.journal}</dd>
+            </div>
+          )}
+          {work.citationCount !== undefined && (
+            <div>
+              <dt>{t("피인용")}</dt>
+              <dd>{t("{count}회", { count: work.citationCount.toLocaleString() })}</dd>
+            </div>
+          )}
+          <div>
+            <dt>{t("공개 원문")}</dt>
+            <dd>{isOpen ? (work.oa?.license ?? t("있음")) : t("없음")}</dd>
+          </div>
+          {doi && (
+            <div>
+              <dt>DOI</dt>
+              <dd>
+                <a href={doiHref(doi)} target="_blank" rel="noopener noreferrer">
+                  {doi}
+                </a>
+              </dd>
+            </div>
+          )}
+        </dl>
+        <p className="scholar-source">{sourceLabel(work)}</p>
+        {excerpt && (
+          <section className="reference-abstract">
+            <h4>{t("초록")}</h4>
+            <p>{excerpt}</p>
+          </section>
+        )}
+      </article>
+    );
+
+  // 가운뎃점은 앞말에 붙여, 줄이 바뀌어도 줄 앞에 점이 남지 않게 합니다.
+  const meta = [authorLabel, work.year, work.journal].filter(Boolean).join("\u00a0· ");
+  return (
+    <article className="reference-work">
+      <FileGlyph {...glyph} />
+      <div className="reference-work-copy">
+        <h3 className="reference-work-title">
+          {onDetail ? (
+            <button type="button" onClick={onDetail}>
+              {work.title}
+            </button>
+          ) : (
+            work.title
+          )}
+        </h3>
+        {meta && <p className="reference-metadata reference-work-meta">{meta}</p>}
+        <p className="reference-metadata reference-work-facts">
+          {saved && (
+            <span data-saved>
+              <Icon name="check" size={14} />
+              {t("저장됨")}
+            </span>
+          )}
+          <span className={isOpen ? undefined : "sr-only"} data-open={isOpen || undefined}>
+            {isOpen ? t("공개 원문") : t("공개 원문 없음")}
+          </span>
+          {cited && <span data-cited>{cited}</span>}
+        </p>
+        {excerpt && <p className="reference-metadata reference-work-excerpt">{excerpt}</p>}
+        {saveLabel && onSave && (
+          <Button size="sm" variant="outline" disabled={busy} onClick={onSave}>
+            {saveLabel}
+          </Button>
         )}
       </div>
+      {!saveLabel &&
+        (saved
+          ? onViewSaved && (
+              <WorkAction
+                icon="chevron-right"
+                label={t("자료에서 보기")}
+                onClick={() => onViewSaved(saved.id)}
+              />
+            )
+          : onSave && (
+              <WorkAction
+                icon="plus"
+                label={t("자료에 저장")}
+                disabled={busy}
+                onClick={onSave}
+              />
+            ))}
     </article>
+  );
+}
+
+/** 줄 오른쪽 끝의 행동 하나 */
+function WorkAction({
+  icon,
+  label,
+  disabled,
+  onClick,
+}: {
+  icon: string;
+  label: string;
+  disabled?: boolean;
+  onClick(): void;
+}) {
+  return (
+    <span className="reference-work-action">
+      <Hint label={label} position="bottom-end">
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={label}
+          disabled={disabled}
+          onClick={onClick}
+        >
+          <Icon name={icon} size={18} />
+        </Button>
+      </Hint>
+    </span>
   );
 }

@@ -1,4 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { FileGlyph } from "@/components/FileGlyph";
+import { PanelIntro, PaperPair } from "@/components/margin-panel/PanelIntro";
 import { PanelModeContext } from "@/components/margin-panel/PanelModeActions";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -62,38 +64,44 @@ export function ComparisonList({
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   return (
     <div className="reference-stack compare-stack">
-      <div className="compare-head">
-        <h3>{t("선행연구 비교표")}</h3>
-        <Button size="sm" variant="outline" onClick={onCreate}>
-          <Icon name="plus" size={16} />
-          {t("새 비교표")}
-        </Button>
-      </div>
       {items.length ? (
         <ul className="compare-list" aria-label={t("비교표 목록")}>
           {items.map((item) => (
             <li key={item.id}>
               <button type="button" onClick={() => onOpen(item.id)}>
-                <span className="compare-list-icon"><Icon name="table" size={16} /></span>
+                <CompareTile item={item} />
                 <span>
                   <strong>{item.title}</strong>
                   <small>
-                    {t("논문 {papers}편 · 열 {columns}개", {
-                      papers: item.rows.length,
-                      columns: item.columns.length,
-                    })}
+                    {pendingRows(item).length
+                      ? t("논문 {papers}편 · {left}편 비어 있음", {
+                          papers: item.rows.length,
+                          left: pendingRows(item).length,
+                        })
+                      : t("논문 {papers}편 · 열 {columns}개", {
+                          papers: item.rows.length,
+                          columns: item.columns.length,
+                        })}
                   </small>
                 </span>
-                <Icon name="chevron-right" size={16} />
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="panel-empty">
-          <Icon name="table" size={20} variant="fill" />
-          <p>{t("아직 만든 비교표가 없어요.")}</p>
-        </div>
+        <PanelIntro
+          art={
+            <>
+              <PaperPair />
+              <Icon name="arrow-right" size={20} />
+              <FileGlyph kind="table" size="lg" />
+            </>
+          }
+          title={t("논문을 나란히 비교해요")}
+          text={t("고른 논문의 목적, 방법, 결과를 AI가 표 한 장에 채워요.")}
+        >
+          <Button onClick={onCreate}>{t("새 비교표")}</Button>
+        </PanelIntro>
       )}
     </div>
   );
@@ -135,7 +143,6 @@ export function ComparisonCreate({
   };
   return (
     <div className="reference-stack compare-stack">
-      <h3>{t("비교표 만들기")}</h3>
       <p className="compare-note">
         {t("비교할 논문을 {min}~{max}편 골라 주세요. 직접 올린 PDF가 있는 논문만 AI가 칸을 채워요.", {
           min: COMPARE_MIN_PAPERS,
@@ -681,5 +688,26 @@ function ColumnDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** 표를 줄여 놓은 그림. 칸을 채운 논문만큼 줄이 진해집니다(다 채우기 전에는 끝까지 진해지지 않음). */
+function CompareTile({ item }: { item: Comparison }) {
+  const columns = Math.max(1, Math.min(item.columns.length, 4));
+  const rows = Math.max(1, Math.min(item.rows.length, 4));
+  const left = pendingRows(item).length;
+  const filled = left
+    ? Math.min(rows - 1, Math.floor(((item.rows.length - left) / item.rows.length) * rows))
+    : rows;
+  return (
+    <span
+      className="compare-tile"
+      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+      aria-hidden="true"
+    >
+      {Array.from({ length: columns * rows }, (_, cell) => (
+        <i key={cell} data-filled={Math.floor(cell / columns) < filled || undefined} />
+      ))}
+    </span>
   );
 }

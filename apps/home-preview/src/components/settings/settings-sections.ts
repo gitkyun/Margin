@@ -21,7 +21,7 @@ export const ACCOUNT_SECTIONS: readonly SettingsSectionInfo<AccountSection>[] =
     { id: "notifications", icon: "bell", label: t("알림") },
     { id: "assistant", icon: "sparkles", label: t("연구 도우미") },
     { id: "usage", icon: "chart", label: t("사용량") },
-    { id: "shortcuts", icon: "help", label: t("단축키") },
+    { id: "shortcuts", icon: "keyboard", label: t("단축키") },
   ];
 
 export const RESEARCH_SECTIONS: readonly SettingsSectionInfo<ResearchSection>[] =
@@ -29,10 +29,18 @@ export const RESEARCH_SECTIONS: readonly SettingsSectionInfo<ResearchSection>[] 
     { id: "research", icon: "file", label: t("연구 정보") },
     { id: "people", icon: "users", label: t("함께하는 사람") },
     { id: "schedule", icon: "calendar", label: t("미팅 주기") },
-    { id: "danger", icon: "folder", label: t("보관 및 삭제") },
+    { id: "danger", icon: "archive", label: t("보관 및 삭제") },
   ];
 
-/** 지금 설정 화면의 `tab=` 이름(SettingsPage가 쓰는 값) */
+/** 목록과 내용 머리에 함께 쓰는 칸 이름 */
+export function sectionLabel(section: SettingsSection): string {
+  return (
+    [...ACCOUNT_SECTIONS, ...RESEARCH_SECTIONS].find((s) => s.id === section)
+      ?.label ?? ""
+  );
+}
+
+/** 예전 설정 화면의 `tab=` 이름. 예전 주소를 새 주소로 바꿀 때만 씁니다. */
 export const ACCOUNT_TAB: Record<AccountSection, string> = {
   profile: "profile",
   display: "appearance",

@@ -91,6 +91,7 @@ interface TitledRecord {
   title: string;
   updatedAt: string;
   archivedAt?: string;
+  recordType?: string;
 }
 
 interface RecordEntry extends CommandEntry {
@@ -121,7 +122,7 @@ export function recordEntries(
     .map((d) => ({
       id: `record:decisions:${d.id}`,
       label: d.text.slice(0, DECISION_LABEL_MAX),
-      icon: "check",
+      icon: "decision",
       hint: t("결정"),
       keywords: [d.text, t("결정"), d.reason ?? ""],
       updatedAt: d.updatedAt,
@@ -137,9 +138,14 @@ export function recordEntries(
         .map((r) => ({
           id: `record:${kind.key}:${r.id}`,
           label: r.title || t("제목 없음"),
-          icon: kind.icon,
-          hint: kind.type,
-          keywords: [r.title, kind.type],
+          // 서면 피드백은 미팅과 같은 자리에 있지만 목록과 같은 이름·그림으로 보여요.
+          icon: r.recordType === "written" ? "file" : kind.icon,
+          hint: r.recordType === "written" ? t("서면 피드백") : kind.type,
+          keywords: [
+            r.title,
+            kind.type,
+            ...(r.recordType === "written" ? [t("서면 피드백")] : []),
+          ],
           updatedAt: r.updatedAt,
           action: {
             kind: "navigate" as const,
@@ -175,8 +181,8 @@ export function bodyEntries(
         bodyEntry({
           id: `body:meetings:${m.id}`,
           label: m.title || t("제목 없음"),
-          icon: "calendar",
-          hint: t("미팅 메모"),
+          icon: m.recordType === "written" ? "file" : "calendar",
+          hint: m.recordType === "written" ? t("서면 피드백") : t("미팅 메모"),
           excerpt,
           updatedAt: m.updatedAt,
           to: `/r/${researchId}/meetings/${m.id}?tab=record`,

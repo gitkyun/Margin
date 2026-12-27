@@ -17,9 +17,15 @@ import {
   type ReactNode,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { BackLink, useBackState } from "@/pages/student/shared";
 import { useBusyKey } from "@/lib/use-busy-key";
@@ -35,6 +41,7 @@ import {
 import { SuggestionCard, SuggestionComposer } from "./SuggestionCard";
 import { Checkbox, RadioGroup, RadioGroupItem } from "@montage-ui/core";
 import { Input } from "@/components/ui/input";
+import { Press } from "@/components/ui/press";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
@@ -63,11 +70,10 @@ import {
   useDisabledReason,
 } from "@/components/common";
 import { SectionBoundary } from "@/components/SectionBoundary";
-import {
-  SettingsDialog,
-  useOpenSettings,
-} from "@/components/settings/SettingsDialog";
+import { SettingsDialog } from "@/components/settings/SettingsDialog";
+import { useOpenSettings } from "@/components/settings/use-settings-nav";
 import { Icon } from "@/components/icons";
+import { FileGlyph } from "@/components/FileGlyph";
 import { OverflowActions } from "@/components/OverflowActions";
 import {
   PdfViewer,
@@ -77,6 +83,7 @@ import {
 import { useMediaQuery } from "@/lib/use-media-query";
 import { playCue } from "@/lib/ui-sound";
 import { useWorkspace } from "@/lib/workspace";
+import { useLogout } from "@/components/LogoutDraftsDialog";
 import {
   responseLabelsFor,
   uid,
@@ -99,6 +106,7 @@ import {
   sharingTone,
   timeText,
   versionForRound,
+  incomingSummary,
 } from "./helpers";
 import { Tabs } from "@/components/ui/tabs";
 import { ReviewDirectionButton } from "./RequestDirection";
@@ -110,6 +118,7 @@ import {
   useResponseWidth,
   useStackedReading,
 } from "./column-width";
+import { MOD_KEY, modShortcut } from "@/lib/mod-key";
 import { currentUiScale } from "@/lib/ui-scale";
 import { firstLine, splitPageReferences } from "./review-text";
 import { reviewDecision } from "@/lib/home-inbox";
@@ -118,7 +127,6 @@ import { ResponseTasks } from "./ResponseTasks";
 import { unchangedSinceRound } from "@/lib/recheck-change";
 import { ManuscriptRecheckDialog } from "@/components/reviews/ManuscriptRecheckDialog";
 
-/** 맥에서는 ⌘, 그 밖에서는 Ctrl을 안내해요. */
 /** 댓글 id → PDF 핀 번호. 댓글 속 위치 표시를 PDF의 같은 번호 배지로 보여 줘요. */
 const PinNumberContext = createContext<Map<string, number>>(new Map());
 
@@ -137,10 +145,6 @@ const pinBadgeStyle: CSSProperties = {
   verticalAlign: "1px",
 };
 
-const IS_MAC =
-  typeof navigator !== "undefined" &&
-  /Mac|iPhone|iPad/.test(navigator.platform);
-
 /**
  * 글 속 페이지 표기(p.4, 4쪽, 4페이지)를 누르면 가운데 PDF가 그 페이지로 가요.
  * 첨부 파일이 없으면 onPage가 없어 그냥 글자로 둡니다.
@@ -155,7 +159,7 @@ function WithPageLinks({
   if (!onPage) return text;
   return splitPageReferences(text).map((segment, index) =>
     segment.kind === "page" ? (
-      <button
+      <Press
         key={index}
         type="button"
         className="review-page-link"
@@ -166,7 +170,7 @@ function WithPageLinks({
         onClick={() => onPage(segment.page)}
       >
         {segment.text}
-      </button>
+      </Press>
     ) : (
       <Fragment key={index}>{segment.text}</Fragment>
     ),
@@ -305,7 +309,7 @@ function CommentBody({
         autoFocus
         aria-describedby={hintId}
         aria-keyshortcuts={
-          IS_MAC ? "Meta+Enter Escape" : "Control+Enter Escape"
+          MOD_KEY === "⌘" ? "Meta+Enter Escape" : "Control+Enter Escape"
         }
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {
@@ -319,9 +323,7 @@ function CommentBody({
       />
       <div className="review-comment-edit-actions">
         <small id={hintId} className="review-comment-edit-hint">
-          {IS_MAC
-            ? t("⌘Enter로 저장 · Esc로 취소")
-            : t("Ctrl+Enter로 저장 · Esc로 취소")}
+          {t("{keys}로 저장 · Esc로 취소", { keys: modShortcut("Enter") })}
         </small>
         <Button type="button" variant="outline" size="sm" onClick={onCancel}>
           {t("취소")}
@@ -338,6 +340,7 @@ function CommentThread({
   comment,
   replies,
   canWrite,
+  canReply,
   busy,
   onReply,
   onResolve,
@@ -347,6 +350,7 @@ function CommentThread({
   onPage,
   userId,
   renderSuggestion,
+  renderSuggestionEditor,
   canSetStatus,
 }: {
   comment: ReviewComment;
@@ -354,8 +358,18 @@ function CommentThread({
   /** 처리 답글을 남길 수 있는 사람(보낸 쪽)인지. 그 사람의 처리 답글만 카드 상태로 바뀌어요. */
   canSetStatus: (userId: string | undefined) => boolean;
   /** 수정 제안 댓글이면 카드를 돌려줘요. 아니면 null. */
-  renderSuggestion?: (comment: ReviewComment, replies: ReviewComment[]) => ReactNode;
+  renderSuggestion?: (
+    comment: ReviewComment,
+    replies: ReviewComment[],
+  ) => ReactNode;
+  /** 수정 제안을 고칠 때 여는 카드. 제안이 아니면 null이고, 보통 댓글처럼 그 자리에서 고쳐요. */
+  renderSuggestionEditor?: (
+    comment: ReviewComment,
+    close: () => void,
+  ) => ReactNode;
   canWrite: boolean;
+  /** 답글 칸이 열려 있는 최신 검토에서만 [답글]을 보여 줘요. */
+  canReply: boolean;
   busy: boolean;
   onReply: (comment: ReviewComment) => void;
   onResolve: (id: string, value: boolean) => void;
@@ -371,18 +385,21 @@ function CommentThread({
     !comment.deletedAt && editingId !== comment.id
       ? (renderSuggestion?.(comment, replies) ?? null)
       : null;
-  const visibleReplies = suggestionCard
+  const suggestionEditor =
+    editingId === comment.id
+      ? (renderSuggestionEditor?.(comment, () => setEditingId(null)) ?? null)
+      : null;
+  const visibleReplies = suggestionCard || suggestionEditor
     ? replies.filter((reply) => !isStatusReply(reply, canSetStatus))
     : replies;
   // 작성자 · 시간 · (수정됨)을 한 줄에 맞춰요. 답글도 같은 줄 구조를 써요.
   const authorLine = (value: ReviewComment, reply = false) => (
     <div className="review-comment-author">
-      <span
-        className={`review-comment-avatar${reply ? " is-reply" : ""}`}
-        aria-hidden="true"
-      >
-        {value.authorName?.slice(0, 1) || t("검")}
-      </span>
+      <Avatar
+        me={value.userId === userId}
+        name={value.authorName || t("검")}
+        size={reply ? 20 : 24}
+      />
       <strong>{authorOf(value)}</strong>
       <span className="review-comment-meta">
         <time dateTime={value.createdAt} title={value.createdAt}>
@@ -429,27 +446,29 @@ function CommentThread({
       className={`review-comment-thread ${comment.resolved ? "is-resolved" : ""}`}
     >
       {authorLine(comment)}
-      {suggestionCard ?? bodyOf(comment)}
+      {suggestionCard ?? suggestionEditor ?? bodyOf(comment)}
       <div className="review-comment-actions">
         {comment.resolved && !comment.deletedAt && (
           <StatusBadge tone="neutral">{t("해결됨")}</StatusBadge>
         )}
-        {canWrite && !comment.deletedAt && (
+        {canWrite && !comment.deletedAt && editingId !== comment.id && (
           <>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onReply(comment)}
-            >
-              {t("답글")}
-            </button>
-            <button
+            {canReply && (
+              <Press
+                type="button"
+                disabled={busy}
+                onClick={() => onReply(comment)}
+              >
+                {t("답글")}
+              </Press>
+            )}
+            <Press
               type="button"
               disabled={busy}
               onClick={() => onResolve(comment.id, !comment.resolved)}
             >
               {comment.resolved ? t("다시 열기") : t("해결로 표시")}
-            </button>
+            </Press>
           </>
         )}
       </div>
@@ -481,14 +500,9 @@ function ProfessorProgress({
 }) {
   if (!pending.length)
     return (
-      <div className="review-progress is-done" role="status">
-        <Icon name="check-circle" variant="fill" size={16} />
-        <p>
-          {t(
-            "이 요청의 모든 항목에 의견을 남겼어요. 학생에게 알림으로 보여요.",
-          )}
-        </p>
-      </div>
+      <p className="review-progress-done" role="status">
+        {t("의견을 모두 남겼어요. 학생에게 알림으로 보여요.")}
+      </p>
     );
   return (
     <div className="review-progress" role="status">
@@ -516,6 +530,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const openSettings = useOpenSettings();
   const [confirmDialog, askConfirm] = useConfirm();
   const context = useWorkspace();
+  const [logoutDialog, logout] = useLogout();
   const {
     data,
     user,
@@ -588,6 +603,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
   const canComment = permissions.canComment;
   const canRespond =
     permissions.canRespondLatest && !!round && isLatestRound(data, round);
+  // 지난 검토는 당시 그대로 읽기만 해요. 새 댓글과 핀은 상대가 보고 있는 최신 검토에만 남겨요.
+  const canAddComment =
+    canComment && !!round && isLatestRound(data, round);
   const version =
     request && round ? versionForRound(round, request, data) : undefined;
   const [mobilePanel, setMobilePanel] = useState<"document" | "response">(
@@ -606,7 +624,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       const bounds = strip.getBoundingClientRect();
       const row = current.getBoundingClientRect();
       if (row.left < bounds.left || row.right > bounds.right) {
-        strip.scrollLeft += row.left - bounds.left - (bounds.width - row.width) / 2;
+        strip.scrollLeft +=
+          row.left - bounds.left - (bounds.width - row.width) / 2;
       }
     };
     reveal();
@@ -615,12 +634,14 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     return () => observer.disconnect();
   }, [item?.id, items.length]);
   const [pinMode, setPinMode] = useState(false);
+  const mobileTabs = useMediaQuery("(max-width: 767px)");
   // 1200px 이상에서만 문서 열과 응답 열 사이 경계를 끌어 너비를 바꿔요.
   const resizable = useMediaQuery("(min-width: 1200px)");
   const [responseWidth, setResponseWidth] = useResponseWidth();
   // 읽기 열이 560px보다 좁아지면 응답 열을 아래로 내려요(QA-15). 그때는 경계선도 두지 않아요.
   // 쌓을지는 응답 열의 가장 좁은 폭으로 정하고, 저장한 폭은 칸에 맞게 줄여서만 씁니다.
-  const [readingGridRef, stackedReading, readingGridWidth] = useStackedReading(resizable);
+  const [readingGridRef, stackedReading, readingGridWidth] =
+    useStackedReading(resizable);
   const columnsResizable = resizable && !stackedReading;
   const responseMax =
     columnsResizable && readingGridWidth > 0
@@ -630,7 +651,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     responseMax === undefined
       ? responseWidth
       : fitResponseWidth(
-          responseWidth ?? defaultResponseWidth(window.innerWidth / currentUiScale()),
+          responseWidth ??
+            defaultResponseWidth(window.innerWidth / currentUiScale()),
           readingGridWidth,
           currentUiScale(),
         );
@@ -649,6 +671,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       { result: "" | "confirmed" | "changes_requested"; comment: string }
     >
   >({});
+  const [editingRound, setEditingRound] = useState<string | null>(null);
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>(
     {},
   );
@@ -656,6 +679,8 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     Record<string, ReviewComment | undefined>
   >({});
   // 교수 수정 제안(S2): PDF에서 고른 문장. 있으면 의견 칸 위에 작성 카드가 열려요.
+  // PDF를 열지 못하면 위치를 찍을 곳이 없으니 핀 단추를 숨겨요.
+  const [pdfFailed, setPdfFailed] = useState(false);
   const [suggestDraft, setSuggestDraft] = useState<{
     roundId: string;
     page: number;
@@ -698,7 +723,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       request?.professorId,
       ...data.responses
         .filter((r) =>
-          data.rounds.some((x) => x.id === r.roundId && x.requestId === requestId),
+          data.rounds.some(
+            (x) => x.id === r.roundId && x.requestId === requestId,
+          ),
         )
         .map((r) => r.userId),
     ].filter((id): id is string => !!id),
@@ -730,6 +757,12 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         comment: ownResponse?.comment ?? "",
       })
     : { result: "" as const, comment: "" };
+  // 남긴 의견은 접어 보여 주고, [의견 바꾸기]를 누르거나 쓰던 내용이 있으면 칸을 열어요.
+  const editingResponse =
+    !!ownResponse &&
+    !!round &&
+    canRespond &&
+    (editingRound === round.id || !!responseDrafts[round.id]);
   // 이미 남긴 응답은 바꾼 것이 있을 때만 저장할 수 있어요(감사 B2·B4). 함께 남길 쪽 번호만 바꾸거나
   // '빼기'로 지운 것도 바뀐 것이에요. PDF가 아직 읽는 쪽을 알려 주지 않았으면 남겨 둔 쪽을 그대로 써요.
   const nextPage =
@@ -769,7 +802,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       text: [
         ...Object.values(responseDrafts)
           .filter((draft) => draft.comment.trim())
-          .map((draft) => t("검토 의견: {text}", { text: draft.comment.trim() })),
+          .map((draft) =>
+            t("검토 의견: {text}", { text: draft.comment.trim() }),
+          ),
         ...Object.values(commentDrafts)
           .filter((text) => text.trim())
           .map((text) => t("댓글: {text}", { text: text.trim() })),
@@ -897,10 +932,12 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       key={record.id}
       comment={record}
       renderSuggestion={renderSuggestion}
+      renderSuggestionEditor={renderSuggestionEditor}
       replies={comments.filter(
         (reply) => reply.parentId === record.id && !reply.deletedAt,
       )}
       canWrite={canComment}
+      canReply={canAddComment}
       canSetStatus={canSetSuggestionStatus}
       busy={!!busy}
       userId={user.id}
@@ -941,7 +978,10 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               t("댓글을 삭제했어요."),
             ).then((deleted) => {
               if (deleted && round && replyTo[round.id]?.id === target.id) {
-                setReplyTo((current) => ({ ...current, [round.id]: undefined }));
+                setReplyTo((current) => ({
+                  ...current,
+                  [round.id]: undefined,
+                }));
               }
             });
         })
@@ -997,16 +1037,18 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         ? t("{number}차 검토에 의견을 남겼어요.", { number: round.number })
         : t("검토 의견을 저장했어요."),
     );
-    if (saved)
+    if (saved) {
+      setEditingRound(null);
       setResponseDrafts((current) => {
         const next = { ...current };
         delete next[round.id];
         return next;
       });
+    }
   };
   const submitComment = async (event: FormEvent) => {
     event.preventDefault();
-    if (!round || !canComment || !commentDrafts[round.id]?.trim()) return;
+    if (!round || !canAddComment || !commentDrafts[round.id]?.trim()) return;
     const saved = await doAction(
       "comment",
       () =>
@@ -1022,10 +1064,17 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       setReplyTo((current) => ({ ...current, [round.id]: undefined }));
     }
   };
-  const submitSuggestion = async (value: { replacement: string; reason: string }) => {
+  const submitSuggestion = async (value: {
+    replacement: string;
+    reason: string;
+  }) => {
     if (!round || !suggestDraft || !canWrite) return;
     const body = serializeSuggestion(
-      { quote: suggestDraft.quote, replacement: value.replacement, reason: value.reason },
+      {
+        quote: suggestDraft.quote,
+        replacement: value.replacement,
+        reason: value.reason,
+      },
       `[p.${suggestDraft.page} @ ${suggestDraft.x}%,${suggestDraft.y}%]`,
     );
     const saved = await doAction(
@@ -1049,7 +1098,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           body: serializeStatus(status, reason),
           parentId: target.id,
         }),
-      status === "applied" ? t("반영함으로 표시했어요.") : t("반영 안 함으로 표시했어요."),
+      status === "applied"
+        ? t("반영함으로 표시했어요.")
+        : t("반영 안 함으로 표시했어요."),
     );
   };
   // 이 연구의 마진 원고에서 원문이 정확히 한 번 나오는 글(규칙 4). 0개·2개 이상이면 없음.
@@ -1072,18 +1123,23 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     : canComment && canSetSuggestionStatus(user.id)
       ? "student"
       : "reader";
-  const renderSuggestion = (record: ReviewComment, replies: ReviewComment[]) => {
+  const renderSuggestion = (
+    record: ReviewComment,
+    replies: ReviewComment[],
+  ) => {
     const suggestion = parseSuggestion(record.body);
     if (!suggestion) return null;
     const state = currentStatus(record, replies, canSetSuggestionStatus);
     const statusReply = [...replies]
       .reverse()
       .find((reply) => isStatusReply(reply, canSetSuggestionStatus));
-    const docId = suggestionViewer === "student" ? manuscriptMatch(suggestion.quote) : null;
+    const docId =
+      suggestionViewer === "student" ? manuscriptMatch(suggestion.quote) : null;
     return (
       <SuggestionCard
         suggestion={suggestion}
         page={parsePin(record.body)?.page}
+        pinNumber={pinNumbers.get(record.id)}
         status={state.status}
         statusReason={state.reason}
         studentName={statusReply?.authorName || t("학생")}
@@ -1094,7 +1150,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           void navigator.clipboard
             .writeText(suggestion.replacement)
             .then(() => toast.success(t("제안 문장을 복사했어요.")))
-            .catch(() => toast.error(t("복사하지 못했어요. 직접 선택해 복사해 주세요.")));
+            .catch(() =>
+              toast.error(t("복사하지 못했어요. 직접 선택해 복사해 주세요.")),
+            );
         }}
         onApply={() => markSuggestion(record, "applied")}
         onDecline={(reason) => markSuggestion(record, "declined", reason)}
@@ -1112,13 +1170,46 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       />
     );
   };
+  // 남긴 제안을 고칠 때도 처음 쓸 때와 같은 카드를 열어요. 위치 표시는 그대로 이어 써요.
+  const renderSuggestionEditor = (record: ReviewComment, close: () => void) => {
+    const suggestion = parseSuggestion(record.body);
+    if (!suggestion) return null;
+    const pin = parsePin(record.body);
+    return (
+      <SuggestionComposer
+        quote={suggestion.quote}
+        page={pin?.page}
+        initial={suggestion}
+        busy={busy === `edit-${record.id}`}
+        onCancel={close}
+        onSubmit={(value) =>
+          void doAction(
+            `edit-${record.id}`,
+            () =>
+              updateComment(
+                record.id,
+                serializeSuggestion(
+                  { quote: suggestion.quote, ...value },
+                  pin ? `[p.${pin.page} @ ${pin.x}%,${pin.y}%]` : "",
+                ),
+              ),
+            t("수정 제안을 고쳤어요."),
+          ).then((saved) => {
+            if (saved) close();
+          })
+        }
+      />
+    );
+  };
   // 제안을 모두 처리했으면 이 버튼을 차수 선택보다 앞에 둬요(allSuggestionsHandled).
   // 첫 원고는 고친 PDF와 바뀐 곳으로 다음 차수를 만들고(07 3-2), 수정 결과 요청은 수정 결과로 다시 물어요.
-  const recheckButton = canManageSending &&
+  const recheckButton =
+    canManageSending &&
     request?.status === "shared" &&
     (request.firstManuscript ? (
       <Button
-        variant="outline"
+        size="sm"
+        variant={allSuggestionsHandled ? "default" : "outline"}
         disabled={!!busy || !item || !rounds[0]}
         onClick={() => {
           setError("");
@@ -1129,19 +1220,20 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         {t("{number}차 검토 요청", { number: nextRoundNumber })}
       </Button>
     ) : (
-    <Button
-      variant="outline"
-      disabled={!!busy || !privateResult}
-      onClick={() => {
-        recheckKey.current = uid();
-        setRecheckConfirmed(false);
-        setError("");
-        setRecheckOpen(true);
-      }}
-    >
-      <Icon name="refresh" size={15} />
-      {t("다시 확인 요청")}
-    </Button>
+      <Button
+        size="sm"
+        variant={allSuggestionsHandled ? "default" : "outline"}
+        disabled={!!busy || !privateResult}
+        onClick={() => {
+          recheckKey.current = uid();
+          setRecheckConfirmed(false);
+          setError("");
+          setRecheckOpen(true);
+        }}
+      >
+        <Icon name="refresh" size={15} />
+        {t("다시 확인 요청")}
+      </Button>
     ));
   const manuscriptRechecked = ({
     number,
@@ -1203,9 +1295,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
       changeEmail &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sharingEmail.trim())
     ) {
-      setEmailError(
-        t("교수님 계정의 이메일 주소를 확인해 주세요."),
-      );
+      setEmailError(t("교수님 계정의 이메일 주소를 확인해 주세요."));
       emailInput.current?.focus();
       return;
     }
@@ -1227,7 +1317,14 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     if (saved) setSharingOpen(false);
   };
   const submitRecheck = async () => {
-    if (!canManageSending || request?.status !== "shared" || !item || !privateResult || !recheckConfirmed) return;
+    if (
+      !canManageSending ||
+      request?.status !== "shared" ||
+      !item ||
+      !privateResult ||
+      !recheckConfirmed
+    )
+      return;
     const issue = evidenceIssue(privateResult, data);
     if (issue) {
       setError(issue);
@@ -1335,10 +1432,13 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           {t("로그인한 계정 · {email}", { email: user.email })}
         </p>
         <Link className="review-return" to="/r">
-          {t("내 연구로 이동")}
+          {t("마진 홈으로")}
         </Link>
       </main>
     );
+  const hasAnyResponse = items.some(
+    (record) => !!latestResponse(data, latestRound(data, record.id)?.id),
+  );
   const openSharing = () => {
     if (!canManageSending) return;
     setSharingEmail(request.professorEmail);
@@ -1346,18 +1446,76 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
     setEmailError("");
     setSharingOpen(true);
   };
+  const roundLabel = round && t("{number}차 검토", { number: round.number });
   const sharedLine = (
     <>
       {canManageSending
-        ? t("{email}에게 공유", { email: request.professorEmail })
-        : t("학생이 보낸 수정 내용")}{" "}
-      · {timeText(request.createdAt)}
+        ? request.status === "stopped"
+          ? request.professorEmail
+          : t("{email}에게 공유", { email: request.professorEmail })
+        : incomingSummary(data, request.id).studentName ||
+          t("학생이 보낸 수정 내용")}
+      {mobileTabs ? <br /> : " · "}
+      <span className="review-sent">
+        <time dateTime={request.createdAt}>{timeText(request.createdAt)}</time>
+        {rounds.length === 1 && !recheckButton && ` · ${roundLabel}`}
+      </span>
     </>
   );
-  const sharingBadge = (
+  const sharingBadge = request.status !== "shared" && (
     <StatusBadge tone={sharingTone[request.status]}>
       {sharingLabels[request.status]}
     </StatusBadge>
+  );
+  const locationNode = round?.location && (
+    <p className="review-location">
+      <span>{t("먼저 볼 위치")}</span>
+      <span>
+        <WithPageLinks
+          text={round.location}
+          onPage={version ? jumpToPage : undefined}
+        />
+      </span>
+    </p>
+  );
+  const author = ownResponse ? user.name || t("나") : t("교수님");
+  // 항목 줄은 최신 차수, 의견 칸은 지금 읽는 차수를 보여 줍니다.
+  const itemStripNode = items.length > 1 && (
+    <nav
+      ref={itemStrip}
+      className="review-item-strip"
+      aria-label={t("검토 항목")}
+    >
+      {items.map((record) => {
+        const latest = latestRound(data, record.id);
+        const result = latestResponse(data, latest?.id);
+        // 같은 결과가 의견 옆에 보이면 항목에서는 읽어 주기만 합니다.
+        const current = record.id === item?.id;
+        const inResponse =
+          current &&
+          latest?.id === round?.id &&
+          (!mobileTabs || mobilePanel === "response") &&
+          (!!result || !canRespond);
+        return (
+          <Press
+            className="review-item-nav"
+            key={record.id}
+            aria-current={current || undefined}
+            onClick={() => selectItem(record)}
+          >
+            <strong>{latest?.title ?? record.title}</strong>
+            <span className={inResponse ? "sr-only" : "review-item-version"}>
+              <ResponseStatus
+                labels={responseLabelsFor(request, latest?.number ?? 1)}
+                response={result}
+              />
+              {latest && latest.number > 1 &&
+                ` · ${t("{number}차 검토", { number: latest.number })}`}
+            </span>
+          </Press>
+        );
+      })}
+    </nav>
   );
   const Root = embedded ? "div" : "main";
   const workspace = (
@@ -1405,7 +1563,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             )}
             <OverflowActions
               moreLabel={t("더보기")}
-              secondary={[
+              menu={[
                 {
                   id: "refresh",
                   label: t("새로고침"),
@@ -1413,7 +1571,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   disabled: !!busy,
                   onSelect: () => void refresh(),
                 },
-                ...(canManageSending
+              ]}
+              secondary={[
+                ...(canManageSending && request.status !== "stopped"
                   ? [
                       {
                         id: "sharing",
@@ -1427,24 +1587,31 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               primary={
                 canManageSending
                   ? [
-                      {
-                        id: "copy-link",
-                        label: t("링크 복사"),
-                        icon: "link",
-                        onSelect: copyLink,
-                      },
+                      request.status === "stopped"
+                        ? {
+                            id: "share-again",
+                            label: t("다시 공유"),
+                            icon: "refresh",
+                            onSelect: openSharing,
+                          }
+                        : {
+                            id: "copy-link",
+                            label: t("링크 복사"),
+                            icon: "link",
+                            onSelect: copyLink,
+                          },
                     ]
                   : []
               }
             />
             <DropdownMenu>
               <DropdownMenuTrigger>
-                <button
+                <Press
                   className="review-account-button"
                   aria-label={t("{name} 계정 메뉴", { name: user.name })}
                 >
                   {user.name.slice(0, 1) || t("나")}
-                </button>
+                </Press>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="review-account-menu">
                 <DropdownMenuLabel>
@@ -1457,13 +1624,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   {t("화면 설정")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onSelect={() =>
-                    void context
-                      .signOut()
-                      .catch((failure) => toast.error(errorText(failure)))
-                  }
-                >
+                <DropdownMenuItem onSelect={() => void logout()}>
                   <Icon name="logout" size={16} />
                   {t("로그아웃")}
                 </DropdownMenuItem>
@@ -1489,109 +1650,65 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
           )}
         </div>
       )}
-      {embedded && !canManageSending && (
-        <div className="review-direction-bar">
-          <ReviewDirectionButton
-            name={request.researchName}
-            purpose={request.researchPurpose}
-            questions={request.researchQuestions}
-            citationSummary={request.citationSummary}
-          />
-        </div>
-      )}
       <div className="review-workspace-body">
-        <aside ref={itemStrip} className="review-item-sidebar" aria-label={t("검토 항목")}>
-          <div className="review-sidebar-title">
-            <h2>{t("검토 항목")}</h2>
-            <span>{items.length}</span>
-          </div>
-          {items.map((record) => {
-            const latest = latestRound(data, record.id),
-              result = latestResponse(data, latest?.id);
-            return (
-              <button
-                type="button"
-                className={`review-item-nav ${record.id === item?.id ? "selected" : ""}`}
-                key={record.id}
-                aria-current={record.id === item?.id ? "true" : undefined}
-                onClick={() => selectItem(record)}
-              >
-                <strong>{latest?.title ?? record.title}</strong>
-                <span className="review-badge-fit">
-                  <ResponseStatus
-                    labels={responseLabelsFor(request, latest?.number ?? 1)}
-                    response={result}
-                  />
-                </span>
-                <span className="review-item-version">
-                  {t("{number}차 검토", { number: latest?.number ?? 1 })}
-                  {latest?.fileName ? ` · ${latest.fileName}` : ""}
-                </span>
-              </button>
-            );
-          })}
-          <div className="review-sidebar-note">
-            <Icon name="lock" size={15} />
-            <p>
-              {t(
-                "이 요청에 담긴 내용만 공개돼요. 학생의 개인 기록은 공유되지 않아요.",
-              )}
-            </p>
-          </div>
-        </aside>
         {!item || !round ? (
           <div className="review-no-item">
             <EmptyState
               title={t("표시할 검토 항목이 없어요")}
               description={t("새로고침한 뒤 다시 확인해 주세요.")}
+              action={
+                <Button
+                  variant="outline"
+                  disabled={!!busy}
+                  onClick={() => void refresh()}
+                >
+                  {t("새로고침")}
+                </Button>
+              }
             />
           </div>
         ) : (
           <div className="review-selected-workspace">
             <div className="review-item-heading">
-              <div>
-                <span className="meta">
-                  {t("항목 {index} / {total}", {
-                    index: items.indexOf(item) + 1,
-                    total: items.length,
-                  })}
-                </span>
-                <h2>{round.title}</h2>
-                {/* 다음 차수부터는 지금 보는 차수와 바뀐 곳을 양쪽 화면에서 같은 말로 먼저 보여 줘요(07 3-2). */}
-                {round.number > 1 && (
-                  <p className="review-round-line">
-                    {t("{number}차 검토", { number: round.number })}
-                    {round.location && (
-                      <>
-                        {" · "}
-                        <WithPageLinks
-                          text={round.location}
-                          onPage={version ? jumpToPage : undefined}
-                        />
-                      </>
-                    )}
-                  </p>
-                )}
-              </div>
+              {/* 위 줄이나 화면 제목이 이미 같은 이름을 보여 주면 읽어 주기만 해요. */}
+              <h2
+                className={
+                  items.length > 1 || round.title === request.title
+                    ? "sr-only"
+                    : undefined
+                }
+              >
+                {round.title}
+              </h2>
+              {itemStripNode}
               <div className="review-round-actions">
                 {allSuggestionsHandled && recheckButton}
-                {/* 옆 버튼과 같은 높이(40)가 되도록 medium 선택 상자를 씁니다. */}
-                <div className="review-round-picker">
-                  <span aria-hidden="true">{t("검토")}</span>
-                  <Choice
-                    size="medium"
-                    label={t("검토")}
-                    value={round.id}
-                    onChange={selectRound}
-                    options={rounds.map((r, index) => ({
-                      value: r.id,
-                      label:
-                        index === 0
-                          ? t("{number}차 검토 · 최신", { number: r.number })
-                          : t("{number}차 검토 · 이전", { number: r.number }),
-                    }))}
-                  />
-                </div>
+                {rounds.length > 1 ? (
+                  <div className="review-round-picker">
+                    <Choice
+                      compact
+                      label={t("검토")}
+                      value={round.id}
+                      onChange={selectRound}
+                      options={rounds.map((r, index) => ({
+                        value: r.id,
+                        label:
+                          index === 0
+                            ? t("{number}차 검토 · 최신", {
+                                number: r.number,
+                              })
+                            : t("{number}차 검토 · 이전", {
+                                number: r.number,
+                              }),
+                      }))}
+                    />
+                    <time dateTime={round.createdAt}>
+                      {timeText(round.createdAt)}
+                    </time>
+                  </div>
+                ) : recheckButton && (
+                  <span className="review-round-picker">{roundLabel}</span>
+                )}
                 {!allSuggestionsHandled && recheckButton}
               </div>
             </div>
@@ -1643,67 +1760,38 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   manuscriptRound ? t("첫 원고") : t("수정 내용과 파일")
                 }
               >
-                <article className="review-description-card">
-                  <div className="review-description-meta">
-                    <span className="review-badge-fit">
-                      <StatusBadge tone="neutral">
-                        {t("{number}차 검토 · 보낸 당시 내용", {
-                          number: round.number,
-                        })}
-                      </StatusBadge>
-                    </span>
-                    <time>{timeText(round.createdAt)}</time>
-                    {round.createdByName && (
-                      <span>
-                        {t("{name} · 보냄", { name: round.createdByName })}
-                      </span>
-                    )}
-                  </div>
+                <article className="review-brief">
                   {round.feedbackExcerpt && (
-                    <div className="review-source-block">
-                      <span>{t("연결된 피드백")}</span>
+                    <div>
+                      <h3>{t("받은 피드백")}</h3>
                       <p>{round.feedbackExcerpt}</p>
                     </div>
                   )}
                   {!manuscriptRound && (
-                    <>
-                      {/* 첫 원고의 다음 차수는 학생이 적은 칸 이름(바뀐 곳)을 그대로 써요. */}
+                    <div>
                       <h3>
                         {request.firstManuscript
                           ? t("바뀐 곳")
-                          : t("수정한 내용")}
+                          : t("이렇게 고쳤어요")}
                       </h3>
-                      <p className="review-preserved-description">
-                        {round.description}
-                      </p>
-                    </>
-                  )}
-                  {round.location && (
-                    <div className="review-location">
-                      <Icon name="eye" size={16} />
-                      <span>
-                        {t("먼저 볼 위치")}
-                        <strong>
-                          <WithPageLinks
-                            text={round.location}
-                            onPage={version ? jumpToPage : undefined}
-                          />
-                        </strong>
-                      </span>
+                      <p>{round.description}</p>
                     </div>
                   )}
                 </article>
+                {!version && locationNode}
                 {version ? (
                   <section
                     className="review-pdf-section"
                     aria-label={t("보낸 당시 파일")}
                   >
                     <div className="review-file-heading">
-                      <Icon name="file" size={17} />
-                      <strong>{version.fileName}</strong>
-                      <span>{t("보낸 당시 파일")}</span>
+                      <div className="review-file-name">
+                        <FileGlyph fileName={version.fileName} size="sm" />
+                        <strong>{version.fileName}</strong>
+                      </div>
+                      {locationNode}
                     </div>
-                    {pinMode && canComment && (
+                    {pinMode && canAddComment && (
                       <div className="review-pin-bar" role="status">
                         <span>{t("PDF에서 위치를 누르세요")}</span>
                         <Button
@@ -1736,10 +1824,11 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             },
                           ];
                         })}
-                        pinMode={pinMode && canComment}
+                        pinMode={pinMode && canAddComment}
                         onPageChange={setReadingPage}
+                        onLoadState={(ok) => setPdfFailed(!ok)}
                         onSuggestSelection={
-                          isProfessor && canWrite
+                          isProfessor && canWrite && canAddComment
                             ? (pick) => {
                                 setSuggestDraft({
                                   roundId: round.id,
@@ -1809,52 +1898,61 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 <section className="review-response-card">
                   <div className="section-heading">
                     <h3>{t("검토 의견")}</h3>
-                    <span className="review-badge-fit">
-                      <ResponseStatus labels={labels} response={response} />
-                    </span>
+                    {!response && !canRespond && <ResponseStatus />}
                   </div>
                   {suggestionCount > 0 && (
                     <p className="review-suggestion-count">
                       {t("수정 제안 {count}개", { count: suggestionCount })}
                     </p>
                   )}
-                  {response && (
+                  {/* 남긴 의견은 한 번만 보여요. 바꾸는 동안에는 아래 칸이 그 자리를 대신해요. */}
+                  {response && !editingResponse && (
                     <div className="review-saved-response">
-                      <span className="meta">
-                        {response.userId === user.id
-                          ? t("내가 남긴 의견")
-                          : t("교수님이 남긴 의견")}{" "}
-                        · {timeText(response.updatedAt)}
-                      </span>
-                      {response.comment && <p>{response.comment}</p>}
-                      {/* 학생은 교수님이 의견을 남긴 쪽을 바로 열어요(07 3-1의 10). */}
-                      {response.page && version && (
-                        <Button
-                          type="button"
-                          variant="link"
-                          size="sm"
-                          className="review-page-jump"
-                          onClick={() => jumpToPage(response.page!)}
-                        >
-                          <Icon name="file" size={14} />
-                          {t("{page}쪽 보기", { page: response.page })}
-                        </Button>
-                      )}
-                      {response.createdAt !== response.updatedAt && (
-                        <span className="review-edited-label">
-                          {t("의견 변경됨")}
-                        </span>
-                      )}
+                      <Avatar name={author} me={!!ownResponse} size={32} />
+                      <div>
+                        <div className="review-saved-meta">
+                          <strong>{author}</strong>
+                          <time dateTime={response.updatedAt}>
+                            {timeText(response.updatedAt)}
+                          </time>
+                          <ResponseStatus labels={labels} response={response} />
+                        </div>
+                        {response.comment && <p>{response.comment}</p>}
+                        {response.page && version && (
+                          <Press
+                            className="review-page-link"
+                            onClick={() => jumpToPage(response.page!)}
+                          >
+                            {t("{page}쪽 보기", { page: response.page })}
+                          </Press>
+                        )}
+                      </div>
                     </div>
+                  )}
+                  {ownResponse && canRespond && !editingResponse && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setEditingRound(round.id)}
+                    >
+                      {t("의견 바꾸기")}
+                    </Button>
                   )}
                   {/* ‘추가 수정 필요’를 받은 학생이 고칠 곳으로 바로 갑니다(검수 H-1).
                       교수 결과와 학생의 수정 결과 상태는 합치지 않고 길만 이어 줍니다. */}
                   {canManageSending &&
                     response?.result === "changes_requested" &&
                     (privateResult || item) && (
-                      <span className="review-fit-button review-response-actions">
+                      <div className="review-response-actions">
                         {privateResult && (
-                          <Button asChild variant="outline" size="sm">
+                          <Button
+                            asChild
+                            variant={
+                              allSuggestionsHandled ? "outline" : "default"
+                            }
+                            size="sm"
+                          >
                             <Link
                               to={`/r/${request.researchId}/results/${privateResult.id}`}
                               state={back(request.title)}
@@ -1875,7 +1973,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             }}
                             title={
                               manuscriptRound
-                                ? t("‘{title}’ 의견 반영", { title: item.title })
+                                ? t("‘{title}’ 의견 반영", {
+                                    title: item.title,
+                                  })
                                 : reviewDecision({
                                     kind: "response",
                                     tone: "amber",
@@ -1886,16 +1986,18 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             feedbackIds={reviewFeedbackIds(data, item.id)}
                           />
                         )}
-                      </span>
+                      </div>
                     )}
-                  {canRespond ? (
+                  {canRespond &&
+                  ownResponse &&
+                  !editingResponse ? null : canRespond ? (
                     <form
                       noValidate
                       className="review-response-form"
                       onSubmit={submitResponse}
                     >
                       <fieldset>
-                        <legend>
+                        <legend className="sr-only">
                           {ownResponse
                             ? t("의견 바꾸기")
                             : t("이 항목은 어떤가요?")}
@@ -1909,8 +2011,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                               [round.id]: {
                                 ...draft,
                                 result: value as
-                                  | "confirmed"
-                                  | "changes_requested",
+                                  "confirmed" | "changes_requested",
                               },
                             }))
                           }
@@ -1952,13 +2053,6 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           draft.result === "changes_requested"
                             ? reasonError || undefined
                             : undefined
-                        }
-                        hint={
-                          draft.result === "changes_requested"
-                            ? manuscriptRound
-                              ? t("어떤 부분을 어떻게 고치면 좋을까요?")
-                              : t("무엇을 더 고쳐야 하는지 알려 주세요.")
-                            : t("필요할 때만 남겨 주세요.")
                         }
                       >
                         <Textarea
@@ -2019,20 +2113,38 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                         </div>
                       )}
                       {/* 이미 남긴 응답은 바꾼 것이 있을 때만 저장할 수 있어요. */}
-                      <Button
-                        type="submit"
-                        disabled={!!busy || !draft.result || unchanged}
-                        aria-describedby={responseReason.describedBy}
-                      >
-                        {busy === "response"
-                          ? t("저장 중")
-                          : ownResponse
-                            ? t("변경 내용 저장")
-                            : t("검토 의견 저장")}
-                      </Button>
-                      {responseReason.node}
+                      <div className="review-form-actions">
+                        {responseReason.node}
+                        {ownResponse && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={!!busy}
+                            onClick={() => {
+                              setEditingRound(null);
+                              setReasonError("");
+                              setResponseDrafts(
+                                ({ [round.id]: _, ...rest }) => rest,
+                              );
+                            }}
+                          >
+                            {t("취소")}
+                          </Button>
+                        )}
+                        <Button
+                          type="submit"
+                          disabled={!!busy || !draft.result || unchanged}
+                          aria-describedby={responseReason.describedBy}
+                        >
+                          {busy === "response"
+                            ? t("저장 중")
+                            : ownResponse
+                              ? t("변경 내용 저장")
+                              : t("검토 의견 저장")}
+                        </Button>
+                      </div>
                     </form>
-                  ) : (
+                  ) : response && canManageSending ? null : (
                     <p className="review-response-help">
                       {isProfessor && canWrite
                         ? t(
@@ -2047,7 +2159,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           : t("공유 중일 때 의견을 남길 수 있어요.")}
                     </p>
                   )}
-                  {isProfessor && canWrite && response && (
+                  {isProfessor && canWrite && response && !editingResponse && (
                     <ProfessorProgress
                       pending={items.filter(
                         (record) =>
@@ -2059,8 +2171,9 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       onNext={selectItem}
                     />
                   )}
-                  {response && (
-                    <button
+                  {/* 이력은 의견을 바꾼 적이 있을 때만 있어요. */}
+                  {response && response.createdAt !== response.updatedAt && (
+                    <Press
                       type="button"
                       className="review-history-button"
                       disabled={!!busy}
@@ -2074,7 +2187,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                           : historyError
                             ? t("이력 다시 불러오기")
                             : t("의견 변경 이력 보기")}
-                    </button>
+                    </Press>
                   )}
                   {historyError && (
                     <p className="review-form-error" role="alert">
@@ -2121,16 +2234,13 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                 <section className="review-comments-card">
                   <div className="section-heading">
                     <h3>{t("댓글")}</h3>
-                    <span className="meta">{activeCommentCount}</span>
+                    {activeCommentCount > 0 && (
+                      <span className="meta">{activeCommentCount}</span>
+                    )}
                   </div>
-                  {!commentThreads.length && (
-                    <p className="review-no-comments">
-                      {t("아직 댓글이 없어요.")}
-                    </p>
-                  )}
                   {openThreads.map((record) => renderThread(record))}
                   {!!resolvedThreads.length && (
-                    <button
+                    <Press
                       type="button"
                       className="review-resolved-toggle"
                       aria-expanded={resolvedOpen}
@@ -2156,7 +2266,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             })
                           : t("{number}차 검토", { number: round.number })}
                       </span>
-                    </button>
+                    </Press>
                   )}
                   <AnimatePresence initial={false}>
                     {resolvedOpen && (
@@ -2186,7 +2296,13 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       onSubmit={(value) => void submitSuggestion(value)}
                     />
                   )}
-                  {canComment && (
+                  {canComment && !canAddComment && (
+                    <p className="review-comments-help">
+                      {t("새 댓글은 최신 검토에서 남겨요.")}
+                    </p>
+                  )}
+                  {/* 고쳐 쓰는 동안에는 댓글 칸을 접어, 한 번에 한 가지만 적게 해요. */}
+                  {canAddComment && suggestDraft?.roundId !== round.id && (
                     <form
                       className="review-comment-form"
                       onSubmit={submitComment}
@@ -2197,25 +2313,6 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             "공유를 중지한 동안 남긴 댓글은 다시 공유하면 교수님도 볼 수 있어요.",
                           )}
                         </p>
-                      )}
-                      {version && (
-                        <div className="review-pin-bar">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={pinMode ? "default" : "outline"}
-                            aria-pressed={pinMode}
-                            onClick={() => {
-                              setPinMode((v) => !v);
-                              if (!pinMode) setMobilePanel("document");
-                            }}
-                          >
-                            <Icon name="pin" variant="fill" size={14} />
-                            {pinMode
-                              ? t("PDF에서 위치를 누르세요")
-                              : t("PDF 위치 핀 찍기")}
-                          </Button>
-                        </div>
                       )}
                       {replyTo[round.id] && (
                         <div className="review-reply-target">
@@ -2270,22 +2367,44 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                             : t("예: 표 제목은 다음 검토 때 함께 고칠게요.")
                         }
                       />
-                      <Button
-                        type="submit"
-                        disabled={!!busy || !commentDrafts[round.id]?.trim()}
-                      >
-                        {busy === "comment"
-                          ? t("저장 중")
-                          : replyTo[round.id]
-                            ? t("답글 남기기")
-                            : t("댓글 남기기")}
-                        <Icon name="send" variant="fill" size={15} />
-                      </Button>
+                      <div className="review-form-actions">
+                        {version && !pdfFailed && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            aria-pressed={pinMode}
+                            onClick={() => {
+                              setPinMode((v) => !v);
+                              if (!pinMode) setMobilePanel("document");
+                            }}
+                          >
+                            <Icon name="pin" variant="fill" size={14} />
+                            {pinMode
+                              ? t("PDF에서 위치를 누르세요")
+                              : t("PDF 위치 핀 찍기")}
+                          </Button>
+                        )}
+                        <Button
+                          type="submit"
+                          size="sm"
+                          variant="outline"
+                          disabled={!!busy || !commentDrafts[round.id]?.trim()}
+                        >
+                          {busy === "comment"
+                            ? t("저장 중")
+                            : replyTo[round.id]
+                              ? t("답글 남기기")
+                              : t("댓글 남기기")}
+                        </Button>
+                      </div>
                     </form>
                   )}
-                  <p className="review-comments-help">
-                    {t("해결로 표시해도 검토 의견은 바뀌지 않아요.")}
-                  </p>
+                  {openThreads.length > 0 && (
+                    <p className="review-comments-help">
+                      {t("해결로 표시해도 검토 의견은 바뀌지 않아요.")}
+                    </p>
+                  )}
                 </section>
                 {error && !sharingOpen && !recheckOpen && (
                   <p
@@ -2297,6 +2416,12 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                     {error}
                   </p>
                 )}
+                <p className="review-scope-note">
+                  <Icon name="lock" size={14} />
+                  {t(
+                    "이 요청에 담긴 내용만 공개돼요. 학생의 개인 기록은 공유되지 않아요.",
+                  )}
+                </p>
               </aside>
             </div>
           </div>
@@ -2312,7 +2437,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         }}
       >
         <DialogContent
-          showCloseButton={!busy}
+          showCloseButton={false}
           className="review-settings-dialog"
           disableOutsideClickClose
         >
@@ -2379,15 +2504,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                       "공유를 중지하면 교수님은 이 검토를 열 수 없어요. 지금까지의 검토 기록은 그대로 남지만, 이미 내려받은 파일은 회수할 수 없어요.",
                     )}
               </p>
-              {request.status === "stopped" ? (
-                <Button
-                  variant="outline"
-                  disabled={!!busy}
-                  onClick={() => void saveSharing("shared", true)}
-                >
-                  {t("다시 공유")}
-                </Button>
-              ) : (
+              {request.status !== "stopped" && (
                 <Button
                   variant="outline"
                   disabled={!!busy}
@@ -2418,31 +2535,28 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
             </Button>
             <Button
               disabled={!!busy}
-              onClick={() =>
-                void saveSharing(
-                  request.status === "stopped" ? "stopped" : "shared",
-                  true,
-                )
-              }
+              onClick={() => void saveSharing("shared", true)}
             >
-              {busy === "sharing" ? t("저장 중") : t("설정 저장")}
+              {busy === "sharing"
+                ? t("저장 중")
+                : request.status === "stopped"
+                  ? t("다시 공유")
+                  : t("설정 저장")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
       {/* 공유 중일 때만 여는 창이에요(recheckButton). 연 뒤에 다른 탭에서 공유를 멈추거나 새로고침으로
           권한·차수가 바뀌어도 창을 닫지 않아 적던 내용을 지키고, 보내면 서버가 이유를 알려 줘요. */}
-      {manuscriptRecheckOpen &&
-        item &&
-        rounds[0] && (
-          <ManuscriptRecheckDialog
-            request={request}
-            item={item}
-            latest={rounds[0]}
-            onClose={() => setManuscriptRecheckOpen(false)}
-            onDone={manuscriptRechecked}
-          />
-        )}
+      {manuscriptRecheckOpen && item && rounds[0] && (
+        <ManuscriptRecheckDialog
+          request={request}
+          item={item}
+          latest={rounds[0]}
+          onClose={() => setManuscriptRecheckOpen(false)}
+          onDone={manuscriptRechecked}
+        />
+      )}
       <Dialog
         open={canManageSending && request.status === "shared" && recheckOpen}
         onOpenChange={(value: boolean) => {
@@ -2454,7 +2568,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         }}
       >
         <DialogContent
-          showCloseButton={!busy}
+          showCloseButton={false}
           className="review-recheck-dialog"
           disableOutsideClickClose
         >
@@ -2504,11 +2618,11 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
                   </p>
                   {privateVersion && (
                     <div className="review-file-chip">
-                      <Icon name="file" size={18} />
+                      <FileGlyph fileName={privateVersion.fileName} size="sm" />
                       <span>
                         <strong>{privateVersion.fileName}</strong>
                         <small>
-                          v{privateVersion.number} ·{" "}
+                          {t("버전 {number}", { number: privateVersion.number })} ·{" "}
                           {privateResult.location || t("볼 위치 없음")}
                         </small>
                       </span>
@@ -2580,6 +2694,7 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
         </DialogContent>
       </Dialog>
       {confirmDialog}
+      {logoutDialog}
       {!embedded && <SettingsDialog />}
     </Root>
   );
@@ -2596,52 +2711,64 @@ export function ReviewDetailPage({ embedded = false }: { embedded?: boolean }) {
               </BackLink>
             }
             title={request.title}
-            status={sharingBadge}
+            status={sharingBadge || undefined}
             description={sharedLine}
             actions={
-              // 머리 행동은 [보조 1][주 1][⋯](patterns §2, DR-DENS-02). 새로고침은 ⋯ 안에 둬요.
-              canManageSending ? (
-                <>
-                  <Button variant="outline" onClick={openSharing}>
-                    <Icon name="settings" size={16} />
-                    {t("공유 설정")}
-                  </Button>
-                  <Button onClick={copyLink}>
-                    <Icon name="link" size={16} />
-                    {t("링크 복사")}
-                  </Button>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger>
+              // 아직 아무 의견도 없으면 링크를 전하는 것이 다음 할 일이라 파란 단추예요. 의견이 오면 고치기가 그 자리를 이어받아요.
+              <>
+                {canManageSending ? (
+                  <>
+                    {/* 멈춘 링크는 복사해도 열리지 않으니, 그 자리에 다시 여는 길을 둬요. */}
+                    <Button
+                      variant={
+                        request.status === "stopped" ? "default" : "outline"
+                      }
+                      onClick={openSharing}
+                    >
+                      {request.status === "stopped"
+                        ? t("다시 공유")
+                        : t("공유 설정")}
+                    </Button>
+                    {request.status !== "stopped" && (
                       <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={t("더보기")}
+                        variant={hasAnyResponse ? "outline" : "default"}
+                        onClick={copyLink}
                       >
-                        <Icon name="more" size={16} />
+                        <Icon name="link" size={16} />
+                        {t("링크 복사")}
                       </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onSelect={() => {
-                          if (!busy) void refresh();
-                        }}
-                      >
-                        <Icon name="refresh" size={16} />
-                        {t("새로고침")}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </>
-              ) : (
-                <Button
-                  variant="outline"
-                  disabled={!!busy}
-                  onClick={() => void refresh()}
-                >
-                  <Icon name="refresh" size={16} />
-                  {t("새로고침")}
-                </Button>
-              )
+                    )}
+                  </>
+                ) : (
+                  <ReviewDirectionButton
+                    name={request.researchName}
+                    purpose={request.researchPurpose}
+                    questions={request.researchQuestions}
+                    citationSummary={request.citationSummary}
+                  />
+                )}
+                <DropdownMenu>
+                  <DropdownMenuTrigger>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t("더보기")}
+                    >
+                      <Icon name="more" size={16} />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        if (!busy) void refresh();
+                      }}
+                    >
+                      <Icon name="refresh" size={16} />
+                      {t("새로고침")}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
             }
           />
           {workspace}

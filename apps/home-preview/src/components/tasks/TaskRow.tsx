@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n";
+import { NoteMark } from "@/components/feedback/TaskNotes";
 import {
   Fragment,
   useId,
@@ -37,6 +38,8 @@ import {
 } from "@/components/row-actions/RowActions";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
+import { feedbackNext } from "@/lib/feedback-progress";
+import { FeedbackStateIcon } from "./FeedbackStateIcon";
 import { TaskCreateDialog, type TaskCreateContext } from "./TaskCreateDialog";
 import "./tasks.css";
 
@@ -51,21 +54,27 @@ export function TaskRow({
   task,
   today,
   source,
+  sourceIcon,
   excerpt,
   completion,
   rowMotion,
   swipeable = false,
   wide = false,
+  marked = false,
 }: {
   task: Task;
   today: string;
   source?: string;
+  /** 출처 앞 그림. 적지 않으면 미팅(말풍선)이나 검토(보내기)입니다. */
+  sourceIcon?: string;
   excerpt?: string;
   completion: Completion;
   rowMotion: ReturnType<typeof useTaskRowMotion>;
   swipeable?: boolean;
   /** 전체 할 일 화면의 넓은 목록. 부분 시안 `task-row`가 기한·미팅을 오른쪽 열로 옮길 수 있어요. */
   wide?: boolean;
+  /** 여백에 이 할 일의 의견 카드가 있어 이름에 형광펜을 긋습니다. */
+  marked?: boolean;
 }) {
   const done = task.status === "done";
   const due = taskDueView(task.dueDate, today, part("due"));
@@ -177,7 +186,7 @@ export function TaskRow({
         },
         {
           id: "open",
-          label: t("할 일 수정"),
+          label: t("편집"),
           icon: "edit",
           onSelect: () =>
             navigate(
@@ -209,6 +218,7 @@ export function TaskRow({
       className={due.overdue && !done ? "task-line-overdue" : "task-line-due"}
       data-soon={(due.soon && !done) || undefined}
     >
+      <Icon name={due.overdue && !done ? "clock" : "calendar"} size={14} />
       {due.hidden && !done && <span className="sr-only">{due.hidden} </span>}
       {due.text}
     </span>
@@ -217,7 +227,14 @@ export function TaskRow({
   if (source && !sourceAside)
     metaItems.push(
       <span key="source" className="task-line-source">
-        {source}
+        <Icon
+          name={
+            sourceIcon ??
+            (task.reviewRef ? "send" : source === t("직접 추가") ? "edit" : "message")
+          }
+          size={14}
+        />
+        <span>{source}</span>
       </span>,
     );
   if (high && !priorityLook) {
@@ -269,10 +286,11 @@ export function TaskRow({
                 {high && priorityLook === 2 && (
                   <span className="task-line-bang" aria-hidden="true">!</span>
                 )}
+                {marked ? <NoteMark id={task.id}>{task.title}</NoteMark> : task.title}
+                {/* 깃발은 제목 뒤에 둬서 줄마다 제목 시작선이 같게 합니다(patterns.md §2-2). */}
                 {high && priorityLook === 3 && (
                   <Icon name="flag" variant="fill" size={14} className="task-line-flag" />
                 )}
-                {task.title}
                 {high && priorityLook > 0 && (
                   <span className="sr-only">, {t("우선순위 높음")}</span>
                 )}
@@ -281,10 +299,7 @@ export function TaskRow({
             {metaItems.length > 0 && (
               <small className="task-line-meta">
                 {metaItems.map((item, index) => (
-                  <Fragment key={index}>
-                    {index > 0 && " · "}
-                    {item}
-                  </Fragment>
+                  <Fragment key={index}>{item}</Fragment>
                 ))}
               </small>
             )}
@@ -331,11 +346,14 @@ export function FeedbackRow({
   data,
   feedback,
   showMeeting = true,
+  wide = false,
 }: {
   data: WorkspaceData;
   feedback: Feedback;
   /** 이미 미팅 이름으로 묶인 목록에서는 미팅 이름을 중복 표기하지 않습니다. */
   showMeeting?: boolean;
+  /** 전체 할 일 화면. 오른쪽 끝에 다음에 할 일을 적고, 같은 뜻의 완료 수는 뺍니다. */
+  wide?: boolean;
 }) {
   const meetingTitle =
     showMeeting && feedback.meetingId
@@ -345,9 +363,10 @@ export function FeedbackRow({
     (task) => task.feedbackIds.includes(feedback.id) && !task.archivedAt,
   );
   const done = tasks.filter((task) => task.status === "done").length;
-  const results = data.results
-    .filter((result) => result.feedbackIds.includes(feedback.id))
-    .map((result) => result.id);
+  const linkedResults = data.results.filter((result) =>
+    result.feedbackIds.includes(feedback.id),
+  );
+  const results = linkedResults.map((result) => result.id);
   const items = data.reviewItems.filter(
     (item) => item.resultId !== null && results.includes(item.resultId),
   );
@@ -359,39 +378,57 @@ export function FeedbackRow({
         .filter((item) => item.roundId === round.id)
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
     : undefined;
-  const metaParts: string[] = [];
-  metaParts.push(feedbackLabels[feedback.status]);
-  if (tasks.length > 0) {
-    metaParts.push(t("할 일 {done}/{total}", { done, total: tasks.length }));
-  }
+  // 왼쪽 상태와 같은 말(예: 시작 전)이면 오른쪽에 되풀이하지 않아요.
+  const nextLabel =
+    wide && !response && !feedback.archivedAt
+      ? feedbackNext({
+          feedback,
+          plans: data.plans.filter((plan) => plan.feedbackId === feedback.id),
+          tasks,
+          results: linkedResults.filter((result) => !result.archivedAt),
+          reviewItems: data.reviewItems,
+          rounds: data.rounds,
+          responses: data.responses,
+        })
+      : "";
+  const next = nextLabel === feedbackLabels[feedback.status] ? "" : nextLabel;
   return (
     <Link
       className="task-line task-line-feedback"
       to={{ search: detailSearch(feedback.id, "feedback") }}
       state={FEEDBACK_DETAIL_STATE}
     >
-      <span className="task-feedback-lead" aria-hidden="true">
-        <Icon name="quote" size={16} />
+      <span className="task-feedback-lead">
+        <FeedbackStateIcon status={feedback.status} done={done} total={tasks.length} />
       </span>
       <span className="task-line-text">
         <strong title={feedback.title}>{feedback.title}</strong>
         <small className="task-line-meta">
-          {meetingTitle && (
-            <>
-              <span className="task-line-source">{meetingTitle}</span>
-              {" · "}
-            </>
+          <span>{feedbackLabels[feedback.status]}</span>
+          {tasks.length > 0 && !wide && (
+            <span className="task-line-fact">
+              <Icon name="tasks" size={14} />
+              <span className="sr-only">{t("할 일")} </span>
+              {done}/{tasks.length}
+            </span>
           )}
-          {metaParts.join(" · ")}
+          {meetingTitle && (
+            <span className="task-line-source">
+              <Icon name="message" size={14} />
+              <span>{meetingTitle}</span>
+            </span>
+          )}
         </small>
       </span>
-      {response && (
+      {response ? (
         <span
           className="task-line-badge"
           data-result={response.result}
         >
           {responseLabels[response.result]}
         </span>
+      ) : (
+        next && <span className="task-line-badge">{next}</span>
       )}
     </Link>
   );
@@ -483,11 +520,24 @@ export function QuickTaskInput({
         input
       )}
       {note && <small className="task-quick-add-note">{note}</small>}
-      {details && (
-        <Button variant="ghost" size="sm" type="button" disabled={busy} onClick={() => setShowDetails(true)}>
-          {t("할 일 세부 정보")}
+      <div className="task-quick-add-foot">
+        {details && (
+          <Button variant="ghost" size="sm" type="button" disabled={busy} onClick={() => setShowDetails(true)}>
+            <Icon name="edit" size={15} />
+            {t("할 일 세부 정보")}
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          size="sm"
+          type="button"
+          className="task-quick-add-close"
+          disabled={busy}
+          onClick={onClose}
+        >
+          {t("취소")}
         </Button>
-      )}
+      </div>
       {details && showDetails && (
         <TaskCreateDialog
           context={details}

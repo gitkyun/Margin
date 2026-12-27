@@ -475,7 +475,7 @@ export default function AICitations({
             <button
               aria-controls={listId}
               aria-expanded={listOpen}
-              className="group/sources flex items-center gap-2 rounded-(--radius-full) py-1 pr-2.5 pl-1 kn-caption1 text-[var(--text-secondary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)]  "
+              className="group/sources -ml-1 flex items-center gap-2 rounded-(--radius-full) py-1 pr-2.5 pl-1 kn-caption1 text-[var(--text-secondary)] outline-hidden transition-colors duration-(--motion-duration-micro) hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--brand)_50%,transparent)]  "
               onClick={() => setListOpen((open) => !open)}
               type="button"
             >

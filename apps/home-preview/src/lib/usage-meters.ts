@@ -1,9 +1,6 @@
 import { monthKey as seoulMonthKey } from "./datetime";
 import type { WorkspaceData } from "./domain";
 
-/** 저장 공간 눈금 한 칸(파일 하나의 최대 크기와 같은 500MB, 바이트) */
-export const STORAGE_TICK_BYTES = 524_288_000;
-
 /** 서울 기준 달(YYYY-MM). 월간 사용량을 셀 때 씁니다(lib/datetime). */
 export { seoulMonthKey };
 
@@ -36,6 +33,9 @@ export function monthlyAIUsage(
   };
 }
 
+/** 저장 공간을 나누어 보여 주는 세 종류 */
+export type StorageKind = "material" | "recording" | "attachment";
+
 export interface StorageUsage {
   bytes: number;
   files: number;
@@ -52,34 +52,47 @@ export function storageUsage(
   >,
   userId: string,
 ): StorageUsage {
+  const kinds = storageByKind(data, userId);
+  return {
+    bytes: kinds.reduce((sum, kind) => sum + kind.bytes, 0),
+    files: kinds.reduce((sum, kind) => sum + kind.files, 0),
+  };
+}
+
+/** 위와 같은 기준으로 센 자료·녹음·첨부별 크기와 개수. 쓴 것이 없는 종류도 0으로 돌려줍니다. */
+export function storageByKind(
+  data: Pick<
+    WorkspaceData,
+    "researches" | "versions" | "recordings" | "attachments"
+  >,
+  userId: string,
+): (StorageUsage & { kind: StorageKind })[] {
   const owned = new Set(
     data.researches.filter((r) => r.ownerId === userId).map((r) => r.id),
   );
   const seen = new Set<string>();
-  let bytes = 0;
-  for (const file of [
-    ...data.versions,
-    ...data.recordings,
-    ...data.attachments,
-  ]) {
-    if (!owned.has(file.researchId)) continue;
-    if (!Number.isFinite(file.size) || file.size <= 0) continue;
-    const key = file.storagePath || `${file.researchId}:${file.id}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    bytes += file.size;
-  }
-  return { bytes, files: seen.size };
-}
-
-/** 게이지 눈금: 500MB 단위로 쓴 양을 넘는 가장 작은 칸까지(최소 한 칸). */
-export function storageScale(bytes: number): { max: number; ticks: number[] } {
-  const count = Math.max(1, Math.ceil(bytes / STORAGE_TICK_BYTES));
-  const ticks = Array.from(
-    { length: count },
-    (_, index) => (index + 1) * STORAGE_TICK_BYTES,
-  );
-  return { max: count * STORAGE_TICK_BYTES, ticks };
+  const count = (
+    kind: StorageKind,
+    files: { id: string; researchId: string; size: number; storagePath?: string }[],
+  ) => {
+    let bytes = 0;
+    let total = 0;
+    for (const file of files) {
+      if (!owned.has(file.researchId)) continue;
+      if (!Number.isFinite(file.size) || file.size <= 0) continue;
+      const key = file.storagePath || `${file.researchId}:${file.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      bytes += file.size;
+      total += 1;
+    }
+    return { kind, bytes, files: total };
+  };
+  return [
+    count("material", data.versions),
+    count("recording", data.recordings),
+    count("attachment", data.attachments),
+  ];
 }
 
 /** 바이트를 읽기 쉬운 크기로(1024 단위, 소수 한 자리) */

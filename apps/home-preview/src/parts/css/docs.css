@@ -94,47 +94,14 @@
     padding: 0;
     border-radius: var(--radius-16);
   }
+  /* 표지 그림은 components/materials/DocCover가 그립니다. 여기서는 자리만 잡습니다. */
   :root[data-p-doc-row="2"] .docs-row-icon {
     flex: none;
-    align-items: stretch;
     height: calc(168px * var(--ui-scale, 1));
-    padding: var(--spacing-16) var(--spacing-20) 0;
-    overflow: hidden;
     border-radius: var(--radius-16);
-    background: var(--semantic-surface-neutral-secondary);
-    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
   }
-  :root[data-p-doc-row="2"] .docs-row-icon:has(> svg) {
-    align-items: center;
-    padding: 0;
-  }
-  :root[data-p-doc-row="2"] .docs-row-icon > svg {
-    width: calc(28px * var(--ui-scale, 1));
-    height: calc(28px * var(--ui-scale, 1));
-  }
-  :root[data-p-doc-row="2"] .docs-row:is(:hover, [data-selected]) .docs-row-icon {
+  :root[data-p-doc-row="2"] .docs-row:is(:hover, [data-selected]) .doc-cover {
     background: var(--navigation-selected-fill);
-  }
-  :root[data-p-doc-row="2"] .docs-row .material-preview-badge.is-large {
-    flex: 1;
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    max-height: none;
-    margin: 0;
-    border: 1px solid var(--line);
-    border-bottom: 0;
-    border-radius: var(--radius-6) var(--radius-6) var(--radius-0) var(--radius-0);
-    background: var(--semantic-static-white);
-  }
-  :root[data-p-doc-row="2"] .docs-row .material-preview-badge.is-large :is(.material-preview-canvas, .preview-fallback, .preview-shimmer) {
-    width: 100%;
-    height: 100%;
-    max-height: none;
-    border: 0;
-    border-radius: var(--radius-0);
-    object-fit: cover;
-    object-position: top center;
   }
   :root[data-p-doc-row="2"] .docs-row-copy {
     flex: none;
@@ -321,50 +288,4 @@
     }
   }
   /* 좁으면 파일 이름 한 줄, 쪽 이동과 도구는 가운데로 모읍니다. */
-
-  /* ── panel-materials · 자료 창 줄 ──────────────────────── */
-
-  /* 2 또렷하게: 종류 글자 칸과 굵은 이름, 버전은 오른쪽 */
-  :root[data-p-panel-materials="2"] .materials-panel-row {
-    display: grid;
-    grid-template-columns: calc(40px * var(--ui-scale, 1)) minmax(0, 1fr) auto;
-    gap: 0 var(--spacing-12);
-    min-height: calc(56px * var(--ui-scale, 1));
-    border-radius: var(--radius-12);
-  }
-  :root[data-p-panel-materials="2"] .materials-panel-kind {
-    display: grid;
-    grid-row: 1 / span 2;
-    place-items: center;
-    height: calc(40px * var(--ui-scale, 1));
-    border-radius: var(--radius-10);
-    background: var(--semantic-surface-neutral-secondary);
-    color: var(--text-secondary);
-    font-size: var(--typography-caption1-fontSize);
-    font-weight: 700;
-  }
-  :root[data-p-panel-materials="2"] .materials-panel-row > :is(.materials-panel-row-title, .reference-panel-row-copy) {
-    grid-area: 1 / 2;
-    align-self: end;
-  }
-  :root[data-p-panel-materials="2"] .materials-panel-row-title {
-    font-weight: 600;
-  }
-  :root[data-p-panel-materials="2"] .material-row-meta {
-    display: contents;
-  }
-  :root[data-p-panel-materials="2"] .material-row-meta span {
-    grid-area: 2 / 2;
-    align-self: start;
-    color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-  }
-  :root[data-p-panel-materials="2"] .material-row-meta span:first-child:not(:only-child) {
-    grid-area: 1 / 3 / span 2;
-    align-self: center;
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 700;
-  }
 }

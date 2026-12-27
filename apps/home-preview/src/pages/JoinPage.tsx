@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/domain";
 import { t } from "@/lib/i18n";
-import { signupProblem } from "@/lib/invites";
+import { signupInputProblem,
+  signupProblem } from "@/lib/invites";
 import { MIN_PASSWORD_LENGTH, PASSWORD_HELP } from "@/lib/password-policy";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import {
@@ -48,7 +49,6 @@ function Closed({ title, children }: { title: string; children: ReactNode }) {
         <Button asChild fullWidth size="lg">
           <Link to="/r">
             {t("마진으로 이동")}
-            <Icon name="arrow-right" variant="thick" size={18} />
           </Link>
         </Button>
       </div>
@@ -147,6 +147,11 @@ export function JoinPage({ session, ready }: JoinPageProps) {
   async function signUp(event: FormEvent, email: string) {
     event.preventDefault();
     if (pending || !token) return;
+    const missing = signupInputProblem({ name, email, password });
+    if (missing) {
+      setProblem(missing);
+      return;
+    }
     setPending(true);
     setProblem("");
     try {
@@ -252,19 +257,19 @@ export function JoinPage({ session, ready }: JoinPageProps) {
     return (
       <AuthLayout>
         <div className="signup-finish" role="status">
-          <Icon name="arrow-right" size={38} />
-          <h2>{t("로그인이 필요해요")}</h2>
+          <Icon name="check-circle" size={38} />
+          <h2>{t("가입했어요")}</h2>
           <p>{invite.email}</p>
           <p>
             {t("초대받은 이메일로 로그인하면 초대 수락 화면으로 돌아와요.")}
           </p>
-          <Link
-            className="rms-action primary full"
-            to={`/login?next=${encodeURIComponent(joinPath(token ?? ""))}`}
-          >
-            {t("로그인")}
-            <Icon name="arrow-right" variant="thick" size={18} />
-          </Link>
+          <Button fullWidth size="lg" asChild>
+            <Link
+              to={`/login?next=${encodeURIComponent(joinPath(token ?? ""))}`}
+            >
+              {t("로그인")}
+            </Link>
+          </Button>
         </div>
       </AuthLayout>
     );
@@ -284,7 +289,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
 
   if (session && !matches)
     return (
-      <AuthLayout>
+      <AuthLayout signedIn>
         <h2>{t("다른 이메일로 로그인되어 있어요")}</h2>
         <InviteSummary invite={invite} />
         <p role="alert">
@@ -312,7 +317,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
 
   if (session)
     return (
-      <AuthLayout>
+      <AuthLayout signedIn>
         <h2>{heading}</h2>
         <InviteSummary invite={invite} />
         <p>{scope}</p>
@@ -333,7 +338,6 @@ export function JoinPage({ session, ready }: JoinPageProps) {
               : invite.status === "accepted"
                 ? t("연구 열기")
                 : t("초대 수락")}
-            <Icon name="arrow-right" variant="thick" size={18} />
           </Button>
         </div>
         <p className="auth-switch">
@@ -397,7 +401,6 @@ export function JoinPage({ session, ready }: JoinPageProps) {
           )}
           <Button fullWidth size="lg" type="submit" disabled={pending}>
             {pending ? t("가입하는 중") : t("가입하고 계속")}
-            <Icon name="arrow-right" variant="thick" size={18} />
           </Button>
         </form>
         <p className="auth-switch">
@@ -427,7 +430,6 @@ export function JoinPage({ session, ready }: JoinPageProps) {
             onClick={() => token && rememberPendingJoin(token)}
           >
             {t("로그인하고 수락")}
-            <Icon name="arrow-right" variant="thick" size={18} />
           </Link>
         </Button>
         <Button
@@ -439,7 +441,7 @@ export function JoinPage({ session, ready }: JoinPageProps) {
             setMode("signup");
           }}
         >
-          {t("처음이에요. 계정 만들기")}
+          {t("계정 만들고 수락")}
         </Button>
       </div>
     </AuthLayout>

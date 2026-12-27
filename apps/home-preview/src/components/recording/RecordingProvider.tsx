@@ -255,7 +255,8 @@ export function RecordingProvider({
     setMoments(0);
   }
   function markNow() {
-    if (state !== "recording" && state !== "paused") return;
+    // 멈춘 동안에는 시각이 흐르지 않아 같은 자리만 여러 번 찍히므로 받지 않아요.
+    if (state !== "recording") return;
     momentList.current.push(Math.round(elapsedMs()));
     setMoments(momentList.current.length);
   }
@@ -263,7 +264,7 @@ export function RecordingProvider({
   const markNowRef = useRef(markNow);
   markNowRef.current = markNow;
   useEffect(() => {
-    if (state !== "recording" && state !== "paused") return;
+    if (state !== "recording") return;
     const onKey = (event: KeyboardEvent) => {
       if (
         event.key === "Enter" &&
@@ -357,6 +358,22 @@ export function RecordingProvider({
     }, 500);
     return () => clearInterval(timer);
   }, [state]);
+
+  // 저장하기 전에 고친 글도 복구에 남겨, 새로고침해도 고친 곳부터 이어 갑니다.
+  useEffect(() => {
+    if (state !== "review") return;
+    const timer = window.setTimeout(() => {
+      const id = recoveryId.current;
+      const target = sessionRef.current;
+      if (id && target)
+        void saveRecoveryMeta({
+          ...recoveryMetaBase(id, target),
+          seconds,
+          transcript,
+        }).catch(() => undefined);
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [state, transcript, seconds]);
 
   // 휴대폰이 화면을 끄거나 다른 앱으로 가면 지금까지의 음성을 바로 조각으로 내보내 복구에 남겨요.
   useEffect(() => {
@@ -650,7 +667,8 @@ export function RecordingProvider({
     const current = blobRef.current;
     if (!current?.size || !target) return;
     const text = transcriptRef.current;
-    const hasText = Boolean(recognitionConsent.current || text.trim());
+    // 받아쓰기를 켰어도 한 글자도 없으면 빈 글('0자')을 만들지 않아요.
+    const hasText = Boolean(text.trim() || captured.current.segments.length);
     setState("uploading");
     setError("");
     setSaveSteps({

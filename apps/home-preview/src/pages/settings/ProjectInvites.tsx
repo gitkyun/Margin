@@ -3,16 +3,20 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   ErrorNotice,
-  StatusBadge,
   InlineEmpty,
   useDisabledReason,
 } from "@/components/common";
 import { Segments } from "@/components/experience";
 import { Icon } from "@/components/icons";
+import {
+  SettingsGroup,
+  SettingsRow,
+} from "@/components/settings/settings-parts";
+import { Avatar } from "@/components/ui/avatar";
 import { CopyAddress } from "@/components/ui/copy-address";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialog";
-import { FormField, Input } from "@/components/ui/input";
+import { FormField, Input, InputButton } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/domain";
 import { t } from "@/lib/i18n";
 import {
@@ -26,6 +30,7 @@ import {
   type ProjectInviteRole,
 } from "@/lib/project-invites";
 import { friendlyError } from "@/lib/supabase";
+import "./project-invites.css";
 
 interface ProjectInvitesProps {
   researchId: string;
@@ -35,13 +40,6 @@ interface ProjectInvitesProps {
   canInviteAdvisor: boolean;
 }
 
-const STATUS_TONE = {
-  pending: "cautionary",
-  accepted: "positive",
-  expired: "neutral",
-  revoked: "neutral",
-} as const;
-
 function statusLabel(status: ProjectInvite["status"]): string {
   if (status === "accepted") return t("수락함");
   if (status === "expired") return t("만료됨");
@@ -49,10 +47,24 @@ function statusLabel(status: ProjectInvite["status"]): string {
   return t("수락 대기");
 }
 
+/** 줄 아래 한 줄: 언제까지 받을 수 있는지, 끝난 초대는 어떻게 됐는지 */
+function inviteDetail(invite: ProjectInvite): string {
+  if (invite.status === "pending")
+    return t("{when}까지 수락할 수 있어요", {
+      when: formatDateTime(invite.expiresAt),
+    });
+  if (invite.status === "expired")
+    return t("{when}에 만료됐어요", { when: formatDateTime(invite.expiresAt) });
+  return t("{name}님이 {when}에 초대", {
+    name: invite.invitedByName ?? t("공동연구자"),
+    when: formatDateTime(invite.createdAt),
+  });
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * 초대 링크 만들기와 초대 목록(새 링크·취소). 연구 설정의 공동연구자 탭에서 씁니다.
+ * 초대 링크 만들기와 초대 목록(새 링크·취소). 설정 › 함께하는 사람에서 씁니다.
  * 마진은 메일을 보내지 않아요. 만든 링크를 복사해 직접 전합니다.
  */
 function ProjectInvitesForTarget({
@@ -126,151 +138,158 @@ function ProjectInvitesForTarget({
     });
   }
 
+  async function revoke(invite: ProjectInvite) {
+    const yes = await confirm({
+      title: t(
+        "{email}님의 초대를 취소할까요? 전달한 링크는 더 이상 열리지 않아요.",
+        { email: invite.email },
+      ),
+      confirmLabel: t("초대 취소"),
+      destructive: true,
+    });
+    if (!yes) return;
+    void run(`revoke:${invite.id}`, async () => {
+      await revokeProjectInvite(invite.id);
+      setLatest((current) =>
+        current?.invite.id === invite.id ? null : current,
+      );
+      toast.success(t("초대를 취소했어요."));
+    });
+  }
+
   const list = invites.data ?? [];
 
   return (
     <div className="project-invites">
       {confirmDialog}
       {roles.length > 0 && (
-        <form noValidate onSubmit={submit}>
-          <h3>{t("새 초대")}</h3>
-          {roles.length > 1 && (
-            <Segments
-              label={t("초대할 역할")}
-              value={role}
-              onChange={(next) => setRole(next as ProjectInviteRole)}
-              options={roles.map((value) => ({
-                value,
-                label: roleLabel(value),
-              }))}
-            />
-          )}
-          <p className="settings-note">
-            {role === "advisor"
-              ? t(
-                  "지도교수에게는 이 연구 기록이 보이지 않아요. 검토를 요청한 항목과 연구 방향만 볼 수 있어요.",
-                )
-              : t(
-                  "공동연구자는 이 연구의 공동 기록을 함께 보고 편집해요. 아직 가입하지 않은 사람도 초대할 수 있어요.",
-                )}
-          </p>
-          <FormField label={t("초대할 이메일")} error={problem}>
-            <Input
-              type="email"
-              required
-              maxLength={254}
-              autoComplete="off"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setProblem("");
-              }}
-              placeholder={t("예: name@example.com")}
-              disabled={busy === "send"}
-            />
-          </FormField>
-          <Button
-            type="submit"
-            disabled={!!busy || !EMAIL.test(typed)}
-            aria-describedby={emailReason.describedBy}
-          >
-            {busy === "send" ? t("만드는 중") : t("초대 링크 만들기")}
-          </Button>
-          {emailReason.node}
-        </form>
-      )}
-      {latest && (
-        <aside className="project-invite-result" role="status">
-          <Icon name="check-circle" size={19} />
-          <div>
-            <strong>
-              {latest.renewed
-                ? t("{email} 초대 링크를 새로 만들었어요.", {
-                    email: latest.invite.email,
-                  })
-                : t("{email} 초대 링크를 만들었어요.", {
-                    email: latest.invite.email,
-                  })}
-            </strong>
-            <p>
-              {latest.renewed
-                ? t(
-                    "전에 만든 링크는 더 이상 열리지 않아요. 새 링크를 복사해 직접 전달해 주세요.",
-                  )
-                : t(
-                    "링크를 복사해 직접 전달해 주세요. 이 이메일로 로그인해야 수락할 수 있어요.",
-                  )}
-            </p>
-            {manualLink === latest.link && (
-              <label className="invite-manual-link">
-                {t("초대 링크를 직접 복사해 주세요.")}
-                <CopyAddress
-                  label={t("초대 링크를 직접 복사해 주세요.")}
-                  url={latest.link}
-                />
-              </label>
+        <SettingsGroup large title={t("초대하기")}>
+          <form noValidate className="set-fields" onSubmit={submit}>
+            {roles.length > 1 && (
+              <Segments
+                size="small"
+                label={t("초대할 역할")}
+                value={role}
+                onChange={(next) => setRole(next as ProjectInviteRole)}
+                options={roles.map((value) => ({
+                  value,
+                  label: roleLabel(value),
+                }))}
+              />
             )}
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void copyLink(latest.link)}
-          >
-            <Icon name="link" size={16} />
-            {t("링크 복사")}
-          </Button>
-        </aside>
+            <FormField
+              label={t("초대할 이메일")}
+              error={problem}
+              hint={
+                problem
+                  ? undefined
+                  : typed && !EMAIL.test(typed)
+                    ? t("이메일 주소를 확인해 주세요.")
+                    : role === "advisor"
+                      ? t(
+                          "지도교수에게는 이 연구 기록이 보이지 않아요. 검토를 요청한 항목과 연구 방향만 볼 수 있어요.",
+                        )
+                      : t("아직 가입하지 않은 사람도 초대할 수 있어요.")
+              }
+            >
+              <Input
+                type="email"
+                required
+                maxLength={254}
+                autoComplete="off"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setProblem("");
+                }}
+                placeholder={t("예: name@example.com")}
+                disabled={busy === "send"}
+                trailingButton={
+                  <InputButton
+                    type="submit"
+                    disabled={!!busy || !EMAIL.test(typed)}
+                    aria-describedby={emailReason.describedBy}
+                  >
+                    {busy === "send" ? t("만드는 중") : t("초대 링크 만들기")}
+                  </InputButton>
+                }
+              />
+            </FormField>
+            <span className="sr-only">{emailReason.node}</span>
+          </form>
+          {latest && (
+            <aside className="project-invite-result" role="status">
+              <span className="set-row-tile">
+                <Icon name="link" size={18} />
+              </span>
+              <div>
+                <strong>
+                  {latest.renewed
+                    ? t("{email} 초대 링크를 새로 만들었어요.", {
+                        email: latest.invite.email,
+                      })
+                    : t("{email} 초대 링크를 만들었어요.", {
+                        email: latest.invite.email,
+                      })}
+                </strong>
+                <p>
+                  {latest.renewed
+                    ? t(
+                        "전에 만든 링크는 더 이상 열리지 않아요. 새 링크를 복사해 직접 전달해 주세요.",
+                      )
+                    : t(
+                        "링크를 복사해 직접 전달해 주세요. 이 이메일로 로그인해야 수락할 수 있어요.",
+                      )}
+                </p>
+                {manualLink === latest.link && (
+                  <label className="invite-manual-link">
+                    {t("초대 링크를 직접 복사해 주세요.")}
+                    <CopyAddress
+                      label={t("초대 링크를 직접 복사해 주세요.")}
+                      url={latest.link}
+                    />
+                  </label>
+                )}
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => void copyLink(latest.link)}
+              >
+                {t("링크 복사")}
+              </Button>
+            </aside>
+          )}
+        </SettingsGroup>
       )}
-      <h3>{t("초대 목록")}</h3>
-      {invites.isLoading ? (
-        <p role="status">{t("초대 목록을 불러오고 있어요.")}</p>
-      ) : invites.isError ? (
-        <ErrorNotice
-          message={friendlyError(invites.error)}
-          retry={() => void invites.refetch()}
-        />
-      ) : list.length === 0 ? (
-        <InlineEmpty>{t("아직 만든 초대가 없어요.")}</InlineEmpty>
-      ) : (
-        <ul className="project-invite-list">
-          {list.map((invite) => {
+      <SettingsGroup large title={t("보낸 초대")}>
+        {invites.isLoading ? (
+          <p className="set-note" role="status">
+            {t("초대 목록을 불러오고 있어요.")}
+          </p>
+        ) : invites.isError ? (
+          <ErrorNotice
+            message={friendlyError(invites.error)}
+            retry={() => void invites.refetch()}
+          />
+        ) : list.length === 0 ? (
+          <InlineEmpty>{t("아직 만든 초대가 없어요.")}</InlineEmpty>
+        ) : (
+          list.map((invite) => {
             const open =
               invite.status === "pending" || invite.status === "expired";
             return (
-              <li key={invite.id} className="project-invite-row">
-                <div className="project-invite-main">
-                  <strong>{invite.email}</strong>
-                  <small>
-                    {roleLabel(invite.role)}
-                    {" · "}
-                    {t("{name}님이 {when}에 초대", {
-                      name: invite.invitedByName ?? t("공동연구자"),
-                      when: formatDateTime(invite.createdAt),
-                    })}
-                  </small>
-                  <small>
-                    {invite.status === "pending"
-                      ? t("{when}까지 수락할 수 있어요", {
-                          when: formatDateTime(invite.expiresAt),
-                        })
-                      : invite.status === "expired"
-                        ? t(
-                            "{when}에 만료됐어요. 새 링크를 만들면 다시 초대할 수 있어요.",
-                            {
-                              when: formatDateTime(invite.expiresAt),
-                            },
-                          )
-                        : invite.status === "accepted"
-                          ? t("초대를 수락했어요.")
-                          : t("취소한 초대예요. 받은 링크는 쓸 수 없어요.")}
-                  </small>
-                </div>
-                <StatusBadge tone={STATUS_TONE[invite.status]}>
-                  {statusLabel(invite.status)}
-                </StatusBadge>
+              <SettingsRow
+                key={invite.id}
+                className="project-invite-row"
+                stack
+                lead={<Avatar name={invite.email} size={36} />}
+                label={invite.email}
+                hint={`${roleLabel(invite.role)} · ${inviteDetail(invite)}`}
+              >
+                {statusLabel(invite.status)}
                 {open && invite.canManage && (
-                  <div className="project-invite-actions">
+                  <>
                     <Button
                       type="button"
                       variant="outline"
@@ -292,38 +311,21 @@ function ProjectInvitesForTarget({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="sm"
+                      size="icon-sm"
+                      aria-label={t("초대 취소")}
+                      title={t("초대 취소")}
                       disabled={!!busy}
-                      onClick={async () => {
-                        if (
-                          !(await confirm({
-                            title: t(
-                              "{email}님의 초대를 취소할까요? 전달한 링크는 더 이상 열리지 않아요.",
-                              { email: invite.email },
-                            ),
-                            confirmLabel: t("초대 취소"),
-                            destructive: true,
-                          }))
-                        )
-                          return;
-                        void run(`revoke:${invite.id}`, async () => {
-                          await revokeProjectInvite(invite.id);
-                          setLatest((current) =>
-                            current?.invite.id === invite.id ? null : current,
-                          );
-                          toast.success(t("초대를 취소했어요."));
-                        });
-                      }}
+                      onClick={() => void revoke(invite)}
                     >
-                      {t("초대 취소")}
+                      <Icon name="close" size={16} />
                     </Button>
-                  </div>
+                  </>
                 )}
-              </li>
+              </SettingsRow>
             );
-          })}
-        </ul>
-      )}
+          })
+        )}
+      </SettingsGroup>
     </div>
   );
 }

@@ -20,6 +20,7 @@ import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
 import { UploadQueueProvider } from "@/lib/upload-queue";
 import { UploadQueueTray } from "@/components/materials/UploadQueueTray";
 import { RecordingProvider } from "@/components/recording/RecordingProvider";
+import { StatePage } from "@/components/StatePage";
 import { Icon } from "@/components/icons";
 import { ErrorNotice, HomeSkeleton, LoadingState } from "@/components/common";
 import { WorkspaceShell as Shell } from "@/components/WorkspaceShell";
@@ -109,7 +110,21 @@ function PollRoute() {
   const { pollId } = useParams(),
     { data } = useWorkspace(),
     p = data.polls.find((p) => p.id === pollId);
-  return p && data.researches.some((r) => r.id === p.researchId) ? (
+  if (!p)
+    return (
+      <StatePage
+        icon="clock"
+        title={t("시간 조율을 열 수 없어요")}
+        actions={
+          <Button asChild>
+            <Link to="/r">{t("내 연구로 이동")}</Link>
+          </Button>
+        }
+      >
+        <p>{t("초대받은 계정으로 로그인했는지 확인해 주세요.")}</p>
+      </StatePage>
+    );
+  return data.researches.some((r) => r.id === p.researchId) ? (
     <Shell researchOverride={p.researchId}>
       <PollPage />
     </Shell>
@@ -151,20 +166,23 @@ function WorkspaceRoutes() {
   if (loading) return <InitialLoading />;
   if (error)
     return (
-      <div className="connection-error">
-        <Icon name="lock" size={30} />
-        <h1>{t("기록을 불러오지 못했어요")}</h1>
-        <ErrorNotice message={error} retry={() => void refresh()} />
+      <StatePage
+        icon="warning"
+        title={t("기록을 불러오지 못했어요")}
+        actions={
+          <Button
+            variant="outline"
+            onClick={async () => {
+              await supabase?.auth.signOut();
+            }}
+          >
+            {t("다른 계정으로 로그인")}
+          </Button>
+        }
+      >
         <p>{t("인터넷 연결과 로그인한 계정을 확인해 주세요.")}</p>
-        <Button
-          variant="outline"
-          onClick={async () => {
-            await supabase?.auth.signOut();
-          }}
-        >
-          {t("다른 계정으로 로그인")}
-        </Button>
-      </div>
+        <ErrorNotice message={error} retry={() => void refresh()} />
+      </StatePage>
     );
   return (
     <ShellPresence value={announceShell}>
@@ -287,13 +305,17 @@ function WorkspaceRoutes() {
         <Route
           path="*"
           element={
-            <div className="not-found">
-              <h1>{t("페이지를 찾을 수 없어요")}</h1>
+            <StatePage
+              icon="search"
+              title={t("페이지를 찾을 수 없어요")}
+              actions={
+                <Button asChild>
+                  <Link to="/r">{t("내 연구로 이동")}</Link>
+                </Button>
+              }
+            >
               <p>{t("주소가 맞는지 확인해 주세요.")}</p>
-              <Button asChild>
-                <Link to="/r">{t("내 연구로 이동")}</Link>
-              </Button>
-            </div>
+            </StatePage>
           }
         />
       </Routes>
@@ -448,7 +470,7 @@ export function App() {
           <Icon name="search" size={32} />
           <h1>{t("페이지를 찾을 수 없어요")}</h1>
           <p>{t("주소가 맞는지 확인해 주세요.")}</p>
-          <Button asChild>
+          <Button asChild variant="outline">
             <Link to="/">{t("첫 화면으로")}</Link>
           </Button>
         </section>

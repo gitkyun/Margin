@@ -49,6 +49,15 @@
   background: var(--semantic-surface-neutral-strong);
 }
 
+/* 꺼진 단추: 파란 단추도 회색으로 바뀌고 글자는 한 단계 옅지만 읽을 수 있게 둡니다. */
+:root [data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="soft"], [data-variant="destructive"]):is(:disabled, [aria-disabled="true"]) {
+  background: var(--control-fill);
+  color: var(--text-tertiary);
+}
+:root [data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="soft"], [data-variant="destructive"]):is(:disabled, [aria-disabled="true"]) > * {
+  color: inherit;
+}
+
 /* ── 글자 단추(btn-text) · Montage TextButton primary ────────────── */
 :root[data-p-btn-text="1"] [data-slot="button"][data-variant="link"] {
   color: var(--text-secondary);
@@ -75,7 +84,20 @@
   background: var(--surface);
 }
 
+/* 미팅·글 머리의 공개 범위와 글쓰기 도구 줄의 문단 형식은 줄 안의 보조 고르기입니다. 회색 면 없이 두고 올렸을 때만 칠합니다(L01). */
+:root[data-p-input] :is(.record-head-actions, .editor-head-actions, .editor-toolbar) .rms-choice:not(:focus-within, [aria-expanded="true"]) {
+  background: transparent;
+  color: var(--text-secondary);
+}
+:root[data-p-input] :is(.record-head-actions, .editor-head-actions, .editor-toolbar) .rms-choice:not(:focus-within, [aria-expanded="true"]):hover {
+  background: var(--hover-fill);
+}
+
 /* ── 체크 칸(checkbox) · Montage Checkbox ───────────────────────── */
+/* 회색 상자 안의 체크 칸: 종이색 바탕은 어두운 화면에서 검은 네모로 보여, 상자 위에 얹는 밝은 칠을 씁니다(N113). */
+.recording-consent [data-component="checkbox"][aria-checked="false"] [data-role="checkbox-icon-wrapper"] {
+  background-color: var(--segment-selected-fill);
+}
 
 /* ── 더보기 메뉴(menu) · Montage Menu 목록 ──────────────────────── */
 :root[data-p-menu="2"] [role="menu"] > [role="menuitem"] {
@@ -140,6 +162,16 @@
   display: grid;
   align-items: center;
 }
+/* 화살표는 글자와 같은 가운데 줄에 맞춥니다. 원본은 위에 붙어 작은 칸에서 2px 높아 보입니다. */
+:root[data-p-input] .rms-choice [data-role="select-values"] ~ * {
+  align-self: center;
+}
+/* 앞에 그림이 있는 고르기 칸(공개 범위)은 그림과 글자를 한 줄에 둡니다. */
+:root[data-p-input] .rms-choice [data-role="select-values"]:has(> svg) {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-6);
+}
 
 @layer variants {
   /* 앱이 그리는 고르기 칸·이메일 칸도 Montage 칸과 같은 회색 채움(input 2). 속성 표·할 일 도구처럼 자리가 정한 모양이 이깁니다. */
@@ -194,7 +226,7 @@
   }
   :root[data-p-segment="2"] .ds-segmented-lens,
   :root[data-p-segment="2"] .ds-segmented[data-traveling] .ds-segmented-lens {
-    background-color: var(--surface);
+    background-color: var(--segment-selected-fill);
     box-shadow: var(--shadow-s1);
   }
   :root[data-p-segment="2"] .ds-segmented-item[aria-checked="true"] {

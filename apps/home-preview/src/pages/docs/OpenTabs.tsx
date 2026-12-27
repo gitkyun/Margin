@@ -23,6 +23,7 @@ import {
 } from "@/lib/open-tabs";
 import { flushEditor } from "@/lib/editor-flush";
 import { Button } from "@/components/ui/button";
+import { HeaderSlot, TitleSlot, ToolbarSlot, usePaper } from "@/components/margin/Paper";
 import { part } from "@/parts/store";
 import "./docs.css";
 
@@ -53,6 +54,10 @@ export function DocTabsFrame({
   const location = useLocation();
   const headingAnchor = new URLSearchParams(location.search).get("at");
   const tabBar = useRef<HTMLElement>(null);
+  const paper = usePaper();
+  const [titleSlot, setTitleSlot] = useState<HTMLDivElement | null>(null);
+  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
+  const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null);
   const [tabs, setTabs] = useState<OpenTab[]>(() => readTabs(researchId));
   const [dragFrom, setDragFrom] = useState<number | null>(null);
 
@@ -300,6 +305,9 @@ export function DocTabsFrame({
                   <Icon name={tab.kind === "w" ? "edit" : "file"} size={14} />
                   <span>{title}</span>
                 </Link>
+                {active && kind === "w" && paper !== "off" && (
+                  <div ref={setTitleSlot} className="manuscript-title" />
+                )}
                 <DropdownMenu>
                   <DropdownMenuTrigger>
                     <button
@@ -345,8 +353,14 @@ export function DocTabsFrame({
         >
           <Icon name="plus" size={16} />
         </Link>
+        {kind === "w" && paper === "open" && <div className="manuscript-toolbar" ref={setToolbarSlot} />}
+        {kind === "w" && paper === "open" && <div className="manuscript-controls" ref={setHeaderSlot} />}
       </nav>
-      {children}
+      <ToolbarSlot.Provider value={toolbarSlot}>
+        <HeaderSlot.Provider value={headerSlot}>
+          <TitleSlot.Provider value={titleSlot}>{children}</TitleSlot.Provider>
+        </HeaderSlot.Provider>
+      </ToolbarSlot.Provider>
     </>
   );
 }

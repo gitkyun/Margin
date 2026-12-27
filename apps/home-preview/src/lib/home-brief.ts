@@ -1,15 +1,18 @@
 import type { ReviewNotification } from "./notifications";
+import { commentDisplayText } from "./comment-display";
 import { daysBetween } from "./datetime";
 import { isHandled } from "./doc-margin";
 import type {
   Feedback,
   Meeting,
   Question,
+  ResearchPhase,
   ReviewRequest,
+  ReviewRound,
   Task,
   WorkspaceData,
 } from "./domain";
-import { reviewListProgress } from "./review-progress";
+import { reviewListProgress, type ReviewListState } from "./review-progress";
 
 /**
  * 홈 한 장 요약(피그마 프레임 993:285)에 쓰는 순수 계산입니다.
@@ -25,12 +28,37 @@ export function daysUntil(
   return daysBetween(today, date);
 }
 
-/** 다음 미팅 바로 전에 끝난 기록. 다음 미팅이 없으면 가장 최근에 끝난 기록입니다. */
+/** 홈 머리의 단계 칸은 여덟 개까지. 더 많으면 지금 단계 앞뒤를 보여요. */
+const STEP_MAX = 8;
+export function phaseWindow<T>(phases: T[], currentIndex: number): T[] {
+  const start = Math.max(
+    0,
+    Math.min(currentIndex - Math.floor(STEP_MAX / 2), phases.length - STEP_MAX),
+  );
+  return phases.slice(start, start + STEP_MAX);
+}
+
+/** 이 단계 기간 가운데 오늘까지 지난 만큼(0.1~1). 기간을 적지 않았으면 1입니다. */
+export function phaseShare(
+  phase: Pick<ResearchPhase, "startDate" | "dueDate">,
+  today: string,
+): number {
+  if (!phase.startDate || !phase.dueDate) return 1;
+  const whole = daysBetween(phase.startDate, phase.dueDate) ?? 0;
+  const spent = daysBetween(phase.startDate, today) ?? 0;
+  if (whole <= 0) return 1;
+  return Math.min(1, Math.max(0.1, spent / whole));
+}
+
+/**
+ * 다음 미팅 바로 전에 끝난 미팅. 다음 미팅이 없으면 가장 최근에 끝난 미팅입니다.
+ * 붙여 넣은 서면 피드백은 미팅이 아니라서, 끝난 미팅이 하나도 없을 때만 대신 고릅니다.
+ */
 export function previousMeeting(
   meetings: Meeting[],
   next: Meeting | undefined,
 ): Meeting | undefined {
-  return meetings
+  const recorded = meetings
     .filter(
       (meeting) =>
         meeting.id !== next?.id &&
@@ -41,7 +69,10 @@ export function previousMeeting(
     )
     .sort((a, b) =>
       `${b.date}${b.time ?? ""}`.localeCompare(`${a.date}${a.time ?? ""}`),
-    )[0];
+    );
+  return (
+    recorded.find((meeting) => meeting.recordType !== "written") ?? recorded[0]
+  );
 }
 
 /**
@@ -53,7 +84,11 @@ export function meetingOrdinal(meeting: Meeting, meetings: Meeting[]): number {
   if (named) return Number(named[1]);
   const ordered = meetings
     .filter(
-      (item) => !item.archivedAt && item.status !== "cancelled" && item.date,
+      (item) =>
+        !item.archivedAt &&
+        item.status !== "cancelled" &&
+        item.date &&
+        (item.recordType !== "written" || item.id === meeting.id),
     )
     .sort((a, b) =>
       `${a.date}${a.time ?? ""}`.localeCompare(`${b.date}${b.time ?? ""}`),
@@ -129,6 +164,12 @@ export interface SaidItem {
   state: SaidState;
 }
 
+/** 교수님이 이 검토에 남긴 말 한 건(홈 '교수님께 보낸 것'의 말풍선) */
+export interface SentAnswer {
+  text: string;
+  at: string;
+}
+
 /** 지난번 미팅에서 나온 피드백(지난번 말씀)과 처리 상태. */
 export function lastSaid(
   previous: Meeting | undefined,
@@ -172,7 +213,10 @@ export interface SentItem {
   request: ReviewRequest;
   /** 가장 최근에 보낸 때(최근 차수, 없으면 요청을 만든 때) */
   sentAt: string;
+  /** 안 본 답장이 있으면 답장, 없으면 검토 결과(휴대폰 홈의 한 단어) */
   state: SentState;
+  /** 답장을 봤는지와 관계없는 검토 결과 */
+  result: ReviewListState;
   /** 내가 아직 안 본 교수님 응답·댓글 수 */
   replies: number;
   /** 가장 최근 차수(없으면 1). 응답 문구가 차수에 따라 달라요(responseLabelsFor). */
@@ -223,7 +267,7 @@ export function sentReviews(
               ? "partial"
               : "waiting";
       const round = Math.max(1, ...rounds.map((item) => item.number));
-      return { request, sentAt, state, replies, round };
+      return { request, sentAt, state, result: progress.state, replies, round };
     })
     .sort((a, b) => b.sentAt.localeCompare(a.sentAt));
 }
@@ -244,6 +288,49 @@ export function topRows<T>(
     picked.add(item);
   }
   return items.filter((item) => picked.has(item));
+}
+
+/**
+ * 홈 말풍선에 보일 교수님 말. 항목마다 가장 최근 차수만 보고, 더 고쳐야 하는 의견을 먼저, 그다음 최근에 남긴 것을 고릅니다.
+ * 글 없이 결과만 남겼으면 보일 말이 없습니다(결과는 오른쪽 상태 글자가 말해요).
+ */
+export function sentAnswer(
+  data: Pick<WorkspaceData, "rounds" | "responses" | "comments">,
+  request: Pick<ReviewRequest, "id" | "professorId">,
+): SentAnswer | undefined {
+  const latest = new Map<string, ReviewRound>();
+  for (const round of data.rounds) {
+    if (round.requestId !== request.id) continue;
+    const seen = latest.get(round.itemId);
+    if (!seen || round.number > seen.number) latest.set(round.itemId, round);
+  }
+  const rounds = new Set([...latest.values()].map((round) => round.id));
+  const words = [
+    ...data.responses
+      .filter((entry) => rounds.has(entry.roundId))
+      .map((entry) => ({
+        text: entry.comment.trim(),
+        at: entry.updatedAt,
+        again: entry.result === "changes_requested",
+      })),
+    ...data.comments
+      .filter(
+        (entry) =>
+          rounds.has(entry.roundId) &&
+          !entry.deletedAt &&
+          !!request.professorId &&
+          entry.userId === request.professorId,
+      )
+      .map((entry) => ({
+        text: commentDisplayText(entry.body).trim(),
+        at: entry.createdAt,
+        again: false,
+      })),
+  ].filter((entry) => entry.text);
+  words.sort(
+    (a, b) => Number(b.again) - Number(a.again) || b.at.localeCompare(a.at),
+  );
+  return words[0] && { text: words[0].text, at: words[0].at };
 }
 
 /** 현재 차수에서 읽을 의견이 하나로 특정될 때에만 바로 갑니다. */

@@ -50,6 +50,7 @@ import { ListMoreButton } from "@/components/ListMoreButton";
 import { LIST_PAGE, pageGroups } from "@/lib/list-page";
 import "@/components/tasks/tasks.css";
 import { handleListKeys } from "@/lib/list-keys";
+import { undoToast } from "@/lib/undo-toast";
 
 /** 할 일 화면의 주간 띠는 고를 때만 펼쳐요(QA-16). 펼친 상태를 기억해요. */
 export const TASKS_WEEK_KEY = "margin-tasks-week-strip";
@@ -115,13 +116,13 @@ export function TasksHome() {
     setParams(next, { replace: true });
   }
 
+  // 온 길이 있으면 그 화면으로, 주소로 바로 열었으면 홈으로. 이름도 실제로 가는 곳을 말해요.
+  const historyState = window.history.state as { idx?: number } | null;
+  const cameFrom =
+    typeof historyState?.idx === "number" && historyState.idx > 0;
   function goBack() {
-    const state = window.history.state as { idx?: number } | null;
-    if (state && typeof state.idx === "number" && state.idx > 0) {
-      navigate(-1);
-    } else {
-      navigate(`/r/${researchId}`);
-    }
+    if (cameFrom) navigate(-1);
+    else navigate(`/r/${researchId}`);
   }
 
   async function addTask(title: string) {
@@ -137,13 +138,7 @@ export function TasksHome() {
         visibility: "private",
         feedbackIds: addFeedback ? [addFeedback.id] : [],
       } as Task);
-      toast.success(t("할 일을 추가했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => void remove("tasks", task.id),
-        },
-      });
+      undoToast(t("할 일을 추가했어요."), () => remove("tasks", task.id));
     } catch (error) {
       toast.error(friendlyError(error));
       throw error;
@@ -151,6 +146,18 @@ export function TasksHome() {
   }
 
   if (!research) return null;
+
+  // 처음이라 아무것도 없으면 거르기 도구와 머리의 추가 단추를 빼고, 빈 자리의 단추 하나만 남깁니다.
+  const firstTasks = !data.tasks.some((item) => item.researchId === researchId);
+  const firstFeedback = !data.feedback.some(
+    (item) => item.researchId === researchId,
+  );
+  const first =
+    view === "feedback"
+      ? firstFeedback
+      : view === "tasks"
+        ? firstTasks
+        : firstTasks && firstFeedback;
 
   // 부분 시안 task-tools 3: 탭에 남은 개수를 함께 둡니다.
   const toolsLook = part("task-tools");
@@ -189,14 +196,16 @@ export function TasksHome() {
     <div className="tasks-home">
       <Press className="student-back tasks-back" onClick={goBack}>
         <Icon name="arrow-left" size={16} />
-        {t("이전 화면")}
+        {cameFrom ? t("이전 화면") : t("홈")}
       </Press>
       <header className="tasks-head">
         <div className="tasks-head-title">
-          <h1 className="page-title">{t("할 일")}</h1>
+          <h1 className="page-title">
+            {view === "feedback" ? t("피드백") : t("할 일")}
+          </h1>
         </div>
         <div className="tasks-head-actions">
-          {view !== "feedback" ? (
+          {first ? null : view !== "feedback" ? (
             <Button fullWidth="mobile" onClick={() => setAdding(true)}>
               <Icon name="plus" size={17} />
               {t("할 일 추가")}
@@ -215,6 +224,7 @@ export function TasksHome() {
         <TaskList
           key={researchId}
           tabs={tabs}
+          first={first}
           data={data}
           researchId={researchId}
           userId={user.id}
@@ -239,6 +249,7 @@ export function TasksHome() {
       ) : (
         <FeedbackList
           tabs={tabs}
+          first={first}
           data={data}
           feedback={feedback}
           researchId={researchId}
@@ -252,6 +263,7 @@ export function TasksHome() {
 
 function TaskList({
   tabs,
+  first,
   data,
   researchId,
   userId,
@@ -267,6 +279,8 @@ function TaskList({
   setParam,
 }: {
   tabs: ReactNode;
+  /** 이 연구에 아직 기록이 하나도 없음 */
+  first: boolean;
   data: WorkspaceData;
   researchId: string;
   userId: string;
@@ -399,6 +413,8 @@ function TaskList({
     !!meetingIds.length ||
     !!scopes.length ||
     !!day;
+  const activeFilterCount =
+    priorities.length + meetingIds.length + scopes.length + (day ? 1 : 0);
   function clearFilters() {
     setPriorities([]);
     setMeetingIds([]);
@@ -473,12 +489,16 @@ function TaskList({
       setSearchOpen(true);
     }
   }
+  // '모두 끝냈어요'는 실제로 끝낸 할 일이 있을 때만 말합니다(보관만 했다면 '남은 할 일이 없어요').
+  const finishedAny = data.tasks.some(
+    (task) => task.researchId === researchId && task.status === "done",
+  );
 
   return (
     <>
       <div className="tasks-tabs-bar">
         {tabs}
-        <div className="tasks-tools">
+        {!first && <div className="tasks-tools">
           <CompactSelect
             className="tasks-quiet-select"
             label={t("할 일 상태")}
@@ -533,7 +553,7 @@ function TaskList({
               <Icon name="search" size={16} />
             </Button>
           </ToolHint>
-        </div>
+        </div>}
       </div>
       {activeFilterChips.length > 0 && (
         <div className="tasks-active-filters">
@@ -629,7 +649,7 @@ function TaskList({
                 <span>{visibleFeedback.length}</span>
               </h2>
               {visibleFeedback.map((item) => (
-                <FeedbackRow key={item.id} data={data} feedback={item} />
+                <FeedbackRow key={item.id} data={data} feedback={item} wide />
               ))}
             </section>
           )}
@@ -637,21 +657,38 @@ function TaskList({
       ) : (
         <EmptyState
           icon="tasks"
-          character={!filtering && status === "active" ? "sleep" : undefined}
+          character={
+            filtering || status !== "active"
+              ? undefined
+              : first
+                ? "curious"
+                : "sleep"
+          }
           title={
             filtering
-              ? t("조건에 맞는 할 일이 없어요.")
+              ? query && activeFilterCount === 0
+                ? t("‘{query}’에 맞는 것이 없어요.", { query })
+                : t("조건에 맞는 할 일이 없어요.")
               : status === "archived"
                 ? t("보관한 할 일이 없어요.")
-                : t("남은 할 일이 없어요.")
+                : first
+                  ? t("아직 할 일이 없어요.")
+                  : status === "done"
+                    ? t("끝낸 할 일이 없어요.")
+                    : finishedAny
+                      ? t("할 일을 모두 끝냈어요.")
+                      : t("남은 할 일이 없어요.")
           }
           action={
             filtering ? (
               <Button size="sm" variant="outline" onClick={clearFilters}>
-                {t("필터 해제")}
+                {query && activeFilterCount === 0
+                  ? t("검색어 지우기")
+                  : t("필터 해제")}
               </Button>
-            ) : !adding && status !== "archived" ? (
-              <Button size="sm" variant="outline" onClick={onStartAdd}>
+            ) : first && !adding ? (
+              <Button onClick={onStartAdd}>
+                <Icon name="plus" size={17} />
                 {t("할 일 추가")}
               </Button>
             ) : undefined
@@ -790,6 +827,7 @@ const FEEDBACK_STATUSES = Object.keys(feedbackLabels) as Feedback["status"][];
 
 function FeedbackList({
   tabs,
+  first,
   data,
   feedback,
   researchId,
@@ -797,6 +835,8 @@ function FeedbackList({
   setParam,
 }: {
   tabs: ReactNode;
+  /** 이 연구에 아직 피드백이 하나도 없음 */
+  first: boolean;
   data: WorkspaceData;
   feedback: Feedback[];
   researchId: string;
@@ -896,7 +936,7 @@ function FeedbackList({
     <>
       <div className="tasks-tabs-bar">
         {tabs}
-        <div className="tasks-tools tasks-feedback-tools">
+        {!first && <div className="tasks-tools tasks-feedback-tools">
           <CompactSelect
             className="tasks-quiet-select"
             label={t("피드백 상태")}
@@ -937,7 +977,7 @@ function FeedbackList({
           >
             <Icon name="search" size={16} />
           </Button>
-        </div>
+        </div>}
       </div>
       {searchVisible && (
         <div className="tasks-search-bar">
@@ -966,6 +1006,7 @@ function FeedbackList({
                   data={data}
                   feedback={item}
                   showMeeting={false}
+                  wide
                 />
               ))}
             </section>
@@ -974,10 +1015,42 @@ function FeedbackList({
       ) : (
         <EmptyState
           icon="feedback"
+          character={
+            first
+              ? "curious"
+              : scopeValue === "open" && !query && meetingId === "all"
+                ? "sleep"
+                : undefined
+          }
           title={
-            query || meetingId !== "all"
-              ? t("조건에 맞는 피드백이 없어요.")
-              : t("남은 피드백이 없어요.")
+            first
+              ? t("아직 피드백이 없어요.")
+              : query || meetingId !== "all"
+                ? t("조건에 맞는 피드백이 없어요.")
+                : scopeValue === "open"
+                  ? t("남은 피드백이 없어요.")
+                  : t("여기에 해당하는 피드백이 없어요.")
+          }
+          action={
+            first ? (
+              <Button asChild>
+                <Link to="?view=feedback&new=feedback">
+                  <Icon name="plus" size={17} />
+                  {t("피드백 추가")}
+                </Link>
+              </Button>
+            ) : query || meetingId !== "all" ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setParam("q", null);
+                  setMeetingId("all");
+                }}
+              >
+                {t("필터 해제")}
+              </Button>
+            ) : undefined
           }
         />
       )}

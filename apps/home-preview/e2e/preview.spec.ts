@@ -15,7 +15,8 @@ test("내 연구에서 연구 홈으로 들어가 주요 메뉴를 오간다", a
   await expect(page).toHaveURL(/\/r\/[0-9a-f-]{36}$/);
   const menu = page.getByRole("navigation", { name: "주요 메뉴" }).first();
   for (const [name, path, title] of [
-    ["미팅", "/meetings", "미팅"],
+    // PC에서는 다음 미팅 기록이 바로 열려요(LST-03, 결정 기록 Q-29 제안).
+    ["미팅", "/meetings/[0-9a-f-]{36}", "미팅"],
     ["원고", "/docs\\?kind=writing", "원고"],
     ["홈", "", "홈"],
   ] as const) {
@@ -30,6 +31,29 @@ test("내 연구에서 연구 홈으로 들어가 주요 메뉴를 오간다", a
     ).toHaveAttribute("aria-current", "page");
   }
   expect(errors).toEqual([]);
+});
+
+test("미팅은 PC에서 다음 미팅으로 바로 열리고, 휴대폰과 걸러 보기에서는 목록이 남는다", async ({
+  page,
+}) => {
+  await page.goto("/r");
+  await page
+    .getByRole("link", { name: new RegExp(RESEARCH) })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/r\/[0-9a-f-]{36}$/);
+  const base = new URL(page.url()).pathname;
+  await page.goto(`${base}/meetings`);
+  await expect(page).toHaveURL(/\/meetings\/[0-9a-f-]{36}$/);
+  await expect(page.locator(".record-head")).toBeVisible();
+  // 걸러 보기 주소는 옮기지 않아요.
+  await page.goto(`${base}/meetings?type=open`);
+  await expect(page.locator(".meetings-next")).toBeVisible();
+  await expect(page).toHaveURL(/\/meetings\?type=open$/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${base}/meetings`);
+  await expect(page.locator(".record-list")).toBeVisible();
+  await expect(page).toHaveURL(/\/meetings$/);
 });
 
 test("할 일 목록에 가상 연구의 할 일이 보인다", async ({ page }) => {
@@ -128,7 +152,8 @@ test("미리보기에서는 공동연구자 설정이 열리고, 초대 링크 �
   page,
 }) => {
   await page.goto("/r");
-  await page.getByRole("link", { name: "연구 설정" }).first().click();
+  await page.getByRole("button", { name: /더보기$/ }).first().click();
+  await page.getByRole("menuitem", { name: "연구 설정" }).click();
   // IA v2: 연구 설정은 그 연구 홈 위의 설정 창(`?settings=`)으로 열립니다.
   await expect(page).toHaveURL(/\/r\/[^/?]+\?settings=research$/);
   const dialog = page.getByRole("dialog", { name: "설정" });
@@ -240,7 +265,8 @@ test("연결이 끊기면 상단 띠 하나만 연결 끊김으로 바뀐다", a
   context,
 }) => {
   await page.goto("/r");
-  await page.getByRole("link", { name: "연구 설정" }).first().click();
+  await page.getByRole("button", { name: /더보기$/ }).first().click();
+  await page.getByRole("menuitem", { name: "연구 설정" }).click();
   await page.keyboard.press("Escape");
   await expect(page.locator(".preview-banner")).toHaveCount(1);
   await context.setOffline(true);
@@ -324,7 +350,7 @@ test("글·자료 창에서 찾아 훑어보고, 준비 중인 미팅에 자료�
   ).toBeDisabled();
 
   // [← 목록]으로 돌아오면 찾던 말이 남아 있습니다.
-  await peek.getByRole("button", { name: "목록" }).click();
+  await panel.getByRole("button", { name: "목록", exact: true }).click();
   await expect(search).toHaveValue("계획서");
   await search.fill("");
   // 이미 보여 줄 자료에 든 자료는 처음부터 가져간 상태입니다.
@@ -380,7 +406,7 @@ test("피드백 상세에서 수정 방법을 직접 쓰고, 할 일로 만들�
   await expect(
     detail.getByRole("link", { name: "수정 방법 쓰기·제안받기" }),
   ).toHaveCount(0);
-  await plans.getByRole("button", { name: "직접 쓰기" }).click();
+  await plans.getByRole("button", { name: "수정 방법 추가" }).click();
   const dialog = page.getByRole("dialog", { name: "수정 방법 작성" });
   await dialog.getByRole("textbox", { name: /제목/ }).fill("비교 기준 열 추가");
   await dialog
@@ -398,7 +424,8 @@ test("피드백 상세에서 수정 방법을 직접 쓰고, 할 일로 만들�
     detail.getByRole("checkbox", { name: /비교 기준 열 추가/ }),
   ).toBeVisible();
 
-  await plan.getByRole("button", { name: "선택 취소" }).click();
+  await plan.getByRole("button", { name: "비교 기준 열 추가 메뉴" }).click();
+  await page.getByRole("menuitem", { name: "선택 취소" }).click();
   await expect(plans.getByText("선택 취소한 방법 1개")).toBeVisible();
   await plans.getByText("선택 취소한 방법 1개").click();
   await plans.getByRole("button", { name: "다시 선택" }).click();
@@ -530,7 +557,7 @@ test("검토 요청은 예전 화면으로 가지 않고 그 자리의 창에서
   // 예전 만들기 주소(피드백 상세의 '교수에게 보내기'와 같은 꼴)는 미팅 검토 보기 위의 창으로 엽니다.
   await page.goto(`${base}/reviews?new=1`);
   await expect(page).toHaveURL(new RegExp(`${base}/meetings\\?type=review$`));
-  await page.getByRole("button", {name: /수정 결과.*지난 의견/}).click();
+  await page.getByRole("button", {name: /수정 결과.*(지난 의견|요청에 담겼어요)/}).click();
   const dialog = page.getByRole("dialog", { name: "교수님께 보내기" });
   await expect(dialog).toBeVisible();
   await dialog
@@ -574,13 +601,20 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   ).toBeVisible();
   // D26: 정리할 것이 남은 서면 피드백은 정리 탭으로 열려요. 피드백 옆 할 일 추가는 기록 탭의 오른쪽 열에 있어요.
   await page.getByRole("tab", { name: "기록", exact: true }).click();
-  // 회차 목록과 옆 창이 함께 열린 좁은 본문에서는 오른쪽 열이 접혀 있어요(D9).
-  const fold = page.getByRole("button", { name: "요약과 피드백 보기" });
+  // 회차 목록과 옆 창이 함께 열린 좁은 본문에서는 구역마다 작은 단추로 접혀 있어요(D9, N27).
+  const fold = page
+    .getByRole("group", { name: "요약과 피드백" })
+    .getByRole("button", { name: /^피드백/ });
   const side = page.getByRole("complementary", { name: "요약과 할 일" });
-  await expect(fold.or(side.getByRole("button", { name: "할 일 추가", exact: true }))).toBeVisible();
+  const add = side.getByRole("button", { name: "추가", exact: true });
+  await expect(fold.or(add).first()).toBeVisible();
   if (await fold.isVisible()) await fold.click();
-  await side.getByRole("button", { name: "할 일 추가", exact: true }).click();
+  // 피드백·할 일·결정·질문은 [추가] 하나에 모여 있어요(N31).
+  await add.click();
+  await page.getByRole("menuitem", { name: "할 일 추가" }).click();
   const task = side.getByRole("textbox", { name: "새 할 일 제목" });
+  // 메뉴가 닫히면 초점이 새로 열린 칸으로 와서 바로 적을 수 있어요.
+  await expect(task).toBeFocused();
   await task.fill("비교 기준 출처 확인");
   await task.press("Enter");
   // D28: 기록 탭은 빠르게 더하기만 하고 목록은 정리 탭·할 일 화면에서 봐요. 저장은 할 일 화면에서 확인합니다.
@@ -593,7 +627,7 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await page.goto(`${base}/docs?new=doc`);
   const newDoc = page.getByRole("dialog", { name: "새 글" });
   await newDoc
-    .getByRole("textbox", { name: "제목 (필수)" })
+    .getByRole("textbox", { name: "제목", exact: true })
     .fill("비교표 원고");
   await newDoc.getByRole("button", { name: "만들기", exact: true }).click();
   const body = page.locator(".rms-document-editor");
@@ -633,7 +667,7 @@ test("새 연구에서 받은 피드백을 할 일로 옮기고 원고를 고쳐
   await expect(
     page.getByRole("dialog", { name: "무엇을 검토받을까요?" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: /수정 결과.*지난 의견/ }).click();
+  await page.getByRole("button", { name: /수정 결과.*(지난 의견|요청에 담겼어요)/ }).click();
   const send = page.getByRole("dialog", { name: "교수님께 보내기" });
   await send
     .getByRole("textbox", { name: "검토 요청 제목" })
@@ -670,7 +704,8 @@ test("미팅 머리의 녹음 시작은 바로 동의 창을 열고, 기록 탭�
     .first()
     .getByRole("link", { name: /^미팅/ })
     .click();
-  await page.getByText("제6차 논문 지도").first().click();
+  // 미팅을 누르면 다음 미팅이 바로 열려요(D-DS-33).
+  await expect(page.getByRole("heading", { name: /제6차 논문 지도/ })).toBeVisible();
   await page.getByRole("button", { name: "녹음 시작" }).first().click();
   const consent = page.getByRole("dialog", { name: "녹음을 시작할까요?" });
   await expect(consent).toBeVisible();

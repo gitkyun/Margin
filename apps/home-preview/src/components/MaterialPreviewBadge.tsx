@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import type { MaterialVersion } from "@/lib/domain";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { useWorkspace } from "@/lib/workspace";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "./icons";
 import "./material-library.css";
 
 /** 그릴 캔버스 너비(px). 고해상도 화면에서도 흐리지 않게 표시 크기의 두세 배로 그려요. */
-const RENDER_WIDTH = { badge: 160, large: 560 } as const;
+const RENDER_WIDTH = { badge: 160, card: 320, large: 560 } as const;
 
 /**
  * PDF 첫 페이지 썸네일. 화면에 보일 때만 파일을 읽고(lazy), 그리는 동안 반짝이는 자리표시를 보여 준 뒤
@@ -20,8 +21,8 @@ export function MaterialPreviewBadge({
   size = "badge",
 }: {
   version: MaterialVersion;
-  /** badge: 자료 목록의 작은 표, large: 여백 미리보기 레일 */
-  size?: "badge" | "large";
+  /** badge: 자료 목록의 작은 표, card: 원고 격자의 표지, large: 여백 미리보기 레일 */
+  size?: keyof typeof RENDER_WIDTH;
 }) {
   const { openFile } = useWorkspace();
   const host = useRef<HTMLSpanElement>(null);
@@ -97,7 +98,7 @@ export function MaterialPreviewBadge({
     <span
       ref={host}
       role="img"
-      className={`material-preview-badge${size === "large" ? " is-large" : ""}${ready ? " is-ready" : ""}`}
+      className={`material-preview-badge${size === "badge" ? "" : " is-large"}${ready ? " is-ready" : ""}`}
       aria-label={t("{fileName} 첫 페이지 미리보기", {
         fileName: version.fileName,
       })}
@@ -107,8 +108,7 @@ export function MaterialPreviewBadge({
       {!ready &&
         (failed ? (
           <span className="preview-fallback">
-            <Icon name="file" size={20} />
-            PDF
+            <FileGlyph fileName={version.fileName} size="sm" />
           </span>
         ) : (
           <span className="preview-shimmer" aria-hidden="true" />

@@ -1,0 +1,551 @@
+/*
+ * 미팅 기록 탭의 녹음 칸. 상태마다 모양이 하나씩입니다(data-view).
+ *   start: 아직 녹음이 없을 때. 녹음 중과 같은 자리에 00:00과 멈춘 소리 막대, 파란 '녹음 시작'
+ *   live: 녹음 중. 큰 시간 + 폭을 채운 소리 물결
+ *   review: 저장 전 확인. '녹음 저장'은 아래에 붙어 늘 보임
+ *   list: 저장한 녹음이 있거나 끝난 미팅
+ * 상자는 한 겹만 씁니다. 회색 면 하나 안에는 테두리 있는 상자를 또 두지 않아요(N113, L03).
+ */
+@layer margin {
+  .recording-panel {
+    display: grid;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+  .memo-surface > .recording-panel {
+    margin-bottom: var(--spacing-32);
+  }
+  /* 녹음 칸의 제목은 아래 '미팅 메모'와 같은 크기예요. 나란한 두 구역이라 크기가 다르면 한쪽이 딸린 것처럼 보입니다. */
+  .student-page .recording-panel h3,
+  .recording-panel h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--typography-headline1-fontSize);
+    line-height: var(--typography-headline1-lineHeight);
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    font-weight: 700;
+  }
+  .recording-panel :is(.recording-hero-copy, .recording-review-head) p {
+    margin: var(--spacing-2) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+
+  /* ── 녹음 전 ─────────────────────────────────────────── */
+  .recording-panel[data-view="start"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-20);
+    padding: var(--spacing-20) var(--spacing-20) var(--spacing-16);
+    border-radius: var(--radius-16);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  .recording-panel[data-view="start"] > :not(.recording-hero, .recording-start) {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+  .recording-hero {
+    display: contents;
+  }
+  .recording-hero > .recording-live-top {
+    grid-column: 1 / -1;
+    height: calc(56px * var(--ui-scale, 1));
+  }
+  .recording-hero .recording-live-clock strong {
+    color: var(--text-tertiary);
+  }
+  .resting-wave {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    color: color-mix(in srgb, var(--text) 15%, transparent);
+  }
+  .recording-hero-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--spacing-8);
+    min-width: 0;
+  }
+  .student-page .recording-hero-copy h3 {
+    font-size: var(--typography-body2-fontSize);
+    font-weight: 600;
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  .recording-panel .recording-hero-copy p {
+    margin: 0;
+  }
+  /* 한 번 동의한 뒤에는 이 자리에 '실시간 받아쓰기' 선택이 오므로, 처음 안내는 읽어 주기만 합니다. */
+  .recording-panel[data-view="start"]:has(.recording-start > .student-choice-row) .recording-hero-copy {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .recording-start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-8) var(--spacing-12);
+    min-width: 0;
+  }
+  .recording-start[hidden] {
+    display: none;
+  }
+  .recording-start > .transcript-notice {
+    flex: 1 1 100%;
+  }
+  .recording-start-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+  .recording-start .student-choice-row {
+    align-items: center;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .recording-panel[data-view="start"] .recording-start:has(> :not(.recording-start-actions)) {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+  .recording-panel[data-view="start"] .recording-start:has(> :not(.recording-start-actions)) > .recording-start-actions {
+    order: 1;
+    margin-inline-start: auto;
+  }
+
+  /* ── 저장한 녹음이 있을 때 ─────────────────────────────── */
+  .recording-panel[data-view="list"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+  .recording-panel[data-view="list"] > :not(.section-heading, .recording-start) {
+    grid-column: 1 / -1;
+  }
+  .recording-panel > .section-heading {
+    margin: 0;
+  }
+  .recording-entry {
+    padding: var(--spacing-20);
+    border-radius: var(--radius-16);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  .saved-recording {
+    display: grid;
+    gap: var(--spacing-12);
+  }
+  .saved-recording-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    min-height: var(--dimension-32, 2rem);
+  }
+  .saved-recording-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--spacing-8);
+    min-width: 0;
+  }
+  .saved-recording-title strong {
+    min-width: 0;
+    color: var(--text);
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .saved-recording-title small {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .saved-recording-actions {
+    flex: none;
+    /* ⋯의 그림이 상자 오른쪽 선에 맞도록 단추의 빈 여백만큼 밖으로 냅니다. */
+    margin-inline-end: calc(var(--spacing-6) * -1);
+  }
+  /* 재생 막대는 녹음 상자 위에 바로 놓습니다. 테두리와 바탕을 또 두지 않아요. */
+  .recording-entry .recording-player,
+  .recording-review .recording-player {
+    gap: var(--spacing-12);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .recording-entry .recording-player-time,
+  .recording-review .recording-player-time {
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .recording-entry .recording-player-speed,
+  .recording-review .recording-player-speed {
+    min-width: calc(40px * var(--ui-scale, 1));
+    height: calc(32px * var(--ui-scale, 1));
+    border: 0;
+    background: var(--segment-selected-fill);
+  }
+
+  /* 받아쓴 글: 상자 안에 선 하나로만 나눕니다. */
+  .saved-transcript {
+    margin-top: var(--spacing-16);
+    padding-top: var(--spacing-8);
+    border-top: 1px solid var(--line);
+  }
+  .saved-transcript > .disclosure-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    width: 100%;
+    min-height: calc(40px * var(--ui-scale, 1));
+    padding: 0;
+    border: 0;
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .saved-transcript > .disclosure-trigger:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .saved-transcript-count {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .saved-transcript > .disclosure-trigger > .disclosure-arrow {
+    margin-inline-start: auto;
+  }
+  .transcript-content {
+    display: grid;
+    gap: var(--spacing-12);
+    padding: var(--spacing-8) 0 0;
+  }
+  .transcript-content > .student-footnote {
+    margin: 0;
+  }
+  .transcript-text {
+    max-height: 420px;
+    overflow: auto;
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1Reading-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .transcript-original {
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .transcript-original .disclosure-trigger {
+    padding: var(--spacing-4) 0;
+    cursor: pointer;
+  }
+  .transcript-original p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .transcript-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding-top: var(--spacing-4);
+  }
+  .transcript-actions > .transcript-version {
+    margin-inline-end: auto;
+    color: var(--text-tertiary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+
+  /* ── 녹음 중 ─────────────────────────────────────────── */
+  .recording-live {
+    display: grid;
+    gap: var(--spacing-20);
+    padding: var(--spacing-20) var(--spacing-20) var(--spacing-16);
+    border-radius: var(--radius-16);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  .recording-live-top {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-20);
+    min-width: 0;
+  }
+  .recording-live-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    flex: none;
+  }
+  .recording-live-clock strong {
+    color: var(--text);
+    font-size: var(--typography-title1-fontSize);
+    line-height: var(--typography-title1-lineHeight);
+    letter-spacing: var(--typography-title1-letterSpacing);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .recording-live-dot {
+    flex: none;
+    width: calc(10px * var(--ui-scale, 1));
+    height: calc(10px * var(--ui-scale, 1));
+    border-radius: var(--radius-full);
+    background: var(--text-tertiary);
+  }
+  .recording-live[data-state="recording"] .recording-live-dot {
+    background: var(--recording-live);
+  }
+  .recording-live-state {
+    flex: none;
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    font-weight: 600;
+  }
+  .recording-live .live-waveform {
+    height: calc(56px * var(--ui-scale, 1));
+  }
+  /* 막대가 칸보다 길면 왼쪽(오래된 소리)이 잘리고 새 소리는 오른쪽 끝에 보입니다. */
+  .live-waveform[data-fill] {
+    justify-content: flex-end;
+  }
+  .recording-live:not([data-state="recording"]) .live-waveform-track > span {
+    background: color-mix(in srgb, var(--text) 15%, transparent);
+  }
+  .recording-live-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+  .recording-live-stop {
+    margin-inline-start: auto;
+  }
+  .record-moments {
+    display: inline-grid;
+    place-items: center;
+    min-width: calc(20px * var(--ui-scale, 1));
+    height: calc(20px * var(--ui-scale, 1));
+    padding-inline: var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: var(--typography-label2-fontSize);
+    line-height: 1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .live-transcript {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+  .live-transcript .section-heading {
+    margin: 0;
+  }
+  .live-transcript h4 {
+    margin: 0;
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    font-weight: 700;
+  }
+  .live-transcript .section-heading > span {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .live-transcript-text {
+    min-height: 96px;
+    max-height: 320px;
+    overflow: auto;
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1Reading-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    overflow-wrap: anywhere;
+  }
+  .live-transcript-text > .student-footnote {
+    margin: 0;
+  }
+
+  /* ── 저장 전 확인 ─────────────────────────────────────── */
+  .recording-review {
+    display: grid;
+    gap: var(--spacing-20);
+    padding: var(--spacing-20) var(--spacing-20) 0;
+    border-radius: var(--radius-16);
+    background: var(--semantic-surface-neutral-secondary);
+  }
+  .recording-review > .student-footnote,
+  .recording-review > .transcript-notice {
+    margin: 0;
+  }
+  .transcript-field {
+    display: grid;
+    gap: var(--spacing-8);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    font-weight: 600;
+  }
+  .transcript-field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+  .transcript-field textarea {
+    width: 100%;
+    min-height: 180px;
+    padding: var(--spacing-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-12);
+    background: var(--segment-selected-fill);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--typography-body1-fontSize);
+    font-weight: 400;
+    line-height: var(--typography-body1Reading-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+    resize: vertical;
+  }
+  .transcript-field textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .transcript-notice {
+    padding: var(--spacing-12) var(--spacing-16);
+    border-radius: var(--radius-12);
+    background: var(--segment-selected-fill);
+    color: var(--text);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+  }
+  .transcript-notice .button-row {
+    margin-top: var(--spacing-10);
+  }
+  .recording-voice-only {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .recording-review-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8) var(--spacing-12);
+    margin-inline: calc(var(--spacing-20) * -1);
+    padding: var(--spacing-12) var(--spacing-20) var(--spacing-16);
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 var(--radius-16) var(--radius-16);
+    /* 뒤로 글이 비치지 않게 상자의 회색을 종이색 위에 겹쳐 불투명하게 만듭니다. */
+    background:
+      linear-gradient(
+        var(--semantic-surface-neutral-secondary),
+        var(--semantic-surface-neutral-secondary)
+      ),
+      var(--surface);
+  }
+  /* 지우는 '버리기'만 왼쪽 끝에 떼어 두고, 받기와 저장은 오른쪽에 함께 둡니다. */
+  .recording-review-txt {
+    margin-inline-start: auto;
+  }
+
+  /* ── 녹음 시작 창 ──────────────────────────────────────── */
+  .recording-consent {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-16);
+    border-radius: var(--radius-12);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text);
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-micro) ease-out;
+  }
+  .recording-consent[data-checked] {
+    background: var(--brand-soft);
+  }
+  .recording-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding: var(--spacing-4) var(--spacing-4) 0;
+    cursor: pointer;
+  }
+  .recording-option > span {
+    display: grid;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+  .recording-option strong {
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-body1-lineHeight);
+    font-weight: 600;
+  }
+  .recording-option small,
+  .margin-dialog-body > .recording-limit {
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+  }
+  .margin-dialog-body > .recording-limit {
+    margin: 0;
+    padding: var(--spacing-12) var(--spacing-4) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  @container meeting (max-width: 33.6875rem) {
+    .recording-panel[data-view="start"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .recording-panel[data-view="start"] .recording-start-actions {
+      width: 100%;
+    }
+    .recording-panel[data-view="start"] .recording-start-actions > button {
+      flex: 1 1 auto;
+    }
+    .recording-panel[data-view="list"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .recording-panel[data-view="list"] .recording-start {
+      justify-content: flex-start;
+    }
+    .recording-live-top {
+      flex-wrap: wrap;
+      gap: var(--spacing-12);
+    }
+    .recording-live .live-waveform {
+      flex-basis: 100%;
+    }
+    .recording-live-actions > button {
+      flex: 1 1 auto;
+    }
+    .recording-live-stop {
+      flex-basis: 100%;
+    }
+  }
+}

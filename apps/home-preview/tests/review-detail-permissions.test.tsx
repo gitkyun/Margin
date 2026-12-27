@@ -2,7 +2,7 @@
 import React from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ThemeProvider } from "@montage-ui/core";
 import { emptyWorkspace, type WorkspaceData } from "../src/lib/domain";
 import { reviewPermissions } from "../src/lib/review-permissions";
@@ -32,6 +32,7 @@ vi.mock("@/lib/use-media-query", () => ({
 
 vi.mock("@/lib/navigation-guard", () => ({
   useNavigationGuard: () => {},
+  usePrepareLeave: () => undefined,
 }));
 
 afterEach(cleanup);
@@ -274,6 +275,31 @@ describe("교수 수정 제안 처리와 공유 중지 댓글 (QA-66·QA-67)", (
     });
     expect(screen.getByText("반영함")).toBeTruthy();
     expect(firstRoundAction(container)?.textContent).toContain("다시 확인 요청");
+  });
+
+  it("이전 차수를 보는 동안에는 댓글 칸을 두지 않고, 어디에 남기는지 알려 준다", () => {
+    const data = buildWorkspace({
+      includeResearch: true,
+      includeProfessorMember: false,
+    });
+    data.rounds.push({
+      ...data.rounds[0],
+      id: "round-2",
+      number: 2,
+      createdAt: "2026-11-25T05:00:00Z",
+    });
+    renderReviewPage({
+      userId: "student-1",
+      email: "student@example.com",
+      name: "김학생",
+      data,
+    });
+    expect(screen.queryByRole("button", { name: "댓글 남기기" })).toBeNull();
+    expect(screen.getByText("새 댓글은 최신 검토에서 남겨요.")).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "최신 2차 검토 열기" }),
+    );
+    expect(screen.getByRole("button", { name: "댓글 남기기" })).toBeTruthy();
   });
 
   it("공유를 중지해도 보낸 쪽은 서버 규칙대로 댓글을 남길 수 있고, 교수는 열 수 없다", () => {

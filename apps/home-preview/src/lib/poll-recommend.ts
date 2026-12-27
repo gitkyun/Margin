@@ -20,6 +20,23 @@ export interface PollRecommendation {
   missing: string[];
 }
 
+function tally(
+  option: PollOption,
+  participants: readonly PollParticipant[],
+): PollRecommendation {
+  const total = participants.length;
+  const count = participants.filter((p) => p.available.includes(option.id)).length;
+  return {
+    option,
+    count,
+    total,
+    everyone: total > 0 && count === total,
+    missing: participants
+      .filter((p) => !p.available.includes(option.id))
+      .map((p) => p.name),
+  };
+}
+
 /**
  * 가능한 사람이 많은 순서, 같으면 이른 시간 순서로 최대 limit개를 골라요.
  * 아무도 고르지 않은 시간과 이미 지난 시간은 빼요.
@@ -30,29 +47,34 @@ export function recommendPollOptions(
   now: Date = new Date(),
   limit = 3,
 ): PollRecommendation[] {
-  const total = participants.length;
   return options
-    .map((option) => {
-      const start = new Date(option.start).getTime();
-      const yes = participants.filter((p) => p.available.includes(option.id));
-      return {
-        option,
-        start,
-        count: yes.length,
-        total,
-        everyone: total > 0 && yes.length === total,
-        missing: participants
-          .filter((p) => !p.available.includes(option.id))
-          .map((p) => p.name),
-      };
-    })
+    .map((option) => tally(option, participants))
     .filter(
       (item) =>
-        item.count > 0 &&
-        !Number.isNaN(item.start) &&
-        item.start >= now.getTime(),
+        item.count > 0 && new Date(item.option.start).getTime() >= now.getTime(),
     )
-    .sort((a, b) => b.count - a.count || a.start - b.start)
-    .slice(0, Math.max(0, limit))
-    .map(({ start: _start, ...rest }) => rest);
+    .sort(
+      (a, b) =>
+        b.count - a.count ||
+        new Date(a.option.start).getTime() - new Date(b.option.start).getTime(),
+    )
+    .slice(0, Math.max(0, limit));
+}
+
+/** 화면에 그릴 후보: 추천 시간과 나머지. 한 후보는 한 번만 나와요. 조율이 끝났으면 모두 나머지로 둡니다. */
+export function pollChoices(
+  poll: Pick<MeetingPoll, "options" | "participants" | "status">,
+  now: Date = new Date(),
+): { recommended: PollRecommendation[]; others: PollRecommendation[] } {
+  const recommended =
+    poll.status === "open"
+      ? recommendPollOptions(poll.options, poll.participants, now)
+      : [];
+  const shown = new Set(recommended.map((item) => item.option.id));
+  return {
+    recommended,
+    others: poll.options
+      .filter((option) => !shown.has(option.id))
+      .map((option) => tally(option, poll.participants)),
+  };
 }

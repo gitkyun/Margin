@@ -13,21 +13,9 @@
     gap: var(--spacing-12);
   }
   /* 머리 줄은 옆 창 공통 규격(.panel-head, margin-panel.css)을 씁니다. */
-  .paper-translate-head-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    flex: none;
-  }
-  /* 지금 번역하는 버전·쪽: 토스증권 옆 창 머리의 '오늘 19:37 기준'처럼 채움 없는 회색 숫자 */
-  .paper-translate-page-badge {
-    margin-right: var(--spacing-6);
-    color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+  /* 머리를 뺀 나머지는 옆 창 규격대로 가장자리 20 선에 섭니다. */
+  .paper-translate-panel > :not(.panel-head, .paper-translate-body) {
+    margin-inline: var(--spacing-4);
   }
   .paper-translate-controls {
     display: flex;
@@ -64,9 +52,8 @@
     color: var(--text);
   }
   .paper-translate-page-chip[data-active] {
-    border-color: var(--selected-line);
-    background: var(--selected-fill);
-    color: var(--brand);
+    border-color: var(--text);
+    color: var(--text);
   }
   .paper-translate-page-chip:focus-visible {
     outline: 2px solid var(--brand);
@@ -101,52 +88,11 @@
     margin: 0;
     flex: none;
   }
-  .paper-translate-status {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-12);
-    padding: var(--spacing-16) var(--spacing-12);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface-muted);
-  }
-  .paper-translate-status-row {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    line-height: var(--typography-label1-lineHeight);
-  }
-  .paper-translate-status-row p {
-    margin: 0;
-    word-break: keep-all;
-  }
-  .paper-translate-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-12);
-    padding: var(--spacing-16);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface-muted);
-  }
-  .paper-translate-empty p {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-    word-break: keep-all;
-  }
   .paper-translate-body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding-right: var(--spacing-4);
+    padding-inline: var(--spacing-4);
     font-size: var(--typography-body2-fontSize);
     line-height: var(--typography-body2Reading-lineHeight);
     color: var(--text);
@@ -171,10 +117,19 @@
   .paper-translate-body p {
     margin: 0 0 var(--spacing-10);
   }
+  /* 전역 리셋이 없앤 점과 번호를 되살립니다. */
   .paper-translate-body ul,
   .paper-translate-body ol {
     margin: 0 0 var(--spacing-10);
-    padding-left: var(--spacing-20);
+    padding-inline-start: var(--spacing-20);
+    list-style: disc outside;
+  }
+  .paper-translate-body ol {
+    list-style-type: decimal;
+  }
+  .paper-translate-body li::marker {
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
   }
   .paper-translate-body li {
     margin-bottom: var(--spacing-4);
@@ -186,17 +141,5 @@
     font-size: var(--typography-label2-fontSize);
     letter-spacing: var(--typography-label2-letterSpacing);
     line-height: var(--typography-label2-lineHeight);
-  }
-  .paper-translate-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-6);
-    padding-top: var(--spacing-10);
-    border-top: 1px solid var(--line);
-    flex: none;
-  }
-  .paper-translate-spacer {
-    flex: 1;
   }
 }

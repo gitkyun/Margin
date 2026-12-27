@@ -135,3 +135,11 @@ export function useCloseDetail() {
       );
   }, [location.pathname, location.search, location.state, navigate]);
 }
+
+/** 지금 화면 위에 상세를 한 겹 열 때 쓰는 방문 기록 값과 주소 */
+export const DETAIL_STATE: DetailHistoryState = { layer: "detail", depth: 1 };
+export function detailSearch(value: string): string {
+  const params = new URLSearchParams(window.location.search);
+  params.set("detail", value);
+  return `?${params.toString()}`;
+}

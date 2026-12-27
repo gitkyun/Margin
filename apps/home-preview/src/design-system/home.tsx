@@ -38,7 +38,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ButtonGroup, ButtonGroupItem, ButtonGroupSeparator } from "@/components/ui/button-group";
 import { SlideToConfirm } from "@/components/SlideToConfirm";
-import { currentLang, LANGUAGES, setLang } from "@/lib/i18n";
 import { toast } from "sonner";
 import { PaddingMark, PaddingWordmark } from "./PaddingMark";
 import "./home.css";
@@ -704,13 +703,12 @@ function ManifestoAndPrinciples() {
           <div className="pd-principles-sticky">
             <span className="pd-principles-eyebrow">세 가지 원칙</span>
             <h2>
-              원칙을 눌러
+              원칙마다
               <br />
               전·후를 비교해 보세요
             </h2>
             <p>
-              카드를 누르면 패딩 원칙을 적용하기 전과 적용한 뒤의 화면 차이가 바로
-              바뀌어요.
+              카드의 [패딩 적용]을 누르면 원칙을 적용하기 전과 뒤가 바로 바뀌어요.
             </p>
           </div>
 
@@ -804,7 +802,7 @@ function ManifestoAndPrinciples() {
                 <div>
                   <span className="pd-principle-num">03</span>
                   <h3>의미 있는 색과 숫자</h3>
-                  <p>판단에 쓰는 숫자는 크게 두고, 색은 상태(오늘·지남·완료)에만 써요.</p>
+                  <p>판단에 쓰는 숫자는 크게 두고, 색은 상태(오늘·지남·추가 수정 필요)에만 써요.</p>
                 </div>
                 <button
                   type="button"
@@ -822,8 +820,8 @@ function ManifestoAndPrinciples() {
                     <div>
                       <span className="pd-demo-signal-title">제7차 논문 지도</span>
                       <div className="pd-demo-signal-badges">
-                        <Badge tone="cautionary">오늘 1건</Badge>
-                        <Badge tone="positive">반영 2건</Badge>
+                        <Badge tone="active">오늘 1건</Badge>
+                        <Badge>반영 2건</Badge>
                       </div>
                     </div>
                   </div>
@@ -1017,7 +1015,6 @@ function CurtainFooter({
   footerRef: React.RefObject<HTMLElement | null>;
   go: (route: string) => void;
 }) {
-  const lang = currentLang();
   return (
     <footer
       ref={footerRef}
@@ -1044,18 +1041,6 @@ function CurtainFooter({
               <strong>소식·서비스</strong>
               <button type="button" onClick={() => go("updates")}>업데이트</button>
               <a href="/">마진 홈으로 ↗</a>
-              <div className="pd-footer-lang" role="group" aria-label="언어 선택">
-                {LANGUAGES.map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    aria-pressed={lang === item.value}
-                    onClick={() => setLang(item.value)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
         </div>

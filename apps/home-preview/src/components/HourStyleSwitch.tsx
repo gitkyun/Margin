@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SettingsRow } from "@/components/settings/settings-parts";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { t } from "@/lib/i18n";
 import {
@@ -12,15 +13,15 @@ import {
 export function HourStyleSwitch() {
   const [preference, setPreference] = useState(readHourPreference);
   return (
-    <section className="display-row">
-      <div>
-        <h3>{t("시간 형식")}</h3>
-        <p role="status" className="display-time">
-          {t("예시 {time}", {
-            time: formatClock("14:30", hourStyle()),
-          })}
-        </p>
-      </div>
+    <SettingsRow
+      stack
+      label={t("시간 형식")}
+      hint={
+        <span role="status">
+          {t("예시 {time}", { time: formatClock("14:30", hourStyle()) })}
+        </span>
+      }
+    >
       <SegmentedControl
         label={t("시간 형식")}
         value={preference}
@@ -35,6 +36,6 @@ export function HourStyleSwitch() {
           { value: "auto", label: t("기기 설정 따르기") },
         ]}
       />
-    </section>
+    </SettingsRow>
   );
 }

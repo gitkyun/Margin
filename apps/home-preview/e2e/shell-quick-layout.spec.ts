@@ -77,6 +77,9 @@ test("목록 위 찾기·고르기 칸은 화면마다 높이 44다(D-DS-20)", a
   for (const path of ["/meetings", "/docs", "/tasks"]) {
     const base = new URL(page.url()).pathname.match(/^\/r\/[^/]+/)![0];
     await page.goto(base + path);
+    // 미팅은 회차 목록을 접은 채 여므로(D-DS-33) 펼쳐서 봅니다.
+    if (path === "/meetings")
+      await page.getByRole("button", { name: "회차 목록 펼치기" }).click();
     // 시안 A: 전체 할 일의 찾기 칸은 도구 줄의 돋보기 단추로 열어요.
     if (path === "/tasks")
       await page.getByRole("button", { name: "할 일에서 찾기" }).click();
@@ -131,10 +134,10 @@ test("아이콘 줄 맨 위 밀기 버튼으로 사이드 창을 접고 다시 �
     await tasks.click();
   const panel = page.locator("#margin-panel");
   await expect(panel).toBeVisible();
-  // 시안 A: 창 머리 끝에 닫기(×)가 있고, 아이콘 줄 맨 위 밀기 버튼도 같은 창을 접어요.
+  // 창을 닫는 단추는 아이콘 줄 맨 위 밀기 버튼 하나예요. 바로 옆에 같은 일을 하는 ×는 두지 않아요.
   await expect(
     panel.getByRole("button", { name: "할 일 창 닫기" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 
   await rail.getByRole("button", { name: "옆 창 접기" }).click();
   await expect(panel).toBeHidden();

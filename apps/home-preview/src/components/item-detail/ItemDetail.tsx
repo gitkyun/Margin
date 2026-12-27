@@ -1,4 +1,3 @@
-import { part } from "@/parts/store";
 import { t } from "@/lib/i18n";
 import {
   useEffect,
@@ -6,15 +5,23 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  Fragment,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Checkbox } from "@montage-ui/core";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+import { Press } from "@/components/ui/press";
 import { CompactCombobox, CompactSelect } from "@/components/ui/compact-select";
 import { DateField } from "@/components/ui/date-field";
 import { DrawnCheck } from "@/components/DrawnCheck";
+import { FileGlyph } from "@/components/FileGlyph";
+import { DateChip } from "@/components/log/DateChip";
+import { FeedbackStateIcon } from "@/components/tasks/FeedbackStateIcon";
+import { Hint } from "@/components/ui/hint";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/icons";
+import { undoToast } from "@/lib/undo-toast";
 import { useWorkspace } from "@/lib/workspace";
 import { useTaskCompletion } from "@/lib/use-task-completion";
 import { taskRecordId } from "@/lib/task-groups";
@@ -30,17 +38,25 @@ import { createInstantSaver, type Patch } from "@/lib/instant-save";
 import {
   feedbackLabels,
   formatDate,
+  kstDateKey,
   priorityLabels,
   responseLabels,
   taskLabels,
   type Decision,
   type Feedback,
+  type Meeting,
   type Question,
+  type ReviewResponse,
   type RevisionResult,
   type Task,
   type WorkspaceData,
 } from "@/lib/domain";
-import { feedbackProgress } from "@/lib/feedback-progress";
+import {
+  currentStep,
+  feedbackProgress,
+  stepShare,
+  type ProgressStep,
+} from "@/lib/feedback-progress";
 import { documentOutline, materialPageHref } from "@/lib/docs-list";
 import {
   blockExcerpt,
@@ -62,10 +78,8 @@ import { ResultEditorDialog } from "@/pages/student/ResultEditorDialog";
 import { newResultDraft } from "@/pages/student/result-draft";
 import { FeedbackPlans } from "./FeedbackPlans";
 import {
-  ResponseStatus,
   latestResponse,
   latestRound,
-  timeText,
 } from "@/pages/reviews/helpers";
 import { inHiddenReview } from "@/lib/results-section";
 import { commentDisplayText } from "@/lib/comment-display";
@@ -112,9 +126,12 @@ export function findDetailRecord(
 export function ItemDetail({
   researchId,
   detail,
+  behind = false,
 }: {
   researchId: string;
   detail: DetailRef;
+  /** 뒤에 옆 창 목록이 열려 있는지. 있으면 ←(돌아가기), 없으면 ×(닫기) 하나만 둡니다. */
+  behind?: boolean;
 }) {
   const { data, loading, save, remove } = useWorkspace();
   const close = useCloseDetail();
@@ -166,11 +183,7 @@ export function ItemDetail({
   async function archive() {
     if (!record) return;
     try {
-      await remove(kind, record.id);
-      toast.success(t("보관했어요."), {
-        duration: 6000,
-        action: { label: t("되돌리기"), onClick: () => void restore() },
-      });
+      undoToast(t("보관했어요."), await remove(kind, record.id));
     } catch (error) {
       toast.error(friendlyError(error));
     }
@@ -199,19 +212,22 @@ export function ItemDetail({
     <section
       className="item-detail"
       data-kind={detail.kind}
-      // 부분 시안 task-detail: 할 일 상세에만 적용합니다.
-      data-look={detail.kind === "task" ? part("task-detail") || undefined : undefined}
       aria-labelledby="item-detail-heading"
     >
-      <header className="item-detail-head">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("상세 닫고 돌아가기")}
-          onClick={close}
-        >
-          <Icon name="arrow-left" size={18} />
-        </Button>
+      <header className="item-detail-head" data-behind={behind || undefined}>
+        {/* 닫는 길은 하나입니다. 목록 위에 열렸으면 왼쪽 ←, 바로 열렸으면 오른쪽 ×. 이름은 같습니다. */}
+        {behind && (
+          <Hint label={t("돌아가기")}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("{label} 닫기", { label })}
+              onClick={close}
+            >
+              <Icon name="arrow-left" size={18} />
+            </Button>
+          </Hint>
+        )}
         <h2 id="item-detail-heading" ref={heading} tabIndex={-1}>
           {label}
         </h2>
@@ -240,14 +256,16 @@ export function ItemDetail({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("{label} 닫기", { label })}
-          onClick={close}
-        >
-          <Icon name="close" size={18} />
-        </Button>
+        {!behind && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("{label} 닫기", { label })}
+            onClick={close}
+          >
+            <Icon name="close" size={18} />
+          </Button>
+        )}
       </header>
       <div className="item-detail-body">
         {!record ? (
@@ -357,12 +375,108 @@ function DetailContent({
   }
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/**
+ * 구역 하나. 이름 오른쪽에 그 구역의 행동 하나가 섭니다.
+ * 내용이 없으면(`empty`) '없어요' 문장을 쓰지 않고 그림 · 이름 · 행동만 남은 한 줄이 됩니다.
+ */
+export function Section({
+  title,
+  icon,
+  action,
+  empty = false,
+  children,
+  className,
+  step,
+}: {
+  title: string;
+  /** 비어 있을 때 이름 앞에 서는 그림 */
+  icon: string;
+  /** 피드백의 다섯 칸에서 이 구역으로 넘어올 때 쓰는 이름 */
+  step?: ProgressStep["key"];
+  action?: ReactNode;
+  empty?: boolean;
+  children?: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="item-detail-section">
-      <h3>{title}</h3>
+    <section
+      className={className ? `item-detail-section ${className}` : "item-detail-section"}
+      data-empty={empty || undefined}
+      data-step={step}
+      tabIndex={step ? -1 : undefined}
+    >
+      <div className="item-detail-section-head">
+        {empty && <Icon name={icon} size={20} />}
+        <h3>{title}</h3>
+        {action}
+      </div>
       {children}
     </section>
+  );
+}
+
+/** 내용이 있는 구역을 먼저 두고, 빈 구역은 한 줄로 줄여 아래에 모읍니다. 순서는 그 안에서 그대로입니다. */
+function arrange(sections: (readonly [empty: boolean, node: ReactElement] | null | false)[]) {
+  const shown = sections.filter((item) => !!item);
+  return [...shown.filter(([empty]) => !empty), ...shown.filter(([empty]) => empty)].map(
+    ([, node]) => node,
+  );
+}
+
+/** 고르는 값 한 줄: 그림 · 이름 · 값. 그림은 체크 칸과, 이름은 제목 글자와 같은 선에 섭니다. */
+function Field({
+  icon,
+  label,
+  className,
+  children,
+}: {
+  /** 아이콘 이름, 또는 지금 값을 그리는 그림(상태). 줄이 하나뿐이면 비워 둡니다. */
+  icon?: string | ReactElement;
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className={className ? `item-detail-field ${className}` : "item-detail-field"}>
+      {typeof icon === "string" ? <Icon name={icon} size={20} /> : icon}
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+/** 구역 이름 오른쪽의 행동. 글자는 짧게 두고 낭독 이름에 무엇을 하는지 모두 적습니다. */
+export function SectionAction({
+  icon = "plus",
+  label,
+  name,
+  disabled,
+  expanded,
+  describedBy,
+  onClick,
+}: {
+  icon?: string;
+  label: string;
+  name?: string;
+  disabled?: boolean;
+  expanded?: boolean;
+  describedBy?: string;
+  onClick(): void;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="item-detail-section-action"
+      aria-label={name ?? label}
+      aria-expanded={expanded}
+      aria-describedby={describedBy}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <Icon name={icon} size={16} />
+      {label}
+    </Button>
   );
 }
 
@@ -371,20 +485,20 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  */
 function LongTextSection({
   title,
+  icon,
   value,
-  empty,
   note,
   onSave,
   maxLength = 20000,
-  className,
+  lead = false,
 }: {
-  className?: string;
   title: string;
+  icon: string;
   value: string;
-  /** 비어 있을 때 보일 말 */
-  empty: string;
-  /** 칸 아래 한 줄 안내(예: 나만 보는 메모) */
+  /** 쓰는 동안 칸 아래에 보일 한 줄(예: 나만 보는 메모) */
   note?: string;
+  /** 이 글이 상세의 제목인 때(질문). 이름은 낭독에만 남기고 글을 제목 크기로 둡니다. */
+  lead?: boolean;
   onSave(value: string): Promise<void>;
   maxLength?: number;
 }) {
@@ -398,23 +512,27 @@ function LongTextSection({
     label: title,
     exportDraft: () => ({ title, text }),
   });
+  const empty = !value && !editing;
   return (
-    <section className={className ? `item-detail-section ${className}` : "item-detail-section"}>
-      <div className="item-detail-section-head">
-        <h3>{title}</h3>
-        {!editing && (
-          <Button
-            variant="ghost"
-            size="sm"
+    <Section
+      title={title}
+      icon={icon}
+      empty={empty}
+      className={lead ? "is-lead" : undefined}
+      action={
+        !editing && (
+          <SectionAction
+            icon="edit"
+            label={empty ? t("쓰기") : t("편집")}
+            name={empty ? t("{label} 쓰기", { label: title }) : t("{label} 편집", { label: title })}
             onClick={() => {
               setText(value);
               setEditing(true);
             }}
-          >
-            {t("편집")}
-          </Button>
-        )}
-      </div>
+          />
+        )
+      }
+    >
       {editing ? (
         <form
           className="item-detail-edit"
@@ -439,7 +557,8 @@ function LongTextSection({
             autoFocus
             onChange={(event) => setText(event.target.value)}
           />
-          <div className="item-detail-actions">
+          {note && <p className="item-detail-note">{note}</p>}
+          <div className="item-detail-actions is-end">
             <Button
               type="button"
               variant="outline"
@@ -454,13 +573,104 @@ function LongTextSection({
             </Button>
           </div>
         </form>
-      ) : value ? (
-        <p className="item-detail-text">{value}</p>
       ) : (
-        <p className="item-detail-empty">{empty}</p>
+        value && <p className={lead ? "item-detail-lead" : "item-detail-text"}>{value}</p>
       )}
-      {note && <p className="item-detail-note">{note}</p>}
-    </section>
+    </Section>
+  );
+}
+
+/** 미팅 한 줄: 날짜 칸 · 이름 · 이 항목과의 사이. 누르면 그 기록으로 갑니다. */
+function MeetingRow({
+  researchId,
+  meeting,
+  role,
+  tab,
+}: {
+  researchId: string;
+  meeting: Meeting;
+  role?: string;
+  tab?: "record";
+}) {
+  return (
+    <Link
+      className="item-detail-row"
+      to={`/r/${researchId}/meetings/${meeting.id}${tab ? `?tab=${tab}` : ""}`}
+    >
+      {meeting.date ? <DateChip date={meeting.date} /> : <Icon name="calendar" size={20} />}
+      <span>
+        {meeting.title}
+        {meeting.date && <span className="sr-only"> {formatDate(meeting.date)}</span>}
+        {role && <small>{role}</small>}
+      </span>
+      <Icon name="chevron-right" size={16} />
+    </Link>
+  );
+}
+
+/** 이 항목과 이어진 미팅을 한 구역에 모읍니다: 나온 기록 먼저, 가져간 미팅 다음. 같은 미팅이면 한 줄입니다. */
+function MeetingsSection({
+  researchId,
+  sourceId,
+  brought = [],
+  onBring,
+}: {
+  researchId: string;
+  sourceId?: string;
+  brought?: Meeting[];
+  /** 다음 미팅에 아직 넣지 않았을 때만 */
+  onBring?: () => void;
+}) {
+  const { data } = useWorkspace();
+  const found = data.meetings.find(
+    (item) => item.id === sourceId && item.researchId === researchId,
+  );
+  const source = found?.archivedAt ? undefined : found;
+  const empty = !sourceId && !brought.length;
+  return (
+    <Section
+      title={empty ? t("다음 미팅") : t("미팅")}
+      icon="calendar"
+      empty={empty}
+      action={
+        onBring && (
+          <SectionAction
+            label={empty ? t("가져가기") : t("다음 미팅에 가져가기")}
+            name={t("다음 미팅에 가져가기")}
+            onClick={onBring}
+          />
+        )
+      }
+    >
+      {sourceId && !source && (
+        <p className="item-detail-empty">
+          {found
+            ? t("보관한 원문이에요. 미팅을 복원하면 다시 열 수 있어요.")
+            : t("기록을 열 수 없어요.")}
+        </p>
+      )}
+      {source && (
+        <MeetingRow
+          researchId={researchId}
+          meeting={source}
+          role={
+            brought.some((item) => item.id === source.id)
+              ? t("나온 기록 · 가져간 미팅")
+              : t("나온 기록")
+          }
+        />
+      )}
+      {brought
+        .filter((item) => item.id !== source?.id)
+        .map((item) => (
+          <MeetingRow
+            key={item.id}
+            researchId={researchId}
+            meeting={item}
+            role={t("가져간 미팅")}
+          />
+        ))}
+    </Section>
   );
 }
 
@@ -541,57 +751,15 @@ function Quote({
   );
   if (meetingId && !source)
     return (
-      <Section title={t("원문")}>
+      <Section title={t("원문")} icon="quote">
         <p className="item-detail-empty">{t("기록을 열 수 없어요.")}</p>
       </Section>
     );
   return (
-    <Section title={t("원문")}>
+    <Section title={t("원문")} icon="quote">
       {text && <blockquote className="item-detail-quote">{text}</blockquote>}
       {audio && <SourceAudioClip source={audio.source} label={audio.label} />}
-      {meetingId && (
-        <Link
-          className="item-detail-link"
-          to={`/r/${researchId}/meetings/${meetingId}?tab=record`}
-        >
-          {t("기록에서 보기")}
-          <Icon name="chevron-right" size={14} />
-        </Link>
-      )}
-    </Section>
-  );
-}
-
-function SourceMeeting({
-  meetingId,
-  researchId,
-}: {
-  meetingId?: string;
-  researchId: string;
-}) {
-  const { data } = useWorkspace();
-  if (!meetingId) return null;
-  const meeting = data.meetings.find(
-    (item) => item.id === meetingId && item.researchId === researchId,
-  );
-  if (!meeting || meeting.archivedAt)
-    return (
-      <Section title={t("나온 기록")}>
-        <p className="item-detail-empty">
-          {meeting ? t("보관한 원문이에요. 미팅을 복원하면 다시 열 수 있어요.") : t("기록을 열 수 없어요.")}
-        </p>
-      </Section>
-    );
-  return (
-    <Section title={t("나온 기록")}>
-      <Link
-        className="item-detail-row"
-        to={`/r/${researchId}/meetings/${meeting.id}`}
-      >
-        <Icon name="calendar" size={16} />
-        <span>{meeting.title}</span>
-        <small>{formatDate(meeting.date)}</small>
-      </Link>
+      {source && <MeetingRow researchId={researchId} meeting={source} tab="record" />}
     </Section>
   );
 }
@@ -614,26 +782,29 @@ function SourcePdf({ researchId, task }: { researchId: string; task: Task }) {
     : undefined;
   if (!version || !material)
     return (
-      <Section title={t("나온 PDF")}>
+      <Section title={t("나온 PDF")} icon="file">
         <p className="item-detail-empty">{t("PDF를 열 수 없어요.")}</p>
       </Section>
     );
   return (
-    <Section title={t("나온 PDF")}>
+    <Section title={t("나온 PDF")} icon="file">
       <Link
         className="item-detail-row"
         to={materialPageHref(researchId, material.id, version.id, reference.page)}
       >
-        <Icon name="file" size={16} />
-        <span>{material.title}</span>
-        <small>
-          {reference.page
-            ? t("v{number} · {page}쪽", {
-                number: version.number,
-                page: reference.page,
-              })
-            : `v${version.number}`}
-        </small>
+        <FileGlyph fileName={version.fileName} />
+        <span>
+          {material.title}
+          <small>
+            {reference.page
+              ? t("버전 {number} · {page}쪽", {
+                  number: version.number,
+                  page: reference.page,
+                })
+              : t("버전 {number}", { number: version.number })}
+          </small>
+        </span>
+        <Icon name="chevron-right" size={16} />
       </Link>
     </Section>
   );
@@ -650,23 +821,26 @@ function SourceReview({ task }: { task: Task }) {
   );
   if (!round)
     return (
-      <Section title={t("나온 검토")}>
+      <Section title={t("나온 검토")} icon="message">
         <p className="item-detail-empty">{t("검토를 열 수 없어요.")}</p>
       </Section>
     );
   return (
-    <Section title={t("나온 검토")}>
+    <Section title={t("나온 검토")} icon="message">
       <Link className="item-detail-row" to={reviewRefHref(reference)}>
-        <Icon name="file" size={16} />
-        <span>{round.title}</span>
-        <small>
-          {reference.page
-            ? t("{number}차 검토 · {page}쪽", {
-                number: round.number,
-                page: reference.page,
-              })
-            : t("{number}차 검토", { number: round.number })}
-        </small>
+        <Icon name="message" size={20} />
+        <span>
+          {round.title}
+          <small>
+            {reference.page
+              ? t("{number}차 검토 · {page}쪽", {
+                  number: round.number,
+                  page: reference.page,
+                })
+              : t("{number}차 검토", { number: round.number })}
+          </small>
+        </span>
+        <Icon name="chevron-right" size={16} />
       </Link>
     </Section>
   );
@@ -707,8 +881,11 @@ function TaskCheckRow({ task }: { task: Task }) {
         onCheckedChange={() => void completion.toggle(task)}
       />
       <DetailRow target={{ kind: "task", id: task.id }}>
-        <span className={done ? "is-done" : undefined}>{task.title}</span>
-        {task.dueDate && <small>{formatDate(task.dueDate)}</small>}
+        <span>
+          <span className={done ? "is-done" : undefined}>{task.title}</span>
+          {task.dueDate && <small>{formatDate(task.dueDate)}</small>}
+        </span>
+        <Icon name="chevron-right" size={16} />
       </DetailRow>
     </div>
   );
@@ -719,20 +896,23 @@ function AddTaskButton({
   title,
   feedbackIds = [],
   documentId,
-  label = t("할 일 추가"),
+  inHead = false,
 }: {
   researchId: string;
   title: string;
   feedbackIds?: string[];
   documentId?: string;
-  label?: string;
+  /** 구역 이름 오른쪽에 둘 때. 구역 이름이 이미 '할 일'이라 글자는 '추가'만 둡니다. */
+  inHead?: boolean;
 }) {
   const { data, save, remove } = useWorkspace();
   const [busy, setBusy] = useState(false);
   return (
     <Button
-      variant="outline"
+      variant={inHead ? "ghost" : "outline"}
       size="sm"
+      className={inHead ? "item-detail-section-action" : undefined}
+      aria-label={inHead ? t("할 일 추가") : undefined}
       disabled={busy || !title.trim()}
       onClick={async () => {
         setBusy(true);
@@ -747,13 +927,7 @@ function AddTaskButton({
               documentId,
             }),
           );
-          toast.success(t("할 일을 추가했어요."), {
-            duration: 6000,
-            action: {
-              label: t("되돌리기"),
-              onClick: () => void remove("tasks", task.id),
-            },
-          });
+          undoToast(t("할 일을 추가했어요."), () => remove("tasks", task.id));
         } catch (error) {
           toast.error(friendlyError(error));
         } finally {
@@ -762,7 +936,7 @@ function AddTaskButton({
       }}
     >
       <Icon name="plus" size={16} />
-      {label}
+      {inHead ? t("추가") : t("할 일 추가")}
     </Button>
   );
 }
@@ -818,10 +992,15 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
     }
   }
 
+  const late = !done && !!task.dueDate && task.dueDate < kstDateKey(new Date().toISOString());
+  const hasSource = !!task.sourceQuote || !!task.reviewRef || !!task.pdfRef;
+  // 원문 구역이 나온 기록까지 보여 주므로, 원문이 없을 때만 미팅 구역에 나온 기록을 넣습니다.
+  const sourceId = task.sourceQuote ? undefined : sourceRecordId;
   return (
     <>
       <div className="item-detail-headline">
         <Checkbox
+          size="small"
           checked={done}
           icon={<DrawnCheck />}
           aria-label={t("완료")}
@@ -835,8 +1014,14 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
         />
       </div>
       <div className="item-detail-fields">
-        <label>
-          <span>{t("상태")}</span>
+        <Field
+          icon={
+            <FeedbackStateIcon
+              status={done ? "recorded" : task.status === "doing" ? "in_progress" : "unprocessed"}
+            />
+          }
+          label={t("상태")}
+        >
           <CompactSelect
             label={t("상태")}
             value={task.status}
@@ -850,9 +1035,8 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
               }),
             )}
           />
-        </label>
-        <label>
-          <span>{t("우선순위")}</span>
+        </Field>
+        <Field icon="flag" label={t("우선순위")}>
           <CompactSelect
             label={t("우선순위")}
             value={task.priority}
@@ -868,9 +1052,12 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
               }),
             )}
           />
-        </label>
-        <label className="item-detail-date">
-          <span>{t("기한")}</span>
+        </Field>
+        <Field
+          icon="calendar"
+          label={t("기한")}
+          className={late ? "item-detail-date is-late" : "item-detail-date"}
+        >
           <DateField
             size="medium"
             aria-label={t("기한")}
@@ -886,32 +1073,74 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
               void instant("task", task, { dueDate: value || null });
             }}
           />
-        </label>
+        </Field>
       </div>
-      <Quote
-        text={task.sourceQuote}
-        meetingId={sourceRecordId}
-        researchId={researchId}
-      />
-      {!task.sourceQuote && <SourceMeeting meetingId={sourceRecordId} researchId={researchId} />}
-      <SourceReview task={task} />
-      <SourcePdf researchId={researchId} task={task} />
-      <LongTextSection
-        className="item-detail-description"
-        title={t("설명")}
-        value={task.description}
-        empty={t("아직 설명이 없어요.")}
-        onSave={async (description) => {
-          await save("tasks", { ...task, description });
-        }}
-      />
-      <DocTarget researchId={researchId} task={task} />
-      <Section title={t("연결된 피드백")}>
+      {arrange([
+        [
+          !task.description,
+          <LongTextSection
+            key="description"
+            title={t("설명")}
+            icon="list"
+            value={task.description}
+            onSave={async (description) => {
+              await save("tasks", { ...task, description });
+            }}
+          />,
+        ],
+        hasSource && [
+          false,
+          <Fragment key="source">
+            <Quote
+              text={task.sourceQuote}
+              meetingId={sourceRecordId}
+              researchId={researchId}
+            />
+            <SourceReview task={task} />
+            <SourcePdf researchId={researchId} task={task} />
+          </Fragment>,
+        ],
+        (!!task.documentId ||
+          data.documents.some((doc) => doc.researchId === researchId && !doc.archivedAt)) && [
+          !task.documentId,
+          <DocTarget key="doc" researchId={researchId} task={task} />,
+        ],
+        (feedback.length > 0 || otherFeedback.length > 0) && [
+          !feedback.length,
+          <Section
+            key="feedback"
+            title={feedback.length ? t("연결된 피드백") : t("피드백")}
+            icon="feedback"
+            empty={!feedback.length}
+            action={
+              otherFeedback.length > 0 && (
+                <CompactCombobox
+                  className="item-detail-section-pick"
+                  label={t("피드백 잇기")}
+                  placeholder={t("잇기")}
+                  value=""
+                  onChange={(id) => {
+                    if (id)
+                      void instant("task", task, (latest) => ({
+                        feedbackIds: [...(latest as Task).feedbackIds, id],
+                      }));
+                  }}
+                  options={otherFeedback.map((item) => ({
+                    value: item.id,
+                    label: item.title,
+                  }))}
+                />
+              )
+            }
+          >
         {feedback.map((item) => (
           <div key={item.id} className="item-detail-task">
             <DetailRow target={{ kind: "feedback", id: item.id }}>
-              <Icon name="feedback" size={16} />
-              <span title={item.title}>{item.title}</span>
+              <FeedbackStateIcon status={item.status} />
+              <span title={item.title}>
+                {item.title}
+                <small>{feedbackLabels[item.status]}</small>
+              </span>
             </DetailRow>
             <Button
               variant="ghost"
@@ -929,101 +1158,84 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
             </Button>
           </div>
         ))}
-        {!feedback.length && (
-          <p className="item-detail-empty">{t("연결된 피드백이 없어요.")}</p>
-        )}
-        {otherFeedback.length > 0 && (
-          <div className="item-detail-fields">
-            <label>
-              <span>{t("피드백 잇기")}</span>
-              <CompactCombobox
-                label={t("피드백 잇기")}
-                placeholder={t("고르기")}
-                value=""
-                onChange={(id) => {
-                  if (id)
-                    void instant("task", task, (latest) => ({
-                      feedbackIds: [...(latest as Task).feedbackIds, id],
-                    }));
-                }}
-                options={otherFeedback.map((item) => ({
-                  value: item.id,
-                  label: item.title,
-                }))}
-              />
-            </label>
-          </div>
-        )}
-      </Section>
-      {plan && (
-        <Section title={t("수정 방법")}>
-          <p className="item-detail-text">
-            {plan.title || t("제목 없는 수정 방법")}
-            {plan.status === "cancelled" && (
-              <small className="item-detail-muted">
-                {" · "}
-                {t("선택 취소됨")}
-              </small>
-            )}
-          </p>
-        </Section>
-      )}
-      <Section title={t("가져간 미팅")}>
-        {meetings.map((meeting) => (
-          <Link
-            key={meeting.id}
-            className="item-detail-row"
-            to={`/r/${researchId}/meetings/${meeting.id}`}
-          >
-            <Icon name="calendar" size={16} />
-            <span>{meeting.title}</span>
-            <small>{formatDate(meeting.date)}</small>
-          </Link>
-        ))}
-        {!meetings.length && (
-          <p className="item-detail-empty">
-            {t("아직 미팅에 가져가지 않았어요.")}
-          </p>
-        )}
-        {next && !next.taskIds.includes(task.id) && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void bringToNext()}
-          >
-            <Icon name="calendar" variant="fill" size={16} />
-            {t("다음 미팅에 가져가기")}
-          </Button>
-        )}
-      </Section>
-      <Section title={t("수정 결과")}>
-        {results.map((result) => (
-          <DetailRow key={result.id} target={{ kind: "result", id: result.id }}>
-            <Icon name="result" size={16} />
-            <span>{result.title}</span>
-          </DetailRow>
-        ))}
-        {!results.length && (
-          <p className="item-detail-empty">{t("아직 수정 결과가 없어요.")}</p>
-        )}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setResultDraft(newResultDraft(researchId, { task }))}
-        >
-          <Icon name="plus" size={16} />
-          {t("수정 결과 추가")}
-        </Button>
-        <ResultEditorDialog
-          researchId={researchId}
-          draft={resultDraft}
-          setDraft={setResultDraft}
-        />
-      </Section>
-      <p className="item-detail-note">
-        {t("할 일 완료는 수정 결과 작성이나 교수 검토와 별개예요.")}
-      </p>
+          </Section>,
+        ],
+        !!plan && [
+          false,
+          <Section key="plan" title={t("수정 방법")} icon="edit">
+            <p className="item-detail-text">
+              {plan.title || t("제목 없는 수정 방법")}
+              {plan.status === "cancelled" && (
+                <small className="item-detail-muted">
+                  {" · "}
+                  {t("선택 취소됨")}
+                </small>
+              )}
+            </p>
+          </Section>,
+        ],
+        // 다음 미팅이 없고 가져간 적도 없으면 할 수 있는 일이 없는 줄이라 두지 않습니다.
+        (!!sourceId || meetings.length > 0 || !!next) && [
+          !sourceId && !meetings.length,
+          <MeetingsSection
+            key="meetings"
+            researchId={researchId}
+            sourceId={sourceId}
+            brought={meetings}
+            onBring={
+              next && !next.taskIds.includes(task.id) ? () => void bringToNext() : undefined
+            }
+          />,
+        ],
+        [
+          !results.length,
+          <ResultsSection
+            key="results"
+            results={results}
+            onAdd={() => setResultDraft(newResultDraft(researchId, { task }))}
+          />,
+        ],
+      ])}
+      <ResultEditorDialog
+        researchId={researchId}
+        draft={resultDraft}
+        setDraft={setResultDraft}
+      />
     </>
+  );
+}
+
+/** 이 항목의 수정 결과 줄. 연결한 파일이 있으면 그 파일 그림을 앞에 둡니다. */
+function ResultsSection({
+  results,
+  onAdd,
+}: {
+  results: RevisionResult[];
+  onAdd(): void;
+}) {
+  const { data } = useWorkspace();
+  return (
+    <Section
+      title={t("수정 결과")}
+      icon="result"
+      step="results"
+      empty={!results.length}
+      action={<SectionAction label={t("추가")} name={t("수정 결과 추가")} onClick={onAdd} />}
+    >
+      {results.map((result) => {
+        const version = data.versions.find((item) => item.id === result.versionId);
+        return (
+          <DetailRow key={result.id} target={{ kind: "result", id: result.id }}>
+            {version ? <FileGlyph fileName={version.fileName} /> : <FileGlyph kind="writing" />}
+            <span>
+              {result.title}
+              {version && result.location && <small>{result.location}</small>}
+            </span>
+            <Icon name="chevron-right" size={16} />
+          </DetailRow>
+        );
+      })}
+    </Section>
   );
 }
 
@@ -1034,6 +1246,7 @@ function TaskBody({ researchId, task }: { researchId: string; task: Task }) {
 function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
   const { data } = useWorkspace();
   const instant = useInstantSave();
+  const [editing, setEditing] = useState(false);
   const docs = data.documents
     .filter((d) => d.researchId === researchId && !d.archivedAt)
     .sort((a, b) => a.title.localeCompare(b.title, "ko"));
@@ -1064,34 +1277,70 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
   const excerpt = task.sectionExcerpt ?? "";
   const shorten = (text: string) =>
     text.length > 40 ? `${text.slice(0, 40)}…` : text;
+  const pick = (
+    <CompactCombobox
+      className={task.documentId ? undefined : "item-detail-section-pick"}
+      label={t("글")}
+      placeholder={t("고르기")}
+      value={task.documentId ?? ""}
+      onChange={(value) =>
+        void instant("task", task, {
+          documentId: value || undefined,
+          sectionAnchor: undefined,
+          sectionExcerpt: undefined,
+        })
+      }
+      options={[
+        ...(task.documentId ? [{ value: "", label: t("고르지 않음") }] : []),
+        ...(task.documentId && !doc
+          ? [{ value: task.documentId, label: t("찾을 수 없는 글") }]
+          : []),
+        ...docs.map((d) => ({ value: d.id, label: d.title })),
+      ]}
+    />
+  );
+  if (!task.documentId)
+    return <Section title={t("고칠 글")} icon="edit" empty action={docs.length > 0 && pick} />;
+  // 글을 찾을 수 없거나 고친 자리를 잃었으면 다시 고르는 칸을 바로 보입니다.
+  const picking = editing || !doc || !!place.relink;
   return (
-    <Section title={t("고칠 글")}>
-      <div className="item-detail-fields">
-        <label>
-          <span>{t("글")}</span>
-          <CompactCombobox
-            label={t("글")}
-            placeholder={t("고르지 않음")}
-            value={task.documentId ?? ""}
-            onChange={(value) =>
-              void instant("task", task, {
-                documentId: value || undefined,
-                sectionAnchor: undefined,
-                sectionExcerpt: undefined,
-              })
-            }
-            options={[
-              { value: "", label: t("고르지 않음") },
-              ...(task.documentId && !doc
-                ? [{ value: task.documentId, label: t("찾을 수 없는 글") }]
-                : []),
-              ...docs.map((d) => ({ value: d.id, label: d.title })),
-            ]}
+    <Section
+      title={t("고칠 글")}
+      icon="edit"
+      action={
+        doc &&
+        !place.relink && (
+          <SectionAction
+            icon={editing ? "check" : "edit"}
+            label={editing ? t("완료") : t("편집")}
+            name={editing ? t("완료") : t("{label} 편집", { label: t("고칠 글") })}
+            onClick={() => setEditing(!editing)}
           />
-        </label>
+        )
+      }
+    >
+      {doc && !editing && (
+        <Link
+          className="item-detail-row"
+          to={`/r/${researchId}/docs/w/${doc.id}${
+            anchor ? `?at=${encodeURIComponent(anchor)}` : ""
+          }`}
+        >
+          <FileGlyph kind="writing" />
+          <span>
+            {doc.title}
+            {anchor && <small>{anchor}</small>}
+          </span>
+          <Icon name="chevron-right" size={16} />
+        </Link>
+      )}
+      {picking && (
+      <div className="item-detail-fields">
+        <Field icon="file" label={t("글")}>
+          {pick}
+        </Field>
         {doc && (
-          <label>
-            <span>{t("위치")}</span>
+          <Field icon="pin" label={t("위치")}>
             <CompactCombobox
               label={t("위치")}
               placeholder={t("글 맨 위")}
@@ -1120,11 +1369,10 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
                 })),
               ]}
             />
-          </label>
+          </Field>
         )}
         {doc && (paragraphs.length > 0 || excerpt) && (
-          <label>
-            <span>{t("문단")}</span>
+          <Field icon="list" label={t("문단")}>
             <CompactCombobox
               label={t("문단")}
               placeholder={anchor ? t("제목 바로 아래") : t("글 맨 위")}
@@ -1155,25 +1403,15 @@ function DocTarget({ researchId, task }: { researchId: string; task: Task }) {
                 })),
               ]}
             />
-          </label>
+          </Field>
         )}
       </div>
+      )}
       {doc && place.relink && (
         <p className="item-detail-relink" role="status">
           <Icon name="warning" size={14} />
           {relinkMessage(place.relink)}
         </p>
-      )}
-      {doc && (
-        <Link
-          className="item-detail-link"
-          to={`/r/${researchId}/docs/w/${doc.id}${
-            anchor ? `?at=${encodeURIComponent(anchor)}` : ""
-          }`}
-        >
-          {t("글 열기")}
-          <Icon name="chevron-right" size={14} />
-        </Link>
       )}
     </Section>
   );
@@ -1199,6 +1437,25 @@ function latestReview(data: WorkspaceData, resultIds: string[]) {
   };
 }
 
+/** 교수님 → 말씀. 결과는 이름 줄 오른쪽에 한 번만 적습니다. */
+function ProfessorReply({ response }: { response?: ReviewResponse }) {
+  return (
+    <div className="item-detail-reply">
+      <Avatar name={t("교수님")} size={32} />
+      <div>
+        <p className="item-detail-reply-head">
+          <strong>{t("교수님")}</strong>
+          {response && <time>{formatDate(kstDateKey(response.updatedAt))}</time>}
+          <span data-result={response?.result}>
+            {response ? responseLabels[response.result] : t("검토 전")}
+          </span>
+        </p>
+        {response?.comment && <p className="item-detail-reply-text">{response.comment}</p>}
+      </div>
+    </div>
+  );
+}
+
 function ReviewSection({
   researchId,
   resultIds,
@@ -1210,65 +1467,139 @@ function ReviewSection({
 }) {
   const { data } = useWorkspace();
   const review = latestReview(data, resultIds);
-  return (
-    <Section title={t("교수님 검토 의견")}>
-      {review ? (
-        <>
-          <p className="item-detail-badge">
-            {review.response
-              ? responseLabels[review.response.result]
-              : t("검토 전")}
-          </p>
-          {review.response?.comment && (
-            <p className="item-detail-text">
-              {review.response.comment.slice(0, 160)}
-            </p>
-          )}
+  if (review)
+    return (
+      <Section
+        title={t("교수님 의견")}
+        icon="message"
+        step="review"
+        action={
+          <Link className="item-detail-section-link" to={review.href}>
+            {t("검토 열기")}
+          </Link>
+        }
+      >
+        <ProfessorReply response={review.response} />
+        {review.response?.comment && (
           <div className="item-detail-actions">
-            <Button variant="outline" size="sm" asChild>
-              <Link to={review.href}>{t("검토 열기")}</Link>
-            </Button>
-            {review.response?.comment && (
-              <AddTaskButton
-                researchId={researchId}
-                title={review.response.comment}
-                feedbackIds={feedbackIds}
-              />
-            )}
+            <AddTaskButton
+              researchId={researchId}
+              title={review.response.comment}
+              feedbackIds={feedbackIds}
+            />
           </div>
-        </>
-      ) : inHiddenReview(data.hiddenReviewResults, resultIds) ? (
-        // 공유가 중지돼 볼 수 없는 요청에 담겨 있어요. '요청 전'으로 보이지 않게 해요(QA-32).
+        )}
+      </Section>
+    );
+  if (inHiddenReview(data.hiddenReviewResults, resultIds))
+    // 공유가 중지돼 볼 수 없는 요청에 담겨 있어요. '요청 전'으로 보이지 않게 해요(QA-32).
+    return (
+      <Section title={t("교수님 의견")} icon="message" step="review">
         <p className="item-detail-empty">
           {t(
             "공유가 중지된 검토 요청에 담긴 수정 결과예요. 지금은 이 계정에서 검토 내용을 볼 수 없어요.",
           )}
         </p>
-      ) : (
-        <>
-          <p className="item-detail-empty">
-            {resultIds.length
-              ? t("아직 검토 요청에 담지 않았어요.")
-              : t("수정 결과를 먼저 남겨 주세요.")}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!resultIds.length}
-            asChild={!!resultIds.length}
-          >
-            {resultIds.length ? (
-              <Link to={`?new=review&result=${resultIds[0]}`}>
-                {t("검토 요청 만들기")}
-              </Link>
-            ) : (
-              <span>{t("검토 요청 만들기")}</span>
-            )}
-          </Button>
-        </>
-      )}
-    </Section>
+      </Section>
+    );
+  return (
+    <Section
+      title={t("교수님 의견")}
+      icon="message"
+      step="review"
+      empty
+      action={
+        resultIds.length ? (
+          <Link className="item-detail-section-link" to={`?new=review&result=${resultIds[0]}`}>
+            {t("검토 요청 만들기")}
+          </Link>
+        ) : (
+          // 지금은 누를 것이 없으니 꺼진 단추 대신 순서만 알려 줍니다.
+          <span className="item-detail-muted">{t("수정 결과가 먼저예요")}</span>
+        )
+      }
+    />
   );
+}
+
+/** 피드백 하나가 지나는 다섯 칸. 칸마다 자기 상태만 그리고 합치지 않습니다(DR-STATE-05). */
+const STEP_NAME: Record<ProgressStep["key"], string> = {
+  feedback: t("피드백"),
+  plans: t("방법"),
+  tasks: t("할 일"),
+  results: t("결과"),
+  review: t("확인"),
+};
+/** 칸을 누르면 아래의 그 구역으로 넘어갑니다. 첫 칸은 맨 위입니다. */
+function goToStep(button: HTMLElement, key: ProgressStep["key"]) {
+  const detail = button.closest<HTMLElement>(".item-detail");
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const target = detail?.querySelector<HTMLElement>(`[data-step="${key}"]`) ?? detail;
+  target?.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  if (target !== detail) target?.focus({ preventScroll: true });
+}
+function ProgressLine({ steps, tasks }: { steps: ProgressStep[]; tasks: Task[] }) {
+  const now = currentStep(steps, tasks);
+  return (
+    <ol className="item-detail-progress" aria-label={t("진행")}>
+      {steps.map((step) => (
+        <li key={step.key}>
+          <Press
+            aria-label={`${step.label}: ${step.value}`}
+            aria-current={step === now ? "step" : undefined}
+            onClick={(event) => goToStep(event.currentTarget, step.key)}
+          >
+            <span className="item-detail-progress-bar">
+              <span style={{ width: `${stepShare(step, tasks) * 100}%` }} />
+            </span>
+            <span>{STEP_NAME[step.key]}</span>
+          </Press>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** 다음에 할 일 한 줄. 지금 할 수 있는 일이 하나로 정해질 때만 보입니다. */
+function NextStep({
+  researchId,
+  resultIds,
+  allDone,
+  onAddResult,
+}: {
+  researchId: string;
+  resultIds: string[];
+  allDone: boolean;
+  onAddResult(): void;
+}) {
+  const { data } = useWorkspace();
+  const review = latestReview(data, resultIds);
+  if (review) {
+    const revise = review.response?.result === "changes_requested";
+    if (review.response && !revise) return null;
+    return (
+      <Link className="item-detail-next" to={review.href}>
+        <Avatar name={t("교수님")} size={24} />
+        <span>{revise ? t("추가 수정이 필요해요") : t("교수님 답을 기다려요")}</span>
+        <Icon name="chevron-right" size={16} />
+      </Link>
+    );
+  }
+  if (resultIds.length && !inHiddenReview(data.hiddenReviewResults, resultIds))
+    return (
+      <Link className="item-detail-next" to={`?new=review&result=${resultIds[0]}`}>
+        <span>{t("이제 교수님께 검토를 요청해요")}</span>
+        <Icon name="chevron-right" size={16} />
+      </Link>
+    );
+  if (!resultIds.length && allDone)
+    return (
+      <Press className="item-detail-next" onClick={onAddResult}>
+        <span>{t("이제 고친 내용을 남겨요")}</span>
+        <Icon name="chevron-right" size={16} />
+      </Press>
+    );
+  return null;
 }
 
 function FeedbackBody({
@@ -1307,6 +1638,9 @@ function FeedbackBody({
     const doc = data.documents.find((item) => item.id === task.documentId && item.researchId === researchId && !item.archivedAt);
     return doc ? [{ task, doc }] : [];
   });
+  const resultIds = results.map((result) => result.id);
+  // 원문 구역이 나온 기록까지 보여 주므로, 원문이 없을 때만 나온 기록을 따로 둡니다.
+  const quoted = !!feedback.sourceQuote || !!feedback.audioSource;
   return (
     <>
       <TitleField
@@ -1314,9 +1648,15 @@ function FeedbackBody({
         value={feedback.title}
         onSave={(title) => void instant("feedback", feedback, { title })}
       />
+      <ProgressLine steps={progress} tasks={tasks} />
+      <NextStep
+        researchId={researchId}
+        resultIds={resultIds}
+        allDone={allDone}
+        onAddResult={() => setResultDraft(newResultDraft(researchId, { feedback }))}
+      />
       <div className="item-detail-fields">
-        <label>
-          <span>{t("상태")}</span>
+        <Field label={t("상태")}>
           <CompactSelect
             label={t("상태")}
             value={feedback.status}
@@ -1332,23 +1672,8 @@ function FeedbackBody({
               }),
             )}
           />
-        </label>
+        </Field>
       </div>
-      <ol className="item-detail-progress" aria-label={t("진행")}>
-        {progress.map((step) => (
-          <li
-            key={step.key}
-            data-filled={step.filled || undefined}
-            aria-label={`${step.label}: ${step.value}`}
-          >
-            <span className="item-detail-dot" aria-hidden="true" />
-            <span className="item-detail-step">
-              <strong>{step.label}</strong>
-              <small>{step.value}</small>
-            </span>
-          </li>
-        ))}
-      </ol>
       <Quote
         text={feedback.sourceQuote}
         meetingId={feedback.meetingId}
@@ -1359,101 +1684,124 @@ function FeedbackBody({
             : undefined
         }
       />
-      <LongTextSection
-        title={t("내용")}
-        value={feedback.body}
-        empty={t("아직 내용이 없어요.")}
-        onSave={async (body) => {
-          if (!body) throw new Error(t("피드백 내용을 입력해 주세요."));
-          await save("feedback", { ...feedback, body });
-        }}
-      />
-      {linkedDocuments.length > 0 && (
-        <Section title={t("고칠 글")}>
-          {linkedDocuments.map(({ task, doc }) => {
-            const anchor = task.sectionAnchor;
-            const place = taskPlace(task, docBlocks(doc.content));
-            const hasAnchor = !!anchor && place.block !== null;
-            return (
-              <Link key={task.id} className="item-detail-row"
-                to={`/r/${researchId}/docs/w/${doc.id}${hasAnchor ? `?at=${encodeURIComponent(anchor)}` : ""}`}>
-                <Icon name="file" size={16} />
-                <span>{doc.title}{hasAnchor && <small>{anchor}</small>}{place.relink &&
-                  <small>{relinkMessage(place.relink)}</small>}</span>
-              </Link>
-            );
-          })}
-        </Section>
-      )}
-      <Section title={t("수정 방법")}>
-        <FeedbackPlans
-          researchId={researchId}
-          feedback={feedback}
-          plans={plans}
-        />
-      </Section>
-      <Section title={t("할 일")}>
-        {tasks.map((task) => (
-          <TaskCheckRow key={task.id} task={task} />
-        ))}
-        {!tasks.length && (
-          <p className="item-detail-empty">{t("아직 할 일이 없어요.")}</p>
-        )}
-        <AddTaskButton
-          researchId={researchId}
-          title={feedback.title}
-          feedbackIds={[feedback.id]}
-          documentId={data.documents.find((d) => d.id === activeDocumentId && d.researchId === researchId && !d.archivedAt)?.id}
-        />
-      </Section>
-      <Section title={t("수정 결과")}>
-        {results.map((result) => (
-          <DetailRow key={result.id} target={{ kind: "result", id: result.id }}>
-            <Icon name="result" size={16} />
-            <span>{result.title}</span>
-          </DetailRow>
-        ))}
-        {!results.length && (
-          <p className="item-detail-empty">
-            {allDone
-              ? t(
-                  "할 일을 모두 끝냈어요. 어떻게 고쳤는지 수정 결과로 남길 수 있어요.",
-                )
-              : t("아직 수정 결과가 없어요.")}
-          </p>
-        )}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            setResultDraft(newResultDraft(researchId, { feedback }))
-          }
-        >
-          <Icon name="plus" size={16} />
-          {t("수정 결과 추가")}
-        </Button>
-        {/* 상세 위에서 바로 엽니다(지금 수정 결과 대화상자). */}
-        <ResultEditorDialog
-          researchId={researchId}
-          draft={resultDraft}
-          setDraft={setResultDraft}
-        />
-      </Section>
-      <ReviewSection
+      {arrange([
+        [
+          !feedback.body,
+          <LongTextSection
+            key="body"
+            title={t("내용")}
+            icon="list"
+            value={feedback.body}
+            onSave={async (body) => {
+              if (!body) throw new Error(t("피드백 내용을 입력해 주세요."));
+              await save("feedback", { ...feedback, body });
+            }}
+          />,
+        ],
+        !quoted && !!feedback.meetingId && [
+          false,
+          <MeetingsSection key="source" sourceId={feedback.meetingId} researchId={researchId} />,
+        ],
+        linkedDocuments.length > 0 && [
+          false,
+          <Section key="docs" title={t("고칠 글")} icon="edit">
+            {linkedDocuments.map(({ task, doc }) => {
+              const anchor = task.sectionAnchor;
+              const place = taskPlace(task, docBlocks(doc.content));
+              const hasAnchor = !!anchor && place.block !== null;
+              return (
+                <Link
+                  key={task.id}
+                  className="item-detail-row"
+                  to={`/r/${researchId}/docs/w/${doc.id}${hasAnchor ? `?at=${encodeURIComponent(anchor)}` : ""}`}
+                >
+                  <FileGlyph kind="writing" />
+                  <span>
+                    {doc.title}
+                    {hasAnchor && <small>{anchor}</small>}
+                    {place.relink && <small>{relinkMessage(place.relink)}</small>}
+                  </span>
+                  <Icon name="chevron-right" size={16} />
+                </Link>
+              );
+            })}
+          </Section>,
+        ],
+        [
+          !plans.length,
+          <FeedbackPlans
+            key="plans"
+            researchId={researchId}
+            feedback={feedback}
+            plans={plans}
+          />,
+        ],
+        [
+          !tasks.length,
+          <Section
+            key="tasks"
+            title={t("할 일")}
+            icon="tasks"
+            step="tasks"
+            empty={!tasks.length}
+            action={
+              <AddTaskButton
+                inHead
+                researchId={researchId}
+                title={feedback.title}
+                feedbackIds={[feedback.id]}
+                documentId={
+                  data.documents.find(
+                    (d) =>
+                      d.id === activeDocumentId && d.researchId === researchId && !d.archivedAt,
+                  )?.id
+                }
+              />
+            }
+          >
+            {tasks.map((task) => (
+              <TaskCheckRow key={task.id} task={task} />
+            ))}
+          </Section>,
+        ],
+        [
+          !results.length,
+          <ResultsSection
+            key="results"
+            results={results}
+            onAdd={() => setResultDraft(newResultDraft(researchId, { feedback }))}
+          />,
+        ],
+        [
+          !results.length ||
+            (!latestReview(data, resultIds) && !inHiddenReview(data.hiddenReviewResults, resultIds)),
+          <ReviewSection
+            key="review"
+            researchId={researchId}
+            resultIds={resultIds}
+            feedbackIds={[feedback.id]}
+          />,
+        ],
+        [
+          !feedback.notes,
+          <LongTextSection
+            key="notes"
+            title={t("개인 메모")}
+            icon="lock"
+            value={feedback.notes ?? ""}
+            note={t("나만 볼 수 있는 메모예요. 교수님과 공동연구자에게는 보이지 않아요.")}
+            onSave={async (notes) => {
+              await save("feedback", { ...feedback, notes });
+            }}
+          />,
+        ],
+      ])}
+      {/* 상세 위에서 바로 엽니다(지금 수정 결과 대화상자). */}
+      <ResultEditorDialog
         researchId={researchId}
-        resultIds={results.map((result) => result.id)}
-        feedbackIds={[feedback.id]}
+        draft={resultDraft}
+        setDraft={setResultDraft}
       />
-      <LongTextSection
-        title={t("개인 메모")}
-        value={feedback.notes ?? ""}
-        empty={t("아직 메모가 없어요.")}
-        note={t("나만 볼 수 있는 메모예요. 교수님과 공동연구자에게는 보이지 않아요.")}
-        onSave={async (notes) => {
-          await save("feedback", { ...feedback, notes });
-        }}
-      />
-      <SourceMeeting meetingId={feedback.meetingId} researchId={researchId} />
     </>
   );
 }
@@ -1471,23 +1819,30 @@ function DecisionBody({
   );
   return (
     <>
-      <p className="item-detail-lead">{decision.text}</p>
+      <p className="item-detail-lead is-title">{decision.text}</p>
       {decision.reason && (
-        <Section title={t("이유")}>
+        <Section title={t("이유")} icon="info">
           <p className="item-detail-text">{decision.reason}</p>
         </Section>
       )}
       {replaced && (
-        <Section title={t("바꾼 이전 결정")}>
+        <Section title={t("바꾼 이전 결정")} icon="undo">
           <DetailRow target={{ kind: "decision", id: replaced.id }}>
+            <Icon name="undo" size={20} />
             <span>{replaced.text}</span>
+            <Icon name="chevron-right" size={16} />
           </DetailRow>
         </Section>
       )}
-      <SourceMeeting meetingId={decision.meetingId} researchId={researchId} />
-      <div className="item-detail-actions">
-        <AddTaskButton researchId={researchId} title={decision.text} />
-      </div>
+      {decision.meetingId && (
+        <MeetingsSection sourceId={decision.meetingId} researchId={researchId} />
+      )}
+      <Section
+        title={t("할 일")}
+        icon="tasks"
+        empty
+        action={<AddTaskButton inHead researchId={researchId} title={decision.text} />}
+      />
     </>
   );
 }
@@ -1501,7 +1856,6 @@ function QuestionBody({
 }) {
   const { data, save, user } = useWorkspace();
   const instant = useInstantSave();
-  const resolvedId = useId();
   const meetings = data.meetings.filter(
     (meeting) =>
       meeting.questionIds.includes(question.id) && !meeting.archivedAt,
@@ -1514,9 +1868,24 @@ function QuestionBody({
   );
   return (
     <>
+      <div className="item-detail-headline">
+        <Hint label={resolved ? t("다시 열기") : t("해결했어요")}>
+          <Press
+            className="log-circle"
+            aria-pressed={resolved}
+            aria-label={t("해결했어요")}
+            disabled={!editable}
+            onClick={() =>
+              void instant("question", question, {
+                status: resolved ? "open" : "resolved",
+              })
+            }
+          >
+            {resolved && <Icon name="check" size={12} />}
+          </Press>
+        </Hint>
       {editable ? (
-        <LongTextSection title={t("질문")} value={question.text} maxLength={10000}
-          empty={t("아직 내용이 없어요.")}
+        <LongTextSection lead title={t("질문")} icon="help" value={question.text} maxLength={10000}
           onSave={async (text) => {
             if (!text) throw new Error(t("질문을 적어 주세요."));
             if (text === question.text) return;
@@ -1532,35 +1901,13 @@ function QuestionBody({
           }}
         />
       ) : <p className="item-detail-lead">{question.text}</p>}
-      <label className="item-detail-toggle" htmlFor={resolvedId}>
-        <Checkbox
-          id={resolvedId}
-          size="small"
-          checked={resolved}
-          disabled={!editable}
-          onCheckedChange={() =>
-            void instant("question", question, {
-              status: resolved ? "open" : "resolved",
-            })
-          }
+      </div>
+      {(!!question.meetingId || meetings.length > 0) && (
+        <MeetingsSection
+          researchId={researchId}
+          sourceId={question.meetingId ?? undefined}
+          brought={meetings}
         />
-        {t("해결했어요")}
-      </label>
-      <SourceMeeting meetingId={question.meetingId} researchId={researchId} />
-      {meetings.length > 0 && (
-        <Section title={t("가져간 미팅")}>
-          {meetings.map((meeting) => (
-            <Link
-              key={meeting.id}
-              className="item-detail-row"
-              to={`/r/${researchId}/meetings/${meeting.id}`}
-            >
-              <Icon name="calendar" size={16} />
-              <span>{meeting.title}</span>
-              <small>{formatDate(meeting.date)}</small>
-            </Link>
-          ))}
-        </Section>
       )}
     </>
   );
@@ -1592,37 +1939,31 @@ function ResultBody({
         value={result.title}
         onSave={(title) => void instant("result", result, { title })}
       />
-      <div className="item-detail-actions">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setDraft({ ...result })}
-        >
-          <Icon name="edit" variant="fill" size={15} />
-          {t("편집")}
-        </Button>
-      </div>
-      <Section title={t("수정한 내용")}>
-        {result.description ? (
-          <p className="item-detail-text">{result.description}</p>
-        ) : (
-          <p className="item-detail-empty">{t("아직 적지 않았어요.")}</p>
-        )}
+      <Section
+        title={t("수정한 내용")}
+        icon="edit"
+        empty={!result.description}
+        action={
+          <SectionAction icon="edit" label={t("편집")} onClick={() => setDraft({ ...result })} />
+        }
+      >
+        {result.description && <p className="item-detail-text">{result.description}</p>}
       </Section>
-      <Section title={t("교수님이 볼 파일")}>
+      <Section title={t("교수님이 볼 파일")} icon="file">
         {version ? (
           <Link
             className="item-detail-row"
             to={`/r/${researchId}/docs/m/${version.materialId}?version=${version.id}`}
           >
-            <Icon name="file" size={16} />
+            <FileGlyph fileName={version.fileName} />
             <span>
               {version.fileName}
               <small>
-                {t("파일 버전 v{number}", { number: version.number })} ·{" "}
+                {t("버전 {number}", { number: version.number })} ·{" "}
                 {result.location || t("볼 위치 없음")}
               </small>
             </span>
+            <Icon name="chevron-right" size={16} />
           </Link>
         ) : (
           <p className="item-detail-empty">
@@ -1641,22 +1982,25 @@ function ResultBody({
           </p>
         )}
       </Section>
-      <Section title={t("연결된 피드백과 할 일")}>
-        {feedback.map((item) => (
-          <DetailRow key={item.id} target={{ kind: "feedback", id: item.id }}>
-            <Icon name="feedback" size={16} />
-            <span>{item.title}</span>
-          </DetailRow>
-        ))}
-        {tasks.map((task) => (
-          <TaskCheckRow key={task.id} task={task} />
-        ))}
-        {!feedback.length && !tasks.length && (
-          <p className="item-detail-empty">{t("연결된 항목이 없어요.")}</p>
-        )}
-      </Section>
+      {feedback.length + tasks.length > 0 && (
+        <Section title={t("연결된 피드백과 할 일")} icon="link">
+          {feedback.map((item) => (
+            <DetailRow key={item.id} target={{ kind: "feedback", id: item.id }}>
+              <FeedbackStateIcon status={item.status} />
+              <span>
+                {item.title}
+                <small>{feedbackLabels[item.status]}</small>
+              </span>
+              <Icon name="chevron-right" size={16} />
+            </DetailRow>
+          ))}
+          {tasks.map((task) => (
+            <TaskCheckRow key={task.id} task={task} />
+          ))}
+        </Section>
+      )}
       {items.length ? (
-        <Section title={t("교수님 검토 의견")}>
+        <Section title={t("교수님 의견")} icon="message">
           {items.map((item) => {
             const request = data.reviews.find(
               (review) => review.id === item.requestId,
@@ -1670,19 +2014,11 @@ function ResultBody({
               <article key={item.id} className="item-detail-review">
                 <div className="item-detail-review-head">
                   <strong>{request?.title ?? item.title}</strong>
-                  <ResponseStatus response={response} />
+                  <small>
+                    {round ? t("{number}차", { number: round.number }) : t("차수 없음")}
+                  </small>
                 </div>
-                <small className="item-detail-note">
-                  {round
-                    ? t("{number}차", { number: round.number })
-                    : t("차수 없음")}
-                  {response ? ` · ${timeText(response.createdAt)}` : ""}
-                </small>
-                {response?.comment && (
-                  <blockquote className="item-detail-quote">
-                    {response.comment}
-                  </blockquote>
-                )}
+                <ProfessorReply response={response} />
                 {comments.length > 0 && (
                   <ul className="item-detail-comments">
                     {comments.map((comment) => (

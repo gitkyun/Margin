@@ -1,0 +1,71 @@
+/* 할 일 옆 여백에 단 의견. 할 일 이름과 원문에 같은 형광펜을 긋습니다. */
+@layer variants {
+  .note-mark {
+    padding-block: var(--spacing-2);
+    border-radius: var(--radius-4);
+    color: inherit;
+    background: var(--mark-fill);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .note-mark[data-pointed] {
+    background: color-mix(in srgb, var(--mark-fill) 72%, rgb(var(--mark-ink-rgb)));
+  }
+  .task-note + .task-note {
+    margin-block-start: var(--spacing-16);
+  }
+
+  /* 여백이 있는 화면의 할 일 줄. 이름과 기한만 한 줄로 읽고, 그림과 출처는 상세에서 봅니다. */
+  .task-rows-plain .task-line-text {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+  .task-rows-plain .task-line-text > strong {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--typography-body1-fontSize);
+    font-weight: 500;
+    line-height: var(--typography-body1-lineHeight);
+  }
+  .task-rows-plain .task-line {
+    position: relative;
+    align-items: flex-start;
+    padding-block: var(--spacing-10);
+  }
+  .task-rows-plain .task-line-meta {
+    flex: none;
+    max-width: 50%;
+    margin: 0;
+    font-size: var(--typography-label1-fontSize);
+  }
+  .task-rows-plain .task-line-text .task-line-meta .task-line-due:is([data-soon], :not([data-soon])) {
+    color: var(--text-tertiary);
+  }
+  /* 줄 메뉴는 자리를 비워 두지 않고 기한 자리에 나옵니다. */
+  @media (hover: hover) {
+    .task-rows-plain .task-line-more {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: var(--spacing-4);
+      display: flex;
+      align-items: center;
+    }
+    .task-rows-plain .task-line:is(:hover, :focus-within) .task-line-meta {
+      visibility: hidden;
+    }
+  }
+  .task-rows-plain :is(.task-line-meta svg, .task-line-flag) {
+    display: none;
+  }
+  .task-rows-plain .task-line-check {
+    margin-block-start: 0;
+  }
+  .task-rows-plain .task-line-meta > :not(.task-line-due, .task-line-overdue) {
+    display: none;
+  }
+}

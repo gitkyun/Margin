@@ -337,8 +337,8 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
                 <span className="dsf-a-ov-paper-meta">11월 28일 (토) 14:00 · 제7차 논문 지도 · 저장됨</span>
               </div>
               <div className="dsx-inline-row is-tight">
-                <Badge tone="cautionary">오늘</Badge>
-                <Badge tone="positive">수정 내용 확인</Badge>
+                <Badge tone="active">오늘</Badge>
+                <Badge>수정 내용 확인</Badge>
               </div>
             </div>
             <p className="dsf-a-ov-paper-body">
@@ -383,7 +383,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
           <li>
             <div>
               <strong>색은 뜻이 있을 때만</strong>
-              <span>파랑은 주 행동과 선택, 초록은 완료, 주황은 기한, 빨강은 지남·삭제에만 써요.</span>
+              <span>주 행동과 오늘, 추가 수정 필요는 파랑으로 보여요. 주황은 주의가 필요할 때, 빨강은 기한 지남·녹음·삭제·오류에 써요.</span>
             </div>
           </li>
           <li>
@@ -432,7 +432,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
         <SpecTable reflow
           head={["축", "원본 출처", "패딩 적용 방식"]}
           rows={[
-            ["토큰(색·글자·간격·모서리·크기·그림자)", "Wanted Montage 4.2.0 (@montage-ui/core)", "theme.css 원본 변수를 그대로 읽고 다크 모드도 원본 값을 써요"],
+            ["토큰(색·글자·간격·모서리·크기·그림자)", "Wanted Montage 4.2.0 (@montage-ui/core)", "이름과 눈금은 theme.css를 그대로 쓰고, 색과 모서리 값은 앱 테마에서 토스증권 값으로 바꿔요"],
             ["아이콘", "@montage-ui/icon 4.2.0 (361종)", "line·fill·thick·color 변형을 SEED 상태 규칙에 맞춰 적용해요"],
             ["유리 재질·스프링", "Liquid Glass UI (CSS 구현)", "WebGL 없이 CSS blur·채도·안쪽 빛으로 떠 있는 층에만 제한해요"],
             ["문서 구조·시스템 규칙", "SEED Design · 토스 TDS", "3열 문서 셸, 파운데이션 규칙, 미리보기·코드 탭, 토큰 클릭 복사"],
@@ -467,8 +467,8 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
         <DoDont
           doContent={
             <div className="dsx-inline-row">
-              <Badge tone="cautionary">오늘 1건</Badge>
-              <Badge tone="positive">수정 결과 저장됨</Badge>
+              <Badge tone="active">오늘 1건</Badge>
+              <Badge>수정 결과 저장됨</Badge>
               <Badge>제7차 미팅</Badge>
             </div>
           }
@@ -488,7 +488,7 @@ export function FoundationsOverviewPage({ go }: { go?: (route: string) => void }
         <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
-            ["글자 대비", "본문·제목은 4.5:1 이상(기본 본문 라이트 17.90:1 · 다크 15.93:1), 큰 글자·테두리는 3:1 이상을 지켜요."],
+            ["글자 대비", "본문·제목은 4.5:1 이상(기본 본문 라이트 11.79:1 · 다크 13.50:1), 큰 글자·테두리는 3:1 이상을 지켜요."],
             ["누름 영역", "데스크톱 아이콘 버튼 32×32px, 터치 영역 40×40px 이상을 유지하고 24px 아래로 두지 않아요."],
             ["동작·투명도 줄이기", "prefers-reduced-motion에서는 확대·스프링을 끄고, prefers-reduced-transparency에서는 유리를 불투명 면으로 바꿔요."],
             ["키보드·낭독", "모든 조작 요소에 2px 초점 링(--focus-ring)을 두고 장식 견본은 aria-hidden으로 숨겨요."],
@@ -531,7 +531,7 @@ export function DesignTokensPage({ go }: { go?: (route: string) => void }) {
     <DocPage
       eyebrow="파운데이션 · 디자인 토큰"
       title="디자인 토큰"
-      description="토큰은 원자 토큰(--atomic-*)과 시맨틱 토큰(--semantic-*) 두 겹이에요. 원본은 Montage @montage-ui/core/theme.css이고, 패딩은 값을 덮어쓰지 않아요."
+      description="토큰은 원자 토큰(--atomic-*)과 시맨틱 토큰(--semantic-*) 두 겹이에요. 이름은 Montage 그대로 쓰고, 색 값은 앱 테마 한 곳에서 정해요."
     >
       <Preview
         backdrop="canvas"
@@ -602,8 +602,8 @@ export function DesignTokensPage({ go }: { go?: (route: string) => void }) {
           </li>
           <li>
             <div>
-              <strong>Montage 원본 값을 덮어쓰지 않아요</strong>
-              <span>@montage-ui/core/theme.css를 기준 출처로 두고, 패딩이 더한 토큰은 유리·움직임·쌓임 순서 세 묶음으로 한정해요.</span>
+              <strong>앱 색은 한 곳에서만 바꿔요</strong>
+              <span>이름은 @montage-ui/core/theme.css를 따르고, 바뀐 값은 design/toss-theme.css에만 적어요. 패딩이 더한 토큰은 유리·움직임·쌓임 순서 세 묶음이에요.</span>
             </div>
           </li>
           <li>
@@ -618,7 +618,7 @@ export function DesignTokensPage({ go }: { go?: (route: string) => void }) {
       <DocSection
         id="sec-layers"
         title="두 겹 구조와 원본 출처 (8절)"
-        description="화면에서는 시맨틱 토큰만 써요. 다크 모드도 Montage 원본 값을 그대로 따르고, 패딩이 더한 토큰은 세 묶음뿐이에요."
+        description="화면에서는 시맨틱 토큰만 써요. 밝은 값과 어두운 값은 이름 하나에 함께 들어 있고, 패딩이 더한 토큰은 세 묶음뿐이에요."
       >
         <ol className="dsx-rule-list">
           <li>
@@ -626,8 +626,8 @@ export function DesignTokensPage({ go }: { go?: (route: string) => void }) {
             <strong>시맨틱 토큰</strong>(<code>--semantic-*</code>, 쓰임을 뜻함). 화면은 시맨틱 토큰만 써요.
           </li>
           <li>
-            원본은 Montage <code>@montage-ui/core/theme.css</code>예요. 패딩은 값을 덮어쓰지 않아요.
-            다크 모드도 원본 값이에요.
+            이름은 Montage <code>@montage-ui/core/theme.css</code>를 따라요. 색과 모서리 값은{" "}
+            <code>design/toss-theme.css</code>에서 토스증권 값으로 바꾸고, 이 문서도 그 값을 보여 줘요.
           </li>
           <li>
             패딩이 더한 토큰은 세 묶음뿐이에요: 유리(<code>--glass-*</code>), 움직임(
@@ -761,7 +761,7 @@ export function DesignTokensPage({ go }: { go?: (route: string) => void }) {
         <SpecTable reflow
           head={["항목", "기준"]}
           rows={[
-            ["테마 대비 자동 보장", "시맨틱 전경·배경 쌍을 쓰면 라이트(17.90:1)·다크(15.93:1) 대비가 별도 분기 없이 유지돼요."],
+            ["테마 대비 자동 보장", "시맨틱 전경·배경 쌍을 쓰면 라이트(11.79:1)·다크(13.50:1) 대비가 별도 분기 없이 유지돼요."],
             ["rem 글자 확대", "모든 타이포 토큰은 rem 단위라 브라우저 글자 크기를 키워도 화면 비율이 함께 늘어나요."],
             ["환경 설정 연동", "--glass-*와 --motion-* 토큰은 투명도 줄이기·동작 줄이기 미디어 쿼리에서 한 번에 안전한 값으로 바뀌어요."],
           ]}
@@ -856,12 +856,12 @@ export function ColorPage({ go }: { go?: (route: string) => void }) {
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-fg-primary" />
               <strong>기본 글자</strong>
-              <span>제목 · 본문 (17.90:1)</span>
+              <span>제목 · 본문 (11.79:1)</span>
             </div>
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-fg-secondary" />
               <strong>보조 글자</strong>
-              <span>설명 · 본문 보조 (9.09:1)</span>
+              <span>설명 · 본문 보조 (7.76:1)</span>
             </div>
           </div>
 
@@ -869,17 +869,17 @@ export function ColorPage({ go }: { go?: (route: string) => void }) {
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-brand" />
               <strong>브랜드 파랑</strong>
-              <span>주 행동 · 고른 값</span>
+              <span>주 행동 · 오늘 · 추가 수정 필요</span>
             </div>
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-positive" />
               <strong>긍정 초록</strong>
-              <span>완료 · 수정 내용 확인</span>
+              <span>잘 된 결과를 한 번 알릴 때</span>
             </div>
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-cautionary" />
               <strong>주의 주황</strong>
-              <span>오늘 · 마감 임박</span>
+              <span>파일 문제 · 미확정 전사</span>
             </div>
             <div className="dsf-a-col-tile">
               <span className="dsf-a-col-block is-negative" />
@@ -908,7 +908,7 @@ export function ColorPage({ go }: { go?: (route: string) => void }) {
           <li>
             <div>
               <strong>색은 뜻이 있을 때만 써요</strong>
-              <span>파랑은 주 행동과 고른 값, 초록은 완료·수정 내용 확인, 주황은 오늘·임박 기한, 빨강은 지남·삭제에만 써요.</span>
+              <span>주 행동과 오늘, 추가 수정 필요는 파랑으로 보여요. 주황은 주의가 필요할 때, 빨강은 기한 지남·녹음·삭제·오류에 써요.</span>
             </div>
           </li>
           <li>
@@ -957,7 +957,7 @@ export function ColorPage({ go }: { go?: (route: string) => void }) {
         {tab === "roles" ? (
           <>
             <p className="dsx-icon-count" role="status">
-              색 역할 <strong>{semanticCount}개</strong> (+ 동일 이름 <code>-rgb</code> 변수 {semanticCount}개) · 라이트 / 다크 원본 값 나란히 표시
+              색 역할 <strong>{semanticCount}개</strong> (+ 동일 이름 <code>-rgb</code> 변수 {semanticCount}개) · 밝은 화면 / 어두운 화면 값 나란히 표시
             </p>
             {Array.from(semanticByGroup.entries()).map(([groupKey, items]) => {
               const info = SEMANTIC_GROUP_LABEL[groupKey];
@@ -1102,9 +1102,9 @@ background: var(--mark-fill-cite);  /* 인용할 곳 (보라) */`}
         <DoDont
           doContent={
             <div className="dsx-inline-row">
-              <Badge tone="cautionary">오늘</Badge>
+              <Badge tone="active">오늘</Badge>
               <Badge tone="negative">2일 지남</Badge>
-              <Badge tone="positive">수정 내용 확인</Badge>
+              <Badge>수정 내용 확인</Badge>
             </div>
           }
           doText="색은 상태의 뜻에만 써요. 같은 색이 화면마다 같은 뜻을 가져요."
@@ -1152,27 +1152,27 @@ background: var(--mark-fill-cite);  /* 인용할 곳 (보라) */`}
           rows={[
             [
               <code>neutral-primary / background-primary</code>,
-              "17.90:1 · 15.93:1",
+              "11.79:1 · 13.50:1",
               "WCAG 2.2 AA(4.5:1) · AAA(7:1) 통과. 제목·본문·입력 글자 기본 쌍이에요.",
             ],
             [
               <code>neutral-secondary / background-primary</code>,
-              "9.09:1 · 7.81:1",
+              "7.76:1 · 8.81:1",
               "AA · AAA 통과. 보조 설명과 비선택 탭 글자에 써요.",
             ],
             [
               <code>brand-primary / background-primary</code>,
-              "4.83:1 · 4.82:1",
-              "AA 통과. 주 버튼 흰 글자는 라이트 surface-brand-primary(#0066FF), 다크 surface-brand-heavy(#0066FF)로 4.83:1을 지켜요.",
+              "4.49:1 · 5.73:1",
+              "본문 기준 4.5:1에 조금 모자란 값이에요. 토스와 같은 파랑을 쓰기로 정해, 링크와 고른 글자에만 써요. 주 버튼(파란 면 위 흰 글자)도 3.71:1이라 굵은 글자와 단추 모양을 함께 둬요.",
             ],
             [
               <code>neutral-tertiary · 라이트 상태 전경</code>,
-              "tertiary 3.67:1 · 3.78:1",
-              "tertiary는 메타·시각 표시로만 써요. 라이트 상태 전경(positive 2.46:1 · cautionary 2.24:1 · negative 3.44:1)은 배지 안에서 기본 글자색과 섞거나 아이콘·글자 라벨을 함께 둬요.",
+              "tertiary 4.99:1 · 5.31:1",
+              "AA 통과. tertiary는 메타·시각 표시로만 써요. 라이트 상태 전경(positive 3.44:1 · cautionary 5.07:1 · negative 5.26:1)은 배지 안에서 기본 글자색과 섞거나 아이콘·글자 라벨을 함께 둬요.",
             ],
             [
               <code>success-text / surface</code>,
-              "6.45:1 · 8.62:1",
+              "5.31:1 · 6.48:1",
               "AA 통과. 초록 글자·아이콘(완료·반영)은 --success 대신 --success-text를 써요. 라이트는 한 단계 진한 초록(atomic green 30), 다크는 원본 positive 초록이에요. 면·선·토스트 아이콘은 원본 --success 그대로예요.",
             ],
           ]}
@@ -1886,7 +1886,7 @@ export function MaterialPage({ go }: { go?: (route: string) => void }) {
           rows={[
             ["투명도 줄이기", "prefers-reduced-transparency: reduce 설정에서는 모든 유리 채움과 렌즈를 불투명 --surface-raised로 바꾸고 blur 0px · saturate 100% · 반사광을 꺼요."],
             ["동작 줄이기", "prefers-reduced-motion: reduce 설정에서는 스위치 손잡이 늘어남, 체크박스 덮개, 렌즈 이동 스프링을 모두 0초 · 변형 없음으로 바꿔요."],
-            ["유리 위 대비", "글자가 얹히는 유리 채움은 최소 74% 이상으로 유지하고, 주 버튼 흰 글자는 라이트·다크 모두 4.83:1(AA)을 지켜요."],
+            ["유리 위 대비", "글자가 얹히는 유리 채움은 최소 74% 이상으로 유지하고, 주 버튼 흰 글자는 라이트·다크 모두 3.71:1이라 굵은 글자로 써요."],
             ["브라우저 호환", "크로뮴 SVG 굴절 필터(#ds-glass-refract)는 점진적 향상으로만 쓰고, Safari·Firefox는 CSS blur·rim·specular로 동일하게 동작해요."],
           ]}
         />
@@ -2428,7 +2428,7 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
           <li>
             <div>
               <strong>요소가 클수록 모서리도 함께 키워요</strong>
-              <span>작은 배지는 4-8px, 버튼·입력칸은 10-12px, 카드·대화상자는 16-20px, 대형 시트는 24-32px, 알약·원형 버튼은 full을 써요.</span>
+              <span>작은 배지는 4·6px, 버튼·입력칸은 8px, 카드는 12px, 대화상자와 큰 면은 16px, 알약과 원형 버튼은 full을 써요.</span>
             </div>
           </li>
           <li>
@@ -2440,7 +2440,7 @@ export function RadiusPage({ go }: { go?: (route: string) => void }) {
           <li>
             <div>
               <strong>모든 모서리는 --radius-* 토큰으로 적어요</strong>
-              <span>7px, 9px, 15px처럼 눈금 밖 숫자를 직접 적지 않고 Montage 12단계 안에서 골라 써요.</span>
+              <span>7px, 9px, 15px처럼 눈금 밖 숫자를 직접 적지 않고 여섯 단계 안에서 골라 써요.</span>
             </div>
           </li>
         </ol>

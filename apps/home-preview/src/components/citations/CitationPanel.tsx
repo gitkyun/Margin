@@ -10,7 +10,7 @@ import type { Editor } from "@tiptap/react";
 import { getText, getTextSerializersFromSchema } from "@tiptap/core";
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/icons";
-import { PanelModeActions } from "@/components/margin-panel/PanelModeActions";
+import { PanelClose, PanelModeActions } from "@/components/margin-panel/PanelModeActions";
 import { TaskCreateDialog } from "@/components/tasks/TaskCreateDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -377,15 +377,7 @@ export function CitationPanel({
       <header className="citation-panel-head panel-head">
         <h2 id={id}>{t("인용")}</h2>
         <PanelModeActions />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("인용 창 닫기")}
-          className="ia-panel-close"
-          onClick={onClose}
-        >
-          <Icon name="close" size={18} />
-        </Button>
+        <PanelClose label={t("인용 창 닫기")} onClose={onClose} />
       </header>
       <div className="citation-panel-body">
         <div className="citation-intro">

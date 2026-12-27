@@ -3,9 +3,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
+import { MeetingSuggestions } from "@/components/margin/MeetingSuggestions";
+import { AINote } from "@/components/margin/AINote";
+import { usePaper } from "@/components/margin/Paper";
 import { Textarea } from "@/components/ui/textarea";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { WorkbenchLoading } from "@/pages/assistant/AssistantThinking";
+import { friendlyError } from "@/lib/supabase";
 import { useWorkspace } from "@/lib/workspace";
 import { keepSummary } from "@/lib/meeting-summary";
 import { useExperience } from "@/lib/experience";
@@ -104,7 +108,8 @@ export function useOrganize(
     data.recordings.filter((r) => r.meetingId === meeting.id).map((r) => r.id),
   );
   const mine = data.recordings.some(
-    (r) => r.meetingId === meeting.id && r.createdBy === user.id,
+    (r) =>
+      r.meetingId === meeting.id && r.createdBy === user.id && !r.archivedAt,
   );
   const pending = organizeCandidates(meeting, data.aiCandidates, recordingIds);
   const summary = [...pending]
@@ -205,8 +210,24 @@ export function SummaryBody({
   const saved = meeting.summary;
   const proposal = organize.summary;
 
+  // 저장이 끝나기 전에 또 누르면 같은 제안을 두 번 처리해요.
+  const settling = useRef(false);
+  const [settled, setSettled] = useState(false);
+  async function settle(task: () => Promise<void>, failed?: string) {
+    if (settling.current) return;
+    settling.current = true;
+    setSettled(true);
+    try {
+      await task();
+    } catch (e) {
+      toast.error(failed ?? friendlyError(e));
+    } finally {
+      settling.current = false;
+      setSettled(false);
+    }
+  }
   async function keep() {
-    if (!proposal) return;
+    if (!proposal || settling.current) return;
     if (
       meeting.visibility === "shared" &&
       !(await confirm({
@@ -216,20 +237,16 @@ export function SummaryBody({
       }))
     )
       return;
-    try {
+    await settle(async () => {
       await keepSummary(save, meeting, proposal);
       toast.success(t("요약을 저장했어요."));
-    } catch {
-      toast.error(t("저장하지 못했어요. 다시 선택해 주세요."));
-    }
+    }, t("저장하지 못했어요. 다시 선택해 주세요."));
   }
   async function dismiss() {
     if (!proposal) return;
-    try {
+    await settle(async () => {
       await save("aiCandidates", { ...proposal, status: "dismissed" });
-    } catch (e) {
-      toast.error((e as Error).message);
-    }
+    });
   }
   async function saveEdit() {
     if (!saved || !draft.trim()) return;
@@ -244,7 +261,7 @@ export function SummaryBody({
       });
       setEditing(false);
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     }
   }
 
@@ -284,10 +301,15 @@ export function SummaryBody({
           <span className="organize-tag">{t("AI 제안")}</span>
           <p className="organize-text">{proposal.candidate.body}</p>
           <div className="record-side-actions">
-            <Button size="sm" onClick={() => void keep()}>
+            <Button size="sm" disabled={settled} onClick={() => void keep()}>
               {t("요약 저장")}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => void dismiss()}>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={settled}
+              onClick={() => void dismiss()}
+            >
               {t("제안 닫기")}
             </Button>
           </div>
@@ -399,14 +421,14 @@ export const SUGGESTION_PREVIEW_LIMIT = 5;
 
 /** 고르기 버튼 이름: 할 일은 '다음 미팅까지' 계획에, 나머지는 정리 탭의 그 목록에 들어갑니다(D14). */
 const ADOPT_LABEL = {
-  feedback: () => t("피드백에 넣기"),
-  decision: () => t("결정으로 추가"),
-  question: () => t("질문으로 추가"),
-  task: () => t("계획에 넣기"),
+  feedback: () => t("피드백에 추가"),
+  decision: () => t("결정에 추가"),
+  question: () => t("질문에 추가"),
+  task: () => t("할 일에 추가"),
 } as const;
 
 /**
- * ② AI 제안(D14): 고른 계획 아래에 접어 두고, 펼치면 원문과 '계획에 넣기'가 보입니다.
+ * ② AI 제안(D14): 고른 계획 아래에 접어 두고, 펼치면 원문과 '할 일에 추가'가 보입니다.
  * 같은 출처의 같은 제안은 한 줄로 합쳐(mergeSuggestions) 고르거나 닫으면 함께 닫아요.
  */
 export function SuggestionRows({
@@ -420,10 +442,12 @@ export function SuggestionRows({
 }) {
   const w = useExperience();
   const [busy, setBusy] = useState<string | null>(null);
-  const [open, setOpen] = useState(defaultOpen);
+  const [override, setOpen] = useState<boolean | null>(defaultOpen ? true : null);
   const [expandedFor, setExpandedFor] = useState<string | null>(null);
   const regionId = useId();
   const groups = mergeSuggestions(organize.suggestions);
+  const paper = usePaper();
+  const open = override ?? (paper === "open");
   if (!groups.length) return null;
   const merged = organize.suggestions.length - groups.length;
   const expanded = expandedFor === meeting.id;
@@ -503,8 +527,10 @@ export function SuggestionRows({
         kind: target.kind,
         value: target.value,
       });
+      return true;
     } catch {
       toast.error(t("저장하지 못했어요. 다시 선택해 주세요."));
+      return false;
     } finally {
       setBusy(null);
     }
@@ -515,15 +541,19 @@ export function SuggestionRows({
     );
   }
   async function adopt(group: SuggestionGroup) {
-    await adoptOne(group.lead);
-    if (group.duplicates.length)
+    // 저장하지 못했으면 겹친 제안을 남겨 둬야 다시 고를 수 있어요.
+    if ((await adoptOne(group.lead)) && group.duplicates.length)
       await closeAll(group.duplicates).catch(() => undefined);
   }
   async function dismiss(group: SuggestionGroup) {
+    if (busy) return;
+    setBusy(group.lead.id);
     try {
       await closeAll([group.lead, ...group.duplicates]);
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
+    } finally {
+      setBusy(null);
     }
   }
   // '확인 필요' 제안(QA-35)은 한꺼번에 선택하지 않고 하나씩 확인하고 고르게 합니다(접힌 제안 포함).
@@ -541,14 +571,14 @@ export function SuggestionRows({
   }
 
   return (
-    <div className="organize-suggestions" aria-label={t("AI 제안")}>
+    <div className="organize-suggestions" data-paper={paper === "open" || undefined} aria-label={t("AI 제안")}>
       <div className="record-side-row-head">
         <Button
           size="sm"
           variant="ghost"
           aria-expanded={open}
           aria-controls={regionId}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => setOpen(!open)}
         >
           <Icon name={open ? "chevron-down" : "chevron-right"} size={14} />
           {t("AI 제안 {count}개", { count: groups.length })}
@@ -572,55 +602,75 @@ export function SuggestionRows({
         </p>
       )}
       <div id={regionId} hidden={!open}>
-        {visible.map((group) => {
+        <MeetingSuggestions memo={meeting.recordType === "written" ? "" : meeting.memo} groups={visible}>
+        {(group, placed) => {
           const c = group.lead;
           const category = (c.candidate.category ??
             "feedback") as keyof typeof KIND_LABEL;
-          return (
+          const kind = (KIND_LABEL[category]?.() ?? t("피드백")) +
+            (c.candidate.needsConfirmation ? " · " + t("확인 필요") : "");
+          const transcript = c.candidate.sourceKind === "transcript";
+          const source = transcript
+            ? t("내가 받아쓴 글")
+            : paper === "open" && meeting.recordType === "written"
+              ? t("서면 피드백")
+              : t("메모");
+          const title = <strong>{c.candidate.title}</strong>;
+          const check = c.candidate.needsConfirmation && (
+            // 원문만으로 종류·주체가 애매한 제안(QA-35): 선택하기 전에 무엇을 확인할지 보여 줍니다.
+            <small className="organize-quote" data-needs-confirmation="">
+              {c.candidate.confirmNote ||
+                t(
+                  "원문만으로는 종류를 정하기 어려워요. 선택하기 전에 확인해 주세요.",
+                )}
+            </small>
+          );
+          const actions = (
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy === c.id}
+                onClick={() => void adopt(group)}
+              >
+                {ADOPT_LABEL[category]?.() ?? t("선택")}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy === c.id}
+                onClick={() => void dismiss(group)}
+              >
+                {t("제안 닫기")}
+              </Button>
+            </>
+          );
+          return paper === "open" ? (
+            <AINote
+              key={c.id}
+              kind={kind}
+              quote={placed ? undefined : c.candidate.sourceQuote}
+              source={source}
+              actions={actions}
+            >
+              {title}
+              {check}
+            </AINote>
+          ) : (
             <div key={c.id} className="organize-suggestion">
-              <span className="organize-tag">
-                {t("AI 제안")} · {KIND_LABEL[category]?.() ?? t("피드백")}
-                {c.candidate.needsConfirmation && <> · {t("확인 필요")}</>}
-              </span>
-              <strong>{c.candidate.title}</strong>
-              {c.candidate.needsConfirmation && (
-                // 원문만으로 종류·주체가 애매한 제안(QA-35): 선택하기 전에 무엇을 확인할지 보여 줍니다.
-                <small className="organize-quote" data-needs-confirmation="">
-                  {c.candidate.confirmNote ||
-                    t(
-                      "원문만으로는 종류를 정하기 어려워요. 선택하기 전에 확인해 주세요.",
-                    )}
-                </small>
-              )}
+              <span className="organize-tag">{kind}</span>
+              {title}
+              {check}
               {c.candidate.sourceQuote && (
                 <small className="organize-quote">
-                  {c.candidate.sourceKind === "transcript"
-                    ? t("내가 받아쓴 글")
-                    : t("메모")}
-                  {": "}“{c.candidate.sourceQuote}”
+                  {source}: “{c.candidate.sourceQuote}”
                 </small>
               )}
-              <div className="record-side-actions">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={busy === c.id}
-                  onClick={() => void adopt(group)}
-                >
-                  {ADOPT_LABEL[category]?.() ?? t("선택")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={busy === c.id}
-                  onClick={() => void dismiss(group)}
-                >
-                  {t("제안 닫기")}
-                </Button>
-              </div>
+              <div className="record-side-actions">{actions}</div>
             </div>
           );
-        })}
+        }}
+        </MeetingSuggestions>
         {hiddenCount > 0 && (
           <Button
             type="button"

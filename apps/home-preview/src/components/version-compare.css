@@ -41,8 +41,11 @@
     padding: var(--spacing-20) var(--spacing-24);
     background: var(--surface);
   }
+  /* 아래 판이 비치지 않게 종이 위에 옅은 채움을 겹칩니다. 어두운 화면에서도 두 판이 갈려 보여요. */
   .version-sheet.is-before {
-    background: var(--canvas);
+    background:
+      linear-gradient(var(--surface-muted), var(--surface-muted)),
+      var(--surface);
   }
   .version-sheet-label {
     display: inline-block;
@@ -70,6 +73,17 @@
     word-break: var(--text-word-break, keep-all);
     overflow-wrap: anywhere;
   }
+  /* 문단마다 두 글을 한 칸에 겹쳐 높이를 맞춥니다. 맞은편 글은 자리만 차지합니다. */
+  .version-sheet-row {
+    display: grid;
+  }
+  .version-sheet-row > span {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .version-sheet-ghost {
+    visibility: hidden;
+  }
   .version-sheet.is-before .version-sheet-text {
     color: var(--text-secondary);
   }
@@ -94,7 +108,8 @@
     display: flex;
     justify-content: space-between;
     gap: var(--spacing-12);
-    margin-bottom: var(--spacing-8);
+    padding: var(--spacing-10) var(--spacing-12);
+    border-bottom: 1px solid var(--line);
     font-size: var(--typography-caption1-fontSize);
     font-weight: 600;
     letter-spacing: var(--typography-caption1-letterSpacing);

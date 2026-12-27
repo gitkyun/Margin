@@ -7,7 +7,10 @@ import {
   homeTasks,
   lastSaid,
   meetingOrdinal,
+  phaseShare,
+  phaseWindow,
   previousMeeting,
+  sentAnswer,
   sentReviews,
 } from "@/lib/home-brief";
 
@@ -40,6 +43,32 @@ describe("홈 한 장 요약(피그마 프레임 993:285)", () => {
       next,
     ];
     expect((previousMeeting(meetings, next) as { id: string }).id).toBe("b");
+  });
+
+  it("붙여 넣은 서면 피드백은 지난 미팅이 아니고, 미팅이 하나도 없을 때만 대신 보인다", () => {
+    const next = meeting("n", "2026-12-08", { status: "preparing" });
+    const written = meeting("w", "2026-12-06", { recordType: "written" });
+    const met = meeting("b", "2026-12-01");
+    expect(previousMeeting([met, written, next], next)?.id).toBe("b");
+    expect(previousMeeting([written, next], next)?.id).toBe("w");
+    // 차수도 미팅만 셉니다.
+    expect(meetingOrdinal(next, [met, written, next])).toBe(2);
+  });
+
+  it("단계 칸은 여덟 개까지, 넘으면 지금 단계 앞뒤를 보인다", () => {
+    const phases = Array.from({ length: 12 }, (_, index) => index);
+    expect(phaseWindow(phases.slice(0, 6), 1)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(phaseWindow(phases, 0)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(phaseWindow(phases, 6)).toEqual([2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(phaseWindow(phases, 11)).toEqual([4, 5, 6, 7, 8, 9, 10, 11]);
+  });
+
+  it("지금 단계 칸은 기간 가운데 오늘까지만 채운다", () => {
+    const phase = { startDate: "2026-12-01", dueDate: "2026-12-11" };
+    expect(phaseShare(phase, "2026-12-06")).toBe(0.5);
+    expect(phaseShare(phase, "2026-11-20")).toBe(0.1);
+    expect(phaseShare(phase, "2026-12-30")).toBe(1);
+    expect(phaseShare({ startDate: null, dueDate: null }, "2026-12-06")).toBe(1);
   });
 
   it("말씀 번호는 제목의 '제N차'를 먼저 쓰고, 없으면 날짜 순서를 쓴다", () => {
@@ -245,6 +274,53 @@ describe("topRows", () => {
       1, 2, 4,
     ]);
     expect(topRows(rows.slice(0, 2), 3, (row) => row.open)).toHaveLength(2);
+  });
+});
+
+describe("교수님이 남긴 말 한 줄", () => {
+  const request = { id: "r", professorId: "prof" };
+  const data = (patch: object) =>
+    ({
+      rounds: [
+        { id: "a1", requestId: "r", itemId: "a", number: 1 },
+        { id: "a2", requestId: "r", itemId: "a", number: 2 },
+        { id: "b1", requestId: "r", itemId: "b", number: 1 },
+        { id: "z1", requestId: "other", itemId: "z", number: 1 },
+      ],
+      responses: [],
+      comments: [],
+      ...patch,
+    }) as never;
+
+  it("더 고쳐야 하는 의견을 먼저, 없으면 가장 최근 말을 고른다", () => {
+    const responses = [
+      { roundId: "a2", result: "confirmed", comment: "좋아요", updatedAt: "3" },
+      { roundId: "b1", result: "changes_requested", comment: " 표를 더 보완해 주세요. ", updatedAt: "2" },
+    ];
+    expect(sentAnswer(data({ responses }), request)).toEqual({
+      text: "표를 더 보완해 주세요.",
+      at: "2",
+    });
+    expect(sentAnswer(data({ responses: [responses[0]] }), request)?.text).toBe("좋아요");
+  });
+
+  it("지난 차수·다른 요청·글 없는 결과·내 댓글·지운 댓글은 보이지 않는다", () => {
+    expect(
+      sentAnswer(
+        data({
+          responses: [
+            { roundId: "a1", result: "changes_requested", comment: "1차 의견", updatedAt: "1" },
+            { roundId: "z1", result: "confirmed", comment: "다른 검토", updatedAt: "2" },
+            { roundId: "a2", result: "confirmed", comment: "  ", updatedAt: "3" },
+          ],
+          comments: [
+            { roundId: "a2", userId: "me", body: "제가 쓴 댓글", createdAt: "4" },
+            { roundId: "a2", userId: "prof", body: "지운 댓글", createdAt: "5", deletedAt: "6" },
+          ],
+        }),
+        request,
+      ),
+    ).toBeUndefined();
   });
 });
 

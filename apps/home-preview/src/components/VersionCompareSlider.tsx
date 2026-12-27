@@ -8,6 +8,7 @@ import {
 } from "react-compare-slider/components";
 import { useReactCompareSlider } from "react-compare-slider/hooks";
 import { Icon } from "./icons";
+import { diffArrays } from "diff";
 import "./version-compare.css";
 
 /** 방향키 한 번에 움직이는 양 */
@@ -147,20 +148,65 @@ export function VersionCompareSlider({
   );
 }
 
-/** 글쓰기 버전 비교용 글 판: 위에 버전 이름, 아래에 본문 글자 그대로 */
+/** 두 글의 문단을 짝지어요. 같은 문단은 같은 문단끼리, 고친 문단은 고친 문단끼리 나란히 섭니다. */
+export function pairParagraphs(own: string, other: string): [string, string][] {
+  const pairs: [string, string][] = [];
+  let removed: string[] = [];
+  let added: string[] = [];
+  const flush = () => {
+    for (let i = 0; i < Math.max(removed.length, added.length); i += 1)
+      pairs.push([removed[i] ?? "", added[i] ?? ""]);
+    removed = [];
+    added = [];
+  };
+  for (const part of diffArrays(own.split("\n"), other.split("\n"))) {
+    if (part.removed) removed.push(...part.value);
+    else if (part.added) added.push(...part.value);
+    else {
+      flush();
+      pairs.push(...part.value.map((line): [string, string] => [line, line]));
+    }
+  }
+  flush();
+  return pairs;
+}
+
+/**
+ * 글쓰기 버전 비교용 글 판: 위에 버전 이름, 아래에 본문 글자 그대로.
+ * `other`(맞은편 글)를 주면 문단마다 두 글 가운데 긴 쪽의 높이를 함께 써서,
+ * 손잡이를 어디에 두어도 양쪽 문단이 같은 줄에서 이어집니다.
+ */
 export function VersionSheet({
   label,
   text,
+  other,
   tone,
 }: {
-  label: string;
+  /** 위에 이름 줄(`sideLabels`)이 따로 있으면 비워 둡니다. */
+  label?: string;
   text: string;
+  other?: string;
   tone: "before" | "after";
 }) {
   return (
     <div className={`version-sheet is-${tone}`}>
-      <span className="version-sheet-label">{label}</span>
-      <div className="version-sheet-text">{text || t("내용이 없어요.")}</div>
+      {label && <span className="version-sheet-label">{label}</span>}
+      <div className="version-sheet-text">
+        {!text
+          ? t("내용이 없어요.")
+          : other === undefined
+            ? text
+            : pairParagraphs(text, other).map(([mine, theirs], index) => (
+                <span className="version-sheet-row" key={index}>
+                  <span>{mine || "\u200b"}</span>
+                  {theirs !== mine && (
+                    <span className="version-sheet-ghost" aria-hidden="true">
+                      {theirs}
+                    </span>
+                  )}
+                </span>
+              ))}
+      </div>
     </div>
   );
 }

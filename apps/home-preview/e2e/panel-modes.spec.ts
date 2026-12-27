@@ -85,8 +85,9 @@ test("1440px에서 기본 → 넓게 → 집중 → Esc 두 번 뒤 원고의 �
   expect(before.offset).toBeGreaterThan(0);
   expect(before.scroll).toBeGreaterThan(0);
 
+  // 글쓰기 화면은 처음부터 440이라 '넓게 보기'가 다음 폭(640)으로 넓힙니다.
   await action(page, "넓게 보기").click();
-  await expectPanelWidth(page, 440);
+  await expectPanelWidth(page, 640);
   await expect(action(page, "원래 크기로").locator("svg")).toHaveClass(/lucide-fold-horizontal/);
   await expect
     .poll(async () => (await main(page).boundingBox())?.width)
@@ -103,11 +104,24 @@ test("1440px에서 기본 → 넓게 → 집중 → Esc 두 번 뒤 원고의 �
   expect((await panel(page).locator(".ia-panel-tab:visible").boundingBox())!.width).toBe(960);
   await page.keyboard.press("Escape");
   await expect(shell(page)).toHaveAttribute("data-panel-mode", "wide");
-  await expectPanelWidth(page, 440);
+  await expectPanelWidth(page, 640);
   await page.keyboard.press("Escape");
   await expect(shell(page)).toHaveAttribute("data-panel-mode", "default");
   await expectPanelWidth(page, 440);
   await expect.poll(editorState).toEqual(before);
+});
+
+test("1920px 큰 화면에서도 '넓게 보기'는 창을 넓히고, 폭은 화면 배율을 따른다", async ({
+  page,
+}) => {
+  const base = await openResearch(page, 1920, 1080);
+  await page.goto(`${base}?panel=tasks`);
+  // 배율 1.25: 처음 폭 440 × 1.25, 넓게 640 × 1.25
+  await expectPanelWidth(page, 550);
+  await action(page, "넓게 보기").click();
+  await expectPanelWidth(page, 800);
+  await action(page, "원래 크기로").click();
+  await expectPanelWidth(page, 550);
 });
 
 test("1280px에서 넓게 폭은 580px까지이며 별도 키에 저장한다", async ({
@@ -150,6 +164,9 @@ test("1100px에서는 넓게 창이 본문을 밀지 않고 화면 안에 겹친
 }) => {
   const base = await openResearch(page, 1100, 800);
   await page.goto(`${base}?panel=tasks`);
+  // 화면 조각을 받는 동안 본문이 한 번 새로 그려지므로, 창이 뜨고 자리가 잡힌 뒤에 잽니다.
+  await expect(action(page, "넓게 보기")).toBeVisible();
+  await expect.poll(() => main(page).boundingBox()).not.toBeNull();
   const before = await main(page).boundingBox();
   await action(page, "넓게 보기").click();
   await expectPanelWidth(page, 440);

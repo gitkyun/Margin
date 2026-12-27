@@ -14,8 +14,8 @@ import { extractPaperSearchQuery } from "../src/components/ai/ComposerCommands";
 afterEach(() => localStorage.clear());
 
 describe("사이드 창 기억(IA v2 02 §4.5)", () => {
-  it("처음: 1440 이상이면 할 일 탭으로 열리고, 그보다 좁으면 닫힘", () => {
-    expect(initialPanelTab(1440)).toBe("tasks");
+  it("처음: 1440 이상이면 연구 도우미로 열리고, 그보다 좁으면 닫힘", () => {
+    expect(initialPanelTab(1440)).toBe("assistant");
     expect(initialPanelTab(1280)).toBeNull();
     expect(initialPanelTab(1024)).toBeNull();
   });

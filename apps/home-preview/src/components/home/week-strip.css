@@ -1,4 +1,4 @@
-/* 홈 주간 띠. 색 규칙은 계획·일정 큰 캘린더와 같음: 미팅 = 브랜드, 마감 = 주의(주황). */
+/* 홈 주간 띠. 미팅은 브랜드 파랑, 마감은 진한 회색으로 표시합니다. */
 @layer margin {
   .rh-week {
     padding: var(--spacing-24);
@@ -91,7 +91,7 @@
   }
   .rh-week-dots i.is-task,
   .rh-week-item i.is-task {
-    background: var(--semantic-foreground-cautionary-primary);
+    background: var(--text);
   }
 
   .rh-week-agenda {

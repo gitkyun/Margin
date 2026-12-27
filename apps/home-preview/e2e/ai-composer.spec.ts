@@ -70,6 +70,8 @@ async function open(
   });
   await signInAs(page, OWNER);
   const server = await mockServer(page);
+  // 계정 정보를 저장한 뒤 돌아오는 사용자도 로그인한 사람과 같아야 화면이 새로 그려지지 않습니다.
+  server.account(OWNER);
   server.rpc("rms_bootstrap", () => WORKSPACE);
   server.rpc("rms_ai_usage", () => credits);
   server.rpc(
@@ -111,7 +113,7 @@ test("원본 입력창이 데스크톱 너비에서 넘치지 않는다", async 
     await page.goto(`/r/${RESEARCH_ID}/assistant`);
     await expect(input(page)).toBeVisible();
     await expect(
-      composer(page).getByRole("combobox", {
+      composer(page).getByRole("button", {
         name: /AI 모델 · Gemini 3.8 Flash/,
       }),
     ).toBeVisible();
@@ -125,28 +127,30 @@ test("원본 입력창이 데스크톱 너비에서 넘치지 않는다", async 
   expect(errors).toEqual([]);
 });
 
-test("원본 모델 메뉴에서 다른 모델을 골랐다가 다시 바꾼다", async ({ page }) => {
+test("모델 단추 하나에서 모델을 바꾸고 답변 깊이를 밀어 고른다", async ({
+  page,
+}) => {
   const { errors } = await open(page);
-  await composer(page)
-    .getByRole("combobox", { name: /AI 모델 · Gemini 3.8 Flash/ })
-    .click();
-  await page.getByRole("option", { name: /Gemini 4 Carbon/ }).click();
-  await expect(
-    composer(page).getByRole("combobox", { name: /AI 모델 · Gemini 4 Carbon/ }),
-  ).toBeVisible();
-  // 추천 모델 띠(시도하기)는 12-03에 뺐습니다. 모델 메뉴에서 다시 고릅니다.
-  await composer(page)
-    .getByRole("combobox", { name: /AI 모델 · Gemini 4 Carbon/ })
-    .click();
-  await page.getByRole("option", { name: /Gemini 3.8 Flash/ }).click();
-  const trigger = composer(page).getByRole("combobox", {
-    name: /AI 모델 · Gemini 3.8 Flash/,
-  });
-  await expect(trigger).toBeVisible();
+  const trigger = composer(page).getByRole("button", { name: /^AI 모델/ });
+  await expect(trigger).toHaveAccessibleName(/Gemini 3.8 Flash/);
   await trigger.click();
-  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.getByRole("radio", { name: /Gemini 4 Carbon/ }).click();
+  await expect(trigger).toHaveAccessibleName(/Gemini 4 Carbon/);
+  // 모델을 고른 뒤에도 열려 있어 깊이까지 이어서 고릅니다.
+  const depth = page.getByRole("slider", { name: "답변 깊이" });
+  await depth.press("End");
+  const deepest = await depth.getAttribute("aria-valuetext");
+  await expect(trigger).toHaveAccessibleName(
+    new RegExp(`${deepest!.split(",")[0]}$`),
+  );
+  // 가장 왼쪽 칸을 누르면 가장 얕은 단계로 갑니다.
+  const box = (await depth.boundingBox())!;
+  await page.mouse.click(box.x + 12, box.y + box.height / 2);
+  await expect(depth).toHaveAttribute("aria-valuenow", "0");
+  await page.getByRole("radio", { name: /Gemini 3.8 Flash/ }).click();
+  await expect(trigger).toHaveAccessibleName(/Gemini 3.8 Flash/);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("listbox")).toBeHidden();
+  await expect(depth).toBeHidden();
   await expect(trigger).toBeFocused();
   expect(errors).toEqual([]);
 });
@@ -177,10 +181,9 @@ test("아이콘 줄의 연구 도우미는 사이드 창 안에서 묻고 답한
     .locator("[data-kokonut-composer]")
     .getByRole("textbox", { name: "연구 도우미에게 질문" });
   await expect(panelInput).toBeVisible();
-  // 빈 대화의 첫 화면은 지금 화면(홈, 남은 할 일 있음)에 맞춰 권합니다(06 §2.6).
-  await expect(
-    panel.getByRole("button", { name: "이번 주 할 일 정리하기" }),
-  ).toBeVisible();
+  // 빈 대화의 첫 화면은 안내 한 줄만 두고 질문을 먼저 권하지 않습니다(사용자 결정, 06 §2.6).
+  await expect(panel.getByText("어떤 기록을 찾을까요?")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "이번 주 할 일 정리하기" })).toHaveCount(0);
   await shot(page, "rail-assistant-panel");
 
   await panelInput.fill("이 연구의 핵심만 알려 줘");
@@ -241,9 +244,11 @@ test("대기 질문이 원본 대기 줄에 쌓여 순서대로 전송된다", a
   await expect(
     composer(page).getByRole("button", { name: "대기 줄에서 삭제" }),
   ).toHaveCount(0);
-  await expect(composer(page)).toContainText("이번 달 99% 남음");
+  // 사용량은 고리와 'N%' 하나로 보이고, 이름이 이번 달 값과 갈 곳을 말합니다(D-PRD-29).
   await expect(
-    composer(page).getByRole("button", { name: "사용량" }),
+    composer(page).getByRole("link", {
+      name: /이번 달 .*사용.*사용량 보기/,
+    }),
   ).toBeVisible();
   await expect(
     composer(page).getByRole("button", { name: /보내는 내용 .* 자세히 보기/ }),
@@ -255,10 +260,10 @@ test("다크 모드에서 원본 모델 메뉴가 열린다", async ({ page }) =
   await page.emulateMedia({ colorScheme: "dark" });
   const { errors } = await open(page);
   await composer(page)
-    .getByRole("combobox", { name: /AI 모델 · Gemini 3.8 Flash/ })
+    .getByRole("button", { name: /AI 모델 · Gemini 3.8 Flash/ })
     .click();
   await expect(
-    page.getByRole("option", { name: /Gemini 4 Carbon/ }),
+    page.getByRole("radio", { name: /Gemini 4 Carbon/ }),
   ).toBeVisible();
   await shot(page, "kokonut-dark-selector");
   await page.keyboard.press("Escape");
@@ -539,9 +544,12 @@ test("기존 PDF 전체 본문을 다시 추출하고 보낸 첨부와 후속 �
       .first()
       .getByRole("list", { name: "첨부한 파일" }),
   ).toContainText("전체본문검증.pdf");
-  await expect(
-    page.getByText("이 대화에서 참고하는 기록 1개", { exact: true }),
-  ).toBeVisible();
+  // 이어서 참고하는 기록은 입력칸 위에 이름표로 남습니다.
+  const linked = page.getByRole("button", {
+    name: "전체본문검증.pdf 빼기",
+    exact: true,
+  });
+  await expect(linked).toBeVisible();
   await shot(page, "pdf-sent-linked-sources");
   await input(page).fill("이 논문의 결과를 더 설명해 줘");
   await input(page).press("Enter");
@@ -556,12 +564,8 @@ test("기존 PDF 전체 본문을 다시 추출하고 보낸 첨부와 후속 �
   expect(requests()[1].contexts).toEqual(
     expect.arrayContaining([expect.objectContaining({ id: attachment.id })]),
   );
-  await page
-    .getByRole("button", { name: "기록 연결 해제", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "기록 연결 해제", exact: true }),
-  ).toHaveCount(0);
+  await linked.click();
+  await expect(linked).toHaveCount(0);
   await input(page).fill("자료 없이 일반적으로 설명해 줘");
   await input(page).press("Enter");
   await expect(page.locator(".ai-message.assistant")).toHaveCount(3);
@@ -661,7 +665,7 @@ test("기존 대화의 표지 PDF를 재선택 없이 전체 추출하고 실패
   await page.getByRole("button", { name: /대화 기록/ }).click();
   await page.getByRole("menuitemradio", { name: /^기존 논문 대화/ }).click();
   await expect(page.getByText("과거 표지 요약")).toBeVisible();
-  await expect(page.getByRole("combobox", { name: /^AI 모델/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /^AI 모델/ })).toBeEnabled();
   await input(page).click();
   await input(page).fill("이 논문의 결과를 본문으로 다시 요약해 줘");
   await expect(input(page)).toHaveValue(
@@ -918,12 +922,11 @@ test("대화 기록 아이콘으로 지난 대화를 열고, 쓰던 질문이 �
   await panelInput.fill("쓰던 질문");
 
   const history = panel.getByRole("button", { name: "대화 기록" });
-  const back = panel.getByRole("button", { name: "뒤로", exact: true });
   const previous = page.getByRole("menuitemradio", { name: /지난 대화/ });
+  // 대화 기록은 제목 줄에 붙은 메뉴라 따로 '뒤로' 없이 Esc로 닫습니다.
   await history.click();
   await expect(previous).toBeVisible();
-  await expect(back).toBeVisible();
-  await back.click();
+  await page.keyboard.press("Escape");
   await expect(previous).toBeHidden();
   await expect(panelInput).toHaveText("쓰던 질문");
 
@@ -1127,6 +1130,7 @@ test("보고 있던 기록이 바뀌면 [다시 보내기]가 최신 판으로 �
       model: (body as { model?: string }).model,
     };
   });
+  // 미팅은 여백에 의견을 다느라 옆 창을 접고 여므로(D-DS-33) 연구 도우미를 직접 엽니다.
   await page
     .getByRole("toolbar", { name: "옆 창 열기" })
     .getByRole("button", { name: "연구 도우미" })

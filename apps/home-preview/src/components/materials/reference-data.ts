@@ -1,6 +1,8 @@
 import { recordBase, safeUrl, type Material } from "@/lib/domain";
 import {
+  citationYear,
   dedupeKey,
+  displayName,
   isLikelyDuplicate,
   normalizeDoi,
   type CslItem,
@@ -9,6 +11,17 @@ import {
 
 export function doiHref(doi: string) {
   return `https://doi.org/${doi.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+/** 저자 · 연도 · 학술지 한 줄 */
+export function referenceLine(item: CslItem) {
+  return [
+    item.author?.map(displayName).filter(Boolean).join(", "),
+    citationYear(item),
+    item["container-title"],
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function referenceDoi(work: WorkMeta) {

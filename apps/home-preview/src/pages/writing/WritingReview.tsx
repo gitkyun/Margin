@@ -5,6 +5,7 @@ import {
   InlineDiffPreview,
 } from "@/components/kokonut/ai-inline-edit";
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import { useEffect, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { toast } from "sonner";
@@ -158,7 +159,7 @@ export function useWritingReview({
       dispatchMeta({ type: "start", range });
       setRun((value) => value + 1);
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(friendlyError(error));
     } finally {
       setRefreshing(false);
     }
@@ -348,7 +349,7 @@ export function useWritingReview({
       });
     } catch (error) {
       if (controller.signal.aborted) return;
-      toast.error((error as Error).message);
+      toast.error(friendlyError(error));
       setInlineEdit(null);
     }
   }
@@ -459,7 +460,7 @@ export function useWritingReview({
         if (!open) cancelApply();
       }}
     >
-      <DialogContent className="rms-dialog wide-dialog writing-apply">
+      <DialogContent showCloseButton={false} className="rms-dialog wide-dialog writing-apply">
         <DialogHeader>
           <DialogTitle>{t("제안 문장 반영")}</DialogTitle>
           <DialogDescription>
@@ -598,9 +599,14 @@ export function useWritingReview({
       const top = splitBounds?.top ?? 0;
       const bottom = splitBounds?.bottom ?? window.innerHeight;
       const width = Math.min(460, right - left - 32);
+      const column = editor.view.dom.getBoundingClientRect();
       selectionInView = !splitBounds || (point.bottom >= top && point.top <= bottom);
       toolbarPosition = {
-        x: Math.max(left + 16, Math.min(point.left, right - width - 16)),
+        // 글줄 안에 머무릅니다. 문단 끝이 오른쪽이어도 옆 창을 덮지 않아요.
+        x: Math.max(
+          left + 16,
+          Math.min(point.left, column.right - width, right - width - 16),
+        ),
         y: Math.max(top + 16, Math.min(point.bottom + 8, bottom - 100)),
         width,
       };

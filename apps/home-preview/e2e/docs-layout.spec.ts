@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("긴 비공개 글 제목 옆의 자물쇠가 목록 안에 보인다", async ({ page }) => {
+test("제목이 긴 비공개 글도 자물쇠가 카드 안에 보인다", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 900 });
   await page.goto("/r");
   await page
@@ -16,7 +16,7 @@ test("긴 비공개 글 제목 옆의 자물쇠가 목록 안에 보인다", asy
   await page.waitForURL("**/docs/w/*");
   await page.goto(docsUrl + "?kind=writing");
   const row = page.getByRole("link", { name: new RegExp(title) });
-  const lock = row.locator(".docs-row-lock");
+  const lock = row.locator(".doc-cover-mark[data-lock]");
   await expect(lock).toBeVisible();
   const fullyInside = await lock.evaluate((el) => {
     const icon = el.getBoundingClientRect();

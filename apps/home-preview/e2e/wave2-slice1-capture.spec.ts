@@ -92,7 +92,7 @@ test.describe("Wave 2 Slice 1 — 글·자료 다중 수집 경험", () => {
       const row = page.locator(".docs-row", { hasText: label }).first();
       await expect(row).toBeVisible();
       await expect(row).toContainText("미분류");
-      await expect(row.locator(".docs-row-lock")).toBeVisible();
+      await expect(row.locator(".doc-cover-mark[data-lock]")).toBeVisible();
     }
 
     // 완료 알림은 진행 창 하나뿐(예전 '방금 올린 자료' 띠 없음)
@@ -131,7 +131,7 @@ test.describe("Wave 2 Slice 1 — 글·자료 다중 수집 경험", () => {
     });
     await expect(dupDialog).toBeVisible();
     await dupDialog
-      .getByRole("button", { name: "새 버전(v2)으로 올리기" })
+      .getByRole("button", { name: "새 버전으로 올리기" })
       .click();
     await expect(dupDialog).toBeHidden();
     await expect(

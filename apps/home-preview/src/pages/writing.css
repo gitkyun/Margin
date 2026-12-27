@@ -121,28 +121,36 @@
     outline-offset: 4px;
   }
   .writing-paper {
-    max-width: 760px;
     width: 100%;
-    margin: 0 auto;
-    padding: var(--spacing-40) 56px 72px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface);
   }
 
   /* ── 서식 도구 줄: 문서 위에 붙어 따라옵니다 ───────────── */
-  .editor-toolbar {
+  /* 왼쪽은 서식, 오른쪽 끝은 문장을 다루는 일(피드백·문장 점검)입니다. 아래 가는 선이 글과 도구를 나눕니다. */
+  .editor-bar {
     position: sticky;
     top: var(--spacing-8);
     z-index: calc(var(--z-sticky) + 1);
     display: flex;
     align-items: center;
-    gap: var(--spacing-2);
-    margin-top: var(--spacing-8);
-    padding: var(--spacing-6) 0;
-    border: 0;
-    border-radius: var(--radius-0);
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-4) var(--spacing-8);
+    border-bottom: 1px solid var(--line);
     background: var(--surface);
+  }
+  .editor-bar-aside {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-20);
+  }
+  .editor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-width: 0;
+    /* 첫 그림의 왼쪽 끝이 제목의 왼쪽 끝에 서도록 단추 여백(36 - 18의 절반)만큼 당깁니다. */
+    margin-inline-start: calc(-1 * var(--spacing-8));
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -323,75 +331,33 @@
   .comparison-selects > svg {
     color: var(--text-tertiary);
   }
-  .text-comparison {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    overflow: hidden;
+  /* 만든 PDF를 앱 안의 PDF 보기로 그대로 보여 줍니다. 종이는 회색 판 위에 놓입니다. */
+  [data-slot="dialog-content"].wide-dialog.pdf-export-dialog {
+    --pdf-export-width: 100vw;
   }
-  .diff-legend {
-    display: flex;
-    gap: var(--spacing-16);
-    padding: var(--spacing-8) var(--spacing-16);
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    background: var(--surface-muted);
-    border-bottom: 1px solid var(--line);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .diff-legend span {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-6);
-  }
-  .diff-legend i {
-    width: 10px;
-    height: 10px;
-    border-radius: var(--radius-4);
-  }
-  .diff-legend i.removed {
-    background: color-mix(in srgb, var(--danger) 30%, var(--surface));
-  }
-  .diff-legend i.added {
-    background: color-mix(in srgb, var(--success) 30%, var(--surface));
-  }
-  .diff-content {
-    max-height: min(56dvh, 520px);
-    overflow: auto;
-    padding: var(--spacing-16) var(--spacing-20);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2Reading-lineHeight);
-    white-space: pre-wrap;
-    word-break: var(--text-word-break, keep-all);
-    overflow-wrap: anywhere;
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .diff-content ins {
-    text-decoration: none;
-    background: color-mix(in srgb, var(--success) 18%, transparent);
-    color: var(--text);
-    border-radius: var(--radius-4);
-    padding: 0 1px;
-  }
-  .diff-content del {
-    background: color-mix(in srgb, var(--danger) 16%, transparent);
-    color: var(--text-secondary);
-    text-decoration-color: var(--danger);
-    border-radius: var(--radius-4);
-    padding: 0 1px;
+  @media (min-width: 768px) {
+    [data-slot="dialog-content"].wide-dialog.pdf-export-dialog {
+      --margin-dialog-max-width: calc(760px * var(--ui-scale, 1));
+      --pdf-export-width: calc(100vw - var(--spacing-48));
+    }
   }
   .pdf-export-preview {
-    width: 100%;
-    height: min(70dvh, 760px);
+    height: clamp(280px, calc(100dvh - 376px), calc(760px * var(--ui-scale, 1)));
+    overflow: auto;
     border: 1px solid var(--line);
-    border-radius: var(--radius-8);
+    border-radius: var(--radius-12);
     background: var(--surface-muted);
+  }
+  .pdf-export-preview .pdf-viewer {
+    min-height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+  .pdf-export-preview .pdf-canvas-host {
+    flex: 1;
   }
 
   @media (max-width: 767px) {
-    .writing-paper {
-      padding: var(--spacing-24) var(--spacing-20) 64px;
-      border-radius: var(--radius-12);
-    }
     .comparison-selects {
       grid-template-columns: 1fr;
     }

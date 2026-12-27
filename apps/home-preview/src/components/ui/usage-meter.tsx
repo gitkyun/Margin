@@ -5,7 +5,7 @@ import "./usage-meter.css";
 export type UsageMeterTone = "normal" | "caution" | "full";
 
 
-/** 사용량 막대를 담는 묶음 카드. 막대 사이에는 가는 선 하나가 들어가요. */
+/** 사용량 막대 묶음. 막대 사이에는 가는 선 하나가 들어가요. */
 export function UsageCard({
   children,
   hidden,
@@ -23,8 +23,7 @@ export function UsageCard({
 
 /**
  * 사용량 막대 한 줄(D-PRD-29): 왼쪽 이름, 오른쪽 값, 8px 둥근 막대(Montage ProgressIndicator), 아래 보조 줄과 주의 문장.
- * 막대는 늘 브랜드 색이에요. 빨강·주황은 D-DS-20에서 늦음·녹음·삭제와 더 고쳐야 하는 피드백에만 쓰므로,
- * 주의·다 씀은 색이 아니라 아래 문장(진한 글자)으로 알려요.
+ * 막대는 늘 브랜드 색이에요. 주의·다 씀은 아래 문장(진한 글자)으로 알려요.
  * `meter`가 없으면 값을 모르는 상태라 빈 막대만 그리고 접근성 트리에는 막대를 넣지 않아요(가짜 0%를 만들지 않음).
  */
 export function UsageMeter({

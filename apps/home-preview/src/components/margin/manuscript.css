@@ -1,0 +1,258 @@
+@layer variants {
+  :root[data-p-doc-tabs] .doc-tabs:has(.manuscript-title) {
+    padding: 0 0 var(--spacing-8);
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: var(--spacing-6);
+    column-gap: var(--spacing-8);
+    background: var(--surface);
+    border-bottom: calc(var(--spacing-2) / 2) solid var(--line);
+    border-radius: var(--radius-0);
+    margin-bottom: 0;
+  }
+  :root[data-p-doc-tabs] .doc-tabs:has(.manuscript-title) :is(.doc-tabs-list, .doc-tabs-new) {
+    min-height: var(--spacing-32);
+    margin-bottom: 0;
+  }
+  :root[data-p-doc-tabs] .doc-tabs:has(.manuscript-title) .doc-tabs-list {
+    padding-inline-start: 0;
+  }
+  :root[data-p-doc-tabs] .doc-tabs:has(.manuscript-title) .doc-tab {
+    min-width: 0;
+    min-height: var(--dimension-36);
+    border-radius: var(--radius-8);
+  }
+  :root[data-p-doc-tabs] .doc-tabs:has(.manuscript-title) .doc-tab[data-active] {
+    background: var(--control-fill);
+  }
+  /* 문서의 이름 칸을 현재 탭 안에 넣습니다. 탭 이동·메뉴·닫기는 그 자리에 남습니다. */
+  .doc-tabs .doc-tab[data-active]:has(.manuscript-title textarea) {
+    max-width: min(100%, calc(var(--spacing-80) * 6));
+  }
+  .doc-tab:has(.manuscript-title textarea) .doc-tab-link {
+    flex: none;
+  }
+  .doc-tab:has(.manuscript-title textarea) .doc-tab-link span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 0;
+    height: 0;
+  }
+  .manuscript-title {
+    min-width: 0;
+  }
+  .manuscript-title .document-title-input {
+    field-sizing: content;
+    width: auto;
+    max-width: 100%;
+    min-width: var(--spacing-64);
+    font-size: var(--typography-body1-fontSize);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body1-lineHeight);
+    overflow-x: auto;
+    white-space: pre;
+    scrollbar-width: none;
+  }
+  .manuscript-title .document-title-input:focus-visible {
+    outline-offset: var(--spacing-2);
+  }
+  .doc-tabs:has(.manuscript-title) + .editor-page .editor-head {
+    padding-block: var(--spacing-8) var(--spacing-4);
+    align-items: center;
+  }
+  .editor-page[data-writing-notes] .editor-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-writing-notes] .editor-outline {
+    display: none;
+  }
+  [data-writing-notes] .editor-outline-trigger {
+    display: inline-flex;
+  }
+  [data-writing-notes] .editor-sheet {
+    --writing-note: clamp(calc(var(--spacing-80) * 4), 100% - var(--editor-measure) - var(--spacing-80), calc(var(--spacing-80) * 5));
+    max-width: calc(var(--editor-measure) + var(--spacing-80) * 6);
+    gap: var(--spacing-80);
+    margin-inline: 0;
+  }
+  [data-writing-notes] .editor-gutter {
+    width: var(--writing-note);
+  }
+  [data-writing-notes] .editor-gutter-head {
+    display: flex;
+    align-items: center;
+    padding-top: var(--spacing-32);
+  }
+  [data-writing-notes] .editor-gutter-group {
+    width: 100%;
+    gap: var(--spacing-24);
+  }
+  .manuscript-underline {
+    position: absolute;
+    pointer-events: none;
+  }
+  .manuscript-note {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+  .manuscript-task {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    max-width: 100%;
+  }
+  .manuscript-task-name {
+    color: var(--text-secondary);
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 500;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .manuscript-task[data-done] .manuscript-task-name {
+    text-decoration: line-through;
+    color: var(--text-tertiary);
+  }
+  .manuscript-relink {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    color: var(--text-secondary);
+  }
+  [data-manuscript] .editor-gutter-task {
+    background: transparent;
+  }
+  [data-manuscript] .editor-gutter-num {
+    color: var(--brand-on-selected);
+    font-size: var(--typography-label1-fontSize);
+    background: transparent;
+  }
+  [data-manuscript] .rms-document-editor {
+    font-size: var(--typography-body1-fontSize);
+    line-height: var(--typography-heading1-lineHeight);
+    letter-spacing: var(--typography-body1-letterSpacing);
+  }
+  [data-manuscript] .rms-document-editor h1 {
+    font-size: var(--typography-title1-fontSize);
+    line-height: var(--typography-title1-lineHeight);
+    letter-spacing: var(--typography-title1-letterSpacing);
+  }
+  [data-manuscript] .rms-document-editor h2 {
+    font-size: var(--typography-heading1-fontSize);
+    font-weight: 700;
+    line-height: var(--typography-heading1-lineHeight);
+    margin-block-start: var(--spacing-32);
+  }
+  [data-manuscript] .rms-document-editor p {
+    margin-block-start: var(--spacing-12);
+  }
+  [data-manuscript] .rms-document-editor h3 {
+    font-size: var(--typography-headline1-fontSize);
+    margin-block-start: var(--spacing-24);
+  }
+  [data-manuscript] .rms-document-editor > :first-child {
+    margin-block-start: 0;
+  }
+
+  /* 넓은 원고 화면: 탭·서식·문서 행동을 한 줄에 두고, 글자 수와 저장 시각은 글 바닥으로 내립니다. */
+  .doc-tabs:has(.manuscript-controls) .doc-tabs-row {
+    flex: 0 1 auto;
+    min-width: calc(var(--spacing-80) * 2 + var(--spacing-24));
+  }
+  .doc-tabs .manuscript-toolbar {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: var(--spacing-8);
+  }
+  .doc-tabs .manuscript-toolbar:empty {
+    display: none;
+  }
+  .doc-tabs .manuscript-toolbar::before {
+    content: "";
+    flex: none;
+    width: calc(var(--spacing-2) / 2);
+    height: var(--spacing-20);
+    background: var(--line);
+  }
+  .doc-tabs .manuscript-toolbar .editor-bar {
+    position: static;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border-bottom: 0;
+    background: transparent;
+    gap: var(--spacing-8);
+  }
+  .doc-tabs .manuscript-toolbar .editor-toolbar {
+    margin-inline-start: 0;
+    gap: 0;
+  }
+  .doc-tabs .manuscript-toolbar .editor-tool {
+    width: var(--dimension-28);
+    height: var(--dimension-28);
+  }
+  .doc-tabs .manuscript-toolbar .editor-toolbar > i {
+    height: var(--spacing-16);
+    margin: 0 var(--spacing-4);
+  }
+  .doc-tabs .manuscript-toolbar .editor-bar-aside {
+    margin-inline-start: auto;
+    gap: var(--spacing-8);
+    padding-inline-end: var(--spacing-4);
+  }
+  .doc-tabs .manuscript-controls {
+    display: flex;
+    align-items: center;
+    flex: none;
+    margin-inline-start: auto;
+  }
+  .doc-tabs .manuscript-controls .editor-head {
+    align-items: center;
+    padding: 0;
+    gap: var(--spacing-12);
+  }
+  .doc-tabs .manuscript-controls .editor-head-main:not(:has(.editor-head-meta)) {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+  .doc-tabs .manuscript-controls .editor-head-actions {
+    gap: var(--spacing-8);
+  }
+  .doc-tabs:has(+ [data-writing-notes]) .manuscript-controls .editor-outline-trigger {
+    display: inline-flex;
+  }
+  [data-manuscript="open"] .manuscript-foot:has(.editor-head-meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    margin-top: var(--spacing-20);
+    padding-top: var(--spacing-10);
+    border-top: calc(var(--spacing-2) / 2) dashed var(--line);
+  }
+  [data-manuscript="open"] .manuscript-foot:has(.editor-head-meta) .writing-autocomplete {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .manuscript-meta:empty {
+    display: none;
+  }
+}
+
+.manuscript-task button[data-component="text-button"] > span[id] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-6);
+}

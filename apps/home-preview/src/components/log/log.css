@@ -1,5 +1,8 @@
 @layer margin {
   /* 결정·질문 창(IA v2 P3, 06 §4) */
+  .tasks-panel-body > .log-list {
+    margin-top: var(--spacing-8);
+  }
   .log-list {
     display: flex;
     flex-direction: column;
@@ -33,6 +36,50 @@
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
+  /* 바뀐 결정: 앞뒤 결정을 화살표로 잇습니다. */
+  .log-row .log-change {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+  }
+  .log-change > svg {
+    flex: none;
+    margin-top: var(--spacing-2);
+    color: var(--text-tertiary);
+  }
+  .log-change[data-from] {
+    color: var(--text-tertiary);
+  }
+  /* 미팅 묶음의 날짜 칸: 미팅 머리의 날짜 칸과 같은 그림, 작은 크기 */
+  .log-date {
+    flex: none;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    inline-size: var(--dimension-40);
+    min-block-size: calc(44px * var(--ui-scale, 1));
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-10);
+    background: var(--surface);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .log-date > span {
+    padding-block: 1px;
+    background: var(--brand-soft);
+    color: var(--brand-on-selected);
+    font-size: var(--typography-caption2-fontSize);
+    line-height: var(--typography-caption2-lineHeight);
+    font-weight: 700;
+  }
+  .log-date > b {
+    display: grid;
+    place-items: center;
+    color: var(--text);
+    font-size: var(--typography-headline2-fontSize);
+    line-height: 1;
+    font-weight: 800;
+  }
   .log-row strong.is-done {
     color: var(--text-tertiary);
     text-decoration: line-through;
@@ -48,18 +95,47 @@
   .log-list > li.is-replaced .log-row strong {
     color: var(--text-tertiary);
   }
+  /* 이유는 창을 넓혔을 때만 나옵니다. 기본 폭에서는 결정 문장만 훑고, 누르면 이유까지 봅니다. */
+  .log-row .log-reason {
+    display: none;
+  }
+  @container task-panel (min-width: 23.75rem) {
+    .log-row .log-reason {
+      display: block;
+    }
+  }
   .log-question {
+    position: relative;
     display: flex;
     align-items: flex-start;
-    gap: var(--spacing-8);
+    gap: var(--spacing-12);
+  }
+  .log-question + .log-question::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: calc(var(--spacing-8) + var(--spacing-20) + var(--spacing-12)) var(--spacing-8);
+    border-top: 1px solid var(--line);
+  }
+  .log-question > .log-row {
+    padding-block: var(--spacing-12);
+  }
+  /* 크게 볼 때는 나온 미팅을 오른쪽 열로 옮깁니다. */
+  @container task-panel (min-width: 42rem) {
+    .log-question > .log-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 13rem;
+      gap: var(--spacing-16);
+      align-items: baseline;
+    }
   }
   .log-circle {
     display: inline-grid;
     flex: none;
     place-items: center;
-    width: var(--spacing-24);
-    height: var(--spacing-24);
-    margin-top: var(--spacing-8);
+    width: var(--spacing-20);
+    height: var(--spacing-20);
+    margin-top: calc(var(--spacing-12) + 1px);
     padding: 0;
     border: 2px solid var(--line-strong);
     border-radius: var(--radius-full);
@@ -72,7 +148,18 @@
     background: var(--brand);
   }
   .log-question > :last-child {
-    margin-top: var(--spacing-6);
+    margin-block-start: calc(var(--spacing-12) - 1px);
+    margin-inline-end: calc(-1 * var(--spacing-4));
+  }
+  /* 할 일 줄과 같이, 마우스로 볼 때 더 보기는 줄에 올리거나 초점이 갔을 때 나옵니다. 손가락으로 볼 때는 늘 보입니다. */
+  @media (hover: hover) {
+    .log-question > :last-child {
+      opacity: 0;
+    }
+    .log-question:is(:hover, :focus-within) > :last-child,
+    .log-question > :last-child:is([aria-expanded="true"], :has([aria-expanded="true"])) {
+      opacity: 1;
+    }
   }
   .log-archived {
     display: flex;

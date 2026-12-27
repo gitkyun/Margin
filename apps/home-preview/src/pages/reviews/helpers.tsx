@@ -2,8 +2,6 @@ import { t } from "@/lib/i18n";
 import { formatInstant } from "@/lib/datetime";
 import { timeParts } from "@/lib/time-format";
 import { friendlyError } from "@/lib/supabase";
-import { StatusBadge } from "@/components/common";
-import { Icon } from "@/components/icons";
 import {
   responseLabels,
   type MaterialVersion,
@@ -129,41 +127,19 @@ export function versionForRound(
     updatedAt: round.createdAt,
   };
 }
-/** 교수 결과. 학생 작업 상태(채운 배지)와 섞이지 않게 테두리 배지 + 고정 아이콘으로 표시합니다. */
+/** 결과는 글자로만 표시하고 고칠 곳이 있을 때만 강조합니다. */
 export function ResponseStatus({
   response,
   labels = responseLabels,
 }: {
-  response?: ReviewResponse;
+  response?: Pick<ReviewResponse, "result">;
   /** 차수에 맞는 문구(responseLabelsFor). 없으면 수정 결과 문구 */
   labels?: Record<ReviewResponse["result"], string>;
 }) {
   return (
-    <StatusBadge
-      className="response-status"
-      variant="outlined"
-      icon={
-        <Icon
-          name={
-            response?.result === "changes_requested"
-              ? "edit"
-              : response?.result === "confirmed"
-                ? "check-circle"
-                : "clock"
-          }
-          size={12}
-        />
-      }
-      tone={
-        response?.result === "changes_requested"
-          ? "cautionary"
-          : response?.result === "confirmed"
-            ? "positive"
-            : "neutral"
-      }
-    >
+    <span className="response-status" data-result={response?.result}>
       {response ? labels[response.result] : t("검토 전")}
-    </StatusBadge>
+    </span>
   );
 }
 

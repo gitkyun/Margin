@@ -24,6 +24,14 @@ export function useExperience() {
         await w.refresh();
       }
     },
+    /** 알림의 '모두 읽음': 지금 창에 보이는 활동 알림만 한 번에 읽은 것으로 둡니다. */
+    async markEvents(ids: string[]) {
+      if (w.mode !== "connected" || !ids.length) return;
+      // 이 연구 밖에 안 읽은 알림이 더 있으면 하나씩 표시해 다른 연구의 알림은 남깁니다.
+      const everything = w.data.events.filter((event) => !event.readAt).length === ids.length;
+      await Promise.all((everything ? [null] : ids).map((id) => rpc("rms_mark_event", { p_id: id })));
+      await w.refresh();
+    },
     async cancelRun(id: string) {
       if (w.mode === "connected") {
         await rpc("rms_cancel_ai", { p_id: id });

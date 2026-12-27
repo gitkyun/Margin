@@ -1,4 +1,5 @@
 import { SearchField } from "@/components/ui/input";
+import { usePaper } from "@/components/margin/Paper";
 import { t } from "@/lib/i18n";
 import {
   RowContextMenu,
@@ -17,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { undoToast } from "@/lib/undo-toast";
 import { useWorkspace } from "@/lib/workspace";
 import { toast } from "sonner";
 import { friendlyError } from "@/lib/supabase";
@@ -24,7 +26,7 @@ import { useOptionalRecorder } from "@/components/recording/RecordingProvider";
 import { seoulToday, selectNextMeeting } from "@/lib/home-meeting";
 import { koreanScore } from "@/lib/hangul-search";
 import { formatClock } from "@/lib/time-format";
-import { formatDate, kstDateKey, type Meeting } from "@/lib/domain";
+import { formatDate, kstDateKey, meetingLabels, type Meeting } from "@/lib/domain";
 import { unreadReviewNotifications } from "@/lib/notifications";
 import {
   recordGroups,
@@ -96,7 +98,8 @@ export function RecordList({
   const fileInput = useRef<HTMLInputElement>(null);
   const searchBox = useRef<HTMLDivElement>(null);
   const { researchId = "", meetingId } = useParams();
-  const [compact, setCompact] = useState(false);
+  const paper = usePaper();
+  const [compact, setCompact] = useState<boolean>();
   // 부분 시안: 목록 머리(1 찾기를 돋보기로 접음 · 2 글자 단추) · 묶음 머리(2 개수 · 3 접기)
   const headLook = part("meeting-list-head");
   const groupLook = part("meeting-group");
@@ -132,8 +135,8 @@ export function RecordList({
     ),
   );
   const recordingId =
-    recorder?.session?.researchId === researchId &&
-    (recorder.state === "recording" || recorder.state === "paused")
+    // 녹음을 마치고 아직 저장하지 않은 기록도 '저장 전'으로 보여야 다시 찾아갈 수 있어요.
+    recorder?.session?.researchId === researchId && recorder.state !== "idle"
       ? recorder.session.meetingId
       : null;
   // 검토 보기의 검토 요청 줄 보조 필터(04 §2.4): 전체 | 공유 중 | 공유 중지
@@ -154,26 +157,40 @@ export function RecordList({
     showCancelled,
     matches: (text, q) => koreanScore(text, q) > 0,
   });
-  const groups =
-    filter === "review" && share !== "all"
-      ? allGroups
-          .map((group) => ({
-            ...group,
-            rows: group.rows.filter(
-              (row) =>
-                row.kind !== "review" || reviewMatchesShare(row.review, share),
-            ),
-          }))
-          .filter((group) => group.rows.length > 0)
-      : allGroups;
+  // 검토 요청만 볼 때는 같은 달 안에서 고칠 요청을 먼저 둡니다.
+  const progressById = new Map<string, ReturnType<typeof reviewListProgress>>();
+  const groups = filter === "review"
+    ? allGroups
+        .map((group) => {
+          const changes: RecordRow[] = [];
+          const rest: RecordRow[] = [];
+          for (const row of group.rows) {
+            if (row.kind !== "review" || !reviewMatchesShare(row.review, share)) continue;
+            const progress = reviewListProgress(data, row.id);
+            progressById.set(row.id, progress);
+            if (row.review.status === "shared" && progress.state === "changes") {
+              changes.push(row);
+            } else {
+              rest.push(row);
+            }
+          }
+          return { ...group, rows: [...changes, ...rest] };
+        })
+        .filter((group) => group.rows.length > 0)
+    : allGroups;
 
+  // 기록이 하나도 없는 연구. 오른쪽 칸이 첫 할 일을 안내하므로 목록은 같은 말과 거르기를 되풀이하지 않아요.
+  const blank =
+    !groups.length && !query && filter === "all" && !showCancelled &&
+    !showArchived && !archived.length;
   // 같은 필터 결과의 회차만 날짜로 줄여 표시합니다. 검색·검토·보관 중에는 원래 목록을 유지합니다.
   const canFold = collapsible && !!meetingId && !showArchived && !query &&
     filter === "all" && groups.some((group) =>
       group.rows.some((row) => row.kind === "meeting" && row.id === meetingId),
     );
-  const folded = canFold && compact;
+  const folded = canFold && (compact ?? paper !== "off");
   // 1번 머리: 찾기 칸은 돋보기를 누르거나 찾는 말·보기 조건이 있을 때만 펼쳐요.
+  const nothingYet = !allGroups.length && !query && filter === "all" && !showCancelled;
   const searchShown =
     headLook !== 1 || searchOpen || !!query || filter !== "all" || showCancelled;
   function openSearch() {
@@ -196,15 +213,9 @@ export function RecordList({
     if (busyId === meeting.id) return;
     setBusyId(meeting.id);
     try {
-      await remove("meetings", meeting.id);
+      const undo = await remove("meetings", meeting.id);
       if (meeting.id === meetingId) navigate(`${base}/meetings`);
-      toast.success(t("보관했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => void restore(meeting),
-        },
-      });
+      undoToast(t("보관했어요."), undo, t("복원했어요."));
     } catch (error) {
       toast.error(friendlyError(error));
     } finally {
@@ -249,6 +260,7 @@ export function RecordList({
     <nav
       className="record-list"
       data-compact={folded || undefined}
+      data-filter={filter}
       aria-label={t("기록 목록")}
       onKeyDown={handleListKeys}
     >
@@ -329,6 +341,7 @@ export function RecordList({
                 </DropdownMenuContent>
               </DropdownMenu>
               {/* 종류 거르기·취소한 미팅·보관함·달력은 보기 메뉴 하나에 모아요. */}
+              {!blank && (
               <DropdownMenu value={showArchived ? undefined : filter}>
                 <DropdownMenuTrigger>
                   <Button
@@ -358,23 +371,21 @@ export function RecordList({
                   <DropdownMenuItem
                     onSelect={() => set("cancelled", showCancelled ? null : "1")}
                   >
-                    <Icon name="eye" size={16} />
                     {showCancelled ? t("취소한 미팅 숨기기") : t("취소한 미팅 보기")}
                   </DropdownMenuItem>
                   {!showArchived && archived.length > 0 && (
                     <DropdownMenuItem onSelect={() => set("archived", "1")}>
-                      <Icon name="folder" size={16} />
                       {t("보관한 기록 {count}개", { count: archived.length })}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem
                     onSelect={() => navigate(`${base}/flow?tab=calendar`)}
                   >
-                    <Icon name="calendar" size={16} />
                     {t("연구 달력 보기")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+              )}
             </>
           )}
           {canFold && (
@@ -385,7 +396,7 @@ export function RecordList({
               aria-expanded={!folded}
               aria-label={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
               title={folded ? t("회차 목록 펼치기") : t("회차 목록 접기")}
-              onClick={() => setCompact(!compact)}
+              onClick={() => setCompact(!folded)}
             >
               <Icon name={folded ? "chevrons-right" : "chevrons-left"} size={18} />
             </Button>
@@ -395,6 +406,26 @@ export function RecordList({
       {folded && (
         <div className="record-date-index">
           {groups.flatMap((group) => group.rows.map((row) => {
+            if (row.kind === "review" && paper !== "off") {
+              const date = kstDateKey(row.review.createdAt);
+              const label = [formatDate(date), t("검토 요청"), row.review.title].join(" · ");
+              return (
+                <Link key={row.id} className="record-line record-review-date"
+                  to={`/reviews/${row.id}`} title={label} aria-label={label}>
+                  <small>{formatDate(date, { month: "short" })}</small>
+                  <strong>{Number(date.slice(8, 10))}</strong>
+                  <small>{t("검토")}</small>
+                </Link>
+              );
+            }
+            if (row.kind === "review")
+              return (
+                <Link key={row.id} className="record-line" to={`/reviews/${row.id}`}
+                  title={t("검토 요청 · {title}", { title: row.review.title })}
+                  aria-label={t("검토 요청 · {title}", { title: row.review.title })}>
+                  <Icon name="send" size={18} />
+                </Link>
+              );
             if (row.kind !== "meeting") return null;
             const { id, date, title, time } = row.meeting;
             const label = [date ? formatDate(date) : t("날짜 미정"), date && time ? formatClock(time) : null, title].filter(Boolean).join(" · ");
@@ -416,7 +447,8 @@ export function RecordList({
       <div
         className="record-list-top"
         ref={searchBox}
-        hidden={folded || !searchShown}
+        // 찾을 기록이 하나도 없으면 찾기 칸도 두지 않아요(LST-04).
+        hidden={folded || !searchShown || nothingYet}
         onKeyDown={(event) => {
           if (headLook === 1 && event.key === "Escape" && !query) {
             setSearchOpen(false);
@@ -533,21 +565,39 @@ export function RecordList({
           )}
           {filter === "review" && (
             <>
-              <ResultsSection researchId={researchId} />
-              <Segments
-                value={share}
-                onChange={(value) =>
-                  set("share", value === "all" ? null : value)
-                }
-                label={t("검토 요청 보기")}
-                size="small"
-                fill
-                options={[
-                  { value: "all", label: t("전체") },
-                  { value: "shared", label: t("공유 중") },
-                  { value: "stopped", label: t("공유 중지") },
-                ]}
-              />
+              {/* 요청이 하나도 없으면 본문 카드의 큰 단추가 그 일을 해요. */}
+              {!!groups.length && canEditResearch(research, user.id, data) && (
+                <div className="record-results-actions">
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to="?type=review&new=review">
+                      <Icon name="plus" size={15} />
+                      {t("검토 요청")}
+                    </Link>
+                  </Button>
+                </div>
+              )}
+              {/* 중지한 요청이 있을 때만 나눠 볼 것이 생겨요. */}
+              {(share !== "all" ||
+                data.reviews.some(
+                  (review) =>
+                    review.researchId === researchId &&
+                    review.status === "stopped",
+                )) && (
+                <Segments
+                  value={share}
+                  onChange={(value) =>
+                    set("share", value === "all" ? null : value)
+                  }
+                  label={t("검토 요청 보기")}
+                  size="small"
+                  fill
+                  options={[
+                    { value: "all", label: t("전체") },
+                    { value: "shared", label: t("공유 중") },
+                    { value: "stopped", label: t("공유 중지") },
+                  ]}
+                />
+              )}
             </>
           )}
           {groups.map((group) => {
@@ -616,6 +666,7 @@ export function RecordList({
                           }
                           isNext={row.kind === "meeting" && row.id === next?.id}
                           unread={row.kind === "review" && unread.has(row.id)}
+                          reviewProgress={progressById.get(row.id)}
                           data={data}
                         />
                         {row.kind === "meeting" && (
@@ -634,27 +685,30 @@ export function RecordList({
             </section>
             );
           })}
-          {!groups.length && (
-            <div className="record-list-empty-box">
+          {!groups.length && (filter !== "review" || !!query || share !== "all") && (
+            <div className="record-list-empty-box" data-blank={blank || undefined}>
               <p className="record-list-empty">
                 {query || filter !== "all"
                   ? t("조건에 맞는 기록이 없어요.")
                   : t("아직 기록이 없어요.")}
               </p>
               {!query && filter === "all" && (
-                <Button variant="outline" size="sm" asChild>
-                  <Link to={`${base}/meetings?new=1`}>
-                    <Icon name="plus" size={15} />
-                    {t("미팅 만들기")}
-                  </Link>
-                </Button>
+                <span className="record-list-empty-add">
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to={`${base}/meetings?new=1`}>
+                      <Icon name="plus" size={15} />
+                      {t("미팅 만들기")}
+                    </Link>
+                  </Button>
+                </span>
               )}
             </div>
           )}
+          {filter === "review" && <ResultsSection researchId={researchId} />}
         </div>
       )}
       {/* 시안 A: 목록 맨 아래 구분선 뒤 검토 요청 입구. 보관한 연구·편집 권한이 없으면 두지 않아요. */}
-      {canEditResearch(research, user.id, data) && (
+      {filter !== "review" && canEditResearch(research, user.id, data) && (
         <div className="record-list-foot" hidden={folded}>
           <Button
             variant="ghost"
@@ -677,6 +731,7 @@ function RecordLine({
   selected,
   isNext,
   unread,
+  reviewProgress,
   data,
 }: {
   row: RecordRow;
@@ -684,11 +739,16 @@ function RecordLine({
   selected: boolean;
   isNext: boolean;
   unread: boolean;
+  reviewProgress?: ReturnType<typeof reviewListProgress>;
   data: ReturnType<typeof useWorkspace>["data"];
 }) {
+  const captureState = useOptionalRecorder()?.state;
+  // 녹음은 마쳤지만 아직 저장하지 않았으면 '녹음 중'이 아니에요.
+  const unsaved = captureState === "review" || captureState === "uploading";
+  const paused = captureState === "paused" || unsaved;
   if (row.kind === "review") {
-    // 항목마다 최근 차수의 응답만 셉니다. 아이콘도 결과마다 달라요(QA-42).
-    const progress = reviewListProgress(data, row.review.id);
+    // 항목마다 최근 차수의 응답만 셉니다(QA-42).
+    const progress = reviewProgress ?? reviewListProgress(data, row.review.id);
     // 첫 원고의 1차 응답만 결과 이름(원고 확인 / 수정 의견 있음)으로 보여요. 2차부터는 수정본 말을 써요.
     const round = Math.max(
       1,
@@ -697,37 +757,42 @@ function RecordLine({
         .map((item) => item.number),
     );
     const manuscript = !!row.review.firstManuscript && round === 1;
+    // 좁은 줄이라 결과를 먼저, 보낸 날을 뒤에 적어요. '공유 중'은 늘 그런 상태라 적지 않아요.
     const state =
       row.review.status === "stopped"
         ? t("공유 중지")
         : row.review.status === "draft"
           ? t("초안")
-          : manuscript && progress.answered
-            ? progress.state === "changes"
+          : progress.state === "changes"
+            ? manuscript
               ? t("수정 의견 있음")
-              : t("원고 확인")
-            : progress.state === "changes"
-              ? t("공유 중 · 검토 {answered}/{total} · 추가 수정 필요", {
-                  answered: progress.answered,
-                  total: progress.total,
-                })
-              : t("공유 중 · 검토 {answered}/{total}", {
-                  answered: progress.answered,
-                  total: progress.total,
-                });
+              : t("추가 수정 필요")
+            : progress.state === "confirmed"
+              ? manuscript
+                ? t("원고 확인")
+                : t("수정 내용 확인")
+              : progress.state === "partial"
+                ? t("검토 {answered}/{total}", {
+                    answered: progress.answered,
+                    total: progress.total,
+                  })
+                : t("검토 전");
     return (
-      <Link className="record-line" to={`/reviews/${row.review.id}`}>
-        {progress.state === "changes" ? (
-          <Icon name="warning" size={16} />
-        ) : progress.state === "confirmed" ? (
-          <Icon name="check-circle" variant="fill" size={16} />
-        ) : (
-          <Icon name="check-circle" size={16} />
-        )}
+      <Link
+        className="record-line record-review"
+        data-state={row.review.status === "shared" ? progress.state : undefined}
+        to={`/reviews/${row.review.id}`}
+      >
+        {/* 미팅과 섞인 목록에서만 종류를 알리는 그림(보내기)을 둡니다. */}
+        {!reviewProgress && <Icon name="send" size={16} />}
         <span className="record-line-copy">
           <strong>{row.review.title}</strong>
           <small>
-            {formatDate(kstDateKey(row.review.createdAt))} · {state}
+            <span>{state}</span> ·{" "}
+            {formatDate(kstDateKey(row.review.createdAt), {
+              month: "long",
+              day: "numeric",
+            })}
           </small>
         </span>
         {unread && (
@@ -764,14 +829,26 @@ function RecordLine({
     );
   }
   const { meeting, state, remaining } = row;
+  // 잠시 멈춘 녹음은 빨간 점과 '녹음 중' 대신 회색 점과 '일시정지'로 보여 줘요(N126).
+  const liveLabel = unsaved
+    ? t("저장 전")
+    : paused
+      ? t("일시정지")
+      : t("녹음 중");
   const written = meeting.recordType === "written";
   const hasRecording = data.recordings.some(
-    (recording) => recording.meetingId === meeting.id,
+    (recording) => recording.meetingId === meeting.id && !recording.archivedAt,
   );
+  // 녹음도 메모도 없이 끝난 기록을 '메모'라고 적지 않아요.
+  const kept = hasRecording
+    ? t("녹음")
+    : meeting.memo.trim()
+      ? t("메모")
+      : meetingLabels.recorded;
   const date = formatDate(meeting.date);
   const sub =
     state === "recording"
-      ? t("녹음 중")
+      ? liveLabel
       : state === "cancelled"
         ? t("{date} · 취소", { date })
         : state === "unrecorded"
@@ -784,7 +861,7 @@ function RecordLine({
               : t("날짜 미정 · 준비 중")
             : written
               ? `${date} · ${SOURCE_LABELS[meeting.sourceLabel ?? "other"] ?? t("서면 피드백")}`
-              : `${date} · ${hasRecording ? t("녹음") : t("메모")}`;
+              : `${date} · ${kept}`;
   const icon =
     state === "recording"
       ? null
@@ -805,7 +882,7 @@ function RecordLine({
         ? formatClock(meeting.time)
         : ""
       : state === "recording"
-      ? t("녹음 중")
+      ? liveLabel
       : state === "cancelled"
         ? t("취소")
         : state === "unrecorded"
@@ -816,11 +893,13 @@ function RecordLine({
               : t("준비 중")
             : written
               ? (SOURCE_LABELS[meeting.sourceLabel ?? "other"] ?? t("서면 피드백"))
-              : hasRecording
-                ? t("녹음")
-                : t("메모");
+              : kept;
   const leading = !icon ? (
-    <span className="record-line-live" aria-hidden="true" />
+    <span
+      className="record-line-live"
+      data-paused={paused || undefined}
+      aria-hidden="true"
+    />
   ) : dated ? (
     <span
       className="record-line-date"
@@ -912,7 +991,7 @@ function meetingRowActions({
     },
     {
       id: "edit",
-      label: t("미팅 수정"),
+      label: t("편집"),
       icon: "edit",
       separated: true,
       onSelect: onEdit,

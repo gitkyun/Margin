@@ -11,7 +11,6 @@ import { Chip, TagGroup } from "@/components/ui/chip";
 import { GlassSurface } from "@/components/ui/glass";
 import { FormField, Input, SearchField } from "@/components/ui/input";
 import {
-  Avatar,
   DateTile,
   Kbd,
   ListRow,
@@ -20,6 +19,7 @@ import {
   Stepper,
   TextAction,
 } from "@/components/ui/patterns";
+import { Avatar } from "@/components/ui/avatar";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { koreanScore } from "@/lib/hangul-search";
 import { t } from "@/lib/i18n";
@@ -504,7 +504,7 @@ export function ListPatternPage() {
     {
       title: "비교 기준을 세 개로 줄인 이유 한 문장 쓰기",
       meta: "카톡 피드백 · 제6차 미팅",
-      due: <Badge tone="cautionary">오늘</Badge>,
+      due: <Badge tone="active">오늘</Badge>,
     },
     {
       title: "2장 표에 빠진 출처 확인하기",
@@ -570,7 +570,7 @@ export function ListPatternPage() {
         <Code>{`
 <Section title="할 일" count={3} action={<TextAction>모두 보기</TextAction>}>
   <ul className="ds-list">
-    <li><ListRow lead={<Checkbox …/>} title="…" meta="카톡 피드백" trail={<Badge tone="cautionary">오늘</Badge>} /></li>
+    <li><ListRow lead={<Checkbox …/>} title="…" meta="카톡 피드백" trail={<Badge tone="active">오늘</Badge>} /></li>
   </ul>
 </Section>`}</Code>
       </DocSection>
@@ -618,12 +618,12 @@ export function ListPatternPage() {
 
 export function StepperPatternPage() {
   const [current, setCurrent] = useState(1);
-  const labels = ["문헌 검토", "연구 설계", "자료 수집", "분석", "논문 작성"];
+  const labels = ["주제 정의", "선행연구", "연구 설계", "자료 수집과 분석", "집필", "최종 수정과 제출"];
   return (
     <DocPage
       eyebrow={t("공통 패턴")}
       title="Stepper"
-      description="연구 흐름 5단계와 미팅의 준비→미팅→기록→정리를 같은 모양으로 보여 줘요. 지난 단계는 옅은 파랑, 지금 단계는 진한 파랑과 굵은 글자예요."
+      description="연구 흐름 여섯 단계를 같은 모양으로 보여 줘요. 지난 단계는 옅은 파랑, 지금 단계는 진한 파랑과 굵은 글자예요."
     >
       <DocSection title="연구 흐름">
         <Preview backdrop="canvas" stack minHeight={200}>
@@ -671,8 +671,8 @@ export function SmallPatternsPage() {
             찾기 <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
           </span>
-          <Avatar name="김학생" />
-          <Avatar name="박교수" tone="neutral" size={40} />
+          <Avatar me name="김학생" />
+          <Avatar name="박교수" size={40} />
         </Preview>
       </DocSection>
     </DocPage>

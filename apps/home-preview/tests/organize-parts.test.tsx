@@ -165,7 +165,7 @@ describe("정리하기(IA v2 04 §5.4)", () => {
       "adopted",
     );
     // 고르기 버튼은 종류에 맞는 이름이에요(D14).
-    fireEvent.click(screen.getByText("피드백에 넣기"));
+    fireEvent.click(screen.getByText("피드백에 추가"));
     await waitFor(() => expect(mocks.action).toHaveBeenCalledTimes(1));
     const input = (mocks.action.mock.calls[0] as unknown[])[1] as {
       kind: string;
@@ -174,7 +174,7 @@ describe("정리하기(IA v2 04 §5.4)", () => {
     expect(input.kind).toBe("feedback");
     expect(input.value.sourceQuote).toBe("비교 기준");
     expect(input.value.sourceMemoRevision).toBe(3);
-    fireEvent.click(screen.getByText("계획에 넣기"));
+    fireEvent.click(screen.getByText("할 일에 추가"));
     await waitFor(() => expect(mocks.action).toHaveBeenCalledTimes(2));
     const task = (mocks.action.mock.calls[1] as unknown[])[1] as {
       kind: string;

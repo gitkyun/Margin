@@ -125,7 +125,7 @@ export function MiniRecorder({
             <button
               type="button"
               className="mini-recorder-button"
-              disabled={state === "starting"}
+              disabled={state !== "recording"}
               aria-label={
                 recorder.moments
                   ? t("지금 표시 · 표시 {count}개", { count: recorder.moments })

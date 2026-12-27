@@ -268,20 +268,6 @@
     color: var(--semantic-foreground-brand-primary);
     font-weight: 600;
   }
-  .avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: var(--radius-full);
-    background: var(--surface-muted);
-    color: var(--text-secondary);
-    display: inline-grid;
-    place-items: center;
-    font-size: var(--typography-label2-fontSize);
-    font-weight: 600;
-    flex-shrink: 0;
-    border: 1px solid var(--line);
-    letter-spacing: var(--typography-label2-letterSpacing);
-  }
   .main-shell {
     margin-left: 236px;
     min-height: 100vh;
@@ -518,6 +504,20 @@
     line-height: var(--typography-label2-lineHeight);
     letter-spacing: var(--typography-label2-letterSpacing);
   }
+  /* 창과 입력칸 안의 오류는 상자 없이 빨간 한 줄로 알려요. 칸마다 상자가 쌓이지 않아요. */
+  .field > .rms-error,
+  .schedule-option-input > .rms-error,
+  .margin-dialog-body > .rms-error,
+  .auth-panel .rms-error {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--danger);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+  }
   .form-error,
   .error-notice {
     padding: 12px 14px;
@@ -657,96 +657,12 @@
     grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
-  .home-bento {
-    display: grid;
-    grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
-    gap: 22px;
-  }
-  .home-bento > section {
-    padding: 25px 27px;
-    min-width: 0;
-  }
-  .home-next {
-    position: relative;
-    background: var(--surface);
-    overflow: hidden;
-  }
-  .home-next .section-heading {
-    margin-bottom: 28px;
-  }
-  .home-next .section-heading h2 {
-    font-size: var(--typography-label1-fontSize);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    font-weight: 600;
-  }
-  .home-next .section-heading h2 > svg {
-    color: var(--brand);
-  }
-  .home-responses .section-heading {
-    margin-bottom: 8px;
-  }
-  .home-work > .section-heading {
-    margin-bottom: 0;
-  }
   .task-date {
     font-size: var(--typography-caption1-fontSize);
     color: var(--text-secondary);
     text-align: right;
     width: 48px;
     flex-shrink: 0;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  /* 알림 목록은 대화상자 본문(DialogBody)이라 안쪽 여백은 틀이 맡습니다. 묶음 사이만 좁힙니다. */
-  .notification-content.margin-dialog-body {
-    gap: var(--spacing-8);
-  }
-  .notification-item {
-    display: flex;
-    gap: 12px;
-    padding: 22px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .notification-event {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-  }
-  .notification-event.amber {
-    color: var(--warning);
-  }
-  .notification-event.green {
-    color: var(--success-text);
-  }
-  .notification-item strong {
-    font-size: var(--typography-label1-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .notification-item p {
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    color: var(--text-secondary);
-    margin-top: 6px;
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .notification-item blockquote {
-    margin: 12px 0;
-    padding: 10px 12px;
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .notification-item small {
-    display: block;
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    margin-top: 12px;
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .pdf-viewer {
@@ -787,6 +703,9 @@
     flex-wrap: wrap;
     gap: 4px;
   }
+  .pdf-more-tools {
+    display: contents;
+  }
   .pdf-control-group {
     display: inline-flex;
     align-items: center;
@@ -823,7 +742,9 @@
     background: var(--line);
   }
   @media (max-width: 639px) {
-    .pdf-toolbar-divider {
+    /* 내려받기가 둘째 줄로 떨어지지 않게 배율 숫자를 뺍니다(− + 는 그대로). */
+    .pdf-toolbar-divider,
+    .pdf-zoom-reset {
       display: none;
     }
   }
@@ -938,8 +859,8 @@
     z-index: calc(var(--z-raised) + 2);
     display: inline-flex;
     align-items: center;
-    gap: var(--spacing-2);
-    padding: var(--spacing-4);
+    gap: var(--spacing-14);
+    padding: var(--spacing-6) var(--spacing-12);
     border: 1px solid var(--line);
     border-radius: var(--radius-8);
     background: var(--surface-raised);
@@ -1061,16 +982,100 @@
     gap: 20px;
     padding: 18px 0;
   }
-  .skeleton-nav {
-    display: grid;
-    gap: 10px;
-    margin-top: 28px;
+  /* 처음 불러오는 홈: 위 막대 48, 바깥 12, 옆 창 304, 아이콘 줄 60은 실제 틀(shell.css)과 같은 값입니다. */
+  .home-loading {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--canvas);
   }
-  .home-skeleton .page-header > .page-heading,
-  .home-skeleton .home-bento > section {
+  .home-loading-top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-20);
+    height: calc(48px * var(--ui-scale));
+    padding-inline: var(--spacing-24);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .home-loading-top > :last-child {
+    margin-inline-start: auto;
+  }
+  .home-loading-body {
+    display: flex;
+    flex: 1;
+    gap: var(--spacing-12);
+    padding: var(--spacing-12) 0 var(--spacing-12) var(--spacing-12);
+  }
+  .home-loading-card,
+  .home-loading-panel {
+    border-radius: var(--radius-16);
+    background: var(--surface);
+  }
+  .home-loading-main {
     display: grid;
-    gap: 14px;
+    flex: 1;
     align-content: start;
+    gap: var(--spacing-16);
+    width: 100%;
+    max-width: calc(var(--home-max-width) + var(--spacing-40));
+    min-width: 0;
+    margin-inline: auto;
+    padding: calc(var(--spacing-24) + var(--spacing-4)) var(--spacing-20);
+  }
+  .home-loading-main > :first-child {
+    margin-bottom: var(--spacing-40);
+  }
+  .home-loading-card {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-20);
+    min-height: calc(200px * var(--ui-scale));
+    padding: var(--spacing-24);
+  }
+  .home-loading-card[data-large] {
+    min-height: calc(428px * var(--ui-scale));
+  }
+  .home-loading-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-16);
+  }
+  .home-loading-panel {
+    flex: none;
+    width: calc(304px * var(--ui-scale));
+    padding: var(--spacing-20);
+  }
+  .home-loading-rail {
+    display: grid;
+    flex: none;
+    align-content: start;
+    justify-items: center;
+    /* 실제 아이콘 줄과 같은 자리: 옆 창에 바로 붙고, 첫 도구의 아이콘 칸에서 시작해 62px마다 놓입니다. */
+    gap: calc(34px * var(--ui-scale));
+    width: calc(60px * var(--ui-scale));
+    margin-inline-start: calc(-1 * var(--spacing-12));
+    padding-top: calc(58px * var(--ui-scale));
+  }
+  @media (max-width: 1199px) {
+    .home-loading-panel {
+      display: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .home-loading-body {
+      padding: 0;
+    }
+    .home-loading-main {
+      padding: var(--spacing-24) var(--spacing-16);
+    }
+    .home-loading-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .home-loading-rail {
+      display: none;
+    }
   }
   .initial-loading {
     max-width: 950px;
@@ -1092,49 +1097,20 @@
   }
   .research-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
+    gap: var(--spacing-16);
   }
-  .research-card {
-    padding: 26px;
-    transition: border-color var(--motion-duration-micro);
-  }
-  .research-card:hover {
-    border-color: var(--hover-line);
-  }
-  .research-card h2 {
-    font-size: var(--typography-headline1-fontSize);
-    font-weight: 600;
-    letter-spacing: var(--typography-headline1-letterSpacing);
-  }
-  .research-card p {
-    font-size: var(--typography-body2-fontSize);
-    color: var(--text-secondary);
-    line-height: var(--typography-body2-lineHeight);
-    margin: 10px 0 28px;
-    min-height: calc(46px * var(--ui-scale));
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .research-card .meta {
-    font-size: var(--typography-caption1-fontSize);
-    justify-content: space-between;
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-  .connection-error,
   .not-found {
     max-width: calc(600px * var(--ui-scale));
     margin: 110px auto;
     text-align: center;
     padding: 24px;
   }
-  .connection-error h1,
   .not-found h1 {
     font-size: var(--typography-title3-fontSize);
     font-weight: 700;
     margin: 25px 0 20px;
     letter-spacing: var(--typography-title3-letterSpacing);
   }
-  .connection-error > p,
   .not-found > p {
     color: var(--text-secondary);
     font-size: var(--typography-body2-fontSize);
@@ -1142,28 +1118,12 @@
     margin-bottom: 25px;
     letter-spacing: var(--typography-body2-letterSpacing);
   }
-  .connection-error .error-notice {
-    text-align: left;
-    margin-bottom: 20px;
-  }
-  @media (min-width: 1600px) {
-    .home-bento {
-      grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
-    }
-  }
   @media (max-width: 1199px) {
     .topbar {
       padding: 0 26px;
     }
     .preview-banner {
       padding: 8px 26px;
-    }
-    .home-bento {
-      grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
-      gap: 18px;
-    }
-    .home-bento > section {
-      padding: 23px;
     }
     .research-grid {
       grid-template-columns: 1fr 1fr;
@@ -1180,24 +1140,6 @@
     }
     .today {
       display: none;
-    }
-    .home-bento {
-      grid-template-columns: 1fr;
-    }
-    .home-next {
-      order: 0;
-    }
-    .home-responses {
-      order: 1;
-    }
-    .home-work {
-      order: 2;
-    }
-    .home-preparation {
-      order: 3;
-    }
-    .home-bento > section {
-      padding: 24px;
     }
   }
   @media (max-width: 767px) {
@@ -1244,15 +1186,6 @@
       width: 16px;
       height: 16px;
     }
-    .home-bento {
-      gap: 16px;
-    }
-    .home-bento > section {
-      padding: 22px;
-    }
-    .home-next .section-heading {
-      margin-bottom: 23px;
-    }
     .section-heading h2 {
       font-size: var(--typography-headline2-fontSize);
       letter-spacing: var(--typography-headline2-letterSpacing);
@@ -1265,9 +1198,6 @@
     .research-grid {
       grid-template-columns: 1fr;
       gap: 16px;
-    }
-    .research-card {
-      padding: 23px;
     }
     .form-grid {
       grid-template-columns: 1fr;
@@ -1368,64 +1298,6 @@
   }
 
   /* Shared request entry stays separate from the student's private research. */
-  .notification-event.blue {
-    background: var(--brand-soft);
-    color: var(--brand);
-  }
-  .shared-review-section {
-    margin-bottom: 28px;
-  }
-  .shared-review-section > h2 {
-    margin-bottom: 16px;
-    font-size: var(--typography-heading2-fontSize);
-    letter-spacing: var(--typography-heading2-letterSpacing);
-  }
-  .shared-review-list {
-    display: grid;
-    gap: 12px;
-  }
-  .shared-review-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px;
-  }
-  .shared-review-row:hover {
-    border-color: var(--hover-line);
-  }
-  .shared-review-row > svg {
-    flex-shrink: 0;
-    color: var(--brand);
-  }
-  .shared-review-row > div {
-    min-width: 0;
-    flex: 1;
-  }
-  .shared-review-row strong {
-    display: block;
-    overflow-wrap: anywhere;
-    font-size: var(--typography-body1-fontSize);
-    letter-spacing: var(--typography-body1-letterSpacing);
-  }
-  .shared-review-row div > span {
-    display: block;
-    margin-top: 6px;
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    letter-spacing: var(--typography-label2-letterSpacing);
-  }
-  @media (max-width: 767px) {
-    .shared-review-row {
-      padding: 16px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .shared-review-row > div {
-      flex-basis: calc(100% - 60px);
-    }
-  }
-
   /* The mobile menu uses the same focus trap and Escape behavior as other sheets. */
   .rms-mobile-sheet {
     position: fixed;
@@ -1476,7 +1348,7 @@
       box-shadow var(--motion-duration-micro) ease;
   }
   .language-segments button[aria-pressed="true"] {
-    background: var(--surface);
+    background: var(--segment-selected-fill);
     color: var(--text);
     box-shadow: var(--semantic-elevation-shadow-normal-xsmall);
   }
@@ -1677,8 +1549,8 @@
     padding: var(--spacing-2) var(--spacing-4) var(--spacing-2)
       var(--spacing-10);
     border-radius: var(--radius-full);
-    background: var(--brand-soft);
-    color: var(--brand);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text);
     font-size: var(--typography-label2-fontSize);
     overflow-wrap: anywhere;
     animation: text-swap-in var(--motion-duration-enter)
@@ -1833,8 +1705,8 @@
   }
   input::placeholder,
   textarea::placeholder {
-    color: var(--text-secondary);
-    opacity: 0.78;
+    color: var(--text-tertiary);
+    opacity: 1;
   }
 }
 

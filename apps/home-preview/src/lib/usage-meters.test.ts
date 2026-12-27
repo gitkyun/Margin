@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { WorkspaceData } from "./domain";
 import {
-  STORAGE_TICK_BYTES,
   formatBytes,
   monthlyAIUsage,
   seoulMonthKey,
-  storageScale,
+  storageByKind,
   storageUsage,
 } from "./usage-meters";
 
@@ -49,34 +48,44 @@ describe("storage usage", () => {
     storagePath = id,
   ) => ({ id, researchId, size, storagePath }) as never;
   it("adds real file sizes in my researches once per storage path", () => {
-    const usage = storageUsage(
+    const data = {
+      researches: [
+        { id: "mine", ownerId: "u1" },
+        { id: "shared", ownerId: "u2" },
+      ] as WorkspaceData["researches"],
+      versions: [
+        file("v1", "mine", 1000),
+        file("v2", "mine", 500, "v1"),
+        file("v3", "shared", 9999),
+      ],
+      recordings: [file("rec", "mine", 2000), file("bad", "mine", Number.NaN)],
+      attachments: [file("att", "mine", 0)],
+    };
+    expect(storageUsage(data, "u1")).toEqual({ bytes: 3000, files: 2 });
+    expect(storageByKind(data, "u1")).toEqual([
+      { kind: "material", bytes: 1000, files: 1 },
+      { kind: "recording", bytes: 2000, files: 1 },
+      { kind: "attachment", bytes: 0, files: 0 },
+    ]);
+  });
+
+  it("counts a file shared by two kinds only once", () => {
+    const usage = storageByKind(
       {
         researches: [
           { id: "mine", ownerId: "u1" },
-          { id: "shared", ownerId: "u2" },
         ] as WorkspaceData["researches"],
-        versions: [
-          file("v1", "mine", 1000),
-          file("v2", "mine", 500, "v1"),
-          file("v3", "shared", 9999),
-        ],
-        recordings: [
-          file("rec", "mine", 2000),
-          file("bad", "mine", Number.NaN),
-        ],
-        attachments: [file("att", "mine", 0)],
+        versions: [file("v1", "mine", 700, "same")],
+        recordings: [file("rec", "mine", 700, "same")],
+        attachments: [],
       },
       "u1",
     );
-    expect(usage).toEqual({ bytes: 3000, files: 2 });
+    expect(usage.map((kind) => kind.bytes)).toEqual([700, 0, 0]);
   });
 
-  it("draws 500MB ticks up to the first tick above the usage", () => {
-    expect(storageScale(0).ticks).toEqual([STORAGE_TICK_BYTES]);
-    expect(storageScale(STORAGE_TICK_BYTES + 1).max).toBe(
-      STORAGE_TICK_BYTES * 2,
-    );
-    expect(formatBytes(STORAGE_TICK_BYTES)).toBe("500 MB");
+  it("writes sizes in readable units", () => {
+    expect(formatBytes(524_288_000)).toBe("500 MB");
     expect(formatBytes(1536)).toBe("1.5 KB");
     expect(formatBytes(12)).toBe("12 B");
   });

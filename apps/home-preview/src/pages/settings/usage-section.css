@@ -1,0 +1,95 @@
+@layer margin {
+  /* 사용 기록은 다른 줄과 같은 높이의 펼침 줄입니다. */
+  .usage-history {
+    margin-top: var(--spacing-16);
+    border-top: 1px solid var(--line);
+  }
+  .usage-history > .disclosure-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: calc(56px * var(--ui-scale));
+    font-size: var(--typography-body2-fontSize);
+    line-height: var(--typography-body2-lineHeight);
+    letter-spacing: var(--typography-body2-letterSpacing);
+    font-weight: 500;
+  }
+  .usage-runs {
+    margin-top: var(--spacing-4);
+    font-variant-numeric: tabular-nums;
+  }
+  .storage-usage {
+    padding-top: var(--spacing-8);
+  }
+  .storage-usage-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    margin: 0;
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    font-variant-numeric: tabular-nums;
+  }
+  .storage-usage-head > strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .storage-usage-head > span {
+    color: var(--text-secondary);
+  }
+  /* 막대 전체가 지금 쓴 용량이고, 칸의 길이가 종류별 비율입니다. 색은 브랜드 한 가지의 진하기로만 나눕니다. */
+  .storage-usage-bar {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+    margin-top: var(--spacing-12);
+    border-radius: var(--radius-full);
+    background: var(--surface-muted);
+    overflow: hidden;
+  }
+  .storage-usage-bar > i {
+    flex: 1 1 0;
+    background: var(--_kind);
+  }
+  .storage-usage [data-kind="material"] {
+    --_kind: var(--brand);
+  }
+  .storage-usage [data-kind="recording"] {
+    --_kind: color-mix(in srgb, var(--brand) 56%, var(--surface));
+  }
+  .storage-usage [data-kind="attachment"] {
+    --_kind: color-mix(in srgb, var(--brand) 28%, var(--surface));
+  }
+  .storage-usage-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-6) var(--spacing-20);
+    margin: var(--spacing-10) 0 0;
+    padding: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    font-variant-numeric: tabular-nums;
+    list-style: none;
+  }
+  .storage-usage-kinds > li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+  .storage-usage-kinds > li::before {
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--_kind);
+    content: "";
+  }
+  .storage-usage-kinds strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+}

@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n";
 import { diffWords } from "diff";
+import "./word-diff.css";
 
 /** 두 글을 낱말 단위로 비교해 지운 곳과 더한 곳을 표시해요. */
 export function WordDiff({ before, after }: { before: string; after: string }) {

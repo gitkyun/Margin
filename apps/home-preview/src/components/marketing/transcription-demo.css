@@ -38,6 +38,7 @@
     max-width: 12ch;
     color: var(--text);
     font-size: clamp(var(--typography-title2-fontSize), 3.9vw, var(--typography-display2-fontSize));
+    font-weight: 600;
     line-height: 1.24;
     letter-spacing: var(--typography-title2-letterSpacing);
     word-break: keep-all;

@@ -32,68 +32,47 @@
     overflow-y: auto;
     scroll-behavior: smooth;
   }
-  /* 첫 화면은 남은 높이의 가운데에, 넘치면 위에서부터 보이게(safe). */
+  /*
+   * 첫 화면(D-DS-17 시안 A, 2026-12-24 사용자 지시로 다시 맞춤).
+   * 캐릭터·인사·한 줄 안내는 남는 자리 가운데에 모으고, 제안은 글만 입력창 바로 위에 둡니다.
+   * 제안 글은 입력창 안의 기록·질문·＋와 같은 시작선에 섭니다(안쪽 여백 12).
+   */
   .chat-scroll:has(> .assistant-welcome) {
-    justify-content: safe center;
+    gap: 0;
+    padding-block: 0;
   }
   .assistant-welcome {
     display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  .assistant-hero {
+    display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    padding-block: var(--spacing-24);
     text-align: center;
   }
-  .assistant-welcome h2 {
-    margin: var(--spacing-20) 0 var(--spacing-8);
+  .assistant-hero h2 {
+    margin: var(--spacing-16) 0 var(--spacing-4);
     color: var(--text);
-    font-size: var(--typography-title3-fontSize);
+    font-size: var(--typography-heading2-fontSize);
+    line-height: var(--typography-heading2-lineHeight);
+    letter-spacing: var(--typography-heading2-letterSpacing);
     font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.35;
+    text-wrap: balance;
+    word-break: var(--text-word-break, keep-all);
+    overflow-wrap: anywhere;
   }
-  .assistant-welcome p {
-    max-width: 34em;
+  .assistant-hero p {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    line-height: 1.6;
-    word-break: var(--text-word-break, keep-all);
-  }
-  /* 예시 질문: 한 줄짜리 알약 버튼. 줄이 넘어가지 않게 내용 너비로 둡니다. */
-  .assistant-prompts {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--spacing-8);
-    width: 100%;
-    margin-top: var(--spacing-24);
-  }
-  .assistant-prompts button {
-    min-width: 0;
-    max-width: 100%;
-    min-height: 36px;
-    padding: 0 var(--spacing-14);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-full);
-    background: var(--surface);
-    color: var(--text-secondary);
-    cursor: pointer;
     font-size: var(--typography-label1-fontSize);
     line-height: var(--typography-label1-lineHeight);
     letter-spacing: var(--typography-label1-letterSpacing);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .assistant-prompts button svg {
-    flex-shrink: 0;
-    color: var(--semantic-foreground-brand-primary);
-  }
-  .assistant-prompts button:hover {
-    border-color: var(--hover-line);
-    background: var(--hover-fill);
-  }
-  .assistant-prompts button:active {
-    transform: scale(0.98);
+    word-break: var(--text-word-break, keep-all);
   }
 
   /* 답 아래 [할 일 추가]로 펼친 제안 줄(06 §2.4) */
@@ -580,14 +559,6 @@
     outline: 2px solid var(--brand);
     outline-offset: 1px;
   }
-  .composer-actions > .composer-chip,
-  .composer-actions > .ai-model-controls {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-  .composer-actions > .ai-model-controls {
-    flex-wrap: nowrap;
-  }
   /* 손가락으로 누르는 화면에서는 누르는 면을 44px로 키워요. */
   @media (pointer: coarse) {
     .composer-attach,
@@ -611,64 +582,6 @@
   }
 
   /* 자료 선택 */
-  .source-picker {
-    display: grid;
-    /* In a height-capped scroll list, auto rows shrink to min-height and the
-     secondary label spills over the row border. Size rows to their content. */
-    grid-auto-rows: max-content;
-    gap: 6px;
-    max-height: min(60dvh, 520px);
-    overflow-y: auto;
-  }
-  .source-picker > button:not([data-slot="button"]) > span {
-    flex: 1;
-  }
-  .source-picker > [data-slot="button"] {
-    justify-content: center;
-    margin-bottom: 6px;
-  }
-  .source-picker h3 {
-    margin: 14px 0 4px;
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    font-weight: 600;
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .source-picker > button:not([data-slot="button"]) {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    min-height: 48px;
-    padding: 11px 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-12);
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--typography-label1-fontSize);
-    text-align: left;
-    transition:
-      border-color var(--motion-duration-micro) ease-out,
-      background-color var(--motion-duration-micro) ease-out;
-    letter-spacing: var(--typography-label1-letterSpacing);
-  }
-  .source-picker > button:not([data-slot="button"]) svg {
-    flex-shrink: 0;
-    margin-top: 2px;
-    color: var(--text-secondary);
-  }
-  .source-picker > button:not([data-slot="button"]):hover {
-    border-color: var(--hover-line);
-    background: var(--hover-fill);
-  }
-  .source-picker small {
-    display: block;
-    margin-top: 3px;
-    font-size: var(--typography-caption1-fontSize);
-    color: var(--text-secondary);
-    letter-spacing: var(--typography-caption1-letterSpacing);
-  }
-
   /* 작업 오버뷰 */
   .candidate-overview-row {
     display: flex;
@@ -703,6 +616,22 @@
   }
   .candidate-overview-row .button-row {
     flex-shrink: 0;
+  }
+  .candidate-overview-kind {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin-bottom: var(--spacing-8);
+  }
+  /* 음성 입력: 말하지 않고도 오른쪽 위에서 바로 닫습니다. */
+  .assistant-voice {
+    position: relative;
+  }
+  .assistant-voice-close {
+    position: absolute;
+    top: var(--spacing-8);
+    right: var(--spacing-8);
+    z-index: var(--z-raised);
   }
   .experience-panel p.candidate-assumption {
     margin-top: 8px;
@@ -755,28 +684,6 @@
   @media (max-width: 767px) {
     .chat-scroll {
       padding: var(--spacing-16) 0;
-    }
-    .assistant-welcome h2 {
-      margin-top: var(--spacing-14);
-      font-size: var(--typography-heading1-fontSize);
-    }
-    .assistant-welcome p {
-      font-size: var(--typography-body2-fontSize);
-      letter-spacing: var(--typography-body2-letterSpacing);
-      line-height: var(--typography-body2-lineHeight);
-    }
-    /* 휴대폰: 예시 질문은 가로로 넘겨 보는 한 줄로 높이를 아낍니다. */
-    .assistant-prompts {
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      margin-inline: calc(var(--spacing-16) * -1);
-      padding-inline: var(--spacing-16);
-      width: auto;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .assistant-prompts button {
-      flex: none;
     }
     .candidate-overview-row {
       flex-direction: column;
@@ -990,6 +897,7 @@
   }
   /* 상위 말풍선이 pre-wrap을 물려주므로 서식 요소 사이의 줄바꿈 글자가 빈 줄이 되지 않게 되돌려요. */
   .ai-markdown {
+    line-height: var(--typography-body2Reading-lineHeight);
     overflow-wrap: anywhere;
     white-space: normal;
   }
@@ -1002,12 +910,12 @@
     margin: 0;
   }
   .ai-markdown > * + * {
-    margin-top: var(--spacing-8);
+    margin-top: var(--spacing-12);
   }
   /* 전역 리셋이 list-style을 없애므로 답변 안 목록의 점·번호를 되살려요. */
   .ai-markdown ul,
   .ai-markdown ol {
-    padding-inline-start: var(--spacing-24);
+    padding-inline-start: var(--spacing-20);
     list-style-position: outside;
   }
   .ai-markdown ul {
@@ -1125,11 +1033,6 @@
   }
   /* 좁은 화면: 모델·깊이 칩을 아래 줄로 내리고 마이크·보내기는 첫 줄 오른쪽에 둬요. */
   @media (max-width: 767px) {
-    .composer-actions > .ai-model-controls {
-      order: 1;
-      flex: 1 1 100%;
-      margin-right: 0;
-    }
     .composer-actions > button[aria-pressed],
     .composer-actions > button[type="submit"],
     .composer-actions > button[aria-label="실행 중단"] {
@@ -1986,80 +1889,10 @@
   .assistant-composer-wrap textarea {
     resize: none;
   }
-  /* 입력 칸 틀(시안 A): Kokonut 원본의 ring 그림자가 계산 단계에서 none이 되어, 밝게에서 흰 칸이 흰 옆 창에 묻혔습니다.
-     그림자 대신 1px 선을 직접 그립니다. 초점이 들어오면 다른 선택 상자와 같은 파란 선으로 바꿔 어디에 쓰는지 보이게 합니다. */
-  .assistant-composer-wrap div:has(> textarea) {
-    border: 1px solid var(--line);
-  }
-  .assistant-composer-wrap div:has(> textarea:focus-visible) {
-    border-color: var(--selected-line);
-    outline: 1px solid var(--focus-ring);
-    outline-offset: 0;
-  }
   .assistant-composer-wrap textarea::placeholder {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .composer-usage-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: nowrap;
-    gap: var(--spacing-8);
-    padding: var(--spacing-10) var(--spacing-4) 0;
-    color: var(--text-tertiary);
-    font-size: var(--typography-caption1-fontSize);
-    line-height: var(--typography-caption1-lineHeight);
-  }
-  /* 좁은 칸(사이드 창 304·휴대폰 360)에서는 자르지 않고 줄을 바꿔요. 다 썼을 때의 초기화 시각이 잘리면 안 돼요. */
-  .composer-usage-footer > span {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    flex: 1 1 auto;
-    min-width: 0;
-    column-gap: var(--spacing-8);
-    row-gap: var(--spacing-2);
-  }
-  /* 이번 달 남은 비율(D-PRD-29): 80% 넘게 쓰면 진한 글자로. 빨강·주황은 쓰지 않아요(D-DS-20). */
-  .composer-usage-month {
-    min-width: 0;
-  }
-  .composer-usage-month[data-tone="caution"],
-  .composer-usage-month[data-tone="full"] {
-    color: var(--text);
-    font-weight: 600;
-  }
-  .composer-request-usage {
-    flex: none;
-    white-space: nowrap;
-  }
-  /* 사용량 80% 넘을 때 글자 앞의 작은 마진이(확인 표정). 움직이지 않는 한 장(animate=false)이에요. */
-  .composer-usage-mascot {
-    display: inline-block;
-    margin-right: var(--spacing-4);
-    vertical-align: middle;
-  }
-  .composer-usage-footer button {
-    flex: none;
-    padding: 0;
-    color: var(--text-secondary);
-    background: transparent;
-    border: 0;
-    white-space: nowrap;
-  }
-  .composer-usage-footer button:hover {
-    color: var(--text);
-  }
-  .assistant-welcome {
-    gap: 4px;
-    padding: 16px 0 32px;
-  }
-  .assistant-prompts {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
   }
 }
 
@@ -2129,41 +1962,6 @@
 }
 
 @layer margin {
-  .assistant-linked-sources {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--spacing-4) var(--spacing-8);
-    padding: var(--spacing-8) 0 0;
-    color: var(--text-tertiary);
-    overflow-wrap: anywhere;
-    font-size: var(--typography-caption1-fontSize);
-  }
-  .assistant-linked-sources button {
-    min-width: 0;
-    max-width: 100%;
-    min-height: var(--spacing-32);
-    padding-inline: var(--spacing-8);
-    border-radius: var(--radius-8);
-    color: var(--text-secondary);
-    background: transparent;
-    border: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-align: start;
-  }
-  .assistant-linked-sources button:is(:hover, :focus-visible):enabled {
-    background: var(--hover-fill);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  .assistant-linked-sources button:disabled {
-    opacity: 0.5;
-  }
-}
-
-@layer margin {
   /* 스크롤과 세로 배치는 대화상자 틀의 DialogBody가 맡습니다. */
   .margin-dialog-body.assistant-source-snapshot-list {
     gap: var(--spacing-16);
@@ -2201,176 +1999,5 @@
   .assistant-view-back {
     align-self: flex-start;
     margin-bottom: var(--spacing-8);
-  }
-}
-
-/* 12-02 재설계: 첫 화면(옆 창) — 왼쪽 정렬 인사 + 목록형 예시 질문(Montage ListCell 규격) */
-@layer margin {
-  .chat-scroll:has(> .assistant-welcome) {
-    justify-content: safe flex-end;
-  }
-  .assistant-welcome {
-    align-items: stretch;
-    gap: 0;
-    padding: var(--spacing-24) var(--spacing-4) var(--spacing-16);
-    text-align: start;
-  }
-  .assistant-welcome h2 {
-    margin: var(--spacing-16) 0 var(--spacing-4);
-    font-size: var(--typography-heading2-fontSize, var(--typography-title3-fontSize));
-    line-height: var(--typography-heading2-lineHeight, 1.35);
-    letter-spacing: var(--typography-heading2-letterSpacing, -0.02em);
-  }
-  .assistant-welcome p {
-    max-width: none;
-    color: var(--text-tertiary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-  }
-  .assistant-prompts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-content: stretch;
-    gap: 0;
-    margin-top: var(--spacing-20);
-    border-top: 1px solid var(--line);
-  }
-  .assistant-prompts button {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-10);
-    min-height: 48px;
-    padding: 0 var(--spacing-8);
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-    background: transparent;
-    color: var(--text);
-    text-align: start;
-    white-space: normal;
-    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
-  }
-  .assistant-prompts button > span {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .assistant-prompts button > svg:last-child {
-    color: var(--text-tertiary);
-    opacity: 0;
-    transition: opacity var(--motion-duration-micro) var(--motion-ease-standard);
-  }
-  .assistant-prompts button:hover,
-  .assistant-prompts button:focus-visible {
-    border-color: var(--line);
-    background: var(--hover-fill);
-  }
-  .assistant-prompts button:hover > svg:last-child,
-  .assistant-prompts button:focus-visible > svg:last-child {
-    opacity: 1;
-  }
-  .assistant-prompts button:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: -2px;
-  }
-  .assistant-prompts button:active {
-    transform: none;
-  }
-}
-
-/* 12-03 토스증권 옆 창 구성: 위에서부터 한 줄 안내 → 섹션 머리 → 목록 행(52px, 모서리 10 틴트). */
-@layer margin {
-  .chat-scroll:has(> .assistant-welcome) {
-    justify-content: flex-start;
-  }
-  .assistant-welcome {
-    padding: var(--spacing-8) 0 var(--spacing-16);
-  }
-  .assistant-welcome .assistant-welcome-note {
-    margin: 0 var(--spacing-8);
-    color: var(--text-secondary);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-  }
-  .assistant-welcome .assistant-welcome-label {
-    margin: var(--spacing-20) var(--spacing-8) var(--spacing-4);
-    color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-    line-height: var(--typography-label2-lineHeight);
-    font-weight: 600;
-    letter-spacing: normal;
-  }
-  .assistant-prompts {
-    margin-top: 0;
-    border-top: 0;
-  }
-  .assistant-prompts button {
-    gap: var(--spacing-12);
-    min-height: 52px;
-    padding: var(--spacing-8);
-    border-bottom: 0;
-    border-radius: var(--radius-8);
-    font-weight: 500;
-  }
-  .assistant-prompts button:hover,
-  .assistant-prompts button:focus-visible {
-    background: var(--hover-fill);
-  }
-  /* 앞 칸 아이콘은 무채색: 색은 상태에만 씁니다(12-03 아이콘 규칙). */
-  .assistant-prompts button > .assistant-prompt-icon svg {
-    color: inherit;
-  }
-  .assistant-prompts button > .assistant-prompt-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-8);
-    background: var(--surface-muted);
-    color: var(--text-secondary);
-  }
-  .assistant-prompts button > svg:last-child {
-    opacity: 1;
-    color: var(--text-tertiary);
-  }
-}
-
-/* 12-14 시안 A(D-DS-17): 도우미 첫 화면 — 가운데 물음표 마스코트 · 인사 · 한 줄 안내,
-   그 아래 예시 질문은 앞 아이콘 칸 없이 글자와 › 만 있는 행입니다. */
-@layer margin {
-  .assistant-welcome {
-    padding: var(--spacing-32) 0 var(--spacing-16);
-  }
-  .assistant-welcome .assistant-welcome-mascot {
-    align-self: center;
-  }
-  .assistant-welcome .assistant-welcome-title {
-    margin: var(--spacing-16) var(--spacing-8) var(--spacing-6);
-    color: var(--text);
-    font-size: var(--typography-headline2-fontSize);
-    line-height: var(--typography-headline2-lineHeight);
-    letter-spacing: var(--typography-headline2-letterSpacing);
-    font-weight: 700;
-    text-align: center;
-  }
-  .assistant-welcome .assistant-welcome-note {
-    color: var(--text-secondary);
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1-lineHeight);
-    letter-spacing: var(--typography-label1-letterSpacing);
-    text-align: center;
-  }
-  .assistant-welcome .assistant-prompts {
-    margin-top: var(--spacing-24);
-  }
-  .assistant-prompts button {
-    min-height: 48px;
-    padding: var(--spacing-8) var(--spacing-12);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
   }
 }

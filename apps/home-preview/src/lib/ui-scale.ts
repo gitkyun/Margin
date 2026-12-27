@@ -8,6 +8,8 @@
  *   사용자가 키운 글자가 도로 작아집니다. 그래서 확대한 만큼을 따로 기억해 두고 창 크기를 계산할 때 되돌립니다.
  */
 
+import { useSyncExternalStore } from "react";
+
 export const SCALE_BASE_WIDTH = 1536;
 export const SCALE_BASE_HEIGHT = 864;
 export const SCALE_MAX = 2.5;
@@ -76,6 +78,16 @@ export function currentUiScale(): number {
   return (
     Number(document.documentElement.style.getPropertyValue("--ui-scale")) || 1
   );
+}
+
+function subscribeResize(notify: () => void) {
+  window.addEventListener("resize", notify);
+  return () => window.removeEventListener("resize", notify);
+}
+
+/** 지금 배율. 창 크기가 바뀌면 다시 그립니다(배율은 화면을 그리기 전에 먼저 적용됩니다). */
+export function useUiScale(): number {
+  return useSyncExternalStore(subscribeResize, currentUiScale);
 }
 
 function currentViewport(): ScaleViewport {

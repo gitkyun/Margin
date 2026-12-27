@@ -17,8 +17,8 @@ import {
   Section,
   Stepper,
   TextAction,
-  Avatar,
 } from "@/components/ui/patterns";
+import { Avatar } from "@/components/ui/avatar";
 import { BrandMark, BrandWordmark } from "@/components/brand/Brand";
 import { Asset, AssetAccCheck, AssetAccDot } from "@/components/ui/asset";
 import { Icon } from "@/components/icons";
@@ -26,7 +26,7 @@ import { MockShell, PanelHead } from "./shell";
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const MEETING_DATE = new Date(2026, 10, 28);
-const FLOW = ["문헌 검토", "연구 설계", "자료 수집", "분석", "논문 작성"];
+const FLOW = ["주제 정의", "선행연구", "연구 설계", "자료 수집과 분석", "집필", "최종 수정과 제출"];
 
 function useChecks(initial: boolean[]) {
   const [checks, setChecks] = useState(initial);
@@ -88,7 +88,7 @@ export function HomeMock() {
     ["6-3", "왜 이 세 기준인지 한 문장으로 설명할 수 있어야 해요.", false],
   ];
   const taskRows: [string, string, ReactNode][] = [
-    ["비교 기준을 세 개로 줄인 이유 한 문장 쓰기", "카톡 피드백 · 6-3", <Badge key="a" tone="cautionary">오늘</Badge>],
+    ["비교 기준을 세 개로 줄인 이유 한 문장 쓰기", "카톡 피드백 · 6-3", <Badge key="a" tone="active">오늘</Badge>],
     ["2장 표에 빠진 출처 확인하기", "한글 파일 · 표 2-1", "미팅 전"],
     ["참여자 모집 문구 초안 쓰기", "제6차 미팅", "11월 30일"],
   ];
@@ -198,12 +198,12 @@ export function HomeMock() {
                   href="#"
                   lead={<Asset icon="file" shape="square" size="md" acc={<AssetAccDot tone="brand" />} accPosition="top-right" />}
                   title="2장 이론적 배경 초안"
-                  meta="11월 24일 보냄 · 박교수님이 읽음"
+                  meta="11월 24일 보냄 · 박교수님"
                   trail={<Badge tone="active" dot>답장 1</Badge>}
                 />
               </li>
               <li>
-                <ListRow as="a" href="#" lead={<Asset icon="file" shape="square" size="md" />} title="인터뷰 질문지 v2" meta="11월 20일 보냄" trail="읽음" />
+                <ListRow as="a" href="#" lead={<Asset icon="file" shape="square" size="md" />} title="인터뷰 질문지 v2" meta="11월 20일 보냄" trail="기다리는 중" />
               </li>
               <li>
                 <ListRow as="a" href="#" lead={<Asset icon="file" shape="square" size="md" acc={<AssetAccCheck />} />} title="연구계획서 심사 자료" meta="11월 12일 보냄" trail={<Badge tone="positive">확인함</Badge>} />
@@ -262,8 +262,8 @@ export function MeetingMock() {
               <Icon name="calendar" size={16} />
               11월 28일 토요일 오후 2시 · 연구실 302호
               <span className="mk-people">
-                <Avatar name="박교수" size={24} tone="neutral" />
-                <Avatar name="김학생" size={24} />
+                <Avatar name="박교수" size={24} />
+                <Avatar me name="김학생" size={24} />
               </span>
             </p>
           </div>
@@ -274,8 +274,7 @@ export function MeetingMock() {
           onSelect={() => {}}
           steps={[
             { key: "prep", label: "준비", state: "done" },
-            { key: "meet", label: "미팅", state: "current" },
-            { key: "record", label: "기록", state: "upcoming" },
+            { key: "record", label: "기록", state: "current" },
             { key: "wrap", label: "정리", state: "upcoming" },
           ]}
         />
@@ -525,7 +524,7 @@ export function SendMock() {
               <div>
                 <h2>교수님께 보내기</h2>
                 <p>
-                  받는 사람 <Avatar name="박교수" size={24} tone="neutral" /> 박교수님 · 지도교수
+                  받는 사람 <Avatar name="박교수" size={24} /> 박교수님 · 지도교수
                 </p>
               </div>
               <Button variant="glass" size="icon-sm" aria-label="닫기">
@@ -577,8 +576,8 @@ export function SendMock() {
               </Button>
               <span style={{ flex: 1 }} />
               <Button variant="outline">취소</Button>
-              <ActionButton icon="send" onAction={() => wait(1200)} pendingLabel="보내는 중" doneLabel="보냈어요">
-                메일로 보내기
+              <ActionButton icon="send" onAction={() => wait(1200)} pendingLabel="링크 만드는 중" doneLabel="링크를 만들었어요">
+                검토 링크 만들기
               </ActionButton>
             </footer>
           </GlassSurface>
@@ -601,10 +600,10 @@ export function ProfessorMock() {
           <BrandWordmark />
         </span>
         <span className="mk-prof-from">
-          <Avatar name="김학생" size={24} />
+          <Avatar me name="김학생" size={24} />
           김학생이 보낸 원고 · 11월 26일
         </span>
-        <span className="mk-prof-note">가입하지 않아도 읽고 답할 수 있어요</span>
+        <span className="mk-prof-note">로그인하면 바로 읽고 답할 수 있어요</span>
       </header>
       <main className="mk-prof-main">
         <p className="mk-overline">대학원생 연구 기록 경험 · 제7차 논문 지도 전</p>
@@ -618,7 +617,7 @@ export function ProfessorMock() {
                 <p>비교 기준이 너무 많아요. 셋으로 줄여 보세요.</p>
                 <small>→ 2.3에서 방법·참여 맥락·자료의 세부 수준 셋으로 줄였어요.</small>
               </div>
-              <Badge tone="positive">반영</Badge>
+              <Badge>반영</Badge>
             </li>
             <li data-done>
               <span className="mk-no">6-2</span>
@@ -626,7 +625,7 @@ export function ProfessorMock() {
                 <p>표 2-1에 출처를 다 달아 주세요.</p>
                 <small>→ 12개 행에 출처를 달았어요.</small>
               </div>
-              <Badge tone="positive">반영</Badge>
+              <Badge>반영</Badge>
             </li>
             <li>
               <span className="mk-no">6-3</span>

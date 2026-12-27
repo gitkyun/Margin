@@ -1,10 +1,11 @@
 import type { AIContext, Attachment } from "@/lib/domain";
 import { t } from "@/lib/i18n";
+import { sourcePageLabel } from "@/lib/assistant-source";
 
 /** Kokonut AI Attachment의 FileChip 모양. 확인되지 않은 쪽 수는 만들지 않아요. */
 function fileMeta(file: AIContext, size?: number): string {
   const parts = [
-    file.page ? t("{page}쪽", { page: file.page }) : undefined,
+    sourcePageLabel(file) || undefined,
     size && size > 0 ? `${(size / 1_000_000).toFixed(1)} MB` : undefined,
   ].filter(Boolean);
   return parts.length ? parts.join(" · ") : t("첨부 파일");

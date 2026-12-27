@@ -1,0 +1,19 @@
+@layer margin {
+  .shortcut-group + .shortcut-group {
+    margin-top: var(--spacing-32);
+  }
+  /* 읽기만 하는 표라 줄을 한 단계 낮춥니다. */
+  .shortcut-group .set-row-main {
+    min-height: calc(44px * var(--ui-scale));
+    padding-block: var(--spacing-8);
+  }
+  .shortcut-keys {
+    display: inline-flex;
+    gap: var(--spacing-4);
+  }
+  .shortcut-keys .ds-kbd {
+    justify-content: center;
+    min-width: calc(24px * var(--ui-scale));
+    height: calc(24px * var(--ui-scale));
+  }
+}

@@ -112,6 +112,28 @@ export function feedbackProgress(input: FeedbackProgressInput): ProgressStep[] {
   ];
 }
 
+/** 칸을 얼마나 채울지(0~1). 할 일만 끝낸 만큼 차고, 나머지는 기록이 있으면 다 찹니다. */
+export function stepShare(step: ProgressStep, tasks: Pick<Task, "status">[]): number {
+  if (!step.filled) return 0;
+  return step.key === "tasks"
+    ? tasks.filter((task) => task.status === "done").length / tasks.length
+    : 1;
+}
+
+/**
+ * 지금 볼 칸. 교수님이 더 고쳐 달라고 했으면 그 칸, 아니면 마지막으로 채운 칸(할 일이 남았을 때)이나 그다음 칸.
+ * 수정 방법은 건너뛸 수 있어서, 비어 있는 첫 칸이 아니라 마지막으로 채운 칸을 기준으로 봅니다.
+ */
+export function currentStep(
+  steps: ProgressStep[],
+  tasks: Pick<Task, "status">[],
+): ProgressStep | undefined {
+  const revise = steps.find((step) => step.key === "review" && step.value === t("추가 수정 필요"));
+  if (revise) return revise;
+  const last = steps.map((step) => step.filled).lastIndexOf(true);
+  return steps[stepShare(steps[last], tasks) < 1 ? last : last + 1];
+}
+
 /** 교수 응답 계산에 쓰는 기록들 */
 export interface ReviewLinks {
   results: RevisionResult[];
@@ -163,4 +185,20 @@ export function remainingFeedback(
         item.status === "in_progress" ||
         (item.status === "recorded" && revise.has(item.id))),
   );
+}
+
+/**
+ * 전체 피드백 목록의 오른쪽 끝에 보여 주는 '다음에 할 일' 한 마디.
+ * 다섯 칸 가운데 아직 비어 있는 첫 칸을 말로 옮긴 것이라 새 상태를 만들지 않습니다.
+ */
+export function feedbackNext(input: FeedbackProgressInput): string {
+  const review = reviewStep(input).value;
+  if (review !== t("요청 전")) return review;
+  // 줄 끝의 회색 글자는 상태예요. 단추처럼 읽히는 ‘추가’·‘만들기’를 쓰지 않아요.
+  if (input.results.length) return t("검토 요청 전");
+  const open = input.tasks.filter((task) => task.status !== "done").length;
+  if (open) return t("남은 할 일 {count}개", { count: open });
+  if (input.tasks.length || input.feedback.status === "recorded")
+    return t("수정 결과 작성 전");
+  return t("시작 전");
 }

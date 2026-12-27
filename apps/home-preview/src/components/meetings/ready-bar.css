@@ -1,0 +1,27 @@
+@layer margin {
+  .ready-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--text-tertiary);
+    font-size: var(--typography-label2-fontSize);
+    font-weight: 500;
+    line-height: var(--typography-label2-lineHeight);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ready-bar-track {
+    width: 4rem;
+    height: var(--spacing-4);
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--line);
+  }
+  .ready-bar-track > span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    transition: width var(--motion-duration-enter) var(--motion-ease-standard);
+  }
+}

@@ -1,0 +1,298 @@
+/*
+ * 모델과 답변 깊이 고르기(Kokonut AI Model Selector). 단추 하나에 모델 · 깊이 막대 · 단계 이름을 함께 두고,
+ * 누르면 위에서 모델을 고르고 아래에서 깊이를 밀어 정합니다. 단계 이름은 어느 언어에서나 Low · Medium · High · xHigh로 씁니다.
+ */
+@layer margin {
+  .model-pick {
+    position: relative;
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .model-pick-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-width: 0;
+    max-width: 100%;
+    height: var(--control-height-small);
+    padding: 0 var(--spacing-12);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-neutral-secondary);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .model-pick-trigger:is(:hover, [aria-expanded="true"]):not(:disabled) {
+    background: var(--navigation-selected-fill);
+  }
+  .model-pick-trigger:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .model-pick-trigger:disabled {
+    color: var(--text-tertiary);
+    cursor: default;
+  }
+  .model-pick-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .model-pick-effort {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-6);
+    margin-inline-start: var(--spacing-4);
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .model-pick-caret {
+    flex: none;
+    inline-size: calc(12px * var(--ui-scale, 1));
+    block-size: calc(12px * var(--ui-scale, 1));
+    color: var(--text-tertiary);
+    transition: rotate var(--motion-duration-enter) var(--motion-ease-standard);
+  }
+  .model-pick-trigger[aria-expanded="true"] .model-pick-caret {
+    rotate: 180deg;
+  }
+  /* 깊이 막대: 왼쪽부터 한 칸씩 차오르고, 내릴 때는 높은 칸부터 꺼집니다. */
+  .model-pick-bars {
+    display: inline-flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: calc(12px * var(--ui-scale, 1));
+  }
+  .model-pick-bars i {
+    inline-size: calc(3px * var(--ui-scale, 1));
+    border-radius: var(--radius-4);
+    background: var(--line-strong);
+    transition: background-color var(--motion-duration-enter) var(--motion-ease-standard);
+  }
+  .model-pick-bars i[data-on] {
+    background: var(--brand);
+  }
+
+  .model-pick-panel {
+    position: absolute;
+    z-index: var(--z-control-popup);
+    inset-block-end: calc(100% + var(--spacing-8));
+    inset-inline-start: 0;
+    inline-size: min(calc(304px * var(--ui-scale, 1)), calc(100vw - var(--spacing-32)));
+    padding: var(--spacing-4);
+    border-radius: var(--radius-16);
+    transform-origin: bottom left;
+  }
+  .model-pick[data-placement="bottom"] .model-pick-panel {
+    inset-block: calc(100% + var(--spacing-8)) auto;
+    transform-origin: top left;
+  }
+  .model-pick[data-align="end"] .model-pick-panel {
+    inset-inline: auto 0;
+    transform-origin: bottom right;
+  }
+  .model-pick[data-placement="bottom"][data-align="end"] .model-pick-panel {
+    transform-origin: top right;
+  }
+
+  .model-pick-option {
+    display: grid;
+    grid-template-columns: calc(16px * var(--ui-scale, 1)) minmax(0, 1fr) calc(16px * var(--ui-scale, 1));
+    align-items: center;
+    gap: var(--spacing-10);
+    inline-size: 100%;
+    padding: var(--spacing-8) var(--spacing-10);
+    border: 0;
+    border-radius: var(--radius-12);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .model-pick-option:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--hover-fill);
+  }
+  .model-pick-option:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  .model-pick-option:disabled {
+    color: var(--text-tertiary);
+    cursor: default;
+  }
+  .model-pick-mark {
+    display: grid;
+    align-self: start;
+    block-size: var(--typography-label1-lineHeight);
+    place-items: center;
+  }
+  .model-pick-copy {
+    display: grid;
+    min-width: 0;
+  }
+  .model-pick-copy strong {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    font-size: var(--typography-label1-fontSize);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    line-height: var(--typography-label1-lineHeight);
+    font-weight: 600;
+  }
+  .model-pick-copy em {
+    color: var(--brand-on-selected);
+    font-size: var(--typography-caption1-fontSize);
+    line-height: var(--typography-caption1-lineHeight);
+    font-style: normal;
+    font-weight: 600;
+  }
+  .model-pick-copy small {
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .model-pick-check svg {
+    display: block;
+    inline-size: 100%;
+    color: var(--brand);
+  }
+
+  .model-pick-depth {
+    margin: var(--spacing-4) var(--spacing-10) 0;
+    padding-block: var(--spacing-12) var(--spacing-10);
+    border-block-start: 1px solid var(--line);
+  }
+  .model-pick-depth p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    letter-spacing: var(--typography-label2-letterSpacing);
+    line-height: var(--typography-label2-lineHeight);
+  }
+  .model-pick-depth .model-pick-depth-name {
+    margin-block-end: var(--spacing-8);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .model-pick-track {
+    block-size: calc(36px * var(--ui-scale, 1));
+    padding: var(--spacing-2);
+    border-radius: var(--radius-full);
+    background: var(--semantic-surface-neutral-secondary);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  .model-pick-track:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .model-pick-stops {
+    position: relative;
+    display: flex;
+    block-size: 100%;
+  }
+  .model-pick-thumb {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-radius: var(--radius-full);
+    background: var(--segment-selected-fill);
+    box-shadow: var(--shadow-s1);
+    transition:
+      translate var(--motion-duration-enter) var(--motion-ease-standard),
+      width var(--motion-duration-enter) var(--motion-ease-standard);
+  }
+  .model-pick-track[data-dragging] .model-pick-thumb {
+    transition-duration: var(--motion-duration-micro);
+  }
+  .model-pick-stop {
+    position: relative;
+    display: grid;
+    flex: 1 1 0;
+    place-items: center;
+    color: var(--text-secondary);
+    font-size: var(--typography-label2-fontSize);
+    line-height: var(--typography-label2-lineHeight);
+    font-weight: 500;
+    transition: color var(--motion-duration-micro) var(--motion-ease-standard);
+  }
+  .model-pick-stop[data-on] {
+    color: var(--brand-on-selected);
+    font-weight: 600;
+  }
+  .model-pick-hint {
+    position: relative;
+    margin-block-start: var(--spacing-8);
+    min-block-size: var(--typography-label2-lineHeight);
+  }
+
+  /* 연구 도우미 입력창의 단추 줄: 바탕 없이 두고, 좁으면 짧은 이름으로 바꾸고 목록을 입력창 폭에 맞춥니다. */
+  .model-pick-name[data-short] {
+    display: none;
+  }
+  .model-pick[data-plain] {
+    position: static;
+    flex: 0 1 auto;
+  }
+  .model-pick[data-plain] .model-pick-trigger {
+    height: calc(32px * var(--ui-scale, 1));
+    padding: 0 var(--spacing-10);
+    border-radius: var(--radius-full);
+    background: none;
+  }
+  .model-pick[data-plain] .model-pick-trigger:is(:hover, [aria-expanded="true"]):not(:disabled) {
+    background: var(--hover-fill);
+  }
+  .model-pick[data-plain] .model-pick-panel {
+    inline-size: min(calc(320px * var(--ui-scale, 1)), 100%);
+  }
+  @container composer (max-width: 22rem) {
+    .model-pick-name[data-long] {
+      display: none;
+    }
+    .model-pick-name[data-short] {
+      display: block;
+    }
+    /* 가장 좁은 폭: 펼침표를 빼고, 이름이 길면 단계 이름 대신 막대만 남깁니다(이름은 낭독에 그대로). */
+    .model-pick[data-plain] .model-pick-trigger {
+      padding: 0 var(--spacing-8);
+    }
+    .model-pick[data-plain] .model-pick-caret,
+    .model-pick[data-plain] .model-pick-effort[data-long] > .model-pick-level {
+      display: none;
+    }
+    .model-pick[data-plain] .model-pick-effort {
+      margin-inline-start: 0px;
+    }
+  }
+  @container composer (min-width: 25rem) {
+    .model-pick[data-plain] {
+      position: relative;
+    }
+    .model-pick[data-plain] .model-pick-panel {
+      inline-size: calc(320px * var(--ui-scale, 1));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .model-pick :is(.model-pick-thumb, .model-pick-bars i, .model-pick-caret) {
+      transition: none;
+    }
+  }
+}

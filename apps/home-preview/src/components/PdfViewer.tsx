@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Hint } from "@/components/ui/hint";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "./icons";
 import { ErrorNotice } from "./common";
 import { part } from "@/parts/store";
@@ -355,6 +356,7 @@ function PdfPageCanvas({
 
 export function PdfViewer({
   version,
+  source,
   ref,
   pins = [],
   pinMode = false,
@@ -362,6 +364,7 @@ export function PdfViewer({
   onDropPin,
   onSelectPin,
   onPageChange,
+  onLoadState,
   onTranslateSelection,
   onAskSelection,
   onSuggestSelection,
@@ -371,6 +374,8 @@ export function PdfViewer({
   passage,
 }: {
   version: MaterialVersion;
+  /** 아직 올리지 않은 파일(방금 만든 검토용 PDF). 있으면 저장소에서 받지 않고 이것을 엽니다. */
+  source?: Blob;
   ref?: Ref<PdfViewerHandle>;
   pins?: PdfPin[];
   pinMode?: boolean;
@@ -380,6 +385,8 @@ export function PdfViewer({
   onSelectPin?: (id: string) => void;
   /** 보는 페이지가 바뀔 때(자료 보기 주소의 `?page=`) */
   onPageChange?: (page: number) => void;
+  /** 파일을 열었는지(true) 열지 못했는지(false). 위치를 찍는 단추처럼 PDF가 있어야 하는 것을 함께 숨길 때 써요. */
+  onLoadState?: (ok: boolean) => void;
   /** PDF 본문에서 드래그한 문단을 번역 사이드바로 보낼 때 */
   onTranslateSelection?: (pick: { page: number; text: string }) => void;
   /** PDF 본문에서 드래그한 문단을 연구 도우미 근거로 보낼 때 */
@@ -412,6 +419,9 @@ export function PdfViewer({
   }, []);
   useEffect(() => onZoomChange?.(zoom), [onZoomChange, zoom]);
   const [error, setError] = useState("");
+  const loadListener = useRef(onLoadState);
+  loadListener.current = onLoadState;
+  useEffect(() => loadListener.current?.(!error), [error]);
   const [loading, setLoading] = useState(true);
   const [width, setWidth] = useState(640);
   const [retry, setRetry] = useState(0);
@@ -562,7 +572,7 @@ export function PdfViewer({
 
     (async () => {
       const pdf = await loadPdfJs();
-      const file = await openFile(version);
+      const file = source ?? (await openFile(version));
       if (!active) return;
       setBlob(file);
       loaded = await pdf.getDocument({
@@ -595,10 +605,12 @@ export function PdfViewer({
   useEffect(() => {
     if (!host.current) return;
     const observer = new ResizeObserver((entries) => {
-      const horizontalInset = embedded ? 0 : 40;
+      // 옆 창처럼 좁은 칸에서는 둘레 여백만으로 충분해 쪽을 칸 폭에 꽉 채웁니다.
+      const room = entries[0].contentRect.width;
+      const horizontalInset = embedded || room < 480 ? 0 : 40;
       const next = Math.min(
         980,
-        Math.max(240, Math.floor(entries[0].contentRect.width - horizontalInset)),
+        Math.max(240, Math.floor(room - horizontalInset)),
       );
       setWidth(next);
     });
@@ -686,9 +698,8 @@ export function PdfViewer({
         bestPage = num;
       }
     });
-    if (bestRatio > 0 && bestPage !== pageRef.current) {
-      setPage(bestPage);
-    }
+    // 여러 쪽이 한꺼번에 보이면 마지막 관측값이 앞선 쪽수 갱신도 바로잡아야 해요.
+    if (bestRatio > 0) setPage(bestPage);
   }, []);
 
   const handleTextExtracted = useCallback(
@@ -794,9 +805,11 @@ export function PdfViewer({
 
   return (
     <div className="pdf-viewer">
+      {/* 열지 못한 파일에는 넘길 쪽도 키울 화면도 없어요. */}
+      {!(error && !blob) && (
       <div className="pdf-toolbar">
         <span className="pdf-file-name" title={version.fileName}>
-          <Icon name="file" size={16} />
+          <FileGlyph fileName={version.fileName} size="sm" />
           {version.fileName}
         </span>
         {toolbarLook === 2 && pageGroup}
@@ -804,10 +817,12 @@ export function PdfViewer({
           {toolbarLook !== 2 && (
             <>
               {pageGroup}
-              <span className="pdf-toolbar-divider" aria-hidden="true" />
             </>
           )}
 
+          {/* 좁은 옆 창에서는 쪽 넘기기만 남기고 이 묶음을 감춥니다(materials-panel.css). */}
+          <span className="pdf-more-tools">
+          <span className="pdf-toolbar-divider" aria-hidden="true" />
           {toolbarLook === 3 ? (
             <Hint label={modeLabel}>
               <Button
@@ -883,8 +898,10 @@ export function PdfViewer({
               <Icon name="download" size={17} />
             </Button>
           )}
+          </span>
         </div>
       </div>
+      )}
 
       {passage && passageMatch?.passage === passage && !passageMatch.found && page === passage.page && (
         <p className="pdf-passage-notice" role="status">

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ListRow } from "@/components/ui/patterns";
 import { CopyAddress } from "@/components/ui/copy-address";
+import { FileGlyph } from "@/components/FileGlyph";
 import { Icon } from "@/components/icons";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { PdfViewer } from "@/components/PdfViewer";
@@ -41,6 +42,8 @@ type Step = "choose" | "file" | "confirm" | "done";
 type Props = ReviewComposeProps & {
   /** 이 연구의 수정 결과 수. 0이면 종류를 묻지 않고 PDF 고르기부터 엽니다. */
   resultCount: number;
+  /** 그중 아직 어느 검토 요청에도 담기지 않은 결과 수. */
+  newResultCount: number;
   onRevision(): void;
 };
 
@@ -49,6 +52,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function ManuscriptDialog({
   researchId,
   resultCount,
+  newResultCount,
   initialVersionId,
   onRevision,
   onClose,
@@ -291,9 +295,7 @@ export function ManuscriptDialog({
             )}
             {step === "confirm" && file && (
               <>
-                <span className="manuscript-tile is-large is-brand">
-                  <Icon name="file" size={28} />
-                </span>
+                <FileGlyph fileName={file.fileName} size="lg" />
                 <DialogTitle>{file.fileName}</DialogTitle>
                 <DialogDescription>
                   {t("교수님께 처음 검토를 요청해요")}
@@ -333,9 +335,13 @@ export function ManuscriptDialog({
                       </span>
                     }
                     title={t("수정 결과")}
-                    meta={t("지난 의견을 반영한 결과 {count}개가 있어요", {
-                      count: resultCount,
-                    })}
+                    meta={
+                      newResultCount > 0
+                        ? t("지난 의견을 반영한 결과 {count}개가 있어요", {
+                            count: newResultCount,
+                          })
+                        : t("모두 요청에 담겼어요. 다시 보낼 수도 있어요")
+                    }
                     trail={<Icon name="chevron-right" size={18} />}
                     onClick={onRevision}
                   />

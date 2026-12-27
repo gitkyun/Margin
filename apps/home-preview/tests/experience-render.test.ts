@@ -102,7 +102,16 @@ describe("experience pages render with an empty research", () => {
     expect(screen.queryByRole("heading", { name: "테스트 연구" })).toBeNull();
     expect(screen.queryByRole("heading", { name: /시작하기/ })).toBeNull();
     // 기록이 하나도 없는 연구(IA v2 03 §9): 주 행동은 다음 미팅 잡기 하나입니다.
-    expect(screen.getByText("아직 기록이 없어요.")).toBeTruthy();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "미팅을 잡으면 준비할 것을 모아 드려요",
+      }),
+    ).toBeTruthy();
+    // 시작하는 길 셋은 그림 카드로 두고, 비어 있는 할 일·보낸 것 카드는 아직 그리지 않습니다.
+    for (const name of [/녹음 시작/, /서면 피드백 붙여넣기/, /첫 원고 검토 요청하기/])
+      expect(screen.getByRole("link", { name })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "교수님께 보낸 것" })).toBeNull();
     expect(
       screen
         .getAllByRole("link", { name: /다음 미팅 잡기/ })
@@ -168,7 +177,8 @@ describe("experience pages render with an empty research", () => {
       screen.queryByRole("tablist", { name: "연구 도우미 보기" }),
     ).toBeNull();
     expect(screen.queryByRole("tab", { name: /근거/ })).toBeNull();
-    expect(screen.getByRole("button", { name: "새 대화" })).toBeTruthy();
+    // 아직 나눈 대화가 없으면 지금이 새 대화라 '새 대화' 단추를 두지 않아요(대화가 생기면 창 이름 옆에 나와요).
+    expect(screen.queryByRole("button", { name: "새 대화" })).toBeNull();
     // 빈 연구에는 확인할 제안이 없으므로 알림 줄도 없어요.
     expect(screen.queryByText(/확인할 제안/)).toBeNull();
   });

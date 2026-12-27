@@ -1,6 +1,12 @@
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
 import { Majini } from "@/components/brand/Majini";
 import { SPIN_SECONDS, type MajiniMood } from "@/components/brand/majini-motion";
@@ -32,6 +38,30 @@ export function majiniColorName(color: MajiniColor): string {
   }
 }
 
+/** 캐릭터 색 하나를 나타내는 동그란 점. 고르는 토글과 프로필의 색 줄이 함께 씁니다. */
+export function MajiniDot({
+  color,
+  className = "",
+}: {
+  color: MajiniColor;
+  className?: string;
+}) {
+  const palette = MAJINI_PALETTES[color];
+  return (
+    <span
+      className={`majini-dot ${className}`}
+      aria-hidden="true"
+      style={
+        {
+          "--swatch-deep": palette.deep,
+          "--swatch-mid": palette.mid,
+          "--swatch-glow": palette.glow,
+        } as CSSProperties
+      }
+    />
+  );
+}
+
 /**
  * 설정 › 연구 도우미 맨 위의 캐릭터 카드. 마진이를 크게 보여 주고 다섯 색 중 하나를 고르게 해요.
  * 고르면 화면의 모든 마진이가 한 바퀴 돌며 바뀌고, 계정에 저장돼 다른 기기에서도 같은 색으로 보여요.
@@ -40,11 +70,11 @@ export function majiniColorName(color: MajiniColor): string {
  */
 export function MajiniSetting({
   preferences,
-  name,
+  nameSlot,
 }: {
   preferences: ReturnType<typeof usePreferences>;
-  /** 나만의 연구 도우미 이름. 비어 있으면 '마진이'라고 불러요. */
-  name?: string;
+  /** 캐릭터 아래의 이름(그 자리에서 바꾸는 부품). 없으면 '마진이'라고 불러요. */
+  nameSlot?: ReactNode;
 }) {
   const { mode } = useWorkspace();
   const color = useMajiniColor();
@@ -54,7 +84,6 @@ export function MajiniSetting({
   const savedColor = useRef<MajiniColor | null>(null);
   if (loaded && savedColor.current === null)
     savedColor.current = readMajiniColor(prefs[MAJINI_COLOR_KEY]) ?? color;
-  const groupId = useId();
   const [mood, setMood] = useState<MajiniMood>("idle");
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -72,7 +101,7 @@ export function MajiniSetting({
     if (mode === "preview") return;
     if (await persist({ [MAJINI_COLOR_KEY]: next })) {
       savedColor.current = next;
-      // 아래 'AI 기본 설정' 저장이 예전 색으로 덮지 않게 함께 들고 있어요.
+      // 아래 줄의 저장이 예전 색으로 덮지 않게 함께 들고 있어요.
       setPrefs((current) => ({ ...current, [MAJINI_COLOR_KEY]: next }));
     } else {
       // 그사이 다른 색을 골랐으면 그 선택이 이어서 저장되니 화면을 건드리지 않아요.
@@ -83,14 +112,15 @@ export function MajiniSetting({
   }
 
   const index = MAJINI_COLORS.indexOf(color);
+  // 고를 수 없거나 이 기기에만 남을 때만 한 줄로 알립니다.
+  const note =
+    mode === "preview"
+      ? t("미리보기에서는 이 기기에만 기억해요.")
+      : waiting
+        ? t("계정 설정을 불러오면 고를 수 있어요.")
+        : t("프로필 사진도 같은 색을 따라가요.");
   return (
-    <section className="settings-section majini-setting" aria-labelledby={`${groupId}-title`}>
-      <h2 id={`${groupId}-title`}>{t("도우미 캐릭터")}</h2>
-      <p>
-        {t(
-          "내 연구 기록을 함께 읽고 다음 할 일을 챙기는 조교예요. 생각할 때는 눈이 위를 향하고, 일을 마치면 눈웃음을 지어요.",
-        )}
-      </p>
+    <section className="majini-setting" aria-label={t("도우미 캐릭터")}>
       <div className="majini-picker">
         {/* 알약 모양 토글: 동그란 색 점 다섯 개 위로 흰 동그라미가 고른 색까지 미끄러져요. 캐릭터는 아래에 한 번만 보여요. */}
         <RadioGroup<MajiniColor>
@@ -104,7 +134,6 @@ export function MajiniSetting({
           <span className="majini-toggle-thumb" aria-hidden="true" />
           {MAJINI_COLORS.map((option) => {
             const label = majiniColorName(option);
-            const palette = MAJINI_PALETTES[option];
             return (
               <Radio.Root
                 key={option}
@@ -112,15 +141,8 @@ export function MajiniSetting({
                 className="majini-toggle-item"
                 aria-label={label}
                 title={label}
-                style={
-                  {
-                    "--swatch-deep": palette.deep,
-                    "--swatch-mid": palette.mid,
-                    "--swatch-glow": palette.glow,
-                  } as CSSProperties
-                }
               >
-                <span className="majini-toggle-dot" aria-hidden="true" />
+                <MajiniDot color={option} className="majini-toggle-dot" />
               </Radio.Root>
             );
           })}
@@ -128,18 +150,11 @@ export function MajiniSetting({
         <div className="majini-stage majini-picker-stage">
           <Majini size={112} mood={mood} follow className="is-grounded" />
         </div>
-        <p className="majini-picker-name">
-          <strong>{name?.trim() || t("마진이")}</strong>
-          <span>{t("{color} · 연구 도우미", { color: majiniColorName(color) })}</span>
-        </p>
+        <div className="majini-picker-name">
+          {nameSlot ?? <strong>{t("마진이")}</strong>}
+          <span>{note}</span>
+        </div>
       </div>
-      <p className="majini-setting-hint">
-        {mode === "preview"
-          ? t("고르면 한 바퀴 돌며 바뀌어요. 미리보기에서는 이 기기에만 기억해요.")
-          : waiting
-            ? t("계정 설정을 불러오면 고를 수 있어요.")
-            : t("고르면 한 바퀴 돌며 바뀌고 바로 저장돼요. 다른 기기에서도 같은 색으로 보여요.")}
-      </p>
     </section>
   );
 }

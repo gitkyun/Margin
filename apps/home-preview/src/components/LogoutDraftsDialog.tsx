@@ -9,6 +9,7 @@ import {
   type LeaveState,
 } from "@/lib/navigation-guard";
 import { friendlyError } from "@/lib/supabase";
+import { useOptionalRecorder } from "@/components/recording/RecordingProvider";
 import {
   clearWritingCopies,
   downloadText,
@@ -46,6 +47,7 @@ export function useLogout(): [ReactNode, () => Promise<void>] {
   const { user, data, mode, signOut } = useWorkspace();
   const navigate = useNavigate();
   const prepareLeave = usePrepareLeave();
+  const recorder = useOptionalRecorder();
   const [unsaved, setUnsaved] = useState<Unsaved | null>(null);
   const [working, setWorking] = useState(false);
   const running = useRef(false);
@@ -69,6 +71,9 @@ export function useLogout(): [ReactNode, () => Promise<void>] {
       if (entry) screens.push(entry);
       else others.push(draft.label || t("작성 중인 내용"));
     }
+    // 녹음은 화면을 옮겨도 이어져 화면별 초안에 잡히지 않아요. 로그아웃하면 끊기므로 여기서 알립니다.
+    if (recorder && recorder.state !== "idle")
+      others.push(t("저장하지 않은 녹음"));
     const entries = mergeDrafts(
       screens,
       unsavedWritingCopies(user.id, data.documents),

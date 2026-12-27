@@ -12,6 +12,7 @@ import type {
   SupportVerdict,
 } from "@/lib/domain";
 import { t } from "@/lib/i18n";
+import { friendlyError } from "@/lib/supabase";
 import {
   checkSupport,
   currentSupportClaims,
@@ -133,7 +134,7 @@ export function SupportSection({
     } catch (e) {
       if (!abort.signal.aborted)
         setError(
-          (e as Error).message || t("근거 대조를 끝내지 못했어요. 다시 시도해 주세요."),
+          friendlyError(e),
         );
     } finally {
       controller.current = null;
@@ -158,7 +159,7 @@ export function SupportSection({
       </div>
       {source ? (
         <p className="citation-meta">
-          {t("원문: {title} · PDF v{number}", {
+          {t("원문: {title} · PDF 버전 {number}", {
             title: source.material.title,
             number: source.version.number,
           })}

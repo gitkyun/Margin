@@ -12,20 +12,61 @@
     min-height: 0;
   }
   .assistant-side-loading {
-    margin: 0;
-    padding: var(--spacing-16);
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    line-height: var(--typography-body2-lineHeight);
-  }
-  .assistant-experience[data-variant="panel"] {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--spacing-8);
+    justify-content: space-between;
     min-height: 0;
-    padding: var(--spacing-8) var(--spacing-16);
+    padding: 0 var(--spacing-20) var(--spacing-20);
+  }
+  .assistant-side-loading > .assistant-side-loading-composer {
+    flex: none;
+    height: calc(148px * var(--ui-scale, 1));
+  }
+  /*
+   * 창은 평면 흰색이고, 그림자는 입력창에만 있습니다(2026-12-24 사용자 지시).
+   * 창 제목 · 대화 글 · 흰 입력 칸 · 오른쪽 위 단추의 그림이 모두 가장자리에서 20 안쪽 한 줄에 섭니다. 입력 칸 아래도 20입니다.
+   * 입력 칸을 받치는 옅은 바탕(받침)은 그 줄에서 4 바깥으로 나옵니다. 받침을 줄에 맞추면 흰 칸만 4 들어가 제목과 어긋나 보입니다.
+   * 넓게·크게 볼 때는 같은 안쪽 여백을 넓혀 대화와 입력창을 760 폭 가운데에 둡니다. 스크롤 막대는 늘 창 끝에 붙습니다.
+   */
+  .assistant-experience[data-variant="panel"] {
+    --assistant-gutter: max(var(--spacing-20), calc((100% - 760px) / 2));
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .assistant-experience[data-variant="panel"] .assistant-panel-head {
+    /* 머리 줄(.panel-head)이 안쪽에서 16을 되돌리고 20을 다시 두므로, 제목이 입력 칸과 같은 줄에 서려면 4를 뺍니다. */
+    padding: var(--spacing-8) calc(var(--assistant-gutter) - var(--spacing-4)) 0;
+  }
+  .assistant-experience[data-variant="panel"] :is(.chat-scroll, .assistant-panel-view) {
+    max-width: none;
+    padding-inline: var(--assistant-gutter);
+  }
+  .assistant-experience[data-variant="panel"] .assistant-composer-wrap {
+    width: auto;
+    max-width: none;
+    margin-inline: calc(var(--assistant-gutter) - var(--spacing-4));
+    margin-bottom: var(--spacing-16);
+  }
+  /* 크게 볼 때 첫 화면: 인사 · 제안 · 입력창을 한 덩어리로 모아 눈높이에 둡니다. 대화를 시작하면 입력창은 아래로 내려갑니다. */
+  @container side (min-width: 42rem) {
+    .assistant-experience[data-variant="panel"] .ai-chat-main:has(.assistant-hero) {
+      justify-content: center;
+      padding-bottom: 12vh;
+    }
+    .assistant-experience[data-variant="panel"] .chat-scroll:has(> .assistant-welcome) {
+      flex: 0 1 auto;
+    }
+    .assistant-experience[data-variant="panel"] .assistant-hero {
+      padding-block: var(--spacing-24) var(--spacing-32);
+    }
+    .assistant-experience[data-variant="panel"] .assistant-hero h2 {
+      font-size: var(--typography-title3-fontSize);
+      line-height: var(--typography-title3-lineHeight);
+      letter-spacing: var(--typography-title3-letterSpacing);
+    }
   }
   /* 머리 줄(.assistant-panel-head-row)은 옆 창 공통 규격(.panel-head, margin-panel.css)을 씁니다. */
   .assistant-panel-head {

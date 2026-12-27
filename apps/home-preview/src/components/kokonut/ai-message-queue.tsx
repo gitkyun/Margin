@@ -710,7 +710,7 @@ function ComposerAction({
         ) : (
           <button
             aria-label={mode === "queue" ? t("대기 줄에 추가") : t("보내기")}
-            className="flex h-8 shrink-0 items-center gap-1.5 rounded-(--radius-12) bg-[var(--text)] px-2.5 font-medium kn-caption1 text-[var(--surface-raised)] transition-[background-color,opacity] duration-(--motion-duration-micro) hover:bg-[var(--hover-fill)] active:bg-[var(--hover-fill)] disabled:opacity-30    "
+            className="flex h-8 shrink-0 items-center gap-1.5 rounded-(--radius-12) bg-[var(--text)] px-2.5 font-medium kn-caption1 text-[var(--surface-raised)] transition-[background-color,opacity] duration-(--motion-duration-micro) enabled:hover:bg-[color-mix(in_srgb,var(--text)_80%,transparent)] disabled:opacity-30    "
             disabled={!draft.trim()}
             onClick={onSend}
             type="button"

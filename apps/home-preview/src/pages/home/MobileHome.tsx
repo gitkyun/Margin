@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/icons";
+import { FileGlyph } from "@/components/FileGlyph";
 import { recorderStateLabel } from "@/components/recording/MiniRecorder";
 import {
   useOptionalRecorder,
@@ -143,12 +144,13 @@ export function MobileHome({
       <h1 className="sr-only">{t("지금 할 일")}</h1>
       {lead}
 
+      {/* 막 만든 연구에는 빈 묶음을 늘어놓지 않아요. 맨 위 카드가 할 일을 이미 말해요. */}
+      {!firstRun && (
       <Section
         className="mh-board"
         title={t("미팅과 검토 요청")}
         action={
           canEdit &&
-          !firstRun &&
           (listLook === 2 ? (
             <TextAction as={Link} to={compose}>
               {t("검토 요청")}
@@ -222,6 +224,7 @@ export function MobileHome({
           {t("모두 보기")}
         </TextAction>
       </Section>
+      )}
 
       {/* PC 홈은 가져갈 것에 든 할 일을 이 카드에서 빼지만, 휴대폰은 맨 위 카드가 응답·녹음으로
           바뀌면 가져갈 것이 안 보이므로 남은 할 일을 모두 보여 줘요(08 시연 ① M1).
@@ -233,6 +236,7 @@ export function MobileHome({
         archived={!!research.archivedAt}
       />
 
+      {(docs.length > 0 || !firstRun) && (
       <Section
         className="mh-board"
         title={t("원고")}
@@ -249,7 +253,7 @@ export function MobileHome({
                 <ListRow
                   as={Link}
                   to={`${base}/docs/${doc.path}`}
-                  lead={<Tile icon={doc.pdf ? "file" : "edit"} />}
+                  lead={doc.pdf ? <FileGlyph fileName="file.pdf" /> : <Tile icon="edit" />}
                   title={doc.title}
                   meta={sinceLabel(doc.at)}
                 />
@@ -260,6 +264,7 @@ export function MobileHome({
           <p className="mh-empty">{t("아직 원고가 없어요.")}</p>
         )}
       </Section>
+      )}
 
       <nav className="mh-tools" aria-label={t("연구 도구")}>
         <TextAction as={Link} to="?panel=assistant" chevron={false}>
@@ -409,7 +414,7 @@ function ReplyLead({ reply, look = 0 }: { reply: ReviewNotification; look?: numb
       <section className="mh-board mh-lead mh-news-line" aria-labelledby="mh-lead-title">
         <Link to={notificationHref(reply)}>
           <span className="mh-news-copy">
-            <h2 id="mh-lead-title">{reply.message}</h2>
+            <h2 id="mh-lead-title">{reply.message.replace(/\.$/, "")}</h2>
             <small>{meta}</small>
           </span>
           <Icon name="chevron-right" size={18} />
@@ -418,7 +423,7 @@ function ReplyLead({ reply, look = 0 }: { reply: ReviewNotification; look?: numb
     );
   return (
     <section className="mh-board mh-lead" aria-labelledby="mh-lead-title">
-      <h2 id="mh-lead-title">{reply.message}</h2>
+      <h2 id="mh-lead-title">{reply.message.replace(/\.$/, "")}</h2>
       <p className="mh-meta">{meta}</p>
       {reply.excerpt && (
         <blockquote className="mh-quote">{reply.excerpt}</blockquote>
@@ -454,6 +459,8 @@ function MeetingLead({
 }) {
   const remaining = carry.filter((item) => !item.ready);
   const today = canEdit && daysUntil(meeting.date, seoulToday()) === 0;
+  // 날짜가 없으면 준비보다 날짜가 먼저예요(PC 홈과 같은 순서).
+  const undated = canEdit && !meeting.date;
   const prepare = `${base}/meetings/${meeting.id}?tab=prepare`;
   const meta = [when(meeting), relativeDay(meeting.date)]
     .filter(Boolean)
@@ -487,10 +494,15 @@ function MeetingLead({
         </div>
       )}
       <div className="mh-actions">
-        <Button asChild size="lg" variant={today ? "soft" : "default"}>
+        {undated && (
+          <Button asChild size="lg">
+            <Link to={`${prepare}&edit=info`}>{t("날짜 정하기")}</Link>
+          </Button>
+        )}
+        <Button asChild size="lg" variant={today || undated ? "soft" : "default"}>
           <Link to={prepare}>{t("준비 보기")}</Link>
         </Button>
-        {canEdit && (
+        {canEdit && !undated && (
           <Button asChild size="lg" variant={today ? "default" : "soft"}>
             <Link
               to={`${base}/meetings/${meeting.id}?tab=record&start=1#meeting-recording`}

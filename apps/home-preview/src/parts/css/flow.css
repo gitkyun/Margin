@@ -1,8 +1,8 @@
 /*
  * 달력과 연구 흐름 부분 시안 7개. 1 가볍게(애플 달력·미리 알림), 2 또렷하게(토스증권), 3 촘촘하게(Linear).
  * 큰 달력(FullCalendar v7 forma 테마)은 클래스가 해시이고 레이어 밖 스타일이라, PlanningPage가 덧붙인
- * rms-cal-* · rms-ev 이름으로 레이어 밖에서 덮습니다. 색은 회색 단계만 쓰고(파랑은 누르는 것·초점, 주황은
- * ‘추가 수정 필요’), 반전 면은 다크에서도 뒤집히도록 --text 바탕 · --surface 글자로 씁니다.
+ * rms-cal-* · rms-ev 이름으로 레이어 밖에서 덮습니다. 파랑은 누르는 곳과 초점에 쓰고,
+ * 반전 면은 다크에서도 뒤집히도록 --text 바탕 · --surface 글자로 씁니다.
  * 단, 큰 달력의 일정 카드는 맨 아래 ‘연한 색 일정 카드’(D-DS-22)가 종류 색을 옅게 깔아 덮습니다.
  */
 
@@ -57,7 +57,7 @@
   color: var(--text-secondary);
 }
 :root[data-p-cal-head="2"] .rms-calendar .rms-cal-group:has(.is-dayGridMonth) .rms-cal-btn.is-selected {
-  background: var(--surface);
+  background: var(--segment-selected-fill);
   color: var(--text);
   font-weight: 700;
   box-shadow: var(--shadow-s1);
@@ -137,7 +137,7 @@
 }
 
 /* 끝낸 할 일: 목록처럼 칸을 채우고 이름에 줄을 긋습니다. */
-:root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task.is-done::before,
+:root[data-p-cal-event="2"] .rms-calendar .rms-cal-day .rms-ev.is-task.is-done::before,
 :root[data-p-cal-event="2"] .rms-calendar .rms-ev.is-task.is-done:not(.rms-cal-day *) .rms-list-title::before {
   content: "✓";
   border-color: var(--text-tertiary);
@@ -260,40 +260,32 @@ button[role="gridcell"][data-date][aria-current="date"][aria-selected="true"] {
   /* 3 촘촘하게: 뒤로·제목·탭·단추를 한 줄에 작게(휴대폰은 쌓음) */
 
   /* ── phase-row · 단계 줄 ───────────────────────────────── */
-  :root:is( [data-p-phase-row="2"]) .planning-page .phase-card {
-    box-shadow: none;
-  }
-
   /* 2 또렷하게: 지금 단계는 흰 면으로 크게, 나머지는 접힌 회색 줄 */
   :root[data-p-phase-row="2"] .planning-page .phase-card {
-    padding: var(--spacing-12) var(--spacing-20);
+    padding: var(--spacing-8) var(--spacing-20);
     border: 1px solid transparent;
-    border-radius: var(--radius-16);
+    border-radius: var(--radius-12);
     background: var(--surface-muted);
   }
-  :root[data-p-phase-row="2"] .planning-page .phase-card:not(.is-current) :is(.phase-card-body > p, .phase-milestones) {
-    display: none;
-  }
-  :root[data-p-phase-row="2"] .planning-page .phase-card:not(.is-current) .phase-card-heading h2 {
-    color: var(--text-secondary);
-    font-size: var(--typography-body1-fontSize);
-    line-height: var(--typography-body1-lineHeight);
+  :root[data-p-phase-row="2"] .planning-page .phase-card h2 {
+    font-size: var(--typography-body2-fontSize);
     font-weight: 600;
+    letter-spacing: var(--typography-body2-letterSpacing);
+    line-height: var(--typography-body2-lineHeight);
+  }
+  :root[data-p-phase-row="2"] .planning-page [data-state="done"] .phase-card h2 {
+    color: var(--text-secondary);
   }
   :root[data-p-phase-row="2"] .planning-page .phase-card.is-current {
-    padding: var(--spacing-20) var(--spacing-24);
+    padding: var(--spacing-16) var(--spacing-20) var(--spacing-20);
     border-color: var(--line-strong);
     background: var(--surface);
   }
-  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current .phase-card-heading h2 {
-    font-size: var(--typography-heading2-fontSize);
-    line-height: var(--typography-heading2-lineHeight);
-    letter-spacing: var(--typography-heading2-letterSpacing);
+  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current h2 {
+    font-size: var(--typography-headline1-fontSize);
     font-weight: 700;
-  }
-  :root[data-p-phase-row="2"] .planning-page .phase-card.is-current .phase-card-body > p {
-    margin-top: var(--spacing-4);
-    color: var(--text-secondary);
+    letter-spacing: var(--typography-headline1-letterSpacing);
+    line-height: var(--typography-headline1-lineHeight);
   }
 
   /* ── goal-box · 주요 목표 ──────────────────────────────── */

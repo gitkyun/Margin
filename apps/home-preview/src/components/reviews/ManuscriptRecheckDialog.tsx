@@ -163,7 +163,7 @@ export function ManuscriptRecheckDialog({
         <DialogContent
           className="manuscript-dialog"
           disableOutsideClickClose
-          showCloseButton={!busy}
+          showCloseButton={false}
           disableEscapeKeyDownClose={busy}
         >
           <DialogHeader className="manuscript-header">

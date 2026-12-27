@@ -172,25 +172,22 @@ export function usageBlocked(credits: AICredits | undefined): boolean {
 }
 
 /**
- * 입력창 아래·작업 화면의 한 줄: 이번 달 남은 비율(정산한 값 기준).
+ * 입력창 아래·작업 화면의 한 줄: 이번 달에 쓴 비율(정산한 값 기준). 설정의 막대와 같은 'N% 사용'으로 적습니다(D-PRD-29).
  * 정산 기준으로는 남았어도 진행 중인 요청이 남은 한도를 잡고 있어 서버가 막으면 그렇게 알려요.
  */
-export function monthRemainingLabel(credits: AICredits): string {
+export function monthUsageLabel(credits: AICredits): string {
   const month = monthUsage(credits);
   if (!month) {
     return finite(credits.allowance) && credits.allowance <= 0
       ? t("이번 달 AI 한도가 없어요.")
       : t("사용량을 불러오지 못했어요.");
   }
-  const left = Math.max(0, USAGE_FULL_PERCENT - month.percent);
-  if (left <= 0)
+  if (month.percent >= USAGE_FULL_PERCENT)
     return finite(credits.balance) && credits.balance > 0
       ? t("이번 달 한도를 다 써서 추가 사용량을 쓰는 중")
       : t("이번 달 한도를 다 썼어요");
   if (usageBlocked(credits)) return t("남은 한도가 진행 중인 요청에 잡혀 있어요");
-  return left < 1
-    ? t("이번 달 1% 미만 남음")
-    : t("이번 달 {percent}% 남음", { percent: Math.floor(left) });
+  return t("이번 달 {percent} 사용", { percent: usagePercentText(month.percent) });
 }
 
 /** Reservations are provisional; only settled debits count as actual usage. */

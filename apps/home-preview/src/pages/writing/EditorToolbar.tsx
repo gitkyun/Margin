@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Editor } from "@tiptap/react";
 import { Icon } from "@/components/icons";
 import { Choice } from "@/components/experience";
+import { Button } from "@/components/ui/button";
 import { Hint } from "@/components/ui/hint";
 
 const ICON = 18;
@@ -58,9 +59,22 @@ function Tool({
 /**
  * 글쓰기 서식 도구 줄(IA v2 05 §3.4 도구 줄 1). 문서 위에 붙어 따라오고, 왼쪽부터
  * 되돌리기 → 문단 형식 → 글자 서식 → 목록·인용 → 표 순서로 묶습니다.
- * 목차는 왼쪽 열(좁은 판은 머리의 [목차]), 문장 점검은 머리로 옮겼습니다.
+ * 문장을 다루는 일(피드백 확인, 문장 점검)은 오른쪽 끝에 두어 글을 내려도 손이 닿습니다.
  */
-export function EditorToolbar({ editor }: { editor: Editor | null }) {
+export function EditorToolbar({
+  editor,
+  feedback,
+  review,
+}: {
+  editor: Editor | null;
+  feedback?: ReactNode;
+  review: {
+    disabled: boolean;
+    hint: string;
+    selection: boolean;
+    onStart: () => void;
+  };
+}) {
   const chain = () => editor?.chain().focus();
   const marks = [
     {
@@ -103,78 +117,98 @@ export function EditorToolbar({ editor }: { editor: Editor | null }) {
     },
   ];
   return (
-    <div className="editor-toolbar" role="toolbar" aria-label={t("문서 서식")}>
-      <Tool
-        label={t("실행 취소")}
-        disabled={!editor?.can().undo()}
-        onClick={() => chain()?.undo().run()}
-      >
-        <Icon name="undo" size={ICON} />
-      </Tool>
-      <Tool
-        label={t("다시 실행")}
-        disabled={!editor?.can().redo()}
-        onClick={() => chain()?.redo().run()}
-      >
-        <Icon name="undo" size={ICON} className="-scale-x-100" />
-      </Tool>
-      <i aria-hidden="true" />
-      <Choice
-        compact
-        label={t("문단 형식")}
-        value={currentBlock(editor)}
-        options={BLOCK_OPTIONS}
-        onChange={(value) => {
-          const level = Number(value);
-          if (level)
-            chain()
-              ?.setHeading({ level: level as HeadingLevel })
-              .run();
-          else chain()?.setParagraph().run();
-        }}
-      />
-      <i aria-hidden="true" />
-      {marks.map(({ type, label, icon, run }) => (
+    <div className="editor-bar">
+      <div className="editor-toolbar" role="toolbar" aria-label={t("문서 서식")}>
         <Tool
-          key={type}
-          label={label}
-          active={editor?.isActive(type)}
-          onClick={run}
+          label={t("실행 취소")}
+          disabled={!editor?.can().undo()}
+          onClick={() => chain()?.undo().run()}
         >
-          <Icon name={icon} size={ICON} active={editor?.isActive(type)} />
+          <Icon name="undo" size={ICON} />
         </Tool>
-      ))}
-      <i aria-hidden="true" />
-      {blocks.map(({ type, label, icon, run }) => (
         <Tool
-          key={type}
-          label={label}
-          active={editor?.isActive(type)}
-          onClick={run}
+          label={t("다시 실행")}
+          disabled={!editor?.can().redo()}
+          onClick={() => chain()?.redo().run()}
         >
-          <Icon name={icon} size={ICON} active={editor?.isActive(type)} />
+          <Icon name="undo" size={ICON} className="-scale-x-100" />
         </Tool>
-      ))}
-      <i aria-hidden="true" />
-      <Tool
-        label={t("표 추가")}
-        onClick={() =>
-          chain()?.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
-        }
-      >
-        <Icon name="table" size={ICON} />
-      </Tool>
-      {editor?.isActive("table") && (
-        <Tool label={t("행 추가")} onClick={() => chain()?.addRowAfter().run()}>
-          <Icon name="plus" size={ICON} />
+        <i aria-hidden="true" />
+        <Choice
+          compact
+          label={t("문단 형식")}
+          value={currentBlock(editor)}
+          options={BLOCK_OPTIONS}
+          onChange={(value) => {
+            const level = Number(value);
+            if (level)
+              chain()
+                ?.setHeading({ level: level as HeadingLevel })
+                .run();
+            else chain()?.setParagraph().run();
+          }}
+        />
+        <i aria-hidden="true" />
+        {marks.map(({ type, label, icon, run }) => (
+          <Tool
+            key={type}
+            label={label}
+            active={editor?.isActive(type)}
+            onClick={run}
+          >
+            <Icon name={icon} size={ICON} active={editor?.isActive(type)} />
+          </Tool>
+        ))}
+        <i aria-hidden="true" />
+        {blocks.map(({ type, label, icon, run }) => (
+          <Tool
+            key={type}
+            label={label}
+            active={editor?.isActive(type)}
+            onClick={run}
+          >
+            <Icon name={icon} size={ICON} active={editor?.isActive(type)} />
+          </Tool>
+        ))}
+        <i aria-hidden="true" />
+        <Tool
+          label={t("표 추가")}
+          onClick={() =>
+            chain()?.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+          }
+        >
+          <Icon name="table" size={ICON} />
         </Tool>
-      )}
-      <Tool
-        label={t("서식 지우기")}
-        onClick={() => chain()?.unsetAllMarks().clearNodes().run()}
-      >
-        <Icon name="clear-format" size={ICON} />
-      </Tool>
+        {editor?.isActive("table") && (
+          <Tool label={t("행 추가")} onClick={() => chain()?.addRowAfter().run()}>
+            <Icon name="plus" size={ICON} />
+          </Tool>
+        )}
+        <Tool
+          label={t("서식 지우기")}
+          onClick={() => chain()?.unsetAllMarks().clearNodes().run()}
+        >
+          <Icon name="clear-format" size={ICON} />
+        </Tool>
+      </div>
+      <div className="editor-bar-aside">
+        {feedback}
+        <Hint label={review.hint} position="bottom-center">
+          <span>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={review.disabled}
+              // 누를 때 본문의 선택 영역이 풀리지 않게 합니다(고른 부분만 점검).
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={review.onStart}
+            >
+              <Icon name="sparkles" size={16} />
+              {review.selection ? t("선택 문장 점검") : t("문장 점검")}
+            </Button>
+          </span>
+        </Hint>
+      </div>
     </div>
   );
 }

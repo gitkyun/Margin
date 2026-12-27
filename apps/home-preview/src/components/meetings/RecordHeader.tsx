@@ -13,6 +13,9 @@ import {
 import { useConfirm } from "@/components/ConfirmDialog";
 import { StatusBadge } from "@/components/common";
 import { VisibilityField } from "@/components/experience";
+import { useOptionalRecorder } from "@/components/recording/RecordingProvider";
+import { undoToast } from "@/lib/undo-toast";
+import { isCollaborative } from "@/lib/task-groups";
 import { useWorkspace } from "@/lib/workspace";
 import { friendlyError } from "@/lib/supabase";
 import { formatDate, meetingLabels, type Meeting } from "@/lib/domain";
@@ -41,9 +44,11 @@ export type RecordView = MeetingTab;
 
 /**
  * 기록 머리(IA v2 04 §3). 제목은 그 자리에서 고치고, 모드에 따라 버튼이 바뀝니다.
- * 파란 채움 버튼은 준비 모드의 [녹음 시작]과 기록 남기는 중의 [기록 완료로 바꾸기] 하나뿐입니다.
+ * 파란 채움 버튼은 [녹음 시작] 하나뿐입니다. 준비 탭에서는 이 머리에, 기록 탭에서는 녹음 칸에 있어요.
+ * [기록 완료로 바꾸기]는 메모를 적거나 녹음을 저장한 뒤에만 회색 단추로 나옵니다(REC-01).
  */
 export function RecordHeader({
+  paper,
   meeting,
   mode,
   view,
@@ -54,6 +59,7 @@ export function RecordHeader({
   meeting: Meeting;
   mode: RecordMode;
   view: RecordView;
+  paper?: boolean;
   onView(view: RecordView): void;
   onEditInfo(): void;
   onStartRecording(): void;
@@ -61,14 +67,13 @@ export function RecordHeader({
   const { data, save, saveResearch, remove } = useWorkspace();
   const [confirmDialog, confirm] = useConfirm();
   const [busy, setBusy] = useState(false);
+  const recorder = useOptionalRecorder();
   const research = data.researches.find(
     (item) => item.id === meeting.researchId,
   );
-  const collaborative = data.members.some(
-    (member) =>
-      member.researchId === meeting.researchId &&
-      member.status === "active" &&
-      member.userId !== research?.ownerId,
+  const collaborative = isCollaborative(data.members, meeting.researchId);
+  const recorded = data.recordings.some(
+    (item) => item.meetingId === meeting.id && !item.archivedAt,
   );
   const written = meeting.recordType === "written";
 
@@ -88,14 +93,7 @@ export function RecordHeader({
     if (busy) return;
     setBusy(true);
     try {
-      await remove("meetings", meeting.id);
-      toast.success(t("보관했어요."), {
-        duration: 6000,
-        action: {
-          label: t("되돌리기"),
-          onClick: () => void update({ archivedAt: undefined }),
-        },
-      });
+      undoToast(t("보관했어요."), await remove("meetings", meeting.id));
     } catch (error) {
       toast.error(friendlyError(error));
     } finally {
@@ -119,11 +117,18 @@ export function RecordHeader({
       : meeting.date
         ? `${formatDate(meeting.date)}${meeting.time ? ` ${formatClock(meeting.time)}` : ""}`
         : t("날짜 미정");
+  // 녹음하는 동안에는 저장된 상태(준비 중)가 아니라 지금 하는 일을 보여 줘요(N125).
   const badge = written
     ? t("서면 피드백 · {source}", {
         source: SOURCE_LABELS[meeting.sourceLabel ?? "other"] ?? "",
       })
-    : meetingLabels[meeting.status];
+    : mode === "recording"
+      ? recorder?.state === "review" || recorder?.state === "uploading"
+        ? t("저장 전")
+        : recorder?.state === "paused"
+          ? t("일시정지")
+          : t("녹음 중")
+      : meetingLabels[meeting.status];
   // 준비 중인 다가오는 미팅에만 남은 날(‘3일 뒤’)을 붙여요(지난 날짜·서면·취소에는 없음). D-숫자는 투고일에만 써요.
   const days =
     !written && meeting.status === "preparing" && meeting.date
@@ -131,9 +136,29 @@ export function RecordHeader({
       : null;
   const phone = useMediaQuery(queryDown("sm"));
   // 부분 시안 1: 날짜 칸·상태 표 없이 회색 한 줄(날짜 · n일 뒤 · 상태)
-  const look = part("meeting-head");
+  const look = paper ? 1 : part("meeting-head");
   // PC는 주 행동 하나(녹음 시작)만 밖에 두고 '기록 남기기'는 ⋯ 메뉴로 옮겨요. 휴대폰 B안은 보조 단추로 보여요.
-  const offerMemo = mode === "prepare" && view === "prepare";
+  const offerMemo =
+    mode === "prepare" && view === "prepare" && meeting.status !== "cancelled";
+  // 날짜 칸이 월과 일을 보여 주므로 옆 줄은 요일과 시각만 적어요(N174). 휴대폰과 다른 해에는 날짜 칸이 없거나 모자라 온전히 적습니다.
+  const tileDate = written ? null : meeting.date;
+  const shortWhen =
+    tileDate && !phone && !paper && tileDate.slice(0, 4) === seoulToday().slice(0, 4)
+      ? [
+          formatDate(tileDate, { weekday: "long" }),
+          meeting.time ? formatClock(meeting.time) : "",
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : when;
+  // 공개 범위는 이름·날짜와 다른 종류라 오른쪽 끝 ⋯ 옆에 둡니다(04 §3, L01). 휴대폰은 자리가 없어 날짜 줄에 남겨요.
+  const visibility = collaborative && (
+    <VisibilityField
+      compact
+      value={meeting.visibility ?? "private"}
+      onChange={(next) => void update({ visibility: next })}
+    />
+  );
 
   return (
     <>
@@ -141,7 +166,13 @@ export function RecordHeader({
       <header
         className="record-head"
         data-look={look || undefined}
-        data-menu-only={!offerMemo && mode !== "drafting" ? "" : undefined}
+        data-menu-only={
+          !offerMemo &&
+          (mode !== "drafting" ||
+           (view === "record" && !meeting.memo.trim() && !recorded))
+            ? ""
+            : undefined
+        }
       >
         <Link
           className="record-head-back"
@@ -150,10 +181,16 @@ export function RecordHeader({
           <Icon name="arrow-left" size={16} />
           {t("미팅")}
         </Link>
-        {meeting.date && !written && (
+        {tileDate && (
           <div className="record-date-tile" aria-hidden="true">
-            <span>{formatDate(meeting.date, { month: "short" })}</span>
-            <strong>{Number(meeting.date.slice(8, 10))}</strong>
+            <span>{formatDate(tileDate, { month: "short" })}</span>
+            <strong>{Number(tileDate.slice(8, 10))}</strong>
+          </div>
+        )}
+        {/* 날짜가 없어도 제목이 시작하는 자리는 그대로예요. */}
+        {!written && !tileDate && (
+          <div className="record-date-tile" data-empty="" aria-hidden="true">
+            <Icon name="calendar" size={22} />
           </div>
         )}
         <div className="record-head-main">
@@ -169,10 +206,11 @@ export function RecordHeader({
             <button
               type="button"
               className="record-head-when"
+              data-empty={(!written && !meeting.date) || undefined}
               aria-label={t("미팅 일시 변경, 현재 {when}", { when })}
               onClick={onEditInfo}
             >
-              {when}
+              {!written && !meeting.date ? t("날짜 정하기") : shortWhen}
             </button>
             {look === 1 ? (
               <>
@@ -186,19 +224,16 @@ export function RecordHeader({
             ) : (
               days !== null &&
               days >= 0 && (
-                <span className="record-head-dday">{relativeDay(meeting.date)}</span>
+                <span className="record-head-dday">
+                  {relativeDay(meeting.date)}
+                </span>
               )
             )}
-            {collaborative && (
-              <VisibilityField
-                compact
-                value={meeting.visibility ?? "private"}
-                onChange={(visibility) => void update({ visibility })}
-              />
-            )}
+            {phone && visibility}
           </div>
         </div>
         <div className="record-head-actions">
+          {!phone && visibility}
           {offerMemo && (
             <>
               <Button onClick={onStartRecording}>
@@ -216,21 +251,25 @@ export function RecordHeader({
             <>
               {/* 기록 탭의 녹음 동의와 시작은 RecordingPanel 한 곳에서 처리합니다. */}
               {view !== "record" && (
-                <Button variant="outline" onClick={onStartRecording}>
+                <Button onClick={onStartRecording}>
                   <Icon name="mic" variant="fill" size={16} />
                   {t("녹음 시작")}
                 </Button>
               )}
-              <Button
-                onClick={() =>
-                  void update(
-                    { status: "recorded" },
-                    t("기록 완료로 바꿨어요."),
-                  )
-                }
-              >
-                {t("기록 완료로 바꾸기")}
-              </Button>
+              {/* 남긴 것이 없는데 '기록 완료'로 바꾸지 않게 메모나 녹음이 있을 때만 보여요. */}
+              {(!!meeting.memo.trim() || recorded) && (
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    void update(
+                      { status: "recorded" },
+                      t("기록 완료로 바꿨어요."),
+                    )
+                  }
+                >
+                  {t("기록 완료로 바꾸기")}
+                </Button>
+              )}
             </>
           )}
           <DropdownMenu>
@@ -246,7 +285,7 @@ export function RecordHeader({
             <DropdownMenuContent align="end">
               {offerMemo && !phone && (
                 <DropdownMenuItem onSelect={() => onView("record")}>
-                  <Icon name="edit" size={16} />
+                  <Icon name="document" size={16} />
                   {t("기록 남기기")}
                 </DropdownMenuItem>
               )}
@@ -295,7 +334,7 @@ export function RecordHeader({
                   )
                 ))}
               <DropdownMenuItem onSelect={() => void archive()}>
-                <Icon name="trash" size={16} />
+                <Icon name="archive" size={16} />
                 {t("보관")}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -349,7 +388,8 @@ function RecordBanner({
         </Button>
       </div>
     );
-  if (mode === "cancelled")
+  // 준비 탭에서도 보여야 취소한 것을 알고 바로 되돌릴 수 있어요.
+  if (meeting.status === "cancelled")
     return (
       <div className="record-banner" role="status">
         <p>{t("취소한 미팅이에요.")}</p>

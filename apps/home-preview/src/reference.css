@@ -256,30 +256,6 @@
   .app-shell.floating-workspace .nav-item::after {
     display: none;
   }
-  /* 위 여백·안쪽 여백 값은 experience.css의 .settings-page .settings-section > .password-settings가 정합니다. */
-  .password-settings {
-    margin-top: var(--spacing-32);
-    border-top: 1px solid var(--line);
-  }
-  .password-settings h3 {
-    font-size: var(--typography-headline1-fontSize);
-    margin: 0 0 var(--spacing-8);
-    letter-spacing: var(--typography-headline1-letterSpacing);
-  }
-  .password-settings > p {
-    margin: 0 0 var(--spacing-20);
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  /* 간격·폭은 experience.css의 .settings-page .password-settings form이 정합니다. */
-  .password-settings form {
-    display: grid;
-  }
-  .password-settings .field {
-    margin: 0;
-  }
   @media (max-width: 767px) {
     .app-shell.floating-workspace {
       padding: 0;
@@ -484,6 +460,16 @@
       > [data-slot="button"]:not([data-size^="icon"]):last-child {
       flex: 1 1 auto;
     }
+    /* ⋯ 하나 때문에 한 줄이 늘지 않게 제목 줄 오른쪽 끝에 둡니다. */
+    .page-header:has(> .page-actions > [data-size^="icon"]:last-child) {
+      position: relative;
+    }
+    .page-header:has(> .page-actions > [data-size^="icon"]:last-child) > .page-heading {
+      padding-inline-end: var(--spacing-40);
+    }
+    .page-actions:has(> [data-size^="icon"]:only-child) {
+      display: contents;
+    }
   }
 
   /* 2-3 도구 줄: 왼쪽 거르기, 오른쪽 찾기. 사이 12, 줄바꿈되면 줄 사이 8, 아래 16.
@@ -527,5 +513,14 @@
       min-width: 0;
       padding-inline: var(--spacing-12);
     }
+  }
+}
+
+/* Montage 단추의 position은 레이어 밖이라 여기서 덮습니다. */
+@media (max-width: 767px) {
+  .page-header > .page-actions > [data-size^="icon"]:last-child {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(-1 * var(--spacing-8));
   }
 }

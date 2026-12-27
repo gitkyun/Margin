@@ -222,7 +222,18 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
               </h1>
               <p className="ft-text">{feature.text}</p>
             </div>
+            {/* 이전은 왼쪽, 다음은 오른쪽. 연구 만들기의 단추 줄과 같은 순서예요. */}
             <div className="ft-actions">
+              {index > 0 && (
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="outline"
+                  onClick={() => go(index - 1)}
+                >
+                  {t("이전")}
+                </Button>
+              )}
               <Button
                 type="button"
                 size="lg"
@@ -235,15 +246,6 @@ export function FeatureTour({ onDone, canLeave = false }: FeatureTourProps) {
                   : t("다음")}
                 <Icon name="arrow-right" variant="thick" size={18} />
               </Button>
-              {index > 0 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => go(index - 1)}
-                >
-                  {t("이전")}
-                </Button>
-              )}
               {!last && (
                 <Button
                   type="button"

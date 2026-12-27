@@ -39,9 +39,6 @@ vi.mock("@/lib/active-pdf", () => ({
     askWithContext: vi.fn(),
   }),
 }));
-vi.mock("@/components/margin-panel/PanelModeActions", () => ({
-  PanelModeActions: () => null,
-}));
 vi.mock("@/pages/assistant/SaveDraftDialog", () => ({
   SaveDraftDialog: () => null,
 }));
@@ -56,14 +53,14 @@ afterEach(() => {
 });
 
 it("결과 화면에서도 AI를 쓸 수 없으면 [다시 번역]을 끄고 같은 문구를 보여 준다", async () => {
-  const view = render(<PaperTranslateSidePanel onClose={() => undefined} />);
+  const view = render(<PaperTranslateSidePanel researchId="r1" onClose={() => undefined} />);
   fireEvent.click(screen.getByRole("button", { name: /1쪽 번역과 요약/ }));
   await waitFor(() => expect(screen.getByText("번역 결과")).toBeTruthy());
   const again = screen.getByRole("button", { name: "다시 번역" });
   expect((again as HTMLButtonElement).disabled).toBe(false);
 
   mocks.unavailable = AI_OFF_REASON;
-  view.rerender(<PaperTranslateSidePanel onClose={() => undefined} />);
+  view.rerender(<PaperTranslateSidePanel researchId="r1" onClose={() => undefined} />);
   const disabled = screen.getByRole("button", { name: "다시 번역" });
   expect((disabled as HTMLButtonElement).disabled).toBe(true);
   const note = document.querySelector("[data-ai-unavailable]");

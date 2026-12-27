@@ -1,7 +1,7 @@
 /*
  * 할 일 부분 시안 9개. 반전 면은 다크에서도 뒤집히도록 --text 바탕 · --surface 글자로 씁니다(neutral-inverse 토큰은 다크에서 어두운 회색).
  * 1 가볍게(미리 알림·Things), 2 또렷하게(토스증권), 3 촘촘하게(Linear).
- * 주황은 ‘추가 수정 필요’에만 쓰므로 우선순위·마감에서는 빼고, 고른 상태는 회색 면과 진한 글자로 둡니다.
+ * 우선순위와 가까운 마감은 진한 글자로, 고른 상태는 회색 면과 진한 글자로 둡니다.
  */
 
 /* ── 레이어 밖: Montage 단추·날짜 칸은 레이어 밖 스타일이라 같은 자리에서 덮습니다 ── */
@@ -36,23 +36,6 @@
   border-radius: var(--radius-control);
 }
 
-/* task-detail 2: 기한도 옆 값들과 같은 글자로(칸은 올리거나 고칠 때만) */
-:root[data-p-task-detail="2"] .item-detail[data-look="2"] .item-detail-date > div {
-  height: var(--control-height-small);
-  min-height: var(--control-height-small);
-  padding-inline: var(--spacing-8);
-}
-:root[data-p-task-detail="2"] .item-detail[data-look="2"] .item-detail-date > div:not(:focus-within) {
-  background: transparent;
-}
-:root[data-p-task-detail="2"] .item-detail[data-look="2"] .item-detail-date > div:not(:focus-within):hover {
-  background: var(--hover-fill);
-}
-:root[data-p-task-detail="2"] .item-detail[data-look="2"] .item-detail-date input {
-  font-size: var(--typography-label1-fontSize);
-  font-weight: 600;
-  text-align: end;
-}
 /* 화살표·글자·개수가 Montage 이름 상자(span) 하나에 들어가므로 그 상자를 한 줄로 */
 
 @layer variants {
@@ -113,13 +96,6 @@
     white-space: nowrap;
   }
 
-  :root[data-p-task-row="1"] .tasks-home .task-feedback-lead {
-    display: none;
-  }
-  :root[data-p-task-row="1"] .tasks-home .task-line-badge {
-    margin-inline-end: calc(24px * var(--ui-scale) + var(--spacing-10));
-  }
-
   /* 3 촘촘하게: 표. 제목 · 미팅 · 기한 열을 맞추고 줄 높이 36 */
 
   /* ── due · 기한 표시(할 일 줄 어디서나) ───────────────────── */
@@ -138,7 +114,7 @@
   }
   .task-line-flag {
     display: inline-block;
-    margin-inline-end: var(--spacing-6);
+    margin-inline-start: var(--spacing-6);
     vertical-align: -0.125em;
     color: var(--text-secondary);
   }
@@ -291,161 +267,6 @@
     .task-quick-add-keys {
       display: none;
     }
-  }
-
-  /* ── task-detail · 할 일 상세 창 ────────────────────────── */
-
-  /* 1 가볍게: 설명을 제목 바로 아래, 속성은 테두리 없는 글자 고르기 */
-  .item-detail[data-look="1"] .item-detail-body > * {
-    order: 3;
-  }
-  .item-detail[data-look="1"] .item-detail-body > .item-detail-headline {
-    order: 0;
-  }
-  .item-detail[data-look="1"] .item-detail-body > .item-detail-description {
-    position: relative;
-    order: 1;
-    gap: var(--spacing-2);
-    margin-top: calc(-1 * var(--spacing-8));
-    padding-inline-start: calc(var(--dimension-24) + var(--spacing-8));
-  }
-  /* ‘편집’은 설명 첫 줄 오른쪽에 둡니다(빈 줄을 따로 만들지 않게) */
-  .item-detail[data-look="1"] .item-detail-description .item-detail-section-head {
-    position: absolute;
-    top: 0;
-    inset-inline-end: 0;
-    min-height: 0;
-  }
-  .item-detail[data-look="1"] .item-detail-description > :is(.item-detail-text, .item-detail-empty) {
-    padding-inline-end: var(--spacing-48);
-  }
-  .item-detail[data-look="1"] .item-detail-description h3 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .item-detail[data-look="1"] .item-detail-description .item-detail-text,
-  .item-detail[data-look="1"] .item-detail-description .item-detail-empty {
-    color: var(--text-secondary);
-  }
-  .item-detail[data-look="1"] .item-detail-body > .item-detail-fields {
-    order: 2;
-    gap: var(--spacing-4) var(--spacing-16);
-    padding-block: var(--spacing-8);
-    border-block: 1px solid var(--line);
-  }
-  .item-detail[data-look="1"] .item-detail-fields label {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--spacing-4);
-    color: var(--text-tertiary);
-    font-size: var(--typography-label2-fontSize);
-  }
-  .item-detail[data-look="1"] .item-detail-fields .item-detail-date {
-    flex: 0 1 auto;
-  }
-  .item-detail[data-look="1"] .item-detail-fields .compact-select-trigger {
-    border-color: transparent;
-    background: transparent;
-    color: var(--text);
-    font-weight: 600;
-  }
-  .item-detail[data-look="1"] .item-detail-fields .compact-select-trigger:hover:not(:disabled) {
-    background: var(--hover-fill);
-  }
-
-  /* 2 또렷하게: 속성을 이름·값 두 열 표로, 구역 사이 굵은 띠 */
-  .item-detail[data-look="2"] .item-detail-fields {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .item-detail[data-look="2"] .item-detail-fields label {
-    display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    align-items: center;
-    min-height: calc(48px * var(--ui-scale, 1));
-    border-bottom: 1px solid var(--line);
-    color: var(--text-secondary);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-  }
-  .item-detail[data-look="2"] .item-detail-fields label:last-child {
-    border-bottom: 0;
-  }
-  .item-detail[data-look="2"] .item-detail-fields label > :last-child {
-    justify-self: end;
-    max-width: 100%;
-  }
-  .item-detail[data-look="2"] .item-detail-fields .compact-select-trigger {
-    border-color: transparent;
-    background: transparent;
-    color: var(--text);
-    font-weight: 600;
-  }
-  .item-detail[data-look="2"] .item-detail-fields .compact-select-trigger:hover:not(:disabled) {
-    background: var(--hover-fill);
-  }
-  .item-detail[data-look="2"] .item-detail-fields .item-detail-date > :last-child {
-    width: 11rem;
-  }
-  .item-detail[data-look="2"] .item-detail-body > .item-detail-section {
-    margin-inline: calc(-1 * var(--spacing-16));
-    padding: var(--spacing-16) var(--spacing-16) 0;
-    border-top: var(--spacing-8) solid var(--surface-muted);
-  }
-  .item-detail[data-look="2"] .item-detail-section h3 {
-    color: var(--text);
-    font-size: var(--typography-body2-fontSize);
-    line-height: var(--typography-body2-lineHeight);
-    letter-spacing: var(--typography-body2-letterSpacing);
-    font-weight: 700;
-  }
-
-  /* 3 촘촘하게: 속성을 한 줄 칩으로, 간격 좁게 */
-  .item-detail[data-look="3"] .item-detail-body {
-    gap: var(--spacing-12);
-  }
-  .item-detail[data-look="3"] .item-detail-body > .item-detail-fields {
-    gap: var(--spacing-6);
-  }
-  .item-detail[data-look="3"] .item-detail-body > .item-detail-fields label > span:first-child {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .item-detail[data-look="3"] .item-detail-body > .item-detail-fields .item-detail-date {
-    flex: 0 1 9.5rem;
-  }
-  .item-detail[data-look="3"] .item-detail-fields .compact-select-trigger {
-    min-height: calc(28px * var(--ui-scale, 1));
-    padding-block: 0;
-    border-color: transparent;
-    border-radius: var(--radius-6);
-    background: var(--semantic-surface-neutral-secondary);
-    color: var(--text);
-    font-size: var(--typography-label2-fontSize);
-  }
-  .item-detail[data-look="3"] .item-detail-section {
-    gap: var(--spacing-4);
-  }
-  .item-detail[data-look="3"] .item-detail-section h3 {
-    font-size: var(--typography-caption2-fontSize);
-  }
-  .item-detail[data-look="3"] .item-detail-row {
-    min-height: calc(32px * var(--ui-scale, 1));
-    font-size: var(--typography-label2-fontSize);
-  }
-  .item-detail[data-look="3"] :is(.item-detail-text, .item-detail-empty) {
-    font-size: var(--typography-label1-fontSize);
-    line-height: var(--typography-label1Reading-lineHeight);
   }
 
   /* ── week-strip · 주간 달력 ─────────────────────────────── */

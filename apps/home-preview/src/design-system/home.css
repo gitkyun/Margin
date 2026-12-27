@@ -331,8 +331,8 @@
     --rot: -14deg;
     top: 39%;
     left: 8%;
-    background: var(--atomic-blue-80);
-    color: var(--atomic-coolNeutral-5);
+    background: var(--atomic-blue-60);
+    color: var(--semantic-static-white);
   }
 
   .pd-chip.is-c {
@@ -810,6 +810,7 @@
 
   .pd-compare-toggle[aria-pressed="true"] {
     background: var(--semantic-surface-brand-primary);
+    color: var(--semantic-static-white);
   }
 
   .pd-principle-stage {
@@ -969,6 +970,7 @@
     font-size: var(--typography-title2-fontSize);
     font-weight: var(--typography-title2-weight-bold);
     letter-spacing: var(--typography-title2-letterSpacing);
+    line-height: var(--typography-title2-lineHeight);
     word-break: keep-all;
   }
 
@@ -1177,25 +1179,6 @@
     text-underline-offset: 4px;
   }
 
-  .pd-footer-lang {
-    display: inline-flex;
-    gap: var(--spacing-6);
-    margin-top: var(--spacing-4);
-  }
-
-  .pd-footer-lang button {
-    padding: var(--spacing-4) var(--spacing-10);
-    border-radius: var(--radius-full);
-    background: rgba(var(--semantic-static-white-rgb), var(--opacity-16));
-    font-size: var(--typography-caption1-fontSize);
-  }
-
-  .pd-footer-lang button[aria-pressed="true"] {
-    background: var(--semantic-static-white);
-    color: var(--semantic-surface-brand-primary);
-    font-weight: var(--typography-caption1-weight-bold);
-  }
-
   .pd-footer-lockup {
     display: flex;
     align-items: center;
@@ -1400,7 +1383,7 @@
     }
 
     .pd-manifesto-word {
-      color: var(--semantic-static-white);
+      color: var(--text);
     }
   }
 }

@@ -35,7 +35,7 @@
     letter-spacing: var(--typography-caption1-letterSpacing);
   }
   .lp-footer-theme button[aria-pressed="true"] {
-    background: var(--surface);
+    background: var(--segment-selected-fill);
     color: var(--text);
     box-shadow: var(--semantic-elevation-shadow-normal-xsmall);
   }

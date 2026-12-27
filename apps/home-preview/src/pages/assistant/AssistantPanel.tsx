@@ -248,13 +248,20 @@ export function AssistantSuggestions({
           )}
         </div>
       )}
+      {pending.length > 0 && (
+        <small className="panel-frame-note">
+          {t(
+            "선택한 제안만 기록에 남아요. 선택하지 않은 제안은 나만 볼 수 있어요.",
+          )}
+        </small>
+      )}
       {pending.map((item) => {
         const source = candidateSourceSummary(item);
         const checked = selectedIds.includes(item.id);
         return (
           <article key={item.id} className="candidate-overview-row">
             <div>
-              <div className="button-row">
+              <div className="candidate-overview-kind">
                 {batchEnabled && (
                   <Checkbox
                     size="small"
@@ -268,7 +275,6 @@ export function AssistantSuggestions({
                 <StatusBadge>
                   {modeLabels[item.mode ?? ""] ?? t("AI 제안")}
                 </StatusBadge>
-                <StatusBadge tone="cautionary">{t("대기 중")}</StatusBadge>
               </div>
               {source && (
                 <small className="panel-frame-note">
@@ -309,11 +315,6 @@ export function AssistantSuggestions({
                 {t("선택하기")}
               </Button>
             </div>
-            <small className="panel-frame-note">
-              {t(
-                "선택한 제안만 기록에 남아요. 선택하지 않은 제안은 나만 볼 수 있어요.",
-              )}
-            </small>
           </article>
         );
       })}

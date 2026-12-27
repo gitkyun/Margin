@@ -1,0 +1,36 @@
+@layer margin {
+  .profile-hero {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-20);
+    min-width: 0;
+    padding-block: var(--spacing-8) var(--spacing-24);
+  }
+  .profile-hero-text {
+    display: grid;
+    flex: 1;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+  .profile-hero-text > p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--typography-label1-fontSize);
+    line-height: var(--typography-label1-lineHeight);
+    letter-spacing: var(--typography-label1-letterSpacing);
+    overflow-wrap: anywhere;
+  }
+  /* 비밀번호 줄을 펼친 자리 */
+  .password-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16);
+    max-width: calc(400px * var(--ui-scale));
+    margin: 0;
+    padding-block: var(--spacing-4) var(--spacing-24);
+  }
+  .password-form-actions {
+    display: flex;
+    gap: var(--spacing-8);
+  }
+}
